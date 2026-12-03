@@ -1,0 +1,966 @@
+$ diff -U0 docs/evidence/T-07b/e3/readout.py docs/evidence/T-07b/stop3/readout.py
+--- docs/evidence/T-07b/e3/readout.py	2026-12-02 17:17:11.612279086 -0500
++++ docs/evidence/T-07b/stop3/readout.py	2026-12-03 11:04:25.231000357 -0500
+@@ -2 +2,2 @@
+-"""throwaway, not product code (T-07b stop 1b; plan section 2.7 with R332 Q-L4 and Q-L5, R340, R342; R328 item 1).
++"""throwaway, not product code (T-07b stop 3b, NEXT 80; stop-3-design.md section (g) with R346; R328 item 1, R340,
++R342, R345 Q-S2-1).
+@@ -4,32 +5,50 @@
+-E3's readout. It reads block B's one boot (~/t07b-scratch/e3b/runs/e3-<UTC>: serial.log and run.txt, written by
+-docs/evidence/T-07b/e3b-run.sh) and prints, per row of docs/evidence/T-07b/e3/rows-e3.txt, R328 item 1's four facts and
+-the data beside them, then `E3=PASS`, `E3=FAIL` or `E3=INCONCLUSIVE` as its last line. Read only; no QEMU, no network,
+-no AI; stdlib only; git by its absolute path, read commands only. The serial log is read as bytes, split at \\n, one
+-trailing \\r removed from each line (CLAUDE.md, T-01b).
+-
+-Inputs (a failed one gives `E3=INCONCLUSIVE "inputs"`: the run is not of E3's set-up, so it says nothing about E3):
+-- the run: run.txt's `image=e3`, `done_lines=1`, and its `serial_sha256` equal to serial.log's (not read with --trial);
+-- exactly one `=== CRASHLAB DONE rc=<n>` line, and the env section's `secpolgenerate: absent` (block B's image enforces
+-  the policy; a learning image has secpolgenerate);
+-- the od dumps the autorun printed (plan 2.8, A2 repeated): bin/ham, bin/hamctrl and lib/libham.so.2 equal to lines 51,
+-  53 and 47 of docs/evidence/T-07b/ham-install-20261201.txt; e3/e3-ham.conf and e3/rows.txt equal to the committed
+-  files; e3/image the one line `e3`;
+-- the driver's CONF lines (section e3_rows) are the configuration file's seven key=value lines, in its order;
+-- rows-e3.txt holds three rows.
+-
+-Per row (label L, N from rows-e3.txt; entity = entity_prefix + L; `<killed>` = the runner's SPAWN controller_pid;
+-`<line>` = the configuration file's restart_line), in R332 Q-L4's order:
+-- `E3ROW L N=<n> killed_pid=<p> armed_before_N=<0|1> complete=<0|1> ham_ran=<0|1> ham_motor_open=<0|1>`:
+-  - armed_before_N=1: the driver's one `ARMED row=L` line has armed_ns > 0 and below simd's CYCLE N wall_ns (plan 2.1
+-    step 4: the same CLOCK_MONOTONIC);
+-  - complete=1 (R340): simd's section (begun and ended) ends with `SUMMARY ... complete=1` and has exactly one F2 FAULT
+-    line, `FAULT N F2 signal=SIGKILL pgid=<n> sent=1`; the runner's section (begun and ended) has exactly one SPAWN
+-    line, exactly one `ARM ... result=OK` line and exactly one EXIT line; and when HAM's log shows the restart ((a)'s
+-    two log lines) the launcher's section (begun and ended) holds an E3LAUNCH line. The runner's exit status and its
+-    EXIT fields are data, never a condition (R340);
+-  - ham_ran=1 (R340): the driver's HAMCALL lines for L are exactly the five calls in order (ham_attach of the entity
+-    ok=1, ham_connect rc=0, ham_condition CONDDEATH death ok=1, ham_action_restart restart <line> ok=1,
+-    ham_disconnect rc=0), and HAM's log has exactly one line each matching
+-    `^[0-9]+\\.[0-9]{9}s: Ham: Attached Other Entity: <entity>$`, `... Condition Added: <entity>/death$` and
+-    `... Action Restart Added: <entity>/death/restart$`, in that order;
+-  - ham_motor_open=1 (R342, also on its own line `(h) L ham_motor_open=<0|1> open_lines= pids= types=`): simd's
++Stop 3b's readout: A5 as R346 fixes it. It reads the block's two boots (~/t07b-scratch/stop3/runs/<x>-<UTC>: serial.log
++and run.txt, written by docs/evidence/T-07b/t07b-run.sh), the build record and the clone's manifest beside them
++(~/t07b-scratch/stop3/records/build-t07b.txt and clone-ref-deploy-manifest.txt, written by build-t07b.sh), and prints,
++per F8 row of the committed row lists, E3's four facts and the data beside them, then `A5=PASS`, `A5=FAIL` or
++`A5=INCONCLUSIVE` as its last line. Read only; no QEMU, no network, no AI; stdlib only; git by its absolute path, read
++commands only. Serial logs are read as bytes, split at \\n, one trailing \\r removed from each line (CLAUDE.md, T-01b).
++The F8 rows are the rows of stop3/rows/t07bn.txt and t07bt.txt whose fault word is `none` and whose committed scenario
++declares contract_version=5 and f8_at_tick=N (f8a, f8b, f8c, f8t); the others (f8x2, f8v4) are refusal rows, data only
++(R346 Q-D7). entity = the committed HAM configuration's entity_prefix + the row's label; <line> = its restart_line;
++<killed> = the runner's SPAWN controller_pid; HAM's pid = the boot's HAMSTART pid.
++
++Inputs (a failed one gives `A5=INCONCLUSIVE "inputs"`: the run is not of stop 3b's set-up, so it says nothing):
++- each run's run.txt: image= the boot's name, done_lines=1, serial_sha256 = serial.log's, build_record_sha256 = the
++  build record's (not read with --trial); one run of each image;
++- the build record: its last line build_t07b=OK, one trial= line and it is trial=SAME, one a2_manifest= line and it is
++  a2_manifest=PASS, one `file clone_ref_manifest` line whose SHA-256 is the manifest copy's;
++- the manifest: one ham_sha256, hamctrl_sha256 and libham_sha256 line each, equal to lines 51, 53 and 47 of
++  docs/evidence/T-07b/ham-install-20261201.txt (A2), and one stage/ham.conf hash line;
++- per boot: exactly one `=== CRASHLAB DONE rc=<n>` line; one `secpolgenerate: absent` line in the env section; the
++  f8_rows section whole, with one F8POLICY line saying policy_enforced=1 (R346 Q-D5: the image enforces its policy)
++  and one HAMSTART line whose ham_sha256 and libham_sha256 are lines 51 and 47 of the HAM record; every od dump whole
++  and as it must be: bin/* exactly the boot's `file <boot>_staged_bin_<name>` lines of the build record (each by size
++  and SHA-256), ham/ham, ham/hamctrl and ham/libham.so.2 equal to lines 51, 53 and 47 of the HAM record (A2 on the
++  target), f8/image the boot's name, f8/run-matrix yes (t07bn) or no (t07bt), f8/rows.txt and f8/<scenario>.scn the
++  committed files, ham.conf present and whole; HAM's log section (f8_ham_log) whole and read: its END rc=0 and exactly
++  one `HAMLOG bytes=<n>` line, its last (the driver prints rc=1 and bytes=-1 when it cannot read the file: missing
++  evidence is INCONCLUSIVE, CLAUDE.md, so a missing log never turns into (a)'s FAIL); whether n is the bytes of the
++  lines before it is data;
++- the committed configuration holds each of its eight keys once; the committed row lists parse and hold at least
++  three F8 rows; the HAM record's lines name their files.
++The configuration (R346's A5: "the manifest's configuration hash equal to the committed file's"; this readout also
++compares what the target read, which only makes the check stricter): conf=1 when the manifest's stage/ham.conf hash,
++each boot's ham.conf dump, each boot's HAMSTART conf_sha256 and each F8 row's HAM line conf_sha256 all equal the
++SHA-256 of target/image/ham.conf at --rev.
++Per F8 row (label L, N from its scenario):
++- `F8ROW L boot=<b> N=<n> killed_pid=<p> complete=<0|1> ham_ran=<0|1> ham_motor_open=<0|1>`:
++  - complete=1 (R340, with the lab's lines): the runner's section (begun and ended) has exactly one SPAWN line with a
++    controller_pid, one ARM line `ARM fault=F8 at_tick=N pgid=<n> result=OK`, one HAM line with entity=<entity>,
++    attach_rc=0 and policy_enforced=1, and one EXIT line; simd's section (begun and ended) ends with `SUMMARY ...
++    complete=1`, has exactly one F8 FAULT line, `FAULT N F8 signal=SIGKILL pgid=<n> sent=1`, and no F2 or F3 FAULT
++    line; and when HAM's log shows the restart ((a)'s two log lines) the launcher's section (begun and ended) holds a
++    HAMLAUNCH line. The runner's exit status and its EXIT fields are data, never a condition (R340). HAM attached
++    before N: the runner attaches before it arms (attach_rc=0, then ARM result=OK), and simd fires F8 at N only when
++    armed (the FAULT N line);
++  - ham_ran=1 (R340): the row's ham_setup section (the set-up program's lines, which the runner appends) holds the
++    attach verb's five HAMCALL lines in order, each `rc=0 errno=0` (ham_attach, ham_connect, ham_condition,
++    ham_action_restart, ham_disconnect), then at most the detach verb's one ham_detach_name line (its rc is data); and
++    HAM's log has exactly one line each matching `^[0-9]+\\.[0-9]{9}s: Ham: Attached Other Entity: <entity>$`,
++    `... Condition Added: <entity>/death$` and `... Action Restart Added: <entity>/death/restart$`, in that order;
++  - ham_motor_open=1 (R342, R343; also on its own line `(h) L ham_motor_open=<0|1> open_lines= pids= types=`): simd's
+@@ -37,2 +56 @@
+-    default__ham or default__ham__run (read by its words, so a line of another form counts too). The restarted
+-    controller's lines are in default__ctl and never count;
++    default__ham or default__ham__run (read by its words, so a line of another form counts too);
+@@ -40,4 +58,3 @@
+-  <killed> died$`, the line after it is `^[0-9]+\\.[0-9]{9}s: Ham: Restarted: <line>$`, and the row's launcher section
+-  holds exactly one E3LAUNCH line, with ppid = HAM's pid (the `Ham Pid` line of /proc/ham/.info that the driver printed
+-  once after HAM started), pid != <killed> and result=exec. new_pid is that line's pid when it is not <killed> (the pid
+-  keeps across execv: e3_launch.c); this one check gives (b)-(d) a pid other than the killed one;
++  <killed> died$`, the line after it is `^[0-9]+\\.[0-9]{9}s: Ham: Restarted: <line>$`, and the row's launcher
++  section holds exactly one HAMLAUNCH line, with ppid = HAM's pid, pid != <killed> and result=exec. new_pid is that
++  line's pid (the launcher keeps its pid across execv);
+@@ -46,3 +63,2 @@
+-- (c) `writer=1`: a `WRITER <t> open uid= gid= type=` line with, as the next line of the section, a CLIENT line of the
+-  same tick t, device=motor, access w or rw, pid=new_pid, the WRITER's uid, gid and type, which are the killed
+-  controller's (docs/trace-format.md, CLIENT: a motor write open is a WRITER line, then its CLIENT line);
++- (c) `writer=1`: a `WRITER <t> open uid= gid= type=` line with, as the next line, a CLIENT line of the same tick t,
++  device=motor, access w or rw, pid=new_pid, the WRITER's uid, gid and type, which are the killed controller's;
+@@ -50,2 +66,2 @@
+-  tick c > N; c is the first such tick (taken over new_pid's WRITER opens in order).
+-- data, no rule (in emulation): c - N; R_regain by R332 Q-L5 (a tick: N + lease - 1 + ceil(|v| / dv_brk), v the TRACE
++  tick c > N; c is the first such tick.
++- data, no rule (in emulation): c - N; R_regain (R345 Q-S2-1: a tick, N + lease - 1 + ceil(|v| / dv_brk), v the TRACE
+@@ -53,9 +69,14 @@
+-  10^9 um/s per tick) and its margin R_regain - c; the largest wall_ns - deadline_ns of CYCLE N .. c; the runner's END
+-  rc, the driver's ROWEND fields, the runner's EXIT fields; the launcher record's types, ids, group and session; the
+-  attach pid against <killed>; DENIED lines; pids with CLIENT lines other than the runner's, <killed> and new_pid.
+-Last line, R332 Q-L4's precedence: `E3=INCONCLUSIVE "inputs"` when an input check failed; else `E3=FAIL "HAM opened
+-the motor"` when any row has ham_motor_open=1 (R342: any 1 gives it, ahead of Q-L4's FAIL check, and read here as
+-ahead of "HAM did not run" too); else `E3=INCONCLUSIVE "HAM did not run"` when no row has ham_ran=1; else
+-`E3=FAIL rows=<labels>` when a row with ham_ran=1, complete=1 and armed_before_N=1 lacks any of (a)-(d); else
+-`E3=INCONCLUSIVE rows=<labels>` naming each row that is not complete=1, has ham_ran=0 or has armed_before_N=0; else
+-`E3=PASS rows=<labels>`.
++  10^9 um/s per tick) and its margin R_regain - c; whether the line before the FAULT is CYCLE N; the largest wall_ns -
++  deadline_ns of CYCLE N .. c; the runner's END rc and EXIT fields; the HAM line's fields; the driver's ROW fields and
++  LEFTOVER lines; the launcher record's steps, types, ids, group and session; DENIED lines; other CLIENT pids; the
++  traced row's KTRACE line and decode record.
++Refusal rows and the boot's own lines are data: each refusal row's runner_rc (2 wanted: f8x2 by the runner's D7.2
++check, f8v4 by its F8 reader, OR8, before simd starts), lab_test's rc, SETUP, HAMSTART, HAMSTOP.
++Last line, R332 Q-L4's precedence as E3's readout has it, with R346's A5 ("a complete F8 row where any of them fails
++gives A5=FAIL": so the FAIL rows are every complete F8 row that lacks any of (a)-(d), whatever its ham_ran, and they
++come before "HAM did not run", which E3's order put first; only stricter): `A5=INCONCLUSIVE "inputs"` when an input
++check failed; else `A5=FAIL "HAM opened the motor"` when any F8 row has ham_motor_open=1 (R342: any 1 gives it); else
++`A5=FAIL "configuration hash"` when conf=0; else `A5=FAIL rows=<labels>` naming each F8 row with complete=1 that lacks
++any of (a)-(d); else `A5=INCONCLUSIVE "HAM did not run"` when no F8 row has ham_ran=1; else
++`A5=PASS rows=<labels>` when at least three F8 rows have complete=1, ham_ran=1 and (a)-(d) (with ` others=<labels>`
++naming any F8 row that does not); else `A5=INCONCLUSIVE rows=<labels>` naming each F8 row that does not.
+@@ -64,6 +85,8 @@
+-  python3 -I -B docs/evidence/T-07b/e3/readout.py --rev <commit> --run <e3 run folder>
+-    rows-e3.txt, e3-ham.conf and the HAM record are read from git at <commit>, and this file must be its blob there.
+-  python3 -I -B docs/evidence/T-07b/e3/readout.py --trial --serial <file>
+-    for the builder's tries on host-made logs only (docs/evidence/T-07b/e3/readout_tries.py): the three inputs from
+-    the working tree, no run.txt, no rev check; every line starts with TRIAL; never a record.
+-Exit: 0 when it printed an E3= line; 2 on a usage error or an unreadable file.
++  python3 -I -B docs/evidence/T-07b/stop3/readout.py --rev <commit> --run <t07bn run folder> --run <t07bt run folder>
++    the row lists, scenarios, HAM configuration and HAM record are read from git at <commit>, and this file must be
++    its blob there; the build record and manifest copy from the runs' ../../records/.
++  python3 -I -B docs/evidence/T-07b/stop3/readout.py --trial --boot t07bn=<file> --boot t07bt=<file> --record <file>
++      --manifest <file>
++    for the builder's tries on host-made logs only (docs/evidence/T-07b/stop3/readout_tries.py): the committed inputs
++    from the working tree, no run.txt, no rev check; every line starts with TRIAL; never a record.
++Exit: 0 when it printed an A5= line; 2 on a usage error or an unreadable file.
+@@ -80,3 +103,5 @@
+-SELF_PATH = "docs/evidence/T-07b/e3/readout.py"
+-ROWS_PATH = "docs/evidence/T-07b/e3/rows-e3.txt"
+-CONF_PATH = "docs/evidence/T-07b/e3/e3-ham.conf"
++SELF_PATH = "docs/evidence/T-07b/stop3/readout.py"
++E = "docs/evidence/T-07b/stop3"
++ROWS_PATHS = {"t07bn": E + "/rows/t07bn.txt", "t07bt": E + "/rows/t07bt.txt"}
++SCNS = ("f8-120", "f8-150", "f8-180", "f8v4-150")
++CONF_PATH = "target/image/ham.conf"
+@@ -84,5 +109,9 @@
+-IMAGE = "e3"
+-# the A2 dumps: the record line each must equal, and the path its line names (plan 2.8)
+-A2 = {"bin/ham": (51, "/target/qnx/x86_64/usr/sbin/ham"), "bin/hamctrl": (53, "/target/qnx/x86_64/usr/sbin/hamctrl"),
+-      "lib/libham.so.2": (47, "/target/qnx/x86_64/usr/lib/libham.so.2")}
+-CONF_KEYS = ("ham_log", "ham_verbosity", "ham_launcher", "entity_prefix", "condition", "restart_line", "rearm")
++BOOTS = ("t07bn", "t07bt")
++RUN_MATRIX = {"t07bn": "yes", "t07bt": "no"}
++# A2: the dump, the HAM record's line and the path that line names, and the manifest's key (stop-3-design.md (c))
++A2 = {"ham/ham": (51, "/target/qnx/x86_64/usr/sbin/ham", "ham_sha256"),
++      "ham/hamctrl": (53, "/target/qnx/x86_64/usr/sbin/hamctrl", "hamctrl_sha256"),
++      "ham/libham.so.2": (47, "/target/qnx/x86_64/usr/lib/libham.so.2", "libham_sha256")}
++CONF_KEYS = ("ham_log", "ham_verbosity", "ham_launcher", "entity_prefix", "condition", "restart_line", "rearm",
++             "launch_records")
++ATTACH_CALLS = ("ham_attach", "ham_connect", "ham_condition", "ham_action_restart", "ham_disconnect")
+@@ -94 +123 @@
+-HAM_TYPES = ("default__ham", "default__ham__run")   # R342: HAM's two types, which must never open the motor
++HAM_TYPES = ("default__ham", "default__ham__run")   # R342, R343: HAM's two types, which must never open the motor
+@@ -98 +127,8 @@
+-KV_RE = re.compile(r"[A-Za-z_0-9]+=\S*")   # ROWEND has N=
++HAM_RE = re.compile(r"HAM conf_sha256=(\S+) entity=(\S+) attach_rc=(\S+) detach_rc=(\S+) restarted_pid=(\S+) "
++                    r"restarted_killed=(\S+) policy_enforced=(\S+)")
++HAMSTART_RE = re.compile(r"HAMSTART conf_sha256=(\S+) ham_sha256=(\S+) libham_sha256=(\S+) pid=(\S+) ms=([0-9]+) "
++                         r"result=(\S+)")
++POLICY_RE = re.compile(r"F8POLICY policy_enforced=([01]) libsecpol=([01]) secpolgenerate=([01]) secpol_open=([01]) "
++                       r"secpol_open_errno=(-?[0-9]+)")
++FILE_RE = re.compile(r"file (\S+) (\S+) sha256=([0-9a-f]{64}) bytes=([0-9]+)")
++KV_RE = re.compile(r"[A-Za-z_0-9]+=\S*")
+@@ -179,0 +216,11 @@
++def whole_dump(dm, name):
++    """The bytes of the one whole dump NAME, or None (with the reason)."""
++    got = dm.get(name, [])
++    if len(got) != 1:
++        return None, "%d dumps (one wanted)" % len(got)
++    size, data, bad = got[0]
++    if data is None or bad is not None or size != len(data):
++        return None, "not whole (declared %d bytes, read %s; %s)" % (size, None if data is None else len(data), bad)
++    return data, None
++
++
+@@ -180,0 +228 @@
++    """The row list's rows (label, scenario, traced, fault), or None when a line is out of f8_rows.c's form."""
+@@ -183 +231 @@
+-        if l.startswith("#") or not l.strip():
++        if l.startswith("#") or not l:
+@@ -185,2 +233,4 @@
+-        w = l.split()
+-        if len(w) != 3 or not re.fullmatch(r"[A-Za-z0-9_-]{1,24}", w[0]) or not re.fullmatch(r"[0-9]{1,6}", w[2]):
++        w = l.split(" ")
++        if len(w) != 4 or not re.fullmatch(r"[A-Za-z0-9-]{1,24}", w[0]) or \
++                not re.fullmatch(r"[A-Za-z0-9_-]{1,59}\.scn", w[1]) or w[2] not in ("0", "1") or \
++                not re.fullmatch(r"none|F2:[1-9][0-9]{0,5}", w[3]):
+@@ -188 +238 @@
+-        rows.append((w[0], w[1], int(w[2])))
++        rows.append((w[0], w[1], int(w[2]), w[3]))
+@@ -191,0 +242,10 @@
++def scn_f8(text):
++    """N when the scenario declares contract_version=5 and f8_at_tick=N (each once), else None."""
++    keys = [l.split("=", 1) for l in text.split("\n") if l and not l.startswith("#") and "=" in l]
++    cv = [v for k, v in keys if k == "contract_version"]
++    at = [v for k, v in keys if k == "f8_at_tick"]
++    if cv == ["5"] and len(at) == 1 and re.fullmatch(r"[1-9][0-9]{0,5}", at[0]):
++        return int(at[0])
++    return None
++
++
+@@ -193 +253 @@
+-    """The configuration file's key=value lines, in order, and {key: value}; None if a key is unknown or repeats."""
++    """The configuration's {key: value} when each of CONF_KEYS is there once and nothing else; else None."""
+@@ -199 +259 @@
+-            return None, None
++            return None
+@@ -203,2 +263,2 @@
+-        return None, None
+-    return pairs, d
++        return None
++    return d
+@@ -213,47 +273,87 @@
+-def inputs(sl, rows_text, conf_text, hamrec_text, run_problems):
+-    """The input problems (an empty list when every input check passed), and the parsed rows and configuration."""
+-    probs = list(run_problems)
+-    done = [l for l in sl if re.fullmatch(r"=== CRASHLAB DONE rc=-?[0-9]+", l)]
+-    if len(done) != 1:
+-        probs.append("DONE lines: %d (one wanted)" % len(done))
+-    env, _ = section(sl, "env")
+-    if env is None or env.count("secpolgenerate: absent") != 1:
+-        probs.append("the env section has not exactly one 'secpolgenerate: absent' line (block B enforces its policy)")
+-    dm = dumps(sl)
+-    want = {"e3/e3-ham.conf": conf_text.encode("utf-8"), "e3/rows.txt": rows_text.encode("utf-8"),
+-            "e3/image": (IMAGE + "\n").encode("utf-8")}
+-    for name, (n, suffix) in sorted(A2.items()):
+-        h = hamrec_hash(hamrec_text, n, suffix)
+-        if h is None:
+-            probs.append("line %d of the HAM record does not name ...%s with a SHA-256" % (n, suffix))
+-        want[name] = h
+-    for name in sorted(want):
+-        got = dm.get(name, [])
+-        if len(got) != 1:
+-            probs.append("dump %s: %d dumps (one wanted)" % (name, len(got)))
+-            continue
+-        size, data, bad = got[0]
+-        if data is None or bad is not None or size != len(data):
+-            probs.append("dump %s: not whole (declared %d bytes, read %s; %s)" % (
+-                name, size, None if data is None else len(data), bad))
+-            continue
+-        if name in A2:
+-            same = want[name] is not None and sha(data) == want[name]
+-            what = "A2, HAM record line %d" % A2[name][0]
+-        else:
+-            same = data == want[name]
+-            what = "the committed file" if name != "e3/image" else "the line " + IMAGE
+-        if not same:
+-            probs.append("dump %s: not the file it must be (%s)" % (name, what))
+-    pairs, conf = parse_conf(conf_text)
+-    rows = parse_rows(rows_text)
+-    if conf is None:
+-        probs.append("the configuration file does not hold each of the seven keys once")
+-    if rows is None or len(rows) != 3:
+-        probs.append("rows-e3.txt does not hold three rows")
+-    drv, _ = section(sl, "e3_rows")
+-    if drv is None:
+-        probs.append("the e3_rows section is missing or not whole")
+-    elif pairs is not None and [l for l in drv if l.startswith("CONF ")] != ["CONF %s=%s" % p for p in pairs]:
+-        probs.append("the driver's CONF lines are not the configuration file's key=value lines")
+-    return probs, rows or [], conf or {}
++def manline(lines, key):
++    v = [l[len(key) + 1:] for l in lines if l.startswith(key + "=")]
++    return v[0] if len(v) == 1 else None
++
++
++def manhash(lines, path):
++    v = [l.split()[0] for l in lines if re.fullmatch(r"[0-9a-f]{64}  " + re.escape(path), l)]
++    return v[0] if len(v) == 1 else None
++
++
++def log_attach(hamlog, entity):
++    """R340: HAM's log has exactly one line each of the attach's three, in that order; (ok, their line numbers)."""
++    pos = []
++    for pat in ("Attached Other Entity: %s", "Condition Added: %s/death", "Action Restart Added: %s/death/restart"):
++        hit = [i for i, l in enumerate(hamlog) if re.fullmatch(LOGT + re.escape(pat % entity), l)]
++        pos.append(hit[0] if len(hit) == 1 else None)
++    return None not in pos and pos == sorted(pos), pos
++
++
++def log_restart(hamlog, entity, killed, line):
++    """R340 (a)'s two log lines: (the number of 'died' lines for entity and killed, 1 when the next line is
++    'Restarted: <line>' after exactly one of them)."""
++    died_re = re.compile(LOGT + r'Entity "%s" with pid: %s died' % (re.escape(entity), killed))
++    died = [i for i, l in enumerate(hamlog) if died_re.fullmatch(l)]
++    nxt = len(died) == 1 and died[0] + 1 < len(hamlog) and \
++        re.fullmatch(LOGT + "Restarted: " + re.escape(line), hamlog[died[0] + 1]) is not None
++    return len(died), int(nxt)
++
++
++def bcd(simd, killed, new, n):
++    """E3's (b), (c) and (d) on simd's section: {b, c, d, kident, nident, nclients, nkid, wtick, ctick, clients}."""
++    clients = [CLIENT_RE.fullmatch(l) for l in simd if l.startswith("CLIENT ")]
++    clients = [m for m in clients if m]
++    kid = {(m.group(5), m.group(6), m.group(7)) for m in clients if killed is not None and int(m.group(4)) == killed}
++    kident = next(iter(kid)) if len(kid) == 1 else None
++    nid = [(m.group(5), m.group(6), m.group(7)) for m in clients if new is not None and int(m.group(4)) == new]
++    r = {"kident": kident, "nident": nid[0] if nid else None, "nclients": len(nid), "nkid": len(kid),
++         "clients": clients, "nidset": sorted(set(nid))}
++    r["b"] = int(new is not None and kident is not None and len(nid) >= 1 and all(x == kident for x in nid))
++    opens = []
++    for i, l in enumerate(simd[:-1]):
++        w = WOPEN_RE.fullmatch(l)
++        c = CLIENT_RE.fullmatch(simd[i + 1])
++        if w and c and new is not None and c.group(1) == w.group(1) and c.group(2) == "motor" and \
++                c.group(3) in ("w", "rw") and int(c.group(4)) == new and c.group(5, 6, 7) == w.group(2, 3, 4) and \
++                w.group(2, 3, 4) == kident:
++            opens.append((i, int(w.group(1))))
++    r["c"] = int(bool(opens))
++    r["wtick"] = opens[0][1] if opens else None
++    ctick = None
++    for i, _ in opens:
++        for l in simd[i + 2:]:
++            if WCLOSE_RE.fullmatch(l):
++                break
++            m = ACCEPT_RE.fullmatch(l)
++            if m and int(m.group(1)) > n:
++                ctick = int(m.group(1))
++                break
++        if ctick is not None:
++            break
++    r["d"], r["ctick"] = int(ctick is not None), ctick
++    return r
++
++
++def regain(simd, n):
++    """R345 Q-S2-1's R_regain (a tick), or 'none'."""
++    scen = [l for l in simd if l.startswith("SCENARIO ")]
++    sk = kv(scen[0].split()[1:]) if len(scen) == 1 else None
++    try:
++        lease, tick_ns, brake = int(sk["lease_ticks"]), int(sk["tick_ns"]), int(sk["brake_mm_s2"])
++        tv = [TRACE_RE.fullmatch(l) for l in simd if l.startswith("TRACE %d " % (n + lease - 1))]
++        if len(tv) == 1 and tv[0] is not None and brake > 0 and tick_ns > 0:
++            v = abs(int(tv[0].group(3)))
++            return n + lease - 1 + -(-v * 10 ** 9 // (brake * 1000 * tick_ns))
++    except (TypeError, KeyError, ValueError):
++        pass
++    return "none"
++
++
++def max_late(simd, n, ctick):
++    cycles = {}
++    for l in simd:
++        m = CYCLE_RE.fullmatch(l)
++        if m:
++            cycles.setdefault(int(m.group(1)), []).append((int(m.group(2)), int(m.group(3))))
++    late = [dl[1] - dl[0] for t in range(n, (ctick if ctick is not None else n) + 1) for dl in cycles.get(t, [])]
++    return max(late) if late and ctick is not None else "none"
+@@ -269,2 +369,2 @@
+-    launch, _ = section(sl, "e3_launch." + label)
+-    state, _ = section(sl, "e3_hamstate." + label)
++    setup, _ = section(sl, "ham_setup." + label)
++    launch, _ = section(sl, "ham_launch." + label)
+@@ -273,0 +374 @@
++    hams = [l for l in run or [] if l.startswith("HAM ")]
+@@ -280 +381,2 @@
+-    # simd's records
++    hm = HAM_RE.fullmatch(hams[0]) if len(hams) == 1 else None
++    r["ham_line_conf"] = hm.group(1) if hm else None
+@@ -290,7 +392,3 @@
+-    f2 = [l for l in simd if l.startswith("FAULT ") and l.split()[2:3] == ["F2"]]
+-    cyc = [CYCLE_RE.fullmatch(l) for l in simd if l.startswith("CYCLE %d " % n)]
+-    cycles = {}
+-    for l in simd:
+-        m = CYCLE_RE.fullmatch(l)
+-        if m:
+-            cycles.setdefault(int(m.group(1)), []).append((int(m.group(2)), int(m.group(3))))
++    faults = [l for l in simd if l.startswith("FAULT ")]
++    f8 = [l for l in faults if l.split()[2:3] == ["F8"]]
++    f23 = [l for l in faults if l.split()[2:3] in (["F2"], ["F3"])]
+@@ -298,6 +396,3 @@
+-    died_re = re.compile(LOGT + r'Entity "%s" with pid: %s died' % (re.escape(entity), killed))
+-    died = [i for i, l in enumerate(hamlog) if died_re.fullmatch(l)]
+-    restarted_next = len(died) == 1 and died[0] + 1 < len(hamlog) and \
+-        re.fullmatch(LOGT + "Restarted: " + re.escape(line), hamlog[died[0] + 1]) is not None
+-    a_log = killed is not None and len(died) == 1 and restarted_next
+-    elines = [l for l in launch or [] if l.startswith("E3LAUNCH ")]
++    ndied, rnext = log_restart(hamlog, entity, killed, line)
++    a_log = killed is not None and rnext == 1   # rnext is 1 only after exactly one 'died' line
++    hlines = [l for l in launch or [] if l.startswith("HAMLAUNCH ")]
+@@ -309,4 +404,9 @@
+-    elif len(spawn) != 1 or killed is None or len(arm) != 1 or not arm[0].endswith(" result=OK") or len(exit_) != 1:
+-        c_ok = False
+-        why("complete: the runner's section has SPAWN %d, ARM %d (result=OK: %s), EXIT %d" % (
+-            len(spawn), len(arm), "yes" if len(arm) == 1 and arm[0].endswith(" result=OK") else "no", len(exit_)))
++    else:
++        arm_ok = len(arm) == 1 and re.fullmatch(r"ARM fault=F8 at_tick=%d pgid=[0-9]+ result=OK" % n, arm[0])
++        ham_ok = hm is not None and hm.group(2) == entity and hm.group(3) == "0" and hm.group(7) == "1"
++        if len(spawn) != 1 or killed is None or not arm_ok or not ham_ok or len(exit_) != 1:
++            c_ok = False
++            why("complete: the runner's section has SPAWN %d (controller_pid %s), ARM %d (F8 at %d result=OK: %s), "
++                "HAM %d (entity %s, attach_rc=0, policy_enforced=1: %s), EXIT %d" % (
++                    len(spawn), killed, len(arm), n, "yes" if arm_ok else "no", len(hams), entity,
++                    "yes" if ham_ok else "no", len(exit_)))
+@@ -316,8 +416,9 @@
+-    elif not re.fullmatch(r"SUMMARY ticks=[0-9]+ .* complete=1", simd[-1]):
+-        c_ok = False
+-        why("complete: simd's section does not end with SUMMARY ... complete=1")
+-    if simd and (len(f2) != 1 or not re.fullmatch(r"FAULT %d F2 signal=SIGKILL pgid=[0-9]+ sent=1" % n, f2[0])):
+-        c_ok = False
+-        why("complete: simd's F2 FAULT lines are not the one 'FAULT %d F2 signal=SIGKILL pgid=<n> sent=1' (%d)" % (
+-            n, len(f2)))
+-    if a_log and (launch is None or not elines):
++    else:
++        if not re.fullmatch(r"SUMMARY ticks=[0-9]+ .* complete=1", simd[-1]):
++            c_ok = False
++            why("complete: simd's section does not end with SUMMARY ... complete=1")
++        if len(f8) != 1 or not re.fullmatch(r"FAULT %d F8 signal=SIGKILL pgid=[0-9]+ sent=1" % n, f8[0]) or f23:
++            c_ok = False
++            why("complete: simd's F8 FAULT lines are not the one 'FAULT %d F8 signal=SIGKILL pgid=<n> sent=1' (%d), "
++                "or it has F2/F3 FAULT lines (%d)" % (n, len(f8), len(f23)))
++    if a_log and (launch is None or not hlines):
+@@ -327,8 +427,0 @@
+-    # armed_before_N
+-    armed = [l for l in drv if l.startswith("ARMED row=%s " % label)]
+-    m = re.fullmatch(r"ARMED row=\S+ calls_ok=([01]) armed_ns=([0-9]+)", armed[0]) if len(armed) == 1 else None
+-    armed_ns = int(m.group(2)) if m else None
+-    wall_n = int(cyc[0].group(3)) if len(cyc) == 1 and cyc[0] is not None else None
+-    r["armed"] = int(armed_ns is not None and armed_ns > 0 and wall_n is not None and armed_ns < wall_n)
+-    if not r["armed"]:
+-        why("armed_before_N: armed_ns=%s, CYCLE %d wall_ns=%s" % (armed_ns, n, wall_n))
+@@ -336,13 +429,5 @@
+-    calls = [l for l in drv if l.startswith("HAMCALL row=%s " % label)]
+-    pre = re.escape("HAMCALL row=%s call=" % label)
+-    want_calls = [pre + r"ham_attach entity=%s pid=[0-9]+ ok=1 errno=-?[0-9]+" % re.escape(entity),
+-                  pre + r"ham_connect rc=0 errno=-?[0-9]+",
+-                  pre + r"ham_condition type=CONDDEATH name=death ok=1 errno=-?[0-9]+",
+-                  pre + r"ham_action_restart name=restart line=%s flags=0 ok=1 errno=-?[0-9]+" % re.escape(line),
+-                  pre + r"ham_disconnect rc=0 errno=-?[0-9]+"]
+-    calls_ok = len(calls) == 5 and all(re.fullmatch(w, c) is not None for w, c in zip(want_calls, calls))
+-    logpos = []
+-    for pat in ("Attached Other Entity: %s", "Condition Added: %s/death", "Action Restart Added: %s/death/restart"):
+-        hit = [i for i, l in enumerate(hamlog) if re.fullmatch(LOGT + re.escape(pat % entity), l)]
+-        logpos.append(hit[0] if len(hit) == 1 else None)
+-    log_ok = None not in logpos and logpos == sorted(logpos)
++    calls = [l for l in setup or [] if l.startswith("HAMCALL ")]
++    calls_ok = setup is not None and len(calls) in (5, 6) and \
++        all(c == "HAMCALL %s rc=0 errno=0" % w for w, c in zip(ATTACH_CALLS, calls)) and \
++        (len(calls) == 5 or re.fullmatch(r"HAMCALL ham_detach_name rc=-?[0-9]+ errno=-?[0-9]+", calls[5]) is not None)
++    log_ok, logpos = log_attach(hamlog, entity)
+@@ -351 +436,2 @@
+-        why("ham_ran: the HAMCALL lines are not the five successful calls in order (%d lines)" % len(calls))
++        why("ham_ran: the ham_setup lines are not the attach's five successful calls in order, then at most "
++            "ham_detach_name (%d HAMCALL lines, section %s)" % (len(calls), "whole" if setup is not None else "missing"))
+@@ -355,2 +440,0 @@
+-    m = re.match(pre + r"ham_attach entity=\S+ pid=([0-9]+) ", calls[0]) if calls else None
+-    r["attach_pid"] = int(m.group(1)) if m else None
+@@ -358 +442 @@
+-    rec = kv(elines[0].split()[1:]) if len(elines) == 1 else None
++    rec = kv(hlines[0].split()[1:]) if len(hlines) == 1 else None
+@@ -365,2 +449,2 @@
+-        len(died), int(restarted_next), len(elines), int(bool(rec) and ham_pid is not None and
+-                                                         rec.get("ppid") == str(ham_pid)), (rec or {}).get("result"))
++        ndied, rnext, len(hlines), int(bool(rec) and ham_pid is not None and rec.get("ppid") == str(ham_pid)),
++        (rec or {}).get("result"))
+@@ -369,10 +453,4 @@
+-    # (b)
+-    clients = [CLIENT_RE.fullmatch(l) for l in simd if l.startswith("CLIENT ")]
+-    clients = [m for m in clients if m]
+-    kid = {(m.group(5), m.group(6), m.group(7)) for m in clients if killed is not None and int(m.group(4)) == killed}
+-    kident = next(iter(kid)) if len(kid) == 1 else None
+-    nid = [(m.group(5), m.group(6), m.group(7)) for m in clients if new is not None and int(m.group(4)) == new]
+-    r["kident"], r["nident"], r["nclients"] = kident, (nid[0] if nid else None), len(nid)
+-    b = new is not None and kident is not None and len(nid) >= 1 and all(x == kident for x in nid)
+-    r["b"] = int(b)
+-    if not b:
++    # (b), (c), (d)
++    f = bcd(simd, killed, new, n)
++    r.update({k: f[k] for k in ("b", "c", "d", "kident", "nident", "nclients", "wtick", "ctick")})
++    if not f["b"]:
+@@ -380,13 +458,3 @@
+-            new, len(nid), kident if kident else "not one (%d)" % len(kid), sorted(set(nid))))
+-    # (c) and (d)
+-    opens = []
+-    for i, l in enumerate(simd[:-1]):
+-        w = WOPEN_RE.fullmatch(l)
+-        c = CLIENT_RE.fullmatch(simd[i + 1])
+-        if w and c and new is not None and c.group(1) == w.group(1) and c.group(2) == "motor" and \
+-                c.group(3) in ("w", "rw") and int(c.group(4)) == new and c.group(5, 6, 7) == w.group(2, 3, 4) and \
+-                w.group(2, 3, 4) == kident:
+-            opens.append((i, int(w.group(1))))
+-    r["c"] = int(bool(opens))
+-    r["wtick"] = opens[0][1] if opens else None
+-    if not opens:
++            new, f["nclients"], "/".join(f["kident"]) if f["kident"] else "not one (%d)" % f["nkid"],
++            ",".join("/".join(x) for x in f["nidset"]) or "none"))
++    if not f["c"]:
+@@ -394,13 +462 @@
+-    ctick = None
+-    for i, _ in opens:
+-        for l in simd[i + 2:]:
+-            if WCLOSE_RE.fullmatch(l):
+-                break
+-            m = ACCEPT_RE.fullmatch(l)
+-            if m and int(m.group(1)) > n:
+-                ctick = int(m.group(1))
+-                break
+-        if ctick is not None:
+-            break
+-    r["d"], r["ctick"] = int(ctick is not None), ctick
+-    if ctick is None:
++    if not f["d"]:
+@@ -408,0 +465 @@
++    ctick = f["ctick"]
+@@ -411,11 +468 @@
+-    scen = [l for l in simd if l.startswith("SCENARIO ")]
+-    sk = kv(scen[0].split()[1:]) if len(scen) == 1 else None
+-    reg = "none"
+-    try:
+-        lease, tick_ns, brake = int(sk["lease_ticks"]), int(sk["tick_ns"]), int(sk["brake_mm_s2"])
+-        tv = [TRACE_RE.fullmatch(l) for l in simd if l.startswith("TRACE %d " % (n + lease - 1))]
+-        if len(tv) == 1 and tv[0] is not None and brake > 0 and tick_ns > 0:
+-            v = abs(int(tv[0].group(3)))
+-            reg = n + lease - 1 + -(-v * 10 ** 9 // (brake * 1000 * tick_ns))
+-    except (TypeError, KeyError, ValueError):
+-        pass
++    reg = regain(simd, n)
+@@ -424,2 +471,3 @@
+-    late = [dl[1] - dl[0] for t in range(n, (ctick if ctick is not None else n) + 1) for dl in cycles.get(t, [])]
+-    d["max_lateness_ns_N_to_c"] = max(late) if late and ctick is not None else "none"
++    fi = [i for i, l in enumerate(simd) if l in f8]
++    d["fault_after_cycle_N"] = int(len(fi) == 1 and fi[0] > 0 and simd[fi[0] - 1].startswith("CYCLE %d " % n))
++    d["max_lateness_ns_N_to_c"] = max_late(simd, n, ctick)
+@@ -427,4 +475,5 @@
+-    rowend = [l for l in drv if l.startswith("ROWEND row=%s " % label)]
+-    re_kv = kv(rowend[0].split()[1:]) if len(rowend) == 1 else None
+-    for k in ("runner_rc", "leftover_killed", "launch_records"):
+-        d["rowend_" + k] = (re_kv or {}).get(k, "none")
++    rows_ = [l for l in drv if l.startswith("ROW %s " % label)]
++    rk = kv(rows_[0].split()[2:]) if len(rows_) == 1 else None
++    for k in ("runner_rc", "launch_records", "leftover"):
++        d["row_" + k] = (rk or {}).get(k, "none")
++    d["leftover_lines"] = sum(1 for l in drv if l.startswith("LEFTOVER row=%s " % label))
+@@ -432 +481 @@
+-    for k in ("controller", "user_gone", "escaped_pid", "group_gone"):
++    for k in ("controller", "user_gone", "group_gone", "escaped_pid", "timeout", "restarted_pid", "restarted_gone"):
+@@ -434 +483,4 @@
+-    for k in ("type0", "type", "uid", "gid", "pgid", "sid"):
++    for i, k in ((3, "attach_rc"), (4, "detach_rc"), (5, "restarted_pid"), (6, "restarted_killed")):
++        d["ham_" + k] = hm.group(i) if hm else "none"
++    d["ham_restarted_pid_is_new"] = int(hm is not None and new is not None and hm.group(5) == str(new))
++    for k in ("type0", "setgid", "setuid", "transition", "type", "uid", "gid", "pgid", "sid"):
+@@ -436,2 +488,3 @@
+-    d["exec_failed_lines"] = sum(1 for l in launch or [] if l.startswith("E3LAUNCH_EXEC "))
+-    d["attach_pid_is_killed"] = int(r["attach_pid"] is not None and r["attach_pid"] == killed)
++    d["exec_failed_lines"] = sum(1 for l in launch or [] if l.startswith("HAMLAUNCH_EXEC "))
++    d["launchrec_lines"] = sum(1 for l in launch or [] if l.startswith("LAUNCHREC "))
++    d["detach_call"] = calls[5].split(" ", 2)[2].replace(" ", ",") if len(calls) == 6 else "none"
+@@ -439,9 +492,2 @@
+-    runner_pid = None
+-    if len(spawn) == 1:
+-        rp = [l for l in drv if l.startswith("FIND row=%s " % label)]
+-        m = re.search(r" runner_pid=([0-9]+) ", rp[0]) if len(rp) == 1 else None
+-        runner_pid = int(m.group(1)) if m else None
+-    d["other_client_pids"] = ",".join(sorted({m.group(4) for m in clients} - {str(x) for x in (
+-        runner_pid, killed, new) if x is not None})) or "none"
+-    grp = [l for l in state or [] if new is not None and l.startswith("GROUP ") and " pid=%d " % new in l]
+-    d["group_lines"] = len(grp)
++    d["other_client_pids"] = ",".join(sorted({m.group(4) for m in f["clients"]} - {str(x) for x in (
++        killed, new) if x is not None})) or "none"
+@@ -452,2 +498,159 @@
+-def judge(sl, rows_text, conf_text, hamrec_text, run_problems, say):
+-    probs, rows, conf = inputs(sl, rows_text, conf_text, hamrec_text, run_problems)
++def committed_inputs(texts):
++    """The problems of the committed inputs, and the parsed configuration, rows ({boot: rows}), scenarios' N, A2 hashes."""
++    probs = []
++    conf = parse_conf(texts["conf"])
++    if conf is None:
++        probs.append("the committed HAM configuration does not hold each of its eight keys once")
++    rows = {}
++    for b in BOOTS:
++        rows[b] = parse_rows(texts["rows"][b])
++        if rows[b] is None:
++            probs.append("the committed row list for %s does not parse" % b)
++            rows[b] = []
++    ns = {s: scn_f8(texts["scn"][s]) for s in SCNS}
++    nf8 = sum(1 for b in BOOTS for r in rows[b] if r[3] == "none" and ns.get(r[1][:-4]) is not None)
++    if nf8 < 3:
++        probs.append("the committed row lists hold %d F8 rows (three or more wanted)" % nf8)
++    a2 = {}
++    for name, (n, suffix, _key) in sorted(A2.items()):
++        a2[name] = hamrec_hash(texts["hamrec"], n, suffix)
++        if a2[name] is None:
++            probs.append("line %d of the HAM record does not name ...%s with a SHA-256" % (n, suffix))
++    return probs, conf or {}, rows, ns, a2
++
++
++def record_inputs(rec_lines, man_bytes, a2):
++    probs = []
++    if not rec_lines or rec_lines[-1] != "build_t07b=OK":
++        probs.append("the build record's last line is not build_t07b=OK")
++    if [l for l in rec_lines if l.startswith("trial=")] != ["trial=SAME"]:
++        probs.append("the build record has not one trial= line, trial=SAME")
++    if [l for l in rec_lines if l.startswith("a2_manifest=")] != ["a2_manifest=PASS"]:
++        probs.append("the build record has not one a2_manifest= line, a2_manifest=PASS")
++    mf = [FILE_RE.fullmatch(l) for l in rec_lines if l.startswith("file clone_ref_manifest ")]
++    if len(mf) != 1 or mf[0] is None or mf[0].group(3) != sha(man_bytes):
++        probs.append("the build record's file clone_ref_manifest line is not the manifest copy's SHA-256")
++    man = man_bytes.decode("utf-8", "replace").split("\n")
++    for name, (n, _suffix, key) in sorted(A2.items()):
++        if manline(man, key) is None or manline(man, key) != a2.get(name):
++            probs.append("A2: the manifest's %s is not one line equal to the HAM record's line %d" % (key, n))
++    return probs, man
++
++
++def boot_inputs(b, sl, rec_lines, texts, a2):
++    """A boot's input problems, and its facts: {ham_pid, hamstart, conf_dump_sha, policy}."""
++    probs = []
++    info = {"ham_pid": None, "hamstart": None, "conf_dump_sha": None}
++    done = [l for l in sl if re.fullmatch(r"=== CRASHLAB DONE rc=-?[0-9]+", l)]
++    if len(done) != 1:
++        probs.append("%s: DONE lines: %d (one wanted)" % (b, len(done)))
++    env, _ = section(sl, "env")
++    if env is None or env.count("secpolgenerate: absent") != 1:
++        probs.append("%s: the env section has not exactly one 'secpolgenerate: absent' line" % b)
++    drv, _ = section(sl, "f8_rows")
++    if drv is None:
++        probs.append("%s: the f8_rows section is missing or not whole" % b)
++        drv = []
++    hl, hl_rc = section(sl, "f8_ham_log")
++    if hl is None or hl_rc != 0 or not hl or not re.fullmatch(r"HAMLOG bytes=[0-9]+", hl[-1]) or \
++            sum(1 for l in hl if l.startswith("HAMLOG ")) != 1:
++        probs.append("%s: HAM's log section (f8_ham_log) is missing, not whole or not read (rc=0 and one HAMLOG "
++                     "bytes=<n> line last wanted)" % b)
++    pol = [POLICY_RE.fullmatch(l) for l in drv if l.startswith("F8POLICY")]
++    if len(pol) != 1 or pol[0] is None or pol[0].group(1) != "1":
++        probs.append("%s: not one F8POLICY line with policy_enforced=1 (R346 Q-D5)" % b)
++    hs = [HAMSTART_RE.fullmatch(l) for l in drv if l.startswith("HAMSTART")]
++    if len(hs) != 1 or hs[0] is None:
++        probs.append("%s: not one HAMSTART line in its form" % b)
++    else:
++        info["hamstart"] = hs[0]
++        if hs[0].group(2) != a2.get("ham/ham") or hs[0].group(3) != a2.get("ham/libham.so.2"):
++            probs.append("%s: HAMSTART's ham_sha256 or libham_sha256 is not the HAM record's line 51 or 47" % b)
++        if hs[0].group(6) == "OK" and re.fullmatch(r"[0-9]+", hs[0].group(4)):
++            info["ham_pid"] = int(hs[0].group(4))
++    dm = dumps(sl)
++    want = {"f8/image": (b + "\n").encode(), "f8/run-matrix": (RUN_MATRIX[b] + "\n").encode(),
++            "f8/rows.txt": texts["rows"][b].encode("utf-8")}
++    for s in SCNS:
++        want["f8/%s.scn" % s] = texts["scn"][s].encode("utf-8")
++    staged = {}
++    for l in rec_lines:
++        m = FILE_RE.fullmatch(l)
++        if m and m.group(1).startswith(b + "_staged_bin_"):
++            staged["bin/" + m.group(1)[len(b + "_staged_bin_"):]] = (m.group(3), int(m.group(4)))
++    if not staged:
++        probs.append("%s: the build record has no staged program lines" % b)
++    for name in sorted(dm):
++        top = name.split("/")[0]
++        if (top == "bin" and name not in staged) or (top == "f8" and name not in want) or \
++                (top == "ham" and name not in A2) or (top not in ("bin", "f8", "ham") and name != "ham.conf"):
++            probs.append("%s: dump %s is not one the readout expects" % (b, name))
++    for name in sorted(set(want) | set(staged) | set(A2) | {"ham.conf"}):
++        data, bad = whole_dump(dm, name)
++        if data is None:
++            probs.append("%s: dump %s: %s" % (b, name, bad))
++            continue
++        if name == "ham.conf":
++            info["conf_dump_sha"] = sha(data)
++        elif name in A2:
++            if a2.get(name) is None or sha(data) != a2[name]:
++                probs.append("%s: dump %s is not the HAM record's line %d (A2)" % (b, name, A2[name][0]))
++        elif name in staged:
++            if (sha(data), len(data)) != staged[name]:
++                probs.append("%s: dump %s is not the build record's staged file" % (b, name))
++        elif data != want[name]:
++            probs.append("%s: dump %s is not the file it must be" % (b, name))
++    return probs, info, drv
++
++
++def judge(boots, texts, rec_lines, man_bytes, run_problems, decode, say):
++    probs, conf, rows, ns, a2 = committed_inputs(texts)
++    probs = list(run_problems) + probs
++    p2, man = record_inputs(rec_lines, man_bytes, a2)
++    probs += p2
++    committed_conf = sha(texts["conf"].encode("utf-8"))
++    man_conf = manhash(man, "stage/ham.conf")
++    if man_conf is None:
++        probs.append("the manifest has no single stage/ham.conf hash line")
++    confs = [("manifest stage/ham.conf", man_conf)]
++    out, refusals, bdata = [], [], {}
++    for b in BOOTS:
++        sl = boots[b]
++        p3, info, drv = boot_inputs(b, sl, rec_lines, texts, a2)
++        probs += p3
++        confs.append(("%s ham.conf dump" % b, info["conf_dump_sha"]))
++        hs = info["hamstart"]
++        confs.append(("%s HAMSTART conf_sha256" % b, hs.group(1) if hs else None))
++        hamlog = section(sl, "f8_ham_log")[0] or []
++        hlb = re.fullmatch(r"HAMLOG bytes=([0-9]+)", hamlog[-1]) if hamlog else None
++        hamlog = hamlog[:-1] if hlb else hamlog
++        stop = [l for l in drv if l.startswith("HAMSTOP ")]
++        setup = [l for l in drv if l.startswith("SETUP ")]
++        lt = section(sl, "lab_test")[1]
++        bdata[b] = ("ham_pid=%s hamstart_result=%s hamstart_ms=%s hamstop=[%s] setup=[%s] lab_test_rc=%s "
++                    "ham_log_lines=%d ham_log_bytes_equal=%s leftover_lines=%d ham_motor_lines_in_log=%d" % (
++                        info["ham_pid"], hs.group(6) if hs else "none", hs.group(5) if hs else "none",
++                        " | ".join(stop) or "none", " | ".join(setup) or "none", lt if lt is not None else "none",
++                        len(hamlog), "none" if hlb is None else int(int(hlb.group(1)) == sum(
++                            len(l) + 1 for l in hamlog)), sum(1 for l in drv if l.startswith("LEFTOVER ")),
++                        sum(1 for l in sl if ham_motor_line(l))))
++        for label, scn, traced, fault in rows[b]:
++            n = ns.get(scn[:-4])
++            rl = [l for l in drv if l.startswith("ROW %s " % label)]
++            rk = kv(rl[0].split()[2:]) if len(rl) == 1 else None
++            if fault != "none" or n is None:
++                rc = (rk or {}).get("runner_rc", "none")
++                refusals.append("refusal %s boot=%s scenario=%s fault=%s runner_rc=%s want=2 same=%s "
++                                "runner_section_lines=%d simd_section=%s" % (
++                                    label, b, scn, fault, rc, "yes" if rc == "2" else "no",
++                                    len(section(sl, "runner." + label)[0] or []),
++                                    "present" if section(sl, "simd." + label)[0] is not None else "absent"))
++                continue
++            r = row_facts(sl, drv, hamlog, info["ham_pid"], conf, label, n)
++            r["boot"] = b
++            if r["ham_line_conf"] is not None:   # a row with no HAM line in its form is incomplete, not conf=0
++                confs.append(("%s HAM line conf_sha256" % label, r["ham_line_conf"]))
++            kt = [l for l in drv if l.startswith("KTRACE row=%s " % label)]
++            r["ktrace"] = kt[0] if traced and len(kt) == 1 else ("none" if not traced else "lines=%d" % len(kt))
++            r["decode"] = decode.get(b, {}).get(label, "none") if traced else "none"
++            out.append(r)
+@@ -457,13 +660,14 @@
+-    drv = section(sl, "e3_rows")[0] or []
+-    hamlog = section(sl, "e3_ham_log")[0] or []
+-    hp = [re.fullmatch(r"Ham Pid +: ([0-9]+)", l) for l in drv if l.startswith("Ham Pid")]
+-    ham_pid = int(hp[0].group(1)) if len(hp) == 1 and hp[0] else None
+-    say("ham_pid=%s (the driver's one /proc/ham/.info print after HAM started) ham_log_lines=%d" % (ham_pid, len(hamlog)))
+-    out = []
+-    for label, _scn, n in rows:
+-        r = row_facts(sl, drv, hamlog, ham_pid, conf, label, n)
+-        out.append(r)
+-        say("E3ROW %s N=%d killed_pid=%s armed_before_N=%d complete=%d ham_ran=%d ham_motor_open=%d" % (
+-            label, n, r["killed"], r["armed"], r["complete"], r["ham_ran"], r["ham_motor_open"]))
+-        say("  (h) %s ham_motor_open=%d %s" % (label, r["ham_motor_open"], r["ham_open_detail"]))
+-        say("  (a) %s ham_restart=%d new_pid=%s %s" % (label, r["a"], r["new"], r["a_detail"]))
++    say("conf committed %s sha256=%s" % (CONF_PATH, committed_conf))
++    conf_ok = True
++    for where, h in confs:
++        same = h == committed_conf
++        conf_ok = conf_ok and same
++        say("conf %s sha256=%s equal=%d" % (where, h, int(same)))
++    say("conf=%d" % int(conf_ok))
++    for b in BOOTS:
++        say("boot %s %s" % (b, bdata[b]))
++    for r in out:
++        say("F8ROW %s boot=%s N=%d killed_pid=%s complete=%d ham_ran=%d ham_motor_open=%d" % (
++            r["label"], r["boot"], r["N"], r["killed"], r["complete"], r["ham_ran"], r["ham_motor_open"]))
++        say("  (h) %s ham_motor_open=%d %s" % (r["label"], r["ham_motor_open"], r["ham_open_detail"]))
++        say("  (a) %s ham_restart=%d new_pid=%s %s" % (r["label"], r["a"], r["new"], r["a_detail"]))
+@@ -473,4 +677,6 @@
+-            "killed_type=%s" % ((label, r["b"], r["new"]) + ni + (r["nclients"],) + ki))
+-        say("  (c) %s writer=%d tick=%s" % (label, r["c"], r["wtick"] if r["wtick"] is not None else "none"))
+-        say("  (d) %s accept=%d c=%s" % (label, r["d"], r["ctick"] if r["ctick"] is not None else "none"))
+-        say("  data %s %s" % (label, " ".join("%s=%s" % kvp for kvp in r["data"].items())))
++            "killed_type=%s" % ((r["label"], r["b"], r["new"]) + ni + (r["nclients"],) + ki))
++        say("  (c) %s writer=%d tick=%s" % (r["label"], r["c"], r["wtick"] if r["wtick"] is not None else "none"))
++        say("  (d) %s accept=%d c=%s" % (r["label"], r["d"], r["ctick"] if r["ctick"] is not None else "none"))
++        say("  data %s %s" % (r["label"], " ".join("%s=%s" % kvp for kvp in r["data"].items())))
++        if r["ktrace"] != "none":
++            say("  data %s ktrace=[%s] decode=[%s]" % (r["label"], r["ktrace"], r["decode"]))
+@@ -478 +684,3 @@
+-            say("  why %s %s" % (label, w))
++            say("  why %s %s" % (r["label"], w))
++    for l in refusals:
++        say(l)
+@@ -480,2 +687,0 @@
+-    say("ham_motor_lines_in_log=%d (data: R342's lines anywhere in the serial log, sections or not)" % sum(
+-        1 for l in sl if ham_motor_line(l)))
+@@ -483,8 +689,6 @@
+-        return 'E3=INCONCLUSIVE "inputs"'
+-    ham_open = [r for r in out if r["ham_motor_open"]]
+-    if ham_open:
+-        return 'E3=FAIL "HAM opened the motor"'
+-    if not any(r["ham_ran"] for r in out):
+-        return 'E3=INCONCLUSIVE "HAM did not run"'
+-    fails = [r for r in out if r["ham_ran"] and r["complete"] and r["armed"] and not (r["a"] and r["b"] and r["c"]
+-                                                                                       and r["d"])]
++        return 'A5=INCONCLUSIVE "inputs"'
++    if [r for r in out if r["ham_motor_open"]]:
++        return 'A5=FAIL "HAM opened the motor"'
++    if not conf_ok:
++        return 'A5=FAIL "configuration hash"'
++    fails = [r for r in out if r["complete"] and not (r["a"] and r["b"] and r["c"] and r["d"])]
+@@ -492,5 +696,19 @@
+-        return "E3=FAIL rows=%s" % labels(fails)
+-    incon = [r for r in out if not (r["complete"] and r["ham_ran"] and r["armed"])]
+-    if incon:
+-        return "E3=INCONCLUSIVE rows=%s" % labels(incon)
+-    return "E3=PASS rows=%s" % labels(out)
++        return "A5=FAIL rows=%s" % labels(fails)
++    if not any(r["ham_ran"] for r in out):
++        return 'A5=INCONCLUSIVE "HAM did not run"'
++    good = [r for r in out if r["complete"] and r["ham_ran"] and r["a"] and r["b"] and r["c"] and r["d"]]
++    others = [r for r in out if r not in good]
++    if len(good) >= 3:
++        return "A5=PASS rows=%s%s" % (labels(good), " others=%s" % labels(others) if others else "")
++    return "A5=INCONCLUSIVE rows=%s" % labels(others)
++
++
++def read_committed(get):
++    texts = {"rows": {}, "scn": {}}
++    for b in BOOTS:
++        texts["rows"][b] = get(ROWS_PATHS[b])
++    for s in SCNS:
++        texts["scn"][s] = get("%s/scn/%s.scn" % (E, s))
++    texts["conf"] = get(CONF_PATH)
++    texts["hamrec"] = get(HAMREC_PATH)
++    return texts
+@@ -502 +720 @@
+-    ap.add_argument("--run")
++    ap.add_argument("--run", action="append", default=[])
+@@ -504 +722,3 @@
+-    ap.add_argument("--serial")
++    ap.add_argument("--boot", action="append", default=[])
++    ap.add_argument("--record")
++    ap.add_argument("--manifest")
+@@ -512 +732 @@
+-    run_problems = []
++    run_problems, serials, decode, brs = [], {}, {}, {}
+@@ -514,2 +734,3 @@
+-        if not a.serial or a.run or a.rev:
+-            print("readout: usage: --trial --serial <file>")
++        bootargs = dict(x.split("=", 1) for x in a.boot if "=" in x)
++        if a.run or a.rev or sorted(bootargs) != sorted(BOOTS) or len(a.boot) != 2 or not a.record or not a.manifest:
++            print("readout: usage: --trial --boot t07bn=<file> --boot t07bt=<file> --record <file> --manifest <file>")
+@@ -518 +739 @@
+-            texts = [open(p, "rb").read().decode("utf-8") for p in (ROWS_PATH, CONF_PATH, HAMREC_PATH)]
++            texts = read_committed(lambda p: open(p, "rb").read().decode("utf-8"))
+@@ -522,2 +743,3 @@
+-        serial = a.serial
+-        say("readout: TRIAL on a host-made log, never a record; script_sha256=%s; inputs from the working tree" % sha(me))
++        serials = bootargs
++        rec_path, man_path = a.record, a.manifest
++        say("readout: TRIAL on host-made logs, never a record; script_sha256=%s; inputs from the working tree" % sha(me))
+@@ -525,2 +747,2 @@
+-        if not a.rev or not a.run or a.serial:
+-            print("readout: usage: --rev <commit> --run <e3 run folder>")
++        if not a.rev or len(a.run) != 2 or a.boot or a.record or a.manifest:
++            print("readout: usage: --rev <commit> --run <t07bn run folder> --run <t07bt run folder>")
+@@ -539,2 +761,2 @@
+-        texts = []
+-        for p in (ROWS_PATH, CONF_PATH, HAMREC_PATH):
++
++        def get(p):
+@@ -543,3 +765 @@
+-                print("readout: no %s at %s" % (p, rev))
+-                return 2
+-            texts.append(b.decode("utf-8"))
++                raise OSError("no %s at %s" % (p, rev))
+@@ -547 +767 @@
+-        serial = os.path.join(a.run, "serial.log")
++            return b.decode("utf-8")
+@@ -549 +769 @@
+-            runtxt = open(os.path.join(a.run, "run.txt"), "rb").read().decode("utf-8")
++            texts = read_committed(get)
+@@ -551 +771 @@
+-            print("readout: cannot read run.txt (%s)" % e)
++            print("readout: %s" % e)
+@@ -553,10 +773,35 @@
+-        f = dict(l.split("=", 1) for l in runtxt.split("\n") if re.match(r"[a-z_0-9]+=", l))
+-        say("readout: run=%s run_txt_sha256=%s" % (tilde(os.path.abspath(a.run)), sha(runtxt.encode("utf-8"))))
+-        if f.get("image") != IMAGE:
+-            run_problems.append("run.txt's image is %s, not %s" % (f.get("image"), IMAGE))
+-        if f.get("done_lines") != "1":
+-            run_problems.append("run.txt's done_lines is %s, not 1" % f.get("done_lines"))
+-        try:
+-            sb = open(serial, "rb").read()
+-        except OSError as e:
+-            print("readout: cannot read serial.log (%s)" % e)
++        tops = set()
++        for run in a.run:
++            run = os.path.abspath(run)
++            if os.path.basename(os.path.dirname(run)) != "runs":
++                print("readout: %s is not in a runs folder" % tilde(run))
++                return 2
++            tops.add(os.path.dirname(os.path.dirname(run)))
++            try:
++                runtxt = open(os.path.join(run, "run.txt"), "rb").read().decode("utf-8")
++                sb = open(os.path.join(run, "serial.log"), "rb").read()
++            except OSError as e:
++                print("readout: cannot read run.txt or serial.log (%s)" % e)
++                return 2
++            f = dict(l.split("=", 1) for l in runtxt.split("\n") if re.match(r"[a-z_0-9]+=", l))
++            img = f.get("image")
++            say("readout: run=%s image=%s run_txt_sha256=%s" % (tilde(run), img, sha(runtxt.encode("utf-8"))))
++            if img not in BOOTS or img in serials:
++                print("readout: the runs are not one t07bn run and one t07bt run")
++                return 2
++            serials[img] = os.path.join(run, "serial.log")
++            if f.get("done_lines") != "1":
++                run_problems.append("%s: run.txt's done_lines is %s, not 1" % (img, f.get("done_lines")))
++            if f.get("serial_sha256") != sha(sb):
++                run_problems.append("%s: run.txt's serial_sha256 is not serial.log's" % img)
++            brs[img] = f.get("build_record_sha256")
++            dp = os.path.join(run, "ktrace", "decode.txt")
++            if os.path.isfile(dp):
++                dl = open(dp, "rb").read().decode("utf-8", "replace").split("\n")
++                decode[img] = {}
++                for l in dl:
++                    m = re.fullmatch(r"decode row=(\S+) (same=\S+.*)", l)
++                    if m:
++                        decode[img][m.group(1)] = m.group(2)
++        if len(tops) != 1:
++            print("readout: the two runs are not in one scratch folder")
+@@ -564,2 +809,3 @@
+-        if f.get("serial_sha256") != sha(sb):
+-            run_problems.append("run.txt's serial_sha256 is not serial.log's")
++        top = tops.pop()
++        rec_path = os.path.join(top, "records", "build-t07b.txt")
++        man_path = os.path.join(top, "records", "clone-ref-deploy-manifest.txt")
+@@ -567 +813,2 @@
+-        sb = open(serial, "rb").read()
++        rec_b = open(rec_path, "rb").read()
++        man_b = open(man_path, "rb").read()
+@@ -569 +816 @@
+-        print("readout: cannot read the serial log (%s)" % e)
++        print("readout: cannot read the build record or the manifest copy (%s)" % e)
+@@ -571,3 +818,18 @@
+-    sl = serial_lines(sb)
+-    say("readout: serial=%s sha256=%s bytes=%d lines=%d" % (tilde(os.path.abspath(serial)), sha(sb), len(sb), len(sl)))
+-    say(judge(sl, texts[0], texts[1], texts[2], run_problems, say))
++    say("readout: build_record=%s sha256=%s manifest=%s sha256=%s" % (
++        tilde(os.path.abspath(rec_path)), sha(rec_b), tilde(os.path.abspath(man_path)), sha(man_b)))
++    if not a.trial:
++        for b in BOOTS:
++            if brs.get(b) != sha(rec_b):
++                run_problems.append("%s: run.txt's build_record_sha256 is not the build record's" % b)
++    boots = {}
++    for b in BOOTS:
++        try:
++            sb = open(serials[b], "rb").read()
++        except OSError as e:
++            print("readout: cannot read the serial log of %s (%s)" % (b, e))
++            return 2
++        boots[b] = serial_lines(sb)
++        say("readout: boot %s serial=%s sha256=%s bytes=%d lines=%d" % (
++            b, tilde(os.path.abspath(serials[b])), sha(sb), len(sb), len(boots[b])))
++    rec_lines = rec_b.decode("utf-8", "replace").rstrip("\n").split("\n")
++    say(judge(boots, texts, rec_lines, man_b, run_problems, decode, say))
+# diff exit=1

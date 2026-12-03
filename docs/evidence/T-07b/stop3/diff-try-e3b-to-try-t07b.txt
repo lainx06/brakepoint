@@ -1,0 +1,449 @@
+$ diff -U0 docs/evidence/T-07b/try-e3b.sh docs/evidence/T-07b/try-t07b.sh
+--- docs/evidence/T-07b/try-e3b.sh	2026-12-02 17:24:46.635868128 -0500
++++ docs/evidence/T-07b/try-t07b.sh	2026-12-03 10:31:49.829219264 -0500
+@@ -2 +2 @@
+-# try-e3b.sh: throwaway, not product code (T-07b NEXT 74 step 3; NEXT 75 step 3, R342). The builder's try of block B's scripts in the
++# try-t07b.sh: throwaway, not product code (T-07b stop 3b, NEXT 80). The builder's try of stop 3b's block scripts in the
+@@ -4,29 +4,28 @@
+-#   bash --norc docs/evidence/T-07b/try-e3b.sh > docs/evidence/T-07b/stop1b-fix/try-e3b.txt 2>&1
+-# (stop 1b's records, docs/evidence/T-07b/stop1b/try-e3b.txt and try-build-e3b.txt, were made by it at 44cf489.)
+-# Part 1, the record (NEXT 69's try form, as docs/evidence/T-07b/try-fix1a.sh green): build-e3b.sh itself runs, whole
+-#   and unchanged, with HOME=<trial-home> (build/t07b/try-e3b/home), in a clone of this repository at <trial-home>/repo
+-#   at HEAD with the working tree's block B files committed in that clone only (build-e3b.sh, e3/e3-type-b.txt,
+-#   e3/e3_launch.c, e3/e3-type-a.txt), with stand-ins for the SDP programs it calls (docs/evidence/T-07b/fix1a/
+-#   sdp_stand_in.py as make, qcc, ntox86_64-gcc, dumpifs and mkqnximage). Its A2 files are copies of the SDP's own ham,
+-#   hamctrl and libham.so.2, so its A2 check runs on the real bytes. Every line of the record is what the build
+-#   script's own `rec` calls print; only values from the SDP's programs are stand-ins. The policy copy is never
+-#   compiled here: secpolcompile refuses in the sandbox (no licence), so whether the enforcing policy compiles is
+-#   UNVERIFIED until the owner's build (its mkqnximage compiles it; a refusal stops the build before any boot).
+-# Part 2, e3b-run.sh's checks on that record: its lines 43-63 (the record's checks and the disk check) and 43-69 (adding
+-#   the memory check and the image files' hashes), read from the file with the lines they need before them (17-35:
+-#   settings and functions; 39: N=$1 with $1=e3), under env -i with HOME=<trial-home>; then lines 43-56 (the record's
+-#   checks only) on planted copies of the record, each with one change, and on block A's trial record
+-#   (docs/evidence/T-07b/fix1a/green-build-e3a.txt), each of which must be refused.
+-# Part 3, R340's P1 and R342's two statements: build-e3b.sh's step-4 policy lines (from `lines_lab=` to the `policy_copy_lines` line, cut
+-#   from the build script by those first and last lines) on the committed e3-type-b.txt and on planted copies.
+-# Part 4, scripts up to their first refusal, and the block: build-e3b.sh with no argument (usage) and with HEAD under
+-#   env -i in this repository (refused: it has changes); e3b-run.sh with e3l (usage) and with e3 under an empty HOME
+-#   (refused: no build record), each with HOME=<trial-home>-empty (build/t07b/try-e3b/home-empty); the owner's
+-#   ~/t07b-scratch/e3b unchanged from the try's start (NEXT 75: the owner's failed build's folder stays until after
+-#   the hand-off, so the try runs beside it: a listing of every path's type, size, mode and mtime and every file's
+-#   SHA-256, made before part 1 and after part 4, must be equal; at 44cf489 the try refused to run beside it); no
+-#   script in the try gets the real HOME but run-block.sh --check-only; block-e3b.sh's `uses` hash equal to
+-#   e3b-run.sh's; tools/loop/run-block.sh --check-only (wanted: refused only for not being in _lead/APPROVED.txt).
+-# Part 5 (data): the record's line keys against block A's trial record's.
+-# Every child gets </dev/null; scratch only under build/t07b/try-e3b (a fixed path, removed first); the record is copied
+-# to docs/evidence/T-07b/stop1b-fix/try-build-e3b.txt (refused if it exists). Printed paths: <trial-home> for the trial's
++#   bash --norc docs/evidence/T-07b/try-t07b.sh > docs/evidence/T-07b/stop3/try-t07b.txt 2>&1
++# Part 1, the record (NEXT 69's try form, as docs/evidence/T-07b/try-e3b.sh): build-t07b.sh itself runs, whole and
++#   unchanged, with HOME=<trial-home> (build/t07b/try-t07b/home), in a clone of this repository at <trial-home>/repo at
++#   HEAD with the working tree's stop 3b build inputs committed in that clone only (build-t07b.sh and stop3/'s driver,
++#   autorun, row lists and scenarios), with stand-ins for the SDP programs it calls (docs/evidence/T-07b/stop3/
++#   sdp_stand_in.py as make, qcc, ntox86_64-gcc, dumpifs and mkqnximage). Its HAM files are copies of the SDP's own ham,
++#   hamctrl and libham.so.2, so its A2 check runs on the real bytes and the owner's committed install record. Every
++#   line of the record is what the build script's own `rec` calls print; only values from the SDP's programs are
++#   stand-ins. Nothing is compiled for QNX and no policy is compiled here (no licence in the sandbox): whether the
++#   images build is UNVERIFIED until the owner's build.
++# Part 2, t07b-run.sh's checks on that record: its record checks and the lock, disk, memory and image-file checks, read
++#   from the file with the lines they need before them (settings and functions; N=$1), each line number asserted by its
++#   text, under env -i with HOME=<trial-home>, for t07bn and t07bt; then the record checks alone on planted copies of
++#   the record, each with one change, and on block B's trial record (docs/evidence/T-07b/stop1b-fix/try-build-e3b.txt),
++#   each of which must be refused.
++# Part 3, the build script's new checks (2b: A2 against the owner's record, the HAM configuration against the commit),
++#   cut from build-t07b.sh by their first and last lines with the functions they call, on the try's own clone,
++#   manifest and stage files and on planted copies of the manifest, the staged files and the owner's record.
++# Part 4, scripts up to their first refusal, and the block: build-t07b.sh with no argument (usage) and with HEAD in this
++#   repository (refused: it has changes); t07b-run.sh with a wrong image name (usage), with t07bn and no QNX_HOST
++#   (refused) and with a stand-in traceprinter and an empty HOME (refused: no build record); the block itself under
++#   env -i with an empty HOME (each boot refused before anything starts; the summary line); the owner's
++#   ~/t07b-scratch/stop3 unchanged (a listing before part 1 and after part 4); no script in the try gets the real HOME
++#   but run-block.sh --check-only; block-t07b.sh's `uses` hash equal to t07b-run.sh's; tools/loop/run-block.sh
++#   --check-only (wanted: refused only for not being in _lead/APPROVED.txt).
++# Part 5 (data): the record's line keys against block B's trial record's.
++# Every child gets </dev/null; scratch only under build/t07b/try-t07b (a fixed path, removed first); the record is copied
++# to docs/evidence/T-07b/stop3/try-build-t07b.txt (refused if it exists). Printed paths: <trial-home> for the trial's
+@@ -35,2 +34,2 @@
+-[ -f docs/tasks/T-07b.md ] && [ -d .git ] || { echo "try-e3b: run me from the repository root"; exit 1; }
+-[ $# = 0 ] || { echo "try-e3b: usage: try-e3b.sh (no arguments)"; exit 1; }
++[ -f docs/tasks/T-07b.md ] && [ -d .git ] || { echo "try-t07b: run me from the repository root"; exit 1; }
++[ $# = 0 ] || { echo "try-t07b: usage: try-t07b.sh (no arguments)"; exit 1; }
+@@ -39 +38 @@
+-T=build/t07b/try-e3b
++T=build/t07b/try-t07b
+@@ -43,2 +42,3 @@
+-OUT=$E/stop1b-fix/try-build-e3b.txt
+-BLOCK_A_REC=$E/fix1a/green-build-e3a.txt
++OUT=$E/stop3/try-build-t07b.txt
++BLOCK_B_REC=$E/stop1b-fix/try-build-e3b.txt
++SCNS="f8-120 f8-150 f8-180 f8v4-150"
+@@ -59 +59,2 @@
+-stop() { echo "try-e3b: STOPPED: $*" | scrub; exit 1; }
++stop() { echo "try-t07b: STOPPED: $*" | scrub; exit 1; }
++same() { cmp -s -- "$1" "$2" && echo same || echo differs; }
+@@ -61,4 +62,6 @@
+-echo "try-e3b: HEAD=$(git rev-parse HEAD); script sha256 $(sha256sum "$E/try-e3b.sh" | cut -d' ' -f1)"
+-for f in "$E/build-e3b.sh" "$E/e3b-run.sh" "$E/block-e3b.sh" "$E/e3/e3-type-b.txt" "$E/e3/e3_launch.c" \
+-         "$E/e3/e3-type-a.txt" "$E/read-stop.md" target/secpol/lab-policy.txt "$HAMREC" "$E/fix1a/sdp_stand_in.py" \
+-         "$BLOCK_A_REC"; do
++echo "try-t07b: HEAD=$(git rev-parse HEAD); script sha256 $(sha256sum "$E/try-t07b.sh" | cut -d' ' -f1)"
++TRIAL_FILES=("$E/build-t07b.sh" "$E/stop3/f8_rows.c" "$E/stop3/f8_autorun.sh" "$E/stop3/rows/t07bn.txt"
++             "$E/stop3/rows/t07bt.txt")
++for s in $SCNS; do TRIAL_FILES+=("$E/stop3/scn/$s.scn"); done
++for f in "${TRIAL_FILES[@]}" "$E/t07b-run.sh" "$E/block-t07b.sh" "$HAMREC" "$E/stop3/sdp_stand_in.py" "$BLOCK_B_REC" \
++         target/image/ham.conf locks/ktrace-matrix; do
+@@ -68 +71 @@
+-OWNER_S=$REAL_HOME/t07b-scratch/e3b
++OWNER_S=$REAL_HOME/t07b-scratch/stop3
+@@ -92,3 +95,3 @@
+-snap_before=$(snap) || stop "the listing of ~/t07b-scratch/e3b failed"
+-echo "   the owner's ~/t07b-scratch/e3b at the start: $snap_before"
+-mkdir -p -- build/t07b "$E/stop1b-fix"
++snap_before=$(snap) || stop "the listing of ~/t07b-scratch/stop3 failed"
++echo "   the owner's ~/t07b-scratch/stop3 at the start: $snap_before"
++mkdir -p -- build/t07b "$E/stop3"
+@@ -98 +101 @@
+-echo "== part 1: the record, from build-e3b.sh's own run with stand-ins for the SDP's programs"
++echo "== part 1: the record, from build-t07b.sh's own run with stand-ins for the SDP's programs"
+@@ -102,2 +105 @@
+-TRIAL_FILES=("$E/build-e3b.sh" "$E/e3/e3-type-b.txt" "$E/e3/e3_launch.c" "$E/e3/e3-type-a.txt")
+-for f in "${TRIAL_FILES[@]}"; do cp -- "$f" "$H/repo/$f"; done
++for f in "${TRIAL_FILES[@]}"; do mkdir -p -- "$H/repo/$(dirname "$f")"; cp -- "$f" "$H/repo/$f"; done
+@@ -106 +108 @@
+-  -m "try-e3b: the working tree's block B files (this clone only)" || stop "commit failed"
++  -m "try-t07b: the working tree's stop 3b build inputs (this clone only)" || stop "commit failed"
+@@ -108 +110 @@
+-echo "   <trial-home>/repo at a commit of this clone only (HEAD + ${TRIAL_FILES[*]}), status lines: $(gitx -C "$H/repo" status --porcelain | wc -l)"
++echo "   <trial-home>/repo at a commit of this clone only (HEAD + ${#TRIAL_FILES[@]} stop 3b files), status lines: $(gitx -C "$H/repo" status --porcelain | wc -l)"
+@@ -113 +115 @@
+-  install -m 755 -- "$E/fix1a/sdp_stand_in.py" "$QH/$p"
++  install -m 755 -- "$E/stop3/sdp_stand_in.py" "$QH/$p"
+@@ -121 +123 @@
+-    timeout 600 bash --norc docs/evidence/T-07b/build-e3b.sh HEAD ) < /dev/null > "$T/build-out.txt" 2>&1
++    timeout 600 bash --norc docs/evidence/T-07b/build-t07b.sh HEAD ) < /dev/null > "$T/build-out.txt" 2>&1
+@@ -123 +125 @@
+-echo "   build-e3b.sh HEAD (in <trial-home>/repo, env -i, the stand-ins): rc=$rc; its output:"
++echo "   build-t07b.sh HEAD (in <trial-home>/repo, env -i, the stand-ins): rc=$rc; its output:"
+@@ -125,2 +127,2 @@
+-S=$H/t07b-scratch/e3b
+-REC=$S/records/build-e3b.txt
++S=$H/t07b-scratch/stop3
++REC=$S/records/build-t07b.txt
+@@ -129,18 +131,35 @@
+-expect build_last_line '^build_e3b=OK$' "$(tail -n 1 "$REC")"
+-echo "   record: $(wc -l < "$REC") lines, sha256 $(sha256sum "$REC" | cut -d' ' -f1); its e3_part, secpol and mkqnximage lines:"
+-grep -n -E '^(e3_part|e3_secpol|e3_mkqnximage_args|policy_copy_lines|a2_sdp|trial=)' "$REC" | sed 's/^/      /' | scrub
+-expect a2_line_alone '^1$' "$(grep -c -x 'a2_sdp=PASS' "$REC")"
+-expect trial_same '^1$' "$(grep -c -x 'trial=SAME' "$REC")"
+-expect e3_secpol_secure '^1 1$' "$(grep -c -x 'e3_secpol=secure' "$REC") $(grep -c '^e3_secpol=' "$REC")"
+-expect e3_mkqnximage_secure '^1 0$' "$(grep '^e3_mkqnximage_args=' "$REC" | grep -c -e ' --secpol=secure ') $(grep -c -e '--secpol=open' "$REC")"
+-expect e3_part_line '^1$' "$(grep -c -x "e3_part=R340's P1 and R342's two statements: $E/e3/e3-type-b.txt lines 8-45 = $E/read-stop.md lines 159-196, lines 46-47 = R342's; statements: 39 lines" "$REC")"
+-expect e3_part_checks_line '^1$' "$(grep -c -x "e3_part_checks=types default__ham and default__ham__run, R340's three derive rules, no rule on default or default__ctl, a plant device only in R342's two statements" "$REC")"
+-expect policy_copy_lines '^1$' "$(grep -c -x "policy_copy_lines=548 lab_lines=501 (the lab's file byte for byte, then $E/e3/e3-type-b.txt)" "$REC")"
+-POL=$S/image-e3/stage/policy.txt
+-expect staged_policy_is_lab_then_p1 '^same$' "$(cmp -s -- "$POL" <(cat target/secpol/lab-policy.txt "$E/e3/e3-type-b.txt") && echo same || echo differs)"
+-expect staged_image_name '^e3$' "$(od -An -c "$S/image-e3/stage/e3/image" | tr -s ' ' | sed 's/^ //;s/ $//;s/ //g;s/\\n$//')"
+-expect staged_rows '^same$' "$(cmp -s -- "$S/image-e3/stage/e3/rows.txt" "$E/e3/rows-e3.txt" && echo same || echo differs)"
+-expect staged_e3_launch_src '^same$' "$(cmp -s -- "$S/clone-ref/$E/e3/e3_launch.c" "$E/e3/e3_launch.c" && echo same || echo differs)"
+-expect statements_r342 '^2$' "$(grep -c -x -F -e 'allow default__ham default:sim_motor { write };' -e 'allow default__ham__run default:sim_motor { write };' "$S/driver/e3-part-statements.txt")"
+-expect statements_file '^same$' "$(diff -q <(grep -v -E '^[[:space:]]*(#|$)' "$E/e3/e3-type-b.txt" | sed -E 's/[[:space:]]*#.*$//') "$S/driver/e3-part-statements.txt" > /dev/null && echo same || echo differs)"
+-hp=$(grep -c -F -e "$REAL_HOME" -e "$PWD" "$REC")
++expect build_last_line '^build_t07b=OK$' "$(tail -n 1 "$REC")"
++echo "   record: $(wc -l < "$REC") lines, sha256 $(sha256sum "$REC" | cut -d' ' -f1); its trial_block, a2, conf, ktrace_rows, controller and trial lines:"
++grep -n -E '^(trial_block|a2_|\(the manifest|conf_|t07b[nt]_(ktrace_rows|controller|conf_sha256|vs_clone_image)|t07bn_t07bt|trial)' "$REC" | sed 's/^/      /' | scrub
++expect trial_block_line '^1$' "$(grep -c -x 'trial_block=docs/evidence/S-02/q4b/build-q4b.sh lines 269-445 sha256=f9ac73a2f19768fb922b3e3a62c3527dc069322c60acd93fb6f9cf2bcd184451 (byte for byte)' "$REC")"
++a=$(grep -n '^# ---- 3. the unchanged-image trial' "$E/build-t07b.sh" | cut -d: -f1)
++expect trial_block_bytes '^f9ac73a2f19768fb922b3e3a62c3527dc069322c60acd93fb6f9cf2bcd184451$' "$(sed -n "${a},$((a + 176))p" "$E/build-t07b.sh" | sha256sum | cut -d' ' -f1)"
++expect trial_block_end '^}$' "$(sed -n "$((a + 176))p" "$E/build-t07b.sh")"
++expect trial_same '^1 1$' "$(grep -c -x 'trial=SAME' "$REC") $(grep -c '^trial=' "$REC")"
++expect a2_line_alone '^1 1$' "$(grep -c -x 'a2_manifest=PASS' "$REC") $(grep -c '^a2_manifest=' "$REC")"
++for spec in "ham 51" "hamctrl 53" "libham.so.2 47"; do
++  set -- $spec
++  want=$(sed -n "${2}p" "$HAMREC" | cut -d' ' -f1)
++  expect "a2_$1" '^1$' "$(grep -c -E "^a2_manifest $1 sha256=$want record_line=$2 manifest_key=[a-z]+_sha256 stage=equal\$" "$REC")"
++done
++cb=$(sha256sum target/image/ham.conf | cut -d' ' -f1)
++expect conf_lines '^1 1 2$' "$(grep -c -x "conf_manifest_sha256=$cb" "$REC") $(grep -c -x "conf_committed_sha256=$cb (target/image/ham.conf, the blob at the commit) conf_staged_sha256=$cb conf_equal=yes" "$REC") $(grep -c '^conf_' "$REC")"
++for x in t07bn t07bt; do
++  expect "${x}_lines" '^1 1 1$' "$(grep -c -x "${x}_ktrace_rows=none" "$REC") $(grep -c -x "${x}_controller=reference" "$REC") $(grep -c -x "${x}_conf_sha256=$cb" "$REC")"
++  I=$S/image-$x/stage
++  expect "${x}_staged_rows" '^same$' "$(same "$I/f8/rows.txt" "$E/stop3/rows/$x.txt")"
++  expect "${x}_staged_autorun" '^same$' "$(same "$I/autorun.sh" "$E/stop3/f8_autorun.sh")"
++  expect "${x}_staged_conf" '^same$' "$(same "$I/ham.conf" target/image/ham.conf)"
++  for s in $SCNS; do expect "${x}_staged_$s" '^same$' "$(same "$I/f8/$s.scn" "$E/stop3/scn/$s.scn")"; done
++  expect "${x}_staged_image_name" "^$x\$" "$(cat "$I/f8/image")"
++  expect "${x}_staged_ktrace_rows" '^none$' "$(cat "$I/ktrace-rows")"
++  expect "${x}_data_files_tail" '^same$' "$(diff -q <(tail -n 9 "$S/image-$x/local/snippets/data_files.custom") <(printf '%s\n' \
++    '[uid=0 gid=0 perms=755] crashlab/bin/f8_rows = stage/bin/f8_rows' '[uid=0 gid=0 type=dir dperms=755] crashlab/f8' \
++    '[uid=0 gid=0 perms=444] crashlab/f8/image = stage/f8/image' '[uid=0 gid=0 perms=444] crashlab/f8/run-matrix = stage/f8/run-matrix' \
++    '[uid=0 gid=0 perms=444] crashlab/f8/rows.txt = stage/f8/rows.txt' '[uid=0 gid=0 perms=444] crashlab/f8/f8-120.scn = stage/f8/f8-120.scn' \
++    '[uid=0 gid=0 perms=444] crashlab/f8/f8-150.scn = stage/f8/f8-150.scn' '[uid=0 gid=0 perms=444] crashlab/f8/f8-180.scn = stage/f8/f8-180.scn' \
++    '[uid=0 gid=0 perms=444] crashlab/f8/f8v4-150.scn = stage/f8/f8v4-150.scn') > /dev/null && echo same || echo differs)"
++done
++expect run_matrix_words '^yes no$' "$(cat "$S/image-t07bn/stage/f8/run-matrix") $(cat "$S/image-t07bt/stage/f8/run-matrix")"
++expect staged_driver_src '^same$' "$(same "$S/clone-ref/$E/stop3/f8_rows.c" "$E/stop3/f8_rows.c")"
++hp=$(grep -c -F -e "$REAL_HOME" -e "$PWD" -e "$H" "$REC")
+@@ -152 +171 @@
+-echo "== part 2: e3b-run.sh's checks on the record (lines read from the file)"
++echo "== part 2: t07b-run.sh's checks on the record (lines read from the file)"
+@@ -155 +174 @@
+-want = {17: "set -uo pipefail", 35: "}", 39: "N=$1", 69: "done"}
++want = {23: "set -uo pipefail", 41: "}", 46: "N=$1", 81: "done"}
+@@ -159,12 +178,14 @@
+-if not lines[42].startswith("[ -s \"$B\" ]") or not lines[62].startswith("[ \"$avail_kb\" -ge") \
+-        or not lines[55].startswith("[ \"$(grep -c " + chr(39) + "^trial=" + chr(39) + " \"$B\")\" = 1 ]"):
+-    sys.exit("lines 43, 56 or 63 are not the expected ones")
+-for hi, name in ((63, "e3b-43-63.sh"), (69, "e3b-43-69.sh")):
+-    body = lines[16:35] + ["set -- e3", lines[38]] + lines[42:hi] + ["say \"checks passed (lines 43-%d)\"" % hi]
+-    open(sys.argv[2] + "/" + name, "w", encoding="utf-8").write("\n".join(body) + "\n")
+-body = lines[16:35] + ["set -- e3", lines[38], "B=$PLANT"] + lines[42:56] + ["say \"checks passed (lines 43-56)\""]
+-open(sys.argv[2] + "/e3b-43-56-planted.sh", "w", encoding="utf-8").write("\n".join(body) + "\n")
+-' "$E/e3b-run.sh" "$T" < /dev/null || stop "e3b-run.sh's lines are not the expected ones"
+-for hi in 63 69; do
+-  echo "   e3b-43-$hi.sh: lines 17-35, 'set -- e3', 39, 43-$hi of e3b-run.sh and a last say; sha256 $(sha256sum "$T/e3b-43-$hi.sh" | cut -d' ' -f1)"
+-  got=$(env -i HOME="$H" PATH=/usr/bin:/bin bash --norc "$T/e3b-43-$hi.sh" < /dev/null 2>&1)
++starts = {39: "recline() {", 52: "[ -s \"$B\" ]", 68: "  || die \"the build record does not show $N" + chr(39) + "s staged HAM",
++          69: "lock_sha=$(sed", 75: "[ \"$avail_kb\" -ge"}
++for n, w in starts.items():
++    if not lines[n - 1].startswith(w):
++        sys.exit("line %d does not start with %r" % (n, w))
++for x in ("t07bn", "t07bt"):
++    body = lines[22:41] + ["set -- " + x, lines[45]] + lines[51:81] + ["say \"checks passed (lines 52-81)\""]
++    open(sys.argv[2] + "/run-52-81-" + x + ".sh", "w", encoding="utf-8").write("\n".join(body) + "\n")
++body = lines[22:41] + ["set -- t07bn", lines[45], "B=$PLANT"] + lines[51:68] + ["say \"checks passed (lines 52-68)\""]
++open(sys.argv[2] + "/run-52-68-planted.sh", "w", encoding="utf-8").write("\n".join(body) + "\n")
++' "$E/t07b-run.sh" "$T" < /dev/null || stop "t07b-run.sh's lines are not the expected ones"
++for x in t07bn t07bt; do
++  echo "   run-52-81-$x.sh: lines 23-41, 'set -- $x', 46, 52-81 of t07b-run.sh and a last say; sha256 $(sha256sum "$T/run-52-81-$x.sh" | cut -d' ' -f1)"
++  got=$(env -i HOME="$H" PATH=/usr/bin:/bin bash --norc "$T/run-52-81-$x.sh" < /dev/null 2>&1)
+@@ -174 +195 @@
+-  expect "e3b_43_$hi" '^e3b-run: checks passed' "$(printf '%s\n' "$got" | tail -n 1)"
++  expect "run_52_81_$x" '^t07b-run: checks passed \(lines 52-81\)$' "$(printf '%s\n' "$got" | tail -n 1)"
+@@ -176 +197 @@
+-echo "   e3b-43-56-planted.sh: lines 17-35, 'set -- e3', 39, 'B=\$PLANT', 43-56 and a last say; sha256 $(sha256sum "$T/e3b-43-56-planted.sh" | cut -d' ' -f1)"
++echo "   run-52-68-planted.sh: lines 23-41, 'set -- t07bn', 46, 'B=\$PLANT', 52-68 and a last say; sha256 $(sha256sum "$T/run-52-68-planted.sh" | cut -d' ' -f1)"
+@@ -185 +206 @@
+-  got=$(env -i HOME="$H" PATH=/usr/bin:/bin PLANT="$PWD/$T/plant-$1.txt" bash --norc "$T/e3b-43-56-planted.sh" < /dev/null 2>&1)
++  got=$(env -i HOME="$H" PATH=/usr/bin:/bin PLANT="$PWD/$T/plant-$1.txt" bash --norc "$T/run-52-68-planted.sh" < /dev/null 2>&1)
+@@ -188,5 +209,8 @@
+-plant unchanged_copy '^e3b-run: checks passed' 'ls'
+-plant secpol_open 'STOPPED: the build record does not name e3.s policy mode \(secure\)' '[("e3_secpol=open" if l == "e3_secpol=secure" else l) for l in ls]'
+-plant secpol_two 'STOPPED: the build record does not name e3.s policy mode \(secure\)' '[x for l in ls for x in ([l, "e3_secpol=open"] if l == "e3_secpol=secure" else [l])]'
+-plant build_e3a_last 'STOPPED: the build record does not end with build_e3b=OK' 'ls[:-1] + ["build_e3a=OK"]'
+-plant build_ok_not_last 'STOPPED: build_e3b=OK is not the build record.s last line' 'ls + ["finished again"]'
++W_CONF='STOPPED: the build record does not show the HAM configuration equal to the committed file \(R346.s A5\)$'
++W_A2='STOPPED: the build record has not one a2_manifest=PASS line \(A2\)$'
++plant unchanged_copy '^t07b-run: checks passed \(lines 52-68\)$' 'ls'
++plant build_t07_last 'STOPPED: the build record does not end with build_t07b=OK$' 'ls[:-1] + ["build_t07=OK"]'
++plant build_ok_not_last 'STOPPED: build_t07b=OK is not the build record.s last line$' 'ls + ["finished again"]'
++plant ktrace_rows_m5 'STOPPED: the build record does not name t07bn.s lab_test ktrace rows \(none\) in one line$' '[("t07bn_ktrace_rows=M5" if l == "t07bn_ktrace_rows=none" else l) for l in ls]'
++plant ktrace_rows_two 'STOPPED: the build record does not name t07bn.s lab_test ktrace rows \(none\) in one line$' '[x for l in ls for x in ([l, "t07bn_ktrace_rows=M5"] if l == "t07bn_ktrace_rows=none" else [l])]'
++plant controller_other 'STOPPED: the build record does not name t07bn.s controller reference in one line$' '[("t07bn_controller=hog" if l == "t07bn_controller=reference" else l) for l in ls]'
+@@ -194,11 +218,16 @@
+-plant no_e3_part 'STOPPED: the build record does not name R340.s P1 and R342.s two statements \(one e3_part= line, one e3_part_checks=\)$' '[l for l in ls if not l.startswith("e3_part=")]'
+-plant e3_part_type_a 'STOPPED: the build record does not name R340.s P1 and R342.s two statements \(one e3_part= line, one e3_part_checks=\)$' '[l.replace("e3-type-b.txt", "e3-type-a.txt") if l.startswith("e3_part=") else l for l in ls]'
+-plant e3_part_other_lines 'STOPPED: the build record does not name R340.s P1 and R342.s two statements \(one e3_part= line, one e3_part_checks=\)$' '[l.replace("lines 159-196", "lines 159-195") if l.startswith("e3_part=") else l for l in ls]'
+-plant no_e3_part_checks 'STOPPED: the build record does not name R340.s P1 and R342.s two statements \(one e3_part= line, one e3_part_checks=\)$' '[l for l in ls if not l.startswith("e3_part_checks=")]'
+-plant e3_part_stop1b_form 'STOPPED: the build record does not name R340.s P1 and R342.s two statements \(one e3_part= line, one e3_part_checks=\)$' '[(l.replace("R340\x27s P1 and R342\x27s two statements: ", "R340\x27s P1: ").replace(", lines 46-47 = R342\x27s", "") if l.startswith("e3_part=") else l) for l in ls]'
+-plant two_e3_part 'STOPPED: the build record does not name R340.s P1 and R342.s two statements \(one e3_part= line, one e3_part_checks=\)$' '[x for l in ls for x in ([l, l] if l.startswith("e3_part=") else [l])]'
+-plant no_a2 'STOPPED: the build record has no a2_sdp=PASS line' '[l for l in ls if l != "a2_sdp=PASS"]'
+-plant controller_other 'STOPPED: the build record does not name e3.s controller reference' '[("e3_controller=hog" if l == "e3_controller=reference" else l) for l in ls]'
+-cp -- "$BLOCK_A_REC" "$T/plant-block_a_record.txt"
+-got=$(env -i HOME="$H" PATH=/usr/bin:/bin PLANT="$PWD/$T/plant-block_a_record.txt" bash --norc "$T/e3b-43-56-planted.sh" < /dev/null 2>&1)
+-expect planted_block_a_record 'STOPPED: the build record does not end with build_e3b=OK' "$(printf '%s\n' "$got" | tail -n 1)"
++plant trial_two 'STOPPED: the build record has more than one trial= line$' '[x for l in ls for x in ([l, "trial=DIFFERS"] if l == "trial=SAME" else [l])]'
++plant no_a2 "$W_A2" '[l for l in ls if l != "a2_manifest=PASS"]'
++plant a2_two "$W_A2" '[x for l in ls for x in ([l, l] if l == "a2_manifest=PASS" else [l])]'
++plant a2_and_fail "$W_A2" '[x for l in ls for x in ([l, "a2_manifest=FAIL"] if l == "a2_manifest=PASS" else [l])]'
++plant conf_committed_other "$W_CONF" '[(l.replace("conf_committed_sha256=" + l.split("=")[1][:64], "conf_committed_sha256=" + "0" * 64) if l.startswith("conf_committed_sha256=") else l) for l in ls]'
++plant conf_staged_other "$W_CONF" '[(l.replace("conf_staged_sha256=" + l.split("conf_staged_sha256=")[1][:64], "conf_staged_sha256=" + "0" * 64) if l.startswith("conf_committed_sha256=") else l) for l in ls]'
++plant conf_equal_no "$W_CONF" '[(l.replace("conf_equal=yes", "conf_equal=no") if l.startswith("conf_committed_sha256=") else l) for l in ls]'
++plant conf_manifest_missing "$W_CONF" '[l for l in ls if not l.startswith("conf_manifest_sha256=")]'
++plant conf_manifest_other "$W_CONF" '[("conf_manifest_sha256=" + "0" * 64 if l.startswith("conf_manifest_sha256=") else l) for l in ls]'
++plant conf_extra_line "$W_CONF" '[x for l in ls for x in ([l, "conf_note=x"] if l.startswith("conf_manifest_sha256=") else [l])]'
++plant conf_committed_missing "$W_CONF" '[l for l in ls if not l.startswith("conf_committed_sha256=")]'
++plant image_conf_other 'STOPPED: the build record does not show t07bn.s staged HAM configuration as the committed one in one line$' '[("t07bn_conf_sha256=" + "0" * 64 if l.startswith("t07bn_conf_sha256=") else l) for l in ls]'
++plant image_conf_two 'STOPPED: the build record does not show t07bn.s staged HAM configuration as the committed one in one line$' '[x for l in ls for x in ([l, l] if l.startswith("t07bn_conf_sha256=") else [l])]'
++cp -- "$BLOCK_B_REC" "$T/plant-block_b_record.txt"
++got=$(env -i HOME="$H" PATH=/usr/bin:/bin PLANT="$PWD/$T/plant-block_b_record.txt" bash --norc "$T/run-52-68-planted.sh" < /dev/null 2>&1)
++expect planted_block_b_record 'STOPPED: the build record does not end with build_t07b=OK$' "$(printf '%s\n' "$got" | tail -n 1)"
+@@ -206 +235 @@
+-echo "== part 3: R340's P1 and R342's check, cut from build-e3b.sh, on the committed part and planted copies"
++echo "== part 3: build-t07b.sh's step 2b (A2 and the HAM configuration), cut from the file, on planted inputs"
+@@ -209,18 +238,40 @@
+-a = [i for i, l in enumerate(lines) if l == "lines_lab=$(wc -l < \"$C/target/secpol/lab-policy.txt\")"]
+-b = [i for i, l in enumerate(lines) if l.startswith("rec \"policy_copy_lines=")]
+-if len(a) != 1 or len(b) != 1 or b[0] < a[0]:
+-    sys.exit("not one first and one last line")
+-open(sys.argv[2], "w", encoding="utf-8").write("\n".join(lines[a[0]:b[0] + 1]) + "\n")
+-print("   p1check: build-e3b.sh lines %d-%d" % (a[0] + 1, b[0] + 1))
+-' "$E/build-e3b.sh" "$T/p1check.sh" < /dev/null || stop "the P1 lines were not found"
+-echo "   p1check.sh sha256 $(sha256sum "$T/p1check.sh" | cut -d' ' -f1)"
+-P1ABS=$PWD/$T/p1check.sh
+-p1() {   # p1 NAME WANT_REGEX PYTHON_EXPR_ON_LINES: the check on a copy of e3-type-b.txt changed by the expression
+-  local d=$T/p1-$1
+-  mkdir -p -- "$d/C/target/secpol" "$d/C/$E/e3" "$d/O"
+-  cp -- target/secpol/lab-policy.txt "$d/C/target/secpol/lab-policy.txt"
+-  cp -- "$E/read-stop.md" "$d/C/$E/read-stop.md"
+-  python3 -I -B -c 'import sys
+-ls = open(sys.argv[1], encoding="utf-8").read().split("\n")
+-new = eval(sys.argv[3])   # the expressions are this script'"'"'s own literals, never read from a file
+-if sys.argv[4] != "real" and new == ls:
++def one(pred, what):
++    hits = [i for i, l in enumerate(lines) if pred(l)]
++    if len(hits) != 1:
++        sys.exit("not one %s line" % what)
++    return hits[0]
++f0 = one(lambda l: l == "say() { echo \"build-t07b: $*\"; }", "say")
++f1 = one(lambda l: l == "# ---- checks before anything is made", "checks")
++a = one(lambda l: l.startswith("# ---- 2b. A2"), "2b")
++b = one(lambda l: l.startswith("rec \"conf_committed_sha256="), "conf_committed")
++if not (f0 < f1 < a < b):
++    sys.exit("the lines are not in order")
++open(sys.argv[2], "w", encoding="utf-8").write("\n".join(lines[f0:f1] + lines[a:b + 1]) + "\n")
++print("   a2check: build-t07b.sh lines %d-%d (functions) and %d-%d (step 2b)" % (f0 + 1, f1, a + 1, b + 1))
++' "$E/build-t07b.sh" "$T/a2check.sh" < /dev/null || stop "the 2b lines were not found"
++echo "   a2check.sh sha256 $(sha256sum "$T/a2check.sh" | cut -d' ' -f1)"
++A2ABS=$PWD/$T/a2check.sh
++CL=$S/clone-ref
++FULL=$(gitx -C "$CL" rev-parse HEAD)
++a2() {   # a2 NAME WANT_REGEX KIND PYTHON_EXPR: the check with one input changed (KIND: manifest, record, stage-<file>)
++  local d=$PWD/$T/a2-$1
++  mkdir -p -- "$d/C/build/image/stage/ham"
++  printf 'gitdir: %s\n' "$CL/.git" > "$d/C/.git"
++  cp -- "$CL/build/deploy-manifest.txt" "$d/manifest.txt"
++  cp -- "$HAMREC" "$d/hamrec.txt"
++  cp -- "$CL/build/image/stage/ham.conf" "$d/C/build/image/stage/ham.conf"
++  for n in ham hamctrl libham.so.2; do cp -- "$CL/build/image/stage/ham/$n" "$d/C/build/image/stage/ham/$n"; done
++  if [ "$3" != real ]; then
++    local tgt
++    case $3 in
++      manifest) tgt=$d/manifest.txt ;;
++      record) tgt=$d/hamrec.txt ;;
++      stage-*) tgt=$d/C/build/image/stage/${3#stage-} ;;
++      *) stop "a2: unknown kind $3" ;;
++    esac
++    python3 -I -B -c 'import sys
++b = open(sys.argv[1], "rb").read()
++ls = b.decode("latin-1").split("\n")
++new = eval(sys.argv[2])   # the expressions are this script'"'"'s own literals, never read from a file
++out = new.encode("latin-1") if isinstance(new, str) else "\n".join(new).encode("latin-1")
++if out == b:
+@@ -228,12 +279,13 @@
+-open(sys.argv[2], "w", encoding="utf-8").write("\n".join(new))' "$E/e3/e3-type-b.txt" "$d/C/$E/e3/e3-type-b.txt" "$3" "$1" \
+-    < /dev/null || stop "p1 plant $1 failed"
+-  got=$(cd "$d" && env -i PATH=/usr/bin:/bin bash --norc -c 'set -u
+-C=$PWD/C; O=$PWD/O; TYPE_SRC=docs/evidence/T-07b/e3/e3-type-b.txt; P1_SRC=docs/evidence/T-07b/read-stop.md
+-stop() { echo "STOP: $*"; exit 1; }
+-rec() { echo "REC: $*"; }
+-filerec() { :; }
+-[ -f "$1" ] && [ -s "$1" ] || { echo "P1CHECK HARNESS: no p1check.sh at $1"; exit 3; }
+-. "$1" || { echo "P1CHECK HARNESS: sourcing p1check.sh failed"; exit 3; }
+-echo "P1CHECK PASSED"' _ "$P1ABS" < /dev/null 2>&1)
+-  printf '%s\n' "$got" | sed 's/^/      /'
+-  expect "p1_$1" "$2" "$(printf '%s\n' "$got" | tail -n 1)"
++open(sys.argv[1], "wb").write(out)' "$tgt" "$4" < /dev/null || stop "a2 plant $1 failed"
++  fi
++  got=$(cd "$d" && env -i HOME="$d" PATH=/usr/bin:/bin bash --norc -c 'set -u
++S=$PWD/S; R=$S/records; MREC=$R/rec.txt; REC=$MREC; LM=$R/logs; L=$LM
++GITB=/usr/bin/git; E=docs/evidence/T-07b; HAMREC=$PWD/hamrec.txt; CONF_SRC=target/image/ham.conf
++k=ref; C=$PWD/C; M=$PWD/manifest.txt; full=$1
++mkdir -p -- "$R" "$LM"; : > "$MREC"
++[ -f "$2" ] && [ -s "$2" ] || { echo "A2CHECK HARNESS: no a2check.sh at $2"; exit 3; }
++. "$2" || { echo "A2CHECK HARNESS: sourcing a2check.sh failed"; exit 3; }
++sed "s/^/REC: /" -- "$MREC"
++echo "A2CHECK PASSED"' _ "$FULL" "$A2ABS" < /dev/null 2>&1)
++  printf '%s\n' "$got" | sed 's/^/      /' | scrub
++  expect "a2_$1" "$2" "$(printf '%s\n' "$got" | tail -n 1)"
+@@ -241,19 +293,16 @@
+-p1 real '^P1CHECK PASSED$' 'ls'
+-W47='^STOP: .*e3-type-b.txt has not 47 lines, or its lines 8-45 are not .*read-stop.md lines 159-196 \(R340.s P1\)$'
+-W4647='^STOP: .*e3-type-b.txt.s lines 46-47 are not R342.s two statements, each with a comment naming R342$'
+-p1 p1_byte "$W47" '[(l.replace("setuid:1000", "setuid:0") if i == 15 else l) for i, l in enumerate(ls)]'
+-p1 p1_last_line_dropped "$W47" 'ls[:44] + ls[45:]'
+-p1 r342_line_dropped "$W47" 'ls[:46] + ls[47:]'
+-p1 r342_extra_line "$W47" 'ls[:47] + ["allow default__ham default:sim_ctl { write }; # R342"] + ls[47:]'
+-p1 r342_no_comment "$W4647" '[("allow default__ham default:sim_motor { write };" if i == 45 else l) for i, l in enumerate(ls)]'
+-p1 r342_comment_other "$W4647" '[(l.replace("R342", "R340") if i == 45 else l) for i, l in enumerate(ls)]'
+-p1 r342_other_device "$W4647" '[(l.replace("sim_motor", "sim_ctl") if i == 46 else l) for i, l in enumerate(ls)]'
+-p1 r342_on_default "$W4647" '[(l.replace("allow default__ham ", "allow default ") if i == 45 else l) for i, l in enumerate(ls)]'
+-p1 r342_more_rights "$W4647" '[(l.replace("{ write }", "{ read write }") if i == 46 else l) for i, l in enumerate(ls)]'
+-p1 r342_swapped "$W4647" 'ls[:45] + [ls[46], ls[45]] + ls[47:]'
+-p1 header_rule_on_default '^STOP: the E3 part has a rule whose subject is default or default__ctl$' '[("allow default self:ability { nonroot };" if i == 2 else l) for i, l in enumerate(ls)]'
+-p1 header_rule_on_ctl '^STOP: the E3 part has a rule whose subject is default or default__ctl$' '[("allow default__ctl self:ability {" if i == 2 else ("    nonroot };" if i == 3 else l)) for i, l in enumerate(ls)]'
+-p1 header_extra_derive '^STOP: the E3 part has a type or derive_type statement other than R340.s five$' '[("derive_type default__ham__run x default__ctl;" if i == 2 else l) for i, l in enumerate(ls)]'
+-p1 header_device '^STOP: the E3 part names a plant device outside R342.s two statements$' '[("# /dev/sim/motor" if i == 2 else l) for i, l in enumerate(ls)]'
+-p1 header_statement_device '^STOP: the E3 part names a plant device outside R342.s two statements$' '[("allow default__ham default:sim_ctl { write };" if i == 2 else l) for i, l in enumerate(ls)]'
+-p1 header_sim_other '^STOP: the E3 part.s statements name a plant device other than in R342.s two statements$' '[("allow default__ham default:sim_trace { read };" if i == 2 else l) for i, l in enumerate(ls)]'
++W_CONF2='^build-t07b: STOPPED: the manifest.s or the staged stage/ham.conf is not target/image/ham.conf at the commit$'
++a2 real '^A2CHECK PASSED$' real ''
++a2 manifest_ham_sha '^build-t07b: STOPPED: A2: the manifest.s ham_sha256 is not the hash on line 51 of the owner.s record$' manifest '[("ham_sha256=" + "0" * 64 if l.startswith("ham_sha256=") else l) for l in ls]'
++a2 manifest_hamctrl_stage '^build-t07b: STOPPED: A2: the manifest.s stage/ham/hamctrl line is not the hash on line 53 of the owner.s record$' manifest '[("0" * 64 + "  stage/ham/hamctrl" if l.endswith("  stage/ham/hamctrl") else l) for l in ls]'
++a2 manifest_two_libham '^build-t07b: STOPPED: clone-ref.s manifest has no single libham_sha256 line$' manifest '[x for l in ls for x in ([l, l] if l.startswith("libham_sha256=") else [l])]'
++a2 manifest_no_libham '^build-t07b: STOPPED: clone-ref.s manifest has no single libham_sha256 line$' manifest '[l for l in ls if not l.startswith("libham_sha256=")]'
++a2 manifest_no_stage_ham '^build-t07b: STOPPED: clone-ref.s manifest has no single stage/ham/ham line$' manifest '[l for l in ls if not l.endswith("  stage/ham/ham")]'
++a2 staged_libham_byte '^build-t07b: STOPPED: A2: clone-ref.s stage/ham/libham.so.2 is not the file line 47 of the owner.s record names$' stage-ham/libham.so.2 '"\n".join(ls) + "x"'
++a2 record_line_51 '^build-t07b: STOPPED: A2: the manifest.s ham_sha256 is not the hash on line 51 of the owner.s record$' record '[("0" * 64 + l[64:] if i == 50 else l) for i, l in enumerate(ls)]'
++a2 record_shifted '^build-t07b: STOPPED: line 51 of .*hamrec.txt does not name \.\.\./target/qnx/x86_64/usr/sbin/ham with a SHA-256$' record '["# a line more"] + ls'
++a2 record_53_other '^build-t07b: STOPPED: line 53 of .*hamrec.txt does not name \.\.\./target/qnx/x86_64/usr/sbin/hamctrl with a SHA-256$' record '[(l + ".sym" if i == 52 else l) for i, l in enumerate(ls)]'
++a2 record_47_short_hash '^build-t07b: STOPPED: line 47 of .*hamrec.txt does not name \.\.\./target/qnx/x86_64/usr/lib/libham.so.2 with a SHA-256$' record '[(l[1:] if i == 46 else l) for i, l in enumerate(ls)]'
++a2 manifest_conf_other "$W_CONF2" manifest '[("0" * 64 + "  stage/ham.conf" if l.endswith("  stage/ham.conf") else l) for l in ls]'
++a2 manifest_conf_missing '^build-t07b: STOPPED: clone-ref.s manifest has no single stage/ham.conf line$' manifest '[l for l in ls if not l.endswith("  stage/ham.conf")]'
++a2 manifest_conf_two '^build-t07b: STOPPED: clone-ref.s manifest has no single stage/ham.conf line$' manifest '[x for l in ls for x in ([l, l] if l.endswith("  stage/ham.conf") else [l])]'
++a2 staged_conf_other "$W_CONF2" stage-ham.conf '"\n".join(ls).replace("rearm=no", "rearm=yes")'
+@@ -263,8 +312,17 @@
+-got=$(env -i HOME="$PWD/$T/home-empty" PATH=/usr/bin:/bin bash --norc "$E/build-e3b.sh" < /dev/null 2>&1)
+-expect build_no_argument '^build-e3b: STOPPED: usage: bash docs/evidence/T-07b/build-e3b.sh <commit>$' "$(printf '%s\n' "$got" | tail -n 1)"
+-got=$(env -i HOME="$PWD/$T/home-empty" PATH=/usr/bin:/bin bash --norc "$E/build-e3b.sh" HEAD < /dev/null 2>&1)
+-expect build_head_dirty '^build-e3b: STOPPED: the repository has changes: commit or remove them first$' "$(printf '%s\n' "$got" | tail -n 1)"
+-got=$(env -i HOME="$PWD/$T/home-empty" PATH=/usr/bin:/bin bash --norc "$E/e3b-run.sh" e3l < /dev/null 2>&1)
+-expect run_wrong_image '^e3b-run: STOPPED: usage: bash docs/evidence/T-07b/e3b-run.sh e3$' "$(printf '%s\n' "$got" | tail -n 1)"
+-got=$(env -i HOME="$PWD/$T/home-empty" PATH=/usr/bin:/bin bash --norc "$E/e3b-run.sh" e3 < /dev/null 2>&1)
+-expect run_no_record '^e3b-run: STOPPED: no build record ~/t07b-scratch/e3b/records/build-e3b.txt \(run build-e3b.sh first\)$' "$(printf '%s\n' "$got" | tail -n 1)"
++EH=$PWD/$T/home-empty
++got=$(env -i HOME="$EH" PATH=/usr/bin:/bin bash --norc "$E/build-t07b.sh" < /dev/null 2>&1)
++expect build_no_argument '^build-t07b: STOPPED: usage: bash docs/evidence/T-07b/build-t07b.sh <commit>$' "$(printf '%s\n' "$got" | tail -n 1)"
++got=$(env -i HOME="$EH" PATH=/usr/bin:/bin bash --norc "$E/build-t07b.sh" HEAD < /dev/null 2>&1)
++expect build_head_dirty '^build-t07b: STOPPED: the repository has changes: commit or remove them first$' "$(printf '%s\n' "$got" | tail -n 1)"
++got=$(env -i HOME="$EH" PATH=/usr/bin:/bin bash --norc "$E/t07b-run.sh" t07n < /dev/null 2>&1)
++expect run_wrong_image '^t07b-run: STOPPED: usage: bash docs/evidence/T-07b/t07b-run.sh t07bn\|t07bt$' "$(printf '%s\n' "$got" | tail -n 1)"
++got=$(env -i HOME="$EH" PATH=/usr/bin:/bin bash --norc "$E/t07b-run.sh" t07bn < /dev/null 2>&1)
++expect run_no_sdp '^t07b-run: STOPPED: QNX_HOST is not set or has no traceprinter: load the SDP first \(R237 Q3\)$' "$(printf '%s\n' "$got" | tail -n 1)"
++install -m 755 -- "$E/stop3/sdp_stand_in.py" "$QH/usr/bin/traceprinter"
++got=$(env -i HOME="$EH" PATH=/usr/bin:/bin QNX_HOST="$QH" bash --norc "$E/t07b-run.sh" t07bn < /dev/null 2>&1)
++expect run_no_record '^t07b-run: STOPPED: no build record ~/t07b-scratch/stop3/records/build-t07b.txt \(run build-t07b.sh first\)$' "$(printf '%s\n' "$got" | tail -n 1)"
++got=$(env -i HOME="$EH" PATH=/usr/bin:/bin bash --norc "$E/block-t07b.sh" < /dev/null 2>&1)
++rc=$?
++printf '%s\n' "$got" | sed 's/^/      /' | scrub
++expect block_refused_both '^== block-t07b summary: t07b-run 1:t07bn exit=1 2:t07bt exit=1$' "$(printf '%s\n' "$got" | grep '^== block-t07b summary')"
++expect block_rc '^1$' "$rc"
+@@ -272,2 +330,2 @@
+-snap_after=$(snap) || stop "the listing of ~/t07b-scratch/e3b failed"
+-echo "   the owner's ~/t07b-scratch/e3b now: $snap_after"
++snap_after=$(snap) || stop "the listing of ~/t07b-scratch/stop3 failed"
++echo "   the owner's ~/t07b-scratch/stop3 now: $snap_after"
+@@ -275,4 +333,5 @@
+-u=$(sed -n 's/^# uses: docs\/evidence\/T-07b\/e3b-run.sh \([0-9a-f]\{64\}\)$/\1/p' "$E/block-e3b.sh")
+-expect uses_hash "^$(sha256sum "$E/e3b-run.sh" | cut -d' ' -f1)\$" "$u"
+-expect block_timeout '^1800$' "$(sed -n 's/^# timeout: \([0-9]*\)$/\1/p' "$E/block-e3b.sh")"
+-env -i HOME="$REAL_HOME" PATH=/usr/bin:/bin timeout 60 tools/loop/run-block.sh --check-only "$E/block-e3b.sh" < /dev/null > "$T/check-only.txt" 2>&1
++u=$(sed -n 's/^# uses: docs\/evidence\/T-07b\/t07b-run.sh \([0-9a-f]\{64\}\)$/\1/p' "$E/block-t07b.sh")
++expect uses_hash "^$(sha256sum "$E/t07b-run.sh" | cut -d' ' -f1)\$" "$u"
++expect uses_lines '^1$' "$(grep -c '^# uses:' "$E/block-t07b.sh")"
++expect block_timeout '^3600$' "$(sed -n 's/^# timeout: \([0-9]*\)$/\1/p' "$E/block-t07b.sh")"
++env -i HOME="$REAL_HOME" PATH=/usr/bin:/bin timeout 60 tools/loop/run-block.sh --check-only "$E/block-t07b.sh" < /dev/null > "$T/check-only.txt" 2>&1
+@@ -284 +343 @@
+-echo "== part 5 (data): the record's line keys against block A's trial record ($BLOCK_A_REC)"
++echo "== part 5 (data): the record's line keys against block B's trial record ($BLOCK_B_REC)"
+@@ -292 +351 @@
+-        m = re.match(r"(file \S+|cmd [^:]+:|rc [^=]+|tool|a2_sdp [^ =]+|[^ =]+)", l)
++        m = re.match(r"(file \S+|cmd [^:]+:|rc [^=]+|tool|a2_sdp [^ =]+|a2_manifest [^ =]+|[^ =]+)", l)
+@@ -296 +355 @@
+-print("   block A trial record %d keys, this record %d keys; differing keys (- block A, + block B):" % (len(a), len(b)))
++print("   block B trial record %d keys, this record %d keys; differing keys (- block B, + stop 3b):" % (len(a), len(b)))
+@@ -299 +358 @@
+-        print("      " + d)' "$BLOCK_A_REC" "$REC" < /dev/null
++        print("      " + d)' "$BLOCK_B_REC" "$REC" < /dev/null
+@@ -303 +362 @@
+-echo "try-e3b: $n_ok of $n_all tries gave the line they should"
++echo "try-t07b: $n_ok of $n_all tries gave the line they should"
+# diff exit=1

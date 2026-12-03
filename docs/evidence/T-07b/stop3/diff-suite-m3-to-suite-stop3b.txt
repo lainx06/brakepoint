@@ -1,0 +1,50 @@
+$ diff -U0 docs/evidence/T-07b/suite-m3.sh docs/evidence/T-07b/suite-stop3b.sh
+--- docs/evidence/T-07b/suite-m3.sh	2026-12-02 22:06:49.895946388 -0500
++++ docs/evidence/T-07b/suite-stop3b.sh	2026-12-03 10:57:47.892254885 -0500
+@@ -2,2 +2,2 @@
+-# suite-m3.sh: throwaway (T-07b NEXT 79 step 2, M3): the full suite before M3's commit. It is
+-# docs/evidence/T-07b/suite-m2.sh with this commit's names (m2 -> m3, and these first three
++# suite-stop3b.sh: throwaway (T-07b NEXT 80 step 1, stop 3b): the full suite before stop 3b's commit. It is
++# docs/evidence/T-07b/suite-m3.sh with this commit's names (m3 -> stop3b, and these first three
+@@ -6,3 +6,3 @@
+-#   timeout 3700 bash --norc docs/evidence/T-07b/suite-m3.sh
+-# Writes only build/t07b/suite-m3-{host,hero,times}.txt (refused if one exists); reads the hash list
+-# build/t07b/m3-files.sha256 (every file of the commit but the suite's own records) and checks it after the run,
++#   timeout 3700 bash --norc docs/evidence/T-07b/suite-stop3b.sh
++# Writes only build/t07b/suite-stop3b-{host,hero,times}.txt (refused if one exists); reads the hash list
++# build/t07b/stop3b-files.sha256 (every file of the commit but the suite's own records) and checks it after the run,
+@@ -11 +11 @@
+-[ -f docs/tasks/T-07b.md ] && [ -d .git ] || { echo "suite-m3: run it from the repository root" >&2; exit 1; }
++[ -f docs/tasks/T-07b.md ] && [ -d .git ] || { echo "suite-stop3b: run it from the repository root" >&2; exit 1; }
+@@ -13,2 +13,2 @@
+-for f in "$B/suite-m3-host.txt" "$B/suite-m3-hero.txt" "$B/suite-m3-times.txt"; do
+-  [ -e "$f" ] && { echo "suite-m3: exists already: $f" >&2; exit 1; }
++for f in "$B/suite-stop3b-host.txt" "$B/suite-stop3b-hero.txt" "$B/suite-stop3b-times.txt"; do
++  [ -e "$f" ] && { echo "suite-stop3b: exists already: $f" >&2; exit 1; }
+@@ -16 +16 @@
+-[ -s "$B/m3-files.sha256" ] || { echo "suite-m3: no hash list" >&2; exit 1; }
++[ -s "$B/stop3b-files.sha256" ] || { echo "suite-stop3b: no hash list" >&2; exit 1; }
+@@ -18 +18 @@
+-[ "$q" = 0 ] || { echo "suite-m3: $q SDP or make variable name(s) set in this shell (R311): refused" >&2; exit 1; }
++[ "$q" = 0 ] || { echo "suite-stop3b: $q SDP or make variable name(s) set in this shell (R311): refused" >&2; exit 1; }
+@@ -20 +20 @@
+-timeout --kill-after=60 3000 make host-test > "$B/suite-m3-host.txt" 2>&1 < /dev/null
++timeout --kill-after=60 3000 make host-test > "$B/suite-stop3b-host.txt" 2>&1 < /dev/null
+@@ -22 +22 @@
+-echo "host-test exit=$rc" >> "$B/suite-m3-host.txt"
++echo "host-test exit=$rc" >> "$B/suite-stop3b-host.txt"
+@@ -24 +24 @@
+-timeout --kill-after=30 600 make hero-test > "$B/suite-m3-hero.txt" 2>&1 < /dev/null
++timeout --kill-after=30 600 make hero-test > "$B/suite-stop3b-hero.txt" 2>&1 < /dev/null
+@@ -26 +26 @@
+-echo "hero-test exit=$rc" >> "$B/suite-m3-hero.txt"
++echo "hero-test exit=$rc" >> "$B/suite-stop3b-hero.txt"
+@@ -32 +32 @@
+-  sha256sum -c "$B/m3-files.sha256"
++  sha256sum -c "$B/stop3b-files.sha256"
+@@ -37,2 +37,2 @@
+-} > "$B/suite-m3-times.txt" 2>&1
+-echo "suite-m3: done; see $B/suite-m3-times.txt"
++} > "$B/suite-stop3b-times.txt" 2>&1
++echo "suite-stop3b: done; see $B/suite-stop3b-times.txt"
+# diff exit=1

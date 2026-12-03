@@ -1,0 +1,30 @@
+compile tests/host/sim_host.c rc=0
+compile tests/host/run_faults_host.c rc=0
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+input tests/host/sim_host.c sha256=6d634490094233df4a64fd5b61b439d520f1966ff720fc71cdfd2f6bd0a159ac
+input tests/host/run_faults_host.c sha256=812fb3933da96cf1d1ab34f8a8a5d33a6812ca8de5e4271ccf2680cf22d6687b
+input target/include/sim_scenario.h sha256=5a7cacf957fee337a7761fc8edb25d3848ba7f48abfc2ab06e664c8f8af1c793
+input target/include/run_faults.h sha256=fde795b8a86a3fe376a466e9a007b8ef6f47a5ae791e3dd41f6547d57aab9a88
+input target/tests/fixtures/f0.scn sha256=5ca5b3775400acb8a8b07571ef05cc2ca3ffe958a9aa38917783e2f29ec7da14
+rows: f8a=f8-120.scn,none f8b=f8-150.scn,none f8c=f8-180.scn,none f8x2=f8-150.scn,F2:150 f8v4=f8v4-150.scn,none f8t=f8-150.scn,none
+same simd f8-120 rc=0 out=[OK name=t07b-f8-120 ticks_total=400 robot_start_mm=0 person_x_mm=0 person_appear_tick=none lidar_latency_ticks=2 accel_mm_s2=1000 brake_mm_s2=2000 log_latency_ticks=0 f4_at_tick=none contract_version=5 f8_at_tick=120 robot_length_mm=600 vmax_mm_s=2000 lidar_max_mm=10000 tick_ns=10000000 lease_ticks=10]
+same runner_f8 f8-120 rc=0 out=[F8 declared=1 contract=5 at=120]
+same simd f8-150 rc=0 out=[OK name=t07b-f8-150 ticks_total=400 robot_start_mm=0 person_x_mm=0 person_appear_tick=none lidar_latency_ticks=2 accel_mm_s2=1000 brake_mm_s2=2000 log_latency_ticks=0 f4_at_tick=none contract_version=5 f8_at_tick=150 robot_length_mm=600 vmax_mm_s=2000 lidar_max_mm=10000 tick_ns=10000000 lease_ticks=10]
+same runner_f8 f8-150 rc=0 out=[F8 declared=1 contract=5 at=150]
+same simd f8-180 rc=0 out=[OK name=t07b-f8-180 ticks_total=400 robot_start_mm=0 person_x_mm=0 person_appear_tick=none lidar_latency_ticks=2 accel_mm_s2=1000 brake_mm_s2=2000 log_latency_ticks=0 f4_at_tick=none contract_version=5 f8_at_tick=180 robot_length_mm=600 vmax_mm_s=2000 lidar_max_mm=10000 tick_ns=10000000 lease_ticks=10]
+same runner_f8 f8-180 rc=0 out=[F8 declared=1 contract=5 at=180]
+same simd f8v4-150 rc=2 out=[ERR line 11: f8_at_tick needs contract_version=5 (v5_key_in_v4_file, OR8)]
+same runner_f8 f8v4-150 rc=2 out=[REFUSED f8_at_tick needs contract_version=5 (OR8)]
+same runner_argv f8a rc=0 out=[OK]
+same runner_argv f8b rc=0 out=[OK]
+same runner_argv f8c rc=0 out=[OK]
+same runner_argv f8t rc=0 out=[OK]
+same runner_argv f8x2 rc=2 out=[REFUSED D7.2: F8 cannot share a row with F2 or F3 (all three act on the controller)]
+same runner_f8 f8v4 (the row's file) rc=2 out=[REFUSED f8_at_tick needs contract_version=5 (OR8)]
+same keys f8-120: f0.scn's but name=, then contract_version=5 f8_at_tick=120
+same keys f8-150: f0.scn's but name=, then contract_version=5 f8_at_tick=150
+same keys f8-180: f0.scn's but name=, then contract_version=5 f8_at_tick=180
+same keys f8v4-150: f0.scn's but name=, then f8_at_tick=150
+seed f8_at_tick 151 in f8-150's copy: runner_f8 out=[F8 declared=1 contract=5 at=151] seen=yes
+seed contract_version=5 in f8v4's copy: simd rc=0 (accepted, so the refusal is OR8's) seen=yes
+scn_check=PASS (18 compared, 0 differ; seeds seen)

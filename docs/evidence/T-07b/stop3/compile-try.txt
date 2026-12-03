@@ -1,0 +1,17 @@
+# command: bash --norc docs/evidence/T-07/compile-try.sh docs/evidence/T-07b/stop3/f8_rows.c
+compile-try: ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0
+compile-try: docs/evidence/T-07b/stop3/f8_rows.c sha256 ece29234f3128e18561002e508546c3213cd89ce93ffe28394cf1f1c762d6cdf
+compile-try: docs/evidence/T-07b/stop3/f8_rows.c exit=0
+compile-try: overall=OK
+# exit=0
+# seed (the try can fail): a copy at build/t07b/ctry-seed/f8_rows.c with one line appended, 'static int seed_unused(void) { return 0; }' (-Wunused-function under -Werror); wanted: exit 1, overall=FAIL
+# command: bash --norc docs/evidence/T-07/compile-try.sh build/t07b/ctry-seed/f8_rows.c
+compile-try: ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0
+compile-try: build/t07b/ctry-seed/f8_rows.c sha256 da4a29c1976c8ad3ea6642d56ce02af06aec4e45d0780566043b3b40aff3e526
+build/t07b/ctry-seed/f8_rows.c:646:12: error: 'seed_unused' defined but not used [-Werror=unused-function]
+  646 | static int seed_unused(void) { return 0; }
+      |            ^~~~~~~~~~~
+cc1: all warnings being treated as errors
+compile-try: build/t07b/ctry-seed/f8_rows.c exit=1
+compile-try: overall=FAIL
+# exit=1

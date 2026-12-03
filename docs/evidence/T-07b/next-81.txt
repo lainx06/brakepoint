@@ -1,0 +1,12 @@
+number: 81
+date: 2026-12-03
+Card T-07b, stop 3b's suite after R347 (the new git line in locks/host-tools.lock, committed by the owner). Builder:
+Opus 5.5 / xhigh, same session. HEAD is the owner's commit of R347 (docs/tasks/T-07b.md and locks/host-tools.lock) or
+later. After a compaction, re-read this NEXT's copy, the card's rulings and the resume note before the next step
+(R339). R317 item 3: copy this NEXT verbatim into docs/evidence/T-07b/next-81.txt in your commit.
+1. Check `sha256sum /usr/bin/git` equals the lock's new line 11 and that no tracked file of yours changed since run 1.
+2. Suite run 2 (compgen first, R305 after); record it beside run 1 in suite-stop3b.txt; stop-3b.md's F-S3b-3 names
+   R347 and both runs. If run 2 fails, stop and hand off its record.
+3. Commit stop 3b by explicit path (next-80.txt and next-81.txt included). Ask the owner to type
+   ! tools/loop/handoff.sh docs/evidence/T-07b/stop-3b.md
+   and give the line for the lead, ending with "compaction: none" or "compaction: auto at <step>" (R254). Stop.

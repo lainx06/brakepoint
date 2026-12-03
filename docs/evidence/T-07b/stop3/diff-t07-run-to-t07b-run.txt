@@ -1,0 +1,82 @@
+$ diff -U0 docs/evidence/T-07/t07-run.sh docs/evidence/T-07b/t07b-run.sh
+--- docs/evidence/T-07/t07-run.sh	2026-12-01 18:28:35.351548542 -0500
++++ docs/evidence/T-07b/t07b-run.sh	2026-12-03 10:26:13.352171144 -0500
+@@ -2,3 +2,4 @@
+-# t07-run.sh: throwaway, not product code (T-07 stop 1; card scope 7; plan section 3 with R329). The `uses` file of
+-# docs/evidence/T-07/block-t07.sh: `bash docs/evidence/T-07/t07-run.sh t07n|t07t1|t07t2` boots that scratch image
+-# (~/t07-scratch/stop1/image-<x>, made by docs/evidence/T-07/build-t07.sh) once, with the matrix's QEMU command line
++# t07b-run.sh: throwaway, not product code (T-07b stop 3b; card scope 4; stop-3-design.md section (g) with R346). The
++# `uses` file of docs/evidence/T-07b/block-t07b.sh: `bash docs/evidence/T-07b/t07b-run.sh t07bn|t07bt` boots that
++# scratch image (~/t07b-scratch/stop3/image-<x>, made by docs/evidence/T-07b/build-t07b.sh) once, with the matrix's
++# QEMU command line
+@@ -7,8 +8,10 @@
+-# this run's folder; before QEMU starts it prints the word diff of the two command lines (R223). It is S-02's
+-# docs/evidence/S-02/q4b/e5-run-q4b.sh with T-07's images, build record and folders, and one step more after the
+-# boot: each "=== CRASHLAB KDUMP" section of the serial log is cut into <run>/ktrace/<row>.kev (checked against its
+-# KTRACE line's size and SHA-256), and each .kev is decoded twice with the SDP's host traceprinter (`traceprinter -f
+-# <kev> -o <txt>`, as `make ktrace-decode` does), both passes required equal; that step needs QNX_HOST (the owner's
+-# shell with the SDP loaded, R237 Q3) and is recorded in <run>/ktrace/decode.txt.
+-# Run folder ~/t07-scratch/stop1/runs/<x>-<UTC> (refused if it exists): image/ (copies of the three image files, checked
+-# against the build record), serial.log, qemu.stdout, qemu-line.txt, ref-qemu.txt, qemu-word-diff.txt, run.txt,
++# this run's folder; before QEMU starts it prints the word diff of the two command lines (R223). It is T-07's
++# docs/evidence/T-07/t07-run.sh with stop 3b's images, build record and folders, and three more checks of the build
++# record (A2's a2_manifest=PASS line, the HAM configuration equal to the committed file's, and the image's staged
++# configuration that one: R346's A5); like it, after the boot of the traced image (t07bt): each "=== CRASHLAB KDUMP"
++# section of the serial log is cut into <run>/ktrace/<row>.kev (checked against its KTRACE line's size and SHA-256), and
++# each .kev is decoded twice with the SDP's host traceprinter (`traceprinter -f <kev> -o <txt>`, as `make
++# ktrace-decode` does), both passes required equal; that step needs QNX_HOST (the owner's shell with the SDP loaded,
++# R237 Q3) and is recorded in <run>/ktrace/decode.txt.
++# Run folder ~/t07b-scratch/stop3/runs/<x>-<UTC> (refused if it exists): image/ (copies of the three image files,
++# checked against the build record), serial.log, qemu.stdout, qemu-line.txt, ref-qemu.txt, qemu-word-diff.txt, run.txt,
+@@ -21,2 +24,2 @@
+-S=$HOME/t07-scratch/stop1
+-B=$S/records/build-t07.txt
++S=$HOME/t07b-scratch/stop3
++B=$S/records/build-t07b.txt
+@@ -28,2 +31,2 @@
+-die() { echo "t07-run: STOPPED: $*"; exit 1; }
+-say() { echo "t07-run: $*"; }
++die() { echo "t07b-run: STOPPED: $*"; exit 1; }
++say() { echo "t07b-run: $*"; }
+@@ -41,2 +44,2 @@
+-[ $# = 1 ] && case $1 in t07n|t07t1|t07t2) true ;; *) false ;; esac \
+-  || die "usage: bash docs/evidence/T-07/t07-run.sh t07n|t07t1|t07t2"
++[ $# = 1 ] && case $1 in t07bn|t07bt) true ;; *) false ;; esac \
++  || die "usage: bash docs/evidence/T-07b/t07b-run.sh t07bn|t07bt"
+@@ -44 +47 @@
+-[ -f docs/evidence/T-07/t07-run.sh ] && [ -f "$REF" ] || die "run me from the repository root"
++[ -f docs/evidence/T-07b/t07b-run.sh ] && [ -f "$REF" ] || die "run me from the repository root"
+@@ -49,3 +52,3 @@
+-[ -s "$B" ] || die "no build record ~/t07-scratch/stop1/records/build-t07.txt (run build-t07.sh first)"
+-grep -qx 'build_t07=OK' "$B" || die "the build record does not end with build_t07=OK"
+-[ "$(tail -n 1 "$B")" = build_t07=OK ] || die "build_t07=OK is not the build record's last line"
++[ -s "$B" ] || die "no build record ~/t07b-scratch/stop3/records/build-t07b.txt (run build-t07b.sh first)"
++grep -qx 'build_t07b=OK' "$B" || die "the build record does not end with build_t07b=OK"
++[ "$(tail -n 1 "$B")" = build_t07b=OK ] || die "build_t07b=OK is not the build record's last line"
+@@ -57,0 +61,8 @@
++[ "$(grep -c -x 'a2_manifest=PASS' "$B")" = 1 ] && [ "$(grep -c '^a2_manifest=' "$B")" = 1 ] \
++  || die "the build record has not one a2_manifest=PASS line (A2)"
++cm=$(sed -n 's/^conf_manifest_sha256=\([0-9a-f]\{64\}\)$/\1/p' "$B")
++[ "$(grep -c '^conf_' "$B")" = 2 ] && [ "$(printf '%s\n' "$cm" | grep -c -x '[0-9a-f]\{64\}')" = 1 ] \
++  && [ "$(grep -c -x "conf_committed_sha256=$cm (target/image/ham.conf, the blob at the commit) conf_staged_sha256=$cm conf_equal=yes" "$B")" = 1 ] \
++  || die "the build record does not show the HAM configuration equal to the committed file (R346's A5)"
++[ "$(grep -c -x "${N}_conf_sha256=$cm" "$B")" = 1 ] && [ "$(grep -c "^${N}_conf_sha256=" "$B")" = 1 ] \
++  || die "the build record does not show $N's staged HAM configuration as the committed one in one line"
+@@ -63,2 +74,2 @@
+-say "$N: free disk under ~/t07-scratch/stop1: $((avail_kb / 1024 / 1024)) GiB; memory available: $((mem_kb / 1024 / 1024)) GiB"
+-[ "$avail_kb" -ge $((5 * 1024 * 1024)) ] || die "less than 5 GiB free under ~/t07-scratch/stop1"
++say "$N: free disk under ~/t07b-scratch/stop3: $((avail_kb / 1024 / 1024)) GiB; memory available: $((mem_kb / 1024 / 1024)) GiB"
++[ "$avail_kb" -ge $((5 * 1024 * 1024)) ] || die "less than 5 GiB free under ~/t07b-scratch/stop3"
+@@ -78 +89 @@
+-  echo "t07-run: T-07 stop 1 run record"
++  echo "t07b-run: T-07b stop 3b run record"
+@@ -83 +94 @@
+-  echo "t07_run_sh_sha256=$(sha256sum docs/evidence/T-07/t07-run.sh | cut -d' ' -f1)"
++  echo "t07b_run_sh_sha256=$(sha256sum docs/evidence/T-07b/t07b-run.sh | cut -d' ' -f1)"
+@@ -155 +166 @@
+-if [ "$N" != t07n ]; then
++if [ "$N" = t07bt ]; then
+@@ -195 +206 @@
+-say "$N: the readout (the builder, in the sandbox, after the block): python3 -I -B docs/evidence/T-07/readout.py --run $(tilde "$RUN") ..."
++say "$N: the readout (the builder, in the sandbox, after the block): python3 -I -B docs/evidence/T-07b/stop3/readout.py --rev <commit> --run $(tilde "$RUN") --run <the other boot's run folder>"
+# diff exit=1

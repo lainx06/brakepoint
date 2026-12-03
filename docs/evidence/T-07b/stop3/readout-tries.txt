@@ -1,0 +1,457 @@
+# command: python3 -I -B docs/evidence/T-07b/stop3/readout_tries.py
+readout_tries: input docs/evidence/T-07b/stop3/readout.py sha256=ab8aac53c70e8f6e3e95b0740497dbb1bc89c7d2f7cd9b64007d9e2f32b67fcf
+readout_tries: input docs/evidence/T-07b/e3/run/excerpt.txt sha256=1e278ed9b459f127dbfa6695671ccfc2c2d59049e6296c4b56a139e778bce5b2
+readout_tries: input docs/evidence/T-07b/e3/run/readout.txt sha256=55a01b94708cdd3964a3fd0a06070f5268a05c8bf03c6f09db8e1e69250a914a
+readout_tries: input docs/evidence/T-07b/e3/e3-ham.conf sha256=7b747f7881a3a1765aeca6afc4d9fd572f522719ce08654f01d28a69a67259e6
+readout_tries: input docs/evidence/T-07b/stop3/try-build-t07b.txt sha256=cf6c52d03293e2033c06f64d8c6ecb58e05cf89b6400cf2ebed70ce344caae12
+readout_tries: input docs/evidence/T-07b/ham-install-20261201.txt sha256=86573b18b6f95d3c4c6d73c47f6c61b65ea31fddd2434d8b893d4c35ba353dee
+readout_tries: input target/image/ham.conf sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a
+readout_tries: input docs/evidence/T-07b/stop3/rows/t07bn.txt sha256=1a2a4c07c13be6924aedcf3f383061b8a16824725958d0a951b5e6d645114078
+readout_tries: input docs/evidence/T-07b/stop3/rows/t07bt.txt sha256=dbe518ca2f18b744cdd7c9bc4fd8dcda89c7581c1fb66d3bac0e38bdbbc07bbd
+readout_tries: input docs/evidence/T-07b/stop3/f8_rows.c sha256=ece29234f3128e18561002e508546c3213cd89ce93ffe28394cf1f1c762d6cdf
+readout_tries: input target/runner/runner.c sha256=456f03f76950cde5a666936fc53a4a983684e704674684cf9b9afeeb9ae8d3ab
+readout_tries: input tests/host/sim_host.c sha256=6d634490094233df4a64fd5b61b439d520f1966ff720fc71cdfd2f6bd0a159ac
+readout_tries: input tests/host/test_t07b_runner_report.py sha256=c42dc477b4e0ff09305bc3d1432ecf79858a251ee465a2dddab815c546403b97
+readout_tries: this script sha256=df31624e2cf00656b61131b29609943f401334943dc9fc11c73534e98777a976
+== part 1: the readout's functions on E3's three real rows (docs/evidence/T-07b/e3/run/excerpt.txt)
+   excerpt lines read: 4343
+try real_pattern_CLIENT: met (27 real lines, 0 not matched)
+try real_pattern_CYCLE: met (1203 real lines, 0 not matched)
+try real_pattern_TRACE: met (1203 real lines, 0 not matched)
+try real_pattern_ACCEPT: met (1164 real lines, 0 not matched)
+try real_pattern_WRITER: met (9 real lines, 0 not matched)
+   e3a got:  killed=684057 new=696343 attach_log=1 died_lines=1 restarted_next=1 b=1 uid=1000 gid=1000 type=default__ctl client_lines=3 killed_uid=1000 killed_gid=1000 killed_type=default__ctl c=1 tick=129 d=1 c=131 regain_tick=178 max_lateness=665961 ham_motor_lines=0
+   e3a want: killed=684057 new=696343 attach_log=1 died_lines=1 restarted_next=1 b=1 uid=1000 gid=1000 type=default__ctl client_lines=3 killed_uid=1000 killed_gid=1000 killed_type=default__ctl c=1 tick=129 d=1 c=131 regain_tick=178 max_lateness=665961 ham_motor_lines=0
+try real_row_e3a: met (E3's committed readout record's values for e3a (R344: c = 131, 156, 186; R_regain 178, 228, 272))
+   e3b got:  killed=733209 new=737303 attach_log=1 died_lines=1 restarted_next=1 b=1 uid=1000 gid=1000 type=default__ctl client_lines=3 killed_uid=1000 killed_gid=1000 killed_type=default__ctl c=1 tick=154 d=1 c=156 regain_tick=228 max_lateness=251931 ham_motor_lines=0
+   e3b want: killed=733209 new=737303 attach_log=1 died_lines=1 restarted_next=1 b=1 uid=1000 gid=1000 type=default__ctl client_lines=3 killed_uid=1000 killed_gid=1000 killed_type=default__ctl c=1 tick=154 d=1 c=156 regain_tick=228 max_lateness=251931 ham_motor_lines=0
+try real_row_e3b: met (E3's committed readout record's values for e3b (R344: c = 131, 156, 186; R_regain 178, 228, 272))
+   e3c got:  killed=778265 new=782359 attach_log=1 died_lines=1 restarted_next=1 b=1 uid=1000 gid=1000 type=default__ctl client_lines=3 killed_uid=1000 killed_gid=1000 killed_type=default__ctl c=1 tick=184 d=1 c=186 regain_tick=272 max_lateness=892654 ham_motor_lines=0
+   e3c want: killed=778265 new=782359 attach_log=1 died_lines=1 restarted_next=1 b=1 uid=1000 gid=1000 type=default__ctl client_lines=3 killed_uid=1000 killed_gid=1000 killed_type=default__ctl c=1 tick=184 d=1 c=186 regain_tick=272 max_lateness=892654 ham_motor_lines=0
+try real_row_e3c: met (E3's committed readout record's values for e3c (R344: c = 131, 156, 186; R_regain 178, 228, 272))
+== part 2 and 3: the host-made logs and their seeds
+   A2 input: the SDP's usr/sbin/ham (~/qnx800/target/qnx/x86_64/...), sha256=60867c288306672def03a87e53cfd83fbf457872073fb3a17c57d454225283cb = HAM record line 51
+   A2 input: the SDP's usr/sbin/hamctrl (~/qnx800/target/qnx/x86_64/...), sha256=c2c8cb2c63927624e17b5178b4b19bd664d9f8029bdfcc5460f5106e60363b79 = HAM record line 53
+   A2 input: the SDP's usr/lib/libham.so.2 (~/qnx800/target/qnx/x86_64/...), sha256=08828cfae75e324816faf489d0838c1202b1bdef68c923ae6f13a4b14ba603a3 = HAM record line 47
+   the record: docs/evidence/T-07b/stop3/try-build-t07b.txt (144 lines) with its 16 staged-program lines and its manifest line set to the host-made files'
+   runner harness (case f8) lines: 7
+   sim_host replay-new lines taken: SCENARIO sha256=c25c276f734522d9d12f58ce4b2de34db86039986bcf | LAUNCH prefix=/dev/sim contract=5 plant=1d | FAULT 150 F8 signal=SIGKILL pgid=4321 sent=1 | SUMMARY ticks=400 trace=401 accept=0 writer=0 stall=0 log=0 
+try forms: met (4995 host-made lines of the checked kinds: real 4908, harness 12, sim_host 4, source 71; 0 forms not seen)
+try seed_base: met (the base logs: every F8 row as R328 item 1 wants it; want [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] got [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+      TRIAL inputs=OK (0 problems)
+      TRIAL conf committed target/image/ham.conf sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a
+      TRIAL conf manifest stage/ham.conf sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+      TRIAL conf t07bn ham.conf dump sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+      TRIAL conf t07bn HAMSTART conf_sha256 sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+      TRIAL conf f8a HAM line conf_sha256 sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+      TRIAL conf f8b HAM line conf_sha256 sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+      TRIAL conf f8c HAM line conf_sha256 sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+      TRIAL conf t07bt ham.conf dump sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+      TRIAL conf t07bt HAMSTART conf_sha256 sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+      TRIAL conf f8t HAM line conf_sha256 sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+      TRIAL conf=1
+      TRIAL boot t07bn ham_pid=578261 hamstart_result=OK hamstart_ms=53 hamstop=[HAMSTOP rc=0 ham_gone=1] setup=[SETUP verb=start rc=0 | SETUP verb=stop rc=0] lab_test_rc=0 ham_log_lines=48 ham_log_bytes_equal=1 leftover_lines=0 ham_motor_lines_in_log=0
+      TRIAL boot t07bt ham_pid=978261 hamstart_result=OK hamstart_ms=53 hamstop=[HAMSTOP rc=0 ham_gone=1] setup=[SETUP verb=start rc=0 | SETUP verb=stop rc=0] lab_test_rc=none ham_log_lines=20 ham_log_bytes_equal=1 leftover_lines=0 ham_motor_lines_in_log=0
+      TRIAL F8ROW f8a boot=t07bn N=120 killed_pid=614650 complete=1 ham_ran=1 ham_motor_open=0
+      TRIAL   (h) f8a ham_motor_open=0 open_lines=0 pids=none types=none
+      TRIAL   (a) f8a ham_restart=1 new_pid=618744 died_lines=1 restarted_next=1 launch_records=1 ppid_is_ham=1 result=exec
+      TRIAL   (b) f8a client=1 new_pid=618744 uid=1000 gid=1000 type=default__ctl client_lines=3 killed_uid=1000 killed_gid=1000 killed_type=default__ctl
+      TRIAL   (c) f8a writer=1 tick=123
+      TRIAL   (d) f8a accept=1 c=125
+      TRIAL   data f8a c_minus_N=5 regain_tick=193 regain_margin=68 fault_after_cycle_N=1 max_lateness_ns_N_to_c=506000 runner_end_rc=0 row_runner_rc=0 row_launch_records=1 row_leftover=0 leftover_lines=0 exit_controller=signaled:9 exit_user_gone=1 exit_group_gone=1 exit_escaped_pid=none exit_timeout=0 exit_restarted_pid=618744 exit_restarted_gone=1 ham_attach_rc=0 ham_detach_rc=0 ham_restarted_pid=6187
+      TRIAL F8ROW f8b boot=t07bn N=150 killed_pid=714650 complete=1 ham_ran=1 ham_motor_open=0
+      TRIAL   (h) f8b ham_motor_open=0 open_lines=0 pids=none types=none
+      TRIAL   (a) f8b ham_restart=1 new_pid=718744 died_lines=1 restarted_next=1 launch_records=1 ppid_is_ham=1 result=exec
+      TRIAL   (b) f8b client=1 new_pid=718744 uid=1000 gid=1000 type=default__ctl client_lines=3 killed_uid=1000 killed_gid=1000 killed_type=default__ctl
+      TRIAL   (c) f8b writer=1 tick=153
+      TRIAL   (d) f8b accept=1 c=155
+      TRIAL   data f8b c_minus_N=5 regain_tick=223 regain_margin=68 fault_after_cycle_N=1 max_lateness_ns_N_to_c=506000 runner_end_rc=0 row_runner_rc=0 row_launch_records=1 row_leftover=0 leftover_lines=0 exit_controller=signaled:9 exit_user_gone=1 exit_group_gone=1 exit_escaped_pid=none exit_timeout=0 exit_restarted_pid=718744 exit_restarted_gone=1 ham_attach_rc=0 ham_detach_rc=0 ham_restarted_pid=7187
+      TRIAL F8ROW f8c boot=t07bn N=180 killed_pid=814650 complete=1 ham_ran=1 ham_motor_open=0
+      TRIAL   (h) f8c ham_motor_open=0 open_lines=0 pids=none types=none
+      TRIAL   (a) f8c ham_restart=1 new_pid=818744 died_lines=1 restarted_next=1 launch_records=1 ppid_is_ham=1 result=exec
+      TRIAL   (b) f8c client=1 new_pid=818744 uid=1000 gid=1000 type=default__ctl client_lines=3 killed_uid=1000 killed_gid=1000 killed_type=default__ctl
+      TRIAL   (c) f8c writer=1 tick=183
+      TRIAL   (d) f8c accept=1 c=185
+      TRIAL   data f8c c_minus_N=5 regain_tick=253 regain_margin=68 fault_after_cycle_N=1 max_lateness_ns_N_to_c=506000 runner_end_rc=0 row_runner_rc=0 row_launch_records=1 row_leftover=0 leftover_lines=0 exit_controller=signaled:9 exit_user_gone=1 exit_group_gone=1 exit_escaped_pid=none exit_timeout=0 exit_restarted_pid=818744 exit_restarted_gone=1 ham_attach_rc=0 ham_detach_rc=0 ham_restarted_pid=8187
+      TRIAL F8ROW f8t boot=t07bt N=150 killed_pid=914650 complete=1 ham_ran=1 ham_motor_open=0
+      TRIAL   (h) f8t ham_motor_open=0 open_lines=0 pids=none types=none
+      TRIAL   (a) f8t ham_restart=1 new_pid=918744 died_lines=1 restarted_next=1 launch_records=1 ppid_is_ham=1 result=exec
+      TRIAL   (b) f8t client=1 new_pid=918744 uid=1000 gid=1000 type=default__ctl client_lines=3 killed_uid=1000 killed_gid=1000 killed_type=default__ctl
+      TRIAL   (c) f8t writer=1 tick=153
+      TRIAL   (d) f8t accept=1 c=155
+      TRIAL   data f8t c_minus_N=5 regain_tick=223 regain_margin=68 fault_after_cycle_N=1 max_lateness_ns_N_to_c=506000 runner_end_rc=0 row_runner_rc=0 row_launch_records=1 row_leftover=0 leftover_lines=0 exit_controller=signaled:9 exit_user_gone=1 exit_group_gone=1 exit_escaped_pid=none exit_timeout=0 exit_restarted_pid=918744 exit_restarted_gone=1 ham_attach_rc=0 ham_detach_rc=0 ham_restarted_pid=9187
+      TRIAL   data f8t ktrace=[KTRACE row=f8t state=ok tracelogger_exit=143 kev_bytes=2101248 kev_sha256=7777777777777777777777777777777777777777777777777777777777777777 tracelogger_prio=34] decode=[none]
+      TRIAL refusal f8x2 boot=t07bn scenario=f8-150.scn fault=F2:150 runner_rc=2 want=2 same=yes runner_section_lines=0 simd_section=absent
+      TRIAL refusal f8v4 boot=t07bn scenario=f8v4-150.scn fault=none runner_rc=2 want=2 same=yes runner_section_lines=0 simd_section=absent
+try seed_client_type_other: met ((b): f8b's restarted pid's WRITER open and CLIENT lines carry type default__ham__run__ctl (not a HAM type); want [TRIAL A5=FAIL rows=f8b] got [TRIAL A5=FAIL rows=f8b] rc=0)
+try seed_client_type_one_line: met ((b): f8b's restarted pid's log CLIENT line alone carries another type; want [TRIAL A5=FAIL rows=f8b] got [TRIAL A5=FAIL rows=f8b] rc=0)
+try seed_client_root: met ((b): f8b's restarted pid's WRITER open and CLIENT lines say uid 0 gid 0; want [TRIAL A5=FAIL rows=f8b] got [TRIAL A5=FAIL rows=f8b] rc=0)
+try seed_no_writer: met ((c): f8b's restarted pid's WRITER open line removed; want [TRIAL A5=FAIL rows=f8b] got [TRIAL A5=FAIL rows=f8b] rc=0)
+try seed_client_access_r: met ((c): f8b's restarted pid's motor CLIENT line says access=r; want [TRIAL A5=FAIL rows=f8b] got [TRIAL A5=FAIL rows=f8b] rc=0)
+try seed_client_tick_other: met ((c): f8b's restarted pid's motor CLIENT line says tick 152, its WRITER open 153; want [TRIAL A5=FAIL rows=f8b] got [TRIAL A5=FAIL rows=f8b] rc=0)
+try seed_accept_at_N_after_open: met ((d): f8b's ACCEPT lines after tick 150 removed and an ACCEPT of tick 150 placed after the restarted pid's opens; want [TRIAL A5=FAIL rows=f8b] got [TRIAL A5=FAIL rows=f8b] rc=0)
+try seed_incomplete_and_client_other: met (R346: f8b's SUMMARY says complete=0 and its restarted pid's type differs (an incomplete row is not a FAIL); want [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b] got [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b] rc=0)
+try seed_no_accept_after_N: met ((d): f8b's ACCEPT lines after tick 150 removed; want [TRIAL A5=FAIL rows=f8b] got [TRIAL A5=FAIL rows=f8b] rc=0)
+try seed_writer_close_before_accept: met ((d): a WRITER close right after f8b's restarted pid's opens; want [TRIAL A5=FAIL rows=f8b] got [TRIAL A5=FAIL rows=f8b] rc=0)
+try seed_new_pid_equal_killed: met ((a): f8b's restarted pid is the killed pid in simd's lines and the launcher's record; want [TRIAL A5=FAIL rows=f8b] got [TRIAL A5=FAIL rows=f8b] rc=0)
+try seed_no_restarted: met ((a): f8b's Restarted: line (the line after its entity 'died' line) removed from HAM's log; want [TRIAL A5=FAIL rows=f8b] got [TRIAL A5=FAIL rows=f8b] rc=0)
+try seed_restarted_not_next: met ((a): a line between f8b's entity 'died' line and its Restarted: line; want [TRIAL A5=FAIL rows=f8b] got [TRIAL A5=FAIL rows=f8b] rc=0)
+try seed_died_twice: met ((a): f8b's entity 'died' line twice in HAM's log; want [TRIAL A5=FAIL rows=f8b] got [TRIAL A5=FAIL rows=f8b] rc=0)
+try seed_launcher_refused: met ((a): f8b's launcher record says result=refused:transition; want [TRIAL A5=FAIL rows=f8b] got [TRIAL A5=FAIL rows=f8b] rc=0)
+try seed_launcher_ppid_other: met ((a): f8b's launcher record's ppid is not HAM's pid; want [TRIAL A5=FAIL rows=f8b] got [TRIAL A5=FAIL rows=f8b] rc=0)
+try seed_hamstart_failed: met (HAMSTART says result=spawn_refused (its pid kept): HAM's pid is unknown, so (a) fails in every t07bn row; want [TRIAL A5=FAIL rows=f8a,f8b,f8c] got [TRIAL A5=FAIL rows=f8a,f8b,f8c] rc=0)
+try seed_fail_t07bt: met ((b) in the traced boot: f8t's restarted pid's lines say uid 0 gid 0; want [TRIAL A5=FAIL rows=f8t] got [TRIAL A5=FAIL rows=f8t] rc=0)
+try seed_fail_and_incomplete: met (R332 Q-L4: f8a's client type differs (FAIL) and f8c's SUMMARY says complete=0; want [TRIAL A5=FAIL rows=f8a] got [TRIAL A5=FAIL rows=f8a] rc=0)
+try seed_launcher_record_missing: met (complete: HAM's log shows f8b's restart but its launcher section has no HAMLAUNCH line; want [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b] got [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b] rc=0)
+try seed_summary_complete0: met (complete: f8b's SUMMARY says complete=0; want [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b] got [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b] rc=0)
+      TRIAL inputs=OK (0 problems)
+      TRIAL conf committed target/image/ham.conf sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a
+      TRIAL conf manifest stage/ham.conf sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+      TRIAL conf t07bn ham.conf dump sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+      TRIAL conf t07bn HAMSTART conf_sha256 sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+      TRIAL conf f8a HAM line conf_sha256 sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+      TRIAL conf f8b HAM line conf_sha256 sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+      TRIAL conf f8c HAM line conf_sha256 sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+      TRIAL conf t07bt ham.conf dump sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+      TRIAL conf t07bt HAMSTART conf_sha256 sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+      TRIAL conf f8t HAM line conf_sha256 sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+      TRIAL conf=1
+      TRIAL boot t07bn ham_pid=578261 hamstart_result=OK hamstart_ms=53 hamstop=[HAMSTOP rc=0 ham_gone=1] setup=[SETUP verb=start rc=0 | SETUP verb=stop rc=0] lab_test_rc=0 ham_log_lines=48 ham_log_bytes_equal=1 leftover_lines=0 ham_motor_lines_in_log=0
+      TRIAL boot t07bt ham_pid=978261 hamstart_result=OK hamstart_ms=53 hamstop=[HAMSTOP rc=0 ham_gone=1] setup=[SETUP verb=start rc=0 | SETUP verb=stop rc=0] lab_test_rc=none ham_log_lines=20 ham_log_bytes_equal=1 leftover_lines=0 ham_motor_lines_in_log=0
+      TRIAL F8ROW f8a boot=t07bn N=120 killed_pid=614650 complete=1 ham_ran=1 ham_motor_open=0
+      TRIAL   (h) f8a ham_motor_open=0 open_lines=0 pids=none types=none
+      TRIAL   (a) f8a ham_restart=1 new_pid=618744 died_lines=1 restarted_next=1 launch_records=1 ppid_is_ham=1 result=exec
+      TRIAL   (b) f8a client=1 new_pid=618744 uid=1000 gid=1000 type=default__ctl client_lines=3 killed_uid=1000 killed_gid=1000 killed_type=default__ctl
+      TRIAL   (c) f8a writer=1 tick=123
+      TRIAL   (d) f8a accept=1 c=125
+      TRIAL   data f8a c_minus_N=5 regain_tick=193 regain_margin=68 fault_after_cycle_N=1 max_lateness_ns_N_to_c=506000 runner_end_rc=0 row_runner_rc=0 row_launch_records=1 row_leftover=0 leftover_lines=0 exit_controller=signaled:9 exit_user_gone=1 exit_group_gone=1 exit_escaped_pid=none exit_timeout=0 exit_restarted_pid=618744 exit_restarted_gone=1 ham_attach_rc=0 ham_detach_rc=0 ham_restarted_pid=6187
+      TRIAL F8ROW f8b boot=t07bn N=150 killed_pid=714650 complete=0 ham_ran=1 ham_motor_open=0
+      TRIAL   (h) f8b ham_motor_open=0 open_lines=0 pids=none types=none
+      TRIAL   (a) f8b ham_restart=1 new_pid=718744 died_lines=1 restarted_next=1 launch_records=1 ppid_is_ham=1 result=exec
+      TRIAL   (b) f8b client=1 new_pid=718744 uid=1000 gid=1000 type=default__ctl client_lines=3 killed_uid=1000 killed_gid=1000 killed_type=default__ctl
+      TRIAL   (c) f8b writer=1 tick=153
+      TRIAL   (d) f8b accept=1 c=155
+      TRIAL   data f8b c_minus_N=5 regain_tick=223 regain_margin=68 fault_after_cycle_N=1 max_lateness_ns_N_to_c=506000 runner_end_rc=0 row_runner_rc=0 row_launch_records=1 row_leftover=0 leftover_lines=0 exit_controller=signaled:9 exit_user_gone=1 exit_group_gone=1 exit_escaped_pid=none exit_timeout=0 exit_restarted_pid=718744 exit_restarted_gone=1 ham_attach_rc=0 ham_detach_rc=0 ham_restarted_pid=7187
+      TRIAL   why f8b complete: simd's section does not end with SUMMARY ... complete=1
+      TRIAL F8ROW f8c boot=t07bn N=180 killed_pid=814650 complete=1 ham_ran=1 ham_motor_open=0
+      TRIAL   (h) f8c ham_motor_open=0 open_lines=0 pids=none types=none
+      TRIAL   (a) f8c ham_restart=1 new_pid=818744 died_lines=1 restarted_next=1 launch_records=1 ppid_is_ham=1 result=exec
+      TRIAL   (b) f8c client=1 new_pid=818744 uid=1000 gid=1000 type=default__ctl client_lines=3 killed_uid=1000 killed_gid=1000 killed_type=default__ctl
+      TRIAL   (c) f8c writer=1 tick=183
+      TRIAL   (d) f8c accept=1 c=185
+      TRIAL   data f8c c_minus_N=5 regain_tick=253 regain_margin=68 fault_after_cycle_N=1 max_lateness_ns_N_to_c=506000 runner_end_rc=0 row_runner_rc=0 row_launch_records=1 row_leftover=0 leftover_lines=0 exit_controller=signaled:9 exit_user_gone=1 exit_group_gone=1 exit_escaped_pid=none exit_timeout=0 exit_restarted_pid=818744 exit_restarted_gone=1 ham_attach_rc=0 ham_detach_rc=0 ham_restarted_pid=8187
+      TRIAL F8ROW f8t boot=t07bt N=150 killed_pid=914650 complete=1 ham_ran=1 ham_motor_open=0
+      TRIAL   (h) f8t ham_motor_open=0 open_lines=0 pids=none types=none
+      TRIAL   (a) f8t ham_restart=1 new_pid=918744 died_lines=1 restarted_next=1 launch_records=1 ppid_is_ham=1 result=exec
+      TRIAL   (b) f8t client=1 new_pid=918744 uid=1000 gid=1000 type=default__ctl client_lines=3 killed_uid=1000 killed_gid=1000 killed_type=default__ctl
+      TRIAL   (c) f8t writer=1 tick=153
+      TRIAL   (d) f8t accept=1 c=155
+      TRIAL   data f8t c_minus_N=5 regain_tick=223 regain_margin=68 fault_after_cycle_N=1 max_lateness_ns_N_to_c=506000 runner_end_rc=0 row_runner_rc=0 row_launch_records=1 row_leftover=0 leftover_lines=0 exit_controller=signaled:9 exit_user_gone=1 exit_group_gone=1 exit_escaped_pid=none exit_timeout=0 exit_restarted_pid=918744 exit_restarted_gone=1 ham_attach_rc=0 ham_detach_rc=0 ham_restarted_pid=9187
+      TRIAL   data f8t ktrace=[KTRACE row=f8t state=ok tracelogger_exit=143 kev_bytes=2101248 kev_sha256=7777777777777777777777777777777777777777777777777777777777777777 tracelogger_prio=34] decode=[none]
+      TRIAL refusal f8x2 boot=t07bn scenario=f8-150.scn fault=F2:150 runner_rc=2 want=2 same=yes runner_section_lines=0 simd_section=absent
+      TRIAL refusal f8v4 boot=t07bn scenario=f8v4-150.scn fault=none runner_rc=2 want=2 same=yes runner_section_lines=0 simd_section=absent
+try seed_two_incomplete: met (complete: f8b's and f8c's SUMMARY say complete=0 (two passing rows left); want [TRIAL A5=INCONCLUSIVE rows=f8b,f8c] got [TRIAL A5=INCONCLUSIVE rows=f8b,f8c] rc=0)
+try seed_arm_not_ok: met (complete: f8b's ARM line says result=FAILED; want [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b] got [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b] rc=0)
+try seed_arm_f2: met (complete: f8b's ARM line names fault=F2; want [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b] got [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b] rc=0)
+try seed_arm_other_tick: met (complete: f8b's ARM line says at_tick=151; want [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b] got [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b] rc=0)
+try seed_ham_attach_rc1: met (complete: f8b's HAM line says attach_rc=1; want [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b] got [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b] rc=0)
+try seed_ham_policy0: met (complete: f8b's HAM line says policy_enforced=0; want [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b] got [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b] rc=0)
+try seed_ham_entity_other: met (complete: f8b's HAM line names entity f8f8c; want [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b] got [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b] rc=0)
+try seed_ham_line_missing: met (complete: f8b's HAM line removed; want [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b] got [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b] rc=0)
+try seed_fault_f2_extra: met (complete: an F2 FAULT line in f8b's simd section beside its F8 line; want [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b] got [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b] rc=0)
+try seed_two_f8_faults: met (complete: a second F8 FAULT line in f8b's simd section; want [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b] got [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b] rc=0)
+try seed_fault_sent0: met (complete: f8b's F8 FAULT line says sent=0; want [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b] got [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b] rc=0)
+try seed_row_missing: met (complete: f8c's runner and simd sections removed; want [TRIAL A5=PASS rows=f8a,f8b,f8t others=f8c] got [TRIAL A5=PASS rows=f8a,f8b,f8t others=f8c] rc=0)
+try seed_runner_exit_nonzero: met (R340: f8b's runner ends rc=3 (END line and ROW) with user_gone=0 and an escaped pid, every record present: complete=1 still; want [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] got [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+      TRIAL inputs=OK (0 problems)
+      TRIAL conf committed target/image/ham.conf sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a
+      TRIAL conf manifest stage/ham.conf sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+      TRIAL conf t07bn ham.conf dump sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+      TRIAL conf t07bn HAMSTART conf_sha256 sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+      TRIAL conf f8a HAM line conf_sha256 sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+      TRIAL conf f8b HAM line conf_sha256 sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+      TRIAL conf f8c HAM line conf_sha256 sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+      TRIAL conf t07bt ham.conf dump sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+      TRIAL conf t07bt HAMSTART conf_sha256 sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+      TRIAL conf f8t HAM line conf_sha256 sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+      TRIAL conf=1
+      TRIAL boot t07bn ham_pid=578261 hamstart_result=OK hamstart_ms=53 hamstop=[HAMSTOP rc=0 ham_gone=1] setup=[SETUP verb=start rc=0 | SETUP verb=stop rc=0] lab_test_rc=0 ham_log_lines=48 ham_log_bytes_equal=1 leftover_lines=0 ham_motor_lines_in_log=0
+      TRIAL boot t07bt ham_pid=978261 hamstart_result=OK hamstart_ms=53 hamstop=[HAMSTOP rc=0 ham_gone=1] setup=[SETUP verb=start rc=0 | SETUP verb=stop rc=0] lab_test_rc=none ham_log_lines=20 ham_log_bytes_equal=1 leftover_lines=0 ham_motor_lines_in_log=0
+      TRIAL F8ROW f8a boot=t07bn N=120 killed_pid=614650 complete=1 ham_ran=1 ham_motor_open=0
+      TRIAL   (h) f8a ham_motor_open=0 open_lines=0 pids=none types=none
+      TRIAL   (a) f8a ham_restart=1 new_pid=618744 died_lines=1 restarted_next=1 launch_records=1 ppid_is_ham=1 result=exec
+      TRIAL   (b) f8a client=1 new_pid=618744 uid=1000 gid=1000 type=default__ctl client_lines=3 killed_uid=1000 killed_gid=1000 killed_type=default__ctl
+      TRIAL   (c) f8a writer=1 tick=123
+      TRIAL   (d) f8a accept=1 c=125
+      TRIAL   data f8a c_minus_N=5 regain_tick=193 regain_margin=68 fault_after_cycle_N=1 max_lateness_ns_N_to_c=506000 runner_end_rc=0 row_runner_rc=0 row_launch_records=1 row_leftover=0 leftover_lines=0 exit_controller=signaled:9 exit_user_gone=1 exit_group_gone=1 exit_escaped_pid=none exit_timeout=0 exit_restarted_pid=618744 exit_restarted_gone=1 ham_attach_rc=0 ham_detach_rc=0 ham_restarted_pid=6187
+      TRIAL F8ROW f8b boot=t07bn N=150 killed_pid=714650 complete=1 ham_ran=1 ham_motor_open=0
+      TRIAL   (h) f8b ham_motor_open=0 open_lines=0 pids=none types=none
+      TRIAL   (a) f8b ham_restart=1 new_pid=718744 died_lines=1 restarted_next=1 launch_records=1 ppid_is_ham=1 result=exec
+      TRIAL   (b) f8b client=1 new_pid=718744 uid=1000 gid=1000 type=default__ctl client_lines=3 killed_uid=1000 killed_gid=1000 killed_type=default__ctl
+      TRIAL   (c) f8b writer=1 tick=153
+      TRIAL   (d) f8b accept=1 c=155
+      TRIAL   data f8b c_minus_N=5 regain_tick=223 regain_margin=68 fault_after_cycle_N=1 max_lateness_ns_N_to_c=506000 runner_end_rc=3 row_runner_rc=3 row_launch_records=1 row_leftover=0 leftover_lines=0 exit_controller=signaled:9 exit_user_gone=0 exit_group_gone=1 exit_escaped_pid=718744 exit_timeout=0 exit_restarted_pid=718744 exit_restarted_gone=1 ham_attach_rc=0 ham_detach_rc=0 ham_restarted_pid=71
+      TRIAL F8ROW f8c boot=t07bn N=180 killed_pid=814650 complete=1 ham_ran=1 ham_motor_open=0
+      TRIAL   (h) f8c ham_motor_open=0 open_lines=0 pids=none types=none
+      TRIAL   (a) f8c ham_restart=1 new_pid=818744 died_lines=1 restarted_next=1 launch_records=1 ppid_is_ham=1 result=exec
+      TRIAL   (b) f8c client=1 new_pid=818744 uid=1000 gid=1000 type=default__ctl client_lines=3 killed_uid=1000 killed_gid=1000 killed_type=default__ctl
+      TRIAL   (c) f8c writer=1 tick=183
+      TRIAL   (d) f8c accept=1 c=185
+      TRIAL   data f8c c_minus_N=5 regain_tick=253 regain_margin=68 fault_after_cycle_N=1 max_lateness_ns_N_to_c=506000 runner_end_rc=0 row_runner_rc=0 row_launch_records=1 row_leftover=0 leftover_lines=0 exit_controller=signaled:9 exit_user_gone=1 exit_group_gone=1 exit_escaped_pid=none exit_timeout=0 exit_restarted_pid=818744 exit_restarted_gone=1 ham_attach_rc=0 ham_detach_rc=0 ham_restarted_pid=8187
+      TRIAL F8ROW f8t boot=t07bt N=150 killed_pid=914650 complete=1 ham_ran=1 ham_motor_open=0
+      TRIAL   (h) f8t ham_motor_open=0 open_lines=0 pids=none types=none
+      TRIAL   (a) f8t ham_restart=1 new_pid=918744 died_lines=1 restarted_next=1 launch_records=1 ppid_is_ham=1 result=exec
+      TRIAL   (b) f8t client=1 new_pid=918744 uid=1000 gid=1000 type=default__ctl client_lines=3 killed_uid=1000 killed_gid=1000 killed_type=default__ctl
+      TRIAL   (c) f8t writer=1 tick=153
+      TRIAL   (d) f8t accept=1 c=155
+      TRIAL   data f8t c_minus_N=5 regain_tick=223 regain_margin=68 fault_after_cycle_N=1 max_lateness_ns_N_to_c=506000 runner_end_rc=0 row_runner_rc=0 row_launch_records=1 row_leftover=0 leftover_lines=0 exit_controller=signaled:9 exit_user_gone=1 exit_group_gone=1 exit_escaped_pid=none exit_timeout=0 exit_restarted_pid=918744 exit_restarted_gone=1 ham_attach_rc=0 ham_detach_rc=0 ham_restarted_pid=9187
+      TRIAL   data f8t ktrace=[KTRACE row=f8t state=ok tracelogger_exit=143 kev_bytes=2101248 kev_sha256=7777777777777777777777777777777777777777777777777777777777777777 tracelogger_prio=34] decode=[none]
+      TRIAL refusal f8x2 boot=t07bn scenario=f8-150.scn fault=F2:150 runner_rc=2 want=2 same=yes runner_section_lines=0 simd_section=absent
+      TRIAL refusal f8v4 boot=t07bn scenario=f8v4-150.scn fault=none runner_rc=2 want=2 same=yes runner_section_lines=0 simd_section=absent
+try seed_detach_failed: met (data: f8b's ham_detach_name call says rc=-1; want [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] got [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try seed_refusal_rc0: met (data: f8x2's ROW line says runner_rc=0 (its refusal line then says same=no); want [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] got [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+      TRIAL inputs=OK (0 problems)
+      TRIAL conf committed target/image/ham.conf sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a
+      TRIAL conf manifest stage/ham.conf sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+      TRIAL conf t07bn ham.conf dump sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+      TRIAL conf t07bn HAMSTART conf_sha256 sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+      TRIAL conf f8a HAM line conf_sha256 sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+      TRIAL conf f8b HAM line conf_sha256 sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+      TRIAL conf f8c HAM line conf_sha256 sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+      TRIAL conf t07bt ham.conf dump sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+      TRIAL conf t07bt HAMSTART conf_sha256 sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+      TRIAL conf f8t HAM line conf_sha256 sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+      TRIAL conf=1
+      TRIAL boot t07bn ham_pid=578261 hamstart_result=OK hamstart_ms=53 hamstop=[HAMSTOP rc=0 ham_gone=1] setup=[SETUP verb=start rc=0 | SETUP verb=stop rc=0] lab_test_rc=0 ham_log_lines=48 ham_log_bytes_equal=1 leftover_lines=0 ham_motor_lines_in_log=0
+      TRIAL boot t07bt ham_pid=978261 hamstart_result=OK hamstart_ms=53 hamstop=[HAMSTOP rc=0 ham_gone=1] setup=[SETUP verb=start rc=0 | SETUP verb=stop rc=0] lab_test_rc=none ham_log_lines=20 ham_log_bytes_equal=1 leftover_lines=0 ham_motor_lines_in_log=0
+      TRIAL F8ROW f8a boot=t07bn N=120 killed_pid=614650 complete=1 ham_ran=1 ham_motor_open=0
+      TRIAL   (h) f8a ham_motor_open=0 open_lines=0 pids=none types=none
+      TRIAL   (a) f8a ham_restart=1 new_pid=618744 died_lines=1 restarted_next=1 launch_records=1 ppid_is_ham=1 result=exec
+      TRIAL   (b) f8a client=1 new_pid=618744 uid=1000 gid=1000 type=default__ctl client_lines=3 killed_uid=1000 killed_gid=1000 killed_type=default__ctl
+      TRIAL   (c) f8a writer=1 tick=123
+      TRIAL   (d) f8a accept=1 c=125
+      TRIAL   data f8a c_minus_N=5 regain_tick=193 regain_margin=68 fault_after_cycle_N=1 max_lateness_ns_N_to_c=506000 runner_end_rc=0 row_runner_rc=0 row_launch_records=1 row_leftover=0 leftover_lines=0 exit_controller=signaled:9 exit_user_gone=1 exit_group_gone=1 exit_escaped_pid=none exit_timeout=0 exit_restarted_pid=618744 exit_restarted_gone=1 ham_attach_rc=0 ham_detach_rc=0 ham_restarted_pid=6187
+      TRIAL F8ROW f8b boot=t07bn N=150 killed_pid=714650 complete=1 ham_ran=1 ham_motor_open=0
+      TRIAL   (h) f8b ham_motor_open=0 open_lines=0 pids=none types=none
+      TRIAL   (a) f8b ham_restart=1 new_pid=718744 died_lines=1 restarted_next=1 launch_records=1 ppid_is_ham=1 result=exec
+      TRIAL   (b) f8b client=1 new_pid=718744 uid=1000 gid=1000 type=default__ctl client_lines=3 killed_uid=1000 killed_gid=1000 killed_type=default__ctl
+      TRIAL   (c) f8b writer=1 tick=153
+      TRIAL   (d) f8b accept=1 c=155
+      TRIAL   data f8b c_minus_N=5 regain_tick=223 regain_margin=68 fault_after_cycle_N=1 max_lateness_ns_N_to_c=506000 runner_end_rc=0 row_runner_rc=0 row_launch_records=1 row_leftover=0 leftover_lines=0 exit_controller=signaled:9 exit_user_gone=1 exit_group_gone=1 exit_escaped_pid=none exit_timeout=0 exit_restarted_pid=718744 exit_restarted_gone=1 ham_attach_rc=0 ham_detach_rc=0 ham_restarted_pid=7187
+      TRIAL F8ROW f8c boot=t07bn N=180 killed_pid=814650 complete=1 ham_ran=1 ham_motor_open=0
+      TRIAL   (h) f8c ham_motor_open=0 open_lines=0 pids=none types=none
+      TRIAL   (a) f8c ham_restart=1 new_pid=818744 died_lines=1 restarted_next=1 launch_records=1 ppid_is_ham=1 result=exec
+      TRIAL   (b) f8c client=1 new_pid=818744 uid=1000 gid=1000 type=default__ctl client_lines=3 killed_uid=1000 killed_gid=1000 killed_type=default__ctl
+      TRIAL   (c) f8c writer=1 tick=183
+      TRIAL   (d) f8c accept=1 c=185
+      TRIAL   data f8c c_minus_N=5 regain_tick=253 regain_margin=68 fault_after_cycle_N=1 max_lateness_ns_N_to_c=506000 runner_end_rc=0 row_runner_rc=0 row_launch_records=1 row_leftover=0 leftover_lines=0 exit_controller=signaled:9 exit_user_gone=1 exit_group_gone=1 exit_escaped_pid=none exit_timeout=0 exit_restarted_pid=818744 exit_restarted_gone=1 ham_attach_rc=0 ham_detach_rc=0 ham_restarted_pid=8187
+      TRIAL F8ROW f8t boot=t07bt N=150 killed_pid=914650 complete=1 ham_ran=1 ham_motor_open=0
+      TRIAL   (h) f8t ham_motor_open=0 open_lines=0 pids=none types=none
+      TRIAL   (a) f8t ham_restart=1 new_pid=918744 died_lines=1 restarted_next=1 launch_records=1 ppid_is_ham=1 result=exec
+      TRIAL   (b) f8t client=1 new_pid=918744 uid=1000 gid=1000 type=default__ctl client_lines=3 killed_uid=1000 killed_gid=1000 killed_type=default__ctl
+      TRIAL   (c) f8t writer=1 tick=153
+      TRIAL   (d) f8t accept=1 c=155
+      TRIAL   data f8t c_minus_N=5 regain_tick=223 regain_margin=68 fault_after_cycle_N=1 max_lateness_ns_N_to_c=506000 runner_end_rc=0 row_runner_rc=0 row_launch_records=1 row_leftover=0 leftover_lines=0 exit_controller=signaled:9 exit_user_gone=1 exit_group_gone=1 exit_escaped_pid=none exit_timeout=0 exit_restarted_pid=918744 exit_restarted_gone=1 ham_attach_rc=0 ham_detach_rc=0 ham_restarted_pid=9187
+      TRIAL   data f8t ktrace=[KTRACE row=f8t state=ok tracelogger_exit=143 kev_bytes=2101248 kev_sha256=7777777777777777777777777777777777777777777777777777777777777777 tracelogger_prio=34] decode=[none]
+      TRIAL refusal f8x2 boot=t07bn scenario=f8-150.scn fault=F2:150 runner_rc=0 want=2 same=no runner_section_lines=0 simd_section=absent
+      TRIAL refusal f8v4 boot=t07bn scenario=f8v4-150.scn fault=none runner_rc=2 want=2 same=yes runner_section_lines=0 simd_section=absent
+try seed_hamcall_failed: met (ham_ran: f8b's ham_condition call says rc=-1; want [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b] got [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b] rc=0)
+try seed_hamcall_extra: met (ham_ran: a seventh HAMCALL line in f8b's set-up lines; want [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b] got [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b] rc=0)
+try seed_hamcalls_order: met (ham_run: f8b's ham_connect and ham_condition lines swapped; want [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b] got [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b] rc=0)
+try seed_no_attached_line: met (ham_ran: f8b's 'Attached Other Entity' line removed from HAM's log; want [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b] got [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b] rc=0)
+try seed_log_lines_out_of_order: met (ham_ran: f8b's 'Attached Other Entity' and 'Condition Added' lines swapped; want [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b] got [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b] rc=0)
+try seed_ham_log_missing_t07bn: met (missing evidence: t07bn's HAM log section removed (an input, never (a)'s FAIL); want [TRIAL A5=INCONCLUSIVE "inputs"] got [TRIAL A5=INCONCLUSIVE "inputs"] rc=0)
+try seed_ham_log_missing_both: met (missing evidence: both boots' HAM log sections removed; want [TRIAL A5=INCONCLUSIVE "inputs"] got [TRIAL A5=INCONCLUSIVE "inputs"] rc=0)
+try seed_ham_log_not_read: met (missing evidence: t07bn's HAM log section as the driver prints an unreadable file (HAMLOG bytes=-1, rc=1); want [TRIAL A5=INCONCLUSIVE "inputs"] got [TRIAL A5=INCONCLUSIVE "inputs"] rc=0)
+try seed_ham_log_rc1: met (t07bn's HAM log section whole but ending rc=1 (planted: the driver prints rc=1 only with bytes=-1); want [TRIAL A5=INCONCLUSIVE "inputs"] got [TRIAL A5=INCONCLUSIVE "inputs"] rc=0)
+try seed_ham_log_no_hamlog_line: met (t07bn's HAM log section without its HAMLOG line; want [TRIAL A5=INCONCLUSIVE "inputs"] got [TRIAL A5=INCONCLUSIVE "inputs"] rc=0)
+try seed_ham_log_hamlog_not_last: met (t07bn's HAM log section with its HAMLOG line first, not last; want [TRIAL A5=INCONCLUSIVE "inputs"] got [TRIAL A5=INCONCLUSIVE "inputs"] rc=0)
+try seed_no_ham_ran_and_no_restart: met (R346: f8b complete, its 'Attached Other Entity' line (ham_ran) and its Restarted: line ((a)) removed: a complete row lacking (a) is a FAIL whatever its ham_ran; want [TRIAL A5=FAIL rows=f8b] got [TRIAL A5=FAIL rows=f8b] rc=0)
+try seed_no_ham_ran_any_and_fail: met (R346 ahead of 'HAM did not run': every ham_connect call failed (no ham_ran) and f8b's restarted pid's type differs; want [TRIAL A5=FAIL rows=f8b] got [TRIAL A5=FAIL rows=f8b] rc=0)
+try seed_no_ham_ran_any: met (ham_ran: every ham_connect call says rc=-1, in both boots; want [TRIAL A5=INCONCLUSIVE "HAM did not run"] got [TRIAL A5=INCONCLUSIVE "HAM did not run"] rc=0)
+try seed_client_type_ham: met (R342: f8b's restarted pid's WRITER open and CLIENT lines carry type default__ham__run; want [TRIAL A5=FAIL "HAM opened the motor"] got [TRIAL A5=FAIL "HAM opened the motor"] rc=0)
+try seed_ham_run_client_motor: met (R342: a CLIENT write open of the motor of type default__ham__run in f8b's section; want [TRIAL A5=FAIL "HAM opened the motor"] got [TRIAL A5=FAIL "HAM opened the motor"] rc=0)
+try seed_ham_client_motor: met (R342: the same by HAM's own pid, type default__ham; want [TRIAL A5=FAIL "HAM opened the motor"] got [TRIAL A5=FAIL "HAM opened the motor"] rc=0)
+try seed_ham_client_motor_read: met (R342: a CLIENT read open of the motor, type default__ham__run; want [TRIAL A5=FAIL "HAM opened the motor"] got [TRIAL A5=FAIL "HAM opened the motor"] rc=0)
+try seed_ham_client_motor_stat: met (R342: a CLIENT line of the motor with access=none (a stat), type default__ham__run; want [TRIAL A5=FAIL "HAM opened the motor"] got [TRIAL A5=FAIL "HAM opened the motor"] rc=0)
+try seed_ham_writer_open: met (R342: a WRITER open line of type default__ham__run; want [TRIAL A5=FAIL "HAM opened the motor"] got [TRIAL A5=FAIL "HAM opened the motor"] rc=0)
+try seed_ham_client_lidar: met (R342 names the motor: a CLIENT open of the lidar by default__ham__run is not counted; want [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] got [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try seed_ctl_open_not_counted: met (R342: another motor CLIENT line of f8b's restarted controller, in default__ctl; want [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] got [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try seed_ham_open_no_ham_ran: met (R342 (any 1): every ham_connect failed and a HAM type opened the motor; want [TRIAL A5=FAIL "HAM opened the motor"] got [TRIAL A5=FAIL "HAM opened the motor"] rc=0)
+try seed_ham_open_and_fail_row: met (R342 ahead of the FAIL rows: f8a's client type differs and HAM opened the motor in f8b; want [TRIAL A5=FAIL "HAM opened the motor"] got [TRIAL A5=FAIL "HAM opened the motor"] rc=0)
+try seed_ham_open_f8t: met (R342 per row, in the traced boot: HAM opened the motor in f8t; want [TRIAL A5=FAIL "HAM opened the motor"] got [TRIAL A5=FAIL "HAM opened the motor"] rc=0)
+try seed_ham_open_and_conf: met (R342 ahead of the configuration: HAM opened the motor and the manifest's conf differs; want [TRIAL A5=FAIL "HAM opened the motor"] got [TRIAL A5=FAIL "HAM opened the motor"] rc=0)
+try seed_ham_open_inputs: met (the inputs gate stays first: HAM opened the motor and t07bt says secpolgenerate: present; want [TRIAL A5=INCONCLUSIVE "inputs"] got [TRIAL A5=INCONCLUSIVE "inputs"] rc=0)
+try seed_conf_manifest_other: met (R346: the manifest's stage/ham.conf hash is not the committed file's; want [TRIAL A5=FAIL "configuration hash"] got [TRIAL A5=FAIL "configuration hash"] rc=0)
+try seed_conf_dump_other_t07bt: met (the ham.conf dump of t07bt has one byte changed (whole, so not an input problem); want [TRIAL A5=FAIL "configuration hash"] got [TRIAL A5=FAIL "configuration hash"] rc=0)
+      TRIAL inputs=OK (0 problems)
+      TRIAL conf committed target/image/ham.conf sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a
+      TRIAL conf manifest stage/ham.conf sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+      TRIAL conf t07bn ham.conf dump sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+      TRIAL conf t07bn HAMSTART conf_sha256 sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+      TRIAL conf f8a HAM line conf_sha256 sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+      TRIAL conf f8b HAM line conf_sha256 sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+      TRIAL conf f8c HAM line conf_sha256 sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+      TRIAL conf t07bt ham.conf dump sha256=ea6a58e125bf475dcf53c506bd1aeda79fede3f2d17dcb2b030cd53995001705 equal=0
+      TRIAL conf t07bt HAMSTART conf_sha256 sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+      TRIAL conf f8t HAM line conf_sha256 sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+      TRIAL conf=0
+      TRIAL boot t07bn ham_pid=578261 hamstart_result=OK hamstart_ms=53 hamstop=[HAMSTOP rc=0 ham_gone=1] setup=[SETUP verb=start rc=0 | SETUP verb=stop rc=0] lab_test_rc=0 ham_log_lines=48 ham_log_bytes_equal=1 leftover_lines=0 ham_motor_lines_in_log=0
+      TRIAL boot t07bt ham_pid=978261 hamstart_result=OK hamstart_ms=53 hamstop=[HAMSTOP rc=0 ham_gone=1] setup=[SETUP verb=start rc=0 | SETUP verb=stop rc=0] lab_test_rc=none ham_log_lines=20 ham_log_bytes_equal=1 leftover_lines=0 ham_motor_lines_in_log=0
+      TRIAL F8ROW f8a boot=t07bn N=120 killed_pid=614650 complete=1 ham_ran=1 ham_motor_open=0
+      TRIAL   (h) f8a ham_motor_open=0 open_lines=0 pids=none types=none
+      TRIAL   (a) f8a ham_restart=1 new_pid=618744 died_lines=1 restarted_next=1 launch_records=1 ppid_is_ham=1 result=exec
+      TRIAL   (b) f8a client=1 new_pid=618744 uid=1000 gid=1000 type=default__ctl client_lines=3 killed_uid=1000 killed_gid=1000 killed_type=default__ctl
+      TRIAL   (c) f8a writer=1 tick=123
+      TRIAL   (d) f8a accept=1 c=125
+      TRIAL   data f8a c_minus_N=5 regain_tick=193 regain_margin=68 fault_after_cycle_N=1 max_lateness_ns_N_to_c=506000 runner_end_rc=0 row_runner_rc=0 row_launch_records=1 row_leftover=0 leftover_lines=0 exit_controller=signaled:9 exit_user_gone=1 exit_group_gone=1 exit_escaped_pid=none exit_timeout=0 exit_restarted_pid=618744 exit_restarted_gone=1 ham_attach_rc=0 ham_detach_rc=0 ham_restarted_pid=6187
+      TRIAL F8ROW f8b boot=t07bn N=150 killed_pid=714650 complete=1 ham_ran=1 ham_motor_open=0
+      TRIAL   (h) f8b ham_motor_open=0 open_lines=0 pids=none types=none
+      TRIAL   (a) f8b ham_restart=1 new_pid=718744 died_lines=1 restarted_next=1 launch_records=1 ppid_is_ham=1 result=exec
+      TRIAL   (b) f8b client=1 new_pid=718744 uid=1000 gid=1000 type=default__ctl client_lines=3 killed_uid=1000 killed_gid=1000 killed_type=default__ctl
+      TRIAL   (c) f8b writer=1 tick=153
+      TRIAL   (d) f8b accept=1 c=155
+      TRIAL   data f8b c_minus_N=5 regain_tick=223 regain_margin=68 fault_after_cycle_N=1 max_lateness_ns_N_to_c=506000 runner_end_rc=0 row_runner_rc=0 row_launch_records=1 row_leftover=0 leftover_lines=0 exit_controller=signaled:9 exit_user_gone=1 exit_group_gone=1 exit_escaped_pid=none exit_timeout=0 exit_restarted_pid=718744 exit_restarted_gone=1 ham_attach_rc=0 ham_detach_rc=0 ham_restarted_pid=7187
+      TRIAL F8ROW f8c boot=t07bn N=180 killed_pid=814650 complete=1 ham_ran=1 ham_motor_open=0
+      TRIAL   (h) f8c ham_motor_open=0 open_lines=0 pids=none types=none
+      TRIAL   (a) f8c ham_restart=1 new_pid=818744 died_lines=1 restarted_next=1 launch_records=1 ppid_is_ham=1 result=exec
+      TRIAL   (b) f8c client=1 new_pid=818744 uid=1000 gid=1000 type=default__ctl client_lines=3 killed_uid=1000 killed_gid=1000 killed_type=default__ctl
+      TRIAL   (c) f8c writer=1 tick=183
+      TRIAL   (d) f8c accept=1 c=185
+      TRIAL   data f8c c_minus_N=5 regain_tick=253 regain_margin=68 fault_after_cycle_N=1 max_lateness_ns_N_to_c=506000 runner_end_rc=0 row_runner_rc=0 row_launch_records=1 row_leftover=0 leftover_lines=0 exit_controller=signaled:9 exit_user_gone=1 exit_group_gone=1 exit_escaped_pid=none exit_timeout=0 exit_restarted_pid=818744 exit_restarted_gone=1 ham_attach_rc=0 ham_detach_rc=0 ham_restarted_pid=8187
+      TRIAL F8ROW f8t boot=t07bt N=150 killed_pid=914650 complete=1 ham_ran=1 ham_motor_open=0
+      TRIAL   (h) f8t ham_motor_open=0 open_lines=0 pids=none types=none
+      TRIAL   (a) f8t ham_restart=1 new_pid=918744 died_lines=1 restarted_next=1 launch_records=1 ppid_is_ham=1 result=exec
+      TRIAL   (b) f8t client=1 new_pid=918744 uid=1000 gid=1000 type=default__ctl client_lines=3 killed_uid=1000 killed_gid=1000 killed_type=default__ctl
+      TRIAL   (c) f8t writer=1 tick=153
+      TRIAL   (d) f8t accept=1 c=155
+      TRIAL   data f8t c_minus_N=5 regain_tick=223 regain_margin=68 fault_after_cycle_N=1 max_lateness_ns_N_to_c=506000 runner_end_rc=0 row_runner_rc=0 row_launch_records=1 row_leftover=0 leftover_lines=0 exit_controller=signaled:9 exit_user_gone=1 exit_group_gone=1 exit_escaped_pid=none exit_timeout=0 exit_restarted_pid=918744 exit_restarted_gone=1 ham_attach_rc=0 ham_detach_rc=0 ham_restarted_pid=9187
+      TRIAL   data f8t ktrace=[KTRACE row=f8t state=ok tracelogger_exit=143 kev_bytes=2101248 kev_sha256=7777777777777777777777777777777777777777777777777777777777777777 tracelogger_prio=34] decode=[none]
+      TRIAL refusal f8x2 boot=t07bn scenario=f8-150.scn fault=F2:150 runner_rc=2 want=2 same=yes runner_section_lines=0 simd_section=absent
+      TRIAL refusal f8v4 boot=t07bn scenario=f8v4-150.scn fault=none runner_rc=2 want=2 same=yes runner_section_lines=0 simd_section=absent
+try seed_conf_hamstart_other: met (t07bn's HAMSTART conf_sha256 is not the committed file's; want [TRIAL A5=FAIL "configuration hash"] got [TRIAL A5=FAIL "configuration hash"] rc=0)
+try seed_conf_ham_line_other: met (f8a's HAM line conf_sha256 is not the committed file's; want [TRIAL A5=FAIL "configuration hash"] got [TRIAL A5=FAIL "configuration hash"] rc=0)
+try seed_conf_and_fail_row: met (the configuration ahead of the FAIL rows: the manifest's conf differs and f8b's client type differs; want [TRIAL A5=FAIL "configuration hash"] got [TRIAL A5=FAIL "configuration hash"] rc=0)
+try seed_conf_and_inputs: met (the inputs gate stays first: the manifest's conf differs and t07bn has two DONE lines; want [TRIAL A5=INCONCLUSIVE "inputs"] got [TRIAL A5=INCONCLUSIVE "inputs"] rc=0)
+try seed_inputs_ham_dump: met (A2 on the target: one byte of t07bn's ham/ham dump changed; want [TRIAL A5=INCONCLUSIVE "inputs"] got [TRIAL A5=INCONCLUSIVE "inputs"] rc=0)
+try seed_inputs_secpolgenerate: met (t07bt's env section says secpolgenerate: present (a learning image); want [TRIAL A5=INCONCLUSIVE "inputs"] got [TRIAL A5=INCONCLUSIVE "inputs"] rc=0)
+try seed_inputs_policy0: met (R346 Q-D5: t07bn's F8POLICY line says policy_enforced=0; want [TRIAL A5=INCONCLUSIVE "inputs"] got [TRIAL A5=INCONCLUSIVE "inputs"] rc=0)
+try seed_inputs_two_done: met (t07bt has two DONE lines; want [TRIAL A5=INCONCLUSIVE "inputs"] got [TRIAL A5=INCONCLUSIVE "inputs"] rc=0)
+try seed_inputs_bin_dump: met (one byte of t07bn's bin/f8_rows dump changed (not the build record's staged file); want [TRIAL A5=INCONCLUSIVE "inputs"] got [TRIAL A5=INCONCLUSIVE "inputs"] rc=0)
+try seed_inputs_rows_dump: met (one byte of t07bn's f8/rows.txt dump changed; want [TRIAL A5=INCONCLUSIVE "inputs"] got [TRIAL A5=INCONCLUSIVE "inputs"] rc=0)
+try seed_inputs_scn_dump: met (one byte of t07bt's f8/f8-150.scn dump changed; want [TRIAL A5=INCONCLUSIVE "inputs"] got [TRIAL A5=INCONCLUSIVE "inputs"] rc=0)
+try seed_inputs_run_matrix: met (t07bt's f8/run-matrix dump says yes (whole, its size 4); want [TRIAL A5=INCONCLUSIVE "inputs"] got [TRIAL A5=INCONCLUSIVE "inputs"] rc=0)
+try seed_inputs_image_name: met (t07bn's f8/image dump names t07bt; want [TRIAL A5=INCONCLUSIVE "inputs"] got [TRIAL A5=INCONCLUSIVE "inputs"] rc=0)
+try seed_inputs_extra_dump: met (a dump bin/extra in t07bn that the build record does not stage; want [TRIAL A5=INCONCLUSIVE "inputs"] got [TRIAL A5=INCONCLUSIVE "inputs"] rc=0)
+try seed_inputs_dump_partial: met (t07bn's ham.conf dump has no END line; want [TRIAL A5=INCONCLUSIVE "inputs"] got [TRIAL A5=INCONCLUSIVE "inputs"] rc=0)
+try seed_inputs_dump_size: met (t07bn's f8/image dump declares 7 bytes and holds its 6; want [TRIAL A5=INCONCLUSIVE "inputs"] got [TRIAL A5=INCONCLUSIVE "inputs"] rc=0)
+try seed_inputs_conf_dump_missing: met (t07bt's ham.conf dump removed; want [TRIAL A5=INCONCLUSIVE "inputs"] got [TRIAL A5=INCONCLUSIVE "inputs"] rc=0)
+try seed_inputs_no_hamstart: met (t07bt's HAMSTART line removed; want [TRIAL A5=INCONCLUSIVE "inputs"] got [TRIAL A5=INCONCLUSIVE "inputs"] rc=0)
+try seed_inputs_two_hamstart: met (t07bt's HAMSTART line twice; want [TRIAL A5=INCONCLUSIVE "inputs"] got [TRIAL A5=INCONCLUSIVE "inputs"] rc=0)
+try seed_inputs_hamstart_ham_sha: met (t07bn's HAMSTART ham_sha256 is not the HAM record's line 51; want [TRIAL A5=INCONCLUSIVE "inputs"] got [TRIAL A5=INCONCLUSIVE "inputs"] rc=0)
+try seed_inputs_f8rows_section: met (t07bn's f8_rows END line removed; want [TRIAL A5=INCONCLUSIVE "inputs"] got [TRIAL A5=INCONCLUSIVE "inputs"] rc=0)
+try seed_inputs_record_not_ok: met (the build record's last line is build_t07b=STOPPED; want [TRIAL A5=INCONCLUSIVE "inputs"] got [TRIAL A5=INCONCLUSIVE "inputs"] rc=0)
+try seed_inputs_trial_differs: met (the build record says trial=DIFFERS; want [TRIAL A5=INCONCLUSIVE "inputs"] got [TRIAL A5=INCONCLUSIVE "inputs"] rc=0)
+try seed_inputs_no_a2: met (the build record has no a2_manifest=PASS line; want [TRIAL A5=INCONCLUSIVE "inputs"] got [TRIAL A5=INCONCLUSIVE "inputs"] rc=0)
+try seed_inputs_manifest_line: met (the build record's clone_ref_manifest line has another SHA-256; want [TRIAL A5=INCONCLUSIVE "inputs"] got [TRIAL A5=INCONCLUSIVE "inputs"] rc=0)
+try seed_inputs_manifest_ham_sha: met (the manifest's ham_sha256 is not the HAM record's line 51; want [TRIAL A5=INCONCLUSIVE "inputs"] got [TRIAL A5=INCONCLUSIVE "inputs"] rc=0)
+try base_ham_motor_open_0: met (R342: the base logs' four F8 rows say ham_motor_open=0 with open_lines=0, while each restarted controller has 3 CLIENT lines in default__ctl (its motor open among them))
+try base_data_f8b: met (f8b's data: c - N 5, R_regain 223 (150 + 10 - 1 + ceil(1270000 / 20000)), margin 68, the FAULT right after CYCLE 150, the runner's restarted pid the launcher's, the launcher's type0 and steps, the detach call)
+try base_refusals: met (the refusal rows f8x2 and f8v4 are data with runner_rc=2)
+== part 4: code mutants of readout.py
+try mutant_b_any: met (seed client_type_one_line: the readout [TRIAL A5=FAIL rows=f8b], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_a_pid_not_killed: met (seed new_pid_equal_killed: the readout [TRIAL A5=FAIL rows=f8b], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_a_restarted_next: met (seed restarted_not_next: the readout [TRIAL A5=FAIL rows=f8b], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_a_died_once: met (seed died_twice: the readout [TRIAL A5=FAIL rows=f8b], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_a_result_exec: met (seed launcher_refused: the readout [TRIAL A5=FAIL rows=f8b], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_a_ppid: met (seed launcher_ppid_other: the readout [TRIAL A5=FAIL rows=f8b], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_ham_pid_result: met (seed hamstart_failed: the readout [TRIAL A5=FAIL rows=f8a,f8b,f8c], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_summary: met (seed summary_complete0: the readout [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_access_w: met (seed client_access_r: the readout [TRIAL A5=FAIL rows=f8b], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_writer_same_tick: met (seed client_tick_other: the readout [TRIAL A5=FAIL rows=f8b], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_accept_after_n: met (seed accept_at_N_after_open: the readout [TRIAL A5=FAIL rows=f8b], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_writer_close: met (seed writer_close_before_accept: the readout [TRIAL A5=FAIL rows=f8b], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_ham_ran_log: met (seed no_attached_line: the readout [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_ham_ran_calls: met (seed hamcall_failed: the readout [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_calls_in_order: met (seed hamcalls_order: the readout [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_calls_count: met (seed hamcall_extra: the readout [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_log_order: met (seed log_lines_out_of_order: the readout [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_runner_rc_condition: met (seed runner_exit_nonzero: the readout [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t], the mutant [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b] rc=0)
+try mutant_launcher_needed: met (seed launcher_record_missing: the readout [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b], the mutant [TRIAL A5=FAIL rows=f8b] rc=0)
+try mutant_arm_f8: met (seed arm_f2: the readout [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_arm_tick: met (seed arm_other_tick: the readout [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_arm_result: met (seed arm_not_ok: the readout [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_attach_rc: met (seed ham_attach_rc1: the readout [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_policy_row: met (seed ham_policy0: the readout [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_entity_row: met (seed ham_entity_other: the readout [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_ham_line_needed: met (seed ham_line_missing: the readout [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_f23: met (seed fault_f2_extra: the readout [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_f8_once: met (seed two_f8_faults: the readout [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_sent1: met (seed fault_sent0: the readout [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_inputs: met (seed inputs_ham_dump: the readout [TRIAL A5=INCONCLUSIVE "inputs"], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_ham_check_off: met (seed ham_run_client_motor: the readout [TRIAL A5=FAIL "HAM opened the motor"], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_ham_types_run_only: met (seed ham_client_motor: the readout [TRIAL A5=FAIL "HAM opened the motor"], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_ham_any_device: met (seed ham_client_lidar: the readout [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t], the mutant [TRIAL A5=FAIL "HAM opened the motor"] rc=0)
+try mutant_ham_stat_not_counted: met (seed ham_client_motor_stat: the readout [TRIAL A5=FAIL "HAM opened the motor"], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_ham_no_writer: met (seed ham_writer_open: the readout [TRIAL A5=FAIL "HAM opened the motor"], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_ham_after_ham_ran: met (seed ham_open_no_ham_ran: the readout [TRIAL A5=FAIL "HAM opened the motor"], the mutant [TRIAL A5=INCONCLUSIVE "HAM did not run"] rc=0)
+try mutant_ham_types_with_ctl: met (seed ctl_open_not_counted: the readout [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t], the mutant [TRIAL A5=FAIL "HAM opened the motor"] rc=0)
+try mutant_ham_type_prefix: met (seed client_type_other: the readout [TRIAL A5=FAIL rows=f8b], the mutant [TRIAL A5=FAIL "HAM opened the motor"] rc=0)
+try mutant_conf_off: met (seed conf_manifest_other: the readout [TRIAL A5=FAIL "configuration hash"], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_conf_dump: met (seed conf_dump_other_t07bt: the readout [TRIAL A5=FAIL "configuration hash"], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_conf_hamstart: met (seed conf_hamstart_other: the readout [TRIAL A5=FAIL "configuration hash"], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_conf_ham_line: met (seed conf_ham_line_other: the readout [TRIAL A5=FAIL "configuration hash"], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_conf_after_fail: met (seed conf_and_fail_row: the readout [TRIAL A5=FAIL "configuration hash"], the mutant [TRIAL A5=FAIL rows=f8b] rc=0)
+try mutant_three_rows_one: met (seed two_incomplete: the readout [TRIAL A5=INCONCLUSIVE rows=f8b,f8c], the mutant [TRIAL A5=PASS rows=f8a,f8t others=f8b,f8c] rc=0)
+try mutant_three_rows_four: met (seed summary_complete0: the readout [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b], the mutant [TRIAL A5=INCONCLUSIVE rows=f8b] rc=0)
+try mutant_fail_needs_complete: met (seed incomplete_and_client_other: the readout [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b], the mutant [TRIAL A5=FAIL rows=f8b] rc=0)
+try mutant_fail_needs_ham_ran: met (seed no_ham_ran_and_no_restart: the readout [TRIAL A5=FAIL rows=f8b], the mutant [TRIAL A5=PASS rows=f8a,f8c,f8t others=f8b] rc=0)
+try mutant_ham_did_not_run_first: met (seed no_ham_ran_any_and_fail: the readout [TRIAL A5=FAIL rows=f8b], the mutant [TRIAL A5=INCONCLUSIVE "HAM did not run"] rc=0)
+try mutant_ham_log_input: met (seed ham_log_missing_t07bn: the readout [TRIAL A5=INCONCLUSIVE "inputs"], the mutant [TRIAL A5=FAIL rows=f8a,f8b,f8c] rc=0)
+try mutant_ham_log_rc: met (seed ham_log_rc1: the readout [TRIAL A5=INCONCLUSIVE "inputs"], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_ham_log_line_last: met (seed ham_log_hamlog_not_last: the readout [TRIAL A5=INCONCLUSIVE "inputs"], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_policy_input: met (seed inputs_policy0: the readout [TRIAL A5=INCONCLUSIVE "inputs"], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_secpolgen: met (seed inputs_secpolgenerate: the readout [TRIAL A5=INCONCLUSIVE "inputs"], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_done_count: met (seed inputs_two_done: the readout [TRIAL A5=INCONCLUSIVE "inputs"], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_extra_dump: met (seed inputs_extra_dump: the readout [TRIAL A5=INCONCLUSIVE "inputs"], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_run_matrix: met (seed inputs_run_matrix: the readout [TRIAL A5=INCONCLUSIVE "inputs"], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_staged_bins: met (seed inputs_bin_dump: the readout [TRIAL A5=INCONCLUSIVE "inputs"], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_a2_target: met (seed inputs_ham_dump: the readout [TRIAL A5=INCONCLUSIVE "inputs"], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_whole_dump: met (seed inputs_dump_size: the readout [TRIAL A5=INCONCLUSIVE "inputs"], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_record_ok: met (seed inputs_record_not_ok: the readout [TRIAL A5=INCONCLUSIVE "inputs"], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_trial: met (seed inputs_trial_differs: the readout [TRIAL A5=INCONCLUSIVE "inputs"], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_a2_record: met (seed inputs_no_a2: the readout [TRIAL A5=INCONCLUSIVE "inputs"], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_manifest_line: met (seed inputs_manifest_line: the readout [TRIAL A5=INCONCLUSIVE "inputs"], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_manifest_a2: met (seed inputs_manifest_ham_sha: the readout [TRIAL A5=INCONCLUSIVE "inputs"], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_hamstart_a2: met (seed inputs_hamstart_ham_sha: the readout [TRIAL A5=INCONCLUSIVE "inputs"], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+try mutant_hamstart_needed: met (seed inputs_two_hamstart: the readout [TRIAL A5=INCONCLUSIVE "inputs"], the mutant [TRIAL A5=PASS rows=f8a,f8b,f8c,f8t] rc=0)
+== part 5: the readout's own mode (--rev, --run) in a scratch clone
+   clone of HEAD e5e22b883a9d with 7 files committed in it only; status lines after: 0
+try seed_run_base: met (the block's form, every input as made; want rc=0 [A5=PASS rows=f8a,f8b,f8c,f8t] got rc=0 [A5=PASS rows=f8a,f8b,f8c,f8t])
+      readout: rev=<clone-commit> script_sha256=ab8aac53c70e8f6e3e95b0740497dbb1bc89c7d2f7cd9b64007d9e2f32b67fcf script_at_rev=same
+      readout: input docs/evidence/T-07b/stop3/rows/t07bn.txt at <clone-commit> sha256=1a2a4c07c13be6924aedcf3f383061b8a16824725958d0a951b5e6d645114078
+      readout: input docs/evidence/T-07b/stop3/rows/t07bt.txt at <clone-commit> sha256=dbe518ca2f18b744cdd7c9bc4fd8dcda89c7581c1fb66d3bac0e38bdbbc07bbd
+      readout: input docs/evidence/T-07b/stop3/scn/f8-120.scn at <clone-commit> sha256=7895f3eb409e9cafc99bdd2273d274e53a3f492027a27411e0f3a9ccc9b49ca6
+      readout: input docs/evidence/T-07b/stop3/scn/f8-150.scn at <clone-commit> sha256=c25c276f734522d9d12f58ce4b2de34db86039986bcfb53d26a6762604c83c75
+      readout: input docs/evidence/T-07b/stop3/scn/f8-180.scn at <clone-commit> sha256=b5d63d4a83ba7f1862b40efc49f9e3fd46b5b97ae57a9bb870bb6a057d09fe2d
+      readout: input docs/evidence/T-07b/stop3/scn/f8v4-150.scn at <clone-commit> sha256=c743f9ae63d4a3fbd27c4534f5f656b0826b0ef97f793b2945639b297316068a
+      readout: input target/image/ham.conf at <clone-commit> sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a
+      readout: input docs/evidence/T-07b/ham-install-20261201.txt at <clone-commit> sha256=86573b18b6f95d3c4c6d73c47f6c61b65ea31fddd2434d8b893d4c35ba353dee
+      readout: run=<scratch>/run-run_base-162/runs/t07bn-20261203T100000Z image=t07bn run_txt_sha256=1b032298009a7969515bb34e4445fd65d2ca71a0ce5a40ef7bc337f286b43984
+      readout: run=<scratch>/run-run_base-162/runs/t07bt-20261203T110000Z image=t07bt run_txt_sha256=9bcf1cc7e95209757a357a6098a77a82ca0890120398b5de34181b333a399d04
+      inputs=OK (0 problems)
+      conf=1
+        data f8t ktrace=[KTRACE row=f8t state=ok tracelogger_exit=143 kev_bytes=2101248 kev_sha256=7777777777777777777777777777777777777777777777777777777777777777 tracelogger_prio=34] decode=[same=yes sha256=3333333333333333333333333333333333333333333333333333333333333333]
+try run_base_lines: met (the base run read its 8 committed inputs at --rev, found its own blob there (script_at_rev=same) and printed t07bt's decode record line for f8t)
+try seed_run_done_lines_2: met (t07bn's run.txt says done_lines=2; want rc=0 [A5=INCONCLUSIVE "inputs"] got rc=0 [A5=INCONCLUSIVE "inputs"])
+try seed_run_serial_sha_other: met (t07bt's run.txt names another serial_sha256; want rc=0 [A5=INCONCLUSIVE "inputs"] got rc=0 [A5=INCONCLUSIVE "inputs"])
+try seed_run_build_record_sha_other: met (t07bn's run.txt names another build_record_sha256; want rc=0 [A5=INCONCLUSIVE "inputs"] got rc=0 [A5=INCONCLUSIVE "inputs"])
+try seed_run_script_differs: met (a copy of the readout with one comment line added, run with --rev at the clone's commit; want rc=2 [readout: this file is not the blob of docs/evidence/T-07b/stop3/readout.py at --rev] got rc=2 [readout: this file is not the blob of docs/evidence/T-07b/stop3/readout.py at --rev])
+try seed_run_same_image_twice: met (both --run arguments are the t07bn run; want rc=2 [readout: the runs are not one t07bn run and one t07bt run] got rc=2 [readout: the runs are not one t07bn run and one t07bt run])
+try seed_run_two_scratch_folders: met (the t07bt run in another scratch folder; want rc=2 [readout: the two runs are not in one scratch folder] got rc=2 [readout: the two runs are not in one scratch folder])
+try mutant_run_done_lines: met (committed in the clone; seed run_done_lines_2: the readout rc=0 [A5=INCONCLUSIVE "inputs"], the mutant rc=0 [A5=PASS rows=f8a,f8b,f8c,f8t])
+try mutant_run_serial_sha: met (committed in the clone; seed run_serial_sha_other: the readout rc=0 [A5=INCONCLUSIVE "inputs"], the mutant rc=0 [A5=PASS rows=f8a,f8b,f8c,f8t])
+try mutant_run_build_record: met (committed in the clone; seed run_build_record_sha_other: the readout rc=0 [A5=INCONCLUSIVE "inputs"], the mutant rc=0 [A5=PASS rows=f8a,f8b,f8c,f8t])
+try mutant_run_self_check: met (committed in the clone; seed run_script_differs: the readout rc=2 [readout: this file is not the blob of docs/evidence/T-07b/stop3/readout.py at --rev], the mutant rc=0 [A5=PASS rows=f8a,f8b,f8c,f8t])
+readout_tries: 182 of 182 tries gave what they should; not met: none
+# exit=0

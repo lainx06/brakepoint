@@ -1,0 +1,67 @@
+$ diff -U0 docs/evidence/T-07/scratch/t07_autorun.sh docs/evidence/T-07b/stop3/f8_autorun.sh
+--- docs/evidence/T-07/scratch/t07_autorun.sh	2026-12-01 18:30:54.109448128 -0500
++++ docs/evidence/T-07b/stop3/f8_autorun.sh	2026-12-03 10:22:02.653144297 -0500
+@@ -2,9 +2,13 @@
+-# t07_autorun.sh: throwaway, not product code (T-07 stop 1; card scope 7; plan section 3 with R329). Staged as
+-# stage/autorun.sh in T-07's three scratch images only (docs/evidence/T-07/build-t07.sh), so the image's post_startup
+-# runs it as /data/crashlab/autorun.sh, as root, once at the end of boot (target/image/post_start.custom), in place of
+-# the lab's target/image/autorun.sh. It is the lab's `matrix` case, in the same order and with the same markers, with
+-# T-07's rows after lab_test:
+-#   1. the "env" section, with the image's name and its row list (/data/crashlab/t07/image, /data/crashlab/t07/rows.txt);
+-#   2. an od dump of every file in bin/ (the readout checks each against the build record; hog and t07_rows included);
+-#   3. the "t07_pidin" section: `pidin` (every process and thread with its priority, plan Q-P5, data only);
+-#   4. the lab's sshd_disable section; in the normal image only (/data/crashlab/t07/run-matrix holds "yes"), lab_test
++# f8_autorun.sh: throwaway, not product code (T-07b stop 3b; card scope 4; stop-3-design.md section (g) with R346).
++# Staged as stage/autorun.sh in stop 3b's two scratch images only (docs/evidence/T-07b/build-t07b.sh), so the image's
++# post_startup runs it as /data/crashlab/autorun.sh, as root, once at the end of boot (target/image/post_start.custom),
++# in place of the lab's target/image/autorun.sh. It is T-07's docs/evidence/T-07/scratch/t07_autorun.sh, in the same
++# order and with the same markers, with stop 3b's rows after lab_test and E3's env line and dumps
++# (docs/evidence/T-07b/e3/e3_autorun.sh):
++#   1. the "env" section, with the image's name, whether secpolgenerate is there (a policy-learning image has it; these
++#      images enforce the policy) and its row list (/data/crashlab/f8/image, /data/crashlab/f8/rows.txt);
++#   2. an od dump of every file in bin/ and ham/, of ham.conf and of every file in f8/ (the readout checks them against
++#      the build record, the manifest and the committed files; f8_rows, ham_setup, ham_launch, HAM's three files and the
++#      HAM configuration included);
++#   3. the "t07b_pidin" section: `pidin` (every process and thread with its priority, before HAM starts; data only);
++#   4. the lab's sshd_disable section; in the normal image only (/data/crashlab/f8/run-matrix holds "yes"), lab_test
+@@ -12,5 +16,4 @@
+-#      case prints them;
+-#   5. bin/t07_rows with the staged row list (its own section, then each row's runner, simd and hog sections and its
+-#      t07_dumptime section);
+-#   6. the kernel-trace dumps t07_rows left in /dev/shmem, as the lab case prints them;
+-#   7. exactly one "=== CRASHLAB DONE rc=N" (lab_test's rc or t07_rows', the larger), then `shutdown`, which QEMU's
++#      case prints them; HAM is not running then (R346 Q-D1);
++#   5. bin/f8_rows with the staged row list (ham_setup start, the rows, ham_setup stop, then its sections);
++#   6. the kernel-trace dumps f8_rows left in /dev/shmem, as the lab case prints them;
++#   7. exactly one "=== CRASHLAB DONE rc=N" (lab_test's rc or f8_rows', the larger), then `shutdown`, which QEMU's
+@@ -23 +26 @@
+-IMAGE=$(cat "$D/t07/image" 2>/dev/null)
++IMAGE=$(cat "$D/f8/image" 2>/dev/null)
+@@ -27 +30 @@
+-echo "profile: $PROFILE (T-07 scratch image ${IMAGE:-missing})"
++echo "profile: $PROFILE (T-07b scratch image ${IMAGE:-missing})"
+@@ -34,2 +37,3 @@
+-echo "t07 rows:"
+-cat "$D/t07/rows.txt" 2>/dev/null
++echo "secpolgenerate: $([ -e /dev/secpolgenerate/policy ] && echo present || echo absent)"
++echo "f8 rows:"
++cat "$D/f8/rows.txt" 2>/dev/null
+@@ -38 +42 @@
+-for f in "$D"/bin/*; do
++for f in "$D"/bin/* "$D"/ham/* "$D"/ham.conf "$D"/f8/*; do
+@@ -40 +44 @@
+-    n=${f##*/}
++    n=${f#"$D"/}
+@@ -48 +52 @@
+-echo "=== CRASHLAB BEGIN t07_pidin"
++echo "=== CRASHLAB BEGIN t07b_pidin"
+@@ -50 +54 @@
+-echo "=== CRASHLAB END t07_pidin rc=0"
++echo "=== CRASHLAB END t07b_pidin rc=0"
+@@ -60 +64 @@
+-if [ "$(cat "$D/t07/run-matrix" 2>/dev/null)" = yes ]; then
++if [ "$(cat "$D/f8/run-matrix" 2>/dev/null)" = yes ]; then
+@@ -71 +75 @@
+-"$D/bin/t07_rows" "$D/t07/rows.txt"
++"$D/bin/f8_rows" "$D/f8/rows.txt"
+# diff exit=1

@@ -1,0 +1,112 @@
+$ diff -U0 docs/evidence/T-07b/fix1a/sdp_stand_in.py docs/evidence/T-07b/stop3/sdp_stand_in.py
+--- docs/evidence/T-07b/fix1a/sdp_stand_in.py	2026-12-02 13:02:22.074412587 -0500
++++ docs/evidence/T-07b/stop3/sdp_stand_in.py	2026-12-03 10:28:55.301434022 -0500
+@@ -2,7 +2,15 @@
+-"""sdp_stand_in.py: throwaway, not product code (T-07b NEXT 69 step 2). Stands in for the SDP programs that
+-docs/evidence/T-07b/build-e3a.sh calls by full path (make, qcc, ntox86_64-gcc, dumpifs, mkqnximage), so that the build
+-script itself runs in the builder's sandbox, where the SDP's licence check fails, and its own `rec` calls write a
+-build record. docs/evidence/T-07b/try-fix1a.sh copies this file to each of the five names; the name it runs under picks
+-the program. Nothing here is a QNX program or a copy of one: every output is made-up data in the shape build-e3a.sh
+-checks (a manifest's lines, an image folder, an image listing and its extracted files, a VMDK text descriptor), and
+-the image files are not images. No home path is written. Exit 0 on the calls build-e3a.sh makes; anything else 2.
++"""sdp_stand_in.py: throwaway, not product code (T-07b stop 3b, NEXT 80). Stands in for the SDP programs that
++docs/evidence/T-07b/build-t07b.sh calls by full path (make, qcc, ntox86_64-gcc, dumpifs, mkqnximage), so that the build
++script itself runs in the builder's sandbox, where the SDP's licence check fails, and its own `rec` calls write a build
++record. docs/evidence/T-07b/try-t07b.sh copies this file to each of the five names; the name it runs under picks the
++program. It is docs/evidence/T-07b/fix1a/sdp_stand_in.py (unchanged, kept) with the matrix image as the Makefile makes
++it at T-07b M3 (e5e22b8): stage/bin holds simd, runner, lab_test, hog, ham_setup, ham_launch and the controller;
++stage/ham/ holds copies of $QNX_TARGET's ham, hamctrl and libham.so.2 (the try puts copies of the SDP's own files
++there, so A2 runs on the real bytes); stage/ham.conf is target/image/ham.conf; stage/profile, stage/fixtures/,
++stage/ktrace-rows (locks/ktrace-matrix) and local/snippets/post_start.custom are there as the Makefile stages them; the
++data_files lines are the Makefile's, in its order; the manifest has the Makefile's lines in its order, sdp-target's
++three lines per HAM file and the hash lines of stage/ham.conf and stage/ham/*. Nothing here is a QNX program or a copy
++of one: every other output is made-up data in the shape build-t07b.sh checks (a manifest's lines, an image folder, an
++image listing and its extracted files, a VMDK text descriptor), and the image files are not images. The HAM package
++line is the one the owner's install record names, as data. No home path is written. Exit 0 on the calls build-t07b.sh
++makes; anything else 2.
+@@ -11,0 +20 @@
++import glob
+@@ -14,0 +24 @@
++import shutil
+@@ -20 +30 @@
+-ME = "stand-in (T-07b NEXT 69 try, not the SDP's)"
++ME = "stand-in (T-07b stop 3b try, not the SDP's)"
+@@ -22 +32 @@
+-# mkqnximage_args_ref line; stand-in data, checked here only for build-e3a.sh's own rules
++# mkqnximage_args_ref line; stand-in data, checked here only for build-t07b.sh's own rules
+@@ -26 +36,3 @@
+-BINS = ["hog", "lab_test", "reference", "runner", "simd"]
++BINS = ["simd", "runner", "lab_test", "hog", "ham_setup", "ham_launch", "reference"]   # the Makefile's order
++HAM = [("ham", "sbin/ham"), ("hamctrl", "sbin/hamctrl"), ("libham", "lib/libham.so.2")]   # the Makefile's specs
++HAM_PACKAGE = "com.qnx.qnx800.target.os_services.ham 0.0.2.02005T202411230033L"
+@@ -65,4 +77,2 @@
+-    write(img + "/local/snippets/data_files.custom", "".join(
+-        "[uid=0 gid=0 perms=755] crashlab/%s = stage/%s\n" % (p, p)
+-        for p in ["autorun.sh"] + ["bin/" + b for b in BINS]).encode())
+-    write(img + "/stage/autorun.sh", ("#!/bin/sh\n# matrix autorun, %s\n" % ME).encode(), 0o755)
++    qt = os.environ.get("QNX_TARGET", "")
++    st = img + "/stage"
+@@ -70,4 +80,37 @@
+-        write(img + "/stage/bin/" + b, ("program %s, %s\n" % (b, ME)).encode(), 0o755)
+-    with open("target/secpol/lab-policy.txt", "rb") as f:
+-        write(img + "/stage/policy.txt", f.read())
+-    write(img + "/stage/matrix-ctl", b"reference\n")
++        write(st + "/bin/" + b, ("program %s, %s\n" % (b, ME)).encode(), 0o755)
++    ham_lines = []
++    for key, rel in HAM:
++        src = os.path.join(qt, "x86_64", "usr", *rel.split("/"))
++        if not os.path.isfile(src) or os.path.islink(src):
++            die("no %s under QNX_TARGET" % rel)
++        n = rel.rsplit("/", 1)[1]
++        os.makedirs(st + "/ham", exist_ok=True)
++        shutil.copy2(src, st + "/ham/" + n)
++        with open(st + "/ham/" + n, "rb") as f:
++            h = sha(f.read())
++        ham_lines += ["%s_path=<QNX_TARGET>/x86_64/usr/%s" % (key, rel), "%s_sha256=%s" % (key, h),
++                      "%s_package=%s" % (key, HAM_PACKAGE)]
++    shutil.copy2("target/image/ham.conf", st + "/ham.conf")
++    shutil.copy2("target/image/autorun.sh", st + "/autorun.sh")
++    write(st + "/profile", b"matrix\n")
++    shutil.copy2("target/secpol/lab-policy.txt", st + "/policy.txt")
++    for f in sorted(glob.glob("target/tests/fixtures/*")):
++        os.makedirs(st + "/fixtures", exist_ok=True)
++        shutil.copy2(f, st + "/fixtures/" + os.path.basename(f))
++    shutil.copy2("locks/ktrace-matrix", st + "/ktrace-rows")
++    write(st + "/matrix-ctl", b"reference\n")
++    os.makedirs(img + "/local/snippets", exist_ok=True)
++    shutil.copy2("target/image/post_start.custom", img + "/local/snippets/post_start.custom")
++    df = ["[uid=0 gid=0 type=dir dperms=755] crashlab", "[uid=0 gid=0 type=dir dperms=755] crashlab/bin"]
++    df += ["[uid=0 gid=0 perms=755] crashlab/bin/%s = stage/bin/%s" % (n, n) for n in sorted(os.listdir(st + "/bin"))]
++    df += ["[uid=0 gid=0 perms=755] crashlab/autorun.sh = stage/autorun.sh",
++           "[uid=0 gid=0 perms=444] crashlab/profile = stage/profile",
++           "[uid=0 gid=0 type=dir dperms=755] crashlab/fixtures", "[uid=0 gid=0 type=dir dperms=755] crashlab/out"]
++    df += ["[uid=0 gid=0 perms=444] crashlab/fixtures/%s = stage/fixtures/%s" % (n, n)
++           for n in sorted(os.listdir(st + "/fixtures"))]
++    df += ["[uid=0 gid=0 perms=444] crashlab/ktrace-rows = stage/ktrace-rows",
++           "[uid=0 gid=0 type=dir dperms=755] crashlab/ham"]
++    df += ["[uid=0 gid=0 perms=755] crashlab/ham/%s = stage/ham/%s" % (n, n) for n in sorted(os.listdir(st + "/ham"))]
++    df += ["[uid=0 gid=0 perms=444] crashlab/ham.conf = stage/ham.conf",
++           "[uid=0 gid=0 perms=444] crashlab/matrix-ctl = stage/matrix-ctl"]
++    write(img + "/local/snippets/data_files.custom", ("\n".join(df) + "\n").encode())
+@@ -78,0 +122,2 @@
++    with open("locks/ktrace-matrix", encoding="ascii") as f:
++        krows = f.read().strip()
+@@ -80 +125 @@
+-           "ktrace_rows=M5",
++           "qcc_flags=" + QCC_FLAGS,
+@@ -83,2 +128,12 @@
+-           "qcc_flags=" + QCC_FLAGS, "note=" + ME]
+-    for rel in ["stage/bin/" + b for b in BINS] + ["output/ifs.bin", "output/disk-qemu.vmdk", "output/disk-qemu"]:
++           "note=" + ME, "ktrace_rows=" + krows]
++    if krows != "none":
++        out.append("sdp_tracelogger_sha256=" + sha(("tracelogger, %s" % ME).encode()))
++    out += ham_lines
++    out.append("# sha256, paths relative to build/image/")
++    rels = (["stage/bin/" + n for n in sorted(os.listdir(st + "/bin"))] +
++            ["stage/autorun.sh", "stage/profile", "stage/policy.txt", "stage/ktrace-rows", "stage/matrix-ctl",
++             "stage/ham.conf"] + ["stage/ham/" + n for n in sorted(os.listdir(st + "/ham"))] +
++            ["stage/fixtures/" + n for n in sorted(os.listdir(st + "/fixtures"))] +
++            ["local/snippets/" + n for n in sorted(os.listdir(img + "/local/snippets"))] +
++            ["output/ifs.bin", "output/disk-qemu.vmdk", "output/disk-qemu"])
++    for rel in rels:
+# diff exit=1

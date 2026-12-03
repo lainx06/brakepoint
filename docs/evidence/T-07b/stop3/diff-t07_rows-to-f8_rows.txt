@@ -1,0 +1,483 @@
+$ diff -U0 docs/evidence/T-07/scratch/t07_rows.c docs/evidence/T-07b/stop3/f8_rows.c
+--- docs/evidence/T-07/scratch/t07_rows.c	2026-12-01 18:28:35.353152124 -0500
++++ docs/evidence/T-07b/stop3/f8_rows.c	2026-12-03 10:21:39.836807560 -0500
+@@ -2,5 +2,7 @@
+- * t07_rows.c: throwaway, not product code (T-07 stop 1; card scope 7; plan section 3 with R329). The block's row
+- * driver, staged as /data/crashlab/bin/t07_rows in T-07's scratch images only (docs/evidence/T-07/build-t07.sh) and
+- * run by the scratch autorun (docs/evidence/T-07/scratch/t07_autorun.sh) as root, after lab_test's M1-M5 in the normal
+- * image. It never judges anything: it runs each row through the lab's own runner, simd, controller and hog, and
+- * prints what they wrote.
++ * f8_rows.c: throwaway, not product code (T-07b stop 3b; card scope 4; docs/evidence/T-07b/stop-3-design.md section (g)
++ * with R346). The block's row driver, staged as /data/crashlab/bin/f8_rows in stop 3b's scratch images only
++ * (docs/evidence/T-07b/build-t07b.sh) and run by the scratch autorun (docs/evidence/T-07b/stop3/f8_autorun.sh) as root,
++ * after lab_test's M1-M5 in the normal image. It is T-07's docs/evidence/T-07/scratch/t07_rows.c in form. It never
++ * judges anything: it starts HAM with the lab's own set-up program, runs each row through the lab's own runner, simd and
++ * controller (on an F8 row the runner attaches HAM and arms F8 itself), stops HAM, and prints what they all wrote. Its
++ * row lists hold rows that declare F8 only, so no HAM runs beside a non-F8 row (R346 Q-D1).
+@@ -8 +10 @@
+- *   t07_rows ROWS_FILE
++ *   f8_rows ROWS_FILE
+@@ -10,17 +12,34 @@
+- * ROWS_FILE: one row per line, "<label> <scenario file under /data/crashlab/t07/> <traced 0|1> <hog 0|1>". For each row,
+- * in order:
+- *   1. a traced row: QNX's tracelogger with lab_test's arguments (target/include/lab_ktrace.h: KT_ARGS, the row as its
+- *      -A attribute, /dev/shmem/crashlab.<label>.kev), started at SCHED_RR priority 34, between the hog's 33 and the
+- *      runner's 35 (R329 Q-L4: fixed before any data, named in every traced row's assumption list); its file awaited
+- *      (KT_READY_MS), KT_SETTLE_MS, then TraceEvent(_NTO_TRACE_START), as lab_test's capture does;
+- *   2. /data/crashlab/bin/runner --simd .../simd --controller .../<matrix-ctl> --scenario <file> --label <label>
+- *      --out /data/crashlab/out [--hog .../hog], its stdout on out/runner.<label>.trace, its stderr on this program's
+- *      (the console, inside this program's section), waited for;
+- *   3. a traced row: TraceEvent(_NTO_TRACE_STOP), KT_FLUSH_MS, one SIGTERM to tracelogger, at most KT_EXIT_MS for it to
+- *      end (then SIGKILL), the file's size and SHA-256 (none over KT_MAX_BYTES), one KTRACE line.
+- * Its own section ("t07_rows") holds one ROW line per row and the KTRACE lines. After it ends, for each row: the
+- * runner's section, simd's section (each write timed: the dump time, plan Q-P7) and, for an F7 row, the hog's record
+- * between "=== CRASHLAB BEGIN hog.<label>" and "=== CRASHLAB END hog.<label> rc=0"; then a "t07_dumptime" section with
+- * one "DUMPTIME label=<l> bytes=<n> ns=<n>" line per simd section (CLOCK_MONOTONIC from before its first write to after
+- * its fflush: the time the console took the bytes). The kernel traces are dumped by the autorun afterwards.
+- * Exit: 0 when every row's runner exited 0 and every traced row's capture was ok; 1 otherwise; 2 for bad input.
++ * ROWS_FILE: one row per line, each ending in a newline, "<label> <scenario> <traced> <fault>", the words separated by
++ * single spaces: the label [A-Za-z0-9-]{1,24} (the runner's rule), the scenario [A-Za-z0-9_-]{1,59} then ".scn" (a file
++ * under /data/crashlab/f8/), traced 0 or 1, fault "none" or "F2:<n>" (n 1 .. 999999: the runner is given --fault F2
++ * --at-tick n, a refusal row). A word longer than its field is refused, never cut (R344's F-1 rule); so is a repeated
++ * label, a line over 199 bytes, and any other line but a "#" comment (exit 2). /data/crashlab/ham.conf is read with the
++ * lab's own reader (ham_conf.h) for the paths of HAM's log and of the launcher's records.
++ * Once, before the rows (R346 Q-D1, Q-D5):
++ *   - one F8POLICY line: lab_spawn.h's lab_policy_decide() and lab_policy_print(), the decision every lab spawn makes;
++ *   - /data/crashlab/bin/ham_setup start, its HAMSTART and POLICY lines on this program's stdout, then one SETUP line
++ *     with its exit status; `pidin` into out/f8_pidin.start.txt (HAM's priorities beside the others, data only).
++ * For each row, in order:
++ *   1. a traced row: QNX's tracelogger as T-07's t07_rows starts it (lab_ktrace.h's KT_ARGS, the row as its -A
++ *      attribute, /dev/shmem/crashlab.<label>.kev, SCHED_RR priority 34, R329 Q-L4 (b)), KT_READY_MS, KT_SETTLE_MS,
++ *      then TraceEvent(_NTO_TRACE_START);
++ *   2. the launcher's records already in the records folder (ham_launch.<pid>.txt) are listed;
++ *   3. /data/crashlab/bin/runner --simd .../simd --controller .../<matrix-ctl> --scenario /data/crashlab/f8/<scenario>
++ *      --label <label> --out /data/crashlab/out [--fault F2 --at-tick <n>], its stdout on out/runner.<label>.trace,
++ *      its stderr on this program's, waited for; the runner runs `ham_setup attach` and `detach` itself (their lines in
++ *      out/ham_setup.<label>.txt);
++ *   4. a traced row: TraceEvent(_NTO_TRACE_STOP), KT_FLUSH_MS, one SIGTERM, at most KT_EXIT_MS, the file's size and
++ *      SHA-256, one KTRACE line (T-07's form);
++ *   5. each launcher record that appeared during the row is renamed launch.<label>.<pid>.txt; a pid of one that is
++ *      still alive then is killed (SIGKILL) and named in a LEFTOVER line (the runner's own end of it is its EXIT line's
++ *      restarted_gone; this only keeps a later row's motor free);
++ *   6. one ROW line.
++ * Once, after the rows: /data/crashlab/bin/ham_setup stop (its HAMSTOP line), one SETUP line, `pidin` into
++ * out/f8_pidin.stop.txt.
++ * Its own section ("f8_rows") holds those lines. After it ends, for each row: the runner's section, simd's section, the
++ * set-up program's lines for the row (section "ham_setup.<label>") and the launcher's records (section
++ * "ham_launch.<label>", a LAUNCHREC line before each); then HAM's log ("f8_ham_log", then a HAMLOG line), HAM's stdout
++ * and stderr ("f8_ham_stdio"), the two pidin outputs ("f8_pidin.start", "f8_pidin.stop") and the dump times
++ * ("f8_dumptime", T-07's DUMPTIME lines). The kernel traces are dumped by the autorun afterwards.
++ * Exit: 0 when ham_setup start and stop exited 0 and every traced row's capture was ok (each runner's exit status is
++ * data: the refusal rows exit 2); 1 otherwise; 2 for bad input.
+@@ -27,0 +47 @@
++#include <dirent.h>
+@@ -42,0 +63 @@
++#include "ham_conf.h"
+@@ -43,0 +65 @@
++#include "lab_spawn.h"
+@@ -47,2 +69,6 @@
+-#define ROWS_MAX 16
+-#define TRACELOGGER_PRIO 34   /* R329 Q-L4 */
++#define OUT D "/out"
++#define ROWS_MAX 8
++#define ROW_LINE_MAX 199u
++#define LAUNCH_MAX 16
++#define WAIT_SETUP_MS 30000u
++#define TRACELOGGER_PRIO 34   /* R329 Q-L4 (b), as T-07's t07_rows */
+@@ -54 +80 @@
+-    int hog;
++    unsigned f2_at;   /* 0: no --fault; else --fault F2 --at-tick f2_at (a refusal row) */
+@@ -55,0 +82,4 @@
++    int nbefore;
++    int nlaunch;
++    pid_t launch[LAUNCH_MAX];
++    int leftover;
+@@ -60,0 +91 @@
++static struct ham_conf hc;
+@@ -77 +108 @@
+-static int label_ok(const char *l)
++static int in_set(char c, const char *extra)
+@@ -79 +110,3 @@
+-    size_t n = strlen(l);
++    return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') ||
++           (c != '\0' && strchr(extra, c) != NULL);
++}
+@@ -80,0 +114,3 @@
++/* 1 if w[0 .. n) is a label: [A-Za-z0-9-]{1,24}. */
++static int label_ok(const char *w, size_t n)
++{
+@@ -85 +121,6 @@
+-        char c = l[i];
++        if (!in_set(w[i], "-")) {
++            return 0;
++        }
++    }
++    return 1;
++}
+@@ -87 +128,8 @@
+-        if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-')) {
++/* 1 if w[0 .. n) is a scenario file's name: [A-Za-z0-9_-]{1,59} then ".scn". */
++static int scn_ok(const char *w, size_t n)
++{
++    if (n < 5 || n > 63 || memcmp(w + n - 4, ".scn", 4) != 0) {
++        return 0;
++    }
++    for (size_t i = 0; i < n - 4; i++) {
++        if (!in_set(w[i], "_-")) {
+@@ -93,0 +142,53 @@
++/* The fault word: "none" (0) or "F2:<n>", n 1 .. 999999 with no leading zero (n). -1 when it is neither. */
++static long fault_word(const char *w, size_t n)
++{
++    long v = 0;
++
++    if (n == 4 && memcmp(w, "none", 4) == 0) {
++        return 0;
++    }
++    if (n < 4 || n > 9 || memcmp(w, "F2:", 3) != 0 || w[3] == '0') {
++        return -1;
++    }
++    for (size_t i = 3; i < n; i++) {
++        if (w[i] < '0' || w[i] > '9') {
++            return -1;
++        }
++        v = v * 10 + (w[i] - '0');
++    }
++    return v;
++}
++
++/* One row line, its newline removed: exactly four words separated by single spaces, each checked whole. 0, or -1. */
++static int parse_row(const char *line, struct row *r)
++{
++    const char *w[4];
++    size_t n[4];
++    const char *p = line;
++    long f;
++
++    memset(r, 0, sizeof *r);
++    for (int k = 0; k < 4; k++) {
++        const char *e = strchr(p, ' ');
++
++        w[k] = p;
++        n[k] = e != NULL ? (size_t)(e - p) : strlen(p);
++        if (n[k] == 0 || (k < 3) != (e != NULL)) {
++            return -1;
++        }
++        p = e != NULL ? e + 1 : p + n[k];
++    }
++    if (!label_ok(w[0], n[0]) || !scn_ok(w[1], n[1]) || n[2] != 1 || (w[2][0] != '0' && w[2][0] != '1')) {
++        return -1;
++    }
++    f = fault_word(w[3], n[3]);
++    if (f < 0) {
++        return -1;
++    }
++    memcpy(r->label, w[0], n[0]);
++    memcpy(r->scn, w[1], n[1]);
++    r->traced = w[2][0] == '1';
++    r->f2_at = (unsigned)f;
++    return 0;
++}
++
+@@ -97 +198 @@
+-    char line[200];
++    char line[ROW_LINE_MAX + 2];
+@@ -103 +204 @@
+-        struct row *r;
++        size_t len = strlen(line);
+@@ -105,4 +206 @@
+-        if (line[0] == '#' || line[0] == '\n') {
+-            continue;
+-        }
+-        if (nrows >= ROWS_MAX) {
++        if (len == 0 || line[len - 1] != '\n') {   /* over ROW_LINE_MAX, no newline, or a NUL before it */
+@@ -112,4 +210,5 @@
+-        r = &rows[nrows];
+-        memset(r, 0, sizeof *r);
+-        if (sscanf(line, "%24s %63s %d %d", r->label, r->scn, &r->traced, &r->hog) != 4 || !label_ok(r->label) ||
+-            (r->traced != 0 && r->traced != 1) || (r->hog != 0 && r->hog != 1) || strchr(r->scn, '/') != NULL) {
++        line[len - 1] = '\0';
++        if (line[0] == '#') {
++            continue;
++        }
++        if (nrows >= ROWS_MAX || parse_row(line, &rows[nrows]) != 0) {
+@@ -118,0 +218,6 @@
++        for (int i = 0; i < nrows; i++) {
++            if (strcmp(rows[i].label, rows[nrows].label) == 0) {
++                fclose(f);
++                return -1;
++            }
++        }
+@@ -137 +242,21 @@
+-    return label_ok(name) ? 0 : -1;
++    return label_ok(name, strlen(name)) ? 0 : -1;
++}
++
++/* LAB_HAM_CONF with the lab's own reader; 0, or -1 (its reason on stderr). */
++static int read_conf(void)
++{
++    char text[4096], why[160];
++    FILE *f = fopen(LAB_HAM_CONF, "rb");
++    size_t n;
++
++    if (f == NULL) {
++        return -1;
++    }
++    n = fread(text, 1, sizeof text - 1, f);
++    fclose(f);
++    text[n] = '\0';
++    if (ham_conf_parse(text, n, &hc, why, sizeof why) != 0) {
++        fprintf(stderr, "f8_rows: %s: %s\n", LAB_HAM_CONF, why);
++        return -1;
++    }
++    return 0;
+@@ -140 +265 @@
+-/* A file's size and SHA-256 (none over the capacity limit); -1 when it cannot be read. */
++/* A file's size and SHA-256 (none over the capacity limit); -1 when it cannot be read (T-07's t07_rows). */
+@@ -171 +296,75 @@
+-/* Run a traced row's capture around the runner; fills r->ktrace. */
++/* Run PATH ARG (stdin /dev/null; stdout on OUTFILE, or this program's when OUTFILE is NULL; stderr this program's)
++ * and wait at most WAIT_SETUP_MS, then SIGKILL. Its exit status, 128 + its signal, or -1 when it did not start. */
++static int run_wait(const char *path, const char *name, const char *arg, const char *outfile)
++{
++    pid_t p;
++    int st = 0, done = 0;
++
++    fflush(stdout);
++    p = fork();
++    if (p == 0) {
++        int nul = open("/dev/null", O_RDONLY);
++        int ofd = outfile != NULL ? open(outfile, O_WRONLY | O_CREAT | O_TRUNC, 0644) : 1;
++
++        if (nul < 0 || ofd < 0 || dup2(nul, 0) != 0 || (outfile != NULL && dup2(ofd, 1) != 1)) {
++            _exit(127);
++        }
++        if (arg != NULL) {
++            execlp(path, name, arg, (char *)NULL);
++        } else {
++            execlp(path, name, (char *)NULL);
++        }
++        _exit(127);
++    }
++    if (p < 0) {
++        return -1;
++    }
++    for (unsigned i = 0; i < WAIT_SETUP_MS && !done; i += 10) {
++        done = waitpid(p, &st, WNOHANG) == p;
++        if (!done) {
++            sleep_ms(10);
++        }
++    }
++    if (!done) {
++        kill(p, SIGKILL);
++        waitpid(p, &st, 0);
++    }
++    return WIFEXITED(st) ? WEXITSTATUS(st) : 128 + WTERMSIG(st);
++}
++
++/* The pids of the launcher's records (ham_launch.<pid>.txt, the pid 1-9 digits) in the records folder, at most max;
++ * -1 when there are more or the folder cannot be read. */
++static int list_launch(pid_t *out, int max)
++{
++    DIR *d = opendir(hc.launch_records);
++    struct dirent *de;
++    int n = 0;
++
++    if (d == NULL) {
++        return -1;
++    }
++    while ((de = readdir(d)) != NULL) {
++        const char *s = de->d_name;
++        size_t len = strlen(s);
++        long v = 0;
++        int ok = len > 15 && len <= 24 && strncmp(s, "ham_launch.", 11) == 0 && strcmp(s + len - 4, ".txt") == 0 &&
++                 s[11] != '0';
++
++        for (size_t i = 11; ok && i < len - 4; i++) {
++            ok = s[i] >= '0' && s[i] <= '9';
++            v = v * 10 + (s[i] - '0');
++        }
++        if (!ok) {
++            continue;
++        }
++        if (n >= max) {
++            closedir(d);
++            return -1;
++        }
++        out[n++] = (pid_t)v;
++    }
++    closedir(d);
++    return n;
++}
++
++/* Run one row (T-07's run_row with the runner's F2 words for a refusal row, and the launcher's records after it). */
+@@ -174,2 +373,2 @@
+-    char scn[160], kev[96], log[96], attr[48], ctl_path[96], tout[160];
+-    pid_t tl = -1, rp;
++    char scn[160], kev[96], log[96], attr[48], ctl_path[96], tout[160], at[16];
++    pid_t tl = -1, rp, before[LAUNCH_MAX], after[LAUNCH_MAX];
+@@ -177 +376 @@
+-    int started = 0, ready = 0, tl_exit = -1;
++    int started = 0, ready = 0, tl_exit = -1, nafter;
+@@ -180 +379 @@
+-    snprintf(scn, sizeof scn, D "/t07/%.63s", r->scn);
++    snprintf(scn, sizeof scn, D "/f8/%.63s", r->scn);
+@@ -185 +384,2 @@
+-    snprintf(tout, sizeof tout, D "/out/runner.%.24s.trace", r->label);
++    snprintf(tout, sizeof tout, OUT "/runner.%.24s.trace", r->label);
++    snprintf(at, sizeof at, "%u", r->f2_at);
+@@ -188,0 +389 @@
++        fflush(stdout);
+@@ -220,0 +422,2 @@
++    r->nbefore = list_launch(before, LAUNCH_MAX);
++    fflush(stdout);
+@@ -229 +432 @@
+-        if (r->hog) {
++        if (r->f2_at > 0) {
+@@ -231 +434 @@
+-                  "--label", r->label, "--out", D "/out", "--hog", D "/bin/hog", (char *)NULL);
++                  "--label", r->label, "--out", OUT, "--fault", "F2", "--at-tick", at, (char *)NULL);
+@@ -234 +437 @@
+-                  "--label", r->label, "--out", D "/out", (char *)NULL);
++                  "--label", r->label, "--out", OUT, (char *)NULL);
+@@ -280 +483,32 @@
+-    return r->runner_rc == 0 && (!r->traced || strcmp(state, "ok") == 0) ? 0 : 1;
++    nafter = list_launch(after, LAUNCH_MAX);
++    for (int i = 0; i < nafter; i++) {
++        int old = 0;
++
++        for (int k = 0; k < r->nbefore; k++) {
++            old = old || before[k] == after[i];
++        }
++        if (!old && r->nlaunch < LAUNCH_MAX) {
++            char from[160], to[160];
++
++            snprintf(from, sizeof from, "%.63s/ham_launch.%d.txt", hc.launch_records, (int)after[i]);
++            snprintf(to, sizeof to, "%.63s/launch.%.24s.%d.txt", hc.launch_records, r->label, (int)after[i]);
++            rename(from, to);
++            r->launch[r->nlaunch++] = after[i];
++        }
++    }
++    for (int i = 0; i < r->nlaunch; i++) {
++        if (kill(r->launch[i], 0) == 0) {
++            int gone = 0;
++
++            kill(r->launch[i], SIGKILL);
++            for (unsigned k = 0; k < 2000u && !gone; k += 10) {
++                gone = kill(r->launch[i], 0) == -1 && errno == ESRCH;
++                if (!gone) {
++                    sleep_ms(10);
++                }
++            }
++            printf("LEFTOVER row=%s pid=%d killed=1 gone=%d\n", r->label, (int)r->launch[i], gone);
++            r->leftover++;
++        }
++    }
++    return !r->traced || strcmp(state, "ok") == 0 ? 0 : 1;
+@@ -289,0 +524 @@
++    int last = '\n';
+@@ -296,0 +532 @@
++        last = (unsigned char)buf[n - 1];
+@@ -298,0 +535,3 @@
++    if (last != '\n') {
++        fputc('\n', stdout);
++    }
+@@ -302,0 +542,13 @@
++/* A file as its own section, then its size on a line: "=== CRASHLAB BEGIN <name>", the file, "<WHAT> bytes=<n>",
++ * "=== CRASHLAB END <name> rc=<0 when read, 1 when not>". */
++static void print_section(const char *name, const char *path, const char *what)
++{
++    long long b;
++
++    printf("=== CRASHLAB BEGIN %s\n", name);
++    fflush(stdout);
++    b = print_file(path);
++    printf("%s bytes=%lld\n=== CRASHLAB END %s rc=%d\n", what, b, name, b < 0 ? 1 : 0);
++    fflush(stdout);
++}
++
+@@ -306 +558,2 @@
+-    int rc = 0;
++    struct lab_policy pol;
++    int rc = 0, start_rc, stop_rc;
+@@ -309,2 +562,2 @@
+-    if (argc != 2 || read_rows(argv[1]) != 0 || read_ctl(ctl, sizeof ctl) != 0) {
+-        fprintf(stderr, "t07_rows: usage: t07_rows ROWS_FILE (and a valid " D "/matrix-ctl)\n");
++    if (argc != 2 || read_rows(argv[1]) != 0 || read_ctl(ctl, sizeof ctl) != 0 || read_conf() != 0) {
++        fprintf(stderr, "f8_rows: usage: f8_rows ROWS_FILE (and a valid " D "/matrix-ctl and " LAB_HAM_CONF ")\n");
+@@ -313,2 +566,10 @@
+-    mkdir(D "/out", 0700);
+-    printf("=== CRASHLAB BEGIN t07_rows\n");
++    mkdir(OUT, 0700);
++    printf("=== CRASHLAB BEGIN f8_rows\n");
++    lab_policy_decide(&pol);
++    printf("F8POLICY ");
++    lab_policy_print(stdout, &pol);
++    printf("\nF8CONF ham_log=%s launch_records=%s entity_prefix=%s restart_line=%s\n", hc.ham_log, hc.launch_records,
++           hc.entity_prefix, hc.restart_line);
++    start_rc = run_wait(D "/bin/ham_setup", "ham_setup", "start", NULL);
++    printf("SETUP verb=start rc=%d\n", start_rc);
++    run_wait("pidin", "pidin", NULL, OUT "/f8_pidin.start.txt");
+@@ -319,2 +580,7 @@
+-        printf("ROW %s scenario=%s traced=%d hog=%d runner_rc=%d\n", rows[i].label, rows[i].scn, rows[i].traced,
+-               rows[i].hog, rows[i].runner_rc);
++        if (rows[i].f2_at > 0) {
++            printf("ROW %s scenario=%s traced=%d fault=F2:%u", rows[i].label, rows[i].scn, rows[i].traced, rows[i].f2_at);
++        } else {
++            printf("ROW %s scenario=%s traced=%d fault=none", rows[i].label, rows[i].scn, rows[i].traced);
++        }
++        printf(" runner_rc=%d launch_before=%d launch_records=%d leftover=%d\n", rows[i].runner_rc, rows[i].nbefore,
++               rows[i].nlaunch, rows[i].leftover);
+@@ -327 +593,5 @@
+-    printf("=== CRASHLAB END t07_rows rc=%d\n", rc);
++    stop_rc = run_wait(D "/bin/ham_setup", "ham_setup", "stop", NULL);
++    printf("SETUP verb=stop rc=%d\n", stop_rc);
++    run_wait("pidin", "pidin", NULL, OUT "/f8_pidin.stop.txt");
++    rc |= start_rc != 0 || stop_rc != 0;
++    printf("=== CRASHLAB END f8_rows rc=%d\n", rc);
+@@ -330 +600 @@
+-        char path[160];
++        char path[192], name[64];
+@@ -334 +604 @@
+-        snprintf(path, sizeof path, D "/out/runner.%.24s.trace", rows[i].label);
++        snprintf(path, sizeof path, OUT "/runner.%.24s.trace", rows[i].label);
+@@ -336 +606 @@
+-        snprintf(path, sizeof path, D "/out/simd.%.24s.trace", rows[i].label);
++        snprintf(path, sizeof path, OUT "/simd.%.24s.trace", rows[i].label);
+@@ -342,2 +612,11 @@
+-        if (rows[i].hog) {
+-            printf("=== CRASHLAB BEGIN hog.%s\n", rows[i].label);
++        snprintf(name, sizeof name, "ham_setup.%.24s", rows[i].label);
++        snprintf(path, sizeof path, OUT "/ham_setup.%.24s.txt", rows[i].label);
++        print_section(name, path, "SETUPFILE");
++        printf("=== CRASHLAB BEGIN ham_launch.%s\n", rows[i].label);
++        for (int k = 0; k < rows[i].nlaunch; k++) {
++            struct stat st;
++
++            snprintf(path, sizeof path, "%.63s/launch.%.24s.%d.txt", hc.launch_records, rows[i].label,
++                     (int)rows[i].launch[k]);
++            printf("LAUNCHREC pid=%d bytes=%lld\n", (int)rows[i].launch[k],
++                   stat(path, &st) == 0 ? (long long)st.st_size : -1LL);
+@@ -345 +623,0 @@
+-            snprintf(path, sizeof path, D "/out/hog.%.24s.txt", rows[i].label);
+@@ -347,2 +624,0 @@
+-            printf("=== CRASHLAB END hog.%s rc=0\n", rows[i].label);
+-            fflush(stdout);
+@@ -349,0 +626,2 @@
++        printf("=== CRASHLAB END ham_launch.%s rc=0\n", rows[i].label);
++        fflush(stdout);
+@@ -351 +629,10 @@
+-    printf("=== CRASHLAB BEGIN t07_dumptime\n");
++    print_section("f8_ham_log", hc.ham_log, "HAMLOG");
++    {
++        char path[192];
++
++        snprintf(path, sizeof path, "%.63s/ham.stdio.txt", hc.launch_records);
++        print_section("f8_ham_stdio", path, "HAMSTDIO");
++    }
++    print_section("f8_pidin.start", OUT "/f8_pidin.start.txt", "PIDIN");
++    print_section("f8_pidin.stop", OUT "/f8_pidin.stop.txt", "PIDIN");
++    printf("=== CRASHLAB BEGIN f8_dumptime\n");
+@@ -355 +642 @@
+-    printf("=== CRASHLAB END t07_dumptime rc=0\n");
++    printf("=== CRASHLAB END f8_dumptime rc=0\n");
+# diff exit=1

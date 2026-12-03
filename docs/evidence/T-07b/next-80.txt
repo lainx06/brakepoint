@@ -1,0 +1,18 @@
+number: 80
+date: 2026-12-03
+Card T-07b, stop 3b (NEXT 79 step 3, continued; M1, M2 and M3 are committed, M3 at e5e22b8, its record
+docs/evidence/T-07b/m3/m3.md). Builder: Opus 5.5 / xhigh. New terminal, fresh session in the crashlab tmux window, in a
+shell that has not loaded the SDP (`compgen -e | grep -c '^QNX_'` prints 0). HEAD is e5e22b8 or a later owner commit.
+After a compaction, re-read this NEXT's copy, the card's rulings and the resume note before the next step (R339). R317
+item 3: copy this NEXT verbatim into docs/evidence/T-07b/next-80.txt in your commit.
+Read only what this step needs: CLAUDE.md, docs/tasks/T-07b.md's R344-R346, docs/evidence/T-07b/next-79.txt,
+stop-3-design.md section (g), m3/m3.md, and the files you write or copy from (T-07's and E3's build, block, run and
+readout scripts).
+1. Stop 3b as NEXT 79 step 3 says: the build script, the block and its uses file, the driver, the scenarios, the readout
+   with A5 as R346 fixes it and its seeds and mutants (E3's readout_tries form), the run script's record checks tried
+   against the build script's own record lines (NEXT 69's form), every reader tried on its committed inputs, the
+   compile try under `env -i` (R329); docs/evidence/T-07b/stop-3b.md naming every file with its sha256 (the block's for
+   _lead/APPROVED.txt); the suite (compgen first, R305 after); commit by explicit path.
+2. Ask the owner to type
+   ! tools/loop/handoff.sh docs/evidence/T-07b/stop-3b.md
+   and give the line for the lead, ending with "compaction: none" or "compaction: auto at <step>" (R254). Stop.

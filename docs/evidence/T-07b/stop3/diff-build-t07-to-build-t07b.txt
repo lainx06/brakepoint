@@ -1,0 +1,343 @@
+$ diff -U0 docs/evidence/T-07/build-t07.sh docs/evidence/T-07b/build-t07b.sh
+--- docs/evidence/T-07/build-t07.sh	2026-12-01 18:28:35.351466680 -0500
++++ docs/evidence/T-07b/build-t07b.sh	2026-12-03 10:24:46.348241004 -0500
+@@ -2,6 +2,13 @@
+-# build-t07.sh: throwaway, not product code (T-07 stop 1; card scope 7; plan section 3 with R329). The owner's one
+-# build before the block (R317 item 2), in the Ubuntu terminal app (not VS Code's: R43), from the repository root, with
+-# the SDP loaded (`. ~/qnx800/qnxsdp-env.sh`), MAKEFLAGS unset (`unset MAKEFLAGS`: qnxsdp-env.sh sets it, R301), Docker
+-# Desktop quit, and the repository clean at the stop's commit:
+-#   bash docs/evidence/T-07/build-t07.sh HEAD && tools/loop/run-block.sh docs/evidence/T-07/block-t07.sh
+-# It never changes the repository and starts no QEMU. Everything goes under ~/t07-scratch/stop1/ (refused if it exists):
++# build-t07b.sh: throwaway, not product code (T-07b stop 3b; card scope 4; docs/evidence/T-07b/stop-3-design.md section
++# (g) with R346). The owner's one build before stop 3b's block (R317 item 2), in the Ubuntu terminal app (not VS Code's:
++# R43), from the repository root, with the SDP loaded (`. ~/qnx800/qnxsdp-env.sh`), MAKEFLAGS unset (`unset MAKEFLAGS`:
++# qnxsdp-env.sh sets it, R301), Docker Desktop quit, and the repository clean at the stop's commit:
++#   bash docs/evidence/T-07b/build-t07b.sh HEAD && tools/loop/run-block.sh docs/evidence/T-07b/block-t07b.sh
++# It is T-07's docs/evidence/T-07/build-t07.sh with stop 3b's inputs: the same clone, lab build (now staging HAM, its
++# configuration, ham_setup and ham_launch, T-07b M3), unchanged-image trial (its function trial_of, byte for byte:
++# S-02's build-q4b.sh lines 269-445) and image steps; stop 3b's are the row driver stop3/f8_rows.c, the autorun
++# stop3/f8_autorun.sh, the row lists stop3/rows/<image>.txt, the four scenarios stop3/scn/*.scn and the two images
++# t07bn and t07bt, and two more checks of the clone's manifest: A2 (its HAM hashes against lines 51, 53 and 47 of
++# docs/evidence/T-07b/ham-install-20261201.txt) and the HAM configuration's hash against the committed
++# target/image/ham.conf (R346's A5). It never changes the repository and starts no QEMU. Everything goes under
++# ~/t07b-scratch/stop3/ (refused if it exists):
+@@ -11 +18,2 @@
+-#                 lab_test, hog (T-07 M3) and reference
++#                 lab_test, hog, ham_setup, ham_launch and reference, HAM's three SDP files in stage/ham/ and the HAM
++#                 configuration as stage/ham.conf
+@@ -15,6 +23,6 @@
+-#   driver/t07_rows  docs/evidence/T-07/scratch/t07_rows.c, by the clone manifest's qcc command line for lab programs
+-#   image-t07n/, image-t07t1/, image-t07t2/  each a copy of the clone's image folder with output/ removed and exactly
+-#                 these changes: stage/ktrace-rows = none (lab_test traces no M row; t07_rows traces its own rows);
+-#                 stage/autorun.sh = docs/evidence/T-07/scratch/t07_autorun.sh; stage/bin/t07_rows added; stage/t07/
+-#                 added (image: the image's name; run-matrix: yes for t07n, no for the two traced images; rows.txt: its
+-#                 row list, docs/evidence/T-07/rows/<image>.txt; the eight scenarios docs/evidence/T-07/scn/*.scn);
++#   driver/f8_rows  docs/evidence/T-07b/stop3/f8_rows.c, by the clone manifest's qcc command line for lab programs
++#   image-t07bn/, image-t07bt/  each a copy of the clone's image folder with output/ removed and exactly these
++#                 changes: stage/ktrace-rows = none (lab_test traces no M row; f8_rows traces its own rows);
++#                 stage/autorun.sh = docs/evidence/T-07b/stop3/f8_autorun.sh; stage/bin/f8_rows added; stage/f8/ added
++#                 (image: the image's name; run-matrix: yes for t07bn, no for t07bt; rows.txt: its row list,
++#                 docs/evidence/T-07b/stop3/rows/<image>.txt; the four scenarios docs/evidence/T-07b/stop3/scn/*.scn);
+@@ -23,4 +31,5 @@
+-#   records/build-t07.txt  the record: every command line, every input's and output's SHA-256 and size
+-#                 ("file <role> <path under ~/t07-scratch/stop1> sha256=<hex> bytes=<n>"), the tool versions, the
+-#                 trial's lines, trial=SAME or trial=DIFFERS, and build_t07=OK last
+-# Steps stop at the first failure ("build_t07=STOPPED ..." in the record). Each make, qcc, mkqnximage and dumpifs runs
++#   records/build-t07b.txt  the record: every command line, every input's and output's SHA-256 and size
++#                 ("file <role> <path under ~/t07b-scratch/stop3> sha256=<hex> bytes=<n>"), the tool versions, the A2
++#                 and configuration lines, the trial's lines, trial=SAME or trial=DIFFERS, and build_t07b=OK last
++#   records/clone-ref-deploy-manifest.txt  a copy of the clone's manifest (stop 3b's readout reads it)
++# Steps stop at the first failure ("build_t07b=STOPPED ..." in the record). Each make, qcc, mkqnximage and dumpifs runs
+@@ -30 +39 @@
+-S=$HOME/t07-scratch/stop1
++S=$HOME/t07b-scratch/stop3
+@@ -32 +41 @@
+-MREC=$R/build-t07.txt
++MREC=$R/build-t07b.txt
+@@ -34 +43 @@
+-LM=$R/build-t07-logs
++LM=$R/build-t07b-logs
+@@ -38,4 +47,7 @@
+-DRV_SRC=docs/evidence/T-07/scratch/t07_rows.c
+-AUTORUN_SRC=docs/evidence/T-07/scratch/t07_autorun.sh
+-SCNS="f6a-100 f6a-none f6b-100 f6b-none f7-p20t2 f7-p33t1 f7-p33t2 f7-p50t2"
+-IMAGES="t07n t07t1 t07t2"
++E=docs/evidence/T-07b
++DRV_SRC=$E/stop3/f8_rows.c
++AUTORUN_SRC=$E/stop3/f8_autorun.sh
++HAMREC=$E/ham-install-20261201.txt
++CONF_SRC=target/image/ham.conf
++SCNS="f8-120 f8-150 f8-180 f8v4-150"
++IMAGES="t07bn t07bt"
+@@ -44 +56 @@
+-say() { echo "build-t07: $*"; }
++say() { echo "build-t07b: $*"; }
+@@ -47,3 +59,3 @@
+-  echo "build-t07: STOPPED: $*"
+-  if [ -f "$REC" ] && [ "$REC" != "$MREC" ]; then rec "build_t07=STOPPED $*"; fi
+-  if [ -f "$MREC" ]; then printf '%s\n' "build_t07=STOPPED $*" >> "$MREC"; fi
++  echo "build-t07b: STOPPED: $*"
++  if [ -f "$REC" ] && [ "$REC" != "$MREC" ]; then rec "build_t07b=STOPPED $*"; fi
++  if [ -f "$MREC" ]; then printf '%s\n' "build_t07b=STOPPED $*" >> "$MREC"; fi
+@@ -59 +71 @@
+-filerec() {   # filerec ROLE PATH: one "file" line (PATH under ~/t07-scratch/stop1)
++filerec() {   # filerec ROLE PATH: one "file" line (PATH under ~/t07b-scratch/stop3)
+@@ -117,0 +130,12 @@
++# A2: the SHA-256 on line LINE of the owner's HAM record if that line names a path ending with SUFFIX (the record's
++# lines name the owner's own path, written ~/ or /; only the part from /target/qnx/ on is compared, so no home path is
++# written). build-e3b.sh's reader, the same text.
++hamline() {   # hamline LINE SUFFIX: the SHA-256 on the record's line LINE if that line ends with SUFFIX; else status 1
++  python3 -I -c 'import re, sys
++lines = open(sys.argv[1], encoding="utf-8").read().split("\n")
++n, suffix = int(sys.argv[2]), sys.argv[3]
++m = re.fullmatch(r"([0-9a-f]{64})  (~?/\S+)", lines[n - 1]) if 0 < n <= len(lines) else None
++if m is None or not m.group(2).endswith(suffix):
++    sys.exit(1)
++print(m.group(1))' "$HAMREC" "$1" "$2"
++}
+@@ -120 +144 @@
+-[ -f docs/evidence/T-07/build-t07.sh ] && [ -f Makefile ] || stop "run me from the repository root"
++[ -f docs/evidence/T-07b/build-t07b.sh ] && [ -f Makefile ] || stop "run me from the repository root"
+@@ -122 +146 @@
+-[ $# = 1 ] || stop "usage: bash docs/evidence/T-07/build-t07.sh <commit>"
++[ $# = 1 ] || stop "usage: bash docs/evidence/T-07b/build-t07b.sh <commit>"
+@@ -140,2 +164,2 @@
+-for f in "$CTRL" target/runner/hog.c "$DRV_SRC" "$AUTORUN_SRC" docs/evidence/T-07/rows/t07n.txt \
+-         docs/evidence/T-07/rows/t07t1.txt docs/evidence/T-07/rows/t07t2.txt; do
++for f in "$CTRL" target/runner/hog.c target/runner/ham_setup.c target/runner/ham_launch.c "$CONF_SRC" "$HAMREC" \
++         "$DRV_SRC" "$AUTORUN_SRC" "$E/stop3/rows/t07bn.txt" "$E/stop3/rows/t07bt.txt"; do
+@@ -145 +169 @@
+-  f=docs/evidence/T-07/scn/$s.scn
++  f=$E/stop3/scn/$s.scn
+@@ -149,2 +173,2 @@
+-mkdir -p -- "$HOME/t07-scratch"
+-avail_kb=$(df -Pk "$HOME/t07-scratch" | awk 'NR == 2 {print $4}')
++mkdir -p -- "$HOME/t07b-scratch"
++avail_kb=$(df -Pk "$HOME/t07b-scratch" | awk 'NR == 2 {print $4}')
+@@ -152 +176 @@
+-[ "$avail_kb" -ge $((10 * 1024 * 1024)) ] || stop "less than 10 GiB free under ~/t07-scratch"
++[ "$avail_kb" -ge $((10 * 1024 * 1024)) ] || stop "less than 10 GiB free under ~/t07b-scratch"
+@@ -163 +187 @@
+-rec "build-t07: T-07 stop 1 owner build (no QEMU); started $(date -u +%Y-%m-%dT%H:%M:%SZ)"
++rec "build-t07b: T-07b stop 3b owner build, F8 in the lab (no QEMU); started $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+@@ -165 +189 @@
+-rec "script_sha256=$(sha256sum docs/evidence/T-07/build-t07.sh | cut -d' ' -f1)"
++rec "script_sha256=$(sha256sum docs/evidence/T-07b/build-t07b.sh | cut -d' ' -f1)"
+@@ -172,0 +197 @@
++rec "a2_record=$HAMREC sha256=$(sha256sum "$HAMREC" | cut -d' ' -f1)"
+@@ -205 +230 @@
+-for b in simd runner lab_test hog "$NAME"; do
++for b in simd runner lab_test hog ham_setup ham_launch "$NAME"; do
+@@ -210 +235 @@
+-rec "clone_${k}_ktrace_rows=$kt (data: locks/ktrace-matrix's rows in the lab's own matrix image; T-07's images replace them with none)"
++rec "clone_${k}_ktrace_rows=$kt (data: locks/ktrace-matrix's rows in the lab's own matrix image; stop 3b's images replace them with none)"
+@@ -236,0 +262,24 @@
++# ---- 2b. A2 (card A2) and the HAM configuration (R346's A5) in the clone's manifest and its stage/
++say "2b. A2: the manifest's HAM hashes against the owner's record; the HAM configuration against the commit's"
++for spec in "51 /target/qnx/x86_64/usr/sbin/ham ham ham" "53 /target/qnx/x86_64/usr/sbin/hamctrl hamctrl hamctrl" \
++            "47 /target/qnx/x86_64/usr/lib/libham.so.2 libham libham.so.2"; do
++  set -- $spec
++  want=$(hamline "$1" "$2") || stop "line $1 of $HAMREC does not name ...$2 with a SHA-256"
++  got=$(manline "$M" "${3}_sha256") || stop "clone-$k's manifest has no single ${3}_sha256 line"
++  [ "$got" = "$want" ] || stop "A2: the manifest's ${3}_sha256 is not the hash on line $1 of the owner's record"
++  got=$(manhash "$M" "stage/ham/$4") || stop "clone-$k's manifest has no single stage/ham/$4 line"
++  [ "$got" = "$want" ] || stop "A2: the manifest's stage/ham/$4 line is not the hash on line $1 of the owner's record"
++  [ -f "$C/build/image/stage/ham/$4" ] && [ ! -L "$C/build/image/stage/ham/$4" ] \
++    && [ "$(sha256sum -- "$C/build/image/stage/ham/$4" | cut -d' ' -f1)" = "$want" ] \
++    || stop "A2: clone-$k's stage/ham/$4 is not the file line $1 of the owner's record names"
++  rec "a2_manifest $4 sha256=$want record_line=$1 manifest_key=${3}_sha256 stage=equal"
++done
++rec "a2_manifest=PASS"
++rec "(the manifest's ham_sha256, hamctrl_sha256 and libham_sha256 and its stage/ham/ lines, and the staged files, equal lines 51, 53 and 47 of the owner's record)"
++cb=$("$GITB" -C "$C" show "$full:$CONF_SRC" | sha256sum | cut -d' ' -f1)
++cm=$(manhash "$M" stage/ham.conf) || stop "clone-$k's manifest has no single stage/ham.conf line"
++cs=$(sha256sum -- "$C/build/image/stage/ham.conf" | cut -d' ' -f1)
++[ "$cm" = "$cb" ] && [ "$cs" = "$cb" ] || stop "the manifest's or the staged stage/ham.conf is not $CONF_SRC at the commit"
++rec "conf_manifest_sha256=$cm"
++rec "conf_committed_sha256=$cb ($CONF_SRC, the blob at the commit) conf_staged_sha256=$cs conf_equal=yes"
++
+@@ -421,2 +470,2 @@
+-# ---- 4. the row driver, by the clone's qcc command line for lab programs (as S-02's build-q4b.sh built its hog)
+-say "4. qcc t07_rows"
++# ---- 4. the row driver, by the clone's qcc command line for lab programs (as T-07's build-t07.sh built t07_rows)
++say "4. qcc f8_rows"
+@@ -426 +475 @@
+-filerec t07_rows_src "$C/$DRV_SRC"
++filerec f8_rows_src "$C/$DRV_SRC"
+@@ -429,5 +478,5 @@
+-rec "t07_rows_src_blob_sha256=$hb (the blob at the commit)"
+-run_in "$C" qcc-t07_rows sdp "$QCC" "${qcc_args[@]}" -I"$C/target/include" -o "$O/t07_rows" "$DRV_SRC"
+-filerec t07_rows_bin "$O/t07_rows"
+-filerec t07_autorun_src "$C/$AUTORUN_SRC"
+-for s in $SCNS; do filerec "scn_$s" "$C/docs/evidence/T-07/scn/$s.scn"; done
++rec "f8_rows_src_blob_sha256=$hb (the blob at the commit)"
++run_in "$C" qcc-f8_rows sdp "$QCC" "${qcc_args[@]}" -I"$C/target/include" -o "$O/f8_rows" "$DRV_SRC"
++filerec f8_rows_bin "$O/f8_rows"
++filerec f8_autorun_src "$C/$AUTORUN_SRC"
++for s in $SCNS; do filerec "scn_$s" "$C/$E/stop3/scn/$s.scn"; done
+@@ -435 +484 @@
+-# ---- 5. T-07's three scratch images
++# ---- 5. stop 3b's two scratch images
+@@ -440,4 +489,4 @@
+-  E=$S/image-$x
+-  cp -a -- "$C/build/image" "$E"
+-  rm -rf -- "${E:?}/output"
+-  df_=$E/local/snippets/data_files.custom
++  X_=$S/image-$x
++  cp -a -- "$C/build/image" "$X_"
++  rm -rf -- "${X_:?}/output"
++  df_=$X_/local/snippets/data_files.custom
+@@ -446 +495,8 @@
+-              '[uid=0 gid=0 perms=755] crashlab/bin/hog = stage/bin/hog'; do
++              '[uid=0 gid=0 perms=755] crashlab/bin/ham_setup = stage/bin/ham_setup' \
++              '[uid=0 gid=0 perms=755] crashlab/bin/ham_launch = stage/bin/ham_launch' \
++              '[uid=0 gid=0 type=dir dperms=755] crashlab/ham' \
++              '[uid=0 gid=0 perms=755] crashlab/ham/ham = stage/ham/ham' \
++              '[uid=0 gid=0 perms=755] crashlab/ham/hamctrl = stage/ham/hamctrl' \
++              '[uid=0 gid=0 perms=755] crashlab/ham/libham.so.2 = stage/ham/libham.so.2' \
++              '[uid=0 gid=0 perms=444] crashlab/ham.conf = stage/ham.conf' \
++              '[uid=0 gid=0 type=dir dperms=755] crashlab/out'; do
+@@ -449,2 +505,2 @@
+-  ! grep -q -e 't07' -- "$df_" || stop "$x: data_files.custom names T-07's files already"
+-  top=$(cd "$E" && find . -mindepth 1 -maxdepth 1 -printf '%f\n' | sort | tr '\n' ' ')
++  ! grep -q -e 'crashlab/f8' -e 'f8_rows' -- "$df_" || stop "$x: data_files.custom names stop 3b's files already"
++  top=$(cd "$X_" && find . -mindepth 1 -maxdepth 1 -printf '%f\n' | sort | tr '\n' ' ')
+@@ -452,5 +508,6 @@
+-  [ -f "$E/stage/ktrace-rows" ] && [ ! -L "$E/stage/ktrace-rows" ] || stop "$x: the matrix image has no stage/ktrace-rows"
+-  [ -f "$E/stage/autorun.sh" ] && [ ! -L "$E/stage/autorun.sh" ] || stop "$x: the matrix image has no stage/autorun.sh"
+-  [ ! -e "$E/stage/bin/t07_rows" ] && [ ! -e "$E/stage/t07" ] || stop "$x: T-07's files exist in the matrix image"
+-  cmp -s -- "$E/stage/policy.txt" "$C/target/secpol/lab-policy.txt" || stop "$x: stage/policy.txt is not the lab's policy"
+-  [ "$(cat "$E/stage/matrix-ctl")" = "$NAME" ] && [ "$(wc -l < "$E/stage/matrix-ctl")" = 1 ] \
++  [ -f "$X_/stage/ktrace-rows" ] && [ ! -L "$X_/stage/ktrace-rows" ] || stop "$x: the matrix image has no stage/ktrace-rows"
++  [ -f "$X_/stage/autorun.sh" ] && [ ! -L "$X_/stage/autorun.sh" ] || stop "$x: the matrix image has no stage/autorun.sh"
++  [ ! -e "$X_/stage/bin/f8_rows" ] && [ ! -e "$X_/stage/f8" ] || stop "$x: stop 3b's files exist in the matrix image"
++  cmp -s -- "$X_/stage/policy.txt" "$C/target/secpol/lab-policy.txt" || stop "$x: stage/policy.txt is not the lab's policy"
++  cmp -s -- "$X_/stage/ham.conf" "$C/$CONF_SRC" || stop "$x: stage/ham.conf is not $CONF_SRC"
++  [ "$(cat "$X_/stage/matrix-ctl")" = "$NAME" ] && [ "$(wc -l < "$X_/stage/matrix-ctl")" = 1 ] \
+@@ -458,2 +515,2 @@
+-  bins=$(cd "$E/stage/bin" && find . -mindepth 1 -maxdepth 1 -printf '%f\n' | sort | tr '\n' ' ')
+-  want_bins=$(printf '%s\n' hog lab_test "$NAME" runner simd | sort | tr '\n' ' ')
++  bins=$(cd "$X_/stage/bin" && find . -mindepth 1 -maxdepth 1 -printf '%f\n' | sort | tr '\n' ' ')
++  want_bins=$(printf '%s\n' ham_launch ham_setup hog lab_test "$NAME" runner simd | sort | tr '\n' ' ')
+@@ -461,17 +518,19 @@
+-  mode_rows=$(stat -c %a -- "$E/stage/ktrace-rows")
+-  mode_auto=$(stat -c %a -- "$E/stage/autorun.sh")
+-  mode_bin=$(stat -c %a -- "$E/stage/bin/simd")
+-  mode_data=$(stat -c %a -- "$E/stage/matrix-ctl")
+-  chmod u+w -- "$E/stage/ktrace-rows" "$E/stage/autorun.sh"
+-  printf 'none\n' > "$E/stage/ktrace-rows"
+-  chmod "$mode_rows" -- "$E/stage/ktrace-rows"
+-  cp -- "$C/$AUTORUN_SRC" "$E/stage/autorun.sh"
+-  chmod "$mode_auto" -- "$E/stage/autorun.sh"
+-  cp -- "$O/t07_rows" "$E/stage/bin/t07_rows"
+-  chmod "$mode_bin" -- "$E/stage/bin/t07_rows"
+-  mkdir -- "$E/stage/t07"
+-  printf '%s\n' "$x" > "$E/stage/t07/image"
+-  if [ "$x" = t07n ]; then printf 'yes\n' > "$E/stage/t07/run-matrix"; else printf 'no\n' > "$E/stage/t07/run-matrix"; fi
+-  cp -- "$C/docs/evidence/T-07/rows/$x.txt" "$E/stage/t07/rows.txt"
+-  for s in $SCNS; do cp -- "$C/docs/evidence/T-07/scn/$s.scn" "$E/stage/t07/$s.scn"; done
+-  chmod "$mode_data" -- "$E/stage/t07"/*
++  hams=$(cd "$X_/stage/ham" && find . -mindepth 1 -maxdepth 1 -printf '%f\n' | sort | tr '\n' ' ')
++  [ "$hams" = "ham hamctrl libham.so.2 " ] || stop "$x: stage/ham holds $hams(ham hamctrl libham.so.2 wanted)"
++  mode_rows=$(stat -c %a -- "$X_/stage/ktrace-rows")
++  mode_auto=$(stat -c %a -- "$X_/stage/autorun.sh")
++  mode_bin=$(stat -c %a -- "$X_/stage/bin/simd")
++  mode_data=$(stat -c %a -- "$X_/stage/matrix-ctl")
++  chmod u+w -- "$X_/stage/ktrace-rows" "$X_/stage/autorun.sh"
++  printf 'none\n' > "$X_/stage/ktrace-rows"
++  chmod "$mode_rows" -- "$X_/stage/ktrace-rows"
++  cp -- "$C/$AUTORUN_SRC" "$X_/stage/autorun.sh"
++  chmod "$mode_auto" -- "$X_/stage/autorun.sh"
++  cp -- "$O/f8_rows" "$X_/stage/bin/f8_rows"
++  chmod "$mode_bin" -- "$X_/stage/bin/f8_rows"
++  mkdir -- "$X_/stage/f8"
++  printf '%s\n' "$x" > "$X_/stage/f8/image"
++  if [ "$x" = t07bn ]; then printf 'yes\n' > "$X_/stage/f8/run-matrix"; else printf 'no\n' > "$X_/stage/f8/run-matrix"; fi
++  cp -- "$C/$E/stop3/rows/$x.txt" "$X_/stage/f8/rows.txt"
++  for s in $SCNS; do cp -- "$C/$E/stop3/scn/$s.scn" "$X_/stage/f8/$s.scn"; done
++  chmod "$mode_data" -- "$X_/stage/f8"/*
+@@ -479,6 +538,6 @@
+-    echo '[uid=0 gid=0 perms=755] crashlab/bin/t07_rows = stage/bin/t07_rows'
+-    echo '[uid=0 gid=0 type=dir dperms=755] crashlab/t07'
+-    echo '[uid=0 gid=0 perms=444] crashlab/t07/image = stage/t07/image'
+-    echo '[uid=0 gid=0 perms=444] crashlab/t07/run-matrix = stage/t07/run-matrix'
+-    echo '[uid=0 gid=0 perms=444] crashlab/t07/rows.txt = stage/t07/rows.txt'
+-    for s in $SCNS; do echo "[uid=0 gid=0 perms=444] crashlab/t07/$s.scn = stage/t07/$s.scn"; done
++    echo '[uid=0 gid=0 perms=755] crashlab/bin/f8_rows = stage/bin/f8_rows'
++    echo '[uid=0 gid=0 type=dir dperms=755] crashlab/f8'
++    echo '[uid=0 gid=0 perms=444] crashlab/f8/image = stage/f8/image'
++    echo '[uid=0 gid=0 perms=444] crashlab/f8/run-matrix = stage/f8/run-matrix'
++    echo '[uid=0 gid=0 perms=444] crashlab/f8/rows.txt = stage/f8/rows.txt'
++    for s in $SCNS; do echo "[uid=0 gid=0 perms=444] crashlab/f8/$s.scn = stage/f8/$s.scn"; done
+@@ -486,3 +545,6 @@
+-  cmp -s -- "$E/stage/bin/t07_rows" "$O/t07_rows" && cmp -s -- "$E/stage/autorun.sh" "$C/$AUTORUN_SRC" \
+-    && cmp -s -- "$E/stage/t07/rows.txt" "$C/docs/evidence/T-07/rows/$x.txt" || stop "$x: a staged T-07 file is not the one built or copied"
+-  [ "$(cat "$E/stage/ktrace-rows")" = none ] && [ "$(wc -l < "$E/stage/ktrace-rows")" = 1 ] \
++  cmp -s -- "$X_/stage/bin/f8_rows" "$O/f8_rows" && cmp -s -- "$X_/stage/autorun.sh" "$C/$AUTORUN_SRC" \
++    && cmp -s -- "$X_/stage/f8/rows.txt" "$C/$E/stop3/rows/$x.txt" || stop "$x: a staged stop 3b file is not the one built or copied"
++  for s in $SCNS; do
++    cmp -s -- "$X_/stage/f8/$s.scn" "$C/$E/stop3/scn/$s.scn" || stop "$x: the staged $s.scn is not the committed one"
++  done
++  [ "$(cat "$X_/stage/ktrace-rows")" = none ] && [ "$(wc -l < "$X_/stage/ktrace-rows")" = 1 ] \
+@@ -490,2 +552,2 @@
+-  want_d="autorun.sh bin/t07_rows ktrace-rows t07 t07/f6a-100.scn t07/f6a-none.scn t07/f6b-100.scn t07/f6b-none.scn t07/f7-p20t2.scn t07/f7-p33t1.scn t07/f7-p33t2.scn t07/f7-p50t2.scn t07/image t07/rows.txt t07/run-matrix "
+-  d=$(treediff "$C/build/image/stage" "$E/stage" | tr '\n' ' ')
++  want_d="autorun.sh bin/f8_rows f8 f8/f8-120.scn f8/f8-150.scn f8/f8-180.scn f8/f8v4-150.scn f8/image f8/rows.txt f8/run-matrix ktrace-rows "
++  d=$(treediff "$C/build/image/stage" "$X_/stage" | tr '\n' ' ')
+@@ -493 +555 @@
+-  d=$(treediff "$C/build/image/local" "$E/local" | tr '\n' ' ')
++  d=$(treediff "$C/build/image/local" "$X_/local" | tr '\n' ' ')
+@@ -497,7 +559,9 @@
+-  for f in "$E"/stage/bin/*; do filerec "${x}_staged_bin_${f##*/}" "$f"; done
+-  filerec "${x}_staged_autorun" "$E/stage/autorun.sh"
+-  filerec "${x}_staged_rows" "$E/stage/t07/rows.txt"
+-  filerec "${x}_staged_run_matrix" "$E/stage/t07/run-matrix"
+-  filerec "${x}_staged_ktrace_rows" "$E/stage/ktrace-rows"
+-  filerec "${x}_staged_matrix_ctl" "$E/stage/matrix-ctl"
+-  filerec "${x}_staged_policy" "$E/stage/policy.txt"
++  for f in "$X_"/stage/bin/*; do filerec "${x}_staged_bin_${f##*/}" "$f"; done
++  for f in "$X_"/stage/ham/*; do filerec "${x}_staged_ham_${f##*/}" "$f"; done
++  filerec "${x}_staged_conf" "$X_/stage/ham.conf"
++  filerec "${x}_staged_autorun" "$X_/stage/autorun.sh"
++  filerec "${x}_staged_rows" "$X_/stage/f8/rows.txt"
++  filerec "${x}_staged_run_matrix" "$X_/stage/f8/run-matrix"
++  filerec "${x}_staged_ktrace_rows" "$X_/stage/ktrace-rows"
++  filerec "${x}_staged_matrix_ctl" "$X_/stage/matrix-ctl"
++  filerec "${x}_staged_policy" "$X_/stage/policy.txt"
+@@ -507,5 +571,6 @@
+-  run_in "$E" "mkqnximage-$x" mki "$MKQNXIMAGE" "${margs_ref[@]}"
+-  filerec "${x}_ifs" "$E/output/ifs.bin"
+-  filerec "${x}_vmdk" "$E/output/disk-qemu.vmdk"
+-  filerec "${x}_disk" "$E/output/disk-qemu"
+-  ext=$(cd "$E" && python3 -I "$C/host/vmdk_extents.py" output/disk-qemu.vmdk) || stop "$x: vmdk_extents.py failed"
++  rec "${x}_conf_sha256=$(sha256sum -- "$X_/stage/ham.conf" | cut -d' ' -f1)"
++  run_in "$X_" "mkqnximage-$x" mki "$MKQNXIMAGE" "${margs_ref[@]}"
++  filerec "${x}_ifs" "$X_/output/ifs.bin"
++  filerec "${x}_vmdk" "$X_/output/disk-qemu.vmdk"
++  filerec "${x}_disk" "$X_/output/disk-qemu"
++  ext=$(cd "$X_" && python3 -I "$C/host/vmdk_extents.py" output/disk-qemu.vmdk) || stop "$x: vmdk_extents.py failed"
+@@ -516,13 +581,7 @@
+-# ---- the images against each other (stage/ and local/)
+-say "$step. the three images differ only in stage/t07's image, run-matrix and rows.txt"
+-for pair in "t07n t07t1" "t07t1 t07t2"; do
+-  set -- $pair
+-  d=$(treediff "$S/image-$1/stage" "$S/image-$2/stage" | tr '\n' ' ')
+-  case $pair in
+-    "t07n t07t1") [ "$d" = "t07/image t07/rows.txt t07/run-matrix " ] || stop "image-$1/stage and image-$2/stage differ in: ${d:-nothing}" ;;
+-    "t07t1 t07t2") [ "$d" = "t07/image t07/rows.txt " ] || stop "image-$1/stage and image-$2/stage differ in: ${d:-nothing}" ;;
+-  esac
+-  d=$(treediff "$S/image-$1/local" "$S/image-$2/local" | tr '\n' ' ')
+-  [ -z "$d" ] || stop "image-$1/local and image-$2/local differ in: $d"
+-  rec "${1}_${2}_images_differ=$(treediff "$S/image-$1/stage" "$S/image-$2/stage" | tr '\n' ' ')"
+-done
++# ---- the two images against each other (stage/ and local/)
++say "$step. the two images differ only in stage/f8's image, run-matrix and rows.txt"
++d=$(treediff "$S/image-t07bn/stage" "$S/image-t07bt/stage" | tr '\n' ' ')
++[ "$d" = "f8/image f8/rows.txt f8/run-matrix " ] || stop "image-t07bn/stage and image-t07bt/stage differ in: ${d:-nothing}"
++d=$(treediff "$S/image-t07bn/local" "$S/image-t07bt/local" | tr '\n' ' ')
++[ -z "$d" ] || stop "image-t07bn/local and image-t07bt/local differ in: $d"
++rec "t07bn_t07bt_images_differ=$(treediff "$S/image-t07bn/stage" "$S/image-t07bt/stage" | tr '\n' ' ')"
+@@ -530 +589 @@
+-rec "build_t07=OK"
++rec "build_t07b=OK"
+# diff exit=1
