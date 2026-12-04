@@ -31,8 +31,11 @@ RUNNER = os.path.join(REPO, "target", "runner", "runner.c")
 # configuration file (standard headers only, no simulator code; tests/host/test_ham_conf.py checks its includes), and
 # lab_spawn.h, R333 F1's spawn checks (the spawn getters and secpol, no simulator code;
 # tests/host/test_t07b_spawn_source.py checks its read-back)
+# T-11 (R366, plan Q-P5 "R352 E1"; the stated reason for the added header): run_launch.h, the reader of HAM's launcher
+# records moved out of runner.c (dirent.h, stdio.h, string.h, sys/types.h and run_faults.h, no simulator code;
+# tests/host/test_t11_launch.py checks its includes)
 ALLOWED = {"sim_ctl.h", "sim_log.h", "sim_lidar.h", "sim_motor.h", "sim_sha256.h", "lab_fd.h", "run_faults.h",
-           "ham_conf.h", "lab_spawn.h"}
+           "ham_conf.h", "lab_spawn.h", "run_launch.h"}
 SIMD_KINDS = ("SCENARIO", "REPLAY", "STALL", "TRACE", "CONTACT", "WRITER", "ACCEPT", "LOG", "FAULT", "SUMMARY")
 
 

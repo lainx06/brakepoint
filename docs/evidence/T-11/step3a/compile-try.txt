@@ -1,0 +1,11 @@
+$ env -i PATH=/usr/bin:/bin HOME="$HOME" bash --norc docs/evidence/T-11/compile-try.sh target/runner/runner.c
+T-11 step 3a compile try, 2026-12-04T23:35:03Z, HEAD b78a6d01e76753fe40ea2ad2bd72df8a893d7023
+$ grep -rlE '#include "run_launch\.h"' target | sort
+target/runner/runner.c
+d8664561710cc915cfee68f8ae014cabea59239c9b1a6f17891408987348189a  target/include/run_launch.h
+1e966d0b3f8388e941f52c5c7bef698d5b6c572a3e854bed1f4b49aeddebb54f  docs/evidence/T-11/compile-try.sh
+compile-try: ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0
+compile-try: target/runner/runner.c sha256 e28d2ba5b254403c153c698be7b6e0500301463a17839f2b320b50abb3ba36b2
+compile-try: target/runner/runner.c exit=0
+compile-try: overall=OK
+exit=0

@@ -1,0 +1,80 @@
+T-11 step 3a record green, 2026-12-04T23:34:54Z
+HEAD b78a6d01e76753fe40ea2ad2bd72df8a893d7023 branch plant-2d
+$ git status --porcelain -- (the step's files)
+ M target/runner/runner.c
+ M tests/host/test_runner_source.py
+?? docs/evidence/T-11/step3a/record.sh
+?? target/include/run_launch.h
+?? tests/host/run_launch_host.c
+?? tests/host/test_t11_launch.py
+$ sha256sum (each input; a missing file says so)
+d8664561710cc915cfee68f8ae014cabea59239c9b1a6f17891408987348189a  target/include/run_launch.h
+fde795b8a86a3fe376a466e9a007b8ef6f47a5ae791e3dd41f6547d57aab9a88  target/include/run_faults.h
+e28d2ba5b254403c153c698be7b6e0500301463a17839f2b320b50abb3ba36b2  target/runner/runner.c
+d5365fb7d6fd2dbc040f3fe93a45918b72a1cd42bc057d822a591b01576f4c91  tests/host/run_launch_host.c
+6bce6e2772b8b36322db7dc219c28cfa6afaba48fbe8847bcfc0de48205e5698  tests/host/test_t11_launch.py
+541f2e75e4657e3371a2a9a9bd67ddfff83aacd870daac40f2ebe82d755d01f8  tests/host/test_runner_source.py
+220fd6bcf91b3648409ca9cf85f0522ca4890a7e54fabef6a8c7d6409c619f5c  tests/host/test_t07b_spawn_source.py
+c42dc477b4e0ff09305bc3d1432ecf79858a251ee465a2dddab815c546403b97  tests/host/test_t07b_runner_report.py
+6efe444ab97093abb354fb1ad60a45b092ebd19f446eec1b95d8d3b927dce559  docs/evidence/T-11/step3a/record.sh
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_launch.py
+test_l4_count_over_the_cap (test_t11_launch.TestBehaviour.test_l4_count_over_the_cap) ... ok
+test_l4_names_that_are_not_records (test_t11_launch.TestBehaviour.test_l4_names_that_are_not_records) ... ok
+test_l4_none_new (test_t11_launch.TestBehaviour.test_l4_none_new) ... ok
+test_l4_one_new_record (test_t11_launch.TestBehaviour.test_l4_one_new_record) ... ok
+test_l4_record_names_another_pid (test_t11_launch.TestBehaviour.test_l4_record_names_another_pid) ... ok
+test_l4_record_without_file (test_t11_launch.TestBehaviour.test_l4_record_without_file) ... ok
+test_l1_moved_byte_for_byte (test_t11_launch.TestMove.test_l1_moved_byte_for_byte) ... ok
+test_l2_header_includes (test_t11_launch.TestMove.test_l2_header_includes) ... ok
+test_l3_runner_calls_the_header (test_t11_launch.TestMove.test_l3_runner_calls_the_header) ... ok
+test_m1_checks_fail_on_planted_copies (test_t11_launch.TestMove.test_m1_checks_fail_on_planted_copies) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.079s
+
+OK
+exit=0
+
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_runner_source.py
+test_card_command_line_in_usage (test_runner_source.TestRunnerSource.test_card_command_line_in_usage) ... ok
+test_each_condition_fails_once (test_runner_source.TestRunnerSource.test_each_condition_fails_once) ... ok
+test_real_source (test_runner_source.TestRunnerSource.test_real_source) ... ok
+test_t03b_f4_launch_isolation_and_user_containment (test_runner_source.TestRunnerSource.test_t03b_f4_launch_isolation_and_user_containment)
+T-03b: the F4 two-launch (R85, Q6), the controller's restricted spawn (R86) and the user-wide cleanup ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.044s
+
+OK
+exit=0
+
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t07b_spawn_source.py
+test_each_guard_fails_on_its_mutant (test_t07b_spawn_source.TestMutants.test_each_guard_fails_on_its_mutant) ... ok
+test_every_guard_tag_has_a_mutant (test_t07b_spawn_source.TestMutants.test_every_guard_tag_has_a_mutant) ... ok
+test_no_problems (test_t07b_spawn_source.TestRealSource.test_no_problems) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.022s
+
+OK
+exit=0
+
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t07b_runner_report.py
+test_f8_row (test_t07b_runner_report.TestF8Rows.test_f8_row) ... ok
+test_f8_row_attach_failed (test_t07b_runner_report.TestF8Rows.test_f8_row_attach_failed) ... ok
+test_f8_row_ham_not_running (test_t07b_runner_report.TestF8Rows.test_f8_row_ham_not_running) ... ok
+test_f8_row_many (test_t07b_runner_report.TestF8Rows.test_f8_row_many) ... ok
+test_the_f8_row_differs_from_the_plain_row_only_where_it_should (test_t07b_runner_report.TestF8Rows.test_the_f8_row_differs_from_the_plain_row_only_where_it_should) ... ok
+test_each_case_byte_for_byte (test_t07b_runner_report.TestNonF8RowsUnchanged.test_each_case_byte_for_byte) ... ok
+test_the_record_holds_the_rows_it_names (test_t07b_runner_report.TestNonF8RowsUnchanged.test_the_record_holds_the_rows_it_names) ... ok
+test_seeds_are_seen (test_t07b_runner_report.TestSeeds.test_seeds_are_seen) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.214s
+
+OK
+exit=0
+

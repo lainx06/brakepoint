@@ -101,6 +101,7 @@
 #include "sim_sha256.h"
 #include "lab_fd.h"
 #include "run_faults.h"
+#include "run_launch.h"
 #include "ham_conf.h"
 #include "lab_spawn.h"
 
@@ -617,61 +618,6 @@ static int read_ham_conf(struct ham_conf *c, char hex[65], char *why, size_t why
     fclose(f);
     sim_sha256_hex(text, n, hex);
     return ham_conf_parse(text, n, c, why, whylen) != 0 ? 1 : 0;
-}
-
-/* T-07b: the pids of the launcher's records in dir (ham_launch.<pid>.txt, the pid 1-9 digits), at most max of them
- * kept; returns how many there are (-1 when dir cannot be read). */
-static int launch_list(const char *dir, pid_t *pids, int max)
-{
-    DIR *d = opendir(dir);
-    struct dirent *e;
-    int n = 0;
-
-    if (d == NULL) {
-        return -1;
-    }
-    while ((e = readdir(d)) != NULL) {
-        const char *s = e->d_name;
-        size_t len = strlen(s);
-        unsigned v;
-
-        if (len > 15 && strncmp(s, "ham_launch.", 11) == 0 && strcmp(s + len - 4, ".txt") == 0 &&
-            rf_number(s + 11, len - 15, &v) && v > 1u) {
-            if (n < max) {
-                pids[n] = (pid_t)v;
-            }
-            n++;
-        }
-    }
-    closedir(d);
-    return n;
-}
-
-/* T-07b: the pid= of the HAMLAUNCH line in dir/ham_launch.<name_pid>.txt, read by whole key (" pid=", 1-9 digits,
- * ended by a space or the line's end); -1 when there is none. */
-static pid_t launch_pid_of(const char *dir, pid_t name_pid)
-{
-    char path[512];
-    char line[512];
-    FILE *f;
-    pid_t pid = -1;
-
-    snprintf(path, sizeof path, "%s/ham_launch.%d.txt", dir, (int)name_pid);
-    f = fopen(path, "r");
-    if (f == NULL) {
-        return -1;
-    }
-    while (pid < 0 && fgets(line, sizeof line, f) != NULL) {
-        const char *k = strncmp(line, "HAMLAUNCH ", 10) == 0 ? strstr(line, " pid=") : NULL;
-        size_t n = k != NULL ? strcspn(k + 5, " \n") : 0;
-        unsigned v;
-
-        if (k != NULL && rf_number(k + 5, n, &v) && v > 1u) {
-            pid = (pid_t)v;
-        }
-    }
-    fclose(f);
-    return pid;
 }
 
 /* T-07b: run `ham_setup <verb> <label> [<pid>]` as root in default (unrestricted, as E3's driver made the calls), its
@@ -1287,22 +1233,7 @@ stop:
 
         detach_rc = run_ham_setup("detach", label, -1, out);
         nlaunch1 = launch_list(hc.launch_records, launch1, LAUNCH_MAX);
-        for (int i = 0; i < nlaunch1 && i < LAUNCH_MAX; i++) {
-            int seen = 0;
-
-            for (int j = 0; j < nlaunch0 && j < LAUNCH_MAX; j++) {
-                seen = seen || launch0[j] == launch1[i];
-            }
-            if (!seen) {
-                pid_t lp = launch_pid_of(hc.launch_records, launch1[i]);
-
-                if (lp != launch1[i]) {
-                    fprintf(stderr, "runner: launcher record ham_launch.%d.txt: HAMLAUNCH pid=%d\n", (int)launch1[i],
-                            (int)lp);
-                }
-                restarted[nrestarted++] = launch1[i];   /* the record's name is the launcher's pid (it execs) */
-            }
-        }
+        nrestarted = launch_restarted(hc.launch_records, launch0, nlaunch0, launch1, nlaunch1, restarted);
         restarted_killed = nrestarted > 0;
         for (int i = 0; i < nrestarted; i++) {   /* HAM's group and session: the group kill below misses it */
             restarted_killed = kill(restarted[i], SIGKILL) == 0 && restarted_killed;
