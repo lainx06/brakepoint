@@ -1,0 +1,42 @@
+command: env -i PATH=/usr/bin:/bin HOME="$HOME" python3 -I -B docs/evidence/T-17/plan_arith.py
+
+== 1. SCENARIO key text (upper bounds: every field at its widest value)
+today's key text, 1D keys + all v5 groups + constants: 446 characters (buffer SIM_SCENARIO_LINE_MAX=640, v5 part 141 of its 200-byte buffer)
+2D part, 16 obstacles of 12 six-digit numbers (the doc's upper bound): 1643 characters
+2D part, 16 obstacles of 4 six-digit + 8 five-digit numbers (strict convexity allows at most two vertices on x=100000 and two on y=100000, so at most four numbers equal 100000): 1515 characters
+2D key text, upper bound (1D keys + v5 groups + 2D part + constants + 2D constants): 2125 characters
+whole SCENARIO line = 86 + len(file name) + 1 + key text + 12
+  file name of 12 characters: 2D line 2236 characters; today's longest 557
+  file name of 255 characters: 2D line 2479 characters; today's longest 800
+a 2D key text with one obstacle of 5-digit numbers and no fault group: 596 characters
+
+== 2. Input lines and the largest 2D file
+longest obstacle= line, upper bound: 92 characters; reachable: 84 (limit SIM_LINE_MAX=120)
+longest goal= line: 30 characters
+largest 2D file, every key at its widest value, 16 obstacle lines, no comment: 1995 bytes (limit SIM_SCENARIO_MAX_BYTES=4096)
+
+== 3. 2D TRACE, CONTACT and ACCEPT lines
+2D TRACE fields after TRACE: 50 (1D: 12); longest line 337 characters (x, y within +-1.3e9 um, v within +-2e6 um/s, |w| <= 1367130000, wall_ns at 20 digits)
+  the same with wall_ns at 13 digits: 330
+longest 2D CONTACT line: 78 characters
+longest 2D ACCEPT line the parse takes: 35 characters (limit SIM_REPLAY_LINE_MAX=64)
+typical 2D TRACE (one model run, 3001 ticks, two obstacles, a person of radius 250, turning): mean 297.3, max 308 characters
+a CYCLE line at 13-digit times: 89 characters
+
+== 4. Record memory (sizeof from the probe, host gcc 13; x86_64)
+sizeof(struct sim_tick_rec) = 48
+sizeof(struct sim_tick2d_rec) = 296
+sizeof(struct sim_cycle_rec) = 32
+sizeof(struct sim_trev) = 96
+sizeof(struct sim_stall) = 16
+sizeof(struct sim_scenario) = 988
+sizeof(struct sim) = 4768
+per tick: 1D 80 bytes (rec + cyc); 2D 376 bytes (rec + cyc + rec2d)
+at ticks_total=60000 (60001 records): 1D 4800080 bytes; 2D 22560376 bytes; rec2d alone 17760296 bytes (16.9 MiB)
+fixed buffers either way: trev 65536 x 96 + stalls 4096 x 16 = 6356992 bytes; a replay adds rp 65536 x 96 = 6291456 bytes
+a 60000-tick live run in total: 1D 11157072 bytes (10.6 MiB); 2D 28917368 bytes (27.6 MiB)
+
+== 5. Serial bytes per tick of a 2D run (TRACE + CYCLE, each with its newline)
+longest TRACE (wall_ns 13 digits): 421 bytes per tick, 25.3 MB for 60001 ticks
+typical TRACE: 399 bytes per tick, 23.9 MB for 60001 ticks
+exit=0

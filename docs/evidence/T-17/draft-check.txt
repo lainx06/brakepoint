@@ -1,0 +1,19 @@
+command: env -i PATH=/usr/bin:/bin HOME="$HOME" python3 -I -B docs/evidence/T-17/draft_check.py
+docs/scenario-format.md: block lines 70 (plan.md 418-487), sha256 e0176b7371a899fee833c6fae30882a9633501d228fb8073b233101d87bb937a, longest 119, over 120: none
+  old docs/scenario-format.md at 44774f6: 406 lines, 32777 bytes; line 237 '  scenario.', next '': OK
+  trial insertion -> build/t17/draft/scenario-format.md: 476 lines; diff hunks 1, removed 0, added 70: OK
+  forbidden words in the block: none
+docs/trace-format.md: block lines 75 (plan.md 492-566), sha256 7cf7070fcea376fc0a824cc6718a4143f262fb6649d7ee0b3b56a6a7e3f9ea52, longest 117, over 120: none
+  old docs/trace-format.md at 44774f6: 576 lines, 53609 bytes; line 576 'pid=<n> errno=<n>`, and the launcher exits 2.', next None: OK
+  trial insertion -> build/t17/draft/trace-format.md: 651 lines; diff hunks 1, removed 0, added 75: OK
+  forbidden words in the block: none
+forbidden words in the whole plan.md: none
+plan.md lines over 120 characters (information): none
+CHECK=PASS
+exit=0
+command: env -i PATH=/usr/bin:/bin HOME="$HOME" python3 -I -B docs/evidence/T-17/draft_check.py --planted
+planted long: CHECK=FAIL, its reason found: caught
+planted word: CHECK=FAIL, its reason found: caught
+planted marker: CHECK=FAIL, its reason found: caught
+PLANTED=PASS
+exit=0

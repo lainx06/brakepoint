@@ -1,0 +1,67 @@
+command: env -i PATH=/usr/bin:/bin HOME="$HOME" TMPDIR="$TMPDIR" python3 -I -B docs/evidence/T-17/patch_map.py
+patches naming target/include/sim_core.h, target/include/sim_scenario.h, target/sim/simd.c: 24
+  docs/evidence/T-02/mutants/host/h1.patch: target/include/sim_core.h hunk 1 at 299-305
+  docs/evidence/T-02/mutants/host/h1.patch: patch rc=0 (applies)
+  docs/evidence/T-02/mutants/host/h2.patch: target/include/sim_core.h hunk 1 at 299-305
+  docs/evidence/T-02/mutants/host/h2.patch: patch rc=0 (applies)
+  docs/evidence/T-02/mutants/m1.patch: target/include/sim_core.h hunk 1 at 795-801
+  docs/evidence/T-02/mutants/m1.patch: patch rc=0 (applies)
+  docs/evidence/T-02/mutants/m10.patch: target/include/sim_core.h hunk 1 at 795-801
+  docs/evidence/T-02/mutants/m10.patch: patch rc=0 (applies)
+  docs/evidence/T-02/mutants/m11.patch: target/sim/simd.c hunk 1 at 86-92
+  docs/evidence/T-02/mutants/m11.patch: patch rc=0 (applies)
+  docs/evidence/T-02/mutants/m12.patch: target/include/sim_core.h hunk 1 at 1412-1418
+  docs/evidence/T-02/mutants/m12.patch: patch rc=0 (applies)
+  docs/evidence/T-02/mutants/m13.patch: target/include/sim_core.h hunk 1 at 706-713
+  docs/evidence/T-02/mutants/m13.patch: patch rc=0 (applies)
+  docs/evidence/T-02/mutants/m14.patch: target/include/sim_core.h hunk 1 at 706-712
+  docs/evidence/T-02/mutants/m14.patch: patch rc=0 (applies)
+  docs/evidence/T-02/mutants/m15.patch: target/sim/simd.c hunk 1 at 410-415
+  docs/evidence/T-02/mutants/m15.patch: patch rc=0 (applies)
+  docs/evidence/T-02/mutants/m2.patch: target/include/sim_core.h hunk 1 at 730-735
+  docs/evidence/T-02/mutants/m2.patch: patch rc=0 (applies)
+  docs/evidence/T-02/mutants/m3.patch: target/include/sim_core.h hunk 1 at 758-764
+  docs/evidence/T-02/mutants/m3.patch: patch rc=0 (applies)
+  docs/evidence/T-02/mutants/m4.patch: target/include/sim_core.h hunk 1 at 693-699
+  docs/evidence/T-02/mutants/m4.patch: patch rc=0 (applies)
+  docs/evidence/T-02/mutants/m5.patch: target/include/sim_core.h hunk 1 at 737-743
+  docs/evidence/T-02/mutants/m5.patch: patch rc=0 (applies)
+  docs/evidence/T-02/mutants/m6.patch: target/include/sim_core.h hunk 1 at 693-699
+  docs/evidence/T-02/mutants/m6.patch: patch rc=0 (applies)
+  docs/evidence/T-02/mutants/m7.patch: target/include/sim_core.h hunk 1 at 738-743
+  docs/evidence/T-02/mutants/m7.patch: patch rc=0 (applies)
+  docs/evidence/T-02/mutants/m8.patch: target/include/sim_core.h hunk 1 at 1219-1225
+  docs/evidence/T-02/mutants/m8.patch: patch rc=0 (applies)
+  docs/evidence/T-02/mutants/m9.patch: target/include/sim_core.h hunk 1 at 270-282
+  docs/evidence/T-02/mutants/m9.patch: patch rc=0 (applies)
+  docs/evidence/T-03a/mutants/m16.patch: target/sim/simd.c hunk 1 at 520-526
+  docs/evidence/T-03a/mutants/m16.patch: patch rc=0 (applies)
+  docs/evidence/T-03a/mutants/m17.patch: target/sim/simd.c hunk 1 FAILED
+  docs/evidence/T-03a/mutants/m17.patch: patch rc=1 (does not apply)
+  docs/evidence/T-03a/mutants/m19.patch: target/include/sim_core.h hunk 1 at 843-849
+  docs/evidence/T-03a/mutants/m19.patch: patch rc=0 (applies)
+  docs/evidence/T-03a/mutants/m20.patch: target/sim/simd.c hunk 1 at 558-565
+  docs/evidence/T-03a/mutants/m20.patch: target/sim/simd.c hunk 2 at 569-576
+  docs/evidence/T-03a/mutants/m20.patch: patch rc=0 (applies)
+  docs/evidence/T-03a/mutants/m21.patch: target/sim/simd.c hunk 1 at 525-530
+  docs/evidence/T-03a/mutants/m21.patch: patch rc=0 (applies)
+  docs/evidence/T-03b/mutants/m22.patch: target/sim/simd.c hunk 1 at 230-236
+  docs/evidence/T-03b/mutants/m22.patch: patch rc=0 (applies)
+  docs/evidence/T-16/stop1b/wip.patch: target/include/sim_core.h hunk 1 FAILED
+  docs/evidence/T-16/stop1b/wip.patch: target/include/sim_core.h hunk 2 FAILED
+  docs/evidence/T-16/stop1b/wip.patch: target/include/sim_core.h hunk 3 FAILED
+  docs/evidence/T-16/stop1b/wip.patch: target/include/sim_core.h hunk 4 FAILED
+  docs/evidence/T-16/stop1b/wip.patch: target/include/sim_core.h hunk 5 FAILED
+  docs/evidence/T-16/stop1b/wip.patch: target/include/sim_core.h hunk 6 FAILED
+  docs/evidence/T-16/stop1b/wip.patch: target/include/sim_core.h hunk 7 FAILED
+  docs/evidence/T-16/stop1b/wip.patch: target/include/sim_core.h hunk 8 FAILED
+  docs/evidence/T-16/stop1b/wip.patch: target/include/sim_core.h hunk 9 FAILED
+  docs/evidence/T-16/stop1b/wip.patch: target/include/sim_core.h hunk 10 FAILED
+  docs/evidence/T-16/stop1b/wip.patch: target/include/sim_core.h hunk 11 FAILED
+  docs/evidence/T-16/stop1b/wip.patch: target/include/sim_core.h hunk 12 FAILED
+  docs/evidence/T-16/stop1b/wip.patch: target/include/sim_core.h hunk 13 FAILED
+  docs/evidence/T-16/stop1b/wip.patch: target/include/sim_core.h hunk 14 FAILED
+  docs/evidence/T-16/stop1b/wip.patch: target/include/sim_core.h hunk 15 FAILED
+  docs/evidence/T-16/stop1b/wip.patch: target/include/sim_core.h hunk 16 FAILED
+  docs/evidence/T-16/stop1b/wip.patch: patch rc=1 (does not apply)
+exit=0

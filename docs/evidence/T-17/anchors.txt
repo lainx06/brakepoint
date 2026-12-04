@@ -1,0 +1,148 @@
+command: env -i PATH=/usr/bin:/bin HOME="$HOME" python3 -I -B docs/evidence/T-17/anchors.py
+scripts read: 411; unreadable: 0
+target/include/sim_core.h: 40 literal(s)
+  target/include/sim_core.h:376 count=1 '    return SIM_Q30 - sim_q30_mul(t2, h) / 2;\n' <- docs/evidence/T-16/identity.py:147
+  target/include/sim_core.h:514 count=1 '                             (int64_t)SIM_ROBOT_WIDTH_MM * 1000 / 2)) {\n' <- docs/evidence/T-16/identity.py:149
+  target/include/sim_core.h:627 count=1 '                int64_t mm = ((pu - g > 0 ? pu - g : 0) + SIM_LIDAR_MM_UM - 1) / SIM_LIDAR_MM_UM;\n' <- docs/evidence/T-16/identity.py:141
+  target/include/sim_core.h:791 count=1 '\n    return rc;\n}\n' <- tests/host/test_t07b_runner_report.py:156
+  target/include/sim_core.h:796 count=1 'static inline int sim_rule_lease(struct sim *s)' <- tests/host/test_simd_source.py:630
+  target/include/sim_core.h:1081 count=1 '    s->stamp_state = 0;\n' <- tests/host/test_simd_source.py:692
+  target/include/sim_core.h:1134 count=1 '    int r = sim_rule_cmd_apply(s, c);\n' <- tests/host/test_simd_source.py:689
+  target/include/sim_core.h:1223 count=1 '    int present = sim_person_present(&s->sc, k);\n' <- tests/host/test_sim_core2d.py:391
+  target/include/sim_core.h:1330 count=1 '    s->theta = sim_heading_from_mdeg(sc->robot_heading_mdeg);\n' <- docs/evidence/T-16/identity.py:143
+  target/include/sim_core.h:1368 count=1 '    sim_rule_lease(s);\n' <- tests/host/test_simd_source.py:633
+  target/include/sim_core.h:1379 count=1 '                                      (int64_t)s->sc.brake_mm_s2 * 10);\n' <- docs/evidence/T-16/identity.py:135
+  target/include/sim_core.h:1387 count=1 '    s->x_um += sim_tdiv(d * cs, SIM_Q30);\n' <- tests/host/test_simd_source.py:617
+  target/include/sim_core.h:1388 count=1 '    s->y_um += sim_tdiv(d * sn, SIM_Q30);\n' <- tests/host/test_simd_source.py:620
+  target/include/sim_core.h:1389 count=1 '    s->theta += (uint32_t)(s->w / 100);\n' <- docs/evidence/T-16/identity.py:145, tests/host/test_simd_source.py:623
+  target/include/sim_core.h:1407 count=1 'static inline void sim_note_wall(struct sim *s, uint64_t wall)\n{\n' <- docs/evidence/T-02/r42_redgreen.py:214
+  target/include/sim_core.h:1423 count=1 '\n    s->last_wall_ns = wall;\n}' <- tests/host/test_simd_source.py:614
+  target/include/sim_core.h:1424 count=1 '    s->last_wall_ns = wall;\n}\n\n/* Tick 0' <- docs/evidence/T-02/r42_redgreen.py:208, tests/host/test_simd_source.py:644
+  target/include/sim_core.h:1424 count=1 '    s->last_wall_ns = wall;\n}' <- tests/host/test_s5_plant_check.py:43, tests/host/test_simd_source.py:614
+  target/include/sim_core.h:1448 count=1 '    sim_note_wall(s, wall);\n' <- tests/host/test_simd_source.py:636
+  target/include/sim_core.h:1449 count=1 '    over = sim_rule_tick(s);\n' <- tests/host/test_simd_source.py:627, tests/host/test_simd_source.py:687
+  target/include/sim_core.h:1472 count=1 '    s->cyc[s->tick].msgs = msgs;' <- tests/host/test_simd_source.py:558
+  target/include/sim_core.h:1626 count=1 "not 'FAULT <tick> F2 signal=SIGKILL|F3 signal=SIGSTOP" <- tests/host/test_sim_log.py:238
+  target/include/sim_core.h:1626 count=1 'F2 signal=SIGKILL' <- tests/host/test_sim_log.py:177
+  target/include/sim_core.h:1626 count=1 'F3 signal=SIGSTOP' <- tests/host/test_sim_log.py:177
+  target/include/sim_core.h:1681 count=1 '=== CRASHLAB BEGIN ' <- docs/evidence/S-01/scratch-copies/s01-1b.py:69, docs/evidence/T-07b/e3/readout.py:150, docs/evidence/T-07b/e3/readout_tries.py:237, docs/evidence/T-07b/e3/run/rowlines.py:54, docs/evidence/T-07b/e3a/run2/facts.py:41, docs/evidence/T-07b/stop3/readout.py:186, docs/evidence/T-07b/stop3/readout_tries.py:292, tests/host/test_lab_judge.py:742, tests/host/test_t03b_r103.py:101
+  target/include/sim_core.h:1681 count=1 '=== CRASHLAB BEGIN %s' <- docs/evidence/S-02/q4a/readout_trials.py:81, docs/evidence/T-07b/e3/learned.py:118, docs/evidence/T-07b/e3a/run2/rowdata.py:40, docs/evidence/T-07b/stop3/run/data.py:36, tests/host/test_markers.py:23
+  target/include/sim_core.h:1681 count=2 '=== CRASHLAB ' <- docs/evidence/S-02/q5/learned.py:82, docs/evidence/S-02/scratch/e6_ddmin.py:38, docs/evidence/T-07b/e3/learned.py:98, docs/evidence/T-07b/e3/readout_tries.py:597, tests/host/test_t04d_r166_marks.py:69
+  target/include/sim_core.h:1681 count=2 '=== CRASHLAB' <- docs/evidence/T-03b/r103_redgreen.py:30, docs/evidence/T-07/readout.py:151
+  target/include/sim_core.h:1681 count=1 '=== CRASHLAB BEGIN' <- tests/host/test_sim_replay.py:88
+  target/include/sim_core.h:1682 count=1 'SCENARIO sha256=' <- docs/evidence/S-02/q4a/readout_trials.py:353, docs/evidence/S-02/q4a/readout_trials.py:354, docs/evidence/T-17/plan_arith.py:106, tests/host/test_checker_thresholds.py:97
+  target/include/sim_core.h:1682 count=1 'SCENARIO sha256=%s ' <- tests/host/test_checker_gates.py:367
+  target/include/sim_core.h:1685 count=1 'REPLAY sha256=' <- tests/host/test_a6_lab.py:439, tests/host/test_a6_lab.py:440, tests/host/test_sim_core.py:400
+  target/include/sim_core.h:1791 count=1 'e->access == 0u ? "none" : "?"' <- docs/evidence/T-03c/mutants_m2.py:201
+  target/include/sim_core.h:1808 count=2 'max_lateness_ns=' <- docs/evidence/T-15/listing.py:197, docs/evidence/T-16/identity.py:580
+  target/include/sim_core.h:1813 count=1 'contact=none' <- tests/host/test_a6_sim.py:627
+  target/include/sim_core.h:1818 count=1 '=== CRASHLAB END ' <- docs/evidence/S-01/scratch-copies/s01-1b.py:76, docs/evidence/S-02/e5/late_cycles.py:46, docs/evidence/SP-01/scripts/runs_doubts.py:82, docs/evidence/T-07b/e3a/run2/facts.py:44, tests/host/test_lab_judge.py:746
+  target/include/sim_core.h:1818 count=1 '=== CRASHLAB END %s ' <- docs/evidence/S-02/q4a/readout_trials.py:82, docs/evidence/T-03c/evidence_mutants.py:46, docs/evidence/T-03c/mutants_m2.py:63, docs/evidence/T-03c/mutants_m2.py:80, docs/evidence/T-04a/a3_copies.py:38, docs/evidence/T-04b/r134/evidence_mutants.py:47, tests/host/test_a6_lab.py:498, tests/host/test_checker_report.py:159, tests/host/test_t04b_r134.py:51
+  target/include/sim_core.h:1818 count=1 '=== CRASHLAB END %s rc=' <- docs/evidence/T-07b/e3/readout_tries.py:238, docs/evidence/T-07b/stop3/readout_tries.py:293
+  target/include/sim_core.h:1818 count=1 '=== CRASHLAB END' <- tests/host/test_markers.py:94, tests/host/test_t07_form.py:196, tests/host/test_t07_form.py:198
+  target/include/sim_core.h:1818 count=1 '=== CRASHLAB END %s rc=%d' <- tests/host/test_markers.py:23
+target/include/sim_scenario.h: 19 literal(s)
+  target/include/sim_scenario.h:12 count=3 ' contract_version=5' <- docs/evidence/T-17/plan_arith.py:112
+  target/include/sim_scenario.h:12 count=2 ' contract_version=5 ' <- tests/host/test_t07_grammar.py:166
+  target/include/sim_scenario.h:12 count=3 'contract_version=' <- docs/evidence/S-02/scratch/e6_readout.py:204
+  target/include/sim_scenario.h:12 count=3 'contract_version=5' <- docs/evidence/T-07b/stop3/scn_check.py:104
+  target/include/sim_scenario.h:50 count=1 ' f4_at_tick=none ' <- tests/host/sim_model.py:164, tests/host/sim_model.py:165
+  target/include/sim_scenario.h:52 count=1 'f7_ticks=none' <- tests/host/test_run_faults.py:90
+  target/include/sim_scenario.h:62 count=1 '    uint32_t x_mm[SIM_POLY_VERTICES_MAX];' <- docs/evidence/T-16/stop1b/probe_neg.py:79
+  target/include/sim_scenario.h:63 count=1 '    uint32_t y_mm[SIM_POLY_VERTICES_MAX];' <- docs/evidence/T-16/stop1b/probe_neg.py:80
+  target/include/sim_scenario.h:88 count=1 '    uint32_t robot_start_y_mm; ' <- docs/evidence/T-16/stop1b/probe_neg.py:81
+  target/include/sim_scenario.h:90 count=1 '    uint32_t person_y_mm; ' <- docs/evidence/T-16/stop1b/probe_neg.py:82
+  target/include/sim_scenario.h:94 count=1 '    uint32_t goal_x1_mm;' <- docs/evidence/T-16/stop1b/probe_neg.py:83
+  target/include/sim_scenario.h:95 count=1 '    uint32_t goal_y1_mm;' <- docs/evidence/T-16/stop1b/probe_neg.py:84
+  target/include/sim_scenario.h:96 count=1 '    uint32_t goal_x2_mm;' <- docs/evidence/T-16/stop1b/probe_neg.py:85
+  target/include/sim_scenario.h:97 count=1 '    uint32_t goal_y2_mm;' <- docs/evidence/T-16/stop1b/probe_neg.py:86
+  target/include/sim_scenario.h:110 count=2 'for (size_t i' <- docs/evidence/T-03c/refactor_check.py:90
+  target/include/sim_scenario.h:228 count=1 'not key=value' <- tests/host/test_sim_core.py:176
+  target/include/sim_scenario.h:373 count=1 "missing key '%s'" <- tests/host/test_sim_core.py:144, tests/host/test_sim_log.py:127
+  target/include/sim_scenario.h:498 count=1 ' brake_mm_s2=' <- docs/evidence/T-16/identity.py:591
+  target/include/sim_scenario.h:498 count=1 'brake_mm_s2=' <- docs/evidence/T-16/identity.py:594
+target/sim/simd.c: 77 literal(s)
+  target/sim/simd.c:9 count=1 '=== CRASHLAB BEGIN simd' <- docs/evidence/S-01/scratch-copies/plant2d_proto.py:205
+  target/sim/simd.c:9 count=1 '=== CRASHLAB BEGIN ' <- docs/evidence/S-01/scratch-copies/s01-1b.py:69, docs/evidence/T-07b/e3/readout.py:150, docs/evidence/T-07b/e3/readout_tries.py:237, docs/evidence/T-07b/e3/run/rowlines.py:54, docs/evidence/T-07b/e3a/run2/facts.py:41, docs/evidence/T-07b/stop3/readout.py:186, docs/evidence/T-07b/stop3/readout_tries.py:292, tests/host/test_lab_judge.py:742, tests/host/test_t03b_r103.py:101
+  target/sim/simd.c:9 count=2 '=== CRASHLAB ' <- docs/evidence/S-02/q5/learned.py:82, docs/evidence/S-02/scratch/e6_ddmin.py:38, docs/evidence/T-07b/e3/learned.py:98, docs/evidence/T-07b/e3/readout_tries.py:597, tests/host/test_t04d_r166_marks.py:69
+  target/sim/simd.c:9 count=2 '=== CRASHLAB' <- docs/evidence/T-03b/r103_redgreen.py:30, docs/evidence/T-07/readout.py:151
+  target/sim/simd.c:9 count=1 '=== CRASHLAB BEGIN' <- tests/host/test_sim_replay.py:88
+  target/sim/simd.c:9 count=1 '=== CRASHLAB END simd' <- docs/evidence/S-01/scratch-copies/plant2d_proto.py:207
+  target/sim/simd.c:9 count=1 '=== CRASHLAB END ' <- docs/evidence/S-01/scratch-copies/s01-1b.py:76, docs/evidence/S-02/e5/late_cycles.py:46, docs/evidence/SP-01/scripts/runs_doubts.py:82, docs/evidence/T-07b/e3a/run2/facts.py:44, tests/host/test_lab_judge.py:746
+  target/sim/simd.c:9 count=1 '=== CRASHLAB END' <- tests/host/test_markers.py:94, tests/host/test_t07_form.py:196, tests/host/test_t07_form.py:198
+  target/sim/simd.c:89 count=1 '(_NTO_CHF_FIXED_PRIORITY | _NTO_CHF_UNBLOCK | _NTO_CHF_DISCONNECT)' <- tests/host/test_simd_source.py:481
+  target/sim/simd.c:137 count=1 'static void mark(' <- docs/evidence/T-04d/records_m1.py:92
+  target/sim/simd.c:139 count=1 '    (void)TraceEvent(_NTO_TRACE_INSERTSUSEREVENT, (int)event, (int)data0, (int)data1);' <- tests/host/test_simd_source.py:455, tests/host/test_simd_source.py:458
+  target/sim/simd.c:208 count=1 'static void witness_open(' <- tests/host/test_t03c_m2_source.py:46, tests/host/test_t03c_m2_source.py:54
+  target/sim/simd.c:211 count=4 'p_get_type_name(secpol_handle, ctp->info.type_id)' <- tests/host/test_t03c_m2_source.py:48
+  target/sim/simd.c:214 count=1 'uint32_t access = ((ioflag & _IO_FLAG_RD) != 0 ? SIM_ACC_R : 0u) | ((ioflag & _IO_FLAG_WR) != 0 ? SIM_ACC_W : 0u);' <- tests/host/test_t03c_m2_source.py:55
+  target/sim/simd.c:219 count=2 'ConnectClientInfo(ctp->info.scoid, &ci, 0)' <- tests/host/test_t03c_m2_source.py:47
+  target/sim/simd.c:223 count=1 'sim_client_open(&S, device, access, (int32_t)ctp->info.pid, uid, gid, tn);' <- tests/host/test_t03c_m2_source.py:49
+  target/sim/simd.c:228 count=1 'static int motor_open(' <- tests/host/test_t03c_m2_source.py:60
+  target/sim/simd.c:285 count=1 'uint64_t now;' <- tests/host/test_simd_source.py:495
+  target/sim/simd.c:362 count=1 '    sim_writer_closed(&S, now_ns());' <- tests/host/test_simd_source.py:509
+  target/sim/simd.c:378 count=1 '            witness_open(ctp, SIM_DEV_LIDAR, msg->connect.ioflag);   /* R115 */' <- docs/evidence/T-03c/mutants_m2.py:198
+  target/sim/simd.c:397 count=1 '    if (_IO_READ_GET_NBYTES(msg) >= sizeof r && sim_f6_hold(&S)) {' <- tests/host/test_simd_source.py:566
+  target/sim/simd.c:403 count=1 '                lidarwait[i].coid = ctp->info.coid;\n' <- tests/host/test_simd_source.py:575
+  target/sim/simd.c:404 count=1 '                return _RESMGR_NOREPLY;\n' <- tests/host/test_simd_source.py:565
+  target/sim/simd.c:430 count=1 '            (void)MsgError(ctp->rcvid, EINTR);' <- tests/host/test_simd_source.py:569
+  target/sim/simd.c:442 count=1 '            MsgError(lidarwait[i].rcvid, EBADF);' <- tests/host/test_simd_source.py:571
+  target/sim/simd.c:454 count=1 '    if (!sim_f6_release_now(&S)) {\n        return;\n    }\n' <- tests/host/test_simd_source.py:568
+  target/sim/simd.c:457 count=1 '    sim_lidar_read(&S, &r);\n    for (int i = 0; i < SIM_LIDAR_HELD_MAX; i++) {' <- tests/host/test_simd_source.py:578
+  target/sim/simd.c:531 count=1 '    logwait[slot].nbytes = (uint32_t)nbytes;\n' <- tests/host/test_simd_source.py:523
+  target/sim/simd.c:532 count=1 '    return _RESMGR_NOREPLY;   /* deferred' <- tests/host/test_simd_source.py:521
+  target/sim/simd.c:561 count=1 '            MsgError(ctp->rcvid, EINTR);' <- tests/host/test_simd_source.py:529
+  target/sim/simd.c:574 count=1 '            sim_rule_log_resolve(&S, i, SIM_LOG_CLOSED);' <- tests/host/test_simd_source.py:530
+  target/sim/simd.c:646 count=1 ' && a.fault != SIM_FAULT_F8) || a.reserved' <- tests/host/test_t07b_f8.py:190
+  target/sim/simd.c:651 count=1 'a.fault != SIM_FAULT_F8 || a.at_tick != S.sc.f8_at_tick :' <- tests/host/test_t07b_f8.py:191
+  target/sim/simd.c:651 count=1 'S.sc.f8_at_tick :\n                                 a.fault == SIM_FAULT_F8) {' <- tests/host/test_t07b_f8.py:193
+  target/sim/simd.c:682 count=1 " || fault_arm.fault == SIM_FAULT_F8) {   /* T-07b: fire_f8's */" <- tests/host/test_t07b_f8.py:195
+  target/sim/simd.c:685 count=1 '    sig = fault_arm.fault == SIM_FAULT_F2 ? SIGKILL : SIGSTOP;\n' <- tests/host/test_t07b_f8.py:223
+  target/sim/simd.c:686 count=1 'r = kill(-(pid_t)fault_arm.pgid, sig);' <- tests/host/test_simd_source.py:526
+  target/sim/simd.c:687 count=1 '    sim_rule_fault(&S, fault_arm.fault' <- tests/host/test_simd_source.py:541
+  target/sim/simd.c:689 count=1 '    (void)sim_marks_faults(&S, &marked_rec, mark);   /* T-04d R166: its fault mark' <- tests/host/test_simd_source.py:460
+  target/sim/simd.c:696 count=1 '    int ok;\n\n    if (!fault_armed || fault_arm.fault != SIM_FAULT_F8' <- tests/host/test_t07b_f8.py:213
+  target/sim/simd.c:698 count=1 'fault_arm.fault != SIM_FAULT_F8 || S.tick != fault_arm.at_tick) {' <- tests/host/test_t07b_f8.py:197
+  target/sim/simd.c:701 count=1 'kill(-(pid_t)fault_arm.pgid, SIGKILL) == 0;' <- tests/host/test_t07b_f8.py:199, tests/host/test_t07b_f8.py:201
+  target/sim/simd.c:702 count=1 '    sim_rule_fault(&S, SIM_FAULT_F8, fault_arm.pgid, ok ? 1u : 0u, 0);\n    fault_armed = 0;   /* F8 is delivered once */\n    (void)sim_marks_faults(&S, &marked_rec, mark);   /* its fault mark (8), if it was recorded */\n' <- tests/host/test_t07b_f8.py:206
+  target/sim/simd.c:702 count=1 'sim_rule_fault(&S, SIM_FAULT_F8, fault_arm.pgid' <- tests/host/test_t07b_f8.py:203
+  target/sim/simd.c:703 count=1 '    fault_armed = 0;   /* F8 is delivered once */\n' <- tests/host/test_t07b_f8.py:205
+  target/sim/simd.c:715 count=1 '    memset(&its, 0, sizeof its);' <- tests/host/test_simd_source.py:590
+  target/sim/simd.c:718 count=1 '    return timer_settime(tick_timer, TIMER_ABSTIME, &its, NULL);' <- tests/host/test_simd_source.py:516
+  target/sim/simd.c:718 count=1 'timer_settime(tick_timer, TIMER_ABSTIME, &its, NULL)' <- tests/host/test_simd_source.py:588
+  target/sim/simd.c:723 count=1 '    uint64_t now = now_ns();\n\n    (void)ctp;' <- tests/host/test_simd_source.py:503
+  target/sim/simd.c:735 count=1 "    sim_marks_cycle(&S, mark);                       /* T-04d R166: the cycle mark, then the step's fault marks */\n    (void)sim_marks_faults(&S, &marked_rec, mark);\n" <- tests/host/test_simd_source.py:450
+  target/sim/simd.c:737 count=1 '    if (!over && arm_next(now) != 0) {' <- tests/host/test_simd_source.py:593
+  target/sim/simd.c:737 count=1 '    if (!over && arm_next(now) != 0) {\n        arm_failed = 1;\n    }\n' <- tests/host/test_simd_source.py:453, tests/host/test_simd_source.py:454
+  target/sim/simd.c:740 count=1 '    fire_fault();       /* step 10' <- tests/host/test_simd_source.py:532
+  target/sim/simd.c:741 count=1 '    fire_f8();          /* T-07b' <- tests/host/test_t07b_f8.py:212
+  target/sim/simd.c:742 count=1 '    release_held_reads();   /* T-07' <- tests/host/test_simd_source.py:574
+  target/sim/simd.c:743 count=1 '    reply_due_logs();\n    sim_cycle_done(' <- tests/host/test_simd_source.py:512, tests/host/test_simd_source.py:538
+  target/sim/simd.c:744 count=1 '    sim_cycle_done(&S, deadline, now_ns(), msgs);' <- tests/host/test_simd_source.py:550, tests/host/test_simd_source.py:552
+  target/sim/simd.c:805 count=1 'for (size_t i' <- docs/evidence/T-03c/refactor_check.py:90
+  target/sim/simd.c:814 count=1 '\nint main(int argc, char **argv)\n{\n' <- tests/host/test_t07b_runner_report.py:192
+  target/sim/simd.c:815 count=1 'int main(int argc, char **argv)' <- tests/host/test_plain.py:140, tests/host/test_run_faults.py:186, tests/host/test_t03b_r103.py:232, tests/host/test_t03c_m2_source.py:74, tests/host/test_t07_hog.py:147, tests/host/test_t07_runner_hog.py:61, tests/host/test_t07b_spawn_source.py:91
+  target/sim/simd.c:815 count=1 'int main(int argc, char **argv)\n{\n' <- tests/host/test_t07b_runner_report.py:149
+  target/sim/simd.c:865 count=1 '[A-Za-z0-9-]{1,24}' <- docs/evidence/T-07b/stop3/readout.py:234
+  target/sim/simd.c:872 count=1 'sim_scenario_parse(buf, len, &sc, err, sizeof err) != 0' <- tests/host/test_t07_grammar.py:200
+  target/sim/simd.c:900 count=1 '    sim_new_form(&S, cyc);' <- tests/host/test_simd_source.py:546
+  target/sim/simd.c:903 count=1 '    sim_print_launch(stdout, &S);\n' <- tests/host/test_simd_source.py:547
+  target/sim/simd.c:911 count=1 'ChannelCreate(SIMD_CHANNEL_FLAGS)' <- tests/host/test_simd_source.py:483, tests/host/test_t07_grammar.py:201
+  target/sim/simd.c:915 count=1 'dpp = dispatch_create_channel(chid, 0);' <- tests/host/test_simd_source.py:484
+  target/sim/simd.c:947 count=1 '    lidar_io_funcs.unblock = lidar_unblock;' <- tests/host/test_simd_source.py:573
+  target/sim/simd.c:982 count=1 'SIGEV_PULSE_INIT(&ev, coid, SIMD_PRIO,' <- tests/host/test_simd_source.py:486
+  target/sim/simd.c:983 count=1 'timer_create(CLOCK_MONOTONIC,' <- tests/host/test_simd_source.py:592
+  target/sim/simd.c:992 count=1 '    sim_start(&S, wall0);\n    sim_marks_cycle(&S, mark);' <- tests/host/test_simd_source.py:462
+  target/sim/simd.c:999 count=1 '    sim_cycle_done(&S, wall0, now_ns(), 0);' <- tests/host/test_simd_source.py:548
+  target/sim/simd.c:1010 count=1 '        dispatched++;   /* T-07' <- tests/host/test_simd_source.py:549
+  target/sim/simd.c:1017 count=1 '            MsgError(logwait[i].rcvid, EIO);' <- tests/host/test_simd_source.py:528
+  target/sim/simd.c:1022 count=1 '            MsgError(lidarwait[i].rcvid, EIO);' <- tests/host/test_simd_source.py:572
+  target/sim/simd.c:1034 count=1 '"simd: %s\\n"' <- tests/host/test_simd_source.py:496
+  target/sim/simd.c:1037 count=1 '\n    return rc;\n}\n' <- tests/host/test_t07b_runner_report.py:156
+tests/host/sim_model.py: 5 literal(s)
+  tests/host/sim_model.py:54 count=6 '.startswith(' <- docs/evidence/T-02/a6_fail_tests.py:111
+  tests/host/sim_model.py:83 count=1 'FAULT %d F6 event=onset variant=%s ticks=%s' <- docs/evidence/T-07/readout.py:208
+  tests/host/sim_model.py:86 count=1 'FAULT %d F6 event=end variant=%s' <- docs/evidence/T-07/readout.py:212
+  tests/host/sim_model.py:90 count=1 'FAULT %d F7 priority=%d threads=%d ticks=%s' <- docs/evidence/T-07/readout.py:365
+  tests/host/sim_model.py:633 count=1 'if rng.random() < 0.3:' <- docs/evidence/T-15/float_check.py:47
+exit=0
