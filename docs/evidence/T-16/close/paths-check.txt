@@ -1,0 +1,100 @@
+$ env -i PATH=/usr/bin:/bin HOME="$HOME" python3 -I -B docs/evidence/T-16/paths_check.py < /dev/null
+HEAD 66ed8dbefdc6d864ca96fefd2b105f5f0c4df771
+f194cc9e77be5639aa0eaf4c197040fed9529daed2659b1af8a65763bd76150e  docs/evidence/T-16/paths_check.py
+A1: current branch plant-2d; master 2ac2596612b6e98448ea8f9ab1818f3e82420b40; base 2ac2596612b6e98448ea8f9ab1818f3e82420b40; from 0a6381631406df7efd10e8938ed3d08e30c6a96f
+builder d1608c3 T-16 plan (NEXT 86 steps 3-4): locks/card T-16, next-86.txt, plan.md (: 12 paths, 0 refused
+  path docs/evidence/T-16/c-trial.txt
+  path docs/evidence/T-16/c_trial.py
+  path docs/evidence/T-16/next-86.txt
+  path docs/evidence/T-16/plan-files.sha256
+  path docs/evidence/T-16/plan.md
+  path docs/evidence/T-16/suite-plan-hero.txt
+  path docs/evidence/T-16/suite-plan-host.txt
+  path docs/evidence/T-16/suite-plan-times.txt
+  path docs/evidence/T-16/suite-plan.txt
+  path docs/evidence/T-16/suite.sh
+  path docs/evidence/T-16/suite_summary.py
+  path locks/card
+owner 474395e lead: T-16 plan ruling (R357) (1 paths, listed apart, not checked)
+builder dca770d T-16 stop 1 (NEXT 87 item 4, plan step 1, before any core code): a sou: 9 paths, 0 refused
+  path docs/evidence/T-16/anchors.py
+  path docs/evidence/T-16/anchors.txt
+  path docs/evidence/T-16/next-87.txt
+  path docs/evidence/T-16/stop-1.md
+  path docs/evidence/T-16/stop1-files.sha256
+  path docs/evidence/T-16/suite-stop1-hero.txt
+  path docs/evidence/T-16/suite-stop1-host.txt
+  path docs/evidence/T-16/suite-stop1-times.txt
+  path docs/evidence/T-16/suite-stop1.txt
+owner 0e6f98b lead: T-16 stop 1 ruling (R358) (1 paths, listed apart, not checked)
+builder c27f9ef T-16 stop 1b (NEXT 88 item 2, plan step 1, after the core): T-15's C4,: 18 paths, 0 refused
+  path docs/evidence/T-16/core_tests.py
+  path docs/evidence/T-16/int_check.py
+  path docs/evidence/T-16/next-88.txt
+  path docs/evidence/T-16/stop-1b.md
+  path docs/evidence/T-16/stop1b-files.sha256
+  path docs/evidence/T-16/stop1b/anchors-newcore.txt
+  path docs/evidence/T-16/stop1b/probe-neg.txt
+  path docs/evidence/T-16/stop1b/probe_neg.py
+  path docs/evidence/T-16/stop1b/red-trial.txt
+  path docs/evidence/T-16/stop1b/trial1-core2d.txt
+  path docs/evidence/T-16/stop1b/trial2-core2d.txt
+  path docs/evidence/T-16/stop1b/trial3-host.txt
+  path docs/evidence/T-16/stop1b/wip-files.sha256
+  path docs/evidence/T-16/stop1b/wip.patch
+  path docs/evidence/T-16/suite-stop1b-hero.txt
+  path docs/evidence/T-16/suite-stop1b-host.txt
+  path docs/evidence/T-16/suite-stop1b-times.txt
+  path docs/evidence/T-16/suite-stop1b.txt
+owner fa29952 lead: T-16 stop 1b ruling (R359) (1 paths, listed apart, not checked)
+builder ebfb281 T-16 plan step 1 (NEXT 89 item 2): the 2D plant in simd's C core, its : 32 paths, 0 refused
+  path docs/evidence/T-16/a2_full.py
+  path docs/evidence/T-16/compile-try.sh
+  path docs/evidence/T-16/core_same.py
+  path docs/evidence/T-16/mutant_moves.py
+  path docs/evidence/T-16/next-89.txt
+  path docs/evidence/T-16/step1-files.sha256
+  path docs/evidence/T-16/step1/a2-full-green.txt
+  path docs/evidence/T-16/step1/compile-try.txt
+  path docs/evidence/T-16/step1/core-same-planted.txt
+  path docs/evidence/T-16/step1/core-same.txt
+  path docs/evidence/T-16/step1/diffs/sim_core.h.diff
+  path docs/evidence/T-16/step1/diffs/test_sim_core2d.py.diff
+  path docs/evidence/T-16/step1/diffs/test_simd_source.py.diff
+  path docs/evidence/T-16/step1/green.txt
+  path docs/evidence/T-16/step1/int-check.txt
+  path docs/evidence/T-16/step1/mutant-moves-run1.txt
+  path docs/evidence/T-16/step1/mutant-moves-run2.txt
+  path docs/evidence/T-16/step1/mutant-moves.txt
+  path docs/evidence/T-16/step1/notes.md
+  path docs/evidence/T-16/step1/patch-check.txt
+  path docs/evidence/T-16/step1/r358-green.txt
+  path docs/evidence/T-16/step1/r358-red.txt
+  path docs/evidence/T-16/step1/red.txt
+  path docs/evidence/T-16/suite-step1-hero.txt
+  path docs/evidence/T-16/suite-step1-host.txt
+  path docs/evidence/T-16/suite-step1-times.txt
+  path docs/evidence/T-16/suite-step1.txt
+  path target/include/sim_core.h
+  path target/include/sim_scenario.h
+  path tests/host/sim_core2d_host.c
+  path tests/host/test_sim_core2d.py
+  path tests/host/test_simd_source.py
+  parser rules: target/include/sim_scenario.h lines 70-471 at the base found byte for byte
+builder 66ed8db T-16 plan step 2 (NEXT 89 item 2): the identity through C, its seeds a: 14 paths, 0 refused
+  path docs/evidence/T-16/identity.py
+  path docs/evidence/T-16/rules_map.py
+  path docs/evidence/T-16/step2-files.sha256
+  path docs/evidence/T-16/step2/identity-mutants.txt
+  path docs/evidence/T-16/step2/identity-seeds.txt
+  path docs/evidence/T-16/step2/identity-vs-t15.diff
+  path docs/evidence/T-16/step2/identity.txt
+  path docs/evidence/T-16/step2/notes.md
+  path docs/evidence/T-16/step2/rules-map-planted.txt
+  path docs/evidence/T-16/step2/rules-map.txt
+  path docs/evidence/T-16/suite-step2-hero.txt
+  path docs/evidence/T-16/suite-step2-host.txt
+  path docs/evidence/T-16/suite-step2-times.txt
+  path docs/evidence/T-16/suite-step2.txt
+paths_check=PASS (5 builder commits, 85 paths; 3 owner commits and 0 other commits listed apart; base 2ac2596, from 0a63816)
+rc=0

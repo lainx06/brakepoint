@@ -1,0 +1,8 @@
+$ env -i PATH=/usr/bin:/bin HOME="$HOME" python3 -I -B docs/evidence/T-16/compactions.py bc3eb13c-0d49-4576-ad90-666eaa83a8e5
+compactions: transcript bc3eb13c-0d49-4576-ad90-666eaa83a8e5.jsonl
+compaction 2026-12-04T00:02:55.675Z trigger=auto (transcript line 666)
+compaction 2026-12-04T01:43:37.162Z trigger=auto (transcript line 1816)
+compaction 2026-12-04T02:37:38.288Z trigger=auto (transcript line 3038)
+compaction 2026-12-04T04:01:00.957Z trigger=auto (transcript line 4667)
+compactions=4 (auto 4, manual 0, other 0)
+rc=0

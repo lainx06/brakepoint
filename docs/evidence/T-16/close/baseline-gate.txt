@@ -1,0 +1,11 @@
+$ timeout 1200 env -i PATH=/usr/bin:/bin HOME="$HOME" TMPDIR="$TMPDIR" bash --norc -c 'B=fbc7860d4ed33a72640e1a640c97d865e23f1854; D="$TMPDIR/t16-baseline-gate"; mkdir -p -- "$D"; git show "$B:host/baseline_gate.py" > "$D/baseline_gate.py"; echo "gate copy sha256 $(sha256sum < "$D/baseline_gate.py" | cut -c1-64), blob sha256 $(git show "$B:host/baseline_gate.py" | sha256sum | cut -c1-64)"; python3 -I "$D/baseline_gate.py" --repo . --baseline-commit "$B"; echo "exit=$?"' 2>&1 < /dev/null
+  (WORKFLOW's baseline gate command, with two differences: the gate's copy goes to a fixed folder under the
+  sandbox's scratch folder TMPDIR, outside the tree as the gate requires, instead of mktemp -d; and the closing
+  rm -rf is left out, because the session's removal guard refused a bash -c script holding it. The copy is left there.)
+HEAD 66ed8dbefdc6d864ca96fefd2b105f5f0c4df771
+gate copy sha256 a165110aafe3644d1123a1e34b07e1d4598a094c85b75c5c86bad71b5ce70c1d, blob sha256 a165110aafe3644d1123a1e34b07e1d4598a094c85b75c5c86bad71b5ce70c1d
+baseline gate: the baseline of commit fbc7860d4ed33a72640e1a640c97d865e23f1854
+baseline gate: HEAD 66ed8dbefdc6d864ca96fefd2b105f5f0c4df771, run in a snapshot
+baseline gate: PASS (every row equal, every guarded file unchanged before and after the checker ran)
+exit=0
+rc=0

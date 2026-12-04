@@ -1,0 +1,13 @@
+$ git diff 2ac2596 -- tests/host/sim_replay.c | wc -c
+HEAD 66ed8dbefdc6d864ca96fefd2b105f5f0c4df771
+0
+$ git diff --stat 0a63816 HEAD -- tests/ target/
+ target/include/sim_core.h      | 468 ++++++++++++++++++++++-
+ target/include/sim_scenario.h  |  32 ++
+ tests/host/sim_core2d_host.c   | 532 ++++++++++++++++++++++++++
+ tests/host/test_sim_core2d.py  | 839 +++++++++++++++++++++++++++++++++++++++++
+ tests/host/test_simd_source.py |  10 +-
+ 5 files changed, 1869 insertions(+), 12 deletions(-)
+$ sha256sum tests/host/sim_replay.c; git show 2ac2596:tests/host/sim_replay.c | sha256sum
+d93c4938c31901f06b420d4d32c92b1399fbc5a9ddb1d171f6ecfe3912915906  tests/host/sim_replay.c
+d93c4938c31901f06b420d4d32c92b1399fbc5a9ddb1d171f6ecfe3912915906  -

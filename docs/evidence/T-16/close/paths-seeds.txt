@@ -1,0 +1,37 @@
+$ env -i PATH=/usr/bin:/bin HOME="$HOME" python3 -I -B docs/evidence/T-16/paths_check.py --seeds < /dev/null
+HEAD 66ed8dbefdc6d864ca96fefd2b105f5f0c4df771
+f194cc9e77be5639aa0eaf4c197040fed9529daed2659b1af8a65763bd76150e  docs/evidence/T-16/paths_check.py
+(these three lines written after the run, which printed only the lines below and rc=0; the script has not changed
+since: the run used this file, the scratch repository build/t16/paths-seeds is its own)
+seed tests/host/sim_replay.c: refused
+seed target/include/lab_judge.h: refused
+seed target/include/sim_trace_read.h: refused
+seed checker/thresholds.json: refused
+seed checker/check.py: refused
+seed docs/checker-rules.md: refused
+seed host/evidence.py: refused
+seed host/a6_check.py: refused
+seed host/freeze_check.py: refused
+seed tests/baseline/verdicts.json: refused
+seed target/tests/fixtures/s1.scn: refused
+seed docs/evidence/T-16/runs/x/serial.log: refused
+seed docs/evidence/T-15/note.md: refused
+seed docs/scenario-format.md: refused
+seed docs/spec-v1.md: refused
+seed docs/CONTEXT.md: refused
+seed docs/WORKFLOW.md: refused
+seed CLAUDE.md: refused
+seed .claude/settings.json: refused
+seed tests/host/sim_model.py: refused
+seed target/sim/simd.c: refused
+seed target/include/sim_motor.h: refused
+seed sim_scenario.h line 100 changed: refused
+seed sim_scenario.h line 471 deleted: refused
+seed sim_scenario.h deleted: refused
+seed another commit in T-16's evidence: refused
+seed master moved (A1): refused
+seed another branch (A1): refused
+seed control: passes
+seed --staged (a T-16 evidence path passes, docs/WORKFLOW.md staged is refused): as wanted
+seeds=PASS
+rc=0

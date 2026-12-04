@@ -1,0 +1,20 @@
+number: 90
+date: 2026-12-03
+Card T-16 (docs/tasks/T-16.md, with R356-R359), the close: plan section 7's step 4. Builder: Opus 5.5 / xhigh, the
+same session or a fresh one (compgen check first). HEAD is 66ed8db (plan step 2) or a later owner commit. The owner
+has run plan section 5's QNX compile; its record is build/t16/qnx-compile.txt. After a compaction, re-read this NEXT's
+copy, the card's rulings and the resume note before the next step (R339). R317 item 3: copy this NEXT verbatim into
+docs/evidence/T-16/next-90.txt in your next commit.
+1. Check `git branch --show-current` prints plant-2d and master is 2ac2596. Read build/t16/qnx-compile.txt: its last
+   line must be `exit=0`. If it is not, or the file is missing, commit nothing, write the facts to
+   docs/evidence/T-16/stop-3.md, hand it off and stop.
+2. Copy the record and build/target/build-stamp.txt into docs/evidence/T-16/close/ after checking them for absolute
+   paths and the login name (plan section 5; a file that holds one is left uncommitted and named in the report).
+3. The close as plan step 4 states it: paths_check.py, the baseline gate at fbc7860, the 2000-case A2 record again,
+   report.md per the WORKFLOW template (with R357 item 1's list of moved mutant catches, R358's changed test lines,
+   and every deviation and mistake); the suite; one commit by explicit path on plant-2d.
+4. Ask the owner to type
+   ! tools/loop/handoff.sh docs/evidence/T-16/report.md
+   and give the line for the lead, ending with "compaction: none" or "compaction: auto at <step>" (R254). Stop and wait.
+If the context nears full or the 23:40 warning comes, stop at the next committed point and hand off the last committed
+file (R218, R336).
