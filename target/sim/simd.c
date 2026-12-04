@@ -829,6 +829,7 @@ int main(int argc, char **argv)
     struct sim_trev *trev;
     struct sim_stall *stalls;
     struct sim_cycle_rec *cyc;
+    struct sim_tick2d_rec *rec2d;   /* T-17 (R361 item 4, R362 item 6): the full scan's records, a 2D run only */
     struct sched_param sp = { .sched_priority = SIMD_PRIO };
     resmgr_attr_t rattr;
     dispatch_t *dpp;
@@ -881,7 +882,8 @@ int main(int argc, char **argv)
             return 2;
         }
         sim_sha256_hex(buf, len, replay_sha);
-        if (sim_replay_parse(buf, len, sc.ticks_total, rp, SIM_REPLAY_MAX_ENTRIES, &nrp, err, sizeof err) != 0) {
+        if (sim_replay_parse_form(buf, len, sc.ticks_total, (int)sc.plant_2d, rp, SIM_REPLAY_MAX_ENTRIES, &nrp, err,
+                                  sizeof err) != 0) {   /* T-17: the log in the scenario's form */
             fprintf(stderr, "simd: accept log %s: %s\n", replay_path, err);
             return 2;
         }
@@ -891,13 +893,17 @@ int main(int argc, char **argv)
     trev = calloc(SIM_TREV_CAP, sizeof *trev);
     stalls = calloc(SIM_STALL_CAP, sizeof *stalls);
     cyc = calloc((size_t)sc.ticks_total + 1, sizeof *cyc);   /* T-07: CYCLE's own buffer */
-    if (rec == NULL || trev == NULL || stalls == NULL || cyc == NULL) {
+    rec2d = sc.plant_2d ? calloc((size_t)sc.ticks_total + 1, sizeof *rec2d) : NULL;   /* T-17: a 2D run only */
+    if (rec == NULL || trev == NULL || stalls == NULL || cyc == NULL || (sc.plant_2d && rec2d == NULL)) {
         fprintf(stderr, "simd: out of memory for the trace (%u ticks)\n", sc.ticks_total);
         return 1;
     }
     sim_init(&S, &sc, replay_path != NULL ? SIM_MODE_REPLAY : SIM_MODE_LIVE, rec, trev, SIM_TREV_CAP, stalls,
              SIM_STALL_CAP, rp, nrp);
     sim_new_form(&S, cyc);   /* T-07 (D8.7 (a)): every run simd makes, live or replay, is in the new form */
+    if (sc.plant_2d) {
+        sim_full_scan(&S, rec2d);   /* T-17: before tick 0, so tick 0 fills rec2d[0] */
+    }
     sim_print_head(stdout, label, scen_sha, base_name(scen_path), &sc, S.mode,
                    replay_path != NULL ? replay_sha : NULL, replay_path != NULL ? base_name(replay_path) : NULL, nrp);
     sim_print_launch(stdout, &S);

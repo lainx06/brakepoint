@@ -1,0 +1,62 @@
+$ env -i PATH=/usr/bin:/bin HOME=$HOME python3 -I -B docs/evidence/T-17/step2/run_tests.py green
+docs/evidence/T-17/step2/run_tests.py sha256 caf287cda787b57a7cf93bdd800b9e55dfb7129520a8ece8729ab55b29867a28
+start=2026-12-04T17:02:17Z
+run green
+script docs/evidence/T-17/step2/run_tests.py sha256 caf287cda787b57a7cf93bdd800b9e55dfb7129520a8ece8729ab55b29867a28
+HEAD 25b268fc3442cbdbc3d0fdd8b3ae7bd05ff4a142
+target/ against HEAD: changed: target/include/sim_core.h target/include/sim_scenario.h target/sim/simd.c target/tests/fixtures2d/
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python: 3.12.3
+  4e4e2bfdda09d24db551089002a6ef655fe0031d58c7cc2108112f99351f48cb  target/include/sim_core.h  (changed)
+  dcd6d52eaf332e4b6f44e1771c4ab0233705be42d4a049fb8458cbe0376b7e16  target/include/sim_scenario.h  (changed)
+  a54e2f3dcff8260d1b57f13ce8944aa921e94117f3d0c91baa43f6fa23386253  target/sim/simd.c  (changed)
+  694d4c4ea793214d61f9e576afed34e0aee646c6ca851d06ad4fef25946b148d  tests/host/sim_model.py  (changed)
+  89f9d6c6abe177091fe1efa9ebff7af2fcd6bb473f5b39a7261255a29969b7ff  tests/host/t17_cases.py  (new, not at HEAD)
+  e6db2ffaa0d99ae4173c462bab29afb4409f428a655957cb90b844042b5cf1ce  tests/host/sim_section2d_host.c  (new, not at HEAD)
+  6576e4c0dc9b7e309673d73cf4c6652d96347566bbd7a613c73adbbdca57adbf  tests/host/sim_replay2d.c  (new, not at HEAD)
+  6d634490094233df4a64fd5b61b439d520f1966ff720fc71cdfd2f6bd0a159ac  tests/host/sim_host.c  (same as HEAD)
+  d93c4938c31901f06b420d4d32c92b1399fbc5a9ddb1d171f6ecfe3912915906  tests/host/sim_replay.c  (same as HEAD)
+  b6c7fa1d7e5d4bb2e0c126c4ec50b1c78b65fb5acc0f9bf8d564f6ee8a63a1f6  tests/host/test_t17_grammar.py  (new, not at HEAD)
+  6a8f6aac1eac2ae61c7f00854a5fffbc2c820fd75ad5d68ee93ec7ea2faca5cc  tests/host/test_t17_sections.py  (new, not at HEAD)
+  40d0a6665069b393ef0c6c95b1738f9ab612f913c352f879f1d26d0321a6aa6e  tests/host/test_t17_replay.py  (new, not at HEAD)
+  d1da32ec7143aefb931d1a082c93e72bdd20ebe3768d4d669b1a153987cf199f  tests/host/test_t17_simd_source.py  (new, not at HEAD)
+  70fe851497b2590d38b54c49254f7bcf2efba97bf29836d6c0673b428a7fd362  tests/host/test_t07_grammar.py  (changed)
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t17_grammar.py
+  test_2000_seeds (test_t17_grammar.TestDrawnObstacles.test_2000_seeds) ... ok
+  test_case_count (test_t17_grammar.TestTable.test_case_count) ... ok
+  test_table (test_t17_grammar.TestTable.test_table) ... ok
+  test_the_documented_example (test_t17_grammar.TestTable.test_the_documented_example) ... ok
+  test_the_fixtures (test_t17_grammar.TestTable.test_the_fixtures) ... ok
+  test_the_longest_line_is_not_cut (test_t17_grammar.TestTable.test_the_longest_line_is_not_cut) ... ok
+test_t17_grammar: ran 6, failures 0, errors 0, exit 0
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t17_sections.py
+  test_fault_and_denied_pgid_unchanged (test_t17_sections.TestPgid.test_fault_and_denied_pgid_unchanged) ... ok
+  test_1d_seeds (test_t17_sections.TestSections.test_1d_seeds) ... ok
+  test_2d_seeds (test_t17_sections.TestSections.test_2d_seeds) ... ok
+  test_fixtures (test_t17_sections.TestSections.test_fixtures) ... ok
+  test_the_2d_forms_are_printed (test_t17_sections.TestSections.test_the_2d_forms_are_printed) ... ok
+test_t17_sections: ran 5, failures 0, errors 0, exit 0
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t17_replay.py
+  test_1d_seeds_and_replay_new (test_t17_replay.TestReplay.test_1d_seeds_and_replay_new) ... ok
+  test_2d_seeds (test_t17_replay.TestReplay.test_2d_seeds) ... ok
+  test_a_2d_run_without_the_full_scan_is_incomplete (test_t17_replay.TestReplay.test_a_2d_run_without_the_full_scan_is_incomplete) ... ok
+  test_fixtures (test_t17_replay.TestReplay.test_fixtures) ... ok
+  test_seeds_are_caught (test_t17_replay.TestReplay.test_seeds_are_caught) ... ok
+test_t17_replay: ran 5, failures 0, errors 0, exit 0
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t17_simd_source.py
+  test_the_accessor_check_sees_a_direct_use (test_t17_simd_source.TestAcceptYawAccessor.test_the_accessor_check_sees_a_direct_use) ... ok
+  test_the_yaw_rate_goes_through_the_accessor_only (test_t17_simd_source.TestAcceptYawAccessor.test_the_yaw_rate_goes_through_the_accessor_only) ... ok
+  test_main_wires_the_full_scan_for_2d_runs_only (test_t17_simd_source.TestSimdWiring.test_main_wires_the_full_scan_for_2d_runs_only) ... ok
+  test_the_wiring_check_sees_each_fault (test_t17_simd_source.TestSimdWiring.test_the_wiring_check_sees_each_fault) ... ok
+test_t17_simd_source: ran 4, failures 0, errors 0, exit 0
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t07_grammar.py
+  test_case_count (test_t07_grammar.TestGrammar.test_case_count) ... ok
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) ... ok
+  test_simd_parses_before_it_creates_its_channel (test_t07_grammar.TestRefusedBeforeAttach.test_simd_parses_before_it_creates_its_channel) ... ok
+  test_the_longest_line_is_not_cut (test_t07_grammar.TestScenarioLine.test_the_longest_line_is_not_cut) ... ok
+  test_the_model_reads_and_writes_the_new_keys (test_t07_grammar.TestScenarioLine.test_the_model_reads_and_writes_the_new_keys) ... ok
+  test_version_4 (test_t07_grammar.TestScenarioLine.test_version_4) ... ok
+  test_version_5 (test_t07_grammar.TestScenarioLine.test_version_5) ... ok
+test_t07_grammar: ran 7, failures 0, errors 0, exit 0
+rc=0
+end=2026-12-04T17:02:51Z

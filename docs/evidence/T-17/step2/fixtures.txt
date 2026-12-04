@@ -1,0 +1,11 @@
+$ env -i PATH=/usr/bin:/bin HOME=$HOME python3 -I -B docs/evidence/T-17/step2/fixtures2d.py
+docs/evidence/T-17/step2/fixtures2d.py sha256 9c9650d0dc7fd1462ecc763fbba8645ec7ce22e2cf39596fb25dbbd8d2107ad2
+start=2026-12-04T17:02:51Z
+d-aisle.scn: SAME, 420 bytes, 15 lines, scenario_check accepts, contacts=[] goal_tick=None latch=None (as expected)
+d-turn.scn: SAME, 397 bytes, 14 lines, scenario_check accepts, contacts=[] goal_tick=602 latch=None (as expected)
+d-turn.accept: SAME, 3593 bytes, 162 lines
+d-contact.scn: SAME, 473 bytes, 16 lines, scenario_check accepts, contacts=[(0, 'person'), (0, 1)] goal_tick=None latch=0 (as expected)
+d-max.scn: SAME, 1859 bytes, 41 lines, scenario_check accepts, SCENARIO keys 1989 characters
+FIXTURES=PASS
+rc=0
+end=2026-12-04T17:02:51Z

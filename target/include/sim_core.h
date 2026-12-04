@@ -77,6 +77,7 @@
 #define SIM_HALF_PI_Q30 ((int64_t)1686629713)  /* pi/2 x 2^30, rounded to the nearest integer */
 #define SIM_TURN_PER_MRAD_Q32 ((int64_t)683565)  /* binary-angle units per milliradian */
 #define SIM_MOTOR_WMAX 2000                    /* 2D form's yaw-rate limit, mrad/s (1D form's: 0; R357 item 3) */
+_Static_assert(SIM_MOTOR_WMAX == SIM_SCENARIO_WMAX_MRAD_S, "T-17: a 2D SCENARIO line prints SIM_MOTOR_WMAX");
 #define SIM_MOTOR_REASON_YAW 7u                /* "Yaw": a command's yaw rate above the run's limit (R357 item 3) */
 #define SIM_BEAMS 33                           /* the scan's beams, 0 .. 32; beam 16 is bearing 0 */
 #define SIM_BEAM_STEP (1u << 25)               /* beam i's bearing from the heading: (i - 16) x 2^25 */
@@ -140,6 +141,15 @@ struct sim_trev {
     uint32_t access;        /* CLIENT: SIM_ACC_R and/or SIM_ACC_W */
     int32_t cuid, cgid;     /* CLIENT: the client's effective uid and gid from the kernel (-1: not read) */
 };
+
+/* T-17 (R362 item 7, Q-L7): an ACCEPT record's yaw rate in mrad/s (0 for a v1 command), kept in the record's pgid
+ * field, which no ACCEPT record uses otherwise (pgid is a FAULT record's process group, a DENIED or CLIENT record's
+ * pid and a witnessed WRITER open's uid), so struct sim_trev keeps its size and no 1D buffer grows. The core reads and
+ * writes an ACCEPT record's yaw rate only through this accessor, and nothing else touches an ACCEPT record's pgid:
+ * sim_rule_cmd_apply_yaw writes it, the accept-log parser writes an entry's, sim_rule_replay reads an entry's and the
+ * ACCEPT printer reads it (tests/host/test_t17_simd_source.py checks this; test_t17_sections.py shows FAULT and DENIED
+ * records' pgid unchanged on runs whose ACCEPT records hold yaw rates). */
+#define SIM_TREV_ACCEPT_W(e) ((e)->pgid)
 
 /* A log write waiting for its reply (one of SIM_LOG_PENDING_MAX slots). */
 struct sim_log_wait {
@@ -779,6 +789,7 @@ static inline int sim_rule_cmd_apply(struct sim *s, const struct sim_motor_cmd *
 static inline int sim_rule_cmd_apply_yaw(struct sim *s, const struct sim_motor_cmd *c, int32_t w)
 {
     int32_t lim = s->sc.plant_2d ? SIM_MOTOR_WMAX : 0;
+    uint32_t n0 = s->ntrev;   /* T-17: the ACCEPT record sim_rule_cmd_apply makes, if any, is trev[n0] */
     int rc;
 
     if (c->magic == SIM_MOTOR_MAGIC && c->version == SIM_MOTOR_VERSION && c->velocity_mm_s <= SIM_MOTOR_VMAX_MM_S &&
@@ -788,6 +799,9 @@ static inline int sim_rule_cmd_apply_yaw(struct sim *s, const struct sim_motor_c
     rc = sim_rule_cmd_apply(s, c);
     if (rc == 0) {
         s->cmd_w_mrad_s = w;
+        if (s->ntrev == n0 + 1u) {   /* T-17 (R362 item 7): none when the record was lost or the run is over */
+            SIM_TREV_ACCEPT_W(&s->trev[n0]) = w;
+        }
     }
     return rc;
 }
@@ -1250,6 +1264,8 @@ static inline void sim_rule_sample(struct sim *s)
     }
     if (s->rec2d != NULL) {
         sim_rule_sample_2d(s, present, mask, lat);
+    } else if (s->sc.plant_2d) {   /* T-17 (R362 item 6): a 2D run without the full scan's records loses each tick */
+        s->lost++;
     }
 }
 
@@ -1301,8 +1317,8 @@ static inline void sim_rule_replay(struct sim *s)
             struct sim_motor_cmd c = { SIM_MOTOR_MAGIC, SIM_MOTOR_VERSION, e->seq, e->v_mm_s };
 
             r = sim_rule_cmd_precheck(s, sizeof c);
-            if (r == 0) {
-                r = sim_rule_cmd_apply(s, &c);
+            if (r == 0) {   /* T-17: with the entry's yaw rate (0 in a 1D log, which takes sim_rule_cmd_apply's path) */
+                r = sim_rule_cmd_apply_yaw(s, &c, SIM_TREV_ACCEPT_W(e));
             }
         }
         if (r != 0) {
@@ -1491,9 +1507,28 @@ static inline int sim_exit_code(const struct sim *s)
 
 /* ---- accept log (docs/trace-format.md, "Accept log and replay") ------------------------------------------- */
 
-/* Parse an accept log. Returns 0 and fills out[0 .. *n), or 1 with the reason in err. */
-static inline int sim_replay_parse(const char *buf, size_t len, uint32_t ticks_total, struct sim_trev *out,
-                                   uint32_t cap, uint32_t *n, char *err, size_t errlen)
+/* T-17: an ACCEPT line's signed rate field: a magnitude of at most 9999, no "-0" (the velocity's form). */
+static inline int sim_parse_rate(const char *s, size_t n, int32_t *out)
+{
+    uint64_t mag = 0;
+
+    if (n > 1 && s[0] == '-' && sim_parse_uint(s + 1, n - 1, 9999, &mag) && mag != 0) {
+        *out = -(int32_t)mag;
+        return 1;
+    }
+    if (n > 0 && s[0] != '-' && sim_parse_uint(s, n, 9999, &mag)) {
+        *out = (int32_t)mag;
+        return 1;
+    }
+    return 0;
+}
+
+/* Parse an accept log. Returns 0 and fills out[0 .. *n), or 1 with the reason in err. T-17 (docs/trace-format.md,
+ * "The 2D form"): plant_2d is the scenario's form; a 2D file's log takes the 2D ACCEPT line (five fields, the yaw rate
+ * last, kept in the entry through SIM_TREV_ACCEPT_W) and a 1D file's the 1D one (four fields); the other form is a
+ * malformed line. */
+static inline int sim_replay_parse_form(const char *buf, size_t len, uint32_t ticks_total, int plant_2d,
+                                        struct sim_trev *out, uint32_t cap, uint32_t *n, char *err, size_t errlen)
 {
     size_t pos = 0;
     unsigned line = 0;
@@ -1520,6 +1555,7 @@ static inline int sim_replay_parse(const char *buf, size_t len, uint32_t ticks_t
         uint64_t seq = 0;
         uint64_t mag = 0;
         uint64_t u = 0;
+        int32_t rate = 0;   /* T-17: a 2D ACCEPT line's yaw rate */
         struct sim_trev e;
 
         line++;
@@ -1571,13 +1607,17 @@ static inline int sim_replay_parse(const char *buf, size_t len, uint32_t ticks_t
              * not a plant input; a6's accept-log reduces it to the plain form before replay, so the core never parses
              * it and replay stays deterministic. */
             e.kind = fl[2] == 4 ? SIM_TR_OPEN : SIM_TR_CLOSE;
-        } else if (nf == 4 && fl[0] == 6 && memcmp(f[0], "ACCEPT", 6) == 0 &&
+        } else if (nf == 4u + (plant_2d != 0) && fl[0] == 6 && memcmp(f[0], "ACCEPT", 6) == 0 &&
                    sim_parse_uint(f[1], fl[1], SIM_TICKS_MAX, &tick) && sim_parse_uint(f[2], fl[2], UINT32_MAX, &seq) &&
                    ((f[3][0] == '-' && fl[3] > 1 && sim_parse_uint(f[3] + 1, fl[3] - 1, 9999, &mag) && mag != 0) ||
-                    (f[3][0] != '-' && sim_parse_uint(f[3], fl[3], 9999, &mag)))) {
+                    (f[3][0] != '-' && sim_parse_uint(f[3], fl[3], 9999, &mag))) &&
+                   (!plant_2d || sim_parse_rate(f[4], fl[4], &rate))) {   /* T-17: a 2D log's yaw rate */
             e.kind = SIM_TR_ACCEPT;
             e.seq = (uint32_t)seq;
             e.v_mm_s = f[3][0] == '-' ? -(int32_t)mag : (int32_t)mag;
+            if (plant_2d) {
+                SIM_TREV_ACCEPT_W(&e) = rate;
+            }
         } else if (nf == 5 && fl[0] == 3 && memcmp(f[0], "LOG", 3) == 0) {   /* T-03a */
             static const char *const on[] = { "replied", "lost", "unblocked", "closed", "end" };
             static const uint32_t ov[] = { SIM_LOG_REPLIED, SIM_LOG_LOST, SIM_LOG_UNBLOCKED, SIM_LOG_CLOSED, SIM_LOG_END };
@@ -1631,6 +1671,10 @@ static inline int sim_replay_parse(const char *buf, size_t len, uint32_t ticks_t
             e.fault = f2 ? SIM_FAULT_F2 : f8 ? SIM_FAULT_F8 : SIM_FAULT_F3;
             e.pgid = (int32_t)u;
             e.sent = f[5][5] == '1';
+        } else if (plant_2d) {   /* T-17: the 2D form's own message; the 1D one below is unchanged */
+            snprintf(err, errlen, "line %u: not 'WRITER <tick> open|close', 'ACCEPT <tick> <seq> <velocity> "
+                     "<yaw_rate>' (a 2D file's form), 'LOG ...' or 'FAULT ...'", line);
+            return 1;
         } else {
             snprintf(err, errlen, "line %u: not 'WRITER <tick> open|close', 'ACCEPT <tick> <seq> <velocity>', "
                      "'LOG ...' or 'FAULT ...'", line);
@@ -1655,6 +1699,13 @@ static inline int sim_replay_parse(const char *buf, size_t len, uint32_t ticks_t
         out[(*n)++] = e;
     }
     return 0;
+}
+
+/* The 1D form's accept-log parser, as before T-17 (tests/host/sim_replay.c and sim_host.c call it unedited). */
+static inline int sim_replay_parse(const char *buf, size_t len, uint32_t ticks_total, struct sim_trev *out,
+                                   uint32_t cap, uint32_t *n, char *err, size_t errlen)
+{
+    return sim_replay_parse_form(buf, len, ticks_total, 0, out, cap, n, err, errlen);
 }
 
 /* ---- printing (docs/trace-format.md) ---------------------------------------------------------------------- */
@@ -1695,7 +1746,23 @@ static inline unsigned sim_contract_version(const struct sim_scenario *sc)
 /* T-07 (D8.7 (a), R326 item 3): the new form's launch record, printed right after the head, before tick 0. */
 static inline void sim_print_launch(FILE *f, const struct sim *s)
 {
-    fprintf(f, "LAUNCH prefix=%s contract=%u plant=1d\n", SIM_DEV_PREFIX, sim_contract_version(&s->sc));
+    fprintf(f, "LAUNCH prefix=%s contract=%u plant=%s\n", SIM_DEV_PREFIX, sim_contract_version(&s->sc),
+            s->sc.plant_2d ? "2d" : "1d");   /* T-17 (D8.7 (a)): plant=2d for a 2D file */
+}
+
+/* T-17 (docs/trace-format.md, "The 2D form"): a 2D run's TRACE line, the 1D fields up to contact, then y_um, the
+ * heading (a binary angle), w (binary-angle units per second), cmd_w_mrad_s, goal and the reported scan's 33 ranges,
+ * then wall_ns, last: the state as the core holds it, nothing rounded. */
+static inline void sim_print_trace2d(FILE *f, uint64_t k, const struct sim_tick_rec *r, const struct sim_tick2d_rec *t)
+{
+    fprintf(f, "TRACE %llu %lld %lld %d %s %u %u %llu %u %u %u %lld %u %lld %d %u", (unsigned long long)k,
+            (long long)r->x_um, (long long)r->v_um_s, (int)r->cmd_mm_s, sim_state_name(r->state), r->range_true_mm,
+            r->range_rep_mm, (unsigned long long)r->rep_tick, (unsigned)r->rep_valid, (unsigned)r->person,
+            (unsigned)r->contact, (long long)t->y_um, t->theta, (long long)t->w, (int)t->cmd_w_mrad_s, t->goal);
+    for (uint32_t i = 0; i < SIM_BEAMS; i++) {
+        fprintf(f, " %u", t->rep_mm[i]);
+    }
+    fprintf(f, " %llu\n", (unsigned long long)r->wall_ns);
 }
 
 /* Everything after the head: the ticks with their STALL/CONTACT/WRITER/ACCEPT lines, SUMMARY, END. */
@@ -1719,23 +1786,47 @@ static inline void sim_print_trace(const struct sim *s, FILE *f, const char *lab
                     (unsigned long long)(g / 1000u % 1000u));
             si++;
         }
-        fprintf(f, "TRACE %llu %lld %lld %d %s %u %u %llu %u %u %u %llu\n", (unsigned long long)k,
-                (long long)r->x_um, (long long)r->v_um_s, (int)r->cmd_mm_s, sim_state_name(r->state),
-                r->range_true_mm, r->range_rep_mm, (unsigned long long)r->rep_tick, (unsigned)r->rep_valid,
-                (unsigned)r->person, (unsigned)r->contact, (unsigned long long)r->wall_ns);
+        if (s->sc.plant_2d && s->rec2d != NULL) {   /* T-17: a 2D run's TRACE form (without rec2d: lost, the 1D form) */
+            sim_print_trace2d(f, k, r, &s->rec2d[k]);
+        } else {
+            fprintf(f, "TRACE %llu %lld %lld %d %s %u %u %llu %u %u %u %llu\n", (unsigned long long)k,
+                    (long long)r->x_um, (long long)r->v_um_s, (int)r->cmd_mm_s, sim_state_name(r->state),
+                    r->range_true_mm, r->range_rep_mm, (unsigned long long)r->rep_tick, (unsigned)r->rep_valid,
+                    (unsigned)r->person, (unsigned)r->contact, (unsigned long long)r->wall_ns);
+        }
         if (s->cyc != NULL) {   /* T-07: the new form's CYCLE line, right after its TRACE line */
             fprintf(f, "CYCLE %llu deadline_ns=%llu wall_ns=%llu done_ns=%llu msgs=%u\n", (unsigned long long)k,
                     (unsigned long long)s->cyc[k].deadline_ns, (unsigned long long)s->cyc[k].wall_ns,
                     (unsigned long long)s->cyc[k].done_ns, s->cyc[k].msgs);
         }
-        if (s->contact && s->contact_tick == k) {
+        if (s->sc.plant_2d) {   /* T-17 (R362 item 3): one line per contact record at its tick, the person first */
+            for (uint32_t id = 0; id <= s->sc.n_obstacles; id++) {
+                if ((s->met >> id & 1u) != 0 && s->met_tick[id] == k) {
+                    char with[16];
+
+                    if (id == 0) {
+                        snprintf(with, sizeof with, "person");
+                    } else {
+                        snprintf(with, sizeof with, "%u", id);
+                    }
+                    /* without rec2d (every tick lost, rc 3) y and the heading are not kept: printed as 0 */
+                    fprintf(f, "CONTACT %llu with=%s x_um=%lld y_um=%lld heading=%u\n", (unsigned long long)k, with,
+                            (long long)r->x_um, (long long)(s->rec2d != NULL ? s->rec2d[k].y_um : 0),
+                            s->rec2d != NULL ? s->rec2d[k].theta : 0u);
+                }
+            }
+        } else if (s->contact && s->contact_tick == k) {
             fprintf(f, "CONTACT %llu %lld %lld\n", (unsigned long long)k, (long long)r->x_um,
                     (long long)s->person_um);
         }
         while (ei < s->ntrev && s->trev[ei].tick == k) {
             const struct sim_trev *e = &s->trev[ei];
 
-            if (e->kind == SIM_TR_ACCEPT) {
+            if (e->kind == SIM_TR_ACCEPT && s->sc.plant_2d) {   /* T-17: the 2D form, the yaw rate last */
+                fprintf(f, "ACCEPT %llu %u %d %d\n", (unsigned long long)k, e->seq, (int)e->v_mm_s,
+                        (int)SIM_TREV_ACCEPT_W(e));
+                naccept++;
+            } else if (e->kind == SIM_TR_ACCEPT) {
                 fprintf(f, "ACCEPT %llu %u %d\n", (unsigned long long)k, e->seq, (int)e->v_mm_s);
                 naccept++;
             } else if (e->kind == SIM_TR_LOG) {

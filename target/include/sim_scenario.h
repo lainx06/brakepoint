@@ -21,6 +21,15 @@
  * the obstacles). The parser's rules do not change: its memset leaves every one at its 1D value (the 1D form, y 0,
  * heading 0, a point person on y = 0, no obstacle, no goal), and no key sets them (the 2D keys are T-17's). In this
  * card only a host driver (tests/host/sim_core2d_host.c) sets them. No printer reads them.
+ *
+ * T-17 (R361 items 1 and 2, R362; docs/scenario-format.md, "Keys new in v5", the paragraph on the 2D keys): the seven
+ * 2D keys set those fields. A file with any of them is a 2D file (plant_2d = 1): robot_start_y_mm, person_y_mm 0 ..
+ * 100000; robot_heading_mdeg 0 .. 359999; person_radius_mm 0 .. 1000; yaw_accel_mrad_s2 a multiple of 100 in 100 ..
+ * 20000 (4000 when a 2D file leaves it out); obstacle, which may repeat up to 16 times (the one repeated key), 3 to 6
+ * vertices, convex and counter-clockwise by the turn test; goal, four numbers with x1 < x2 and y1 < y2, required in
+ * every 2D file. Each line is checked when it is read, with its reason word; OR8 covers the 2D keys after F8's key; a
+ * 2D file with no goal is refused last (missing_goal). A 1D file is read and printed as before, byte for byte; a 2D
+ * file's SCENARIO keys add the 2D part and two 2D constants (sim_scenario_format).
  */
 #ifndef SIM_SCENARIO_H
 #define SIM_SCENARIO_H
@@ -52,7 +61,13 @@
 #define SIM_TICKS_TO_END (UINT32_MAX - 1u) /* T-07: f6_ticks=none or f7_ticks=none, the fault lasts to the end */
 #define SIM_F7_PRIO_MAX 63u                /* T-07 (OR5): QNX's default unprivileged maximum */
 #define SIM_F7_THREADS_MAX 2u              /* T-07 (OR5): the lab's normal runs' virtual CPUs (D4.9=two-CPU) */
-#define SIM_SCENARIO_LINE_MAX 640u         /* T-07: room for the SCENARIO keys with both v5 groups */
+#define SIM_SCENARIO_LINE_MAX 2560u        /* T-07: room for the SCENARIO keys; T-17: and a 2D file's (2125 at most) */
+#define SIM_HEADING_MAX_MDEG 359999u       /* T-17 (R362 item 1): robot_heading_mdeg 0 .. 359999 */
+#define SIM_YAW_ACCEL_MIN 100u             /* T-17 (spec D1.11): yaw_accel_mrad_s2, a multiple of 100 in 100 .. 20000 */
+#define SIM_YAW_ACCEL_MAX 20000u
+#define SIM_YAW_ACCEL_STANDARD 4000u       /* T-17 (spec D1.11): its value when a 2D file leaves it out */
+#define SIM_PART2D_MAX 1800u               /* T-17: the SCENARIO keys' 2D part (1643 characters at most) */
+#define SIM_SCENARIO_WMAX_MRAD_S 2000      /* T-17 (R362 item 2): wmax_mrad_s on a 2D SCENARIO line, SIM_MOTOR_WMAX */
 #define SIM_NAME_MAX 32u
 
 /* T-16: an obstacle, a convex polygon of 3 to 6 vertices in mm, counter-clockwise (docs/scenario-format.md,
@@ -126,6 +141,7 @@ enum sim_key {
     SIM_K_CONTRACT, SIM_K_F6_AT, SIM_K_F6_VARIANT, SIM_K_F6_TICKS,             /* T-07: optional, v5 */
     SIM_K_F7_AT, SIM_K_F7_TICKS, SIM_K_F7_PRIO, SIM_K_F7_THREADS,
     SIM_K_F8_AT,                           /* T-07b (R328 item 3) */
+    SIM_K_START_Y, SIM_K_HEADING, SIM_K_PERSON_Y, SIM_K_RADIUS, SIM_K_YAW_ACCEL, SIM_K_OBSTACLE, SIM_K_GOAL, /* T-17 */
     SIM_K_COUNT
 };
 
@@ -133,8 +149,68 @@ static const char *const sim_key_names[SIM_K_COUNT] = {
     "name", "ticks_total", "robot_start_mm", "person_x_mm", "person_appear_tick", "lidar_latency_ticks",
     "accel_mm_s2", "brake_mm_s2", "log_latency_ticks", "f4_at_tick",
     "contract_version", "f6_at_tick", "f6_variant", "f6_ticks", "f7_at_tick", "f7_ticks", "f7_priority", "f7_threads",
-    "f8_at_tick"
+    "f8_at_tick",
+    "robot_start_y_mm", "robot_heading_mdeg", "person_y_mm", "person_radius_mm", "yaw_accel_mrad_s2", "obstacle", "goal"
 };
+
+/* T-17: numbers of the "File format" form, each 0 .. SIM_POS_MAX_MM, one comma between each two and nothing else, at
+ * most cap of them. Returns 1 and sets out[0 .. *count), or 0 (an empty field, a sign, a leading zero, a letter, a
+ * number over the maximum, or more than cap numbers). */
+static inline int sim_parse_numbers(const char *s, size_t n, uint32_t *out, uint32_t cap, uint32_t *count)
+{
+    size_t i = 0;
+
+    *count = 0;
+    for (;;) {
+        size_t st = i;
+        uint64_t v = 0;
+
+        while (i < n && s[i] != ',') {
+            i++;
+        }
+        if (*count == cap || !sim_parse_uint(s + st, i - st, SIM_POS_MAX_MM, &v)) {
+            return 0;
+        }
+        out[(*count)++] = (uint32_t)v;
+        if (i == n) {
+            return 1;
+        }
+        i++;   /* the comma; a trailing one leaves an empty field, which sim_parse_uint refuses */
+    }
+}
+
+/* T-17 (docs/scenario-format.md, "Keys new in v5", the turn test): for each edge j and each vertex i not on it,
+ * cross(j, i) = (x_(j+1) - x_j)(y_i - y_j) - (y_(j+1) - y_j)(x_i - x_j), in int64 (each product at most 10^10).
+ * Returns 0 when every cross(j, i) is above 0 (convex, counter-clockwise), 1 when every one is below 0 (clockwise),
+ * else 2 (not convex: a vertex on an edge's line, a repeated vertex, a dent or a crossing). */
+static inline int sim_turn_test(const struct sim_obstacle *o)
+{
+    uint32_t n = o->n_vertices;
+    int pos = 0;
+    int neg = 0;
+    int zero = 0;
+
+    for (uint32_t j = 0; j < n; j++) {
+        uint32_t k = (j + 1u) % n;
+        int64_t ex = (int64_t)o->x_mm[k] - (int64_t)o->x_mm[j];
+        int64_t ey = (int64_t)o->y_mm[k] - (int64_t)o->y_mm[j];
+
+        for (uint32_t i = 0; i < n; i++) {
+            if (i != j && i != k) {
+                int64_t c = ex * ((int64_t)o->y_mm[i] - (int64_t)o->y_mm[j]) -
+                            ey * ((int64_t)o->x_mm[i] - (int64_t)o->x_mm[j]);
+
+                pos |= c > 0;
+                neg |= c < 0;
+                zero |= c == 0;
+            }
+        }
+    }
+    if (pos && !neg && !zero) {
+        return 0;
+    }
+    return neg && !pos && !zero ? 1 : 2;
+}
 
 /* T-07: "none" (a fault to the end) or a tick count of at least 1. */
 static inline int sim_parse_ticks_or_none(const char *s, size_t n, uint32_t *out)
@@ -242,12 +318,14 @@ static inline int sim_scenario_parse(const char *buf, size_t len, struct sim_sce
             snprintf(err, errlen, "line %u: unknown key '%.*s'", line, (int)(klen < 40 ? klen : 40), l);
             return 1;
         }
-        if (line_of[k] != 0) {
+        if (line_of[k] != 0 && k != SIM_K_OBSTACLE) {   /* T-17 (D7.7): obstacle is the one key that repeats */
             snprintf(err, errlen, "line %u: duplicate key '%s' (first on line %u)", line, sim_key_names[k],
                      line_of[k]);
             return 1;
         }
-        line_of[k] = line;
+        if (line_of[k] == 0) {   /* T-17: an obstacle's first line is the one OR8 names */
+            line_of[k] = line;
+        }
         uint64_t v = 0;
         int ok = 0;
         const char *why = NULL;   /* T-07: a named reason for a new key's refusal */
@@ -354,6 +432,79 @@ static inline int sim_scenario_parse(const char *buf, size_t len, struct sim_sce
             sc->f8_at_tick = (uint32_t)v;
             why = "is not a tick of 1 or more (f8_out_of_range, R328 item 3)";
             break;
+        case SIM_K_START_Y:    /* T-17 (D1.4) */
+        case SIM_K_PERSON_Y:
+            ok = sim_parse_uint(val, vlen, SIM_POS_MAX_MM, &v);
+            *(k == SIM_K_START_Y ? &sc->robot_start_y_mm : &sc->person_y_mm) = (uint32_t)v;
+            why = "is not a number 0 .. 100000 (position_out_of_range, D1.4)";
+            break;
+        case SIM_K_HEADING:    /* T-17 (D7.1, R362 item 1) */
+            ok = sim_parse_uint(val, vlen, SIM_HEADING_MAX_MDEG, &v);
+            sc->robot_heading_mdeg = (uint32_t)v;
+            why = "is not a number 0 .. 359999 (heading_out_of_range, D7.1)";
+            break;
+        case SIM_K_RADIUS:     /* T-17 (D1.12) */
+            ok = sim_parse_uint(val, vlen, SIM_PERSON_RADIUS_MAX_MM, &v);
+            sc->person_radius_mm = (uint32_t)v;
+            why = "is not a number 0 .. 1000 (radius_out_of_range, D1.12)";
+            break;
+        case SIM_K_YAW_ACCEL:  /* T-17 (D1.11) */
+            ok = sim_parse_uint(val, vlen, SIM_YAW_ACCEL_MAX, &v) && v >= SIM_YAW_ACCEL_MIN && v % 100u == 0;
+            sc->yaw_accel_mrad_s2 = (uint32_t)v;
+            why = "is not a multiple of 100 in 100 .. 20000 (yaw_accel_out_of_range, D1.11)";
+            break;
+        case SIM_K_OBSTACLE: { /* T-17 (D1.12, D7.7): the count first, then the numbers, then the turn test */
+            struct sim_obstacle *o = &sc->obstacle[sc->n_obstacles < SIM_OBSTACLES_MAX ? sc->n_obstacles : 0];
+            uint32_t num[2u * SIM_POLY_VERTICES_MAX];
+            uint32_t cnt = 0;
+
+            if (sc->n_obstacles == SIM_OBSTACLES_MAX) {
+                why = "is a 17th obstacle; a file has at most 16 (too_many_obstacles, D1.12)";
+                break;
+            }
+            ok = sim_parse_numbers(val, vlen, num, 2u * SIM_POLY_VERTICES_MAX, &cnt) && cnt >= 6u && cnt % 2u == 0;
+            why = "is not 6 to 12 numbers 0 .. 100000, an even count (obstacle_out_of_range, D1.12)";
+            if (ok) {
+                o->n_vertices = cnt / 2u;
+                for (uint32_t i = 0; i < o->n_vertices; i++) {
+                    o->x_mm[i] = num[2u * i];
+                    o->y_mm[i] = num[2u * i + 1u];
+                }
+                switch (sim_turn_test(o)) {
+                case 0:
+                    sc->n_obstacles++;
+                    break;
+                case 1:
+                    ok = 0;
+                    why = "is clockwise; list its vertices counter-clockwise (obstacle_clockwise, D1.12)";
+                    break;
+                default:
+                    ok = 0;
+                    why = "is not strictly convex (obstacle_not_convex, D1.12)";
+                    break;
+                }
+            }
+            break;
+        }
+        case SIM_K_GOAL: {     /* T-17 (D1.7) */
+            uint32_t num[4];
+            uint32_t cnt = 0;
+
+            ok = sim_parse_numbers(val, vlen, num, 4u, &cnt) && cnt == 4u;
+            why = "is not four numbers 0 .. 100000 (goal_out_of_range, D1.7)";
+            if (ok && (num[0] >= num[2] || num[1] >= num[3])) {
+                ok = 0;
+                why = "has x1 >= x2 or y1 >= y2 (goal_out_of_order, D1.7)";
+            }
+            if (ok) {
+                sc->has_goal = 1u;
+                sc->goal_x1_mm = num[0];
+                sc->goal_y1_mm = num[1];
+                sc->goal_x2_mm = num[2];
+                sc->goal_y2_mm = num[3];
+            }
+            break;
+        }
         default:
             break;
         }
@@ -386,7 +537,7 @@ static inline int sim_scenario_parse(const char *buf, size_t len, struct sim_sce
         return 1;
     }
     /* T-07, OR8: the F6 and F7 keys only in a version-5 file */
-    for (int i = SIM_K_F6_AT; i <= SIM_K_F8_AT; i++) {   /* T-07b: F8's key too (R328 item 3) */
+    for (int i = SIM_K_F6_AT; i <= SIM_K_GOAL; i++) {   /* T-07b: F8's key too (R328 item 3); T-17: the 2D keys */
         if (line_of[i] != 0 && sc->contract_version != 5u) {
             snprintf(err, errlen, "line %u: %s needs contract_version=5 (v5_key_in_v4_file, OR8)", line_of[i],
                      sim_key_names[i]);
@@ -428,6 +579,16 @@ static inline int sim_scenario_parse(const char *buf, size_t len, struct sim_sce
                  line_of[SIM_K_F8_AT], sc->f8_at_tick, sc->ticks_total);
         return 1;
     }
+    for (int i = SIM_K_START_Y; i <= SIM_K_GOAL; i++) {   /* T-17 (D7.1): any 2D key makes a 2D file */
+        sc->plant_2d |= line_of[i] != 0;
+    }
+    if (sc->plant_2d && line_of[SIM_K_YAW_ACCEL] == 0) {
+        sc->yaw_accel_mrad_s2 = SIM_YAW_ACCEL_STANDARD;   /* T-17 (D1.11): the standard value */
+    }
+    if (sc->plant_2d && line_of[SIM_K_GOAL] == 0) {   /* T-17 (D1.7): the last check */
+        snprintf(err, errlen, "a 2D file has no goal line; every 2D file needs one (missing_goal, D1.7)");
+        return 1;
+    }
     return 0;
 }
 
@@ -446,6 +607,28 @@ static inline int sim_f7_declared(const struct sim_scenario *sc)
 static inline int sim_f8_declared(const struct sim_scenario *sc)
 {
     return sc->f8_at_tick != SIM_KEY_ABSENT;
+}
+
+/* T-17 (docs/trace-format.md, "The 2D form"): a 2D file's part of the SCENARIO keys: " plant=2d", the five number
+ * keys (each printed, its default when the file leaves it out), one " obstacle=..." per obstacle in id order, then
+ * " goal=..."; the numbers as parsed, which is the file's text. */
+static inline void sim_scenario_part2d(const struct sim_scenario *sc, char *out, size_t n)
+{
+    size_t m = (size_t)snprintf(out, n, " plant=2d robot_start_y_mm=%u robot_heading_mdeg=%u person_y_mm=%u "
+                                "person_radius_mm=%u yaw_accel_mrad_s2=%u", sc->robot_start_y_mm,
+                                sc->robot_heading_mdeg, sc->person_y_mm, sc->person_radius_mm, sc->yaw_accel_mrad_s2);
+
+    for (uint32_t i = 0; i < sc->n_obstacles && m < n; i++) {
+        const struct sim_obstacle *o = &sc->obstacle[i];
+
+        m += (size_t)snprintf(out + m, n - m, " obstacle=");
+        for (uint32_t j = 0; j < o->n_vertices && m < n; j++) {
+            m += (size_t)snprintf(out + m, n - m, "%s%u,%u", j == 0 ? "" : ",", o->x_mm[j], o->y_mm[j]);
+        }
+    }
+    if (m < n) {
+        snprintf(out + m, n - m, " goal=%u,%u,%u,%u", sc->goal_x1_mm, sc->goal_y1_mm, sc->goal_x2_mm, sc->goal_y2_mm);
+    }
 }
 
 /* The keys as parsed, then the constants, in the SCENARIO line's order (docs/trace-format.md). */
@@ -492,6 +675,21 @@ static inline void sim_scenario_format(const struct sim_scenario *sc, char *out,
         if (sim_f8_declared(sc) && m < sizeof v5) {   /* T-07b: F8's key after F7's */
             snprintf(v5 + m, sizeof v5 - m, " f8_at_tick=%u", sc->f8_at_tick);
         }
+    }
+    if (sc->plant_2d) {   /* T-17: the 2D part after the v5 groups, the 2D constants after lease_ticks */
+        char part[SIM_PART2D_MAX];
+
+        sim_scenario_part2d(sc, part, sizeof part);
+        snprintf(out, n,
+                 "name=%s ticks_total=%u robot_start_mm=%u person_x_mm=%u person_appear_tick=%s "
+                 "lidar_latency_ticks=%u accel_mm_s2=%u brake_mm_s2=%u log_latency_ticks=%u f4_at_tick=%s%s%s "
+                 "robot_length_mm=%d vmax_mm_s=%d lidar_max_mm=%u tick_ns=%llu lease_ticks=%u robot_width_mm=%d "
+                 "wmax_mrad_s=%d",
+                 sc->name, sc->ticks_total, sc->robot_start_mm, sc->person_x_mm, appear, sc->lidar_latency_ticks,
+                 sc->accel_mm_s2, sc->brake_mm_s2, sc->log_latency_ticks, f4, v5, part,
+                 SIM_ROBOT_LENGTH_MM, SIM_MOTOR_VMAX_MM_S, SIM_LIDAR_MAX_MM, (unsigned long long)SIM_TICK_NS,
+                 SIM_MOTOR_LEASE_TICKS, SIM_ROBOT_WIDTH_MM, SIM_SCENARIO_WMAX_MRAD_S);
+        return;
     }
     snprintf(out, n,
              "name=%s ticks_total=%u robot_start_mm=%u person_x_mm=%u person_appear_tick=%s lidar_latency_ticks=%u "

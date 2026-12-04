@@ -1,0 +1,54 @@
+T-17 plan step 2 (NEXT 92 item 2; plan section 8 step 2): the suite before the core and tests commit, read from its
+records after the run.
+
+Run step2, with locks/card = T-17, on plant-2d at 25b268f plus this commit's files (hash list step2-files.sha256, 36
+files, checked by suite.sh after the run):
+  $ timeout 3700 bash --norc docs/evidence/T-17/suite.sh step2
+  (started with the tool's background option; exit 0)
+$ env -i PATH=/usr/bin:/bin HOME="$HOME" python3 -I -B docs/evidence/T-17/suite_summary.py step2
+suite run step2: host_start=2026-12-04T17:12:07Z host_end=2026-12-04T17:25:39Z hero_end=2026-12-04T17:25:45Z
+  r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+  make on PATH first: /usr/bin/make
+  check rc=0
+  r305: kernel log lines 493, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0
+  hash list: 36 files OK, 0 not
+  host: Ran 1742 tests in 825.857s
+  host: OK
+  host: host-test: PASS (1742 tests, 0 skipped)
+  host: Ran 74 tests in 22.004s
+  host: OK
+  host: host-test (docs/evidence/P-01/tools): PASS (74 tests, 0 skipped)
+  host: Ran 35 tests in 13.425s
+  host: OK
+  host: host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+  host: Ran 31 tests in 16.829s
+  host: OK
+  host: host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+  host: Ran 39 tests in 0.006s
+  host: OK
+  host: host-test (docs/evidence/S-02/tools): PASS (39 tests, 0 skipped)
+  host: Ran 62 tests in 3.813s
+  host: OK
+  host: host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+  host: Ran 3 tests in 0.238s
+  host: OK
+  host: host-test (docs/evidence/T-01f/tools): PASS (3 tests, 0 skipped)
+  host: Ran 42 tests in 3.631s
+  host: OK
+  host: host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+  host: Ran 7 tests in 1.874s
+  host: OK
+  host: host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+  host: Ran 4 tests in 0.449s
+  host: OK
+  host: host-test (docs/evidence/T-04f/tools): PASS (4 tests, 0 skipped)
+  host: host-test exit=0
+  host: result lines ending FAIL or ERROR: 0
+  hero: hero-test: nodejs v18.19.1
+  hero: hero-test: PASS (56 tests, 0 skipped)
+  hero: hero-test exit=0
+  24a0391b885947a58d3965fff86f4c2e6f60690fa28d8cee5132c3622f6bb903  suite-step2-host.txt  absolute-path lines 0, login-name words 0
+  c7d3953ebc0e6f53b674734c70e601d2f4863c47e0b3a2cbb91c7c3d1a30d925  suite-step2-hero.txt  absolute-path lines 0, login-name words 0
+  268b3fb3769cb5cdea7371154601e0d17bdb10adfe1a7abf76d9623c5cb77059  suite-step2-times.txt  absolute-path lines 0, login-name words 0
+  011889c68cc691144a921ed93f4aef1dc9e47df8de695c42e9feca20ec828318  step2-files.sha256  absolute-path lines 0, login-name words 0
+SUITE=PASS

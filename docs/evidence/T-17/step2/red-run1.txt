@@ -1,0 +1,487 @@
+# Red run 1 (kept as run, made before record.py): the test files listed below, before the four test faults of
+# notes.md were fixed (their hashes differ from red2.txt's); run_tests.py at that run: before its porcelain and
+# script-hash lines, its sha256 not recorded. The final red run is red2.txt.
+T-17 plan step 2: the RED run, on the core at HEAD 25b268f (target/include and target/sim unchanged since 875c92c;
+only the new target/tests/fixtures2d/ is there), with the step's tests, drivers and model additions in place.
+$ env -i PATH=/usr/bin:/bin HOME="$HOME" python3 -I -B docs/evidence/T-17/step2/run_tests.py red
+run red
+HEAD 25b268fc3442cbdbc3d0fdd8b3ae7bd05ff4a142
+target/ against HEAD: changed: target/tests/fixtures2d/
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python: 3.12.3
+  b90da5ab30e0d4709ae1537d204a6d0689a610104a49b24d97a7d9ad2463a52d  target/include/sim_core.h  (same as HEAD)
+  da9dc2b417cbda151b98ac97f33b1708ab15d9ef579063f271f9bf69e4e2f99f  target/include/sim_scenario.h  (same as HEAD)
+  14a5e5929ddf77ecf182e0968b712285520a4b9b6b956f336291fc8ab1333744  target/sim/simd.c  (same as HEAD)
+  694d4c4ea793214d61f9e576afed34e0aee646c6ca851d06ad4fef25946b148d  tests/host/sim_model.py  (changed)
+  89f9d6c6abe177091fe1efa9ebff7af2fcd6bb473f5b39a7261255a29969b7ff  tests/host/t17_cases.py  (new, not at HEAD)
+  e6db2ffaa0d99ae4173c462bab29afb4409f428a655957cb90b844042b5cf1ce  tests/host/sim_section2d_host.c  (new, not at HEAD)
+  6576e4c0dc9b7e309673d73cf4c6652d96347566bbd7a613c73adbbdca57adbf  tests/host/sim_replay2d.c  (new, not at HEAD)
+  6d634490094233df4a64fd5b61b439d520f1966ff720fc71cdfd2f6bd0a159ac  tests/host/sim_host.c  (same as HEAD)
+  d93c4938c31901f06b420d4d32c92b1399fbc5a9ddb1d171f6ecfe3912915906  tests/host/sim_replay.c  (same as HEAD)
+  1d1c63037f8a777492cb14e6a85c810f8455dd68969ce0255708ae3a067c8a30  tests/host/test_t17_grammar.py  (new, not at HEAD)
+  dcb60712d3f6549f5e0880434231dec62775b816f56b2089a84e9fa167df7830  tests/host/test_t17_sections.py  (new, not at HEAD)
+  a199066fa60dbe6fba2ad1b4460cb70640be511d26f027cfc9beed962d09a3d5  tests/host/test_t17_replay.py  (new, not at HEAD)
+  8d3cb291df66056745255f18c5f71a49f955773cc8d14c1fb0b2f60678f4f695  tests/host/test_t17_simd_source.py  (new, not at HEAD)
+  70fe851497b2590d38b54c49254f7bcf2efba97bf29836d6c0673b428a7fd362  tests/host/test_t07_grammar.py  (changed)
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t17_grammar.py
+  test_2000_seeds (test_t17_grammar.TestDrawnObstacles.test_2000_seeds) ... FAIL
+  test_case_count (test_t17_grammar.TestTable.test_case_count) ... ok
+    test_table (test_t17_grammar.TestTable.test_table) (case='2d-goal-only') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='2d-every-key') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='2d-any-order') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='2d-with-v5-groups') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='robot_start_y_mm=0') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='robot_start_y_mm=100000') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='robot_start_y_mm=100001') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='robot_start_y_mm=50000') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='robot_start_y_mm=-1') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='robot_start_y_mm=01') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='robot_start_y_mm=1a') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='robot_start_y_mm=empty') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='robot_start_y_mm=+1') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='robot_start_y_mm=none') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='robot_start_y_mm=12345678901') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='person_y_mm=0') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='person_y_mm=100000') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='person_y_mm=100001') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='person_y_mm=50000') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='person_y_mm=-1') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='person_y_mm=01') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='person_y_mm=1a') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='person_y_mm=empty') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='person_y_mm=+1') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='person_y_mm=none') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='person_y_mm=12345678901') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='robot_heading_mdeg=0') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='robot_heading_mdeg=359999') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='robot_heading_mdeg=360000') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='robot_heading_mdeg=179999') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='robot_heading_mdeg=-1') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='robot_heading_mdeg=01') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='robot_heading_mdeg=1a') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='robot_heading_mdeg=empty') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='robot_heading_mdeg=+1') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='robot_heading_mdeg=none') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='robot_heading_mdeg=12345678901') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='person_radius_mm=0') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='person_radius_mm=1000') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='person_radius_mm=1001') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='person_radius_mm=500') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='person_radius_mm=-1') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='person_radius_mm=01') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='person_radius_mm=1a') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='person_radius_mm=empty') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='person_radius_mm=+1') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='person_radius_mm=none') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='person_radius_mm=12345678901') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='yaw_accel_mrad_s2=100') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='yaw_accel_mrad_s2=20000') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='yaw_accel_mrad_s2=4000') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='yaw_accel_mrad_s2=1000') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='yaw_accel_mrad_s2=19900') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='yaw_accel_mrad_s2=0') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='yaw_accel_mrad_s2=50') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='yaw_accel_mrad_s2=99') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='yaw_accel_mrad_s2=150') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='yaw_accel_mrad_s2=20100') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='yaw_accel_mrad_s2=20001') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='yaw_accel_mrad_s2=0100') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='yaw_accel_mrad_s2=-100') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='yaw_accel_mrad_s2=empty') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-triangle') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-square') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-hexagon') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-at-the-edges') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-two-vertices') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-seven-vertices') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-odd-count') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-empty-field') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-trailing-comma') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-leading-comma') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-over-100000') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-leading-zero') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-negative') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-semicolons') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-empty') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-square-clockwise') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-triangle-clockwise') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-collinear-triangle') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-vertex-mid-edge') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-repeated-vertex') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-one-point') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-bow-tie') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-concave-pentagon') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-pentagram-order') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-twice-around') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='obstacles-16') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='obstacles-17') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='obstacles-17-bad-value') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-line-too-long') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-first-refusal-wins') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='goal-at-the-edges') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='goal-three') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='goal-five') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='goal-over') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='goal-empty-field') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='goal-x-equal') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='goal-y-reversed') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='goal-x-reversed') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='goal-range-before-order') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='twice-goal') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='twice-start-y') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='twice-yaw') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='no-goal-start-y') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='no-goal-obstacle') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='no-goal-radius') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='no-goal-missing-1d-key') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='no-goal-in-v4') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='2d-seed-unknown') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='2d-plant-unknown') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='2d-space') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='2d-no-equals') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='or8-robot_start_y_mm-absent') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='or8-robot_start_y_mm-v4') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='or8-robot_heading_mdeg-absent') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='or8-robot_heading_mdeg-v4') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='or8-person_y_mm-absent') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='or8-person_y_mm-v4') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='or8-person_radius_mm-absent') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='or8-person_radius_mm-v4') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='or8-yaw_accel_mrad_s2-absent') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='or8-yaw_accel_mrad_s2-v4') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='or8-obstacle-absent') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='or8-obstacle-v4') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='or8-goal-absent') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='or8-goal-v4') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='or8-order-2d') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='or8-order-f8-first') ... FAIL
+    test_table (test_t17_grammar.TestTable.test_table) (case='or8-order-obstacle-first-line') ... FAIL
+  test_the_documented_example (test_t17_grammar.TestTable.test_the_documented_example) ... FAIL
+  test_the_fixtures (test_t17_grammar.TestTable.test_the_fixtures) ... FAIL
+  test_the_longest_line_is_not_cut (test_t17_grammar.TestTable.test_the_longest_line_is_not_cut) ... FAIL
+  FAIL: test_2000_seeds (test_t17_grammar.TestDrawnObstacles.test_2000_seeds)
+    AssertionError: A3-drawn seed 0: C (10, 'unknown_key') (line 10: unknown key 'goal'), model None
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='2d-goal-only')
+    AssertionError: A3-c 2d-goal-only: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected None
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='2d-every-key')
+    AssertionError: A3-c 2d-every-key: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected None
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='2d-any-order')
+    AssertionError: A3-c 2d-any-order: C (1, 'unknown_key') (line 1: unknown key 'obstacle'), expected None
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='2d-with-v5-groups')
+    AssertionError: A3-c 2d-with-v5-groups: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected None
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='robot_start_y_mm=0')
+    AssertionError: A3-c robot_start_y_mm=0: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected None
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='robot_start_y_mm=100000')
+    AssertionError: A3-c robot_start_y_mm=100000: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected None
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='robot_start_y_mm=100001')
+    AssertionError: A3-c robot_start_y_mm=100001: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'position_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='robot_start_y_mm=50000')
+    AssertionError: A3-c robot_start_y_mm=50000: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected None
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='robot_start_y_mm=-1')
+    AssertionError: A3-c robot_start_y_mm=-1: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'position_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='robot_start_y_mm=01')
+    AssertionError: A3-c robot_start_y_mm=01: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'position_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='robot_start_y_mm=1a')
+    AssertionError: A3-c robot_start_y_mm=1a: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'position_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='robot_start_y_mm=empty')
+    AssertionError: A3-c robot_start_y_mm=empty: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'position_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='robot_start_y_mm=+1')
+    AssertionError: A3-c robot_start_y_mm=+1: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'position_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='robot_start_y_mm=none')
+    AssertionError: A3-c robot_start_y_mm=none: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'position_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='robot_start_y_mm=12345678901')
+    AssertionError: A3-c robot_start_y_mm=12345678901: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'position_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='person_y_mm=0')
+    AssertionError: A3-c person_y_mm=0: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected None
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='person_y_mm=100000')
+    AssertionError: A3-c person_y_mm=100000: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected None
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='person_y_mm=100001')
+    AssertionError: A3-c person_y_mm=100001: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'position_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='person_y_mm=50000')
+    AssertionError: A3-c person_y_mm=50000: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected None
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='person_y_mm=-1')
+    AssertionError: A3-c person_y_mm=-1: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'position_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='person_y_mm=01')
+    AssertionError: A3-c person_y_mm=01: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'position_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='person_y_mm=1a')
+    AssertionError: A3-c person_y_mm=1a: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'position_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='person_y_mm=empty')
+    AssertionError: A3-c person_y_mm=empty: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'position_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='person_y_mm=+1')
+    AssertionError: A3-c person_y_mm=+1: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'position_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='person_y_mm=none')
+    AssertionError: A3-c person_y_mm=none: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'position_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='person_y_mm=12345678901')
+    AssertionError: A3-c person_y_mm=12345678901: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'position_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='robot_heading_mdeg=0')
+    AssertionError: A3-c robot_heading_mdeg=0: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected None
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='robot_heading_mdeg=359999')
+    AssertionError: A3-c robot_heading_mdeg=359999: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected None
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='robot_heading_mdeg=360000')
+    AssertionError: A3-c robot_heading_mdeg=360000: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'heading_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='robot_heading_mdeg=179999')
+    AssertionError: A3-c robot_heading_mdeg=179999: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected None
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='robot_heading_mdeg=-1')
+    AssertionError: A3-c robot_heading_mdeg=-1: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'heading_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='robot_heading_mdeg=01')
+    AssertionError: A3-c robot_heading_mdeg=01: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'heading_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='robot_heading_mdeg=1a')
+    AssertionError: A3-c robot_heading_mdeg=1a: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'heading_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='robot_heading_mdeg=empty')
+    AssertionError: A3-c robot_heading_mdeg=empty: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'heading_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='robot_heading_mdeg=+1')
+    AssertionError: A3-c robot_heading_mdeg=+1: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'heading_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='robot_heading_mdeg=none')
+    AssertionError: A3-c robot_heading_mdeg=none: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'heading_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='robot_heading_mdeg=12345678901')
+    AssertionError: A3-c robot_heading_mdeg=12345678901: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'heading_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='person_radius_mm=0')
+    AssertionError: A3-c person_radius_mm=0: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected None
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='person_radius_mm=1000')
+    AssertionError: A3-c person_radius_mm=1000: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected None
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='person_radius_mm=1001')
+    AssertionError: A3-c person_radius_mm=1001: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'radius_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='person_radius_mm=500')
+    AssertionError: A3-c person_radius_mm=500: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected None
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='person_radius_mm=-1')
+    AssertionError: A3-c person_radius_mm=-1: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'radius_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='person_radius_mm=01')
+    AssertionError: A3-c person_radius_mm=01: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'radius_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='person_radius_mm=1a')
+    AssertionError: A3-c person_radius_mm=1a: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'radius_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='person_radius_mm=empty')
+    AssertionError: A3-c person_radius_mm=empty: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'radius_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='person_radius_mm=+1')
+    AssertionError: A3-c person_radius_mm=+1: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'radius_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='person_radius_mm=none')
+    AssertionError: A3-c person_radius_mm=none: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'radius_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='person_radius_mm=12345678901')
+    AssertionError: A3-c person_radius_mm=12345678901: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'radius_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='yaw_accel_mrad_s2=100')
+    AssertionError: A3-c yaw_accel_mrad_s2=100: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected None
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='yaw_accel_mrad_s2=20000')
+    AssertionError: A3-c yaw_accel_mrad_s2=20000: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected None
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='yaw_accel_mrad_s2=4000')
+    AssertionError: A3-c yaw_accel_mrad_s2=4000: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected None
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='yaw_accel_mrad_s2=1000')
+    AssertionError: A3-c yaw_accel_mrad_s2=1000: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected None
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='yaw_accel_mrad_s2=19900')
+    AssertionError: A3-c yaw_accel_mrad_s2=19900: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected None
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='yaw_accel_mrad_s2=0')
+    AssertionError: A3-c yaw_accel_mrad_s2=0: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'yaw_accel_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='yaw_accel_mrad_s2=50')
+    AssertionError: A3-c yaw_accel_mrad_s2=50: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'yaw_accel_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='yaw_accel_mrad_s2=99')
+    AssertionError: A3-c yaw_accel_mrad_s2=99: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'yaw_accel_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='yaw_accel_mrad_s2=150')
+    AssertionError: A3-c yaw_accel_mrad_s2=150: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'yaw_accel_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='yaw_accel_mrad_s2=20100')
+    AssertionError: A3-c yaw_accel_mrad_s2=20100: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'yaw_accel_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='yaw_accel_mrad_s2=20001')
+    AssertionError: A3-c yaw_accel_mrad_s2=20001: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'yaw_accel_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='yaw_accel_mrad_s2=0100')
+    AssertionError: A3-c yaw_accel_mrad_s2=0100: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'yaw_accel_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='yaw_accel_mrad_s2=-100')
+    AssertionError: A3-c yaw_accel_mrad_s2=-100: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'yaw_accel_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='yaw_accel_mrad_s2=empty')
+    AssertionError: A3-c yaw_accel_mrad_s2=empty: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'yaw_accel_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-triangle')
+    AssertionError: A3-c obstacle-triangle: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected None
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-square')
+    AssertionError: A3-c obstacle-square: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected None
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-hexagon')
+    AssertionError: A3-c obstacle-hexagon: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected None
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-at-the-edges')
+    AssertionError: A3-c obstacle-at-the-edges: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected None
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-two-vertices')
+    AssertionError: A3-c obstacle-two-vertices: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'obstacle_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-seven-vertices')
+    AssertionError: A3-c obstacle-seven-vertices: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'obstacle_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-odd-count')
+    AssertionError: A3-c obstacle-odd-count: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'obstacle_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-empty-field')
+    AssertionError: A3-c obstacle-empty-field: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'obstacle_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-trailing-comma')
+    AssertionError: A3-c obstacle-trailing-comma: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'obstacle_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-leading-comma')
+    AssertionError: A3-c obstacle-leading-comma: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'obstacle_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-over-100000')
+    AssertionError: A3-c obstacle-over-100000: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'obstacle_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-leading-zero')
+    AssertionError: A3-c obstacle-leading-zero: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'obstacle_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-negative')
+    AssertionError: A3-c obstacle-negative: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'obstacle_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-semicolons')
+    AssertionError: A3-c obstacle-semicolons: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'obstacle_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-empty')
+    AssertionError: A3-c obstacle-empty: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'obstacle_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-square-clockwise')
+    AssertionError: A3-c obstacle-square-clockwise: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'obstacle_clockwise')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-triangle-clockwise')
+    AssertionError: A3-c obstacle-triangle-clockwise: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'obstacle_clockwise')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-collinear-triangle')
+    AssertionError: A3-c obstacle-collinear-triangle: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'obstacle_not_convex')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-vertex-mid-edge')
+    AssertionError: A3-c obstacle-vertex-mid-edge: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'obstacle_not_convex')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-repeated-vertex')
+    AssertionError: A3-c obstacle-repeated-vertex: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'obstacle_not_convex')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-one-point')
+    AssertionError: A3-c obstacle-one-point: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'obstacle_not_convex')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-bow-tie')
+    AssertionError: A3-c obstacle-bow-tie: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'obstacle_not_convex')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-concave-pentagon')
+    AssertionError: A3-c obstacle-concave-pentagon: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'obstacle_not_convex')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-pentagram-order')
+    AssertionError: A3-c obstacle-pentagram-order: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'obstacle_not_convex')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-twice-around')
+    AssertionError: A3-c obstacle-twice-around: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'obstacle_not_convex')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='obstacles-16')
+    AssertionError: A3-c obstacles-16: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected None
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='obstacles-17')
+    AssertionError: A3-c obstacles-17: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (27, 'too_many_obstacles')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='obstacles-17-bad-value')
+    AssertionError: A3-c obstacles-17-bad-value: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (27, 'too_many_obstacles')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-line-too-long')
+    AssertionError: A3-c obstacle-line-too-long: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'too_long')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='obstacle-first-refusal-wins')
+    AssertionError: A3-c obstacle-first-refusal-wins: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'obstacle_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='goal-at-the-edges')
+    AssertionError: A3-c goal-at-the-edges: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected None
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='goal-three')
+    AssertionError: A3-c goal-three: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (10, 'goal_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='goal-five')
+    AssertionError: A3-c goal-five: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (10, 'goal_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='goal-over')
+    AssertionError: A3-c goal-over: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (10, 'goal_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='goal-empty-field')
+    AssertionError: A3-c goal-empty-field: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (10, 'goal_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='goal-x-equal')
+    AssertionError: A3-c goal-x-equal: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (10, 'goal_out_of_order')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='goal-y-reversed')
+    AssertionError: A3-c goal-y-reversed: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (10, 'goal_out_of_order')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='goal-x-reversed')
+    AssertionError: A3-c goal-x-reversed: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (10, 'goal_out_of_order')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='goal-range-before-order')
+    AssertionError: A3-c goal-range-before-order: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (10, 'goal_out_of_range')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='twice-goal')
+    AssertionError: A3-c twice-goal: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'duplicate_key')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='twice-start-y')
+    AssertionError: A3-c twice-start-y: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (12, 'duplicate_key')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='twice-yaw')
+    AssertionError: A3-c twice-yaw: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (12, 'duplicate_key')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='no-goal-start-y')
+    AssertionError: A3-c no-goal-start-y: C (10, 'unknown_key') (line 10: unknown key 'robot_start_y_mm'), expected (None, 'missing_goal')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='no-goal-obstacle')
+    AssertionError: A3-c no-goal-obstacle: C (10, 'unknown_key') (line 10: unknown key 'obstacle'), expected (None, 'missing_goal')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='no-goal-radius')
+    AssertionError: A3-c no-goal-radius: C (10, 'unknown_key') (line 10: unknown key 'person_radius_mm'), expected (None, 'missing_goal')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='no-goal-missing-1d-key')
+    AssertionError: A3-c no-goal-missing-1d-key: C (9, 'unknown_key') (line 9: unknown key 'person_y_mm'), expected (None, 'missing_key')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='no-goal-in-v4')
+    AssertionError: A3-c no-goal-in-v4: C (9, 'unknown_key') (line 9: unknown key 'person_y_mm'), expected (9, 'v5_key_in_v4_file')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='2d-seed-unknown')
+    AssertionError: A3-c 2d-seed-unknown: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'unknown_key')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='2d-plant-unknown')
+    AssertionError: A3-c 2d-plant-unknown: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'unknown_key')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='2d-space')
+    AssertionError: A3-c 2d-space: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'space')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='2d-no-equals')
+    AssertionError: A3-c 2d-no-equals: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (11, 'not_key_value')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='or8-robot_start_y_mm-absent')
+    AssertionError: A3-c or8-robot_start_y_mm-absent: C (9, 'unknown_key') (line 9: unknown key 'robot_start_y_mm'), expected (9, 'v5_key_in_v4_file')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='or8-robot_start_y_mm-v4')
+    AssertionError: A3-c or8-robot_start_y_mm-v4: C (10, 'unknown_key') (line 10: unknown key 'robot_start_y_mm'), expected (10, 'v5_key_in_v4_file')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='or8-robot_heading_mdeg-absent')
+    AssertionError: A3-c or8-robot_heading_mdeg-absent: C (9, 'unknown_key') (line 9: unknown key 'robot_heading_mdeg'), expected (9, 'v5_key_in_v4_file')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='or8-robot_heading_mdeg-v4')
+    AssertionError: A3-c or8-robot_heading_mdeg-v4: C (10, 'unknown_key') (line 10: unknown key 'robot_heading_mdeg'), expected (10, 'v5_key_in_v4_file')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='or8-person_y_mm-absent')
+    AssertionError: A3-c or8-person_y_mm-absent: C (9, 'unknown_key') (line 9: unknown key 'person_y_mm'), expected (9, 'v5_key_in_v4_file')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='or8-person_y_mm-v4')
+    AssertionError: A3-c or8-person_y_mm-v4: C (10, 'unknown_key') (line 10: unknown key 'person_y_mm'), expected (10, 'v5_key_in_v4_file')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='or8-person_radius_mm-absent')
+    AssertionError: A3-c or8-person_radius_mm-absent: C (9, 'unknown_key') (line 9: unknown key 'person_radius_mm'), expected (9, 'v5_key_in_v4_file')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='or8-person_radius_mm-v4')
+    AssertionError: A3-c or8-person_radius_mm-v4: C (10, 'unknown_key') (line 10: unknown key 'person_radius_mm'), expected (10, 'v5_key_in_v4_file')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='or8-yaw_accel_mrad_s2-absent')
+    AssertionError: A3-c or8-yaw_accel_mrad_s2-absent: C (9, 'unknown_key') (line 9: unknown key 'yaw_accel_mrad_s2'), expected (9, 'v5_key_in_v4_file')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='or8-yaw_accel_mrad_s2-v4')
+    AssertionError: A3-c or8-yaw_accel_mrad_s2-v4: C (10, 'unknown_key') (line 10: unknown key 'yaw_accel_mrad_s2'), expected (10, 'v5_key_in_v4_file')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='or8-obstacle-absent')
+    AssertionError: A3-c or8-obstacle-absent: C (9, 'unknown_key') (line 9: unknown key 'obstacle'), expected (9, 'v5_key_in_v4_file')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='or8-obstacle-v4')
+    AssertionError: A3-c or8-obstacle-v4: C (10, 'unknown_key') (line 10: unknown key 'obstacle'), expected (10, 'v5_key_in_v4_file')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='or8-goal-absent')
+    AssertionError: A3-c or8-goal-absent: C (9, 'unknown_key') (line 9: unknown key 'goal'), expected (9, 'v5_key_in_v4_file')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='or8-goal-v4')
+    AssertionError: A3-c or8-goal-v4: C (10, 'unknown_key') (line 10: unknown key 'goal'), expected (10, 'v5_key_in_v4_file')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='or8-order-2d')
+    AssertionError: A3-c or8-order-2d: C (9, 'unknown_key') (line 9: unknown key 'goal'), expected (10, 'v5_key_in_v4_file')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='or8-order-f8-first')
+    AssertionError: A3-c or8-order-f8-first: C (9, 'unknown_key') (line 9: unknown key 'robot_start_y_mm'), expected (10, 'v5_key_in_v4_file')
+  FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='or8-order-obstacle-first-line')
+    AssertionError: A3-c or8-order-obstacle-first-line: C (9, 'unknown_key') (line 9: unknown key 'obstacle'), expected (9, 'v5_key_in_v4_file')
+  FAIL: test_the_documented_example (test_t17_grammar.TestTable.test_the_documented_example)
+    AssertionError: A3-c example: C (11, 'unknown_key') (line 11: unknown key 'robot_start_y_mm'), expected None
+  FAIL: test_the_fixtures (test_t17_grammar.TestTable.test_the_fixtures)
+    AssertionError: A3-c fixture-d-aisle.scn: C (11, 'unknown_key') (line 11: unknown key 'robot_start_y_mm'), expected None
+  FAIL: test_the_longest_line_is_not_cut (test_t17_grammar.TestTable.test_the_longest_line_is_not_cut)
+    AssertionError: A3-longest: refused line 20: unknown key 'robot_start_y_mm'
+test_t17_grammar: ran 6, failures 134, errors 0, exit 1
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t17_sections.py
+  test_fault_and_denied_pgid_unchanged (test_t17_sections.TestPgid.test_fault_and_denied_pgid_unchanged) ... FAIL
+  test_1d_seeds (test_t17_sections.TestSections.test_1d_seeds) ... ok
+  test_2d_seeds (test_t17_sections.TestSections.test_2d_seeds) ... FAIL
+  test_fixtures (test_t17_sections.TestSections.test_fixtures) ... FAIL
+  test_the_2d_forms_are_printed (test_t17_sections.TestSections.test_the_2d_forms_are_printed) ... FAIL
+  FAIL: test_fault_and_denied_pgid_unchanged (test_t17_sections.TestPgid.test_fault_and_denied_pgid_unchanged)
+    AssertionError: PGID-rc seed 0
+  FAIL: test_2d_seeds (test_t17_sections.TestSections.test_2d_seeds)
+    AssertionError: A4-2d seed 0: rc 2, 1 lines (model 271); first difference at line 1: C "ERR line 10: unknown key 'robot_start_y_mm'", model '=== CRASHLAB BEGIN simd'
+  FAIL: test_fixtures (test_t17_sections.TestSections.test_fixtures)
+    AssertionError: A4-fixture d-aisle: rc 2, 1 lines (model 6008); first difference at line 1: C "ERR line 10: unknown key 'robot_start_y_mm'", model '=== CRASHLAB BEGIN simd'
+  FAIL: test_the_2d_forms_are_printed (test_t17_sections.TestSections.test_the_2d_forms_are_printed)
+    AssertionError: A4-forms: rc 2
+test_t17_sections: ran 5, failures 4, errors 0, exit 1
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t17_replay.py
+  setUpModule (test_t17_replay) ... ERROR
+  ERROR: setUpModule (test_t17_replay)
+test_t17_replay: ran 0, failures 0, errors 1, exit 5
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t17_simd_source.py
+    test_the_accessor_check_sees_a_direct_use (test_t17_simd_source.TestAcceptYawAccessor.test_the_accessor_check_sees_a_direct_use) (fault='direct-write') ... FAIL
+    test_the_accessor_check_sees_a_direct_use (test_t17_simd_source.TestAcceptYawAccessor.test_the_accessor_check_sees_a_direct_use) (fault='no-comment') ... FAIL
+  test_the_yaw_rate_goes_through_the_accessor_only (test_t17_simd_source.TestAcceptYawAccessor.test_the_yaw_rate_goes_through_the_accessor_only) ... FAIL
+  test_main_wires_the_full_scan_for_2d_runs_only (test_t17_simd_source.TestSimdWiring.test_main_wires_the_full_scan_for_2d_runs_only) ... FAIL
+    test_the_wiring_check_sees_each_fault (test_t17_simd_source.TestSimdWiring.test_the_wiring_check_sees_each_fault) (fault='every-run') ... FAIL
+    test_the_wiring_check_sees_each_fault (test_t17_simd_source.TestSimdWiring.test_the_wiring_check_sees_each_fault) (fault='no-scan') ... FAIL
+    test_the_wiring_check_sees_each_fault (test_t17_simd_source.TestSimdWiring.test_the_wiring_check_sees_each_fault) (fault='no-oom') ... FAIL
+    test_the_wiring_check_sees_each_fault (test_t17_simd_source.TestSimdWiring.test_the_wiring_check_sees_each_fault) (fault='1d-parse') ... FAIL
+  FAIL: test_the_accessor_check_sees_a_direct_use (test_t17_simd_source.TestAcceptYawAccessor.test_the_accessor_check_sees_a_direct_use) (fault='direct-write')
+    AssertionError: T17-accessor-planted direct-write: its text is not there once
+  FAIL: test_the_accessor_check_sees_a_direct_use (test_t17_simd_source.TestAcceptYawAccessor.test_the_accessor_check_sees_a_direct_use) (fault='no-comment')
+    AssertionError: T17-accessor-planted no-comment: its text is not there once
+  FAIL: test_the_yaw_rate_goes_through_the_accessor_only (test_t17_simd_source.TestAcceptYawAccessor.test_the_yaw_rate_goes_through_the_accessor_only)
+    AssertionError: T17-accessor: the accessor is not defined once as '#define SIM_TREV_ACCEPT_W(e) ((e)->pgid)'; SIM_TREV_ACCEPT_W appears 0 times, not 5 (its definition, the write in sim_rule_cmd_apply_yaw, the write in the accept-log parser, the read in sim_rule_replay, the read in the ACCEPT printer
+  FAIL: test_main_wires_the_full_scan_for_2d_runs_only (test_t17_simd_source.TestSimdWiring.test_main_wires_the_full_scan_for_2d_runs_only)
+    AssertionError: T17-wiring: main does not assign rec2d exactly once (0); the out-of-memory refusal does not include (sc.plant_2d && rec2d == NULL); main does not call sim_full_scan(&S, rec2d) under if (sc.plant_2d); sim_full_scan is not called once between sim_new_form and sim_print_head: {'sim_new_
+  FAIL: test_the_wiring_check_sees_each_fault (test_t17_simd_source.TestSimdWiring.test_the_wiring_check_sees_each_fault) (fault='every-run')
+    AssertionError: T17-wiring-planted every-run: its text is not in simd.c once
+  FAIL: test_the_wiring_check_sees_each_fault (test_t17_simd_source.TestSimdWiring.test_the_wiring_check_sees_each_fault) (fault='no-scan')
+    AssertionError: T17-wiring-planted no-scan: its text is not in simd.c once
+  FAIL: test_the_wiring_check_sees_each_fault (test_t17_simd_source.TestSimdWiring.test_the_wiring_check_sees_each_fault) (fault='no-oom')
+    AssertionError: T17-wiring-planted no-oom: its text is not in simd.c once
+  FAIL: test_the_wiring_check_sees_each_fault (test_t17_simd_source.TestSimdWiring.test_the_wiring_check_sees_each_fault) (fault='1d-parse')
+    AssertionError: T17-wiring-planted 1d-parse: its text is not in simd.c once
+test_t17_simd_source: ran 4, failures 8, errors 0, exit 1
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t07_grammar.py
+  test_case_count (test_t07_grammar.TestGrammar.test_case_count) ... ok
+    test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='unknown-2d') ... FAIL
+  test_simd_parses_before_it_creates_its_channel (test_t07_grammar.TestRefusedBeforeAttach.test_simd_parses_before_it_creates_its_channel) ... ok
+  test_the_longest_line_is_not_cut (test_t07_grammar.TestScenarioLine.test_the_longest_line_is_not_cut) ... ok
+  test_the_model_reads_and_writes_the_new_keys (test_t07_grammar.TestScenarioLine.test_the_model_reads_and_writes_the_new_keys) ... ok
+  test_version_4 (test_t07_grammar.TestScenarioLine.test_version_4) ... ok
+  test_version_5 (test_t07_grammar.TestScenarioLine.test_version_5) ... ok
+  FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='unknown-2d')
+    AssertionError: 'missing_goal' not found in "ERR line 10: unknown key 'robot_start_y_mm'\n" : A2-reason unknown-2d: ERR line 10: unknown key 'robot_start_y_mm'
+test_t07_grammar: ran 7, failures 1, errors 0, exit 1
+exit=0

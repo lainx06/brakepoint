@@ -1,0 +1,9 @@
+$ env -i PATH=/usr/bin:/bin HOME=$HOME bash --norc docs/evidence/T-17/compile-try.sh
+docs/evidence/T-17/compile-try.sh sha256 cc1e3e781ee054d124af2f6165305057193951d7822a8483a059f3b0c9893fcf
+start=2026-12-04T17:09:28Z
+compile-try: ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0
+compile-try: target/sim/simd.c sha256 a54e2f3dcff8260d1b57f13ce8944aa921e94117f3d0c91baa43f6fa23386253
+compile-try: target/sim/simd.c exit=0
+compile-try: overall=OK
+rc=0
+end=2026-12-04T17:09:29Z

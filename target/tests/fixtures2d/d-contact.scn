@@ -1,0 +1,16 @@
+# d-contact: the person (at tick 0) and obstacle 1 both inside the footprint at tick 0; obstacle 2 far
+name=d-contact
+ticks_total=50
+robot_start_mm=20000
+person_x_mm=19800
+person_appear_tick=0
+lidar_latency_ticks=1
+accel_mm_s2=1000
+brake_mm_s2=2000
+contract_version=5
+robot_start_y_mm=20000
+person_y_mm=20100
+person_radius_mm=100
+obstacle=19500,19800,19700,19800,19700,19900,19500,19900
+obstacle=30000,30000,31000,30000,31000,31000,30000,31000
+goal=50000,15000,55000,25000

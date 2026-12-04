@@ -93,7 +93,9 @@ CASES = [
     ("unknown-seed", V5 + "seed=1\n", "unknown key 'seed'"),
     ("unknown-log-delay-min", V5 + "log_delay_min=0\n", "unknown key 'log_delay_min'"),
     ("unknown-lidar-age-max", V5 + "lidar_age_max=5\n", "unknown key 'lidar_age_max'"),
-    ("unknown-2d", V5 + "robot_start_y_mm=0\n", "unknown key 'robot_start_y_mm'"),
+    # T-17 (R362 item 10): R361 item 1 makes the 2D keys known, so this file is a 2D file with no goal: still refused,
+    # now as missing_goal (it was "unknown key 'robot_start_y_mm'" before T-17)
+    ("unknown-2d", V5 + "robot_start_y_mm=0\n", "missing_goal"),
 ]
 # OR6: each set all or none (a lone key, and each one key missing)
 for k in ("f6_at_tick", "f6_variant", "f6_ticks"):

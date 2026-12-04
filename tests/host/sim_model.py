@@ -53,8 +53,14 @@ def parse_scenario(text):
     for line in text.split("\n"):
         if line and not line.startswith("#"):
             k, v = line.split("=", 1)
-            sc[k] = v if k in STRINGS else (None if v == "none" else int(v))
-    assert set(KEYS) <= set(sc) <= set(KEYS) | set(OPTIONAL), sorted(sc)
+            if k == "obstacle":   # T-17: the key repeats, in id order; each a list of (x_mm, y_mm) vertices
+                ns = [int(t) for t in v.split(",")]
+                sc.setdefault(k, []).append([(ns[i], ns[i + 1]) for i in range(0, len(ns), 2)])
+            elif k == "goal":     # T-17: (x1, y1, x2, y2) in mm
+                sc[k] = tuple(int(t) for t in v.split(","))
+            else:
+                sc[k] = v if k in STRINGS else (None if v == "none" else int(v))
+    assert set(KEYS) <= set(sc) <= set(KEYS) | set(OPTIONAL) | set(KEYS2D), sorted(sc)
     return sc
 
 
@@ -667,3 +673,242 @@ def random_case(rng, contact_prone=False):
 
 def rng_for(seed):
     return random.Random(seed)
+
+
+# ---- T-17 (R361, R362): the 2D grammar and the 2D record forms ----------------------------------------------------
+# Written from docs/scenario-format.md, "Keys new in v5" (T-17's paragraph on the 2D keys), and docs/trace-format.md,
+# "The 2D form", as R362 rules them; not from C. Integers only (T-15 A7). The model's limits above hold here too: the
+# 1D keys' values are assumed well-formed (their refusal rules are tested against the C parser directly), so
+# scenario_check judges the line rules, the 2D keys' checks, the missing 1D keys, OR8 and missing_goal, in the
+# documents' order. section_lines prints a live section in the T-07 form, its five 2D line kinds in their 2D form.
+
+POS_MAX_MM = 100000                # D1.4: robot_start_y_mm, person_y_mm, and every obstacle and goal number
+HEADING_MAX_MDEG = 359999          # R362 item 1 (Q-L1)
+RADIUS_MAX_MM = 1000               # D1.12
+YAW_ACCEL_MIN, YAW_ACCEL_MAX = 100, 20000   # D1.11, a multiple of 100
+OBSTACLES_MAX = 16                 # D1.12, D7.7
+LINE_MAX = 120                     # "File format": a line is at most 120 characters
+CONSTANTS = "robot_length_mm=600 vmax_mm_s=2000 lidar_max_mm=10000 tick_ns=10000000 lease_ticks=10"
+CONSTANTS_2D = "robot_width_mm=500 wmax_mrad_s=2000"   # R362 item 2 (Q-L2): after lease_ticks, on 2D lines only
+OR8_KEYS = ("f6_at_tick", "f6_variant", "f6_ticks", "f7_at_tick", "f7_ticks", "f7_priority", "f7_threads",
+            "f8_at_tick") + KEYS2D   # OR8's keys, in the documents' order (the table, then T-17's list)
+DEFAULTS_2D = {"robot_start_y_mm": 0, "robot_heading_mdeg": 0, "person_y_mm": 0, "person_radius_mm": 0,
+               "yaw_accel_mrad_s2": YAW_ACCEL_STANDARD}
+MASK = "*"   # a wall-side field the section comparison leaves out (docs/evidence/T-17/plan.md section 6.2)
+
+
+def number(text, most):
+    """A number of "File format" (decimal, no sign, no leading zeros) of at most `most`, or None."""
+    if not text or len(text) > 10 or any(ch not in "0123456789" for ch in text) or (text[0] == "0" and len(text) > 1):
+        return None
+    n = int(text)
+    return n if n <= most else None
+
+
+def numbers(text, most):
+    """Numbers of at most `most`, one comma between each two and nothing else, as a list, or None."""
+    out = [number(t, most) for t in text.split(",")]
+    return None if any(n is None for n in out) else out
+
+
+def turn_test(verts):
+    """The turn test of "Keys new in v5": None when every cross(j, i) is above 0 (convex, counter-clockwise),
+    "obstacle_clockwise" when every one is below 0, else "obstacle_not_convex". verts: [(x_mm, y_mm), ...]."""
+    n, signs = len(verts), set()
+    for j in range(n):
+        (xa, ya), (xb, yb) = verts[j], verts[(j + 1) % n]
+        for i in range(n):
+            if i != j and i != (j + 1) % n:
+                c = (xb - xa) * (verts[i][1] - ya) - (yb - ya) * (verts[i][0] - xa)
+                signs.add(1 if c > 0 else -1 if c < 0 else 0)
+    if signs == {1}:
+        return None
+    return "obstacle_clockwise" if signs == {-1} else "obstacle_not_convex"
+
+
+def check_2d_value(key, value, n_obstacles):
+    """The reason word a 2D key's line is refused for when it is read, or None (n_obstacles: those read before)."""
+    if key in ("robot_start_y_mm", "person_y_mm"):
+        return None if number(value, POS_MAX_MM) is not None else "position_out_of_range"
+    if key == "robot_heading_mdeg":
+        return None if number(value, HEADING_MAX_MDEG) is not None else "heading_out_of_range"
+    if key == "person_radius_mm":
+        return None if number(value, RADIUS_MAX_MM) is not None else "radius_out_of_range"
+    if key == "yaw_accel_mrad_s2":
+        a = number(value, YAW_ACCEL_MAX)
+        return None if a is not None and a >= YAW_ACCEL_MIN and a % 100 == 0 else "yaw_accel_out_of_range"
+    if key == "obstacle":
+        if n_obstacles >= OBSTACLES_MAX:
+            return "too_many_obstacles"
+        ns = numbers(value, POS_MAX_MM)
+        if ns is None or not 6 <= len(ns) <= 12 or len(ns) % 2 != 0:
+            return "obstacle_out_of_range"
+        return turn_test([(ns[i], ns[i + 1]) for i in range(0, len(ns), 2)])
+    ns = numbers(value, POS_MAX_MM)   # goal
+    if ns is None or len(ns) != 4:
+        return "goal_out_of_range"
+    return None if ns[0] < ns[2] and ns[1] < ns[3] else "goal_out_of_order"
+
+
+def scenario_check(text):
+    """None when the file is taken, else (line, word): the line (1-based; None for a check after the last line) and
+    the refusal's reason word, or for a refusal the documents give no word a class word: carriage_return,
+    not_printable, too_long, space, not_key_value, unknown_key, duplicate_key, missing_key. The checks before the
+    lines (an empty file, its size, the final newline) are left to C, as the 1D keys' values are."""
+    known = set(KEYS) | set(OPTIONAL) | set(KEYS2D)
+    first, values, n_obstacles = {}, {}, 0
+    for no, l in enumerate(text.split("\n")[:-1], 1):
+        for ch in l:
+            if ch == "\r":
+                return (no, "carriage_return")
+            if not " " <= ch <= "~":
+                return (no, "not_printable")
+        if len(l) > LINE_MAX:
+            return (no, "too_long")
+        if l == "" or l.startswith("#"):
+            continue
+        if " " in l:
+            return (no, "space")
+        if "=" not in l:
+            return (no, "not_key_value")
+        k, v = l.split("=", 1)
+        if k not in known:
+            return (no, "unknown_key")
+        if k in first and k != "obstacle":
+            return (no, "duplicate_key")
+        first.setdefault(k, no)
+        values[k] = v
+        if k in KEYS2D:
+            word = check_2d_value(k, v, n_obstacles)
+            if word is not None:
+                return (no, word)
+            n_obstacles += k == "obstacle"
+    for k in KEYS:
+        if k not in first:
+            return (None, "missing_key")
+    if values.get("contract_version") != "5":
+        for k in OR8_KEYS:
+            if k in first:
+                return (first[k], "v5_key_in_v4_file")
+    if any(k in first for k in KEYS2D) and "goal" not in first:
+        return (None, "missing_goal")
+    return None
+
+
+def scenario_text_2d(sc):
+    """T-17: a 2D scenario dict as a file: scenario_text's keys, then the 2D keys sc holds, in D7.1's order (one
+    obstacle line per obstacle, in id order). A key sc leaves out takes its default in simd."""
+    out = scenario_text(sc)
+    for k in KEYS2D:
+        if k == "obstacle":
+            for poly in sc.get("obstacle", []):
+                out += "obstacle=%s\n" % ",".join("%d,%d" % v for v in poly)
+        elif k == "goal" and sc.get("goal") is not None:
+            out += "goal=%d,%d,%d,%d\n" % tuple(sc["goal"])
+        elif k in sc and k != "goal":
+            out += "%s=%d\n" % (k, sc[k])
+    return out
+
+
+def keys_text(sc):
+    """The SCENARIO line's keys and constants as simd prints them, in the 1D form or, for a 2D file, the 2D form
+    (docs/trace-format.md, "The 2D form"; the 2D keys' defaults printed when the file leaves them out)."""
+    def opt(v):
+        return "none" if v is None else "%s" % v
+    out = ("name=%s ticks_total=%d robot_start_mm=%d person_x_mm=%d person_appear_tick=%s lidar_latency_ticks=%d "
+           "accel_mm_s2=%d brake_mm_s2=%d log_latency_ticks=%d f4_at_tick=%s" % (
+               sc["name"], sc["ticks_total"], sc["robot_start_mm"], sc["person_x_mm"], opt(sc["person_appear_tick"]),
+               sc["lidar_latency_ticks"], sc["accel_mm_s2"], sc["brake_mm_s2"], log_latency(sc),
+               opt(sc.get("f4_at_tick"))))
+    if contract_version(sc) == 5:
+        out += " contract_version=5"
+        if "f6_at_tick" in sc:
+            out += " f6_at_tick=%d f6_variant=%s f6_ticks=%s" % (sc["f6_at_tick"], sc["f6_variant"], opt(sc["f6_ticks"]))
+        if "f7_at_tick" in sc:
+            out += " f7_at_tick=%d f7_ticks=%s f7_priority=%d f7_threads=%d" % (
+                sc["f7_at_tick"], opt(sc["f7_ticks"]), sc["f7_priority"], sc["f7_threads"])
+        if "f8_at_tick" in sc:
+            out += " f8_at_tick=%d" % sc["f8_at_tick"]
+    two = is_2d(sc)
+    if two:
+        out += " plant=2d" + "".join(" %s=%d" % (k, sc.get(k, DEFAULTS_2D[k])) for k in KEYS2D[:5])
+        out += "".join(" obstacle=" + ",".join("%d,%d" % v for v in poly) for poly in sc.get("obstacle", []))
+        out += " goal=%d,%d,%d,%d" % tuple(sc["goal"])
+    return out + " " + CONSTANTS + (" " + CONSTANTS_2D if two else "")
+
+
+def fault_line(tick, fault, pgid, sent):
+    """An armed fault's FAULT line (F2, F3 or F8; docs/trace-format.md)."""
+    return "FAULT %d %s signal=%s pgid=%d sent=%d" % (tick, fault, "SIGSTOP" if fault == "F3" else "SIGKILL", pgid,
+                                                       sent)
+
+
+def section_lines(sc, entries, sha, name, label=None):
+    """T-17: the section simd prints for a live run of sc in the T-07 form, a 2D file's in its 2D forms. entries:
+    (tick, "open"), (tick, "close"), (tick, "accept", seq, v, w) and (tick, "fault", "F2"|"F3"|"F8", pgid, sent), in
+    tick order, each applied during its tick after the tick's rules (as run does); a refused open, close or accept
+    leaves no line, an armed fault always its FAULT line. In a tick: TRACE, CYCLE, the CONTACT lines, the scenario's
+    FAULT lines, then the entries' lines in entry order. The wall-side fields are MASK (TRACE's wall_ns, CYCLE's three
+    times, SUMMARY's max_lateness_ns), and a run under a fake clock has no STALL line. Returns (lines, the Run)."""
+    two, r = is_2d(sc), Run(sc)
+    sec = "simd" if not label else "simd." + label
+    own = {}
+    i = 0
+    while True:
+        while i < len(entries) and entries[i][0] == r.tick:
+            e, i = entries[i], i + 1
+            if e[1] == "fault":
+                own.setdefault(r.tick, []).append(fault_line(r.tick, e[2], e[3], e[4]))
+            elif r.apply(e[1:]):
+                if e[1] == "accept":
+                    line = "ACCEPT %d %d %d" % (r.tick, e[2], e[3]) + (" %d" % e[4] if two else "")
+                else:
+                    line = "WRITER %d %s" % (r.tick, e[1])
+                own.setdefault(r.tick, []).append(line)
+        if r.tick == sc["ticks_total"]:
+            break
+        r.step()
+    assert i == len(entries), "entries after the last tick"
+    faults = {}
+    for t, l in scenario_faults(sc):
+        faults.setdefault(t, []).append(l)
+    lines = ["=== CRASHLAB BEGIN " + sec, "SCENARIO sha256=%s file=%s %s mode=live" % (sha, name, keys_text(sc)),
+             "LAUNCH prefix=%s contract=%d plant=%s" % (DEV_PREFIX, contract_version(sc), "2d" if two else "1d")]
+    count = {"ACCEPT": 0, "WRITER": 0, "FAULT": 0}
+    for k in range(sc["ticks_total"] + 1):
+        row = r.rows[k]
+        trace = "TRACE %d %d %d %d %s %d %d %d %d %d %d" % row
+        if two:
+            y, theta, w, cmd_w, goal, beams = r.rows2d[k]
+            trace += " %d %d %d %d %d %s" % (y, theta, w, cmd_w, goal, " ".join("%d" % b for b in beams))
+        lines.append(trace + " " + MASK)
+        lines.append("CYCLE %d deadline_ns=%s wall_ns=%s done_ns=%s msgs=0" % (k, MASK, MASK, MASK))
+        if two:
+            lines.extend("CONTACT %d with=%s x_um=%d y_um=%d heading=%d" % (k, o, row[1], r.rows2d[k][0],
+                                                                          r.rows2d[k][1])
+                         for t, o in r.contacts if t == k)
+        elif r.contact == k:
+            lines.append("CONTACT %d %d %d" % (k, row[1], r.p))
+        for l in faults.get(k, []) + own.get(k, []):
+            lines.append(l)
+            count[l.split(" ", 1)[0]] += 1
+    lines.append("SUMMARY ticks=%d trace=%d accept=%d writer=%d stall=0 log=0 fault=%d contact=%s max_lateness_ns=%s "
+                 "lost=0 complete=1" % (sc["ticks_total"], sc["ticks_total"] + 1, count["ACCEPT"], count["WRITER"],
+                                        count["FAULT"], "none" if r.contact is None else r.contact, MASK))
+    lines.append("=== CRASHLAB END %s rc=0" % sec)
+    return lines, r
+
+
+def mask_line(line):
+    """A printed line with its wall-side fields replaced by MASK, as section_lines prints them (a field that is not
+    where the form puts it is left as it is, so the comparison shows it)."""
+    t = line.split(" ")
+    if t[0] == "TRACE":
+        t[-1] = MASK
+    elif t[0] == "CYCLE" and len(t) == 6:
+        for j, key in ((2, "deadline_ns="), (3, "wall_ns="), (4, "done_ns=")):
+            if t[j].startswith(key):
+                t[j] = key + MASK
+    elif t[0] == "SUMMARY":
+        t = ["max_lateness_ns=" + MASK if x.startswith("max_lateness_ns=") else x for x in t]
+    return " ".join(t)

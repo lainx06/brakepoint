@@ -1,0 +1,29 @@
+$ env -i PATH=/usr/bin:/bin HOME=$HOME python3 -I -B docs/evidence/T-17/a4_full.py
+docs/evidence/T-17/a4_full.py sha256 6b194573002624be535c740852b0d97f33ed0371d956e5ca85fcd40b6744ae4c
+start=2026-12-04T17:05:24Z
+a4_full: built: gcc -std=c11 -O2 -Wall -Wextra -Werror -I target/include -o build/t17/a4full/sim_section2d_host tests/host/sim_section2d_host.c
+a4_full: driver sha256 58609324c411cbd9efbf68d6e657cc75a1cefa30eed49185b12244528c7c3137
+a4_full: input target/include/sim_core.h sha256 4e4e2bfdda09d24db551089002a6ef655fe0031d58c7cc2108112f99351f48cb
+a4_full: input target/include/sim_scenario.h sha256 dcd6d52eaf332e4b6f44e1771c4ab0233705be42d4a049fb8458cbe0376b7e16
+a4_full: input tests/host/sim_section2d_host.c sha256 e6db2ffaa0d99ae4173c462bab29afb4409f428a655957cb90b844042b5cf1ce
+a4_full: input tests/host/sim_model.py sha256 694d4c4ea793214d61f9e576afed34e0aee646c6ca851d06ad4fef25946b148d
+a4_full: input tests/host/t17_cases.py sha256 89f9d6c6abe177091fe1efa9ebff7af2fcd6bb473f5b39a7261255a29969b7ff
+a4_full: input tests/host/test_t17_sections.py sha256 6a8f6aac1eac2ae61c7f00854a5fffbc2c820fd75ad5d68ee93ec7ea2faca5cc
+a4_full: input target/tests/fixtures2d/d-aisle.scn sha256 bad085ccb94f86b04dc00408642e246d958d1e8af2d556dbce7ef087f3b3a953
+a4_full: input target/tests/fixtures2d/d-turn.scn sha256 2c2f156243b345adcb0f38435ab87d21b4a3bf6c0cc0d88871838c24d5108933
+a4_full: input target/tests/fixtures2d/d-turn.accept sha256 065a63b1dfebe4de9dedb1724aad9be4742530192246caaab267ae382b63f6a9
+a4_full: input target/tests/fixtures2d/d-contact.scn sha256 2bc37d39655ec6c1208f6ce7491e4e20fa84f3d6b33d79a0c58f17234e14d857
+a4_full: input target/tests/fixtures2d/d-max.scn sha256 2d3b2ad4cfd32ad83927a9737ac1a7640010188997797945b3e52d0f016790f3
+a4_full: fixture d-aisle SAME (0.3 s)
+a4_full: fixture d-aisle section: target/tests/fixtures2d/d-aisle.scn, rc 0, 6008 lines, sha256 8ec0d91265f60c442c4f073d2ebddb0f257ecafc47909ec37f188ab9cc4e22f5
+a4_full: fixture d-turn SAME (0.1 s)
+a4_full: fixture d-turn section: target/tests/fixtures2d/d-turn.scn, rc 0, 1969 lines, sha256 7328e952861b7d777a98e7a70624a1925b1ad5622a2a3b87e30735f1872a6e74
+a4_full: fixture d-contact SAME (0.0 s)
+a4_full: fixture d-contact section: target/tests/fixtures2d/d-contact.scn, rc 0, 109 lines, sha256 3e01049d5714ee5ae9dbb4affafea1bbd7cec4a9855ac24d7b4806919a697ced
+a4_full: fixture d-max SAME (117.9 s)
+a4_full: fixture d-max section: target/tests/fixtures2d/d-max.scn, rc 0, 120014 lines, sha256 beb02664a2c0b0b83eb8ca940527e950d5b7d3bbe51b794e012ed64ffdebf257
+a4_full: kinds contact=754 obstacle_contact=454 goal=650 accept_w=1879 yaw_refused=874
+a4_full: cases 2000 in 93.7 s, fixtures 4 in 119.3 s
+A4_FULL=PASS cases=2000 fixtures=4 different=0
+rc=0
+end=2026-12-04T17:08:38Z
