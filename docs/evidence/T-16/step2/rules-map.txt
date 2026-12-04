@@ -1,0 +1,44 @@
+$ env -i PATH=/usr/bin:/bin HOME="$HOME" python3 -I -B docs/evidence/T-16/rules_map.py
+26ebc5360409cf3ef897faae57ca255cbd09a6e85de2f6a088e70f519a776a26  docs/evidence/T-16/rules_map.py
+rules_map: docs/scenario-format.md sha256 e2d3ed5f82769e8653937a27d04740ff80981057383ee82b5baa37e38c8c7c7c (T-15's: e2d3ed5f82769e8653937a27d04740ff80981057383ee82b5baa37e38c8c7c7c)
+rules_map: target/include/sim_core.h sha256 b90da5ab30e0d4709ae1537d204a6d0689a610104a49b24d97a7d9ad2463a52d
+SUBSECTION 258-269 'Numbers and the three integer operations' cited by sim_core.h lines [75, 321, 328]
+SUBSECTION 270-279 'Constants' cited by sim_core.h lines [75]
+SUBSECTION 280-287 'The state' cited by sim_core.h lines [206, 410]
+SUBSECTION 288-306 'Sine and cosine (spec D1.9)' cited by sim_core.h lines [349, 355, 367, 379]
+SUBSECTION 307-324 'Yaw (spec D1.11, D1.13)' cited by sim_core.h lines [416, 423, 714, 775]
+SUBSECTION 325-334 'Position and heading (spec D1.1 (b)), per tick k−1 → k' cited by sim_core.h lines [1382]
+SUBSECTION 335-341 "The robot's frame" cited by sim_core.h lines [429]
+SUBSECTION 342-363 'Footprint and contact (spec D1.2, D1.5, D1.12)' cited by sim_core.h lines [438, 449, 503, 526]
+SUBSECTION 364-387 'The scan (spec D1.3, D6.5)' cited by sim_core.h lines [101, 554, 602, 1189]
+SUBSECTION 388-392 'The goal (spec D1.7)' cited by sim_core.h lines [543]
+SUBSECTION 393-396 'Order within a tick' cited by sim_core.h lines [1216]
+SUBSECTION 397-406 "Today's aisle as the special case" cited by sim_core.h lines [26]
+CITATION sim_core.h:26 :397-406
+CITATION sim_core.h:75 docs/scenario-format.md:258-279
+CITATION sim_core.h:101 docs/scenario-format.md:364-387
+CITATION sim_core.h:206 docs/scenario-format.md:280-287
+CITATION sim_core.h:321 :258-269
+CITATION sim_core.h:328 :265
+CITATION sim_core.h:349 :288-306
+CITATION sim_core.h:355 :298-300
+CITATION sim_core.h:367 :301-302
+CITATION sim_core.h:379 :288-306
+CITATION sim_core.h:410 :280-287
+CITATION sim_core.h:416 :307-324
+CITATION sim_core.h:423 :311-312
+CITATION sim_core.h:429 :335-341
+CITATION sim_core.h:438 :342-352
+CITATION sim_core.h:449 :353-359
+CITATION sim_core.h:503 :342-359
+CITATION sim_core.h:526 :360-363
+CITATION sim_core.h:543 :388-392
+CITATION sim_core.h:554 :364-381
+CITATION sim_core.h:602 :364-381
+CITATION sim_core.h:714 docs/scenario-format.md:317-320
+CITATION sim_core.h:775 docs/scenario-format.md:317-324
+CITATION sim_core.h:1189 docs/scenario-format.md:382-385
+CITATION sim_core.h:1216 docs/scenario-format.md:393-396
+CITATION sim_core.h:1382 docs/scenario-format.md:325-334
+RULES_MAP=PASS subsections=12 cited=12 citations=26
+rc=0

@@ -1,0 +1,57 @@
+$ env -i PATH=/usr/bin:/bin HOME="$HOME" python3 -I -B docs/evidence/T-16/identity.py --mutants
+HEAD ebfb281fd8eb21162e15f79409831242f42f3cf9
+40a9143a0e2c27b79649a0ce74ff86b8c6cae9bbf2a2167d593c8a316708ea44  docs/evidence/T-16/identity.py
+start=2026-12-04T03:27:10Z
+identity: sections read at 2ac2596612b6e98448ea8f9ab1818f3e82420b40 from git's objects; ruled listing docs/evidence/T-15/listing.txt at cd4a60bf0b16 (sha256 c75d68bf2c19acd14da632e6df96101e12624319e991718f1794d7558b7093c2)
+identity: exclusions docs/evidence/T-15/exclusions.txt (working tree), 10811 bytes, sha256 daa28674c0b5217d4d68f3ddb7fa6c6bb628729985887d9fd7b16c4eb8b1b529, 99 lines
+identity: target/include/ctrl_core.h (working tree) sha256 5d37b546980b62727553565a7e5f336bff9c890fc84cb01c43aef50ebe01dd24
+identity: target/include/ctrl_rule.h (working tree) sha256 36debe3c38028ebadec9bbb25d763380f747758be0273147d0723796c1058e20
+identity: target/include/fc_common.h (working tree) sha256 647b20be25022fad530b7df1c3ebf29195b185f636048e76733c32848db71607
+identity: target/include/ham_conf.h (working tree) sha256 55e1764b11de3becaa155cfbd4166f0473300a099c9424b9c46ec35a8352a112
+identity: target/include/lab_f4.h (working tree) sha256 7e10527781c4cdee6089c302c5622885b681ccb1d507283fcbc4a205426874d8
+identity: target/include/lab_fd.h (working tree) sha256 523da2ba9731268f2a20a7dc47e73e7c5a3c07e7593383a322d37778a2c6084b
+identity: target/include/lab_judge.h (working tree) sha256 bb484b2995837dbd190fe8112cbd6cad8606e637121c9b4c9aac5d26f776ab62
+identity: target/include/lab_ktrace.h (working tree) sha256 25fec83567bdde8cd300f9d31c5c1a70f65b1c2300955a87540a6598e2d8bc96
+identity: target/include/lab_spawn.h (working tree) sha256 e794429f1721db648aed048cc49545c81a4bfa9be190f7b0f1dedd963d064821
+identity: target/include/run_faults.h (working tree) sha256 fde795b8a86a3fe376a466e9a007b8ef6f47a5ae791e3dd41f6547d57aab9a88
+identity: target/include/sim_core.h (working tree) sha256 b90da5ab30e0d4709ae1537d204a6d0689a610104a49b24d97a7d9ad2463a52d
+identity: target/include/sim_ctl.h (working tree) sha256 cc929a9d3de60ac90c848aeccd59c84c9bb4f1ffea37bb59cc23a57fe00eedf1
+identity: target/include/sim_lidar.h (working tree) sha256 5fb96960b4988dfeaa2b146a36d0e46cb70a0aab53ca3519091a174b999c2a25
+identity: target/include/sim_log.h (working tree) sha256 a84344585d6b5c40fae90bd26523b5d6b574221b7387409de5b202183ee305fa
+identity: target/include/sim_marks.h (working tree) sha256 913a87050e95b9afb205fbc345e07602e38a67d6e93bbc4b9844d2a39f97f040
+identity: target/include/sim_motor.h (working tree) sha256 9ff18b7948d39ec28d9efd966df459c7fcf7a1832f31e8c08b191288aaf6296f
+identity: target/include/sim_scenario.h (working tree) sha256 da9dc2b417cbda151b98ac97f33b1708ab15d9ef579063f271f9bf69e4e2f99f
+identity: target/include/sim_sha256.h (working tree) sha256 61aa75425cc85de36ff4f634d5ca1b6d8a8107a8f65ba713339646c6b7f23aed
+identity: target/include/sim_trace_read.h (working tree) sha256 4b47a7ecffbea6fa077114200dc034a82a70ae08cfc45b56f461e49b67ae63f6
+identity: tests/host/sim_replay.c (working tree) sha256 d93c4938c31901f06b420d4d32c92b1399fbc5a9ddb1d171f6ecfe3912915906
+identity: sim_replay built: gcc -std=c11 -O2 -Wall -Wextra -Werror -I target/include -o build/t16/identity/sim_replay tests/host/sim_replay.c
+identity: 149 files hold a simd BEGIN marker
+MUTANT brake: anchor once in sim_core.h, replaced; gcc -std=c11 -O2 -Wall -Wextra -Werror -I build/t16/mut/brake/include -o build/t16/mut/brake/sim_replay tests/host/sim_replay.c; expected a NOT-SAME failure; got IDENTITY=FAIL, failures by tag {'NOT-SAME': 804, 'EXCLUDED-KIND': 14, 'FULL-EXCEPTION': 2}; AS-EXPECTED
+    first: NOT-SAME docs/evidence/S-02/e2/records-q/e2-hang/serial-excerpt.txt#simd.M1 diff:TRACE:x_um,v_um_s (line 215: recorded 'TRACE 113 422300 480000 0 EXPIRED 10000 10000 111 1 0 0', C 'TRACE 113 422299 47
+    first: NOT-SAME docs/evidence/S-02/e2/records-q/e2-hang/serial-excerpt.txt#simd.M2 diff:TRACE:x_um,v_um_s (line 215: recorded 'TRACE 113 422300 480000 0 EXPIRED 10000 10000 111 1 0 0', C 'TRACE 113 422299 47
+    IDENTITY=FAIL folders=142 sections=1293 same=390 excluded=85 full=390 scenario=261 failures=820
+MUTANT lease: anchor once in sim_motor.h, replaced; gcc -std=c11 -O2 -Wall -Wextra -Werror -I build/t16/mut/lease/include -o build/t16/mut/lease/sim_replay tests/host/sim_replay.c; expected a NOT-SAME failure; got IDENTITY=FAIL, failures by tag {'NOT-SAME': 380, 'EXCLUDED-SAME': 10, 'SCENARIO-DIFF': 621, 'FULL-EXCEPTION': 2}; AS-EXPECTED
+    first: NOT-SAME docs/evidence/S-02/e2/records-q/e2-hang/serial-excerpt.txt#simd.M1 diff:TRACE:x_um,v_um_s,cmd_mm_s,state (line 215: recorded 'TRACE 113 422300 480000 0 EXPIRED 10000 10000 111 1 0 0', C 'TRAC
+    first: NOT-SAME docs/evidence/S-02/e2/records-q/e2-hang/serial-excerpt.txt#simd.M2 diff:TRACE:x_um,v_um_s,cmd_mm_s,state (line 215: recorded 'TRACE 113 422300 480000 0 EXPIRED 10000 10000 111 1 0 0', C 'TRAC
+    IDENTITY=FAIL folders=142 sections=1293 same=814 excluded=89 full=814 scenario=0 failures=1013
+MUTANT range: anchor once in sim_core.h, replaced; gcc -std=c11 -O2 -Wall -Wextra -Werror -I build/t16/mut/range/include -o build/t16/mut/range/sim_replay tests/host/sim_replay.c; expected a NOT-SAME failure; got IDENTITY=FAIL, failures by tag {'NOT-SAME': 746, 'EXCLUDED-KIND': 13}; AS-EXPECTED
+    first: NOT-SAME docs/evidence/S-02/e2/records-q/e2-crash/serial-excerpt.txt#simd.M2 diff:TRACE:range_true_mm (line 306: recorded 'TRACE 300 300 0 0 DISCONNECTED 9000 10000 298 1 1 0', C 'TRACE 300 300 0 0 DI
+    first: NOT-SAME docs/evidence/S-02/e2/records-q/e2-crash/serial-excerpt.txt#simd.M3 diff:TRACE:range_true_mm (line 7: recorded 'TRACE 4 100 10000 500 OK 7000 7000 2 1 1 0', C 'TRACE 4 100 10000 500 OK 6999 7
+    IDENTITY=FAIL folders=142 sections=1293 same=448 excluded=86 full=446 scenario=301 failures=759
+MUTANT heading: anchor once in sim_core.h, replaced; gcc -std=c11 -O2 -Wall -Wextra -Werror -I build/t16/mut/heading/include -o build/t16/mut/heading/sim_replay tests/host/sim_replay.c; expected a NOT-SAME failure; got IDENTITY=FAIL, failures by tag {'NOT-SAME': 776, 'EXCLUDED-KIND': 17}; AS-EXPECTED
+    first: NOT-SAME docs/evidence/S-02/e2/records-q/e2-crash/serial-excerpt.txt#simd.M2 diff:TRACE:range_true_mm (line 306: recorded 'TRACE 300 300 0 0 DISCONNECTED 9000 10000 298 1 1 0', C 'TRACE 300 300 0 0 DI
+    first: NOT-SAME docs/evidence/S-02/e2/records-q/e2-crash/serial-excerpt.txt#simd.M3 diff:TRACE:range_true_mm (line 1: recorded 'TRACE 0 0 0 0 IDLE 7000 10000 0 0 1 0', C 'TRACE 0 0 0 0 IDLE 10000 10000 0 0 1
+    IDENTITY=FAIL folders=142 sections=1293 same=418 excluded=82 full=416 scenario=271 failures=793
+MUTANT yaw: anchor once in sim_core.h, replaced; gcc -std=c11 -O2 -Wall -Wextra -Werror -I build/t16/mut/yaw/include -o build/t16/mut/yaw/sim_replay tests/host/sim_replay.c; expected a NOT-SAME failure; got IDENTITY=FAIL, failures by tag {'NOT-SAME': 776, 'EXCLUDED-KIND': 17}; AS-EXPECTED
+    first: NOT-SAME docs/evidence/S-02/e2/records-q/e2-crash/serial-excerpt.txt#simd.M2 diff:TRACE:range_true_mm (line 306: recorded 'TRACE 300 300 0 0 DISCONNECTED 9000 10000 298 1 1 0', C 'TRACE 300 300 0 0 DI
+    first: NOT-SAME docs/evidence/S-02/e2/records-q/e2-crash/serial-excerpt.txt#simd.M3 diff:TRACE:range_true_mm (line 2: recorded 'TRACE 1 0 0 0 IDLE 7000 10000 0 0 1 0', C 'TRACE 1 0 0 0 IDLE 10000 10000 0 0 1
+    IDENTITY=FAIL folders=142 sections=1293 same=418 excluded=82 full=416 scenario=271 failures=793
+MUTANT trig: anchor once in sim_core.h, replaced; gcc -std=c11 -O2 -Wall -Wextra -Werror -I build/t16/mut/trig/include -o build/t16/mut/trig/sim_replay tests/host/sim_replay.c; expected a NOT-SAME failure; got IDENTITY=FAIL, failures by tag {'NOT-SAME': 1019, 'EXCLUDED-KIND': 53, 'FULL-EXCEPTION': 2}; AS-EXPECTED
+    first: NOT-SAME docs/evidence/S-02/e2/records-q/e2-crash/serial-excerpt.txt#simd.M1 diff:TRACE:x_um (line 7: recorded 'TRACE 4 100 10000 500 OK 10000 10000 2 1 0 0', C 'TRACE 4 99 10000 500 OK 10000 10000 2 
+    first: NOT-SAME docs/evidence/S-02/e2/records-q/e2-crash/serial-excerpt.txt#simd.M2 diff:TRACE:x_um (line 8: recorded 'TRACE 5 100 10000 500 OK 10000 10000 3 1 0 0', C 'TRACE 5 99 10000 500 OK 10000 10000 3 
+    IDENTITY=FAIL folders=142 sections=1293 same=175 excluded=46 full=175 scenario=128 failures=1074
+MUTANT width: anchor once in sim_core.h, replaced; gcc -std=c11 -O2 -Wall -Wextra -Werror -I build/t16/mut/width/include -o build/t16/mut/width/sim_replay tests/host/sim_replay.c; expected IDENTITY=PASS; got IDENTITY=PASS, failures by tag {}; AS-EXPECTED
+    IDENTITY=PASS folders=142 sections=1293 same=1194 excluded=99 full=1192 scenario=788
+MUTANTS=PASS mutants=7
+rc=0
+end=2026-12-04T03:27:48Z

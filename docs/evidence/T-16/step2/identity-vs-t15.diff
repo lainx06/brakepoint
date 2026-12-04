@@ -1,0 +1,450 @@
+--- docs/evidence/T-15/identity.py
++++ docs/evidence/T-16/identity.py
+@@ -2,2 +2,30 @@
+-"""T-15 A6 (R351 item 5; R354 items 1, 3 and 6; plan.md sections 3.3 and 6.2): every committed simd section at 2ac2596
+-replays through the 2D model in 1D mode, except the 99 ruled exclusions, each of which must fail in its expected way.
++"""T-16 A5 (R356 items 3 and 5, R357 item 4; plan.md sections 4 and 6.2): every committed simd section at 2ac2596
++replays through the branch's C core (tests/host/sim_replay.c, unedited, built against target/include), except the 99
++ruled exclusions, each of which must fail in its expected way.
++
++    env -i PATH=/usr/bin:/bin HOME="$HOME" python3 -I -B docs/evidence/T-16/identity.py \
++        [--mutant NAME | --mutants | --seed NAME | --seeds]
++
++A copy of docs/evidence/T-15/identity.py (R356 item 5: "may be reused by copy into this card's evidence, its model
++replay replaced by the C replay"); its inputs, reader, fixture lookup, A6 set, exclusions and checks are T-15's, and
++it imports T-15's listing.py, a2_ruled.py and host/evidence.py read-only. What changed, and nothing else:
++  replay   the model's replay is replaced by C's, as docs/evidence/T-16/c_trial.py did it (plan section 4): per section,
++           the fixture's bytes (under its SCENARIO file= name), the section's input lines (WRITER plain, ACCEPT, LOG,
++           FAULT F2/F3/F8) as the accept log and its own TRACE wall_ns as the walls, through
++           `sim_replay FIXTURE LOG WALLS T`; compared on the A6 set below without LAUNCH (sim_replay.c never prints
++           it); a T-02-form section's C output loses its FAULT lines and SUMMARY's log= and fault= (T-15's
++           model_plant does the same); a refusal is read from sim_replay's exit code and stderr (c_trial.py's rule:
++           ETIMEDOUT on an ACCEPT = EXPIRED; EINVAL = VELOCITY when |v| > 2000, else SEQ; EBADF = NOWRITER on an
++           ACCEPT, refused:close on a WRITER close; EBUSY = refused:open; a LOG reason = refused:log; else
++           refused:other);
++  FULL     (R357 item 4, a pass condition) every section SAME on the A6 set is compared again with the timing fields
++           put back (TRACE wall_ns, STALL lines, SUMMARY's stall= and max_lateness_ns=); FULL-DIFF when one differs,
++           but exactly the two m12 S6 sections (FULL_EXCEPTIONS), whose first difference must be diff:TRACE/STALL
++           (the run printed no STALL, C prints one), else FULL-EXCEPTION;
++  SCENARIO (R357 item 4, a pass condition) for the committed (T-03b) and T-07 forms SAME on the A6 set, the SCENARIO
++           lines without mode= must be equal, else SCENARIO-DIFF;
++  mutants  compile-time: each a one-place text change on a copy of target/include under build/t16/mut/<name>/ (its
++           anchor checked to occur exactly once), sim_replay built against the copy (plan section 6.2);
++  writes   build/t16/identity (the sections' scratch files and sim_replay; a fixed path, emptied first) and
++           build/t16/mut/<name>/; nothing else.
++Last line: IDENTITY=PASS folders=142 sections=1293 same=1194 excluded=99 full=<n> scenario=<n> (R357 item 4).
+@@ -5 +33 @@
+-    python3 -I -B docs/evidence/T-15/identity.py [--mutant NAME | --mutants | --seed NAME | --seeds]
++T-15's text, as it applies here ("the model" below is now the C replay):
+@@ -15,2 +43,2 @@
+-  model      tests/host/sim_model.py from the working tree, loaded afresh for each run (a mutant changes the loaded
+-             module, never the file).
++  core       (T-16) target/include from the working tree, each header's sha256 printed, and tests/host/sim_replay.c,
++             built once per run (a mutant builds against a changed copy, never the tree).
+@@ -24,4 +52,4 @@
+-  replay   listing.model_plant() through the model (1D: the fixture's keys only, parse_scenario) against
+-           listing.recorded_plant(): LAUNCH; TRACE without wall_ns; CONTACT; FAULT; WRITER (witness removed); ACCEPT;
+-           LOG; SUMMARY without stall= and max_lateness_ns= (R354 item 6). STALL, CYCLE, CLIENT, DENIED and SCENARIO
+-           are not compared;
++  replay   (T-16) sim_replay's output, reduced as above, against listing.recorded_plant() without LAUNCH: TRACE
++           without wall_ns; CONTACT; FAULT; WRITER (witness removed); ACCEPT; LOG; SUMMARY without stall= and
++           max_lateness_ns= (R354 item 6). STALL, CYCLE, CLIENT, DENIED and SCENARIO are compared only by FULL and
++           SCENARIO above;
+@@ -50,4 +78,6 @@
+---mutant NAME (plan.md section 6.2), a change to the loaded model whose code is counted when it runs: brake (dv_brk
+-+ 100 um/s per tick), lease (LEASE_TICKS 11), range (ranges rounded down: ceil_div floors), heading (theta_0 one unit
+-more), yaw (the heading one unit more each tick), each expected to give a NOT-SAME failure; width (H = 0) expected to
+-give IDENTITY=PASS. --mutants runs the six, one MUTANT line each, then MUTANTS=PASS when each came out as expected.
++--mutant NAME (T-16 plan.md section 6.2; anchors in docs/evidence/T-16/step1/notes.md, MUT_ANCHORS below), a
++one-place text change on a copy of target/include: brake (the brake limit + 100 um/s per tick), lease (LEASE_TICKS
++11), range (the person beam's ceil rounded down), heading (theta_0 one unit more), yaw (the heading one unit more each
++tick), trig (C(t)'s last step one unit lower: cos 0 = 2^30 - 1), each expected to give a NOT-SAME failure; width
++(H = 0) expected to give IDENTITY=PASS. --mutants runs the seven, one MUTANT line each, then MUTANTS=PASS when each
++came out as expected.
+@@ -60,4 +90,7 @@
+-line, so the READER check is seen failing). --seeds runs the eight, one SEED line each, then SEEDS=PASS when each was
+-caught by its check.
+-Exit 0 PASS, 1 FAIL, 2 bad input or an input that could not be read. Writes nothing. Refuses while a GIT_* variable
+-is set (R43)."""
++line, so the READER check is seen failing). T-16 adds three, one for each check R357 item 4 made a pass condition, so
++each is seen failing once (CLAUDE.md, T-01 M5): full-field (one SUMMARY's max_lateness_ns= one more, a field only FULL
++compares: FULL-DIFF), full-exception (a FULL-equal section listed as an exception: FULL-EXCEPTION), scenario-key (one
++SCENARIO line's brake_mm_s2= one more in a committed-form or T-07-form section: SCENARIO-DIFF). --seeds runs the
++eleven, one SEED line each, then SEEDS=PASS when each was caught by its check.
++Exit 0 PASS, 1 FAIL, 2 bad input or an input that could not be read. Writes only the two folders named above.
++Refuses while a GIT_* variable is set (R43)."""
+@@ -66 +98,0 @@
+-import importlib.util
+@@ -68,0 +101,2 @@
++import shutil
++import subprocess
+@@ -72,3 +106,4 @@
+-sys.path.insert(0, HERE)
+-import a2_ruled  # noqa: E402
+-import listing  # noqa: E402  (puts host/ and tests/host/ on sys.path)
++T15 = os.path.join(os.path.dirname(HERE), "T-15")
++sys.path.insert(0, T15)
++import a2_ruled  # noqa: E402  (T-15's)
++import listing  # noqa: E402  (T-15's; puts host/ and tests/host/ on sys.path)
+@@ -80,2 +115,13 @@
+-EXCL = os.path.join(HERE, "exclusions.txt")
+-MODEL = os.path.join(a2_ruled.REPO, "tests", "host", "sim_model.py")
++EXCL = os.path.join(T15, "exclusions.txt")
++REPO = a2_ruled.REPO
++INCLUDE = os.path.join(REPO, "target", "include")
++REPLAY_C = os.path.join(REPO, "tests", "host", "sim_replay.c")
++OUT = os.path.join(REPO, "build", "t16", "identity")
++MUT = os.path.join(REPO, "build", "t16", "mut")
++CC = ["gcc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror"]
++EXE = [None]
++REC = {}
++FULL_EXCEPTIONS = {"docs/evidence/T-02/runs/sim-m12-20261112T152906Z/serial.log#simd.S6": "diff:TRACE/STALL",
++                   "docs/evidence/T-02/runs/sim-m12-20261112T191031Z/serial.log#simd.S6": "diff:TRACE/STALL"}
++REFUSE_RE = re.compile(r"replay entry on line (\d+) at tick (\d+) refused \((.*)\)")
++LOG_WHY = ("LOG not replied at its due tick", "LOG still waiting at the end", "more than 32 LOG writes waiting")
+@@ -87 +133,19 @@
+-MUTANTS = ("brake", "lease", "range", "heading", "yaw", "width")
++MUTANTS = ("brake", "lease", "range", "heading", "yaw", "trig", "width")
++MUT_ANCHORS = {   # name: (file in target/include, the whole line, its replacement)
++    "brake": ("sim_core.h", "                                      (int64_t)s->sc.brake_mm_s2 * 10);\n",
++              "                                      (int64_t)s->sc.brake_mm_s2 * 10 + 100);\n"),
++    "lease": ("sim_motor.h",
++              "#define SIM_MOTOR_LEASE_TICKS 10u        /* state OK and tick - accept_tick >= 10 -> EXPIRED */\n",
++              "#define SIM_MOTOR_LEASE_TICKS 11u        /* state OK and tick - accept_tick >= 10 -> EXPIRED */\n"),
++    "range": ("sim_core.h",
++              "                int64_t mm = ((pu - g > 0 ? pu - g : 0) + SIM_LIDAR_MM_UM - 1) / SIM_LIDAR_MM_UM;\n",
++              "                int64_t mm = (pu - g > 0 ? pu - g : 0) / SIM_LIDAR_MM_UM;\n"),
++    "heading": ("sim_core.h", "    s->theta = sim_heading_from_mdeg(sc->robot_heading_mdeg);\n",
++                "    s->theta = sim_heading_from_mdeg(sc->robot_heading_mdeg) + 1u;\n"),
++    "yaw": ("sim_core.h", "    s->theta += (uint32_t)(s->w / 100);\n",
++            "    s->theta += (uint32_t)(s->w / 100) + 1u;\n"),
++    "trig": ("sim_core.h", "    return SIM_Q30 - sim_q30_mul(t2, h) / 2;\n",
++             "    return SIM_Q30 - 1 - sim_q30_mul(t2, h) / 2;\n"),
++    "width": ("sim_core.h", "                             (int64_t)SIM_ROBOT_WIDTH_MM * 1000 / 2)) {\n",
++              "                             0)) {\n"),
++}
+@@ -89 +153 @@
+-         "reader")
++         "reader", "full-field", "full-exception", "scenario-key")
+@@ -92,5 +156,13 @@
+-def load_model():
+-    spec = importlib.util.spec_from_file_location("sim_model", MODEL)
+-    m = importlib.util.module_from_spec(spec)
+-    spec.loader.exec_module(m)
+-    return m
++def sha(path):
++    with open(path, "rb") as f:
++        return hashlib.sha256(f.read()).hexdigest()
++
++
++def build(include, exe):
++    """sim_replay.c built against the headers in include; the command line, with the checkout's path left out."""
++    cmd = CC + ["-I", include, "-o", exe, REPLAY_C]
++    p = subprocess.run(cmd, capture_output=True, text=True, timeout=300, env={"PATH": "/usr/bin:/bin"})
++    if p.returncode != 0:
++        raise listing.Bad("sim_replay does not build against %s: %s" % (include, (p.stderr or p.stdout)[:300]))
++    EXE[0] = exe
++    return " ".join(c.replace(REPO + os.sep, "") for c in cmd)
+@@ -154,21 +226,22 @@
+-def refused_kind(sm, sc, body):
+-    """Which entry the model refuses, and why: replays the section's WRITER and ACCEPT lines as sim_model.run does."""
+-    entries = []
+-    for l in body:
+-        if not listing.is_input(l):
+-            continue
+-        t = listing.writer_plain(l).split(" ")
+-        if t[0] == "WRITER":
+-            entries.append((int(t[1]), t[2]))
+-        elif t[0] == "ACCEPT":
+-            entries.append((int(t[1]), "accept", int(t[2]), int(t[3])))
+-    r, i = sm.Run(sc), 0
+-    while True:
+-        while i < len(entries) and entries[i][0] == r.tick:
+-            e = entries[i][1:]
+-            if not r.apply(e):
+-                return ("refused:accept:" + r.m.reason(*e[1:])) if e[0] == "accept" else "refused:" + e[0]
+-            i += 1
+-        if r.tick == sc["ticks_total"]:
+-            break
+-        r.step()
++def refusal(rc, err, inputs):
++    """Which entry C refuses, and why, from sim_replay's exit code and stderr (c_trial.py's rule)."""
++    if rc == 2:
++        return "refused:other"
++    m = REFUSE_RE.search(err)
++    if rc != 4 or not m:
++        return "refused:other"
++    why, n = m.group(3), int(m.group(1))
++    if any(w in why for w in LOG_WHY):
++        return "refused:log"
++    e = inputs[n - 1].split(" ") if 0 < n <= len(inputs) else ["?"]
++    if e[0] == "ACCEPT":
++        if why == "ETIMEDOUT":
++            return "refused:accept:EXPIRED"
++        if why == "EINVAL":
++            return "refused:accept:" + ("VELOCITY" if abs(int(e[3])) > 2000 else "SEQ")
++        if why == "EBADF":
++            return "refused:accept:NOWRITER"
++    if e[0] == "WRITER" and why == "EBADF":
++        return "refused:close"
++    if e[0] == "WRITER" and why == "EBUSY":
++        return "refused:open"
+@@ -177,0 +251,37 @@
++def c_lines(stdout, form, full):
++    """C's output reduced as T-15's listing.model_plant reduces the model's (c_trial.py's rule); full keeps TRACE's
++    wall_ns, STALL and SUMMARY's stall= and max_lateness_ns=."""
++    out = []
++    for l in stdout.split("\n"):
++        k = l.split(" ", 1)[0]
++        if k == "TRACE":
++            out.append(l if full else l.rsplit(" ", 1)[0])
++        elif k == "STALL" and full:
++            out.append(l)
++        elif k == "FAULT" and form != "T-02":
++            out.append(l)
++        elif k in ("CONTACT", "ACCEPT", "LOG"):
++            out.append(l)
++        elif k == "WRITER":
++            out.append(listing.writer_plain(l))
++        elif k == "SUMMARY":
++            t = l.split(" ")
++            if form == "T-02":
++                t = [x for x in t if not x.startswith(("log=", "fault="))]
++            l = " ".join(t)
++            out.append(l if full else listing.summary_cmp(l))
++    return out
++
++
++def recorded(body, full):
++    """The recorded side: T-15's A6 set without LAUNCH (sim_replay.c never prints it), or with the timing fields."""
++    if not full:
++        return [l for l in listing.recorded_plant(body) if not l.startswith("LAUNCH ")]
++    keep = ("TRACE", "STALL", "CONTACT", "FAULT", "ACCEPT", "LOG", "SUMMARY", "WRITER")
++    return [listing.writer_plain(l) for l in body if l.split(" ", 1)[0] in keep]
++
++
++def mode_less(lines):
++    return [" ".join(t for t in x.split(" ") if not t.startswith("mode=")) for x in lines]
++
++
+@@ -186 +296 @@
+-        detail = "line %d: recorded %r, model %r" % (i + 1, (a or "(none)")[:100], (b or "(none)")[:100])
++        detail = "line %d: recorded %r, C %r" % (i + 1, (a or "(none)")[:100], (b or "(none)")[:100])
+@@ -204,0 +315,2 @@
++    """T-15's section_kind with the model's replay replaced by sim_replay's (same reader and fixture checks first);
++    for a section SAME on the A6 set, its FULL and SCENARIO comparisons go to REC."""
+@@ -220,10 +332,26 @@
+-    sc = sm.parse_scenario(fx.decode("ascii"))
+-    try:
+-        got = listing.model_plant(sm, sc, d["form"], body)
+-    except AssertionError as e:
+-        return refused_kind(sm, sc, body), "%s: %s" % (type(e).__name__, str(e)[:100]), d
+-    except listing.Bad as e:
+-        return ("refused:log" if "LOG line breaks the log rule" in str(e) else "refused:other"), str(e)[:100], d
+-    except (KeyError, ValueError) as e:
+-        return "refused:other", "%s: %s" % (type(e).__name__, str(e)[:100]), d
+-    kind, detail = diff_kind(listing.recorded_plant(body), got)
++    fname = d["sc"]["file"]
++    if not re.match(r"^[A-Za-z0-9._-]{1,80}$", fname):
++        return "refused:other", "fixture name %r" % fname[:40], d
++    fpath, lpath, wpath = os.path.join(OUT, fname), os.path.join(OUT, "accept.log"), os.path.join(OUT, "walls.txt")
++    with open(fpath, "wb") as f:
++        f.write(fx)
++    inputs = [listing.writer_plain(l) for l in body if listing.is_input(l)]
++    with open(lpath, "w", encoding="ascii") as f:
++        f.write("".join(l + "\n" for l in inputs))
++    walls = [l.rsplit(" ", 1)[1] for l in body if l.startswith("TRACE ")]
++    with open(wpath, "w", encoding="ascii") as f:
++        f.write("".join(w + "\n" for w in walls))
++    p = subprocess.run([EXE[0], fpath, lpath, wpath, "T"], capture_output=True, text=True, timeout=300,
++                       stdin=subprocess.DEVNULL)
++    os.remove(fpath)
++    if p.returncode != 0:
++        return refusal(p.returncode, p.stderr, inputs), "rc=%d %s" % (p.returncode, p.stderr.strip()[:100]), d
++    kind, detail = diff_kind(recorded(body, False), c_lines(p.stdout, d["form"], False))
++    if kind == "SAME":
++        fk, fdetail = diff_kind(recorded(body, True), c_lines(p.stdout, d["form"], True))
++        scen = None
++        if d["form"] in ("T-03b", "T-07"):
++            want = [l for l in body if l.startswith("SCENARIO ")]
++            got = [l for l in p.stdout.split("\n") if l.startswith("SCENARIO ")]
++            scen = (mode_less(want) == mode_less(got), "recorded %r, C %r" % (want[:1], got[:1]))
++        REC["%s#%s" % (path, name)] = (d["form"], fk, fdetail, scen)
+@@ -233,0 +362,37 @@
++    """T-15's judge (judge_a6), then R357 item 4's FULL and SCENARIO checks on the sections it found SAME."""
++    REC.clear()
++    fails, line, found = judge_a6(inp, sm, verbose)
++    excl = {l.split(" ", 1)[0] for l in inp["excl_lines"]}
++    nfull = nscen = 0
++    for key in sorted(REC):
++        if key in excl:
++            continue
++        form, fk, fdetail, scen = REC[key]
++        want = inp.get("full_exceptions", FULL_EXCEPTIONS).get(key)
++        if want is None and fk == "SAME":
++            nfull += 1
++        elif want is None:
++            fails.append("FULL-DIFF %s form=%s %s (%s)" % (key, form, fk, fdetail))
++        elif fk != want:
++            fails.append("FULL-EXCEPTION %s is %s, expected %s (%s)" % (key, fk, want, fdetail))
++        elif verbose:
++            print("FULL-EXCEPTION-AS-EXPECTED %s %s (%s)" % (key, fk, fdetail))
++        if scen is not None and scen[0]:
++            nscen += 1
++        elif scen is not None:
++            fails.append("SCENARIO-DIFF %s form=%s (%s)" % (key, form, scen[1][:200]))
++    for key in sorted(inp.get("full_exceptions", FULL_EXCEPTIONS)):
++        if key not in REC or key in excl:
++            fails.append("FULL-EXCEPTION %s is not a section SAME on the A6 set" % key)
++    m = re.match(r"^IDENTITY=(PASS|FAIL) (folders=\d+ sections=\d+ same=\d+ excluded=\d+)", line)
++    line = "IDENTITY=%s %s full=%d scenario=%d" % ("FAIL" if fails else "PASS", m.group(2), nfull, nscen)
++    if fails:
++        line += " failures=%d" % len(fails)
++    if verbose:
++        print("FULL: %d sections SAME on the A6 set equal with the timing fields too, %d listed exceptions; "
++              "SCENARIO: %d committed-form and T-07-form sections equal without mode=" % (
++                  nfull, len(FULL_EXCEPTIONS), nscen))
++    return fails, line, found
++
++
++def judge_a6(inp, sm, verbose):
+@@ -318,53 +483,17 @@
+-def mutate(sm, name):
+-    """Apply one mutant to the loaded model; returns a list whose length counts the runs of the changed code."""
+-    ran = []
+-    if name == "brake":
+-        assert hasattr(sm, "next_velocity")
+-        f = sm.next_velocity
+-
+-        def g(v, t, a, b):
+-            ran.append(1)
+-            return f(v, t, a, b + 100)
+-        sm.next_velocity = g
+-    elif name == "lease":
+-        assert hasattr(sm, "LEASE_TICKS") and hasattr(sm.Motor, "lease")
+-        sm.LEASE_TICKS = 11
+-        f = sm.Motor.lease
+-
+-        def g(self, tick):
+-            ran.append(1)
+-            return f(self, tick)
+-        sm.Motor.lease = g
+-    elif name == "range":
+-        assert hasattr(sm, "ceil_div")
+-
+-        def g(a, b):
+-            ran.append(1)
+-            return a // b
+-        sm.ceil_div = g
+-    elif name == "heading":
+-        assert hasattr(sm, "heading_from_mdeg")
+-        f = sm.heading_from_mdeg
+-
+-        def g(mdeg):
+-            ran.append(1)
+-            return (f(mdeg) + 1) % sm.TURN
+-        sm.heading_from_mdeg = g
+-    elif name == "yaw":
+-        assert hasattr(sm, "next_heading")
+-        f = sm.next_heading
+-
+-        def g(theta, w):
+-            ran.append(1)
+-            return (f(theta, w) + 1) % sm.TURN
+-        sm.next_heading = g
+-    elif name == "width":
+-        assert hasattr(sm, "ROBOT_HALF_UM") and hasattr(sm, "person_meets")
+-        sm.ROBOT_HALF_UM = 0
+-        f = sm.person_meets
+-
+-        def g(a, b, r, half=None):
+-            ran.append(1)
+-            return f(a, b, r, half)
+-        sm.person_meets = g
+-    return ran
++def mutate(name):
++    """One compile-time mutant: a copy of target/include under build/t16/mut/<name>/include with the anchor's one
++    line replaced, and sim_replay built against it (EXE); returns (file, the build command)."""
++    fname, a, b = MUT_ANCHORS[name]
++    root = os.path.join(MUT, name)
++    if os.path.lexists(root):
++        shutil.rmtree(root)
++    inc = os.path.join(root, "include")
++    shutil.copytree(INCLUDE, inc)
++    path = os.path.join(inc, fname)
++    with open(path, encoding="utf-8") as f:
++        text = f.read()
++    if text.count(a) != 1:
++        raise listing.Bad("mutant %s: its anchor is in %s %d times, not once" % (name, fname, text.count(a)))
++    with open(path, "w", encoding="utf-8") as f:
++        f.write(text.replace(a, b))
++    return fname, build(inc, os.path.join(root, "sim_replay"))
+@@ -445,0 +575,23 @@
++    if name == "full-field":   # T-16 (R357 item 4): a field only FULL compares
++        key, _ = first_key(inp, sm, lambda k, b: k not in FULL_EXCEPTIONS and any(
++            l.startswith("SUMMARY ") and re.search(r" max_lateness_ns=\d+( |$)", l) for l in b))
++
++        def hook(body):
++            return [" ".join(("max_lateness_ns=%d" % (int(t.split("=", 1)[1]) + 1)) if t.startswith("max_lateness_ns=")
++                             else t for t in l.split(" ")) if l.startswith("SUMMARY ") else l for l in body]
++        inp["body_hook"][key] = hook
++        return "FULL-DIFF", key, " diff:SUMMARY/SUMMARY "
++    if name == "full-exception":   # T-16 (R357 item 4): a listed exception that is not one
++        key, _ = first_key(inp, sm, lambda k, b: k not in FULL_EXCEPTIONS)
++        inp["full_exceptions"] = dict(FULL_EXCEPTIONS)
++        inp["full_exceptions"][key] = "diff:TRACE/STALL"
++        return "FULL-EXCEPTION", key, "is SAME, expected diff:TRACE/STALL"
++    if name == "scenario-key":   # T-16 (R357 item 4): a SCENARIO value only SCENARIO compares
++        key, _ = first_key(inp, sm, lambda k, b: listing.describe(b).get("form") in ("T-03b", "T-07")
++                           and any(l.startswith("SCENARIO ") and " brake_mm_s2=" in l for l in b))
++
++        def hook(body):
++            return [" ".join(("brake_mm_s2=%d" % (int(t.split("=", 1)[1]) + 1)) if t.startswith("brake_mm_s2=")
++                             else t for t in l.split(" ")) if l.startswith("SCENARIO ") else l for l in body]
++        inp["body_hook"][key] = hook
++        return "SCENARIO-DIFF", key, " (recorded ["
+@@ -456,0 +609 @@
++    out.pop("full_exceptions", None)
+@@ -473,0 +627,2 @@
++        if any(k.startswith("GIT_") for k in os.environ):
++            raise listing.Bad("a GIT_* variable is set (R43)")
+@@ -475,2 +630,4 @@
+-        with open(MODEL, "rb") as f:
+-            model_bytes = f.read()
++        if os.path.lexists(OUT):
++            shutil.rmtree(OUT)
++        os.makedirs(OUT)
++        cmd = build(INCLUDE, os.path.join(OUT, "sim_replay"))
+@@ -484,2 +641,4 @@
+-    print("identity: model tests/host/sim_model.py (working tree), %d bytes, sha256 %s" % (
+-        len(model_bytes), hashlib.sha256(model_bytes).hexdigest()))
++    for name in sorted(os.listdir(INCLUDE)):
++        print("identity: target/include/%s (working tree) sha256 %s" % (name, sha(os.path.join(INCLUDE, name))))
++    print("identity: tests/host/sim_replay.c (working tree) sha256 %s" % sha(REPLAY_C))
++    print("identity: sim_replay built: %s" % cmd)
+@@ -488 +647 @@
+-        fails, line, _ = judge(inp, load_model(), True)
++        fails, line, _ = judge(inp, None, True)
+@@ -496,2 +655,6 @@
+-            sm = load_model()
+-            ran = mutate(sm, name)
++            try:
++                fname, mcmd = mutate(name)
++            except (listing.Bad, OSError) as e:
++                print("MUTANT %s: could not be made: %s; UNEXPECTED" % (name, e))
++                allok = False
++                continue
+@@ -500 +663 @@
+-            fails, line, _ = judge(s, sm, False)
++            fails, line, _ = judge(s, None, False)
+@@ -505 +668 @@
+-            ok = len(ran) > 0 and ((not fails) if want_pass else tags.get("NOT-SAME", 0) > 0)
++            ok = (not fails) if want_pass else tags.get("NOT-SAME", 0) > 0
+@@ -507,2 +670,2 @@
+-            print("MUTANT %s: changed code ran %d times; expected %s; got %s, failures by tag %s; %s" % (
+-                name, len(ran), "IDENTITY=PASS" if want_pass else "a NOT-SAME failure", line.split(" ", 1)[0],
++            print("MUTANT %s: anchor once in %s, replaced; %s; expected %s; got %s, failures by tag %s; %s" % (
++                name, fname, mcmd, "IDENTITY=PASS" if want_pass else "a NOT-SAME failure", line.split(" ", 1)[0],
+@@ -518 +681 @@
+-        sm = load_model()
++        sm = None

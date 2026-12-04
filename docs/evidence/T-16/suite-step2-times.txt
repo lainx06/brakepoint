@@ -1,0 +1,14 @@
+host_start=2026-12-04T03:29:02Z host_end=2026-12-04T03:41:58Z hero_end=2026-12-04T03:42:07Z
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+docs/evidence/T-16/identity.py: OK
+docs/evidence/T-16/rules_map.py: OK
+docs/evidence/T-16/step2/identity.txt: OK
+docs/evidence/T-16/step2/identity-seeds.txt: OK
+docs/evidence/T-16/step2/identity-mutants.txt: OK
+docs/evidence/T-16/step2/identity-vs-t15.diff: OK
+docs/evidence/T-16/step2/rules-map.txt: OK
+docs/evidence/T-16/step2/rules-map-planted.txt: OK
+docs/evidence/T-16/step2/notes.md: OK
+check rc=0
+r305: kernel log lines 525, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0
