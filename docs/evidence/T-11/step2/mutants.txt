@@ -1,0 +1,192 @@
+$ env -i PATH=/usr/bin:/bin HOME="$HOME" TMPDIR="$TMPDIR" python3 -I -B docs/evidence/T-11/step2/mutants.py
+T-11 step 2 check mutants, 2026-12-04T23:02:13Z
+HEAD cdc2e28268fe61b91959dfbf4fe6f5b79724b7c5 branch plant-2d
+$ git status --porcelain -- (the step's files)
+ M target/include/sim_core.h
+ M target/include/sim_scenario.h
+ M target/sim/simd.c
+?? docs/evidence/T-11/step2/checks.sh
+?? docs/evidence/T-11/step2/mutants.py
+?? tests/host/t11_motor_host.c
+?? tests/host/test_t11_motor.py
+?? tests/host/test_t11_simd_source.py
+$ sha256sum (each input; a missing file says so)
+4a2601cdcf3d1726bfe3274df46533fde2dfd42bdc427e2f714a0fa9b72a8a62  target/include/sim_core.h
+47669344512957017c315462bb31805beb3be35da43a2a46b2d35a77c0e53c54  target/include/sim_scenario.h
+8d80796efb1d0122642a9c974509a4a0051ca495b94a6cc6d9bb1700985149b2  target/include/sim_motor.h
+c6b9b9b086cbf622c130eb8542d4f64a8c6178af2aa44398f061558a37c1e07c  target/include/sim_scan.h
+0f02028d7596a71ea77114678a2be365599b1715fd71acb2797a4e2308d07fc4  target/sim/simd.c
+1668414779577a25b6d719d61293955372bfe59aed2730683ed765371606abde  tests/host/t11_motor_host.c
+7ba6eec749b88f2b575cafeb34e876d5c89f7c42a77585e88986b20f7d28b6b0  tests/host/test_t11_motor.py
+cff0d04cc216159a19d59d763baccfa6753bb5eee96a388a5c286236862e013f  tests/host/test_t11_simd_source.py
+c7daa5dc75cb6cc7f2d8502082ee2e79796c22573abf49a7373bd386c282a9ac  docs/evidence/T-11/step2/checks.sh
+1bd49bf2c6dc3857e29862bee5dadaa8c4a5a6defd77814af6aa5b9826eaf828  docs/evidence/T-11/step2/mutants.py
+
+mutants: working tree target/include/sim_core.h sha256 4a2601cdcf3d1726bfe3274df46533fde2dfd42bdc427e2f714a0fa9b72a8a62
+mutants: working tree target/include/sim_scenario.h sha256 47669344512957017c315462bb31805beb3be35da43a2a46b2d35a77c0e53c54
+control: the unmutated copy, every named test
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_motor.py -k TestContract4.test_c1_sixteen_bytes_is_size
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_motor.py -k TestContract4.test_c2_contract4_bytes_equal_the_old_core
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_motor.py -k TestEvents3.test_e1_yaw_after_each_event_over_a_wrapped_ring
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_motor.py -k TestEvents3.test_e2_fewer_than_64
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_motor.py -k TestRules.test_a1_attached_only_in_a_contract5_2d_run
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_motor.py -k TestRules.test_d1_sizes
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_motor.py -k TestRules.test_k1_client_line_for_the_scan
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_motor.py -k TestRules.test_k2_launch_prints_the_prefix
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_motor.py -k TestRules.test_p1_prefix_grammar
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_motor.py -k TestScan.test_n1_header_beam16_and_latency
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_motor.py -k TestScan.test_n2_ranges_are_the_reported_scan
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_motor.py -k TestStatus3.test_s1_fields
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_motor.py -k TestWriteOrder.test_w1_1d
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_motor.py -k TestWriteOrder.test_w2_2d
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_motor.py -k TestWriteOrder.test_w5_accepts
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+control: ok
+m-w1 (a contract-5 write of 17 bytes passes the size check): target/include/sim_core.h sha256 5a9a68a7b46249f4e49e91658d0e709077e2b3340f62f89dee7951ce9c8b908e
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_motor.py -k TestWriteOrder.test_w1_1d
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: W1: size17: ['EPROTO MAGIC'], expected 'EMSGSIZE SIZE'
+    FAIL blocks with the named tag 'W1': 1
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_motor.py -k TestWriteOrder.test_w2_2d
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: W2: size17: ['EPROTO MAGIC'], expected 'EMSGSIZE SIZE'
+    FAIL blocks with the named tag 'W2': 1
+m-w1: CAUGHT by test_t11_motor TestWriteOrder.test_w1_1d, test_t11_motor TestWriteOrder.test_w2_2d
+m-w2 (a 16-byte command of any version is taken as version 2): target/include/sim_core.h sha256 a089dce5adad3cde0911da3a925fecf143a2e2df051957935e01a8f5d4d5eafe
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_motor.py -k TestWriteOrder.test_w1_1d
+    exit 1, ran 1, not ok, FAIL blocks 2, ERROR blocks 0
+    first FAIL message: W1: version16-1: ['EINVAL VELOCITY'], expected 'EPROTO VERSION'
+    FAIL blocks with the named tag 'W1': 2
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_motor.py -k TestWriteOrder.test_w2_2d
+    exit 1, ran 1, not ok, FAIL blocks 2, ERROR blocks 0
+    first FAIL message: W2: version16-1: ['EINVAL VELOCITY'], expected 'EPROTO VERSION'
+    FAIL blocks with the named tag 'W2': 2
+m-w2: CAUGHT by test_t11_motor TestWriteOrder.test_w1_1d, test_t11_motor TestWriteOrder.test_w2_2d
+m-w3 (a version-1 command keeps the previous yaw rate): target/include/sim_core.h sha256 a383f5e166632b73c162f5fe6c9415c970e91458edef2b0e2e915842cc9d1387
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_motor.py -k TestWriteOrder.test_w5_accepts
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: W5: cmd_w after the accepts (a version-1 command's yaw rate is 0)
+    FAIL blocks with the named tag 'W5': 1
+m-w3: CAUGHT by test_t11_motor TestWriteOrder.test_w5_accepts
+m-s1 (status 3's heading is not copied): target/include/sim_core.h sha256 7970722983c69795c78e1598a1d6fcfad58b52f9b01a85547e0cae9051dc8bc8
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_motor.py -k TestStatus3.test_s1_fields
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: S1: the 2D fields are not tick 5's record: ['S3', '5', '3', '1000', '1', '1', '1', '0', '1', '0', '0', '0', '10001001', '10001001', '5', '1', '1', '0', '0', '2000', '109370400', '0', '1', '1', '2000',
+    FAIL blocks with the named tag 'S1': 1
+m-s1: CAUGHT by test_t11_motor TestStatus3.test_s1_fields
+m-s2 (status 3's age_max_ticks is 0): target/include/sim_core.h sha256 643d197d75dee12ed7cc68e0f95e3d5aae96e662716afd88824865343bfd38b2
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_motor.py -k TestStatus3.test_s1_fields
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: S1: 1d: cmd_w plant wmax accel brake age_max yaw_accel reserved: ['0', '0', '0', '0', '0', '0', '1000', '2000', '0', '0', '0']
+    FAIL blocks with the named tag 'S1': 1
+m-s2: CAUGHT by test_t11_motor TestStatus3.test_s1_fields
+m-e1 (events 3 gives each event the yaw rate before it): target/include/sim_core.h sha256 11e0e50c6e0a399f925c207232c249af95cc77a876e9841a51499096840f6013
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_motor.py -k TestEvents3.test_e1_yaw_after_each_event_over_a_wrapped_ring
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: E1: the yaw rates after the events
+    FAIL blocks with the named tag 'E1': 1
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_motor.py -k TestEvents3.test_e2_fewer_than_64
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: E2: type and yaw rate per event: [['v3', '10001000', '1', '1', '0', '0', '0', '0', '0'], ['v3', '10001001', '1', '2', '1', '100', '0', '0', '0'], ['v3', '20001002', '2', '3', '2', '100', '7', '-700', 
+    FAIL blocks with the named tag 'E2': 1
+m-e1: CAUGHT by test_t11_motor TestEvents3.test_e1_yaw_after_each_event_over_a_wrapped_ring, test_t11_motor TestEvents3.test_e2_fewer_than_64
+m-e2 (sim_record keeps no yaw rate): target/include/sim_core.h sha256 acec5d8fb90ee2347a9ef3beefb6da9fb9b14b4cbbd679c05252f26f18a45e54
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_motor.py -k TestEvents3.test_e1_yaw_after_each_event_over_a_wrapped_ring
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: E1: the yaw rates after the events
+    FAIL blocks with the named tag 'E1': 1
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_motor.py -k TestEvents3.test_e2_fewer_than_64
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: E2: type and yaw rate per event: [['v3', '10001000', '1', '1', '0', '0', '0', '0', '0'], ['v3', '10001001', '1', '2', '1', '100', '0', '0', '0'], ['v3', '20001002', '2', '3', '2', '100', '7', '-700', 
+    FAIL blocks with the named tag 'E2': 1
+m-e2: CAUGHT by test_t11_motor TestEvents3.test_e1_yaw_after_each_event_over_a_wrapped_ring, test_t11_motor TestEvents3.test_e2_fewer_than_64
+m-n1 (the scan reports the true scan): target/include/sim_core.h sha256 f4999437a33cf1aa2db8ac4d0a1a6b1f247dca01893185ab9e56b4f33b21a6e8
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_motor.py -k TestScan.test_n1_header_beam16_and_latency
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: N1: d-contact.scn tick 0: valid, measured_tick, beam 16 differ from the lidar
+    FAIL blocks with the named tag 'N1': 1
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_motor.py -k TestScan.test_n2_ranges_are_the_reported_scan
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: N2: d-aisle.scn tick 1364: not the tick's reported scan
+    FAIL blocks with the named tag 'N2': 1
+m-n1: CAUGHT by test_t11_motor TestScan.test_n1_header_beam16_and_latency, test_t11_motor TestScan.test_n2_ranges_are_the_reported_scan
+m-n2 (the scan is always valid): target/include/sim_core.h sha256 fb3c4b3151179ca380f6080e5b4aa4643dbbbc60adb2b624242255fc0f4c9013
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_motor.py -k TestScan.test_n1_header_beam16_and_latency
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: N1: d-aisle.scn tick 0: valid, measured_tick, beam 16 differ from the lidar
+    FAIL blocks with the named tag 'N1': 1
+m-n2: CAUGHT by test_t11_motor TestScan.test_n1_header_beam16_and_latency
+m-a1 (the scan is attached in a contract-5 run of the 1D form): target/include/sim_core.h sha256 972c806382828ae3c5c7b7a12324ebe67d73a3f90eb591081d6c408070e0bde0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_motor.py -k TestRules.test_a1_attached_only_in_a_contract5_2d_run
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: A1: 'attached 1\ncontract 5\n' for '000\nbrake_mm_s2=2000\ncontract_version=5\n'
+    FAIL blocks with the named tag 'A1': 1
+m-a1: CAUGHT by test_t11_motor TestRules.test_a1_attached_only_in_a_contract5_2d_run
+m-p1 (a prefix part of 17 characters): target/include/sim_core.h sha256 83202940ab6d52e7f7f6f066850143e1c311a1b0fc6b6b6ce8699859571ec6e9
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_motor.py -k TestRules.test_p1_prefix_grammar
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: P1: [['/aaaaaaaaaaaaaaaaa', '1']]
+    FAIL blocks with the named tag 'P1': 1
+m-p1: CAUGHT by test_t11_motor TestRules.test_p1_prefix_grammar
+m-p2 (a prefix of five parts): target/include/sim_core.h sha256 79e82d6a3a1043322ef2ec277848541e76fc292b1919a1b983e7fc27beb72333
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_motor.py -k TestRules.test_p1_prefix_grammar
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: P1: [['/a/b/c/d/e', '1']]
+    FAIL blocks with the named tag 'P1': 1
+m-p2: CAUGHT by test_t11_motor TestRules.test_p1_prefix_grammar
+m-k1 (a CLIENT line for the scan prints device=?): target/include/sim_core.h sha256 99728b075a4bf8231a4067f703e59272f6d642eca1ae8aaf3818bc9bac064721
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_motor.py -k TestRules.test_k1_client_line_for_the_scan
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: K1: ['CLIENT 3 device=? access=r pid=7 uid=0 gid=0 type=probe_t', 'CLIENT 4 device=lidar access=r pid=7 uid=0 gid=0 type=probe_t']
+    FAIL blocks with the named tag 'K1': 1
+m-k1: CAUGHT by test_t11_motor TestRules.test_k1_client_line_for_the_scan
+m-k2 (LAUNCH prints SIM_DEV_PREFIX whatever the prefix): target/include/sim_core.h sha256 ac5410aabad378d446a5b81fbb02be27608a55e59ba1f736e1243df5541facac
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_motor.py -k TestRules.test_k2_launch_prints_the_prefix
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: K2: 'LAUNCH prefix=/dev/sim contract=5 plant=2d'
+    FAIL blocks with the named tag 'K2': 1
+m-k2: CAUGHT by test_t11_motor TestRules.test_k2_launch_prints_the_prefix
+m-d1 (a line that starts with contract_version=5 counts as the line): target/include/sim_scenario.h sha256 9cf312957307232a2a7fe253b0e223e7f3c3acd98237f324aa7d31804631851a
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_motor.py -k TestRules.test_d1_sizes
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: D1: 4097 bytes, '0\n#\ncontract_version=5x\n': "ERR line 10: contract_version='5x' is not 4 or 5 (bad_contract_version, OR13)"
+    FAIL blocks with the named tag 'D1': 1
+m-d1: CAUGHT by test_t11_motor TestRules.test_d1_sizes
+m-d2 (the 16384-byte limit is 32768): target/include/sim_scenario.h sha256 6b040a60076c71495c4d1a453cd29beaba2ac961e6d6df803c63f771966184f1
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_motor.py -k TestRules.test_d1_sizes
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: D1: 16385 bytes, '2000\ncontract_version=5\n': 'OK'
+    FAIL blocks with the named tag 'D1': 1
+m-d2: CAUGHT by test_t11_motor TestRules.test_d1_sizes
+m-c1 (a contract-4 write of 16 bytes passes the size check (version 4's own rule)): target/include/sim_core.h sha256 b21558295018a8bd0b56c00d74dfc770c51c8cc274242e8011d92f409cc845c4
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_motor.py -k TestContract4.test_c1_sixteen_bytes_is_size
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: C1: ['EPROTO VERSION']
+    FAIL blocks with the named tag 'C1': 1
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_motor.py -k TestContract4.test_c2_contract4_bytes_equal_the_old_core
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: C2: the version-4 replies and trace differ from ebb52d2's core
+    FAIL blocks with the named tag 'C2': 1
+m-c1: CAUGHT by test_t11_motor TestContract4.test_c1_sixteen_bytes_is_size, test_t11_motor TestContract4.test_c2_contract4_bytes_equal_the_old_core
+m-c2 (the version-2 status's mode moves in a contract-5 run (version 4's own reply)): target/include/sim_core.h sha256 07fb05ceb26d88c552bdc79f14d3ff5314f87968e0f25afcbb546d6f2bef6cf5
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_motor.py -k TestContract4.test_c2_contract4_bytes_equal_the_old_core
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: C2: the version-4 replies and trace differ from ebb52d2's core
+    FAIL blocks with the named tag 'C2': 1
+m-c2: CAUGHT by test_t11_motor TestContract4.test_c2_contract4_bytes_equal_the_old_core
+MUTANTS=PASS caught=18/18 control=ok
+exit=0

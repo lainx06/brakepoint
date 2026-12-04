@@ -69,10 +69,12 @@
 #define SIM_DEV_CTL 2u                         /* DENIED: /dev/sim/ctl */
 #define SIM_DEV_LIDAR 3u                       /* CLIENT (T-03c, R115): /dev/sim/lidar */
 #define SIM_DEV_LOG 4u                         /* CLIENT: /dev/sim/log (a CLIENT line's device is motor, lidar or log) */
+#define SIM_DEV_SCAN 5u                        /* T-11: CLIENT: /dev/sim/scan (a contract-5 run of the 2D form) */
 #define SIM_ACC_R 1u                           /* CLIENT: the access the open asked for, read */
 #define SIM_ACC_W 2u                           /* CLIENT: write (both bits: rw; neither, as a stat: none, R131) */
 #define SIM_TR_HAS_CLIENT 1                    /* this core records CLIENT lines (lets a harness build against older cores) */
 #define SIM_DEV_PREFIX "/dev/sim"              /* T-07 (R326 item 3): the one prefix simd attaches its devices under */
+#define SIM_PREFIX_MAX 48u                     /* T-11 (D6.6 (a)): a mount prefix's length at most (sim_prefix_ok) */
 /* T-16: the 2D plant's constants (docs/scenario-format.md:258-279, "Numbers ..." and "Constants") */
 #define SIM_Q30 ((int64_t)1 << 30)             /* 2^30: a quarter turn of a binary angle, and 1.0 in Q30 */
 #define SIM_HALF_PI_Q30 ((int64_t)1686629713)  /* pi/2 x 2^30, rounded to the nearest integer */
@@ -230,6 +232,10 @@ struct sim {
     uint32_t goal_reached;
     uint64_t goal_tick;              /* the goal's first tick, when goal_reached */
     struct sim_tick2d_rec *rec2d;    /* ticks_total + 1 2D records from the caller (sim_full_scan); NULL: beam 16 */
+    /* T-11: the commanded yaw rate when each event of evlog's ring was recorded (sim_record), for the version-3
+     * events reply (sim_events3_copy); and the mount prefix LAUNCH prints (NULL: SIM_DEV_PREFIX; simd's --prefix). */
+    int32_t ev_cmd_w[SIM_MOTOR_EVENT_RING];
+    const char *prefix;
 };
 
 static inline const char *sim_state_name(uint32_t s)
@@ -669,6 +675,7 @@ static inline void sim_record(struct sim *s, uint32_t type, uint32_t seq, uint32
     e->seq = seq;
     e->velocity_mm_s = s->st.commanded_velocity_mm_s;
     e->reason = reason;
+    s->ev_cmd_w[s->evlog.total % SIM_MOTOR_EVENT_RING] = s->cmd_w_mrad_s;   /* T-11: for sim_events3_copy */
     s->evlog.total++;
 }
 
@@ -1185,6 +1192,185 @@ static inline void sim_lidar_read(const struct sim *s, struct sim_lidar_reading 
     r->valid = t->rep_valid;
     r->measured_tick = t->rep_tick;
     r->range_mm = t->range_rep_mm;
+}
+
+/* ---- contract version 5 (T-11; docs/device-contract.md, the sections "new in v5") ----------------------------- */
+
+/* T-11 (D6.5 (a), R366 item 2): /dev/sim/scan is attached in a contract-5 run of the 2D form only. */
+static inline int sim_scan_attached(const struct sim_scenario *sc)
+{
+    return sc->contract_version == 5u && sc->plant_2d != 0u;
+}
+
+/* T-11 (D6.6 (a); docs/device-contract.md, "The mount prefix"): 1 when p is a mount prefix: 2 to 48 characters, '/'
+ * then one to four parts of a lower-case letter and up to 15 lower-case letters, digits or '_', joined by '/'. */
+static inline int sim_prefix_ok(const char *p)
+{
+    size_t n = 0;
+    unsigned parts = 0, len = 0;
+
+    if (p == NULL || p[0] != '/') {
+        return 0;
+    }
+    for (n = 1; p[n] != '\0'; n++) {
+        char c = p[n];
+
+        if (n >= SIM_PREFIX_MAX) {
+            return 0;
+        }
+        if (c == '/') {
+            if (len == 0) {
+                return 0;
+            }
+            len = 0;
+            continue;
+        }
+        if (len == 0) {
+            if (c < 'a' || c > 'z') {
+                return 0;
+            }
+            parts++;
+        } else if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_')) {
+            return 0;
+        }
+        if (++len > 16u) {
+            return 0;
+        }
+    }
+    return n >= 2 && len > 0 && parts >= 1 && parts <= 4;
+}
+
+/* Validation steps 1-2 of a contract-5 run, before the payload is read: EXPIRED, then SIZE unless 12 or 16 bytes. */
+static inline int sim_rule_cmd_precheck5(struct sim *s, size_t nbytes)
+{
+    if (s->st.state == SIM_MOTOR_EXPIRED) {
+        return sim_reject(s, SIM_MOTOR_REASON_EXPIRED, 0, ETIMEDOUT);
+    }
+    if (nbytes != sizeof(struct sim_motor_cmd) && nbytes != sizeof(struct sim_motor_cmd2)) {
+        return sim_reject(s, SIM_MOTOR_REASON_SIZE, 0, EMSGSIZE);
+    }
+    return 0;
+}
+
+/* Validation steps 3-7 of a contract-5 run's command version 2, then acceptance, through T-16's rule unchanged: it
+ * is handed a version-1 view whose version is SIM_MOTOR_VERSION exactly when c2's is SIM_MOTOR_VERSION2 (else 0,
+ * which VERSION refuses), so the order is MAGIC, VERSION, VELOCITY, YAW, SEQ and one copy of the rules decides both. */
+static inline int sim_rule_cmd_apply2(struct sim *s, const struct sim_motor_cmd2 *c2)
+{
+    struct sim_motor_cmd c;
+
+    c.magic = c2->magic;
+    c.version = c2->version == SIM_MOTOR_VERSION2 ? (uint16_t)SIM_MOTOR_VERSION : (uint16_t)0;
+    c.seq = c2->seq;
+    c.velocity_mm_s = c2->velocity_mm_s;
+    return sim_rule_cmd_apply_yaw(s, &c, c2->yaw_rate_mrad_s);
+}
+
+/* A contract-5 run's command of nbytes (12 or 16, after sim_rule_cmd_precheck5) in buf: version 1 is a command with
+ * yaw rate 0. */
+static inline int sim_rule_cmd_apply5(struct sim *s, const void *buf, size_t nbytes)
+{
+    struct sim_motor_cmd c;
+    struct sim_motor_cmd2 c2;
+
+    if (nbytes == sizeof c2) {
+        memcpy(&c2, buf, sizeof c2);
+        return sim_rule_cmd_apply2(s, &c2);
+    }
+    memcpy(&c, buf, sizeof c);
+    return sim_rule_cmd_apply_yaw(s, &c, 0);
+}
+
+/* The status version 3 reply (152 bytes): version 2's fields as sim_status_copy gives them, struct_version 3, then
+ * the 2D state at the end of the current tick's rules (0 in the 1D form) and the run's limits (D6.8 (d)). */
+static inline void sim_status3_copy(const struct sim *s, struct sim_motor_status3 *out)
+{
+    struct sim_motor_status v2;
+
+    sim_status_copy(s, &v2);
+    memset(out, 0, sizeof *out);
+    memcpy(out, &v2, sizeof v2);
+    out->struct_version = SIM_MOTOR_STRUCT_VERSION3;
+    out->cmd_w_mrad_s = s->cmd_w_mrad_s;
+    out->plant = s->sc.plant_2d != 0u ? 1u : 0u;
+    if (out->plant) {
+        out->w = (int32_t)s->w;
+        out->heading = s->theta;
+        out->y_um = s->y_um;
+        out->wmax_mrad_s = SIM_MOTOR_WMAX;
+        out->yaw_accel_mrad_s2 = s->sc.yaw_accel_mrad_s2;
+    }
+    out->accel_mm_s2 = s->sc.accel_mm_s2;
+    out->brake_mm_s2 = s->sc.brake_mm_s2;
+    out->age_max_ticks = s->sc.lidar_latency_ticks;
+}
+
+/* The events version 3 reply (2576 bytes): sim_events_copy's events, each with the commanded yaw rate after it. Every
+ * rule that changes cmd_w does so right after it records its event (open, close, expiry: 0; an accept: the command's
+ * yaw rate; a reject changes nothing), so the value after event i is the value sim_record kept at event i + 1, and
+ * after the newest event it is the current one (simd answers no devctl after the run's end). */
+static inline void sim_events3_copy(const struct sim *s, struct sim_motor_events3 *out)
+{
+    uint64_t count = s->evlog.total < SIM_MOTOR_EVENT_RING ? s->evlog.total : SIM_MOTOR_EVENT_RING;
+    uint64_t first = s->evlog.total - count;
+
+    memset(out, 0, sizeof *out);
+    out->total = s->evlog.total;
+    out->count = (uint32_t)count;
+    out->struct_version = SIM_MOTOR_STRUCT_VERSION3;
+    for (uint64_t i = 0; i < count; i++) {
+        const struct sim_motor_event *e = &s->evlog.ev[(first + i) % SIM_MOTOR_EVENT_RING];
+
+        out->ev[i].t_ns = e->t_ns;
+        out->ev[i].tick = e->tick;
+        out->ev[i].type = e->type;
+        out->ev[i].seq = e->seq;
+        out->ev[i].velocity_mm_s = e->velocity_mm_s;
+        out->ev[i].reason = e->reason;
+        out->ev[i].yaw_rate_mrad_s = i + 1 < count ? s->ev_cmd_w[(first + i + 1) % SIM_MOTOR_EVENT_RING] :
+                                                     s->cmd_w_mrad_s;
+    }
+}
+
+/* T-11 (D6.5 (a)): the scan reported during the current tick, from the full scan's records (a 2D run's; with none,
+ * an invalid scan): its valid and measured tick are the lidar reading's, beam 16 is that reading's range. */
+static inline void sim_scan_read(const struct sim *s, struct sim_scan_reading *r)
+{
+    const struct sim_tick_rec *t = &s->rec[s->tick];
+
+    memset(r, 0, sizeof *r);
+    r->magic = SIM_SCAN_MAGIC;
+    r->version = SIM_SCAN_VERSION;
+    r->beams = SIM_SCAN_BEAMS;
+    r->bearing0 = SIM_SCAN_BEARING0;
+    r->step = SIM_SCAN_STEP;
+    for (uint32_t i = 0; i < SIM_SCAN_BEAMS; i++) {
+        r->range_mm[i] = s->rec2d != NULL ? s->rec2d[s->tick].rep_mm[i] : SIM_SCAN_MAX_MM;
+    }
+    if (s->rec2d != NULL) {
+        r->valid = t->rep_valid;
+        r->measured_tick = t->rep_tick;
+    }
+}
+
+/* The contract-5 write path's public wrappers, at wall time `now`: the rule, then the stamp (as sim_cmd_precheck and
+ * sim_cmd_apply for a contract-4 run). */
+static inline int sim_cmd_precheck5(struct sim *s, size_t nbytes, uint64_t now)
+{
+    uint64_t ev0 = s->evlog.total;
+    int r = sim_rule_cmd_precheck5(s, nbytes);
+
+    sim_stamp(s, now, ev0);
+    return r;
+}
+
+static inline int sim_cmd_apply5(struct sim *s, const void *buf, size_t nbytes, uint64_t now)
+{
+    uint64_t ev0 = s->evlog.total;
+    int r = sim_rule_cmd_apply5(s, buf, nbytes);
+
+    sim_stamp(s, now, ev0);
+    return r;
 }
 
 /*
@@ -1748,7 +1934,8 @@ static inline unsigned sim_contract_version(const struct sim_scenario *sc)
 /* T-07 (D8.7 (a), R326 item 3): the new form's launch record, printed right after the head, before tick 0. */
 static inline void sim_print_launch(FILE *f, const struct sim *s)
 {
-    fprintf(f, "LAUNCH prefix=%s contract=%u plant=%s\n", SIM_DEV_PREFIX, sim_contract_version(&s->sc),
+    fprintf(f, "LAUNCH prefix=%s contract=%u plant=%s\n", s->prefix != NULL ? s->prefix : SIM_DEV_PREFIX,
+            sim_contract_version(&s->sc),
             s->sc.plant_2d ? "2d" : "1d");   /* T-17 (D8.7 (a)): plant=2d for a 2D file */
 }
 
@@ -1878,7 +2065,7 @@ static inline void sim_print_trace(const struct sim *s, FILE *f, const char *lab
             } else if (e->kind == SIM_TR_CLIENT) {   /* T-03c (R115) */
                 fprintf(f, "CLIENT %llu device=%s access=%s pid=%d uid=%d gid=%d type=%s\n", (unsigned long long)k,
                         e->device == SIM_DEV_MOTOR ? "motor" : e->device == SIM_DEV_LIDAR ? "lidar" :
-                        e->device == SIM_DEV_LOG ? "log" : "?",
+                        e->device == SIM_DEV_LOG ? "log" : e->device == SIM_DEV_SCAN ? "scan" : "?",
                         e->access == (SIM_ACC_R | SIM_ACC_W) ? "rw" : e->access == SIM_ACC_W ? "w" :
                         e->access == SIM_ACC_R ? "r" : e->access == 0u ? "none" : "?", (int)e->pgid, (int)e->cuid,
                         (int)e->cgid, e->dtype);   /* R131 #1: a granted connect with neither read nor write: none */

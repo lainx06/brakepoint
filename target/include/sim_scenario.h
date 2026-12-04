@@ -54,6 +54,7 @@
 #define SIM_LIMIT_MIN_MM_S2 10u
 #define SIM_LIMIT_MAX_MM_S2 20000u
 #define SIM_SCENARIO_MAX_BYTES 4096u
+#define SIM_SCENARIO_V5_MAX_BYTES 16384u   /* T-11 (D7.4 (a)): a file with the line contract_version=5 */
 #define SIM_LINE_MAX 120u
 #define SIM_APPEAR_NONE UINT32_MAX         /* person_appear_tick=none */
 #define SIM_F4_NONE UINT32_MAX             /* f4_at_tick=none (T-03b): no F4 declared */
@@ -238,6 +239,24 @@ static inline int sim_fault_span_ok(uint32_t at, uint32_t ticks, uint32_t ticks_
     return ticks == SIM_TICKS_TO_END || (ticks <= ticks_total && (uint64_t)at + ticks <= ticks_total);
 }
 
+/* T-11 (D7.4 (a)): 1 when a line of buf[0 .. len) is exactly want (a comment line starts with '#', so a
+ * commented-out key is not one). */
+static inline int sim_scenario_has_line(const char *buf, size_t len, const char *want)
+{
+    size_t w = strlen(want), pos = 0;
+
+    while (pos < len) {
+        const char *nl = memchr(buf + pos, '\n', len - pos);
+        size_t end = nl != NULL ? (size_t)(nl - buf) : len;
+
+        if (end - pos == w && memcmp(buf + pos, want, w) == 0) {
+            return 1;
+        }
+        pos = end + 1;
+    }
+    return 0;
+}
+
 /*
  * Parse buf[0 .. len). Returns 0 and fills *sc; otherwise returns 1 and writes the reason (with the line number when
  * there is one) to err.
@@ -258,7 +277,11 @@ static inline int sim_scenario_parse(const char *buf, size_t len, struct sim_sce
         snprintf(err, errlen, "the file is empty");
         return 1;
     }
-    if (len > SIM_SCENARIO_MAX_BYTES) {
+    if (len > SIM_SCENARIO_V5_MAX_BYTES) {   /* T-11 (D7.4 (a)): 16384 bytes at most in any file */
+        snprintf(err, errlen, "the file is over %u bytes", SIM_SCENARIO_V5_MAX_BYTES);
+        return 1;
+    }
+    if (len > SIM_SCENARIO_MAX_BYTES && !sim_scenario_has_line(buf, len, "contract_version=5")) {
         snprintf(err, errlen, "the file is over %u bytes", SIM_SCENARIO_MAX_BYTES);
         return 1;
     }

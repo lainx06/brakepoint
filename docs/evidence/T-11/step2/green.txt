@@ -1,0 +1,69 @@
+T-11 step 2 record green, 2026-12-04T22:59:28Z
+HEAD cdc2e28268fe61b91959dfbf4fe6f5b79724b7c5 branch plant-2d
+$ git status --porcelain -- (the step's files)
+ M target/include/sim_core.h
+ M target/include/sim_scenario.h
+ M target/sim/simd.c
+?? docs/evidence/T-11/step2/record.sh
+?? tests/host/t11_motor_host.c
+?? tests/host/test_t11_motor.py
+?? tests/host/test_t11_simd_source.py
+$ sha256sum (each input; a missing file says so)
+4a2601cdcf3d1726bfe3274df46533fde2dfd42bdc427e2f714a0fa9b72a8a62  target/include/sim_core.h
+47669344512957017c315462bb31805beb3be35da43a2a46b2d35a77c0e53c54  target/include/sim_scenario.h
+8d80796efb1d0122642a9c974509a4a0051ca495b94a6cc6d9bb1700985149b2  target/include/sim_motor.h
+c6b9b9b086cbf622c130eb8542d4f64a8c6178af2aa44398f061558a37c1e07c  target/include/sim_scan.h
+0f02028d7596a71ea77114678a2be365599b1715fd71acb2797a4e2308d07fc4  target/sim/simd.c
+1668414779577a25b6d719d61293955372bfe59aed2730683ed765371606abde  tests/host/t11_motor_host.c
+7ba6eec749b88f2b575cafeb34e876d5c89f7c42a77585e88986b20f7d28b6b0  tests/host/test_t11_motor.py
+cff0d04cc216159a19d59d763baccfa6753bb5eee96a388a5c286236862e013f  tests/host/test_t11_simd_source.py
+2812fe7efdc06faaff7adb17d9ac7a02fc2e905ba4c8d3e346a05341eed33e7e  tests/host/test_simd_source.py
+c9064b3589170f959e4eff4905e741381a2e76391b00250cc042ab31a95d3a06  docs/evidence/T-11/step2/record.sh
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_motor.py
+test_c1_sixteen_bytes_is_size (test_t11_motor.TestContract4.test_c1_sixteen_bytes_is_size) ... ok
+test_c2_contract4_bytes_equal_the_old_core (test_t11_motor.TestContract4.test_c2_contract4_bytes_equal_the_old_core) ... ok
+test_e1_yaw_after_each_event_over_a_wrapped_ring (test_t11_motor.TestEvents3.test_e1_yaw_after_each_event_over_a_wrapped_ring) ... ok
+test_e2_fewer_than_64 (test_t11_motor.TestEvents3.test_e2_fewer_than_64) ... ok
+test_a1_attached_only_in_a_contract5_2d_run (test_t11_motor.TestRules.test_a1_attached_only_in_a_contract5_2d_run) ... ok
+test_d1_sizes (test_t11_motor.TestRules.test_d1_sizes) ... ok
+test_k1_client_line_for_the_scan (test_t11_motor.TestRules.test_k1_client_line_for_the_scan) ... ok
+test_k2_launch_prints_the_prefix (test_t11_motor.TestRules.test_k2_launch_prints_the_prefix) ... ok
+test_p1_prefix_grammar (test_t11_motor.TestRules.test_p1_prefix_grammar) ... ok
+test_n1_header_beam16_and_latency (test_t11_motor.TestScan.test_n1_header_beam16_and_latency) ... ok
+test_n2_ranges_are_the_reported_scan (test_t11_motor.TestScan.test_n2_ranges_are_the_reported_scan) ... ok
+test_n3_f6_repeats (test_t11_motor.TestScan.test_n3_f6_repeats) ... ok
+test_n4_no_records_is_invalid (test_t11_motor.TestScan.test_n4_no_records_is_invalid) ... ok
+test_s1_fields (test_t11_motor.TestStatus3.test_s1_fields) ... ok
+test_w1_1d (test_t11_motor.TestWriteOrder.test_w1_1d) ... ok
+test_w2_2d (test_t11_motor.TestWriteOrder.test_w2_2d) ... ok
+test_w3_expired_first (test_t11_motor.TestWriteOrder.test_w3_expired_first) ... ok
+test_w4_reject_seq_is_the_commands (test_t11_motor.TestWriteOrder.test_w4_reject_seq_is_the_commands) ... ok
+test_w5_accepts (test_t11_motor.TestWriteOrder.test_w5_accepts) ... ok
+test_w6_cmd_w_to_zero (test_t11_motor.TestWriteOrder.test_w6_cmd_w_to_zero) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 1.736s
+
+OK
+exit=0
+
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_simd_source.py
+test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) ... ok
+test_m2_the_wrapper_rules_fail_on_a_planted_core (test_t11_simd_source.TestT11SimdSource.test_m2_the_wrapper_rules_fail_on_a_planted_core) ... ok
+test_v1_write_path (test_t11_simd_source.TestT11SimdSource.test_v1_write_path) ... ok
+test_v2_devctl (test_t11_simd_source.TestT11SimdSource.test_v2_devctl) ... ok
+test_v3_scan_attach (test_t11_simd_source.TestT11SimdSource.test_v3_scan_attach) ... ok
+test_v4_scan_handlers (test_t11_simd_source.TestT11SimdSource.test_v4_scan_handlers) ... ok
+test_v5_no_io_and_wrappers (test_t11_simd_source.TestT11SimdSource.test_v5_no_io_and_wrappers) ... ok
+test_v6_prefix (test_t11_simd_source.TestT11SimdSource.test_v6_prefix) ... ok
+test_v7_scenario_read (test_t11_simd_source.TestT11SimdSource.test_v7_scenario_read) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.363s
+
+OK
+exit=0
+

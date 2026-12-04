@@ -1,0 +1,67 @@
+$ grep -rlE "#include \"(sim_core|sim_scenario|sim_motor|sim_scan|sim_marks)\.h\"" target --include=*.c | sort
+target/controllers/boundary_probe.c
+target/controllers/buggy-fast.c
+target/controllers/logblock.c
+target/controllers/plain.c
+target/controllers/reference.c
+target/controllers/unapproved_client.c
+target/runner/runner.c
+target/sim/simd.c
+target/tests/lab_test.c
+target/tests/log_client.c
+target/tests/prio_break.c
+target/tests/sim_client.c
+target/tests/sim_test.c
+$ env -i PATH=/usr/bin:/bin HOME="$HOME" bash --norc docs/evidence/T-11/compile-try.sh <the files above>
+T-11 step 2 check compile-try, 2026-12-04T23:01:52Z
+HEAD cdc2e28268fe61b91959dfbf4fe6f5b79724b7c5 branch plant-2d
+$ git status --porcelain -- (the step's files)
+ M target/include/sim_core.h
+ M target/include/sim_scenario.h
+ M target/sim/simd.c
+?? docs/evidence/T-11/compile-try.sh
+?? docs/evidence/T-11/step2/checks.sh
+?? tests/host/t11_motor_host.c
+?? tests/host/test_t11_motor.py
+?? tests/host/test_t11_simd_source.py
+$ sha256sum (each input; a missing file says so)
+4a2601cdcf3d1726bfe3274df46533fde2dfd42bdc427e2f714a0fa9b72a8a62  target/include/sim_core.h
+47669344512957017c315462bb31805beb3be35da43a2a46b2d35a77c0e53c54  target/include/sim_scenario.h
+8d80796efb1d0122642a9c974509a4a0051ca495b94a6cc6d9bb1700985149b2  target/include/sim_motor.h
+c6b9b9b086cbf622c130eb8542d4f64a8c6178af2aa44398f061558a37c1e07c  target/include/sim_scan.h
+0f02028d7596a71ea77114678a2be365599b1715fd71acb2797a4e2308d07fc4  target/sim/simd.c
+1668414779577a25b6d719d61293955372bfe59aed2730683ed765371606abde  tests/host/t11_motor_host.c
+7ba6eec749b88f2b575cafeb34e876d5c89f7c42a77585e88986b20f7d28b6b0  tests/host/test_t11_motor.py
+cff0d04cc216159a19d59d763baccfa6753bb5eee96a388a5c286236862e013f  tests/host/test_t11_simd_source.py
+c7daa5dc75cb6cc7f2d8502082ee2e79796c22573abf49a7373bd386c282a9ac  docs/evidence/T-11/step2/checks.sh
+1e966d0b3f8388e941f52c5c7bef698d5b6c572a3e854bed1f4b49aeddebb54f  docs/evidence/T-11/compile-try.sh
+
+compile-try: ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0
+compile-try: target/controllers/boundary_probe.c sha256 d665ea56c14af8c6d61ad194d922644c7c5eb9c20b2f42667d1ac68ee8fcc908
+compile-try: target/controllers/boundary_probe.c exit=0
+compile-try: target/controllers/buggy-fast.c sha256 c124d9371b3d9096aa42f42a68e4fc2d2acaa94564f8c049ea67c14e69a8c8cf
+compile-try: target/controllers/buggy-fast.c exit=0
+compile-try: target/controllers/logblock.c sha256 fe0a66e133cac7c455e902a1828b25e0ba7c3dcf64be8de2e44e4cbfac2c5cb8
+compile-try: target/controllers/logblock.c exit=0
+compile-try: target/controllers/plain.c sha256 4e9f5281a143bff4239eaba5b3684103609aeed277d909b5daec6ffd946f2f05
+compile-try: target/controllers/plain.c exit=0
+compile-try: target/controllers/reference.c sha256 4d74fd886959d4cdbc595a41bd15c09be048b0c3b3a24d9c3e3423e5130e9406
+compile-try: target/controllers/reference.c exit=0
+compile-try: target/controllers/unapproved_client.c sha256 4900ce02720c4fe65794d41e66ddb50408b755132c5b633a4177dc4eb8eded8d
+compile-try: target/controllers/unapproved_client.c exit=0
+compile-try: target/runner/runner.c sha256 456f03f76950cde5a666936fc53a4a983684e704674684cf9b9afeeb9ae8d3ab
+compile-try: target/runner/runner.c exit=0
+compile-try: target/sim/simd.c sha256 0f02028d7596a71ea77114678a2be365599b1715fd71acb2797a4e2308d07fc4
+compile-try: target/sim/simd.c exit=0
+compile-try: target/tests/lab_test.c sha256 1ff47a6e5cc56ba9b090899749c116dab95ca6434108763995ae65722830f03a
+compile-try: target/tests/lab_test.c exit=0
+compile-try: target/tests/log_client.c sha256 bfcd0fd8449b768f7cdbd232de142a1b18647762ef680eb905eb7b2684b4cc9f
+compile-try: target/tests/log_client.c exit=0
+compile-try: target/tests/prio_break.c sha256 504ae47883e50b7b3a82a358b6b3c59c2d61955c6e943fdd291ea1321901e68b
+compile-try: target/tests/prio_break.c exit=0
+compile-try: target/tests/sim_client.c sha256 1f5f305167dd0c26c0d1cab8757aec5414be2aa7f52cccb87e69cd9b2fed6c41
+compile-try: target/tests/sim_client.c exit=0
+compile-try: target/tests/sim_test.c sha256 d77ecf09d8c5818a330392718e401fef0fc88110a5270bba3c509662ceedb31d
+compile-try: target/tests/sim_test.c exit=0
+compile-try: overall=OK
+exit=0

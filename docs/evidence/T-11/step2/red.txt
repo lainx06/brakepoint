@@ -1,0 +1,1199 @@
+T-11 step 2 record red, 2026-12-04T22:59:18Z
+HEAD cdc2e28268fe61b91959dfbf4fe6f5b79724b7c5 branch plant-2d
+$ git status --porcelain -- (the step's files)
+?? docs/evidence/T-11/step2/record.sh
+?? tests/host/t11_motor_host.c
+?? tests/host/test_t11_motor.py
+?? tests/host/test_t11_simd_source.py
+$ sha256sum (each input; a missing file says so)
+6d524be749d21337eab99ecbdfe5637b3bb6dca56f46aa46c19c811dc536abc7  target/include/sim_core.h
+dcd6d52eaf332e4b6f44e1771c4ab0233705be42d4a049fb8458cbe0376b7e16  target/include/sim_scenario.h
+8d80796efb1d0122642a9c974509a4a0051ca495b94a6cc6d9bb1700985149b2  target/include/sim_motor.h
+c6b9b9b086cbf622c130eb8542d4f64a8c6178af2aa44398f061558a37c1e07c  target/include/sim_scan.h
+a54e2f3dcff8260d1b57f13ce8944aa921e94117f3d0c91baa43f6fa23386253  target/sim/simd.c
+1668414779577a25b6d719d61293955372bfe59aed2730683ed765371606abde  tests/host/t11_motor_host.c
+7ba6eec749b88f2b575cafeb34e876d5c89f7c42a77585e88986b20f7d28b6b0  tests/host/test_t11_motor.py
+cff0d04cc216159a19d59d763baccfa6753bb5eee96a388a5c286236862e013f  tests/host/test_t11_simd_source.py
+2812fe7efdc06faaff7adb17d9ac7a02fc2e905ba4c8d3e346a05341eed33e7e  tests/host/test_simd_source.py
+c9064b3589170f959e4eff4905e741381a2e76391b00250cc042ab31a95d3a06  docs/evidence/T-11/step2/record.sh
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_motor.py
+test_c1_sixteen_bytes_is_size (test_t11_motor.TestContract4.test_c1_sixteen_bytes_is_size) ... FAIL
+test_c2_contract4_bytes_equal_the_old_core (test_t11_motor.TestContract4.test_c2_contract4_bytes_equal_the_old_core) ... ok
+test_e1_yaw_after_each_event_over_a_wrapped_ring (test_t11_motor.TestEvents3.test_e1_yaw_after_each_event_over_a_wrapped_ring) ... FAIL
+test_e2_fewer_than_64 (test_t11_motor.TestEvents3.test_e2_fewer_than_64) ... FAIL
+test_a1_attached_only_in_a_contract5_2d_run (test_t11_motor.TestRules.test_a1_attached_only_in_a_contract5_2d_run) ... FAIL
+test_d1_sizes (test_t11_motor.TestRules.test_d1_sizes) ... FAIL
+test_k1_client_line_for_the_scan (test_t11_motor.TestRules.test_k1_client_line_for_the_scan) ... FAIL
+test_k2_launch_prints_the_prefix (test_t11_motor.TestRules.test_k2_launch_prints_the_prefix) ... FAIL
+test_p1_prefix_grammar (test_t11_motor.TestRules.test_p1_prefix_grammar) ... FAIL
+test_n1_header_beam16_and_latency (test_t11_motor.TestScan.test_n1_header_beam16_and_latency) ... FAIL
+test_n2_ranges_are_the_reported_scan (test_t11_motor.TestScan.test_n2_ranges_are_the_reported_scan) ... FAIL
+test_n3_f6_repeats (test_t11_motor.TestScan.test_n3_f6_repeats) ... FAIL
+test_n4_no_records_is_invalid (test_t11_motor.TestScan.test_n4_no_records_is_invalid) ... FAIL
+test_s1_fields (test_t11_motor.TestStatus3.test_s1_fields) ... FAIL
+test_w1_1d (test_t11_motor.TestWriteOrder.test_w1_1d) ... 
+  test_w1_1d (test_t11_motor.TestWriteOrder.test_w1_1d) (case='size11') ... FAIL
+  test_w1_1d (test_t11_motor.TestWriteOrder.test_w1_1d) (case='size13') ... FAIL
+  test_w1_1d (test_t11_motor.TestWriteOrder.test_w1_1d) (case='size15') ... FAIL
+  test_w1_1d (test_t11_motor.TestWriteOrder.test_w1_1d) (case='size17') ... FAIL
+  test_w1_1d (test_t11_motor.TestWriteOrder.test_w1_1d) (case='size0') ... FAIL
+  test_w1_1d (test_t11_motor.TestWriteOrder.test_w1_1d) (case='size24') ... FAIL
+  test_w1_1d (test_t11_motor.TestWriteOrder.test_w1_1d) (case='magic12') ... FAIL
+  test_w1_1d (test_t11_motor.TestWriteOrder.test_w1_1d) (case='magic16') ... FAIL
+  test_w1_1d (test_t11_motor.TestWriteOrder.test_w1_1d) (case='version12-2') ... FAIL
+  test_w1_1d (test_t11_motor.TestWriteOrder.test_w1_1d) (case='version12-0') ... FAIL
+  test_w1_1d (test_t11_motor.TestWriteOrder.test_w1_1d) (case='version16-1') ... FAIL
+  test_w1_1d (test_t11_motor.TestWriteOrder.test_w1_1d) (case='version16-3') ... FAIL
+  test_w1_1d (test_t11_motor.TestWriteOrder.test_w1_1d) (case='velocity12') ... FAIL
+  test_w1_1d (test_t11_motor.TestWriteOrder.test_w1_1d) (case='velocity12n') ... FAIL
+  test_w1_1d (test_t11_motor.TestWriteOrder.test_w1_1d) (case='velocity16') ... FAIL
+  test_w1_1d (test_t11_motor.TestWriteOrder.test_w1_1d) (case='velocity16n') ... FAIL
+  test_w1_1d (test_t11_motor.TestWriteOrder.test_w1_1d) (case='yaw+') ... FAIL
+  test_w1_1d (test_t11_motor.TestWriteOrder.test_w1_1d) (case='yaw-') ... FAIL
+  test_w1_1d (test_t11_motor.TestWriteOrder.test_w1_1d) (case='seq12') ... FAIL
+  test_w1_1d (test_t11_motor.TestWriteOrder.test_w1_1d) (case='seq16') ... FAIL
+test_w2_2d (test_t11_motor.TestWriteOrder.test_w2_2d) ... 
+  test_w2_2d (test_t11_motor.TestWriteOrder.test_w2_2d) (case='size11') ... FAIL
+  test_w2_2d (test_t11_motor.TestWriteOrder.test_w2_2d) (case='size13') ... FAIL
+  test_w2_2d (test_t11_motor.TestWriteOrder.test_w2_2d) (case='size15') ... FAIL
+  test_w2_2d (test_t11_motor.TestWriteOrder.test_w2_2d) (case='size17') ... FAIL
+  test_w2_2d (test_t11_motor.TestWriteOrder.test_w2_2d) (case='size0') ... FAIL
+  test_w2_2d (test_t11_motor.TestWriteOrder.test_w2_2d) (case='size24') ... FAIL
+  test_w2_2d (test_t11_motor.TestWriteOrder.test_w2_2d) (case='magic12') ... FAIL
+  test_w2_2d (test_t11_motor.TestWriteOrder.test_w2_2d) (case='magic16') ... FAIL
+  test_w2_2d (test_t11_motor.TestWriteOrder.test_w2_2d) (case='version12-2') ... FAIL
+  test_w2_2d (test_t11_motor.TestWriteOrder.test_w2_2d) (case='version12-0') ... FAIL
+  test_w2_2d (test_t11_motor.TestWriteOrder.test_w2_2d) (case='version16-1') ... FAIL
+  test_w2_2d (test_t11_motor.TestWriteOrder.test_w2_2d) (case='version16-3') ... FAIL
+  test_w2_2d (test_t11_motor.TestWriteOrder.test_w2_2d) (case='velocity12') ... FAIL
+  test_w2_2d (test_t11_motor.TestWriteOrder.test_w2_2d) (case='velocity12n') ... FAIL
+  test_w2_2d (test_t11_motor.TestWriteOrder.test_w2_2d) (case='velocity16') ... FAIL
+  test_w2_2d (test_t11_motor.TestWriteOrder.test_w2_2d) (case='velocity16n') ... FAIL
+  test_w2_2d (test_t11_motor.TestWriteOrder.test_w2_2d) (case='yaw+') ... FAIL
+  test_w2_2d (test_t11_motor.TestWriteOrder.test_w2_2d) (case='yaw-') ... FAIL
+  test_w2_2d (test_t11_motor.TestWriteOrder.test_w2_2d) (case='seq12') ... FAIL
+  test_w2_2d (test_t11_motor.TestWriteOrder.test_w2_2d) (case='seq16') ... FAIL
+test_w3_expired_first (test_t11_motor.TestWriteOrder.test_w3_expired_first) ... FAIL
+test_w4_reject_seq_is_the_commands (test_t11_motor.TestWriteOrder.test_w4_reject_seq_is_the_commands) ... FAIL
+test_w5_accepts (test_t11_motor.TestWriteOrder.test_w5_accepts) ... FAIL
+test_w6_cmd_w_to_zero (test_t11_motor.TestWriteOrder.test_w6_cmd_w_to_zero) ... FAIL
+
+======================================================================
+FAIL: test_c1_sixteen_bytes_is_size (test_t11_motor.TestContract4.test_c1_sixteen_bytes_is_size)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 231, in test_c1_sixteen_bytes_is_size
+    out = self.go("C1", V4, ["1 open", "1 write %s" % cmd2(1, 100, 0), "1 events"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: C1: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_e1_yaw_after_each_event_over_a_wrapped_ring (test_t11_motor.TestEvents3.test_e1_yaw_after_each_event_over_a_wrapped_ring)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 215, in test_e1_yaw_after_each_event_over_a_wrapped_ring
+    out = self.go("E1", V5_2D, ents)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: E1: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_e2_fewer_than_64 (test_t11_motor.TestEvents3.test_e2_fewer_than_64)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 223, in test_e2_fewer_than_64
+    out = self.go("E2", V5_2D, ["1 open", "1 write %s" % cmd2(1, 100, -700), "2 write %s" % cmd2(2, 100, 2001),
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: E2: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_a1_attached_only_in_a_contract5_2d_run (test_t11_motor.TestRules.test_a1_attached_only_in_a_contract5_2d_run)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 307, in test_a1_attached_only_in_a_contract5_2d_run
+    got = self.mode("A1", "attached", scen)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 106, in mode
+    prog = self.exe(tag, "new")
+           ^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: A1: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_d1_sizes (test_t11_motor.TestRules.test_d1_sizes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 350, in test_d1_sizes
+    got = self.mode("D1", "parse", text).strip()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 106, in mode
+    prog = self.exe(tag, "new")
+           ^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: D1: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_k1_client_line_for_the_scan (test_t11_motor.TestRules.test_k1_client_line_for_the_scan)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 322, in test_k1_client_line_for_the_scan
+    out = self.go("K1", V5_2D, ["3 client scan", "4 client lidar"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: K1: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_k2_launch_prints_the_prefix (test_t11_motor.TestRules.test_k2_launch_prints_the_prefix)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 330, in test_k2_launch_prints_the_prefix
+    got = self.go("K2", V5_2D, [], prefix=prefix).splitlines()[0]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: K2: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_p1_prefix_grammar (test_t11_motor.TestRules.test_p1_prefix_grammar)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 316, in test_p1_prefix_grammar
+    got = [l.rsplit(" ", 1) for l in self.mode("P1", "prefix", "".join(p + "\n" for p in ok + bad)).splitlines()]
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 106, in mode
+    prog = self.exe(tag, "new")
+           ^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: P1: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_n1_header_beam16_and_latency (test_t11_motor.TestScan.test_n1_header_beam16_and_latency)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 267, in test_n1_header_beam16_and_latency
+    n, l, _ = self.scan_run("N1", scen, ticks)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 258, in scan_run
+    out = self.go(tag, scenario, ents)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: N1: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_n2_ranges_are_the_reported_scan (test_t11_motor.TestScan.test_n2_ranges_are_the_reported_scan)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 283, in test_n2_ranges_are_the_reported_scan
+    n, _, out = self.scan_run("N2", scen, ticks)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 258, in scan_run
+    out = self.go(tag, scenario, ents)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: N2: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_n3_f6_repeats (test_t11_motor.TestScan.test_n3_f6_repeats)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 292, in test_n3_f6_repeats
+    n, _, _ = self.scan_run("N3", scen, 200)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 258, in scan_run
+    out = self.go(tag, scenario, ents)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: N3: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_n4_no_records_is_invalid (test_t11_motor.TestScan.test_n4_no_records_is_invalid)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 298, in test_n4_no_records_is_invalid
+    out = self.go("N4", V5_1D, ["5 scan"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: N4: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_s1_fields (test_t11_motor.TestStatus3.test_s1_fields)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 187, in test_s1_fields
+    out = self.go("S1", scen, ["1 open", "1 write %s" % cmd2(1, 1000, 2000 * plant), "5 status"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: S1: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_w1_1d (test_t11_motor.TestWriteOrder.test_w1_1d) (case='size11')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 139, in check
+    out = self.go(tag, scenario, ["1 open", "1 write %s" % b, "1 events"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: W1: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_w1_1d (test_t11_motor.TestWriteOrder.test_w1_1d) (case='size13')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 139, in check
+    out = self.go(tag, scenario, ["1 open", "1 write %s" % b, "1 events"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: W1: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_w1_1d (test_t11_motor.TestWriteOrder.test_w1_1d) (case='size15')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 139, in check
+    out = self.go(tag, scenario, ["1 open", "1 write %s" % b, "1 events"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: W1: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_w1_1d (test_t11_motor.TestWriteOrder.test_w1_1d) (case='size17')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 139, in check
+    out = self.go(tag, scenario, ["1 open", "1 write %s" % b, "1 events"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: W1: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_w1_1d (test_t11_motor.TestWriteOrder.test_w1_1d) (case='size0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 139, in check
+    out = self.go(tag, scenario, ["1 open", "1 write %s" % b, "1 events"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: W1: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_w1_1d (test_t11_motor.TestWriteOrder.test_w1_1d) (case='size24')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 139, in check
+    out = self.go(tag, scenario, ["1 open", "1 write %s" % b, "1 events"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: W1: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_w1_1d (test_t11_motor.TestWriteOrder.test_w1_1d) (case='magic12')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 139, in check
+    out = self.go(tag, scenario, ["1 open", "1 write %s" % b, "1 events"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: W1: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_w1_1d (test_t11_motor.TestWriteOrder.test_w1_1d) (case='magic16')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 139, in check
+    out = self.go(tag, scenario, ["1 open", "1 write %s" % b, "1 events"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: W1: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_w1_1d (test_t11_motor.TestWriteOrder.test_w1_1d) (case='version12-2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 139, in check
+    out = self.go(tag, scenario, ["1 open", "1 write %s" % b, "1 events"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: W1: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_w1_1d (test_t11_motor.TestWriteOrder.test_w1_1d) (case='version12-0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 139, in check
+    out = self.go(tag, scenario, ["1 open", "1 write %s" % b, "1 events"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: W1: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_w1_1d (test_t11_motor.TestWriteOrder.test_w1_1d) (case='version16-1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 139, in check
+    out = self.go(tag, scenario, ["1 open", "1 write %s" % b, "1 events"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: W1: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_w1_1d (test_t11_motor.TestWriteOrder.test_w1_1d) (case='version16-3')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 139, in check
+    out = self.go(tag, scenario, ["1 open", "1 write %s" % b, "1 events"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: W1: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_w1_1d (test_t11_motor.TestWriteOrder.test_w1_1d) (case='velocity12')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 139, in check
+    out = self.go(tag, scenario, ["1 open", "1 write %s" % b, "1 events"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: W1: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_w1_1d (test_t11_motor.TestWriteOrder.test_w1_1d) (case='velocity12n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 139, in check
+    out = self.go(tag, scenario, ["1 open", "1 write %s" % b, "1 events"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: W1: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_w1_1d (test_t11_motor.TestWriteOrder.test_w1_1d) (case='velocity16')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 139, in check
+    out = self.go(tag, scenario, ["1 open", "1 write %s" % b, "1 events"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: W1: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_w1_1d (test_t11_motor.TestWriteOrder.test_w1_1d) (case='velocity16n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 139, in check
+    out = self.go(tag, scenario, ["1 open", "1 write %s" % b, "1 events"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: W1: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_w1_1d (test_t11_motor.TestWriteOrder.test_w1_1d) (case='yaw+')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 139, in check
+    out = self.go(tag, scenario, ["1 open", "1 write %s" % b, "1 events"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: W1: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_w1_1d (test_t11_motor.TestWriteOrder.test_w1_1d) (case='yaw-')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 139, in check
+    out = self.go(tag, scenario, ["1 open", "1 write %s" % b, "1 events"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: W1: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_w1_1d (test_t11_motor.TestWriteOrder.test_w1_1d) (case='seq12')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 139, in check
+    out = self.go(tag, scenario, ["1 open", "1 write %s" % b, "1 events"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: W1: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_w1_1d (test_t11_motor.TestWriteOrder.test_w1_1d) (case='seq16')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 139, in check
+    out = self.go(tag, scenario, ["1 open", "1 write %s" % b, "1 events"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: W1: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_w2_2d (test_t11_motor.TestWriteOrder.test_w2_2d) (case='size11')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 139, in check
+    out = self.go(tag, scenario, ["1 open", "1 write %s" % b, "1 events"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: W2: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_w2_2d (test_t11_motor.TestWriteOrder.test_w2_2d) (case='size13')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 139, in check
+    out = self.go(tag, scenario, ["1 open", "1 write %s" % b, "1 events"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: W2: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_w2_2d (test_t11_motor.TestWriteOrder.test_w2_2d) (case='size15')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 139, in check
+    out = self.go(tag, scenario, ["1 open", "1 write %s" % b, "1 events"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: W2: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_w2_2d (test_t11_motor.TestWriteOrder.test_w2_2d) (case='size17')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 139, in check
+    out = self.go(tag, scenario, ["1 open", "1 write %s" % b, "1 events"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: W2: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_w2_2d (test_t11_motor.TestWriteOrder.test_w2_2d) (case='size0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 139, in check
+    out = self.go(tag, scenario, ["1 open", "1 write %s" % b, "1 events"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: W2: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_w2_2d (test_t11_motor.TestWriteOrder.test_w2_2d) (case='size24')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 139, in check
+    out = self.go(tag, scenario, ["1 open", "1 write %s" % b, "1 events"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: W2: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_w2_2d (test_t11_motor.TestWriteOrder.test_w2_2d) (case='magic12')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 139, in check
+    out = self.go(tag, scenario, ["1 open", "1 write %s" % b, "1 events"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: W2: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_w2_2d (test_t11_motor.TestWriteOrder.test_w2_2d) (case='magic16')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 139, in check
+    out = self.go(tag, scenario, ["1 open", "1 write %s" % b, "1 events"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: W2: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_w2_2d (test_t11_motor.TestWriteOrder.test_w2_2d) (case='version12-2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 139, in check
+    out = self.go(tag, scenario, ["1 open", "1 write %s" % b, "1 events"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: W2: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_w2_2d (test_t11_motor.TestWriteOrder.test_w2_2d) (case='version12-0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 139, in check
+    out = self.go(tag, scenario, ["1 open", "1 write %s" % b, "1 events"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: W2: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_w2_2d (test_t11_motor.TestWriteOrder.test_w2_2d) (case='version16-1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 139, in check
+    out = self.go(tag, scenario, ["1 open", "1 write %s" % b, "1 events"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: W2: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_w2_2d (test_t11_motor.TestWriteOrder.test_w2_2d) (case='version16-3')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 139, in check
+    out = self.go(tag, scenario, ["1 open", "1 write %s" % b, "1 events"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: W2: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_w2_2d (test_t11_motor.TestWriteOrder.test_w2_2d) (case='velocity12')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 139, in check
+    out = self.go(tag, scenario, ["1 open", "1 write %s" % b, "1 events"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: W2: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_w2_2d (test_t11_motor.TestWriteOrder.test_w2_2d) (case='velocity12n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 139, in check
+    out = self.go(tag, scenario, ["1 open", "1 write %s" % b, "1 events"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: W2: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_w2_2d (test_t11_motor.TestWriteOrder.test_w2_2d) (case='velocity16')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 139, in check
+    out = self.go(tag, scenario, ["1 open", "1 write %s" % b, "1 events"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: W2: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_w2_2d (test_t11_motor.TestWriteOrder.test_w2_2d) (case='velocity16n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 139, in check
+    out = self.go(tag, scenario, ["1 open", "1 write %s" % b, "1 events"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: W2: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_w2_2d (test_t11_motor.TestWriteOrder.test_w2_2d) (case='yaw+')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 139, in check
+    out = self.go(tag, scenario, ["1 open", "1 write %s" % b, "1 events"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: W2: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_w2_2d (test_t11_motor.TestWriteOrder.test_w2_2d) (case='yaw-')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 139, in check
+    out = self.go(tag, scenario, ["1 open", "1 write %s" % b, "1 events"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: W2: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_w2_2d (test_t11_motor.TestWriteOrder.test_w2_2d) (case='seq12')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 139, in check
+    out = self.go(tag, scenario, ["1 open", "1 write %s" % b, "1 events"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: W2: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_w2_2d (test_t11_motor.TestWriteOrder.test_w2_2d) (case='seq16')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 139, in check
+    out = self.go(tag, scenario, ["1 open", "1 write %s" % b, "1 events"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: W2: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_w3_expired_first (test_t11_motor.TestWriteOrder.test_w3_expired_first)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 153, in test_w3_expired_first
+    out = self.go("W3", scen, ["1 open", "1 write %s" % cmd2(1, 100, 0), "20 write %s" % ("53" * 11),
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: W3: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_w4_reject_seq_is_the_commands (test_t11_motor.TestWriteOrder.test_w4_reject_seq_is_the_commands)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 159, in test_w4_reject_seq_is_the_commands
+    out = self.go("W4", V5_2D, ["1 open", "1 write %s" % cmd2(7, 0, 2001), "1 write %s" % cmd1(8, 2001),
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: W4: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_w5_accepts (test_t11_motor.TestWriteOrder.test_w5_accepts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 165, in test_w5_accepts
+    out = self.go("W5", V5_2D, ["1 open", "1 write %s" % cmd2(1, 500, 2000), "1 status",
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: W5: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_w6_cmd_w_to_zero (test_t11_motor.TestWriteOrder.test_w6_cmd_w_to_zero)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_motor.py", line 176, in test_w6_cmd_w_to_zero
+    out = self.go("W6", V5_2D, ["1 open", "1 write %s" % cmd2(1, 500, 1500), "2 status", "20 status",
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 92, in go
+    prog = self.exe(tag, exe)
+           ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_motor.py", line 88, in exe
+    self.fail("%s: the driver (%s) did not build: %s" % (tag, name, BUILD_ERR[name]))
+AssertionError: W6: the driver (new) did not build: tests/host/t11_motor_host.c:233:17: error: implicit declaration of function ‘sim_cmd_precheck5’; did you mean ‘sim_cmd_precheck’? [-Werror=implicit-function-declaration]
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.911s
+
+FAILED (failures=57)
+exit=1
+
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_simd_source.py
+test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) ... 
+  test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) (mutant=0) ... FAIL
+  test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) (mutant=1) ... FAIL
+  test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) (mutant=3) ... FAIL
+  test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) (mutant=5) ... FAIL
+  test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) (mutant=6) ... FAIL
+  test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) (mutant=7) ... FAIL
+  test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) (mutant=8) ... FAIL
+  test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) (mutant=9) ... FAIL
+  test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) (mutant=10) ... FAIL
+  test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) (mutant=11) ... FAIL
+  test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) (mutant=12) ... FAIL
+  test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) (mutant=13) ... FAIL
+  test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) (mutant=14) ... FAIL
+  test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) (mutant=15) ... FAIL
+  test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) (mutant=16) ... FAIL
+  test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) (mutant=17) ... FAIL
+  test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) (mutant=18) ... FAIL
+  test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) (mutant=19) ... FAIL
+  test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) (mutant=20) ... FAIL
+  test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) (mutant=21) ... FAIL
+  test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) (mutant=22) ... FAIL
+test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) ... FAIL
+test_m2_the_wrapper_rules_fail_on_a_planted_core (test_t11_simd_source.TestT11SimdSource.test_m2_the_wrapper_rules_fail_on_a_planted_core) ... 
+  test_m2_the_wrapper_rules_fail_on_a_planted_core (test_t11_simd_source.TestT11SimdSource.test_m2_the_wrapper_rules_fail_on_a_planted_core) (mutant=0) ... FAIL
+  test_m2_the_wrapper_rules_fail_on_a_planted_core (test_t11_simd_source.TestT11SimdSource.test_m2_the_wrapper_rules_fail_on_a_planted_core) (mutant=1) ... FAIL
+test_v1_write_path (test_t11_simd_source.TestT11SimdSource.test_v1_write_path) ... FAIL
+test_v2_devctl (test_t11_simd_source.TestT11SimdSource.test_v2_devctl) ... FAIL
+test_v3_scan_attach (test_t11_simd_source.TestT11SimdSource.test_v3_scan_attach) ... FAIL
+test_v4_scan_handlers (test_t11_simd_source.TestT11SimdSource.test_v4_scan_handlers) ... FAIL
+test_v5_no_io_and_wrappers (test_t11_simd_source.TestT11SimdSource.test_v5_no_io_and_wrappers) ... FAIL
+test_v6_prefix (test_t11_simd_source.TestT11SimdSource.test_v6_prefix) ... FAIL
+test_v7_scenario_read (test_t11_simd_source.TestT11SimdSource.test_v7_scenario_read) ... FAIL
+
+======================================================================
+FAIL: test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) (mutant=0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_simd_source.py", line 322, in test_m1_each_check_fails_on_its_mutant
+    self.assertEqual(self.raw.count(old), 1, "M1: mutant %d's text is not in simd.c once: %r"
+AssertionError: M1: mutant 0's text is not in simd.c once: '    if (sim_contract_version(&S.sc) == 5u) {   /* '
+
+======================================================================
+FAIL: test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) (mutant=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_simd_source.py", line 322, in test_m1_each_check_fails_on_its_mutant
+    self.assertEqual(self.raw.count(old), 1, "M1: mutant %d's text is not in simd.c once: %r"
+AssertionError: M1: mutant 1's text is not in simd.c once: '        status = sim_cmd_apply5(&S, buf5, nbytes, '
+
+======================================================================
+FAIL: test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) (mutant=3)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_simd_source.py", line 322, in test_m1_each_check_fails_on_its_mutant
+    self.assertEqual(self.raw.count(old), 1, "M1: mutant %d's text is not in simd.c once: %r"
+AssertionError: M1: mutant 3's text is not in simd.c once: '        if (sim_contract_version(&S.sc) != 5u) {\n '
+
+======================================================================
+FAIL: test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) (mutant=5)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_simd_source.py", line 322, in test_m1_each_check_fails_on_its_mutant
+    self.assertEqual(self.raw.count(old), 1, "M1: mutant %d's text is not in simd.c once: %r"
+AssertionError: M1: mutant 5's text is not in simd.c once: '    if (sim_scan_attached(&S.sc)) {'
+
+======================================================================
+FAIL: test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) (mutant=6)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_simd_source.py", line 322, in test_m1_each_check_fails_on_its_mutant
+    self.assertEqual(self.raw.count(old), 1, "M1: mutant %d's text is not in simd.c once: %r"
+AssertionError: M1: mutant 6's text is not in simd.c once: '        scan_io_funcs.unblock = scan_unblock;\n'
+
+======================================================================
+FAIL: test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) (mutant=7)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_simd_source.py", line 322, in test_m1_each_check_fails_on_its_mutant
+    self.assertEqual(self.raw.count(old), 1, "M1: mutant %d's text is not in simd.c once: %r"
+AssertionError: M1: mutant 7's text is not in simd.c once: '        iofunc_attr_init(&scan_attr, S_IFCHR | 044'
+
+======================================================================
+FAIL: test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) (mutant=8)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_simd_source.py", line 322, in test_m1_each_check_fails_on_its_mutant
+    self.assertEqual(self.raw.count(old), 1, "M1: mutant %d's text is not in simd.c once: %r"
+AssertionError: M1: mutant 8's text is not in simd.c once: '        return EPERM;    /* read-only device, as t'
+
+======================================================================
+FAIL: test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) (mutant=9)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_simd_source.py", line 322, in test_m1_each_check_fails_on_its_mutant
+    self.assertEqual(self.raw.count(old), 1, "M1: mutant %d's text is not in simd.c once: %r"
+AssertionError: M1: mutant 9's text is not in simd.c once: '            witness_open(ctp, SIM_DEV_SCAN, msg->c'
+
+======================================================================
+FAIL: test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) (mutant=10)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_simd_source.py", line 322, in test_m1_each_check_fails_on_its_mutant
+    self.assertEqual(self.raw.count(old), 1, "M1: mutant %d's text is not in simd.c once: %r"
+AssertionError: M1: mutant 10's text is not in simd.c once: '        return EAGAIN;   /* SIM_LIDAR_HELD_MAX sca'
+
+======================================================================
+FAIL: test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) (mutant=11)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_simd_source.py", line 322, in test_m1_each_check_fails_on_its_mutant
+    self.assertEqual(self.raw.count(old), 1, "M1: mutant %d's text is not in simd.c once: %r"
+AssertionError: M1: mutant 11's text is not in simd.c once: '    sim_scan_read(&S, &r);\n    _IO_SET_READ_NBYTES'
+
+======================================================================
+FAIL: test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) (mutant=12)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_simd_source.py", line 322, in test_m1_each_check_fails_on_its_mutant
+    self.assertEqual(self.raw.count(old), 1, "M1: mutant %d's text is not in simd.c once: %r"
+AssertionError: M1: mutant 12's text is not in simd.c once: '            MsgError(scanwait[i].rcvid, EBADF);'
+
+======================================================================
+FAIL: test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) (mutant=13)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_simd_source.py", line 322, in test_m1_each_check_fails_on_its_mutant
+    self.assertEqual(self.raw.count(old), 1, "M1: mutant %d's text is not in simd.c once: %r"
+AssertionError: M1: mutant 13's text is not in simd.c once: '            MsgError(scanwait[i].rcvid, EIO);'
+
+======================================================================
+FAIL: test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) (mutant=14)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_simd_source.py", line 322, in test_m1_each_check_fails_on_its_mutant
+    self.assertEqual(self.raw.count(old), 1, "M1: mutant %d's text is not in simd.c once: %r"
+AssertionError: M1: mutant 14's text is not in simd.c once: '    sim_scan_read(&S, &scan_r);   /* T-11'
+
+======================================================================
+FAIL: test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) (mutant=15)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_simd_source.py", line 322, in test_m1_each_check_fails_on_its_mutant
+    self.assertEqual(self.raw.count(old), 1, "M1: mutant %d's text is not in simd.c once: %r"
+AssertionError: M1: mutant 15's text is not in simd.c once: '            (void)MsgError(ctp->rcvid, EINTR);\n   '
+
+======================================================================
+FAIL: test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) (mutant=16)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_simd_source.py", line 322, in test_m1_each_check_fails_on_its_mutant
+    self.assertEqual(self.raw.count(old), 1, "M1: mutant %d's text is not in simd.c once: %r"
+AssertionError: M1: mutant 16's text is not in simd.c once: '    return status != EOK ? status : EBADF;   /* th'
+
+======================================================================
+FAIL: test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) (mutant=17)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_simd_source.py", line 322, in test_m1_each_check_fails_on_its_mutant
+    self.assertEqual(self.raw.count(old), 1, "M1: mutant %d's text is not in simd.c once: %r"
+AssertionError: M1: mutant 17's text is not in simd.c once: '    } else if (!sim_prefix_ok(prefix)) {'
+
+======================================================================
+FAIL: test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) (mutant=18)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_simd_source.py", line 322, in test_m1_each_check_fails_on_its_mutant
+    self.assertEqual(self.raw.count(old), 1, "M1: mutant %d's text is not in simd.c once: %r"
+AssertionError: M1: mutant 18's text is not in simd.c once: '    if (sim_contract_version(&sc) != 5u && strcmp('
+
+======================================================================
+FAIL: test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) (mutant=19)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_simd_source.py", line 322, in test_m1_each_check_fails_on_its_mutant
+    self.assertEqual(self.raw.count(old), 1, "M1: mutant %d's text is not in simd.c once: %r"
+AssertionError: M1: mutant 19's text is not in simd.c once: '    lidar_id = resmgr_attach(dpp, &rattr, lidar_pa'
+
+======================================================================
+FAIL: test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) (mutant=20)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_simd_source.py", line 322, in test_m1_each_check_fails_on_its_mutant
+    self.assertEqual(self.raw.count(old), 1, "M1: mutant %d's text is not in simd.c once: %r"
+AssertionError: M1: mutant 20's text is not in simd.c once: '    S.prefix = prefix;       /* T-11'
+
+======================================================================
+FAIL: test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) (mutant=21)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_simd_source.py", line 322, in test_m1_each_check_fails_on_its_mutant
+    self.assertEqual(self.raw.count(old), 1, "M1: mutant %d's text is not in simd.c once: %r"
+AssertionError: M1: mutant 21's text is not in simd.c once: '    buf = read_head(scen_path, SIM_SCENARIO_V5_MAX'
+
+======================================================================
+FAIL: test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) (mutant=22)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_simd_source.py", line 322, in test_m1_each_check_fails_on_its_mutant
+    self.assertEqual(self.raw.count(old), 1, "M1: mutant %d's text is not in simd.c once: %r"
+AssertionError: M1: mutant 22's text is not in simd.c once: '    n = fread(buf, 1, max, f);'
+
+======================================================================
+FAIL: test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_simd_source.py", line 327, in test_m1_each_check_fails_on_its_mutant
+    self.assertEqual(sorted(tags), ["V1", "V2", "V3", "V4", "V5", "V6", "V7"], "M1: tags with a mutant %r" % tags)
+AssertionError: M1: tags with a mutant {'V1', 'V2'}
+
+======================================================================
+FAIL: test_m2_the_wrapper_rules_fail_on_a_planted_core (test_t11_simd_source.TestT11SimdSource.test_m2_the_wrapper_rules_fail_on_a_planted_core) (mutant=0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_simd_source.py", line 336, in test_m2_the_wrapper_rules_fail_on_a_planted_core
+    self.assertEqual(self.core.count(old), 1, "M2: mutant %d's text is not in sim_core.h once" % i)
+AssertionError: M2: mutant 0's text is not in sim_core.h once
+
+======================================================================
+FAIL: test_m2_the_wrapper_rules_fail_on_a_planted_core (test_t11_simd_source.TestT11SimdSource.test_m2_the_wrapper_rules_fail_on_a_planted_core) (mutant=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_simd_source.py", line 336, in test_m2_the_wrapper_rules_fail_on_a_planted_core
+    self.assertEqual(self.core.count(old), 1, "M2: mutant %d's text is not in sim_core.h once" % i)
+AssertionError: M2: mutant 1's text is not in sim_core.h once
+
+======================================================================
+FAIL: test_v1_write_path (test_t11_simd_source.TestT11SimdSource.test_v1_write_path)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_simd_source.py", line 298, in test_v1_write_path
+    self.check("V1")
+  File "<repo>/tests/host/test_t11_simd_source.py", line 295, in check
+    self.assertEqual(got, [], "%s: %r" % (tag, got))
+AssertionError: V1: ['V1: motor_write has no `if (sim_contract_version(&S.sc) == 5u) {` branch']
+
+======================================================================
+FAIL: test_v2_devctl (test_t11_simd_source.TestT11SimdSource.test_v2_devctl)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_simd_source.py", line 301, in test_v2_devctl
+    self.check("V2")
+  File "<repo>/tests/host/test_t11_simd_source.py", line 295, in check
+    self.assertEqual(got, [], "%s: %r" % (tag, got))
+AssertionError: V2: ['V2: the STATUS3 case is not `if (contract != 5) return ENOTTY;` then sim_status3_copy once', 'V2: no one static st3_out', 'V2: the EVENTS3 case is not `if (contract != 5) return ENOTTY;` then sim_events3_copy once', 'V2: no one static ev3_out']
+
+======================================================================
+FAIL: test_v3_scan_attach (test_t11_simd_source.TestT11SimdSource.test_v3_scan_attach)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_simd_source.py", line 304, in test_v3_scan_attach
+    self.check("V3")
+  File "<repo>/tests/host/test_t11_simd_source.py", line 295, in check
+    self.assertEqual(got, [], "%s: %r" % (tag, got))
+AssertionError: V3: ['V3: /dev/sim/scan is not attached once as resmgr_attach(dpp, &rattr, scan_path, .., &scan_attr)', "V3: the scan's attach is not inside if (sim_scan_attached(&S.sc))", "V3: scan_connect_funcs.open is not set to scan_open once, inside the attach's block", "V3: scan_io_funcs.read is not set to scan_read once, inside the attach's block", "V3: scan_io_funcs.write is not set to scan_write once, inside the attach's block", "V3: scan_io_funcs.devctl is not set to scan_devctl once, inside the attach's block", "V3: scan_io_funcs.unblock is not set to scan_unblock once, inside the attach's block", "V3: scan_io_funcs.close_dup is not set to scan_close_dup once, inside the attach's block", "V3: the scan's attr is not S_IFCHR | 0444", 'V3: the scan is not detached when attached']
+
+======================================================================
+FAIL: test_v4_scan_handlers (test_t11_simd_source.TestT11SimdSource.test_v4_scan_handlers)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_simd_source.py", line 307, in test_v4_scan_handlers
+    self.check("V4")
+  File "<repo>/tests/host/test_t11_simd_source.py", line 295, in check
+    self.assertEqual(got, [], "%s: %r" % (tag, got))
+AssertionError: V4: ['V4: scan_open does not refuse write access (EPERM) first, or does not witness SIM_DEV_SCAN', 'V4: scan_read does not hold a full-size read under sim_f6_hold before the EMSGSIZE check', "V4: scan_read does not answer sim_scan_read's reading, sizeof r bytes", 'V4: scan_unblock does not answer EINTR', 'V4: scan_close_dup does not answer EBADF', 'V4: release_held_reads does not answer the held scan reads with sim_scan_read after its gate', 'V4: the end of the run does not answer the still-held scan reads EIO']
+
+======================================================================
+FAIL: test_v5_no_io_and_wrappers (test_t11_simd_source.TestT11SimdSource.test_v5_no_io_and_wrappers)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_simd_source.py", line 310, in test_v5_no_io_and_wrappers
+    self.check("V5")
+  File "<repo>/tests/host/test_t11_simd_source.py", line 295, in check
+    self.assertEqual(got, [], "%s: %r" % (tag, got))
+AssertionError: V5: ['V5: no handler scan_open', 'V5: no handler scan_read', 'V5: no handler scan_unblock', 'V5: no handler scan_close_dup', 'V5: no handler scan_write', 'V5: no handler scan_devctl', 'V5: no handler read_head', 'V5: no wrapper sim_cmd_apply5', 'V5: no wrapper sim_cmd_precheck5']
+
+======================================================================
+FAIL: test_v6_prefix (test_t11_simd_source.TestT11SimdSource.test_v6_prefix)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_simd_source.py", line 313, in test_v6_prefix
+    self.check("V6")
+  File "<repo>/tests/host/test_t11_simd_source.py", line 295, in check
+    self.assertEqual(got, [], "%s: %r" % (tag, got))
+AssertionError: V6: ['V6: the prefix is not SIM_DEV_PREFIX unless --prefix, refused by sim_prefix_ok before the first attach or channel', 'V6: a contract-4 run with another prefix is not refused with exit 2 before the first attach or channel', 'V6: motor_path is not built once from the prefix before the first attach', 'V6: lidar_path is not built once from the prefix before the first attach', 'V6: log_path is not built once from the prefix before the first attach', 'V6: ctl_path is not built once from the prefix before the first attach', 'V6: scan_path is not built once from the prefix before the first attach', "V6: an attach does not use one of the five prefix paths: 'NULL, dpp, &rattr, SIM_MOTOR_PATH, _FTYPE_ANY, 0, &motor_con'", "V6: an attach does not use one of the five prefix paths: 'dpp, &rattr, SIM_MOTOR_PATH, _FTYPE_ANY, 0, &motor_connect_f'", "V6: an attach does not use one of the five prefix paths: 'dpp, &rattr, SIM_LIDAR_PATH, _FTYPE_ANY, 0, &lidar_connect_f'", "V6: an attach does not use one of the five prefix paths: 'dpp, &rattr, SIM_LOG_PATH, _FTYPE_ANY, 0, &log_connect_funcs'", "V6: an attach does not use one of the five prefix paths: 'dpp, &rattr, SIM_CTL_PATH, _FTYPE_ANY, 0, &ctl_connect_funcs'", 'V6: S.prefix is not set before sim_print_launch']
+
+======================================================================
+FAIL: test_v7_scenario_read (test_t11_simd_source.TestT11SimdSource.test_v7_scenario_read)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_simd_source.py", line 316, in test_v7_scenario_read
+    self.check("V7")
+  File "<repo>/tests/host/test_t11_simd_source.py", line 295, in check
+    self.assertEqual(got, [], "%s: %r" % (tag, got))
+AssertionError: V7: ['V7: the scenario is not read once with read_head(scen_path, SIM_SCENARIO_V5_MAX_BYTES + 1u, &len)', 'V7: read_head does not read at most max bytes, once, into a buffer of max + 1']
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.090s
+
+FAILED (failures=31)
+exit=1
+
