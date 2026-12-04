@@ -1,0 +1,20 @@
+host_start=2026-12-04T17:44:44Z host_end=2026-12-04T17:58:17Z hero_end=2026-12-04T17:58:25Z
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+docs/evidence/T-17/next-93.txt: OK
+docs/evidence/T-17/step2/a2-2b.txt: OK
+docs/evidence/T-17/step2/a4-full-2b.txt: OK
+docs/evidence/T-17/step2/compile-try-2b.txt: OK
+docs/evidence/T-17/step2/core-same-2b.txt: OK
+docs/evidence/T-17/step2/doc-green-2b.txt: OK
+docs/evidence/T-17/step2/doc-planted-2b.txt: OK
+docs/evidence/T-17/step2/doc-red-2b.txt: OK
+docs/evidence/T-17/step2/doc_sentence.py: OK
+docs/evidence/T-17/step2/green2b.txt: OK
+docs/evidence/T-17/step2/notes-2b.md: OK
+docs/evidence/T-17/step2/red2b.txt: OK
+docs/trace-format.md: OK
+target/include/sim_core.h: OK
+tests/host/test_t17_replay.py: OK
+check rc=0
+r305: kernel log lines 498, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0

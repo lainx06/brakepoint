@@ -8,9 +8,9 @@ Seeds S1-S5, each caught: S1 an ACCEPT's yaw rate changed by 100, S2 a dropped A
 S4 the 1D tests/host/sim_replay.c (unedited) given a 2D log (rc 2), S5 a 2D log's ACCEPT line cut to the 1D form
 (rc 2). On 1D inputs sim_replay2d prints what tests/host/sim_host.c's replay-new prints, byte for byte. R362 item 6
 (Q-L6): a caller that gives a 2D run no full scan (the unedited sim_host) loses every tick: rc 3, lost= every TRACE
-line, complete=0, the 1D TRACE form beside a 2D SCENARIO line; its CONTACT lines keep the 2D form with y_um=0 and
-heading=0, values not kept without the full scan (an open question to the lead, docs/evidence/T-17/step2/notes.md).
-Each failure message starts with its tag."""
+line, complete=0, the 1D TRACE form beside a 2D SCENARIO line; R363 (Q-S2-1): such a run prints no CONTACT line (the
+robot's y and heading at a tick are not kept), its contact tick staying in SUMMARY's contact= and TRACE's contact
+field. Each failure message starts with its tag."""
 
 import hashlib
 import os
@@ -172,9 +172,12 @@ class TestReplay(unittest.TestCase):
                             "A5-nofull %s: %r, %d TRACE lines" % (name, summary[0], len(trace)))
             self.assertTrue(len(scenario) == 1 and " plant=2d " in scenario[0], "A5-nofull %s: SCENARIO" % name)
             contact = [l for l in lines if l.startswith("CONTACT ")]
-            want = ["CONTACT 0 with=person x_um=20000000 y_um=0 heading=0",
-                    "CONTACT 0 with=1 x_um=20000000 y_um=0 heading=0"] if name == "d-contact" else []
-            self.assertEqual(contact, want, "A5-nofull %s: CONTACT lines" % name)
+            self.assertEqual(contact, [], "A5-nofull %s: CONTACT lines %r" % (name, contact[:3]))
+            tick = "0" if name == "d-contact" else "none"
+            self.assertIn(" contact=%s " % tick, summary[0], "A5-nofull %s: SUMMARY's contact" % name)
+            flags = [l.split(" ")[11] for l in trace]
+            self.assertEqual(flags, ["1" if name == "d-contact" else "0"] * len(trace),
+                             "A5-nofull %s: TRACE's contact field" % name)
 
     def test_seeds_are_caught(self):
         caught = {"S1": 0, "S2": 0, "S3": 0, "S4": 0, "S5": 0}

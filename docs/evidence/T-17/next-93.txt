@@ -1,0 +1,24 @@
+number: 93
+date: 2026-12-04
+Card T-17 (docs/tasks/T-17.md, with R361, R362 and the step 2 ruling R363). Builder: Opus 5.5 / xhigh, the same
+session or a fresh one (compgen check first). HEAD is the owner's commit of R363 on plant-2d. After a compaction,
+re-read this NEXT's copy, the card's rulings and the resume note before the next step (R339). R317 item 3: copy this
+NEXT verbatim into docs/evidence/T-17/next-93.txt in your next commit.
+1. Check `git branch --show-current` prints plant-2d, master is 2ac2596 and HEAD is the owner's R363 commit. Read R363.
+   If build/t17/qnx-compile.txt exists, it was made before this fix: move it aside (a new name under build/t17/).
+2. R363's change: no CONTACT line in a 2D run without the full scan's records; the one sentence in
+   docs/trace-format.md's 2D section; the A5-nofull test re-pinned, red on eefcd69's core first, then green;
+   CORE_SAME and A4_FULL again; the suite; one commit by explicit path on plant-2d ("step 2b").
+3. Stop for the owner's QNX compile at that commit: give the owner the commands (a separate Ubuntu terminal, the
+   repository root: `. ~/qnx800/qnxsdp-env.sh`, `unset MAKEFLAGS`, then `make target > build/t17/qnx-compile.txt
+   2>&1; echo "exit=$?" >> build/t17/qnx-compile.txt`), hand off the last committed file, and wait. Do not touch
+   target/ after step 2b's commit.
+4. When the owner says the compile is done: read build/t17/qnx-compile.txt; its last line must be `exit=0` (else commit
+   nothing, write docs/evidence/T-17/stop-3.md, hand it off and stop). Then the close as plan step 4 states it: the
+   compile record and build stamp (checked for home or temporary paths and the login name), both identities,
+   paths_check.py, the baseline gate, report.md per the WORKFLOW template with Q-P5's list for T-12, R362 item 10's
+   changed test and every deviation and mistake; the suite; one commit; then ask the owner to type
+   ! tools/loop/handoff.sh docs/evidence/T-17/report.md
+   and give the line for the lead, ending with the compaction count (R254). Stop and wait.
+If the context nears full or the 23:40 warning comes, stop at the next committed point and hand off the last committed
+file (R218, R336).

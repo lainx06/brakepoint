@@ -1,0 +1,9 @@
+$ env -i PATH=/usr/bin:/bin HOME=$HOME python3 -I -B docs/evidence/T-17/step2/doc_sentence.py
+docs/evidence/T-17/step2/doc_sentence.py sha256 a2d8bb7220a5263343772398e38a0c76f5651da582e93c250a64308b15685889
+start=2026-12-04T17:37:42Z
+doc_sentence: docs/trace-format.md at eefcd69, 651 lines; the sentence 3 lines (118 119 63), over 120 characters: 0
+docs/trace-format.md: DIFFERENT at line 633: '', expected '- A 2D run given no full-scan records (simd always keeps them) prints no CONTACT'
+docs/scenario-format.md: SAME
+DOC=FAIL
+rc=1
+end=2026-12-04T17:37:42Z

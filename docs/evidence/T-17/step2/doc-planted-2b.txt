@@ -1,0 +1,11 @@
+$ env -i PATH=/usr/bin:/bin HOME=$HOME python3 -I -B docs/evidence/T-17/step2/doc_sentence.py --planted
+docs/evidence/T-17/step2/doc_sentence.py sha256 a2d8bb7220a5263343772398e38a0c76f5651da582e93c250a64308b15685889
+start=2026-12-04T17:37:42Z
+doc_sentence: docs/trace-format.md at eefcd69, 651 lines; the sentence 3 lines (118 119 63), over 120 characters: 0
+planted left-out: DIFFERENT at line 633: '', expected '- A 2D run given no full-scan records (simd always keeps them) prints no CONTACT'
+planted word: DIFFERENT at line 633: '- A 2D run given no full-scan records (simd always keeps them) prints no CONTACT', expected '- A 2D run given no full-scan records (simd always keeps them) prints no CONTACT'
+planted early: DIFFERENT at line 632: '- A 2D run given no full-scan records (simd always keeps them) prints no CONTACT', expected '  it, since the robot is held still but the person can appear on it.'
+planted old-line: DIFFERENT at line 631: '- A run has at most 16. The first is at the contact tick; several can share a ti', expected '- A run has at most 17. The first is at the contact tick; several can share a ti'
+PLANTED=PASS 4 of 4 seen
+rc=0
+end=2026-12-04T17:37:42Z

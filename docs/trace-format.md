@@ -630,6 +630,9 @@ CONTACT <tick> with=<person|id> x_um=<n> y_um=<n> heading=<n>
 - `x_um`, `y_um`, `heading`: the robot's front centre and heading at that tick, as on the tick's TRACE line.
 - A run has at most 17. The first is at the contact tick; several can share a tick, and a later one can come after
   it, since the robot is held still but the person can appear on it.
+- A 2D run given no full-scan records (simd always keeps them) prints no CONTACT line, since the robot's y and heading
+  at a tick are kept only there; its contact tick stays in TRACE's `contact` field and SUMMARY's `contact`, and the run
+  ends incomplete (`complete=0`, rc 3), every tick lost (R363).
 
 **ACCEPT** (positional, as the 1D line):
 ```

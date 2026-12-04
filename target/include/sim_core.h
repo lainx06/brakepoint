@@ -1799,8 +1799,9 @@ static inline void sim_print_trace(const struct sim *s, FILE *f, const char *lab
                     (unsigned long long)s->cyc[k].deadline_ns, (unsigned long long)s->cyc[k].wall_ns,
                     (unsigned long long)s->cyc[k].done_ns, s->cyc[k].msgs);
         }
-        if (s->sc.plant_2d) {   /* T-17 (R362 item 3): one line per contact record at its tick, the person first */
-            for (uint32_t id = 0; id <= s->sc.n_obstacles; id++) {
+        if (s->sc.plant_2d) {   /* T-17 (R362 item 3): one line per contact record at its tick, the person first; R363:
+                                 * none without the full scan's records, the only place y and the heading are kept */
+            for (uint32_t id = 0; s->rec2d != NULL && id <= s->sc.n_obstacles; id++) {
                 if ((s->met >> id & 1u) != 0 && s->met_tick[id] == k) {
                     char with[16];
 
@@ -1809,10 +1810,8 @@ static inline void sim_print_trace(const struct sim *s, FILE *f, const char *lab
                     } else {
                         snprintf(with, sizeof with, "%u", id);
                     }
-                    /* without rec2d (every tick lost, rc 3) y and the heading are not kept: printed as 0 */
                     fprintf(f, "CONTACT %llu with=%s x_um=%lld y_um=%lld heading=%u\n", (unsigned long long)k, with,
-                            (long long)r->x_um, (long long)(s->rec2d != NULL ? s->rec2d[k].y_um : 0),
-                            s->rec2d != NULL ? s->rec2d[k].theta : 0u);
+                            (long long)r->x_um, (long long)s->rec2d[k].y_um, s->rec2d[k].theta);
                 }
             }
         } else if (s->contact && s->contact_tick == k) {

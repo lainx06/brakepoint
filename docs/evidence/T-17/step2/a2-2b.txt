@@ -1,0 +1,15 @@
+$ env -i PATH=/usr/bin:/bin HOME=$HOME python3 -I -B docs/evidence/T-17/a2_docs.py
+docs/evidence/T-17/a2_docs.py sha256 b5b0d1ef3e142233ef4c5dad21fc83b38960cf0135108bcf7e51d6a1fdcb7800
+start=2026-12-04T17:43:53Z
+A2: ruled text from docs/evidence/T-17/plan.md at 14c29cf53e5c; old documents at 44774f62ca0c; new documents from working tree
+  ruled block: 70 lines, sha256 e0176b7371a899fee833c6fae30882a9633501d228fb8073b233101d87bb937a
+  old 406 lines; new sha256 e22f9b9ff0083bcbcde0afc1462e7f8c57b57f8bb01f6d698fba05541d8bbd43
+docs/scenario-format.md: SAME (476 lines; 70 ruled lines inserted after line 237)
+  added lines over 120 characters: none
+  ruled block: 75 lines, sha256 7cf7070fcea376fc0a824cc6718a4143f262fb6649d7ee0b3b56a6a7e3f9ea52
+  old 576 lines; new sha256 f9d816f6597e3c0bbcfe85fd5bc6f204d479d21f3e90794a26690268ab1d89f2
+docs/trace-format.md: DIFFERENT (654 lines, 651 expected); first difference at line 633: got "- A 2D run given no full-scan records (simd always keeps them) prints no CONTACT line, since the robot's y and heading", expected ''
+  added lines over 120 characters: none
+A2=FAIL
+rc=0
+end=2026-12-04T17:43:53Z
