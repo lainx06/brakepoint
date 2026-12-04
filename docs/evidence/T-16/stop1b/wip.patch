@@ -1,0 +1,1989 @@
+--- a/target/include/sim_core.h
++++ b/target/include/sim_core.h
+@@ -19,6 +19,16 @@
+  * when a write is due; the caller (simd) sends the reply and reports the outcome (sim_rule_log_resolve), which is what
+  * the LOG record keeps. In replay mode the core resolves due writes itself, from the accept log's recorded outcomes.
+  *
++ * T-16 (R356, R357, R358): the 2D plant of docs/scenario-format.md, "The 2D plant (new in v5)" (lines 249-406),
++ * written from that section's text; each function below cites its subsection. The 2D inputs are fields of struct
++ * sim_scenario (sim_scenario.h) and the 2D state fields appended to struct sim; in a 1D run they hold the 1D values
++ * (y 0, heading 0, every yaw rate 0, a point person on y = 0, no obstacle, no goal), and the rules then give the 1D
++ * rules exactly ("Today's aisle as the special case"): the TRACE record (struct sim_tick_rec) is unchanged. A 1D
++ * contact goes through the section's one footprint rule (sim_person_meets); sim_in_footprint stays for sim_host's
++ * footprint command (R357 item 1). Without per-tick 2D records (sim_full_scan, R357 item 2) the core computes beam
++ * 16 only, the TRACE record's range; with them, all 33 beams and the 2D state each tick. The yaw rate enters by
++ * sim_rule_cmd_apply_yaw (R357 item 3); the v1 command path (simd, sim_replay) is a command with yaw 0.
++ *
+  * sim_test (target/tests/sim_test.c) and lab_test must not include this file: they check simd against the documents,
+  * not against simd's own code (checked by tests/host/test_sim_core.py).
+  */
+@@ -62,6 +72,14 @@
+ #define SIM_ACC_W 2u                           /* CLIENT: write (both bits: rw; neither, as a stat: none, R131) */
+ #define SIM_TR_HAS_CLIENT 1                    /* this core records CLIENT lines (lets a harness build against older cores) */
+ #define SIM_DEV_PREFIX "/dev/sim"              /* T-07 (R326 item 3): the one prefix simd attaches its devices under */
++/* T-16: the 2D plant's constants (docs/scenario-format.md:258-279, "Numbers ..." and "Constants") */
++#define SIM_Q30 ((int64_t)1 << 30)             /* 2^30: a quarter turn of a binary angle, and 1.0 in Q30 */
++#define SIM_HALF_PI_Q30 ((int64_t)1686629713)  /* pi/2 x 2^30, rounded to the nearest integer */
++#define SIM_TURN_PER_MRAD_Q32 ((int64_t)683565)  /* binary-angle units per milliradian */
++#define SIM_MOTOR_WMAX 2000                    /* the 2D form's yaw-rate limit, mrad/s (the 1D form's is 0; R357 item 3) */
++#define SIM_MOTOR_REASON_YAW 7u                /* "Yaw": a command's yaw rate above the run's limit (R357 item 3) */
++#define SIM_BEAMS 33                           /* the scan's beams, 0 .. 32; beam 16 is bearing 0 */
++#define SIM_BEAM_STEP (1u << 25)               /* beam i's bearing from the heading: (i - 16) x 2^25 */
+ 
+ /* One tick's TRACE record. */
+ struct sim_tick_rec {
+@@ -77,6 +95,20 @@
+     uint8_t contact;
+     uint8_t rep_valid;
+ };
++_Static_assert(sizeof(struct sim_tick_rec) == 48, "a TRACE record is 48 bytes (T-16: unchanged by the 2D plant)");
++
++/* T-16 (R357 item 2): one tick's 2D record, for a caller that asks for the full scan (sim_full_scan): the 2D state
++ * after the tick's rules, the true scan and the reported scan ("The scan", docs/scenario-format.md:364-387). */
++struct sim_tick2d_rec {
++    int64_t y_um;
++    int64_t w;                       /* yaw rate w_k, binary-angle units per second */
++    uint32_t theta;                  /* heading theta_k, a binary angle */
++    uint32_t mid;                    /* phi, the heading at the middle of the step into tick k (0 at tick 0) */
++    int32_t cmd_w_mrad_s;            /* the commanded yaw rate */
++    uint32_t goal;                   /* 1 from the goal's first tick on */
++    uint32_t true_mm[SIM_BEAMS];
++    uint32_t rep_mm[SIM_BEAMS];
++};
+ 
+ enum sim_trev_kind { SIM_TR_OPEN = 1, SIM_TR_CLOSE = 2, SIM_TR_ACCEPT = 3, SIM_TR_LOG = 4, SIM_TR_FAULT = 5,
+                      SIM_TR_DENIED = 6,     /* T-03b: a refused F4 open (recorded evidence, not a replay input) */
+@@ -171,6 +203,21 @@
+     uint8_t stamp_accept;            /* enum sim_accept_stamp: what last_accept_ns gets */
+     struct sim_cycle_rec *cyc;       /* T-07: ticks_total + 1 CYCLE records, from the caller; NULL (sim_init's default):
+                                       * the committed section forms, no LAUNCH and no CYCLE line */
++    /* T-16: the 2D plant's state (docs/scenario-format.md:280-287, "The state"). In a 1D run all stay 0 but met and
++     * met_tick[0] (the person's contact record). */
++    int64_t y_um;
++    uint32_t theta;                  /* the heading, a binary angle (wraps modulo 2^32) */
++    uint32_t mid;                    /* phi of the last step */
++    int64_t w;                       /* the yaw rate, binary-angle units per second, a multiple of 200 */
++    int64_t dw;                      /* the yaw step per tick, from yaw_accel_mrad_s2 */
++    int32_t cmd_w_mrad_s;            /* the commanded yaw rate (0 in a 1D-form run) */
++    int64_t person_y_um;
++    int64_t person_r_um;             /* the person's radius R */
++    uint32_t met;                    /* contact records made: bit 0 the person, bit id obstacle id */
++    uint64_t met_tick[SIM_OBSTACLES_MAX + 1];   /* each record's tick */
++    uint32_t goal_reached;
++    uint64_t goal_tick;              /* the goal's first tick, when goal_reached */
++    struct sim_tick2d_rec *rec2d;    /* ticks_total + 1 2D records, from the caller (sim_full_scan); NULL: beam 16 only */
+ };
+ 
+ static inline const char *sim_state_name(uint32_t s)
+@@ -269,6 +316,330 @@
+     return SIM_LIDAR_MAX_MM;
+ }
+ 
++/* ---- the 2D plant (T-16; docs/scenario-format.md, "The 2D plant (new in v5)", lines 249-406) ------------------ */
++
++/* "Numbers and the three integer operations" (:258-269): tdiv(a, b), b > 0, the quotient rounded toward zero, is C's
++ * own `/` on signed values (C99 and later; R356 item 4). */
++static inline int64_t sim_tdiv(int64_t a, int64_t b)
++{
++    return a / b;
++}
++
++/* (:265) isqrt(n), n >= 0: the largest r with r x r <= n, digit by digit in base 4. */
++static inline int64_t sim_isqrt(int64_t n)
++{
++    int64_t r = 0;
++    int64_t bit = (int64_t)1 << 62;
++
++    while (bit > n) {
++        bit >>= 2;
++    }
++    while (bit != 0) {
++        if (n >= r + bit) {
++            n -= r + bit;
++            r = (r >> 1) + bit;
++        } else {
++            r >>= 1;
++        }
++        bit >>= 2;
++    }
++    return r;
++}
++
++/* "Sine and cosine" (:288-306), step 3: m(a, b) = floor(a x b / 2^30); a and b are not negative there. */
++static inline int64_t sim_q30_mul(int64_t a, int64_t b)
++{
++    return a * b / SIM_Q30;
++}
++
++/* (:298-300) S(t), the Taylor polynomial of sin to t^9, in the section's nested order. */
++static inline int64_t sim_taylor_sin(int64_t t)
++{
++    int64_t t2 = sim_q30_mul(t, t);
++    int64_t h = SIM_Q30 - t2 / 72;
++
++    h = SIM_Q30 - sim_q30_mul(t2, h) / 42;
++    h = SIM_Q30 - sim_q30_mul(t2, h) / 20;
++    h = SIM_Q30 - sim_q30_mul(t2, h) / 6;
++    return sim_q30_mul(t, h);
++}
++
++/* (:301-302) C(t), the Taylor polynomial of cos to t^10, in the section's nested order. */
++static inline int64_t sim_taylor_cos(int64_t t)
++{
++    int64_t t2 = sim_q30_mul(t, t);
++    int64_t h = SIM_Q30 - t2 / 90;
++
++    h = SIM_Q30 - sim_q30_mul(t2, h) / 56;
++    h = SIM_Q30 - sim_q30_mul(t2, h) / 30;
++    h = SIM_Q30 - sim_q30_mul(t2, h) / 12;
++    return SIM_Q30 - sim_q30_mul(t2, h) / 2;
++}
++
++/* (:288-306) sin th and cos th in Q30, for any binary angle th: steps 1 to 4. */
++static inline void sim_sin_cos(uint32_t th, int64_t *sn, int64_t *cs)
++{
++    uint32_t q = th >> 30;                                   /* step 1: the quadrant, 0 .. 3 */
++    int64_t u = (int64_t)th - (int64_t)q * SIM_Q30;          /* 0 <= u < 2^30 */
++    int64_t t, s1, c1;
++
++    if (u < SIM_Q30 / 2) {                                   /* step 2 */
++        t = u * SIM_HALF_PI_Q30 / SIM_Q30;
++        s1 = sim_taylor_sin(t);
++        c1 = sim_taylor_cos(t);
++    } else {
++        t = (SIM_Q30 - u) * SIM_HALF_PI_Q30 / SIM_Q30;
++        s1 = sim_taylor_cos(t);
++        c1 = sim_taylor_sin(t);
++    }
++    if (q == 0) {                                            /* step 4 */
++        *sn = s1;
++        *cs = c1;
++    } else if (q == 1) {
++        *sn = c1;
++        *cs = -s1;
++    } else if (q == 2) {
++        *sn = -s1;
++        *cs = -c1;
++    } else {
++        *sn = -c1;
++        *cs = s1;
++    }
++}
++
++/* "The state" (:280-287): theta_0 = trunc(robot_heading_mdeg x 2^32 / 360000); the key is not negative. */
++static inline uint32_t sim_heading_from_mdeg(uint32_t mdeg)
++{
++    return (uint32_t)(((uint64_t)mdeg << 32) / 360000u);
++}
++
++/* "Yaw" (:307-324): W(c) = 200 x tdiv(c x 683565, 200), a yaw-rate command of c mrad/s in binary-angle units per
++ * second. */
++static inline int64_t sim_yaw_rate(int32_t c_mrad_s)
++{
++    return 200 * sim_tdiv((int64_t)c_mrad_s * SIM_TURN_PER_MRAD_Q32, 200);
++}
++
++/* (:311-312) dw = 200 x floor(A x 683565 / 20000), the per-tick yaw step for yaw_accel_mrad_s2 = A. */
++static inline int64_t sim_yaw_step(uint32_t a)
++{
++    return 200 * ((int64_t)a * SIM_TURN_PER_MRAD_Q32 / 20000);
++}
++
++/* "The robot's frame" (:335-341): a(P) (ahead of the front centre) and b(P) (to the left) of the point (px, py),
++ * seen from (x, y) with c = cos and sn = sin of the heading. */
++static inline void sim_frame(int64_t px, int64_t py, int64_t x, int64_t y, int64_t c, int64_t sn, int64_t *a,
++                             int64_t *b)
++{
++    *a = sim_tdiv((px - x) * c + (py - y) * sn, SIM_Q30);
++    *b = sim_tdiv((py - y) * c - (px - x) * sn, SIM_Q30);
++}
++
++/* "Footprint and contact" (:342-352): the footprint -l <= a <= 0, -h <= b <= h meets the circle of radius r around
++ * (ap, bp). The core calls it with l = L and h = H. */
++static inline int sim_person_meets(int64_t ap, int64_t bp, int64_t r, int64_t l, int64_t h)
++{
++    int64_t ea = ap > 0 ? ap : ap < -l ? -l - ap : 0;
++    int64_t bb = bp < 0 ? -bp : bp;
++    int64_t eb = bb > h ? bb - h : 0;
++
++    return ea <= r && eb <= r && ea * ea + eb * eb <= r * r;
++}
++
++/* (:353-359) the footprint at (x, y) with c = cos and sn = sin of the heading meets obstacle o (touching counts):
++ * they are apart when one of the four box tests holds, or when for an edge's normal n every corner K of the footprint
++ * has K.n below the smallest V.n of the mapped vertices, or every corner above the largest. */
++static inline int sim_polygon_meets(const struct sim_obstacle *o, int64_t x, int64_t y, int64_t c, int64_t sn)
++{
++    const int64_t l = (int64_t)SIM_ROBOT_LENGTH_MM * 1000;
++    const int64_t h = (int64_t)SIM_ROBOT_WIDTH_MM * 1000 / 2;
++    const int64_t ka[4] = { -l, -l, 0, 0 };
++    const int64_t kb[4] = { -h, h, -h, h };
++    int64_t a[SIM_POLY_VERTICES_MAX] = { 0 }, b[SIM_POLY_VERTICES_MAX] = { 0 };   /* n is 3 .. 6 */
++    int64_t amin, amax, bmin, bmax;
++    uint32_t n = o->n_vertices;
++
++    for (uint32_t j = 0; j < n; j++) {
++        sim_frame((int64_t)o->x_mm[j] * 1000, (int64_t)o->y_mm[j] * 1000, x, y, c, sn, &a[j], &b[j]);
++    }
++    amin = amax = a[0];
++    bmin = bmax = b[0];
++    for (uint32_t j = 1; j < n; j++) {
++        amin = a[j] < amin ? a[j] : amin;
++        amax = a[j] > amax ? a[j] : amax;
++        bmin = b[j] < bmin ? b[j] : bmin;
++        bmax = b[j] > bmax ? b[j] : bmax;
++    }
++    if (amax < -l || amin > 0 || bmax < -h || bmin > h) {
++        return 0;
++    }
++    for (uint32_t j = 0; j < n; j++) {
++        uint32_t j1 = (j + 1) % n;
++        int64_t na = b[j1] - b[j];
++        int64_t nb = a[j] - a[j1];
++        int64_t vmin = a[0] * na + b[0] * nb;
++        int64_t vmax = vmin;
++        int below = 1, above = 1;
++
++        for (uint32_t i = 1; i < n; i++) {
++            int64_t vn = a[i] * na + b[i] * nb;
++
++            vmin = vn < vmin ? vn : vmin;
++            vmax = vn > vmax ? vn : vmax;
++        }
++        for (int i = 0; i < 4; i++) {
++            int64_t kn = ka[i] * na + kb[i] * nb;
++
++            below = below && kn < vmin;
++            above = above && kn > vmax;
++        }
++        if (below || above) {
++            return 0;
++        }
++    }
++    return 1;
++}
++
++/* (:342-359) which present obstacles the footprint meets at the current pose: bit 0 the person (when present), bit
++ * id the obstacle with that id (1 .. n_obstacles, file order). */
++static inline uint32_t sim_meets_mask(const struct sim *s, int present)
++{
++    int64_t c, sn, ap, bp;
++    uint32_t mask = 0;
++
++    sim_sin_cos(s->theta, &sn, &c);
++    if (present) {
++        sim_frame(s->person_um, s->person_y_um, s->x_um, s->y_um, c, sn, &ap, &bp);
++        if (sim_person_meets(ap, bp, s->person_r_um, (int64_t)SIM_ROBOT_LENGTH_MM * 1000,
++                             (int64_t)SIM_ROBOT_WIDTH_MM * 1000 / 2)) {
++            mask |= 1u;
++        }
++    }
++    for (uint32_t i = 0; i < s->sc.n_obstacles; i++) {
++        if (sim_polygon_meets(&s->sc.obstacle[i], s->x_um, s->y_um, c, sn)) {
++            mask |= 1u << (i + 1u);
++        }
++    }
++    return mask;
++}
++
++/* (:360-363) step 4's contact check: each present obstacle the footprint meets (mask) with no contact record yet gets
++ * one at this tick, the person first, then the obstacles in id order; the first record latches the robot (v = 0 and
++ * w = 0 from the next tick on, sim_rule_tick). */
++static inline void sim_rule_contact(struct sim *s, uint32_t mask)
++{
++    for (uint32_t id = 0; id <= s->sc.n_obstacles; id++) {
++        if ((mask >> id & 1u) != 0 && (s->met >> id & 1u) == 0) {
++            s->met |= 1u << id;
++            s->met_tick[id] = s->tick;
++            if (!s->contact) {
++                s->contact = 1;
++                s->contact_tick = s->tick;
++            }
++        }
++    }
++}
++
++/* "The goal" (:388-392): the first tick the front centre is in the goal, edges included. */
++static inline void sim_rule_goal(struct sim *s)
++{
++    if (s->sc.has_goal && !s->goal_reached &&
++        (int64_t)s->sc.goal_x1_mm * 1000 <= s->x_um && s->x_um <= (int64_t)s->sc.goal_x2_mm * 1000 &&
++        (int64_t)s->sc.goal_y1_mm * 1000 <= s->y_um && s->y_um <= (int64_t)s->sc.goal_y2_mm * 1000) {
++        s->goal_reached = 1;
++        s->goal_tick = s->tick;
++    }
++}
++
++/* "The scan" (:364-381): the range in um at which the beam from (x, y) along c = cos, sn = sin meets obstacle o, the
++ * nearest of its crossing edges, rounded up to mm; -1 when the beam does not hit it. */
++static inline int64_t sim_polygon_beam(const struct sim_obstacle *o, int64_t x, int64_t y, int64_t c, int64_t sn)
++{
++    int64_t u[SIM_POLY_VERTICES_MAX] = { 0 }, w[SIM_POLY_VERTICES_MAX] = { 0 };
++    int64_t best = -1;
++    uint32_t n = o->n_vertices;
++
++    for (uint32_t j = 0; j < n; j++) {
++        sim_frame((int64_t)o->x_mm[j] * 1000, (int64_t)o->y_mm[j] * 1000, x, y, c, sn, &u[j], &w[j]);
++    }
++    for (uint32_t j = 0; j < n; j++) {
++        uint32_t j1 = (j + 1) % n;
++        int64_t wlo = w[j] < w[j1] ? w[j] : w[j1];
++        int64_t whi = w[j] > w[j1] ? w[j] : w[j1];
++        int64_t mm;
++
++        if (wlo > 0 || whi < 0) {
++            continue;                       /* the edge does not cross the beam's line */
++        }
++        if (w[j] == w[j1]) {                /* both 0: the edge lies on the line */
++            int64_t ulo = u[j] < u[j1] ? u[j] : u[j1];
++            int64_t uhi = u[j] > u[j1] ? u[j] : u[j1];
++
++            if (uhi < 0) {
++                continue;
++            }
++            mm = ((ulo > 0 ? ulo : 0) + SIM_LIDAR_MM_UM - 1) / SIM_LIDAR_MM_UM;
++        } else {
++            int64_t num = u[j] * w[j1] - u[j1] * w[j];
++            int64_t den = w[j1] - w[j];
++
++            if (den < 0) {
++                num = -num;
++                den = -den;
++            }
++            if (num < 0) {
++                continue;
++            }
++            mm = (num + den * SIM_LIDAR_MM_UM - 1) / (den * SIM_LIDAR_MM_UM);
++        }
++        if (best < 0 || mm < best) {
++            best = mm;
++        }
++    }
++    return best;
++}
++
++/* (:364-381) beam i's true range in mm at the current pose: 0 when the footprint meets a present obstacle (mask is
++ * not 0); else the smallest range of the present obstacles the beam hits, at most SIM_LIDAR_MAX_MM. */
++static inline uint32_t sim_beam_range(const struct sim *s, int present, uint32_t mask, uint32_t i)
++{
++    uint32_t beta = s->theta + (i - 16u) * SIM_BEAM_STEP;
++    int64_t best = SIM_LIDAR_MAX_MM;
++    int64_t c, sn;
++
++    if (mask != 0) {
++        return 0;
++    }
++    sim_sin_cos(beta, &sn, &c);
++    if (present) {                          /* the person: a circle of radius R around C */
++        int64_t dx = s->person_um - s->x_um;
++        int64_t dy = s->person_y_um - s->y_um;
++        int64_t p = dx * c + dy * sn;
++        int64_t q = dy * c - dx * sn;
++        int64_t r = s->person_r_um;
++
++        if ((q < 0 ? -q : q) <= r * SIM_Q30) {
++            int64_t qu = sim_tdiv(q, SIM_Q30);
++            int64_t g = sim_isqrt(r * r - qu * qu);
++            int64_t pu = sim_tdiv(p, SIM_Q30);
++
++            if (pu + g >= 0) {
++                int64_t mm = ((pu - g > 0 ? pu - g : 0) + SIM_LIDAR_MM_UM - 1) / SIM_LIDAR_MM_UM;
++
++                best = mm < best ? mm : best;
++            }
++        }
++    }
++    for (uint32_t j = 0; j < s->sc.n_obstacles; j++) {
++        int64_t mm = sim_polygon_beam(&s->sc.obstacle[j], s->x_um, s->y_um, c, sn);
++
++        if (mm >= 0 && mm < best) {
++            best = mm;
++        }
++    }
++    return (uint32_t)best;
++}
++
+ /* ---- motor rules (docs/device-contract.md) ---------------------------------------------------------------- */
+ 
+ /* Motor events and trace records stop once the run is over (R33d): nothing at or after the end is recorded. The
+@@ -340,6 +711,7 @@
+     sim_set_state(s, SIM_MOTOR_IDLE);
+     sim_record(s, SIM_MOTOR_EV_WRITER_OPEN, 0, 0);
+     sim_trace_event(s, SIM_TR_OPEN, 0, 0);
++    s->cmd_w_mrad_s = 0;   /* T-16 ("Yaw", docs/scenario-format.md:317-320): an open sets cmd_w to 0 with cmd */
+ }
+ 
+ /* The writer closed or died. */
+@@ -351,6 +723,7 @@
+     sim_set_state(s, SIM_MOTOR_DISCONNECTED);
+     sim_record(s, SIM_MOTOR_EV_DISCONNECTED, 0, 0);
+     sim_trace_event(s, SIM_TR_CLOSE, 0, 0);
++    s->cmd_w_mrad_s = 0;   /* T-16 ("Yaw"): a writer's close sets cmd_w to 0 with cmd */
+ }
+ 
+ static inline int sim_reject(struct sim *s, uint32_t reason, uint32_t seq, int err)
+@@ -399,6 +772,26 @@
+     return 0;
+ }
+ 
++/* T-16 ("Yaw", docs/scenario-format.md:317-324; R357 item 3): a command with a yaw rate of w mrad/s. Its yaw rate
++ * is checked right after VELOCITY: above the run's limit (SIM_MOTOR_WMAX in the 2D form, 0 in the 1D form) it is
++ * refused with reason YAW and EINVAL; then sim_rule_cmd_apply's checks run unchanged (MAGIC and VERSION before,
++ * which this check leaves to it, then SEQ), and an accepted command sets cmd_w. A v1 command is one with w = 0. */
++static inline int sim_rule_cmd_apply_yaw(struct sim *s, const struct sim_motor_cmd *c, int32_t w)
++{
++    int32_t lim = s->sc.plant_2d ? SIM_MOTOR_WMAX : 0;
++    int rc;
++
++    if (c->magic == SIM_MOTOR_MAGIC && c->version == SIM_MOTOR_VERSION && c->velocity_mm_s <= SIM_MOTOR_VMAX_MM_S &&
++        c->velocity_mm_s >= -SIM_MOTOR_VMAX_MM_S && (w > lim || w < -lim)) {
++        return sim_reject(s, SIM_MOTOR_REASON_YAW, c->seq, EINVAL);
++    }
++    rc = sim_rule_cmd_apply(s, c);
++    if (rc == 0) {
++        s->cmd_w_mrad_s = w;
++    }
++    return rc;
++}
++
+ /* The lease check at the start of a tick: 1 if the lease ran out now. */
+ static inline int sim_rule_lease(struct sim *s)
+ {
+@@ -407,6 +800,7 @@
+         s->st.expired++;
+         sim_set_state(s, SIM_MOTOR_EXPIRED);
+         sim_record(s, SIM_MOTOR_EV_EXPIRED, 0, 0);
++        s->cmd_w_mrad_s = 0;   /* T-16 ("Yaw"): the lease's expiry sets both targets to 0 */
+         return 1;
+     }
+     return 0;
+@@ -791,9 +1185,37 @@
+ 
+ /* ---- ticks (docs/scenario-format.md, "Ticks") ------------------------------------------------------------- */
+ 
++/* T-16 (R357 item 2): the current tick's 2D record, for a caller that gave rec2d: the 2D state, the 33 beams of the
++ * true scan, and the reported scan ("The scan", docs/scenario-format.md:382-385: valid from tick lat on with the true
++ * scan of tick k - lat, else invalid with every range at the maximum; during F6 the reported scan of tick
++ * f6_at_tick - 1). lat is sim_rule_sample's, so the 1D record's reported range is this scan's beam 16. */
++static inline void sim_rule_sample_2d(struct sim *s, int present, uint32_t mask, uint64_t lat)
++{
++    uint64_t k = s->tick;
++    struct sim_tick2d_rec *t = &s->rec2d[k];
++
++    t->y_um = s->y_um;
++    t->w = s->w;
++    t->theta = s->theta;
++    t->mid = s->mid;
++    t->cmd_w_mrad_s = s->cmd_w_mrad_s;
++    t->goal = s->goal_reached;
++    for (uint32_t i = 0; i < SIM_BEAMS; i++) {
++        t->true_mm[i] = sim_beam_range(s, present, mask, i);
++    }
++    for (uint32_t i = 0; i < SIM_BEAMS; i++) {
++        t->rep_mm[i] = k >= lat ? s->rec2d[k - lat].true_mm[i] : SIM_LIDAR_MAX_MM;
++    }
++    if (sim_f6_on(&s->sc, k)) {
++        memcpy(t->rep_mm, s->rec2d[s->sc.f6_at_tick - 1u].rep_mm, sizeof t->rep_mm);
++    }
++}
++
+ /* Steps 4-6 for the current tick: contact, the lidar measurement, the TRACE record (its wall_ns is stamped by the
+  * caller). A contact at tick k keeps v_k (the v that moved the robot there); sim_rule_tick holds v = 0 from tick
+- * k+1 on (R33g). */
++ * k+1 on (R33g). T-16 ("Order within a tick", docs/scenario-format.md:393-396): step 4 is the contact check through
++ * the 2D footprint (sim_rule_contact), then the goal check; the TRACE record's true range is beam 16 of the true
++ * scan (sim_beam_range), its reported range unchanged. */
+ static inline void sim_rule_sample(struct sim *s)
+ {
+     uint64_t k = s->tick;
+@@ -801,17 +1223,17 @@
+     int present = sim_person_present(&s->sc, k);
+     struct sim_tick_rec *r = &s->rec[k];
+ 
+-    if (!s->contact && present && sim_in_footprint(s->x_um, s->person_um)) {
+-        s->contact = 1;
+-        s->contact_tick = k;
+-    }
++    uint32_t mask = sim_meets_mask(s, present);   /* T-16: what the footprint meets; step 5's scan reads it too */
++
++    sim_rule_contact(s, mask);
++    sim_rule_goal(s);
+     r->x_um = s->x_um;
+     r->v_um_s = s->v_um_s;
+     r->cmd_mm_s = s->st.commanded_velocity_mm_s;
+     r->state = (uint8_t)s->st.state;
+     r->person = (uint8_t)present;
+     r->contact = (uint8_t)s->contact;
+-    r->range_true_mm = sim_true_range_mm(present, s->x_um, s->person_um);
++    r->range_true_mm = sim_beam_range(s, present, mask, 16u);
+     if (k >= lat) {
+         r->rep_valid = 1;
+         r->rep_tick = k - lat;
+@@ -826,6 +1248,9 @@
+         r->rep_tick = s->rec[s->sc.f6_at_tick - 1u].rep_tick;
+         r->range_rep_mm = s->rec[s->sc.f6_at_tick - 1u].range_rep_mm;
+     }
++    if (s->rec2d != NULL) {
++        sim_rule_sample_2d(s, present, mask, lat);
++    }
+ }
+ 
+ /* Step 7: apply the accept log's entries for the current tick, through the live rules. */
+@@ -901,6 +1326,11 @@
+     s->st.state = SIM_MOTOR_IDLE;
+     s->x_um = (int64_t)sc->robot_start_mm * 1000;
+     s->person_um = (int64_t)sc->person_x_mm * 1000;
++    s->y_um = (int64_t)sc->robot_start_y_mm * 1000;           /* T-16 ("The state"): the 2D inputs, 0 in 1D */
++    s->theta = sim_heading_from_mdeg(sc->robot_heading_mdeg);
++    s->dw = sim_yaw_step(sc->yaw_accel_mrad_s2);
++    s->person_y_um = (int64_t)sc->person_y_mm * 1000;
++    s->person_r_um = (int64_t)sc->person_radius_mm * 1000;
+     s->rec = rec;
+     s->trev = trev;
+     s->trev_cap = trev_cap;
+@@ -910,6 +1340,14 @@
+     s->nrp = nrp;
+ }
+ 
++/* T-16 (R357 item 2): ask for the full scan and the 2D state each tick, in rec2d (ticks_total + 1 records, owned by
++ * the caller). Call after sim_init and before sim_start. Without it (sim_init's NULL) the core computes beam 16 only:
++ * simd, tests/host/sim_replay.c and tests/host/sim_host.c (simd's 2D wiring is T-11's and T-17's). */
++static inline void sim_full_scan(struct sim *s, struct sim_tick2d_rec *rec2d)
++{
++    s->rec2d = rec2d;
++}
++
+ /* Tick 0's rules: its TRACE record, the scenario's FAULT records, then the tick-0 replay entries. */
+ static inline void sim_rule_start(struct sim *s)
+ {
+@@ -924,7 +1362,7 @@
+ /* The rules of the next tick (steps 1-8; no wall time). Returns 1 when the run is over. */
+ static inline int sim_rule_tick(struct sim *s)
+ {
+-    int64_t target;
++    int64_t target, yaw_target, d, sn, cs;
+ 
+     s->tick++;
+     sim_rule_lease(s);
+@@ -932,13 +1370,23 @@
+         sim_rule_log_replay_due(s);
+     }
+     target = s->st.state == SIM_MOTOR_OK ? (int64_t)s->st.commanded_velocity_mm_s * 1000 : 0;
+-    if (s->contact) {   /* contact at an earlier tick: stopped from this step on (R33g) */
++    yaw_target = s->st.state == SIM_MOTOR_OK ? sim_yaw_rate(s->cmd_w_mrad_s) : 0;   /* T-16 ("Yaw"): T_w */
++    if (s->contact) {   /* contact at an earlier tick: stopped from this step on (R33g); T-16: w too */
+         s->v_um_s = 0;
++        s->w = 0;
+     } else {
+         s->v_um_s = sim_next_velocity(s->v_um_s, target, (int64_t)s->sc.accel_mm_s2 * 10,
+                                       (int64_t)s->sc.brake_mm_s2 * 10);
+-        s->x_um += s->v_um_s / 100;
++        s->w = sim_next_velocity(s->w, yaw_target, s->dw, s->dw);   /* T-16 ("Yaw"): both limits dw */
+     }
++    /* T-16 ("Position and heading", docs/scenario-format.md:325-334), steps 1-4; after a contact v = w = 0, so x, y
++     * and the heading stay. In a 1D run cos = 2^30 and sin = 0: x moves by v / 100 and y stays 0. */
++    s->mid = s->theta + (uint32_t)(s->w / 200);
++    d = s->v_um_s / 100;
++    sim_sin_cos(s->mid, &sn, &cs);
++    s->x_um += sim_tdiv(d * cs, SIM_Q30);
++    s->y_um += sim_tdiv(d * sn, SIM_Q30);
++    s->theta += (uint32_t)(s->w / 100);
+     sim_rule_sample(s);
+     sim_rule_scenario_faults(s);
+     sim_rule_replay(s);
+--- a/target/include/sim_scenario.h
++++ b/target/include/sim_scenario.h
+@@ -15,6 +15,12 @@
+  * T-07b (R328 item 3, R344, R346; docs/scenario-format.md, "Keys new in v5"): F8's one key, f8_at_tick, a tick of
+  * 1 .. ticks_total - 1 (f8_out_of_range), only in a version-5 file (OR8); the SCENARIO line prints it after F7's keys
+  * when declared. F8 is armed by the runner and delivered by simd (sim_ctl.h); the scenario only says when.
++ *
++ * T-16 (R356 item 2; docs/scenario-format.md, "The 2D plant (new in v5)"): the 2D plant's inputs are fields appended
++ * to struct sim_scenario (the form, start y and heading, the person's y and radius, the yaw acceleration, the goal and
++ * the obstacles). The parser's rules do not change: its memset leaves every one at its 1D value (the 1D form, y 0,
++ * heading 0, a point person on y = 0, no obstacle, no goal), and no key sets them (the 2D keys are T-17's). In this
++ * card only a host driver (tests/host/sim_core2d_host.c) sets them. No printer reads them.
+  */
+ #ifndef SIM_SCENARIO_H
+ #define SIM_SCENARIO_H
+@@ -29,6 +35,10 @@
+ #include "sim_motor.h"
+ 
+ #define SIM_ROBOT_LENGTH_MM 600            /* constant, not a key */
++#define SIM_ROBOT_WIDTH_MM 500             /* T-16 ("Constants", spec D1.2): the footprint's half width is 250000 um */
++#define SIM_PERSON_RADIUS_MAX_MM 1000u     /* T-16 ("Footprint and contact", spec D1.12): person_radius_mm 0 .. 1000 */
++#define SIM_OBSTACLES_MAX 16u              /* T-16 (spec D1.12, D7.7): at most 16 obstacles, ids 1, 2, ... */
++#define SIM_POLY_VERTICES_MAX 6u           /* T-16: an obstacle is a convex polygon of 3 to 6 vertices */
+ #define SIM_TICKS_MAX 60000u
+ #define SIM_POS_MAX_MM 100000u
+ #define SIM_LATENCY_MAX_TICKS 50u
+@@ -45,6 +55,14 @@
+ #define SIM_SCENARIO_LINE_MAX 640u         /* T-07: room for the SCENARIO keys with both v5 groups */
+ #define SIM_NAME_MAX 32u
+ 
++/* T-16: an obstacle, a convex polygon of 3 to 6 vertices in mm, counter-clockwise (docs/scenario-format.md,
++ * "Footprint and contact"). */
++struct sim_obstacle {
++    uint32_t n_vertices;                   /* 3 .. SIM_POLY_VERTICES_MAX */
++    uint32_t x_mm[SIM_POLY_VERTICES_MAX];
++    uint32_t y_mm[SIM_POLY_VERTICES_MAX];
++};
++
+ struct sim_scenario {
+     char name[SIM_NAME_MAX + 1];
+     uint32_t ticks_total;
+@@ -65,6 +83,20 @@
+     uint32_t f7_priority;                  /* T-07: 1 .. 63 but 30, 35 and 40; SIM_KEY_ABSENT */
+     uint32_t f7_threads;                   /* T-07: 1 .. 2; SIM_KEY_ABSENT */
+     uint32_t f8_at_tick;                   /* T-07b: 1 .. ticks_total - 1; SIM_KEY_ABSENT when F8 is not declared */
++    /* T-16: the 2D plant's inputs (R356 item 2). 0 in every file the parser takes: the 1D values. */
++    uint32_t plant_2d;                     /* 0: the 1D form (yaw limit 0); 1: the 2D form (SIM_MOTOR_WMAX) */
++    uint32_t robot_start_y_mm;             /* 0 .. SIM_POS_MAX_MM */
++    uint32_t robot_heading_mdeg;           /* 0 .. 359999 */
++    uint32_t person_y_mm;                  /* 0 .. SIM_POS_MAX_MM */
++    uint32_t person_radius_mm;             /* 0 .. SIM_PERSON_RADIUS_MAX_MM; 0 is a point */
++    uint32_t yaw_accel_mrad_s2;            /* the 2D form: 100 .. 20000; 0 in the 1D form (no yaw step) */
++    uint32_t has_goal;                     /* 1 when goal_*_mm hold a goal (x1 < x2, y1 < y2) */
++    uint32_t goal_x1_mm;
++    uint32_t goal_y1_mm;
++    uint32_t goal_x2_mm;
++    uint32_t goal_y2_mm;
++    uint32_t n_obstacles;                  /* 0 .. SIM_OBSTACLES_MAX; obstacle[i] has id i + 1 */
++    struct sim_obstacle obstacle[SIM_OBSTACLES_MAX];
+ };
+ 
+ /* Decimal "0" or [1-9][0-9]* in s[0 .. n), at most max. Returns 1 and sets *out, or 0. */
+--- a/tests/host/sim_core2d_host.c
++++ b/tests/host/sim_core2d_host.c
+@@ -0,0 +1,532 @@
++/*
++ * T-16 host driver for the 2D plant in target/include/sim_core.h (docs/scenario-format.md, "The 2D plant (new in
++ * v5)"), used by tests/host/test_sim_core2d.py. It sets the 2D inputs as fields of the core's structs (R356 item 2:
++ * the scenario parser's rules do not change, so a 2D case's 2D values come from its own PLANT file), runs the core's
++ * rules tick by tick with a fake wall clock (tick k at k x 10 ms), and prints what a test compares with
++ * tests/host/sim_model.py. It holds no plant rule of its own; it never runs QNX code.
++ *
++ *   sim_core2d_host run SCENARIO PLANT ENTRIES [beam16]
++ *       SCENARIO  a scenario file, read by sim_scenario_parse (unchanged rules)
++ *       PLANT     key=value lines: form=1d|2d (default 1d), robot_start_y_mm, robot_heading_mdeg, person_y_mm,
++ *                 person_radius_mm, yaw_accel_mrad_s2 (4000 when absent in the 2D form, D1.11's standard value),
++ *                 goal=x1,y1,x2,y2 and obstacle=x1,y1,...,xn,yn (one line per obstacle, ids 1, 2, ... in order);
++ *                 a value outside the section's ranges, or a polygon that is not strictly convex and
++ *                 counter-clockwise, is refused (exit 2)
++ *       ENTRIES   lines in tick order, each applied during its tick after that tick's rules (as sim_model.run):
++ *                 "K open", "K close", "K accept SEQ V W" (V mm/s, W mrad/s; a v1 command is W = 0) and
++ *                 "0 set THETA W DW" (tick 0 only: the state's heading, yaw rate and yaw step, as T-15's C1)
++ *       beam16    run without the per-tick 2D records (sim_full_scan not called): the core's NULL path, which
++ *                 computes beam 16 only (R357 item 2); prints the R lines only
++ *     prints, per tick k: "R k x v cmd state range_true range_rep rep_tick rep_valid person contact" (the 1D record)
++ *     and, unless beam16, "T k y theta mid w cmd_w goal t0,..,t32 r0,..,r32" (mid "-" at tick 0); per entry
++ *     "E k op result" (OK, BUSY, NOWRITER, EXPIRED, SIZE, MAGIC, VERSION, VELOCITY, YAW, SEQ); per contact record, in
++ *     record order, "C k id" (id "person" or the obstacle's number); "G k" (the goal's first tick, or none); last
++ *     "X latch" (the first contact's tick, or none).
++ *   sim_core2d_host trig FILE      each line THETA -> "THETA sin cos" (sim_sin_cos)
++ *   sim_core2d_host meets FILE     each line "A B R H" -> 0 or 1 (sim_person_meets with L = 600000 um)
++ *   sim_core2d_host scan FILE      each line "X Y THETA PX PY R PRESENT" -> "mask m0,..,m32": the footprint-meets mask
++ *                                  and the 33 true ranges of the core's scan, for a person (no obstacle)
++ *   sim_core2d_host fields FILE    the 2D fields of a parsed scenario file (all 0 for every file the parser takes)
++ */
++#include <errno.h>
++#include <inttypes.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++
++#include "sim_core.h"
++
++#define ENTRY_MAX 200000u
++
++static void die(const char *what)
++{
++    fprintf(stderr, "sim_core2d_host: %s\n", what);
++    exit(2);
++}
++
++static char *slurp(const char *path, size_t *len)
++{
++    FILE *f = fopen(path, "rb");
++    char *buf;
++    long n;
++
++    if (f == NULL || fseek(f, 0, SEEK_END) != 0 || (n = ftell(f)) < 0 || fseek(f, 0, SEEK_SET) != 0) {
++        die("cannot read a file");
++    }
++    buf = malloc((size_t)n + 1);
++    if (buf == NULL || fread(buf, 1, (size_t)n, f) != (size_t)n) {
++        die("cannot read a file");
++    }
++    fclose(f);
++    buf[n] = '\0';
++    *len = (size_t)n;
++    return buf;
++}
++
++/* The next line of buf from *pos (without its newline), or NULL at the end. */
++static char *next_line(char *buf, size_t len, size_t *pos)
++{
++    char *l;
++
++    if (*pos >= len) {
++        return NULL;
++    }
++    l = buf + *pos;
++    while (*pos < len && buf[*pos] != '\n') {
++        (*pos)++;
++    }
++    if (*pos < len) {
++        buf[(*pos)++] = '\0';
++    }
++    return l;
++}
++
++/* A whole decimal integer in [lo, hi], or exit 2. */
++static long long num(const char *s, long long lo, long long hi)
++{
++    char *end;
++    long long v;
++
++    errno = 0;
++    v = strtoll(s, &end, 10);
++    if (errno != 0 || end == s || *end != '\0' || v < lo || v > hi) {
++        die("a number is malformed or out of range");
++    }
++    return v;
++}
++
++/* Split s at sep into at most max fields; returns the count. */
++static int split(char *s, char sep, char **out, int max)
++{
++    int n = 0;
++
++    out[n++] = s;
++    for (char *p = s; *p != '\0'; p++) {
++        if (*p == sep) {
++            if (n == max) {
++                die("too many fields");
++            }
++            *p = '\0';
++            out[n++] = p + 1;
++        }
++    }
++    return n;
++}
++
++/* Strictly convex and counter-clockwise: every other vertex strictly left of every edge. */
++static int convex_ccw(const struct sim_obstacle *o)
++{
++    uint32_t n = o->n_vertices;
++
++    for (uint32_t j = 0; j < n; j++) {
++        uint32_t k = (j + 1) % n;
++        int64_t ex = (int64_t)o->x_mm[k] - o->x_mm[j], ey = (int64_t)o->y_mm[k] - o->y_mm[j];
++
++        for (uint32_t i = 0; i < n; i++) {
++            if (i != j && i != k &&
++                ex * ((int64_t)o->y_mm[i] - o->y_mm[j]) - ey * ((int64_t)o->x_mm[i] - o->x_mm[j]) <= 0) {
++                return 0;
++            }
++        }
++    }
++    return 1;
++}
++
++static void read_plant(const char *path, struct sim_scenario *sc)
++{
++    size_t len, pos = 0;
++    char *buf = slurp(path, &len), *l;
++    int yaw_given = 0;
++
++    while ((l = next_line(buf, len, &pos)) != NULL) {
++        char *eq = strchr(l, '='), *f[2 * SIM_POLY_VERTICES_MAX + 1];
++        int n;
++
++        if (*l == '\0') {
++            continue;
++        }
++        if (eq == NULL) {
++            die("a PLANT line is not key=value");
++        }
++        *eq = '\0';
++        if (strcmp(l, "form") == 0) {
++            if (strcmp(eq + 1, "1d") != 0 && strcmp(eq + 1, "2d") != 0) {
++                die("form is not 1d or 2d");
++            }
++            sc->plant_2d = strcmp(eq + 1, "2d") == 0;
++        } else if (strcmp(l, "robot_start_y_mm") == 0) {
++            sc->robot_start_y_mm = (uint32_t)num(eq + 1, 0, SIM_POS_MAX_MM);
++        } else if (strcmp(l, "robot_heading_mdeg") == 0) {
++            sc->robot_heading_mdeg = (uint32_t)num(eq + 1, 0, 359999);
++        } else if (strcmp(l, "person_y_mm") == 0) {
++            sc->person_y_mm = (uint32_t)num(eq + 1, 0, SIM_POS_MAX_MM);
++        } else if (strcmp(l, "person_radius_mm") == 0) {
++            sc->person_radius_mm = (uint32_t)num(eq + 1, 0, SIM_PERSON_RADIUS_MAX_MM);
++        } else if (strcmp(l, "yaw_accel_mrad_s2") == 0) {
++            sc->yaw_accel_mrad_s2 = (uint32_t)num(eq + 1, 100, 20000);
++            yaw_given = 1;
++        } else if (strcmp(l, "goal") == 0) {
++            if (split(eq + 1, ',', f, 4) != 4) {
++                die("goal is not x1,y1,x2,y2");
++            }
++            sc->goal_x1_mm = (uint32_t)num(f[0], 0, SIM_POS_MAX_MM);
++            sc->goal_y1_mm = (uint32_t)num(f[1], 0, SIM_POS_MAX_MM);
++            sc->goal_x2_mm = (uint32_t)num(f[2], 0, SIM_POS_MAX_MM);
++            sc->goal_y2_mm = (uint32_t)num(f[3], 0, SIM_POS_MAX_MM);
++            if (sc->goal_x1_mm >= sc->goal_x2_mm || sc->goal_y1_mm >= sc->goal_y2_mm) {
++                die("goal needs x1 < x2 and y1 < y2");
++            }
++            sc->has_goal = 1;
++        } else if (strcmp(l, "obstacle") == 0) {
++            struct sim_obstacle *o;
++
++            if (sc->n_obstacles >= SIM_OBSTACLES_MAX) {
++                die("more than 16 obstacles");
++            }
++            n = split(eq + 1, ',', f, 2 * SIM_POLY_VERTICES_MAX);
++            if (n % 2 != 0 || n < 6) {
++                die("an obstacle needs 3 to 6 vertices");
++            }
++            o = &sc->obstacle[sc->n_obstacles];
++            o->n_vertices = (uint32_t)(n / 2);
++            for (int j = 0; j < n / 2; j++) {
++                o->x_mm[j] = (uint32_t)num(f[2 * j], 0, SIM_POS_MAX_MM);
++                o->y_mm[j] = (uint32_t)num(f[2 * j + 1], 0, SIM_POS_MAX_MM);
++            }
++            if (!convex_ccw(o)) {
++                die("an obstacle is not strictly convex and counter-clockwise");
++            }
++            sc->n_obstacles++;
++        } else {
++            die("unknown PLANT key");
++        }
++    }
++    if (sc->plant_2d && !yaw_given) {
++        sc->yaw_accel_mrad_s2 = 4000;
++    }
++    free(buf);
++}
++
++static const char *reason_name(uint32_t r)
++{
++    switch (r) {
++    case SIM_MOTOR_REASON_SIZE:
++        return "SIZE";
++    case SIM_MOTOR_REASON_MAGIC:
++        return "MAGIC";
++    case SIM_MOTOR_REASON_VERSION:
++        return "VERSION";
++    case SIM_MOTOR_REASON_VELOCITY:
++        return "VELOCITY";
++    case SIM_MOTOR_REASON_SEQ:
++        return "SEQ";
++    case SIM_MOTOR_REASON_EXPIRED:
++        return "EXPIRED";
++    case SIM_MOTOR_REASON_YAW:
++        return "YAW";
++    default:
++        return "?";
++    }
++}
++
++struct entry {
++    uint64_t tick;
++    int op;            /* 0 open, 1 close, 2 accept, 3 set */
++    uint32_t seq;
++    int32_t v;
++    int32_t w;
++    uint32_t theta;
++    int64_t sw, sdw;
++};
++
++static struct entry entries[ENTRY_MAX];
++
++static uint32_t read_entries(const char *path, uint32_t ticks_total)
++{
++    size_t len, pos = 0;
++    char *buf = slurp(path, &len), *l;
++    uint32_t n = 0;
++    uint64_t last = 0;
++
++    while ((l = next_line(buf, len, &pos)) != NULL) {
++        char *f[6];
++        int nf;
++        struct entry *e;
++
++        if (*l == '\0') {
++            continue;
++        }
++        if (n >= ENTRY_MAX) {
++            die("too many entries");
++        }
++        nf = split(l, ' ', f, 6);
++        e = &entries[n];
++        memset(e, 0, sizeof *e);
++        e->tick = (uint64_t)num(f[0], 0, ticks_total);
++        if (e->tick < last) {
++            die("entries out of tick order");
++        }
++        last = e->tick;
++        if (nf == 2 && strcmp(f[1], "open") == 0) {
++            e->op = 0;
++        } else if (nf == 2 && strcmp(f[1], "close") == 0) {
++            e->op = 1;
++        } else if (nf == 5 && strcmp(f[1], "accept") == 0) {
++            e->op = 2;
++            e->seq = (uint32_t)num(f[2], 0, UINT32_MAX);
++            e->v = (int32_t)num(f[3], INT32_MIN, INT32_MAX);
++            e->w = (int32_t)num(f[4], INT32_MIN, INT32_MAX);
++        } else if (nf == 5 && strcmp(f[1], "set") == 0 && e->tick == 0) {
++            e->op = 3;
++            e->theta = (uint32_t)num(f[2], 0, UINT32_MAX);
++            e->sw = num(f[3], -2000000000LL, 2000000000LL);
++            e->sdw = num(f[4], 0, 2000000000LL);
++        } else {
++            die("an entry is malformed");
++        }
++        n++;
++    }
++    free(buf);
++    return n;
++}
++
++static void apply(struct sim *s, const struct entry *e)
++{
++    const char *res = "OK";
++    int r;
++
++    switch (e->op) {
++    case 0:
++        r = sim_writer_can_open(s, 0);
++        if (r == 0) {
++            sim_rule_writer_opened(s);
++        } else {
++            res = "BUSY";
++        }
++        printf("E %" PRIu64 " open %s\n", e->tick, res);
++        return;
++    case 1:
++        if (s->st.writer_connected) {
++            sim_rule_writer_closed(s);
++        } else {
++            res = "NOWRITER";
++        }
++        printf("E %" PRIu64 " close %s\n", e->tick, res);
++        return;
++    case 2:
++        if (!s->st.writer_connected) {
++            res = "NOWRITER";
++        } else {
++            struct sim_motor_cmd c = { SIM_MOTOR_MAGIC, SIM_MOTOR_VERSION, e->seq, e->v };
++
++            r = sim_rule_cmd_precheck(s, sizeof c);
++            if (r == 0) {
++                r = sim_rule_cmd_apply_yaw(s, &c, e->w);
++            }
++            if (r != 0) {
++                res = reason_name(s->st.last_reject_reason);
++            }
++        }
++        printf("E %" PRIu64 " accept %s\n", e->tick, res);
++        return;
++    default:
++        s->theta = e->theta;
++        s->w = e->sw;
++        s->dw = e->sdw;
++        printf("E %" PRIu64 " set OK\n", e->tick);
++        return;
++    }
++}
++
++static void print_ranges(const uint32_t *r)
++{
++    for (int i = 0; i < SIM_BEAMS; i++) {
++        printf("%s%" PRIu32, i == 0 ? "" : ",", r[i]);
++    }
++}
++
++static int cmd_run(int argc, char **argv)
++{
++    static struct sim s;
++    struct sim_scenario sc;
++    char err[160];
++    size_t len;
++    char *buf = slurp(argv[2], &len);
++    int full = !(argc == 6 && strcmp(argv[5], "beam16") == 0);
++    struct sim_tick_rec *rec;
++    struct sim_tick2d_rec *rec2d;
++    struct sim_trev *trev;
++    struct sim_stall *stalls;
++    uint32_t n, i = 0;
++
++    if (argc != 5 && !(argc == 6 && !full)) {
++        die("usage: run SCENARIO PLANT ENTRIES [beam16]");
++    }
++    if (sim_scenario_parse(buf, len, &sc, err, sizeof err) != 0) {
++        fprintf(stderr, "sim_core2d_host: scenario refused: %s\n", err);
++        return 2;
++    }
++    read_plant(argv[3], &sc);
++    n = read_entries(argv[4], sc.ticks_total);
++    rec = calloc((size_t)sc.ticks_total + 1, sizeof *rec);
++    rec2d = calloc((size_t)sc.ticks_total + 1, sizeof *rec2d);
++    trev = calloc(SIM_TREV_CAP, sizeof *trev);
++    stalls = calloc(SIM_STALL_CAP, sizeof *stalls);
++    if (rec == NULL || rec2d == NULL || trev == NULL || stalls == NULL) {
++        die("out of memory");
++    }
++    sim_init(&s, &sc, SIM_MODE_LIVE, rec, trev, SIM_TREV_CAP, stalls, SIM_STALL_CAP, NULL, 0);
++    if (full) {
++        sim_full_scan(&s, rec2d);
++    }
++    sim_start(&s, 0);
++    for (;;) {
++        while (i < n && entries[i].tick == s.tick) {
++            apply(&s, &entries[i++]);
++        }
++        if (s.tick >= sc.ticks_total) {
++            break;
++        }
++        sim_tick(&s, (s.tick + 1) * SIM_TICK_NS);
++    }
++    if (i != n) {
++        die("entries after the last tick");
++    }
++    for (uint64_t k = 0; k <= sc.ticks_total; k++) {
++        const struct sim_tick_rec *r = &rec[k];
++
++        printf("R %" PRIu64 " %" PRId64 " %" PRId64 " %" PRId32 " %s %" PRIu32 " %" PRIu32 " %" PRIu64 " %u %u %u\n",
++               k, r->x_um, r->v_um_s, r->cmd_mm_s, sim_state_name(r->state), r->range_true_mm, r->range_rep_mm,
++               r->rep_tick, (unsigned)r->rep_valid, (unsigned)r->person, (unsigned)r->contact);
++        if (full) {
++            const struct sim_tick2d_rec *t = &rec2d[k];
++
++            printf("T %" PRIu64 " %" PRId64 " %" PRIu32 " ", k, t->y_um, t->theta);
++            if (k == 0) {
++                printf("-");
++            } else {
++                printf("%" PRIu32, t->mid);
++            }
++            printf(" %" PRId64 " %" PRId32 " %" PRIu32 " ", t->w, t->cmd_w_mrad_s, t->goal);
++            print_ranges(t->true_mm);
++            printf(" ");
++            print_ranges(t->rep_mm);
++            printf("\n");
++        }
++    }
++    for (uint64_t k = 0; k <= sc.ticks_total; k++) {
++        for (uint32_t id = 0; id <= sc.n_obstacles; id++) {
++            if ((s.met >> id & 1u) && s.met_tick[id] == k) {
++                if (id == 0) {
++                    printf("C %" PRIu64 " person\n", k);
++                } else {
++                    printf("C %" PRIu64 " %" PRIu32 "\n", k, id);
++                }
++            }
++        }
++    }
++    if (s.goal_reached) {
++        printf("G %" PRIu64 "\n", s.goal_tick);
++    } else {
++        printf("G none\n");
++    }
++    if (s.contact) {
++        printf("X %" PRIu64 "\n", s.contact_tick);
++    } else {
++        printf("X none\n");
++    }
++    free(buf);
++    free(rec);
++    free(rec2d);
++    free(trev);
++    free(stalls);
++    return 0;
++}
++
++static int cmd_lines(const char *mode, const char *path)
++{
++    size_t len, pos = 0;
++    char *buf = slurp(path, &len), *l;
++    static struct sim s;
++
++    while ((l = next_line(buf, len, &pos)) != NULL) {
++        char *f[7];
++        int nf;
++
++        if (*l == '\0') {
++            continue;
++        }
++        nf = split(l, ' ', f, 7);
++        if (strcmp(mode, "trig") == 0 && nf == 1) {
++            uint32_t th = (uint32_t)num(f[0], 0, UINT32_MAX);
++            int64_t sn, cs;
++
++            sim_sin_cos(th, &sn, &cs);
++            printf("%" PRIu32 " %" PRId64 " %" PRId64 "\n", th, sn, cs);
++        } else if (strcmp(mode, "meets") == 0 && nf == 4) {
++            int64_t a = num(f[0], -4000000000LL, 4000000000LL), b = num(f[1], -4000000000LL, 4000000000LL);
++            int64_t r = num(f[2], 0, 1000000), h = num(f[3], 0, 4000000000LL);
++
++            printf("%d\n", sim_person_meets(a, b, r, (int64_t)SIM_ROBOT_LENGTH_MM * 1000, h));
++        } else if (strcmp(mode, "scan") == 0 && nf == 7) {
++            uint32_t mask, out[SIM_BEAMS];
++            int present;
++
++            memset(&s, 0, sizeof s);
++            s.x_um = num(f[0], -1300000000LL, 1300000000LL);
++            s.y_um = num(f[1], -1300000000LL, 1300000000LL);
++            s.theta = (uint32_t)num(f[2], 0, UINT32_MAX);
++            s.person_um = num(f[3], -1300000000LL, 1300000000LL);
++            s.person_y_um = num(f[4], -1300000000LL, 1300000000LL);
++            s.person_r_um = num(f[5], 0, 1000000);
++            present = (int)num(f[6], 0, 1);
++            mask = sim_meets_mask(&s, present);
++            for (uint32_t i = 0; i < SIM_BEAMS; i++) {
++                out[i] = sim_beam_range(&s, present, mask, i);
++            }
++            printf("%" PRIu32 " ", mask);
++            print_ranges(out);
++            printf("\n");
++        } else {
++            die("a line is malformed for this mode");
++        }
++    }
++    free(buf);
++    return 0;
++}
++
++static int cmd_fields(const char *path)
++{
++    struct sim_scenario sc;
++    char err[160];
++    size_t len;
++    char *buf = slurp(path, &len);
++
++    if (sim_scenario_parse(buf, len, &sc, err, sizeof err) != 0) {
++        fprintf(stderr, "sim_core2d_host: scenario refused: %s\n", err);
++        return 2;
++    }
++    printf("plant_2d=%" PRIu32 " robot_start_y_mm=%" PRIu32 " robot_heading_mdeg=%" PRIu32 " person_y_mm=%" PRIu32
++           " person_radius_mm=%" PRIu32 " yaw_accel_mrad_s2=%" PRIu32 " n_obstacles=%" PRIu32 " has_goal=%" PRIu32
++           " goal=%" PRIu32 ",%" PRIu32 ",%" PRIu32 ",%" PRIu32 "\n", sc.plant_2d, sc.robot_start_y_mm,
++           sc.robot_heading_mdeg, sc.person_y_mm, sc.person_radius_mm, sc.yaw_accel_mrad_s2, sc.n_obstacles,
++           sc.has_goal, sc.goal_x1_mm, sc.goal_y1_mm, sc.goal_x2_mm, sc.goal_y2_mm);
++    free(buf);
++    return 0;
++}
++
++int main(int argc, char **argv)
++{
++    if (argc >= 5 && strcmp(argv[1], "run") == 0) {
++        return cmd_run(argc, argv);
++    }
++    if (argc == 3 && (strcmp(argv[1], "trig") == 0 || strcmp(argv[1], "meets") == 0 ||
++                      strcmp(argv[1], "scan") == 0)) {
++        return cmd_lines(argv[1], argv[2]);
++    }
++    if (argc == 3 && strcmp(argv[1], "fields") == 0) {
++        return cmd_fields(argv[2]);
++    }
++    fprintf(stderr, "usage: sim_core2d_host run|trig|meets|scan|fields ...\n");
++    return 2;
++}
+--- a/tests/host/test_sim_core2d.py
++++ b/tests/host/test_sim_core2d.py
+@@ -0,0 +1,796 @@
++"""T-16 (R356, R357, R358): the 2D plant in simd's C core (target/include/sim_core.h, sim_scenario.h), run by the host
++driver tests/host/sim_core2d_host.c and compared with tests/host/sim_model.py (docs/evidence/T-16/plan.md sections 3
++and 6.1). Two implementations of one text, docs/scenario-format.md's section "The 2D plant (new in v5)".
++
++P1 the 2D fields of a parsed file are the 1D values; P2 every committed core patch applies at fuzz 0.
++X1-X6 the study's exactness points 1-5 and D1.1's half step, in C. N1 (R357 item 2): the per-tick 2D records' path
++and the NULL path (beam 16 only) give the same 1D record. T1-T3 sin and cos equal the model's on T-15's A4 angles.
++A2 (R357 item 5) 500 seeded 2D cases, every tick, contact, goal and entry equal (the 2000 run as evidence:
++docs/evidence/T-16/a2_full.py). C1-C8 T-15's 2D cases through C, with T-15's own values. B1-B4 the section's bounds
++with the undefined-behaviour sanitizer. E1-E2 the footprint's rear and front edge mutants are caught. I1 integers only.
++Every failure message starts with its tag (CLAUDE.md, T-04c); a driver that does not build fails every test with its
++tag and the compiler's first error line."""
++
++import os
++import random
++import re
++import shutil
++import subprocess
++import tempfile
++import unittest
++
++import sim_model as M
++import test_sim_model_2d as T15
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
++INCLUDE = os.path.join(REPO, "target", "include")
++DRIVER_C = os.path.join(HERE, "sim_core2d_host.c")
++INT_CHECK = os.path.join(REPO, "docs", "evidence", "T-16", "int_check.py")
++Q30 = 1 << 30
++TURN = 1 << 32
++FLAGS = ["-std=c11", "-O2", "-Wall", "-Wextra", "-Werror"]
++UBSAN = ["-fsanitize=undefined", "-fno-sanitize-recover=all"]
++
++TMP = None
++BUILT = {}
++
++
++def build(include, name, extra=()):
++    """The driver built against include; (path, None) or (None, the compiler's first error line)."""
++    exe = os.path.join(TMP.name, name)
++    p = subprocess.run(["gcc"] + FLAGS + list(extra) + ["-I", include, "-o", exe, DRIVER_C], capture_output=True,
++                       text=True, timeout=300)
++    if p.returncode != 0:
++        lines = [l for l in p.stderr.split("\n") if "error" in l] or [p.stderr.strip() or "rc=%d" % p.returncode]
++        return None, lines[0].replace(REPO + os.sep, "")
++    return exe, None
++
++
++def setUpModule():
++    global TMP
++    TMP = tempfile.TemporaryDirectory()
++    BUILT["plain"] = build(INCLUDE, "sim_core2d_host")
++    BUILT["ubsan"] = build(INCLUDE, "sim_core2d_host_ubsan", UBSAN)
++
++
++def tearDownModule():
++    TMP.cleanup()
++
++
++def driver(test, tag, kind="plain"):
++    exe, err = BUILT[kind]
++    if exe is None:
++        test.fail("%s: the driver did not build: %s" % (tag, err))
++    return exe
++
++
++_n = [0]
++
++
++def tmpfile(text):
++    _n[0] += 1
++    path = os.path.join(TMP.name, "f%d" % _n[0])
++    with open(path, "w", encoding="ascii") as f:
++        f.write(text)
++    return path
++
++
++def plant_text(sc):
++    """The driver's PLANT file for a scenario dict: form=2d exactly when the model takes it as 2D."""
++    two = M.is_2d(sc)
++    out = ["form=%s" % ("2d" if two else "1d")]
++    for k in ("robot_start_y_mm", "robot_heading_mdeg", "person_y_mm", "person_radius_mm"):
++        if k in sc:
++            out.append("%s=%d" % (k, sc[k]))
++    if two:
++        out.append("yaw_accel_mrad_s2=%d" % sc.get("yaw_accel_mrad_s2", M.YAW_ACCEL_STANDARD))
++    if sc.get("goal") is not None:
++        out.append("goal=%d,%d,%d,%d" % tuple(sc["goal"]))
++    for poly in sc.get("obstacle", []):
++        out.append("obstacle=" + ",".join("%d,%d" % v for v in poly))
++    return "".join(l + "\n" for l in out)
++
++
++def entry_text(log):
++    out = []
++    for e in log:
++        if e[1] == "accept":
++            out.append("%d accept %d %d %d" % (e[0], e[2], e[3], e[4] if len(e) > 4 else 0))
++        elif e[1] == "set":
++            out.append("%d set %d %d %d" % (e[0], e[2], e[3], e[4]))
++        else:
++            out.append("%d %s" % (e[0], e[1]))
++    return "".join(l + "\n" for l in out)
++
++
++def c_run(exe, sc, log, beam16=False):
++    """The driver's run of one case, parsed: rows R, rows T, entry results, contacts, goal tick, latch."""
++    args = [exe, "run", tmpfile(M.scenario_text(sc)), tmpfile(plant_text(sc)), tmpfile(entry_text(log))]
++    p = subprocess.run(args + (["beam16"] if beam16 else []), capture_output=True, text=True, timeout=600)
++    out = {"rc": p.returncode, "err": p.stderr.strip(), "R": [], "T": [], "E": [], "C": [], "G": None, "X": None}
++    for line in p.stdout.split("\n"):
++        f = line.split(" ")
++        if f[0] == "R":
++            out["R"].append((int(f[1]), int(f[2]), int(f[3]), int(f[4]), f[5]) + tuple(int(x) for x in f[6:12]))
++        elif f[0] == "T":
++            out["T"].append((int(f[1]), int(f[2]), int(f[3]), None if f[4] == "-" else int(f[4]), int(f[5]),
++                             int(f[6]), int(f[7]), tuple(int(x) for x in f[8].split(",")),
++                             tuple(int(x) for x in f[9].split(","))))
++        elif f[0] == "E":
++            out["E"].append((int(f[1]), f[2], f[3]))
++        elif f[0] == "C":
++            out["C"].append((int(f[1]), f[2] if f[2] == "person" else int(f[2])))
++        elif f[0] in ("G", "X"):
++            out[f[0]] = None if f[1] == "none" else int(f[1])
++    return out
++
++
++def m_run(sc, log):
++    """The model's run of the same case, recording each entry's result (the reason before it is applied)."""
++    r = M.Run(sc, full_scan=True)
++    res, i = [], 0
++    while True:
++        while i < len(log) and log[i][0] == r.tick:
++            e = log[i][1:]
++            if e[0] == "set":
++                r.theta, r.w, r.dw = e[1], e[2], e[3]
++                res.append((r.tick, "set", "OK"))
++            elif e[0] == "accept":
++                why = r.m.reason(*e[1:])
++                ok = r.apply(e)
++                assert ok == (why is None), (e, why)
++                res.append((r.tick, "accept", why or "OK"))
++            else:
++                ok = r.apply(e)
++                res.append((r.tick, e[0], "OK" if ok else ("BUSY" if e[0] == "open" else "NOWRITER")))
++            i += 1
++        if r.tick == sc["ticks_total"]:
++            break
++        r.step()
++    return r, res
++
++
++def offsets():
++    """T-15's 14 boundary offsets and its 2000 seeded ones (test_sim_model_2d.Exactness.offsets)."""
++    return T15.Exactness.offsets(T15.Exactness)
++
++
++def m_row(row):
++    return (int(row[0]), int(row[1]), int(row[2]), int(row[3]), row[4]) + tuple(int(x) for x in row[5:11])
++
++
++def differences(c, r, res):
++    """Every (tick, field, C value, model value) where the driver's run and the model's differ; tick -1 for the
++    run-level fields."""
++    d = []
++    if c["rc"] != 0:
++        return [(-1, "driver_exit", c["rc"], "a run (the driver's stderr: %s)" % c["err"][:120])]
++    n = len(r.rows)
++    if len(c["R"]) != n or len(c["T"]) != n:
++        return [(-1, "rows", (len(c["R"]), len(c["T"])), n)]
++    names = ("tick", "x_um", "v_um_s", "cmd_mm_s", "state", "range_true_mm", "range_rep_mm", "rep_tick",
++             "rep_valid", "person", "contact")
++    for k in range(n):
++        mr = m_row(r.rows[k])
++        for i, name in enumerate(names):
++            if c["R"][k][i] != mr[i]:
++                d.append((k, name, c["R"][k][i], mr[i]))
++        y, th, w, cw, goal, rep = r.rows2d[k]
++        want = (k, y, th, r.mid[k], w, cw, int(goal), tuple(r.scans[k]), tuple(rep))
++        for i, name in enumerate(("tick", "y_um", "theta", "mid", "w", "cmd_w", "goal", "true33", "rep33")):
++            if c["T"][k][i] != want[i]:
++                d.append((k, name, c["T"][k][i], want[i]))
++    for name, cv, mv in (("contacts", c["C"], [(k, i) for k, i in r.contacts]), ("goal_tick", c["G"], r.goal_tick),
++                         ("latch", c["X"], r.contact), ("entries", c["E"], res)):
++        if cv != mv:
++            d.append((-1, name, cv, mv))
++    return d
++
++
++def first_difference(tag, what, c, r, res):
++    d = differences(c, r, res)
++    if not d:
++        return None
++    k, name, cv, mv = d[0]
++    return "%s %s tick=%d field=%s: C %r, model %r (%d fields differ)" % (tag, what, k, name, cv, mv, len(d))
++
++
++# ---- the seeded 2D cases (A2) ----------------------------------------------------------------------------------
++
++KINDS = ("left", "right", "obstacles", "radius", "point", "lease", "latency", "f6", "goal", "latch")
++
++
++def hull(pts):
++    """The strictly convex hull, counter-clockwise (Andrew's monotone chain, integers only)."""
++    pts = sorted(set(pts))
++
++    def cross(o, a, b):
++        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
++    lower, upper = [], []
++    for p in pts:
++        while len(lower) >= 2 and cross(lower[-2], lower[-1], p) <= 0:
++            lower.pop()
++        lower.append(p)
++    for p in reversed(pts):
++        while len(upper) >= 2 and cross(upper[-2], upper[-1], p) <= 0:
++            upper.pop()
++        upper.append(p)
++    return lower[:-1] + upper[:-1]
++
++
++def ahead(x_mm, y_mm, theta, dist_mm, side_mm=0):
++    """A point dist_mm ahead of (x, y) along theta and side_mm to its left (integers: the model's sin and cos)."""
++    s, c = M.sin_cos(theta)
++    return (x_mm + (dist_mm * c - side_mm * s) // Q30, y_mm + (dist_mm * s + side_mm * c) // Q30)
++
++
++def polygon(rng, cx, cy, size):
++    """A convex counter-clockwise polygon of 3 to 6 vertices around (cx, cy), inside the quadrant, or None."""
++    for _ in range(20):
++        pts = [(cx + rng.randint(-size, size), cy + rng.randint(-size, size)) for _ in range(rng.randint(3, 9))]
++        h = hull(pts)
++        if 3 <= len(h) <= 6 and all(0 <= x <= 100000 and 0 <= y <= 100000 for x, y in h):
++            return h
++    return None
++
++
++def clamp(v):
++    return max(0, min(100000, v))
++
++
++def random_2d_case(rng, kind):
++    """A seeded 2D case of the given kind (KINDS): the scenario dict and its entries, every value inside the
++    section's ranges. Each case also draws its other inputs at random."""
++    ticks = rng.randint(40, 260)
++    x0, y0 = rng.randint(5000, 95000), rng.randint(5000, 95000)
++    th0 = rng.randint(0, 359999)
++    theta = M.heading_from_mdeg(th0)
++    sc = {"name": "t16", "ticks_total": ticks, "robot_start_mm": x0, "person_x_mm": 0, "person_appear_tick": None,
++          "lidar_latency_ticks": rng.choice([0, 0, 1, 2, 5]), "accel_mm_s2": rng.choice([10, 500, 1000, 5000, 20000]),
++          "brake_mm_s2": rng.choice([10, 1000, 2000, 20000]), "robot_start_y_mm": y0, "robot_heading_mdeg": th0,
++          "person_y_mm": 0, "person_radius_mm": 0,
++          "yaw_accel_mrad_s2": rng.choice([100, 4000, 20000, rng.randint(1, 200) * 100]), "obstacle": [],
++          "goal": None}
++    if rng.random() < 0.5 or kind in ("radius", "point", "latch"):
++        px, py = ahead(x0, y0, theta, rng.randint(-800, 2500), rng.randint(-700, 700))
++        sc["person_x_mm"], sc["person_y_mm"] = clamp(px), clamp(py)
++        sc["person_appear_tick"] = rng.choice([0, rng.randint(0, ticks)])
++        sc["person_radius_mm"] = 0 if kind == "point" else rng.randint(1, 1000) if kind == "radius" else \
++            rng.choice([0, rng.randint(0, 1000)])
++    n_obs = rng.randint(1, 4) if kind in ("obstacles", "latch") else rng.randint(0, 3)
++    for _ in range(n_obs):
++        cx, cy = ahead(x0, y0, theta, rng.randint(300, 4000), rng.randint(-1500, 1500))
++        poly = polygon(rng, clamp(cx), clamp(cy), rng.randint(50, 900))
++        if poly is not None:
++            sc["obstacle"].append(poly)
++    if kind == "latch":   # a shelf at the start's front, then the person inside the latched footprint, later
++        cx, cy = ahead(x0, y0, theta, rng.randint(0, 300), rng.choice([-250, 0, 250]))
++        poly = polygon(rng, clamp(cx), clamp(cy), rng.randint(100, 400))
++        if poly is not None:
++            sc["obstacle"].insert(0, poly)
++        px, py = ahead(x0, y0, theta, -rng.randint(100, 500), rng.randint(-200, 200))
++        sc["person_x_mm"], sc["person_y_mm"] = clamp(px), clamp(py)
++        sc["person_appear_tick"] = rng.randint(ticks // 2, ticks)
++    if kind == "goal" or rng.random() < 0.3:
++        gx, gy = ahead(x0, y0, theta, rng.randint(0, 2000), rng.randint(-300, 300))
++        half = rng.randint(50, 800)
++        x1, y1 = min(clamp(gx - half), 99999), min(clamp(gy - half), 99999)
++        sc["goal"] = (x1, y1, max(x1 + 1, clamp(gx + half)), max(y1 + 1, clamp(gy + half)))
++    if kind == "latency":
++        sc["lidar_latency_ticks"] = rng.randint(1, 50)
++    if kind == "f6" and ticks >= 4:
++        at = rng.randint(1, ticks - 2)
++        sc.update(contract_version=5, f6_at_tick=at, f6_variant=rng.choice("ab"),
++                  f6_ticks=rng.choice([None, rng.randint(1, ticks - at)]))
++    log, seq, k = [(rng.choice([0, 0, rng.randint(0, 5)]), "open")], 0, 0
++    k = log[0][0]
++    while True:
++        k += rng.randint(12, 30) if kind == "lease" and rng.random() < 0.3 else rng.randint(1, 9)
++        if k >= ticks:
++            break
++        roll = rng.random()
++        if roll < 0.03:
++            log.append((k, "close"))
++            continue
++        if roll < 0.06:
++            log.append((k, "open"))
++            continue
++        seq += 1 if rng.random() < 0.95 else 0
++        v = rng.choice([rng.randint(-2000, 2000), 2000, 1000, 0, rng.choice([2001, -2001, 2600])])
++        if kind == "left":
++            w = rng.choice([rng.randint(1, 2000), 2000])
++        elif kind == "right":
++            w = rng.choice([rng.randint(-2000, -1), -2000])
++        else:
++            w = rng.choice([0, 0, rng.randint(-2000, 2000), 2000, -2000])
++        if rng.random() < 0.04:
++            w = rng.choice([2001, -2001, 2500])
++        log.append((k, "accept", seq, v, w))
++    return sc, log
++
++
++def a2_case(seed):
++    return random_2d_case(random.Random(16000 + seed), KINDS[seed % len(KINDS)])
++
++
++def a2_coverage(runs):
++    """What the model's runs of the cases reached: counts of the situations A2 must cover."""
++    cov = dict.fromkeys(("contact", "contact_after_latch", "polygon_contact", "goal", "YAW", "VELOCITY", "EXPIRED",
++                         "f6", "turn_left", "turn_right", "radius", "latency"), 0)
++    for sc, r, res in runs:
++        cov["contact"] += bool(r.contacts)
++        cov["contact_after_latch"] += any(k > r.contact for k, _ in r.contacts) if r.contacts else 0
++        cov["polygon_contact"] += any(i != "person" for _, i in r.contacts)
++        cov["goal"] += r.goal_tick is not None
++        for why in ("YAW", "VELOCITY", "EXPIRED"):
++            cov[why] += any(x[2] == why for x in res)
++        cov["f6"] += "f6_at_tick" in sc
++        cov["turn_left"] += any(row[2] > 0 for row in r.rows2d)
++        cov["turn_right"] += any(row[2] < 0 for row in r.rows2d)
++        cov["radius"] += sc.get("person_radius_mm", 0) > 0 and sc["person_appear_tick"] is not None
++        cov["latency"] += sc["lidar_latency_ticks"] > 0
++    return cov
++
++
++def a2_check(exe, seeds):
++    """(the first difference or None, the coverage counts, the cases run)."""
++    runs = []
++    for seed in seeds:
++        sc, log = a2_case(seed)
++        r, res = m_run(sc, log)
++        bad = first_difference("A2", "seed=%d" % seed, c_run(exe, sc, log), r, res)
++        if bad:
++            return bad, None, len(runs)
++        runs.append((sc, r, res))
++    return None, a2_coverage(runs), len(runs)
++
++
++class Fields(unittest.TestCase):
++    longMessage = False
++
++    def test_p1_a_parsed_file_holds_the_1d_values(self):
++        exe = driver(self, "P1")
++        v5 = dict(T15.sc2d(), contract_version=5, f6_at_tick=10, f6_variant="a", f6_ticks=5)
++        for sc in (T15.sc2d(), v5):
++            p = subprocess.run([exe, "fields", tmpfile(M.scenario_text(sc))], capture_output=True, text=True,
++                               timeout=60)
++            self.assertEqual((p.returncode, p.stdout), (0, "plant_2d=0 robot_start_y_mm=0 robot_heading_mdeg=0 "
++                             "person_y_mm=0 person_radius_mm=0 yaw_accel_mrad_s2=0 n_obstacles=0 has_goal=0 "
++                             "goal=0,0,0,0\n"), "P1: the 2D fields of a parsed file: %r" % (p.stdout,))
++        one = {k: v for k, v in T15.sc2d().items() if k not in M.KEYS2D}
++        c = c_run(exe, one, [])
++        self.assertEqual({row[1:7] for row in c["T"]}, {(0, 0, 0, 0, 0, 0)} | {(0, 0, None, 0, 0, 0)},
++                         "P1: a 1D run's y, heading, mid, w, cmd_w or goal is not 0")
++
++    def test_p2_every_committed_core_patch_applies_at_fuzz_0(self):
++        driver(self, "P2")
++        found = []
++        for folder in (("T-02", "mutants"), ("T-03a", "mutants"), ("T-02", "mutants", "host")):
++            d = os.path.join(REPO, "docs", "evidence", *folder)
++            for name in sorted(os.listdir(d)):
++                path = os.path.join(d, name)
++                if name.endswith(".patch"):
++                    with open(path, encoding="utf-8") as f:
++                        if re.search(r"(?m)^\+\+\+ b/target/include/sim_core\.h$", f.read()):
++                            found.append(path)
++        self.assertEqual(len(found), 16, "P2: %d committed patches change sim_core.h, not 16" % len(found))
++        with tempfile.TemporaryDirectory() as d:
++            os.makedirs(os.path.join(d, "target"))
++            shutil.copytree(INCLUDE, os.path.join(d, "target", "include"))
++            for path in found:
++                with open(path, "rb") as f:
++                    p = subprocess.run(["patch", "-p1", "--batch", "--forward", "--fuzz=0", "--dry-run", "-d", d],
++                                       stdin=f, capture_output=True, text=True, timeout=30)
++                self.assertEqual(p.returncode, 0, "P2: %s does not apply at fuzz 0: %s" % (
++                    os.path.relpath(path, REPO), (p.stdout + p.stderr)[-200:]))
++            core = os.path.join(d, "target", "include", "sim_core.h")
++            with open(core, encoding="utf-8") as f:
++                text = f.read()
++            line = "    int present = sim_person_present(&s->sc, k);\n"
++            self.assertEqual(text.count(line), 1, "P2: m8's context line is not once in the core")
++            with open(core, "w", encoding="utf-8") as f:
++                f.write(text.replace(line, "    int present = sim_person_present(&s->sc, k) ;\n"))
++            m8 = [p for p in found if p.endswith(os.path.join("T-02", "mutants", "m8.patch"))][0]
++            with open(m8, "rb") as f:
++                p = subprocess.run(["patch", "-p1", "--batch", "--forward", "--fuzz=0", "--dry-run", "-d", d],
++                                   stdin=f, capture_output=True, text=True, timeout=30)
++            self.assertNotEqual(p.returncode, 0, "P2: m8 applies at fuzz 0 to a core whose context line changed")
++
++
++class Exactness(unittest.TestCase):
++    longMessage = False
++
++    def test_x1_sin_0_cos_0(self):
++        exe = driver(self, "X1")
++        p = subprocess.run([exe, "trig", tmpfile("0\n")], capture_output=True, text=True, timeout=60)
++        self.assertEqual(p.stdout, "0 0 %d\n" % Q30, "X1: sin 0 and cos 0: %r" % p.stdout)
++
++    def test_x2_every_reachable_speed_moves_x_by_v_over_100_at_heading_0(self):
++        exe = driver(self, "X2")
++        seen = set()
++        for start, v in ((0, 2000), (100000, -2000)):
++            ticks = 20100
++            sc = {"name": "t16", "ticks_total": ticks, "robot_start_mm": start, "person_x_mm": 0,
++                  "person_appear_tick": None, "lidar_latency_ticks": 0, "accel_mm_s2": 10, "brake_mm_s2": 10}
++            log = T15.drive_log(ticks, v=v, first=1)   # tick 1 has v = 0: the step at speed 0 is checked too
++            c = c_run(exe, sc, log)
++            self.assertEqual(c["rc"], 0, "X2: the run failed: %s" % c["err"])
++            for k in range(1, ticks + 1):
++                vk, dx, y = c["R"][k][2], c["R"][k][1] - c["R"][k - 1][1], c["T"][k][1]
++                self.assertEqual((dx, y), (vk // 100 if vk >= 0 else -(-vk // 100), 0),
++                                 "X2: tick %d, v %d: x moved %d, y is %d" % (k, vk, dx, y))
++                seen.add(vk)
++            self.assertEqual([row[:11] for row in c["R"]], [m_row(row) for row in M.run(sc, log).rows],
++                             "X2: the rows differ from the model's")
++        missing = [v for v in range(-2000000, 2000001, 100) if v not in seen]
++        self.assertEqual(missing, [], "X2: speeds not reached: %r" % missing[:5])
++
++    def test_x3_1d_cases_keep_y_heading_w_cmd_w_zero_and_equal_the_model(self):
++        exe = driver(self, "X3")
++        for seed in range(200):
++            sc, log = M.random_case(M.rng_for(seed), contact_prone=bool(seed % 2))
++            c = c_run(exe, sc, log)
++            r, res = m_run(sc, log)
++            self.assertIsNone(first_difference("X3", "seed=%d" % seed, c, r, res), first_difference(
++                "X3", "seed=%d" % seed, c, r, res))
++            bad = [row[0] for row in c["T"] if (row[1], row[2], row[4], row[5]) != (0, 0, 0, 0)]
++            self.assertEqual(bad, [], "X3: seed %d: y, heading, w or cmd_w not 0 at ticks %r" % (seed, bad[:3]))
++
++    def scan(self, exe, lines):
++        p = subprocess.run([exe, "scan", tmpfile("".join(l + "\n" for l in lines))], capture_output=True, text=True,
++                           timeout=120)
++        return [(int(l.split(" ")[0]), tuple(int(x) for x in l.split(" ")[1].split(","))) for l in
++                p.stdout.strip().split("\n")]
++
++    def test_x4_beam_16_is_todays_range_for_a_point_person_at_y_0(self):
++        exe = driver(self, "X4")
++        cases = [(x, x + d, present) for x in (0, 1000000, 77777777) for d in offsets()
++                 for present in (1, 0)]
++        got = self.scan(exe, ["%d 0 0 %d 0 0 %d" % c for c in cases])
++        for (x, p, present), (_, ranges) in zip(cases, got):
++            self.assertEqual(ranges[16], M.true_range_mm(bool(present), x, p), "X4: x=%d p=%d present=%d: %d" % (
++                x, p, present, ranges[16]))
++        self.assertEqual(len(got), len(cases), "X4: %d answers for %d lines" % (len(got), len(cases)))
++
++    def test_x5_the_footprint_is_todays_contact_rule_for_any_width(self):
++        exe = driver(self, "X5")
++        offs = offsets()
++        lines = ["%d 0 0 %d" % (d, h) for h in (0, 1, 250000, 1000000) for d in offs]
++        p = subprocess.run([exe, "meets", tmpfile("".join(l + "\n" for l in lines))], capture_output=True, text=True,
++                           timeout=120)
++        got = p.stdout.split()
++        want = ["1" if M.in_footprint(5000000, 5000000 + d) else "0" for _ in range(4) for d in offs]
++        self.assertEqual(len(got), len(want), "X5: %d answers for %d lines" % (len(got), len(want)))
++        bad = [lines[i] for i in range(len(want)) if got[i] != want[i]]
++        self.assertEqual(bad, [], "X5: sim_person_meets differs from today's rule at 'a b r h' = %r" % bad[:3])
++        mask = self.scan(exe, ["5000000 0 0 %d 0 0 1" % (5000000 + d) for d in offs])
++        want = [M.in_footprint(5000000, 5000000 + d) for d in offs]
++        self.assertEqual([m == 1 for m, _ in mask], want, "X5: the core's meets mask differs from today's rule")
++
++    def test_x6_half_step_heading_in_c(self):
++        exe = driver(self, "X6")
++        rng = random.Random(3516)
++        for case in range(40):
++            ticks = rng.randint(20, 200)
++            sc = T15.sc2d(ticks_total=ticks, robot_heading_mdeg=rng.randint(0, 359999),
++                          yaw_accel_mrad_s2=rng.choice([100, 4000, 20000, rng.randint(1, 200) * 100]))
++            log, seq = [(0, "open")], 0
++            for k in range(0, ticks, rng.randint(1, 9)):
++                seq += 1
++                log.append((k, "accept", seq, rng.randint(-2000, 2000), rng.choice([0, 0, 2000, -2000,
++                                                                                    rng.randint(-2000, 2000)])))
++            c = c_run(exe, sc, log)
++            for k in range(1, ticks + 1):
++                t0, t1, phi, w = c["T"][k - 1][2], c["T"][k][2], c["T"][k][3], c["T"][k][4]
++                self.assertEqual(w % 200, 0, "X6: case %d tick %d: w %d is not a multiple of 200" % (case, k, w))
++                if w == 0:
++                    self.assertEqual(phi, t0, "X6: case %d tick %d: w = 0 but the half step moved" % (case, k))
++                self.assertEqual((t1 - t0) % TURN, (2 * (phi - t0)) % TURN,
++                                 "X6: case %d tick %d: the step is not twice the half step" % (case, k))
++            r, res = m_run(sc, log)
++            self.assertIsNone(first_difference("X6", "case=%d" % case, c, r, res),
++                              first_difference("X6", "case=%d" % case, c, r, res))
++
++
++class NullPath(unittest.TestCase):
++    longMessage = False
++
++    def test_n1_the_null_path_gives_the_same_1d_record(self):
++        exe = driver(self, "N1")
++        for seed in range(500):
++            sc, log = M.random_case(M.rng_for(5000 + seed), contact_prone=bool(seed % 2))
++            full, null = c_run(exe, sc, log), c_run(exe, sc, log, beam16=True)
++            self.assertEqual((full["rc"], null["rc"], null["T"]), (0, 0, []), "N1: seed %d: rc or T lines" % seed)
++            self.assertEqual(len(full["R"]), sc["ticks_total"] + 1, "N1: seed %d: %d R lines" % (seed, len(full["R"])))
++            bad = [k for k in range(len(full["R"])) if full["R"][k] != null["R"][k]]
++            self.assertEqual(bad, [], "N1: seed %d: the 1D record differs between the paths at ticks %r" % (
++                seed, bad[:3]))
++            self.assertEqual((full["C"], full["G"], full["X"], full["E"]), (null["C"], null["G"], null["X"], null["E"]),
++                             "N1: seed %d: contacts, goal or entries differ between the paths" % seed)
++
++
++class Trig(unittest.TestCase):
++    longMessage = False
++
++    def check(self, tag, angles):
++        exe = driver(self, tag)
++        p = subprocess.run([exe, "trig", tmpfile("".join("%d\n" % a for a in angles))], capture_output=True,
++                           text=True, timeout=300)
++        got = [tuple(int(x) for x in l.split(" ")) for l in p.stdout.strip().split("\n")]
++        self.assertEqual(len(got), len(angles), "%s: %d answers for %d angles" % (tag, len(got), len(angles)))
++        bad = [g for g in got if g[1:] != M.sin_cos(g[0])]
++        self.assertEqual(bad, [], "%s: C's sin and cos differ from the model's at %r" % (tag, bad[:3]))
++        return dict((g[0], g[1:]) for g in got)
++
++    def test_t1_0_and_every_quarter_turn(self):
++        got = self.check("T1", [0, 1 << 30, 1 << 31, 3 << 30])
++        self.assertEqual([got[a] for a in (0, 1 << 30, 1 << 31, 3 << 30)], [(0, Q30), (Q30, 0), (0, -Q30), (-Q30, 0)],
++                         "T1: the quarter turns are not exact: %r" % (got,))
++
++    def test_t2_the_24_octant_boundary_angles(self):
++        self.check("T2", T15.t2_angles())
++
++    def test_t3_the_100000_seeded_angles(self):
++        self.check("T3", T15.t3_angles())
++
++
++class SeededCases(unittest.TestCase):
++    longMessage = False
++
++    def test_a2_500_seeded_2d_cases_equal_the_model(self):
++        exe = driver(self, "A2")
++        bad, cov, n = a2_check(exe, range(500))
++        self.assertIsNone(bad, bad)
++        low = {k: v for k, v in cov.items() if v < 5}
++        self.assertEqual(low, {}, "A2: situations reached fewer than 5 times in %d cases: %r" % (n, low))
++
++
++class Cases2D(unittest.TestCase):
++    longMessage = False
++
++    def both(self, tag, sc, log, exe=None):
++        exe = exe or driver(self, tag)
++        c = c_run(exe, sc, log)
++        r, res = m_run(sc, log)
++        bad = first_difference(tag, "", c, r, res)
++        self.assertIsNone(bad, bad)
++        return c, r
++
++    def test_c1_full_turn_returns_exactly(self):
++        w = 838860800
++        for theta0 in (0, 12345, (1 << 31) + 5):
++            c, _ = self.both("C1", T15.sc2d(ticks_total=512), [(0, "set", theta0, w, 0)])
++            self.assertEqual((c["T"][512][2], c["T"][512][4]), (theta0, w), "C1: 512 ticks at 2^23 from %d end at %r" % (
++                theta0, c["T"][512][2:5]))
++        ticks = 300
++        c, _ = self.both("C1", T15.sc2d(ticks_total=ticks, yaw_accel_mrad_s2=4000), T15.drive_log(ticks, v=0, w=2000))
++        ws = [min(k * 27342600, 1367130000) for k in range(ticks + 1)]
++        self.assertEqual([row[4] for row in c["T"]], ws, "C1: the yaw rate does not ramp by dw to W(2000)")
++        self.assertEqual([row[2] for row in c["T"]], [sum(ws[1:k + 1]) // 100 % TURN for k in range(ticks + 1)],
++                         "C1: the heading is not the closed sum of w / 100")
++
++    def test_c2_straight_path_at_y_above_0_moves_as_the_1d_run(self):
++        exe = driver(self, "C2")
++        for seed in range(50):
++            sc, log = M.random_case(M.rng_for(2000 + seed), contact_prone=bool(seed % 2))
++            one = c_run(exe, sc, log)
++            two, _ = self.both("C2", dict(sc, robot_start_y_mm=50000, person_y_mm=50000, goal=T15.FAR_GOAL), log, exe)
++            self.assertEqual(two["R"], one["R"], "C2: seed %d: the rows at y = 50 m differ from the 1D rows" % seed)
++            self.assertEqual({row[1] for row in two["T"]}, {50000000}, "C2: seed %d: y moved" % seed)
++
++    def test_c3_quarter_turn_heading_moves_along_y_as_the_1d_run_along_x(self):
++        exe = driver(self, "C3")
++        for seed in range(50):
++            sc, log = M.random_case(M.rng_for(3000 + seed), contact_prone=bool(seed % 2))
++            one = c_run(exe, sc, log)
++            turned = dict(sc, robot_heading_mdeg=90000, robot_start_mm=40000, robot_start_y_mm=sc["robot_start_mm"],
++                          person_x_mm=40000, person_y_mm=sc["person_x_mm"], goal=T15.FAR_GOAL)
++            two, _ = self.both("C3", turned, log, exe)
++            self.assertEqual([row[1] for row in two["T"]], [row[1] for row in one["R"]],
++                             "C3: seed %d: y does not follow the 1D x" % seed)
++            self.assertEqual({row[1] for row in two["R"]}, {40000000}, "C3: seed %d: x moved" % seed)
++            self.assertEqual([row[:1] + row[2:] for row in two["R"]], [row[:1] + row[2:] for row in one["R"]],
++                             "C3: seed %d: a field other than x differs from the 1D row" % seed)
++
++    def test_c4_polygon_contact_at_its_first_tick_with_its_id(self):
++        box, away, far = T15.Cases2D.BOX, T15.Cases2D.AWAY, T15.Cases2D.FAR
++        c, _ = self.both("C4", T15.sc2d(ticks_total=420, accel_mm_s2=190, obstacle=[away, far]), T15.drive_log(420))
++        self.assertEqual((c["R"][393][1], c["C"], c["X"]), (2470999, [(394, 2)], 394), "C4: %r" % (c["C"],))
++        self.assertEqual({row[1] for row in c["R"][394:]}, {2478485}, "C4: x moved after the contact tick")
++        c, _ = self.both("C4", T15.sc2d(ticks_total=393, accel_mm_s2=190, obstacle=[away, far]), T15.drive_log(393))
++        self.assertEqual((c["R"][393][1], c["C"]), (2470999, []), "C4: 1 um short records %r" % (c["C"],))
++        c, _ = self.both("C4", T15.sc2d(ticks_total=100, obstacle=[[(1020, 251), (1520, 251), (1520, 800),
++                                                                    (1020, 800)]]), T15.drive_log(100))
++        self.assertEqual(c["C"], [], "C4: a shelf 1 mm beside the path records %r" % (c["C"],))
++        c, _ = self.both("C4", T15.sc2d(ticks_total=100, obstacle=[[(1020, 250), (1520, 250), (1520, 800),
++                                                                    (1020, 800)]]), T15.drive_log(100))
++        self.assertEqual(c["C"], [(20, 1)], "C4: a shelf touching the side records %r" % (c["C"],))
++        c, _ = self.both("C4", T15.sc2d(ticks_total=40, obstacle=[box], person_x_mm=1010, person_appear_tick=30),
++                         T15.drive_log(40))
++        self.assertEqual(c["C"], [(20, 1), (30, "person")], "C4: the person inside a latched robot: %r" % (c["C"],))
++
++    def test_c5_scans(self):
++        c, _ = self.both("C5", T15.sc2d(ticks_total=1, person_x_mm=4000, person_radius_mm=250, person_appear_tick=0),
++                         [])
++        true, rep = c["T"][0][7], c["T"][0][8]
++        self.assertEqual((true[16], true[0], true[32], rep), (2750, 10000, 10000, true), "C5: the person: %r" % (true,))
++        wall = [(5000, -5000), (5100, -5000), (5100, 5000), (5000, 5000)]
++        c, _ = self.both("C5", T15.sc2d(ticks_total=1, obstacle=[wall]), [])
++        true = c["T"][0][7]
++        self.assertEqual(true[16], 4000, "C5: a wall 4 m ahead: beam 16 reads %r" % true[16])
++        self.assertEqual([true[16 - j] for j in range(1, 16)], [true[16 + j] for j in range(1, 16)],
++                         "C5: the wall's scan is not symmetric: %r" % (true,))
++        self.assertTrue(all(true[16 + j] < true[17 + j] for j in range(15)), "C5: the wall's ranges do not grow")
++        c, _ = self.both("C5", T15.sc2d(ticks_total=1, obstacle=[[(700, -100), (900, -100), (900, 100), (700, 100)]]),
++                         [])
++        self.assertEqual(set(c["T"][0][7]), {0}, "C5: an obstacle inside the footprint: %r" % (c["T"][0][7],))
++        c, _ = self.both("C5", T15.sc2d(ticks_total=40, obstacle=[wall], lidar_latency_ticks=3), T15.drive_log(40))
++        for k in range(41):
++            want = (c["T"][k - 3][7], k - 3, 1) if k >= 3 else ((10000,) * 33, 0, 0)
++            self.assertEqual((c["T"][k][8], c["R"][k][7], c["R"][k][8]), want, "C5: latency 3, tick %d" % k)
++        c, _ = self.both("C5", T15.sc2d(ticks_total=40, obstacle=[wall], lidar_latency_ticks=1, contract_version=5,
++                                        f6_at_tick=10, f6_variant="a", f6_ticks=5), T15.drive_log(40))
++        for k in range(10, 15):
++            self.assertEqual((c["T"][k][8], c["R"][k][7]), (c["T"][9][8], c["R"][9][7]), "C5: F6 at tick %d" % k)
++        self.assertEqual((c["T"][15][8], c["R"][15][7]), (c["T"][14][7], 14), "C5: F6 did not end at tick 15")
++
++    def test_c6_yaw_refused_in_a_1d_form_run_and_the_check_order(self):
++        one = {"name": "t15", "ticks_total": 50, "robot_start_mm": 1000, "person_x_mm": 0, "person_appear_tick": None,
++               "lidar_latency_ticks": 0, "accel_mm_s2": 1000, "brake_mm_s2": 2000}
++        log = [(0, "open"), (0, "accept", 1, 0, 1), (0, "accept", 1, 2001, 1), (0, "accept", 0, 0, 1),
++               (1, "accept", 1, 500, 0), (1, "accept", 1, 0, 0), (12, "accept", 5, 2001, 1)]
++        c, _ = self.both("C6", one, log)
++        self.assertEqual([e[2] for e in c["E"]], ["OK", "YAW", "VELOCITY", "YAW", "OK", "SEQ", "EXPIRED"],
++                         "C6: results %r" % (c["E"],))
++        self.assertEqual((c["R"][1][3], c["R"][1][4]), (0, "IDLE"), "C6: the refused command changed the motor")
++        log = [(0, "open"), (0, "accept", 1, 0, 2000), (0, "accept", 2, 0, -2000), (0, "accept", 3, 0, 2001),
++               (0, "accept", 3, 0, -2001)]
++        c, _ = self.both("C6", T15.sc2d(), log)
++        self.assertEqual([e[2] for e in c["E"]], ["OK", "OK", "OK", "YAW", "YAW"], "C6: 2D form: %r" % (c["E"],))
++
++    def test_c7_goal_first_entry(self):
++        c, _ = self.both("C7", T15.sc2d(ticks_total=40, goal=(1019, 0, 2000, 100)), T15.drive_log(40))
++        self.assertEqual((c["G"], [row[6] for row in c["T"]]), (19, [0] * 19 + [1] * 22), "C7: goal %r" % c["G"])
++        c, _ = self.both("C7", T15.sc2d(ticks_total=10, goal=(900, 0, 1100, 100)), T15.drive_log(10, v=0))
++        self.assertEqual(c["G"], 0, "C7: a robot starting inside the goal: %r" % c["G"])
++        c, _ = self.both("C7", T15.sc2d(ticks_total=40, goal=(3000, -100, 4000, 100)), T15.drive_log(40))
++        self.assertIsNone(c["G"], "C7: a goal never reached has a tick %r" % c["G"])
++
++    def test_c8_yaw_rule(self):
++        for cw, want in ((0, 0), (1, 683400), (-1, -683400), (2000, 1367130000), (-2000, -1367130000)):
++            c, _ = self.both("C8", T15.sc2d(ticks_total=12, yaw_accel_mrad_s2=20000), T15.drive_log(12, v=0, w=cw))
++            self.assertEqual(c["T"][12][4], want, "C8: W(%d) = %d, not %d" % (cw, c["T"][12][4], want))
++        for a, want in ((100, 683400), (4000, 27342600), (20000, 136713000)):
++            c, _ = self.both("C8", T15.sc2d(ticks_total=2, yaw_accel_mrad_s2=a), T15.drive_log(2, v=0, w=2000))
++            self.assertEqual(c["T"][1][4], want, "C8: dw(%d) = %d, not %d" % (a, c["T"][1][4], want))
++        big, dw = 1366446400, 27342600
++        log, seq = [(0, "open")], 0
++        for k in range(0, 126, 5):
++            seq += 1
++            log.append((k, "accept", seq, 0, 1999 if k < 60 else -1999))
++        c, _ = self.both("C8", T15.sc2d(ticks_total=170), log)
++        want = [min(k * dw, big) for k in range(61)] + [max(big - (k - 60) * dw, 0) for k in range(61, 111)]
++        want += [-(k - 110) * dw for k in range(111, 135)] + [min(-(24 - (k - 134)) * dw, 0) for k in range(135, 171)]
++        self.assertEqual([row[4] for row in c["T"]], want, "C8: the yaw rate differs from the rule")
++        self.assertEqual((c["R"][134][4], c["R"][135][4]), ("OK", "EXPIRED"), "C8: the lease did not run out at 135")
++        c, _ = self.both("C8", T15.sc2d(ticks_total=50, person_x_mm=1000, person_appear_tick=30),
++                         T15.drive_log(50, v=0, w=2000))
++        self.assertEqual((c["X"], c["T"][30][4] != 0), (30, True), "C8: no contact while turning at 30")
++        self.assertEqual(({row[4] for row in c["T"][31:]}, {row[2] for row in c["T"][30:]}), ({0}, {c["T"][30][2]}),
++                         "C8: w or the heading moved after the contact tick")
++
++
++def hexagon(cx, cy):
++    return [(cx - 400, cy - 200), (cx, cy - 450), (cx + 400, cy - 200), (cx + 400, cy + 200), (cx, cy + 450),
++            (cx - 400, cy + 200)]
++
++
++class Bounds(unittest.TestCase):
++    longMessage = False
++
++    def test_b1_60000_ticks_at_2000_mm_s_from_two_corners(self):
++        exe = driver(self, "B1", "ubsan")
++        for start, mdeg in ((0, 45000), (100000, 225000)):
++            sc = T15.sc2d(ticks_total=60000, robot_start_mm=start, robot_start_y_mm=start, robot_heading_mdeg=mdeg,
++                          accel_mm_s2=20000, goal=None, person_x_mm=100000, person_y_mm=0, person_radius_mm=1000,
++                          person_appear_tick=0)
++            c, _ = Cases2D.both(self, "B1", sc, T15.drive_log(60000, v=2000), exe)
++            self.assertEqual(c["err"], "", "B1: the sanitizer reported: %s" % c["err"][:200])
++
++    def test_b2_corners_with_a_1000_mm_person_and_16_hexagons(self):
++        exe = driver(self, "B2", "ubsan")
++        obstacles = [hexagon(5000 + 6000 * (i % 4), 5000 + 6000 * (i // 4)) for i in range(16)]
++        for x, y, mdeg in ((0, 0, 225000), (100000, 0, 315000), (0, 100000, 135000), (100000, 100000, 45000)):
++            sc = T15.sc2d(ticks_total=300, robot_start_mm=x, robot_start_y_mm=y, robot_heading_mdeg=mdeg,
++                          accel_mm_s2=20000, obstacle=obstacles, person_x_mm=x, person_y_mm=y, person_radius_mm=1000,
++                          person_appear_tick=250, goal=(0, 0, 100000, 100000))
++            c, _ = Cases2D.both(self, "B2", sc, T15.drive_log(300, v=-2000, w=2000), exe)
++            self.assertEqual(c["err"], "", "B2: the sanitizer reported: %s" % c["err"][:200])
++
++    def test_b3_the_largest_yaw_rates_and_steps(self):
++        exe = driver(self, "B3", "ubsan")
++        for a in (20000, 100):
++            for cw in (2000, -2000):
++                c, _ = Cases2D.both(self, "B3", T15.sc2d(ticks_total=300, yaw_accel_mrad_s2=a),
++                                    T15.drive_log(300, v=2000, w=cw), exe)
++                self.assertEqual(c["err"], "", "B3: the sanitizer reported: %s" % c["err"][:200])
++
++    def test_b4_every_beam_at_its_maximum_and_the_trig_on_every_2_20th_angle(self):
++        exe = driver(self, "B4", "ubsan")
++        c, _ = Cases2D.both(self, "B4", T15.sc2d(ticks_total=50, goal=None), T15.drive_log(50), exe)
++        self.assertEqual({x for row in c["T"] for x in row[7] + row[8]}, {10000}, "B4: a beam is not at 10000")
++        angles = list(range(0, TURN, 1 << 20))
++        p = subprocess.run([exe, "trig", tmpfile("".join("%d\n" % a for a in angles))], capture_output=True,
++                           text=True, timeout=300)
++        self.assertEqual((p.returncode, p.stderr), (0, ""), "B4: the sanitizer reported: %s" % p.stderr[:200])
++        got = [tuple(int(x) for x in l.split(" ")) for l in p.stdout.strip().split("\n")]
++        self.assertEqual([g[1:] for g in got], [M.sin_cos(a) for a in angles], "B4: the trig differs from the model")
++
++
++# The two edge mutants (R357 item 1): each moves one edge of the footprint's person test by 1 um, in a copy of the
++# headers; the text it replaces must occur exactly once in today's core (T-07: anchor a mutant on unique text).
++EDGE_MUTANTS = {
++    "E1": ("rear edge", "ap < -l ? -l - ap : 0", "ap < -l + 1 ? -l + 1 - ap : 0"),
++    "E2": ("front edge", "ap > 0 ? ap :", "ap > -1 ? ap + 1 :"),
++}
++
++
++class EdgeMutants(unittest.TestCase):
++    longMessage = False
++
++    def mutant(self, tag):
++        driver(self, tag)
++        what, old, new = EDGE_MUTANTS[tag]
++        d = os.path.join(TMP.name, "mut-" + tag)
++        if not os.path.isdir(d):
++            shutil.copytree(INCLUDE, d)
++        core = os.path.join(d, "sim_core.h")
++        with open(core, encoding="utf-8") as f:
++            text = f.read()
++        if new not in text:
++            self.assertEqual(text.count(old), 1, "%s: the %s text is not once in the core: %r" % (tag, what, old))
++            with open(core, "w", encoding="utf-8") as f:
++                f.write(text.replace(old, new, 1))
++        exe, err = build(d, "sim_core2d_host_" + tag)
++        self.assertIsNotNone(exe, "%s: the mutant did not build: %s" % (tag, err))
++        return exe
++
++    def caught(self, tag, sc, log):
++        exe = self.mutant(tag)
++        offs = offsets()
++        p = subprocess.run([exe, "meets", tmpfile("".join("%d 0 0 250000\n" % d for d in offs))], capture_output=True,
++                           text=True, timeout=120)
++        x5 = p.stdout.split() != ["1" if M.in_footprint(5000000, 5000000 + d) else "0" for d in offs]
++        r, res = m_run(sc, log)
++        end = first_difference(tag, "", c_run(exe, sc, log), r, res) is not None
++        self.assertEqual((x5, end), (True, True), "%s: the %s mutant survives (X5 caught: %s, end to end: %s)" % (
++            tag, EDGE_MUTANTS[tag][0], x5, end))
++
++    def test_e1_the_rear_edge_mutant_is_caught(self):
++        # reversing from x0 = 3000 mm at accel 1000 to -1000 mm/s: x_k = 3e6 - 50 k (k + 1) um to tick 100, then
++        # 10000 um a tick, so x_110 = 2395000 um; a person at 1795 mm is exactly at the rear edge at tick 110
++        self.caught("E1", T15.sc2d(ticks_total=130, robot_start_mm=3000, person_x_mm=1795, person_appear_tick=0),
++                    T15.drive_log(130, v=-1000))
++
++    def test_e2_the_front_edge_mutant_is_caught(self):
++        # forward from 1000 mm at accel 1000: x_19 = 1019000 um (T-15's C7), a person there is at the front edge
++        self.caught("E2", T15.sc2d(ticks_total=60, person_x_mm=1019, person_appear_tick=0), T15.drive_log(60))
++
++
++class Integers(unittest.TestCase):
++    longMessage = False
++
++    def test_i1_no_floating_point_in_the_core_headers(self):
++        driver(self, "I1")
++        p = subprocess.run(["python3", "-I", "-B", INT_CHECK], capture_output=True, text=True, timeout=120)
++        self.assertEqual((p.returncode, p.stdout.strip().split("\n")[-1]), (0, "A6=PASS files=2"),
++                         "I1: int_check.py: %s" % (p.stdout + p.stderr)[-300:])
++        p = subprocess.run(["python3", "-I", "-B", INT_CHECK, "--planted"], capture_output=True, text=True,
++                           timeout=120)
++        self.assertEqual((p.returncode, p.stdout.strip().split("\n")[-1][:14]), (0, "PLANTED=PASS p"),
++                         "I1: int_check.py --planted: %s" % (p.stdout + p.stderr)[-300:])
++
++
++if __name__ == "__main__":
++    unittest.main()

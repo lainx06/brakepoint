@@ -1,0 +1,75 @@
+$ cd tests/host && env -i PATH=/usr/bin:/bin HOME="$HOME" TMPDIR="$TMPDIR" /usr/bin/python3 -B -X pycache_prefix=../../build/t16/stop2/pyc-trial2 -W ignore::ResourceWarning -m unittest -v test_sim_core2d
+start=2026-12-04T01:54:49Z
+2019ae33331bd8905ab8c62f109bfcf0e258c5572e5c85e8bf14f91e2c49843e  target/include/sim_core.h
+da9dc2b417cbda151b98ac97f33b1708ab15d9ef579063f271f9bf69e4e2f99f  target/include/sim_scenario.h
+0873b6e48a10270f5de69f70de039530d9b11bf56d3df26a37f10c03e4fa89fe  tests/host/sim_core2d_host.c
+c83524e49273615360a0131047b67af5e32a457ac6111d42b9ed47f804fcf351  tests/host/test_sim_core2d.py
+2d60ee2af850a84349ed5fd172ac34308f409be941d7dde3737f73594f121196  docs/evidence/T-16/int_check.py
+test_b1_60000_ticks_at_2000_mm_s_from_two_corners (test_sim_core2d.Bounds.test_b1_60000_ticks_at_2000_mm_s_from_two_corners) ... ok
+test_b2_corners_with_a_1000_mm_person_and_16_hexagons (test_sim_core2d.Bounds.test_b2_corners_with_a_1000_mm_person_and_16_hexagons) ... ok
+test_b3_the_largest_yaw_rates_and_steps (test_sim_core2d.Bounds.test_b3_the_largest_yaw_rates_and_steps) ... ok
+test_b4_every_beam_at_its_maximum_and_the_trig_on_every_2_20th_angle (test_sim_core2d.Bounds.test_b4_every_beam_at_its_maximum_and_the_trig_on_every_2_20th_angle) ... ok
+test_c1_full_turn_returns_exactly (test_sim_core2d.Cases2D.test_c1_full_turn_returns_exactly) ... ok
+test_c2_straight_path_at_y_above_0_moves_as_the_1d_run (test_sim_core2d.Cases2D.test_c2_straight_path_at_y_above_0_moves_as_the_1d_run) ... ok
+test_c3_quarter_turn_heading_moves_along_y_as_the_1d_run_along_x (test_sim_core2d.Cases2D.test_c3_quarter_turn_heading_moves_along_y_as_the_1d_run_along_x) ... ok
+test_c4_polygon_contact_at_its_first_tick_with_its_id (test_sim_core2d.Cases2D.test_c4_polygon_contact_at_its_first_tick_with_its_id) ... FAIL
+test_c5_scans (test_sim_core2d.Cases2D.test_c5_scans) ... FAIL
+test_c6_yaw_refused_in_a_1d_form_run_and_the_check_order (test_sim_core2d.Cases2D.test_c6_yaw_refused_in_a_1d_form_run_and_the_check_order) ... ok
+test_c7_goal_first_entry (test_sim_core2d.Cases2D.test_c7_goal_first_entry) ... FAIL
+test_c8_yaw_rule (test_sim_core2d.Cases2D.test_c8_yaw_rule) ... ok
+test_e1_the_rear_edge_mutant_is_caught (test_sim_core2d.EdgeMutants.test_e1_the_rear_edge_mutant_is_caught) ... ok
+test_e2_the_front_edge_mutant_is_caught (test_sim_core2d.EdgeMutants.test_e2_the_front_edge_mutant_is_caught) ... ok
+test_x1_sin_0_cos_0 (test_sim_core2d.Exactness.test_x1_sin_0_cos_0) ... ok
+test_x2_every_reachable_speed_moves_x_by_v_over_100_at_heading_0 (test_sim_core2d.Exactness.test_x2_every_reachable_speed_moves_x_by_v_over_100_at_heading_0) ... ok
+test_x3_1d_cases_keep_y_heading_w_cmd_w_zero_and_equal_the_model (test_sim_core2d.Exactness.test_x3_1d_cases_keep_y_heading_w_cmd_w_zero_and_equal_the_model) ... ok
+test_x4_beam_16_is_todays_range_for_a_point_person_at_y_0 (test_sim_core2d.Exactness.test_x4_beam_16_is_todays_range_for_a_point_person_at_y_0) ... ok
+test_x5_the_footprint_is_todays_contact_rule_for_any_width (test_sim_core2d.Exactness.test_x5_the_footprint_is_todays_contact_rule_for_any_width) ... ok
+test_x6_half_step_heading_in_c (test_sim_core2d.Exactness.test_x6_half_step_heading_in_c) ... ok
+test_p1_a_parsed_file_holds_the_1d_values (test_sim_core2d.Fields.test_p1_a_parsed_file_holds_the_1d_values) ... ok
+test_p2_every_committed_core_patch_applies_at_fuzz_0 (test_sim_core2d.Fields.test_p2_every_committed_core_patch_applies_at_fuzz_0) ... ok
+test_i1_no_floating_point_in_the_core_headers (test_sim_core2d.Integers.test_i1_no_floating_point_in_the_core_headers) ... ok
+test_n1_the_null_path_gives_the_same_1d_record (test_sim_core2d.NullPath.test_n1_the_null_path_gives_the_same_1d_record) ... ok
+test_a2_500_seeded_2d_cases_equal_the_model (test_sim_core2d.SeededCases.test_a2_500_seeded_2d_cases_equal_the_model) ... ok
+test_t1_0_and_every_quarter_turn (test_sim_core2d.Trig.test_t1_0_and_every_quarter_turn) ... ok
+test_t2_the_24_octant_boundary_angles (test_sim_core2d.Trig.test_t2_the_24_octant_boundary_angles) ... ok
+test_t3_the_100000_seeded_angles (test_sim_core2d.Trig.test_t3_the_100000_seeded_angles) ... ok
+
+======================================================================
+FAIL: test_c4_polygon_contact_at_its_first_tick_with_its_id (test_sim_core2d.Cases2D.test_c4_polygon_contact_at_its_first_tick_with_its_id)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_core2d.py", line 598, in test_c4_polygon_contact_at_its_first_tick_with_its_id
+    c, _ = self.both("C4", T15.sc2d(ticks_total=420, accel_mm_s2=190, obstacle=[away, far]), T15.drive_log(420))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_sim_core2d.py", line 557, in both
+    self.assertIsNone(bad, bad)
+AssertionError: C4  tick=-1 field=driver_exit: C 2, model "a run (the driver's stderr: sim_core2d_host: a number is malformed or out of range)" (1 fields differ)
+
+======================================================================
+FAIL: test_c5_scans (test_sim_core2d.Cases2D.test_c5_scans)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_core2d.py", line 619, in test_c5_scans
+    c, _ = self.both("C5", T15.sc2d(ticks_total=1, obstacle=[wall]), [])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_sim_core2d.py", line 557, in both
+    self.assertIsNone(bad, bad)
+AssertionError: C5  tick=-1 field=driver_exit: C 2, model "a run (the driver's stderr: sim_core2d_host: a number is malformed or out of range)" (1 fields differ)
+
+======================================================================
+FAIL: test_c7_goal_first_entry (test_sim_core2d.Cases2D.test_c7_goal_first_entry)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_core2d.py", line 657, in test_c7_goal_first_entry
+    c, _ = self.both("C7", T15.sc2d(ticks_total=40, goal=(3000, -100, 4000, 100)), T15.drive_log(40))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_sim_core2d.py", line 557, in both
+    self.assertIsNone(bad, bad)
+AssertionError: C7  tick=-1 field=driver_exit: C 2, model "a run (the driver's stderr: sim_core2d_host: a number is malformed or out of range)" (1 fields differ)
+
+----------------------------------------------------------------------
+Ran 28 tests in 29.720s
+
+FAILED (failures=3)
+rc=1
+end=2026-12-04T01:55:17Z

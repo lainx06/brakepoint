@@ -1,0 +1,21 @@
+$ env -i PATH=/usr/bin:/bin HOME="$HOME" TMPDIR="$TMPDIR" python3 -I -B build/t16/stop2/probe_neg.py
+f29b37e9e3c09b5c65d2d9cd40bfef9e6b6c89d48c1c2690a2ea450d262be941  build/t16/stop2/probe_neg.py
+2019ae33331bd8905ab8c62f109bfcf0e258c5572e5c85e8bf14f91e2c49843e  target/include/sim_core.h
+da9dc2b417cbda151b98ac97f33b1708ab15d9ef579063f271f9bf69e4e2f99f  target/include/sim_scenario.h
+0873b6e48a10270f5de69f70de039530d9b11bf56d3df26a37f10c03e4fa89fe  tests/host/sim_core2d_host.c
+c83524e49273615360a0131047b67af5e32a457ac6111d42b9ed47f804fcf351  tests/host/test_sim_core2d.py
+C4.1 in_range=False option_A=EQUAL option_B=EQUAL b_model_same_but_y=True
+C4.2 in_range=False option_A=EQUAL option_B=EQUAL b_model_same_but_y=True
+C4.3 in_range=True option_A=EQUAL option_B=EQUAL b_model_same_but_y=True
+C4.4 in_range=True option_A=EQUAL option_B=EQUAL b_model_same_but_y=True
+C4.5 in_range=False option_A=EQUAL option_B=EQUAL b_model_same_but_y=True
+C5.1 in_range=True option_A=EQUAL option_B=EQUAL b_model_same_but_y=True
+C5.2 in_range=False option_A=EQUAL option_B=EQUAL b_model_same_but_y=True
+C5.3 in_range=False option_A=EQUAL option_B=EQUAL b_model_same_but_y=True
+C5.4 in_range=False option_A=EQUAL option_B=EQUAL b_model_same_but_y=True
+C5.5 in_range=False option_A=EQUAL option_B=EQUAL b_model_same_but_y=True
+C7.1 in_range=True option_A=EQUAL option_B=EQUAL b_model_same_but_y=True
+C7.2 in_range=True option_A=EQUAL option_B=EQUAL b_model_same_but_y=True
+C7.3 in_range=False option_A=EQUAL option_B=EQUAL b_model_same_but_y=True
+PROBE a_equal=13/13 b_equal=13/13 b_model_same_but_y=13/13
+rc=0

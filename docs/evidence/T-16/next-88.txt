@@ -1,0 +1,12 @@
+number: 88
+date: 2026-12-03
+Card T-16 (docs/tasks/T-16.md, with R356, R357 and the stop 1 ruling R358). Builder: Opus 5.5 / xhigh, the same
+session or a fresh one (compgen check first). HEAD is the owner's commit of R358 on plant-2d. After a compaction,
+re-read this NEXT's copy, the card's rulings and the resume note before the next step (R339). R317 item 3: copy this
+NEXT verbatim into docs/evidence/T-16/next-88.txt in your next commit.
+1. Check `git branch --show-current` prints plant-2d, master is 2ac2596 and HEAD is the owner's R358 commit. Read R358.
+2. Resume NEXT 87 at its step 2 (plan section 7's step 1, then step 2), with R358's re-anchored guard case and its two
+   new cases in step 1's commit. NEXT 87's steps 3 and 4 hold unchanged: stop for the owner's QNX compile at plan
+   step 3; any other difference from the plan is a stop with docs/evidence/T-16/stop-<step>.md.
+If the context nears full or the 23:40 warning comes, stop at the next committed point and hand off the last committed
+file (R218, R336).
