@@ -1,0 +1,13 @@
+$ env -i PATH=/usr/bin:/bin HOME=$HOME TMPDIR=$TMPDIR python3 -I -B docs/evidence/T-17/stamp_check.py --planted
+docs/evidence/T-17/stamp_check.py sha256 a8b7af658453b5a9ccf2dca09a71f0b81998024e0eaa0b64b303c37ae3e69905
+start=2026-12-04T20:13:35Z
+planted P1: failures C1; wanted C1 -> as wanted
+planted P2: failures C2 compile record, C2 build stamp; wanted C2 compile record, C2 build stamp -> as wanted
+planted P3: failures C3; wanted C3 -> as wanted
+planted P4: failures C4; wanted C4 -> as wanted
+planted P5: failures C4, C5 build stamp; wanted C5 build stamp -> as wanted
+planted P6: failures C4, C5 compile record; wanted C5 compile record -> as wanted
+planted P7: failures C4, C5 compile record; wanted C5 compile record -> as wanted
+PLANTED=PASS 7 of 7
+rc=0
+end=2026-12-04T20:13:35Z

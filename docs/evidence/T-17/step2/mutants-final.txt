@@ -1,0 +1,127 @@
+$ env -i PATH=/usr/bin:/bin HOME=$HOME python3 -I -B docs/evidence/T-17/step2/mutants.py
+docs/evidence/T-17/step2/mutants.py sha256 22983e18ee7b86cd1dd655a84199f2b7f18570d1a1d8d093cfa7e5eb11b84d0a
+start=2026-12-04T20:02:13Z
+mutants: working tree target/include/sim_scenario.h sha256 dcd6d52eaf332e4b6f44e1771c4ab0233705be42d4a049fb8458cbe0376b7e16
+mutants: working tree target/include/sim_core.h sha256 203e51a989e47c1828e1f357f26f7d083b7aff9bef906467406858dfe96cbf9a
+mutants: working tree target/sim/simd.c sha256 a54e2f3dcff8260d1b57f13ce8944aa921e94117f3d0c91baa43f6fa23386253
+control: the unmutated copy, every named test
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t07_grammar.py -k TestGrammar.test_every_boundary
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t17_grammar.py -k TestTable.test_table
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t17_grammar.py -k TestTable.test_table
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t17_replay.py -k TestReplay.test_2d_seeds
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t17_replay.py -k TestReplay.test_a_2d_run_without_the_full_scan_is_incomplete
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t17_replay.py -k TestReplay.test_seeds_are_caught
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t17_sections.py -k TestSections.test_2d_seeds
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t17_sections.py -k TestSections.test_fixtures
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t17_simd_source.py -k TestSimdWiring.test_main_wires_the_full_scan_for_2d_runs_only
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+control: ok
+m-g1 (the duplicate check applies to obstacle): target/include/sim_scenario.h sha256 eae474cd0f74a2d9b12082d51b9a0f3a1365c9eb989c0b008edd20f5e647fd4f
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t17_grammar.py -k TestTable.test_table
+    exit 1, ran 1, not ok, FAIL blocks 4, ERROR blocks 0
+    first FAIL message: A3-c obstacles-16: C (12, 'duplicate_key') (line 12: duplicate key 'obstacle' (first on line 11)), expected None
+    FAIL tags: A3-c; with the named tag 'A3-c ': 4
+m-g1: CAUGHT by test_t17_grammar TestTable.test_table
+m-g2 (a turn test of cross >= 0 is taken (collinear vertices accepted)): target/include/sim_scenario.h sha256 07289cd3540f8b344e9b3675b4a4613d1cee8ad75d8baba14bd5e0d8704156e3
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t17_grammar.py -k TestTable.test_table
+    exit 1, ran 1, not ok, FAIL blocks 3, ERROR blocks 0
+    first FAIL message: A3-c obstacle-vertex-mid-edge: C None (name=g ticks_total=600 robot_start_mm=0 person_x_mm=9000 person_appear_tick=0 lidar_latency_ticks=2 accel_mm_s2=1000 brake_mm_s2=2000 log_latency_ticks=0 f4_at_t
+    FAIL tags: A3-c; with the named tag 'A3-c ': 3
+m-g2: CAUGHT by test_t17_grammar TestTable.test_table
+m-g3 (OR8's loop not extended to the 2D keys): target/include/sim_scenario.h sha256 084f001980cf7c605a1a75721e4e91c379fe0a13a431cfcbbb04ad2883279060
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t17_grammar.py -k TestTable.test_table
+    exit 1, ran 1, not ok, FAIL blocks 17, ERROR blocks 0
+    first FAIL message: A3-c no-goal-in-v4: C (None, 'missing_goal') (a 2D file has no goal line; every 2D file needs one (missing_goal, D1.7)), expected (9, 'v5_key_in_v4_file')
+    FAIL tags: A3-c; with the named tag 'A3-c ': 17
+m-g3: CAUGHT by test_t17_grammar TestTable.test_table
+m-g4 (missing_goal dropped): target/include/sim_scenario.h sha256 96a14a5c9fcd577cd2db7a0d74dc3bde739ae5af7398947b16b17f31c5e9b8cb
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t17_grammar.py -k TestTable.test_table
+    exit 1, ran 1, not ok, FAIL blocks 3, ERROR blocks 0
+    first FAIL message: A3-c no-goal-start-y: C None (name=g ticks_total=600 robot_start_mm=0 person_x_mm=9000 person_appear_tick=0 lidar_latency_ticks=2 accel_mm_s2=1000 brake_mm_s2=2000 log_latency_ticks=0 f4_at_tick=none 
+    FAIL tags: A3-c; with the named tag 'A3-c ': 3
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t07_grammar.py -k TestGrammar.test_every_boundary
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: 0 != 2 : A2-refuse unknown-2d: exit 0 OK name=g ticks_total=600 robot_start_mm=0 person_x_mm=9000 person_appear_tick=0 lidar_latency_ticks=2 accel_mm_s2=1000 brake_mm_s2=2000 log_latency_ticks=0 f4_at
+    FAIL tags: A2-refuse; with the named tag 'A2-refuse ': 1
+m-g4: CAUGHT by test_t17_grammar TestTable.test_table, test_t07_grammar TestGrammar.test_every_boundary
+m-g5 (a 17th obstacle accepted (and dropped)): target/include/sim_scenario.h sha256 ee7f0c782840f1a2e2ebb15749e9aaaff72e63d377f442dfa0e8d7eb611ce82a
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t17_grammar.py -k TestTable.test_table
+    exit 1, ran 1, not ok, FAIL blocks 2, ERROR blocks 0
+    first FAIL message: A3-c obstacles-17: C None (name=g ticks_total=600 robot_start_mm=0 person_x_mm=9000 person_appear_tick=0 lidar_latency_ticks=2 accel_mm_s2=1000 brake_mm_s2=2000 log_latency_ticks=0 f4_at_tick=none con
+    FAIL tags: A3-c; with the named tag 'A3-c ': 2
+m-g5: CAUGHT by test_t17_grammar TestTable.test_table
+m-p1 (SCENARIO prints the obstacles in reverse order): target/include/sim_scenario.h sha256 ea54f01a61a7d47cec27279281bc68a6820023baa86343996d4fa8f03906c4af
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t17_grammar.py -k TestTable.test_table
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: A3-keys obstacles-16: C 'name=g ticks_total=600 robot_start_mm=0 person_x_mm=9000 person_appear_tick=0 lidar_latency_ticks=2 accel_mm_s2=1000 brake_mm_s2=2000 log_latency_ticks=0 f4_at_tick=none contr
+    FAIL tags: A3-keys; with the named tag 'A3-keys ': 1
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t17_sections.py -k TestSections.test_2d_seeds
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: A4-2d seed 2: rc 0, 99 lines (model 99); first difference at line 2: C 'SCENARIO sha256=3c841c30837d5cc4ff18d1ec5e452700db603721bd80f1398bfbb5487041a6c8 file=a4-2.scn name=t17-2 ticks_total=43 robot_s
+    FAIL tags: A4-2d; with the named tag 'A4-2d ': 1
+m-p1: CAUGHT by test_t17_grammar TestTable.test_table, test_t17_sections TestSections.test_2d_seeds
+m-p2 (LAUNCH prints plant=1d always): target/include/sim_core.h sha256 83c7e1cd0336e20203757fb5cdd4f88a92faba10623c437f083f345f746e0e10
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t17_sections.py -k TestSections.test_2d_seeds
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: A4-2d seed 0: rc 0, 271 lines (model 271); first difference at line 3: C 'LAUNCH prefix=/dev/sim contract=5 plant=1d', model 'LAUNCH prefix=/dev/sim contract=5 plant=2d'
+    FAIL tags: A4-2d; with the named tag 'A4-2d ': 1
+m-p2: CAUGHT by test_t17_sections TestSections.test_2d_seeds
+m-p3 (TRACE prints the true scan's beams): target/include/sim_core.h sha256 716e614222b4f33215b5f76c673b8e3dc5d23bb3bca053ddded0391f2f5edf67
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t17_sections.py -k TestSections.test_2d_seeds
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: A4-2d seed 2: rc 0, 99 lines (model 99); first difference at line 4: C 'TRACE 0 25162000 0 0 IDLE 10000 10000 0 0 0 0 56448000 0 0 0 0 10000 10000 10000 10000 10000 10000 10000 10000 10000 10000 10000
+    FAIL tags: A4-2d; with the named tag 'A4-2d ': 1
+m-p3: CAUGHT by test_t17_sections TestSections.test_2d_seeds
+m-p4 (only the first contact record of a tick printed): target/include/sim_core.h sha256 02f9964c45486ff3bd258b80b59671f005f360368e99280d9e9da6a87e868096
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t17_sections.py -k TestSections.test_fixtures
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: A4-fixture d-contact: rc 0, 108 lines (model 109); first difference at line 7: C 'TRACE 1 20000000 0 0 IDLE 0 0 0 1 1 1 20000000 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+    FAIL tags: A4-fixture; with the named tag 'A4-fixture ': 1
+m-p4: CAUGHT by test_t17_sections TestSections.test_fixtures
+m-p5 (an ACCEPT record's yaw rate not recorded (0)): target/include/sim_core.h sha256 b1650f7ee3f349fc11eab3a709da63599788336864867941765a305a66aee7ef
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t17_sections.py -k TestSections.test_2d_seeds
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: A4-2d seed 0: rc 0, 271 lines (model 271); first difference at line 25: C 'ACCEPT 9 1 2000 0', model 'ACCEPT 9 1 2000 108'
+    FAIL tags: A4-2d; with the named tag 'A4-2d ': 1
+m-p5: CAUGHT by test_t17_sections TestSections.test_2d_seeds
+m-r1 (the replay applies an ACCEPT without its yaw rate): target/include/sim_core.h sha256 d4fda70207f5e322138bccc83a0e40b882d599f86575f124f22a2c965359a7ac
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t17_replay.py -k TestReplay.test_2d_seeds
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: A5-2d seed 0: rc 0 (live 0); first difference at line 24: live 'ACCEPT 9 1 2000 108', replay 'ACCEPT 9 1 2000 0' ()
+    FAIL tags: A5-2d; with the named tag 'A5-2d ': 1
+m-r1: CAUGHT by test_t17_replay TestReplay.test_2d_seeds
+m-r2 (the accept-log parser takes a 4-field ACCEPT in a 2D log): target/include/sim_core.h sha256 d19b880e22d2653f1029292622bdf94595b240ca222b9913cd4f9eb8410a88ac
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t17_replay.py -k TestReplay.test_seeds_are_caught
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: A5-S5 seed 0: a 4-field ACCEPT taken in a 2D log (rc 0)
+    FAIL tags: A5-S5; with the named tag 'A5-S5 ': 1
+m-r2: CAUGHT by test_t17_replay TestReplay.test_seeds_are_caught
+m-l1 (a 2D run without the full scan's records does not count its ticks lost): target/include/sim_core.h sha256 2ed99a5937ad83c20eee15380f8224bfd33d34dcf08ab36ced90ab097f825fc4
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t17_replay.py -k TestReplay.test_a_2d_run_without_the_full_scan_is_incomplete
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: A5-nofull d-aisle: rc 0, stderr ''
+    FAIL tags: A5-nofull; with the named tag 'A5-nofull ': 1
+m-l1: CAUGHT by test_t17_replay TestReplay.test_a_2d_run_without_the_full_scan_is_incomplete
+m-s1 (simd allocates rec2d for every run): target/sim/simd.c sha256 1f9716c3282d27a222b69e14b4c8f7b83ba0704c84dc8c64d15a2012030b3c43
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t17_simd_source.py -k TestSimdWiring.test_main_wires_the_full_scan_for_2d_runs_only
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: T17-wiring: rec2d is allocated other than as sc.plant_2d ? calloc(ticks_total + 1, ..) : NULL: ['rec2d = 1 ? calloc((size_t)sc.ticks_total + 1, sizeof *rec2d) : NULL;']
+    FAIL tags: T17-wiring; with the named tag 'T17-wiring: ': 1
+m-s1: CAUGHT by test_t17_simd_source TestSimdWiring.test_main_wires_the_full_scan_for_2d_runs_only
+m-s2 (simd never calls sim_full_scan): target/sim/simd.c sha256 fef1f7d7caabb82619f2878ba3b332c28fba2b81f4d9370e1659f27bf6e59f08
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t17_simd_source.py -k TestSimdWiring.test_main_wires_the_full_scan_for_2d_runs_only
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: T17-wiring: main does not call sim_full_scan(&S, rec2d) under if (sc.plant_2d); sim_full_scan is not called once between sim_new_form and sim_print_head: {'sim_new_form': 26, 'sim_full_scan': -1, 'sim
+    FAIL tags: T17-wiring; with the named tag 'T17-wiring: ': 1
+m-s2: CAUGHT by test_t17_simd_source TestSimdWiring.test_main_wires_the_full_scan_for_2d_runs_only
+MUTANTS=PASS caught=15/15 control=ok
+rc=0
+end=2026-12-04T20:03:02Z

@@ -4,11 +4,14 @@
 
     python3 -I -B docs/evidence/T-17/step2/record.py OUT -- COMMAND ...
 
-OUT is a new file name under docs/evidence/T-17/step2/ (refused if it exists). The record holds: the command line as
-given, with the value of HOME written as $HOME (replaced as data, lesson T-01e) and the repository's path taken off;
+OUT is a new file name under docs/evidence/T-17/step2/ or, from the close (NEXT 94 item 3),
+docs/evidence/T-17/close/ (refused if it exists). The record holds: the command line as
+given, with the value of HOME written as $HOME and, from the close, TMPDIR's as $TMPDIR (replaced as data, lesson
+T-01e) and the repository's path taken off;
 the sha256 of every argument that names a file in the repository (the scripts and inputs the command names); start=
-and end= (UTC); the command's stdout and stderr, merged, in their order, with the same two replacements (a path
-under the repository is shown relative to its root, the command's working folder; HOME's value as $HOME), so no
+and end= (UTC); the command's stdout and stderr, merged, in their order, with the same replacements (a path
+under the repository is shown relative to its root, the command's working folder; HOME's value as $HOME; TMPDIR's
+as $TMPDIR), so no
 absolute path or user name is committed; rc=<exit code>. The command runs with stdin
 from /dev/null and the environment it is given (callers pass env -i ...). Exit: the command's exit code; 2 on a usage
 fault."""
@@ -21,10 +24,14 @@ import sys
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "..", "..", ".."))
 STEP2 = os.path.join(REPO, "docs", "evidence", "T-17", "step2")
+CLOSE = os.path.join(REPO, "docs", "evidence", "T-17", "close")
 
 
 def shown(text):
     home = os.environ.get("HOME", "")
+    tmp = os.environ.get("TMPDIR", "").rstrip("/")
+    if len(tmp) > 1:   # the close's baseline gate (NEXT 94 item 3) is given TMPDIR: its value is written as $TMPDIR
+        text = text.replace(tmp, "$TMPDIR")
     text = text.replace(REPO + os.sep, "")
     return text.replace(home, "$HOME") if home and home != "/" else text
 
@@ -38,8 +45,8 @@ def main(argv):
         print(__doc__, file=sys.stderr)
         return 2
     out = os.path.realpath(argv[0])
-    if os.path.dirname(out) != STEP2 or os.path.lexists(out):
-        print("record: refusing: %s is not a new file in docs/evidence/T-17/step2" % argv[0], file=sys.stderr)
+    if os.path.dirname(out) not in (STEP2, CLOSE) or os.path.lexists(out):
+        print("record: refusing: %s is not a new file in docs/evidence/T-17/step2 or close" % argv[0], file=sys.stderr)
         return 2
     cmd = argv[2:]
     head = ["$ " + shown(" ".join(cmd))]

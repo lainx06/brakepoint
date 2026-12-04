@@ -1,0 +1,40 @@
+$ env -i PATH=/usr/bin:/bin HOME=$HOME python3 -I -B docs/evidence/T-17/paths_check.py --seeds
+docs/evidence/T-17/paths_check.py sha256 ac564bdb61a1ce440427d9699940223dd3295586f178d978411d141dfb1e03a6
+start=2026-12-04T20:09:13Z
+seed host/evidence.py: refused
+seed host/a6_check.py: refused
+seed checker/check.py: refused
+seed docs/checker-rules.md: refused
+seed host/freeze_check.py: refused
+seed tests/baseline/verdicts.json: refused
+seed checker/thresholds.json: refused
+seed target/include/sim_trace_read.h: refused
+seed target/include/lab_judge.h: refused
+seed tests/host/sim_replay.c: refused
+seed target/tests/fixtures/f0.scn: refused
+seed target/tests/fixtures/f9.scn: refused
+seed docs/evidence/T-17/runs/r1/serial.log: refused
+seed docs/evidence/T-16/note.md: refused
+seed target/runner/runner.c: refused
+seed target/include/sim_motor.h: refused
+seed docs/device-contract.md: refused
+seed docs/spec-v1.md: refused
+seed docs/CONTEXT.md: refused
+seed docs/WORKFLOW.md: refused
+seed CLAUDE.md: refused
+seed .claude/settings.json: refused
+seed target/include/sim_marks.h: refused
+seed docs/hero.md: refused
+seed host/replay.py: refused
+seed tests/host/test_sim_core.py: refused
+seed fixtures2d file changed: refused
+seed fixtures2d file deleted: refused
+seed older test deleted (T4): refused
+seed another commit in T-17's evidence: refused
+seed master moved (A1): refused
+seed another branch (A1): refused
+seed control: passes
+seed --staged (T-17 evidence passes; docs/WORKFLOW.md and a changed fixtures2d file staged are refused): as wanted
+seeds=PASS
+rc=0
+end=2026-12-04T20:09:15Z

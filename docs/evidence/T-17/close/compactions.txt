@@ -1,0 +1,12 @@
+$ env -i PATH=/usr/bin:/bin HOME=$HOME python3 -I -B docs/evidence/T-16/compactions.py 29360209-b551-4a7c-83ba-a8f6abe366fd
+docs/evidence/T-16/compactions.py sha256 0a5d050cb9ee3ac7c5abebc8dbe2030cc625c35150a661bbe38bfd7d1be96efe
+start=2026-12-04T20:10:19Z
+compactions: transcript 29360209-b551-4a7c-83ba-a8f6abe366fd.jsonl
+compaction 2026-12-04T15:12:33.806Z trigger=auto (transcript line 522)
+compaction 2026-12-04T15:31:45.560Z trigger=auto (transcript line 1350)
+compaction 2026-12-04T16:12:38.672Z trigger=auto (transcript line 2529)
+compaction 2026-12-04T16:39:15.073Z trigger=auto (transcript line 3695)
+compaction 2026-12-04T20:00:37.663Z trigger=auto (transcript line 5512)
+compactions=5 (auto 5, manual 0, other 0)
+rc=0
+end=2026-12-04T20:10:19Z

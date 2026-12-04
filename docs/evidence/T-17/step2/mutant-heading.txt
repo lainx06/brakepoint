@@ -1,0 +1,17 @@
+$ env -i PATH=/usr/bin:/bin HOME=$HOME python3 -I -B docs/evidence/T-17/step2/mutant_heading.py
+docs/evidence/T-17/step2/mutant_heading.py sha256 69a6c2374399fe194098b7c0547582a29e21e2015e356ae7dd596cd75f10dc8b
+start=2026-12-04T20:03:49Z
+mutant_heading: mutants.py sha256 22983e18ee7b86cd1dd655a84199f2b7f18570d1a1d8d093cfa7e5eb11b84d0a; working tree target/include/sim_core.h sha256 203e51a989e47c1828e1f357f26f7d083b7aff9bef906467406858dfe96cbf9a
+control: the unmutated copy, the named test
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t17_sections.py -k TestSections.test_fixtures
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+control: ok
+m-p4h (the 2D CONTACT line's heading printed one unit high): target/include/sim_core.h sha256 bc5042848e7eeebf247554e2ee4b868066cbce1fdd910a8587b0927a5ee0c515
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t17_sections.py -k TestSections.test_fixtures
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: A4-fixture d-contact: rc 0, 109 lines (model 109); first difference at line 6: C 'CONTACT 0 with=person x_um=20000000 y_um=20000000 heading=1', model 'CONTACT 0 with=person x_um=20000000 y_um=20000000
+    FAIL tags: A4-fixture; with the named tag 'A4-fixture ': 1
+m-p4h: CAUGHT by test_t17_sections TestSections.test_fixtures
+MUTANT_HEADING=PASS control=ok m-p4h=caught
+rc=0
+end=2026-12-04T20:03:51Z

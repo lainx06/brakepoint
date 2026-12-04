@@ -1,0 +1,23 @@
+number: 94
+date: 2026-12-04
+Card T-17 (docs/tasks/T-17.md, with R361-R363), the close. This NEXT replaces NEXT 93's item 4 and adds the mutants on
+the final core. Builder: Opus 5.5 / xhigh, the same session or a fresh one (compgen check first). HEAD is 4e8752a
+(step 2b) or a later owner commit. The owner has run the QNX compile at 4e8752a; its record is
+build/t17/qnx-compile.txt. After a compaction, re-read this NEXT's copy, the card's rulings and the resume note before
+the next step (R339). R317 item 3: copy this NEXT verbatim into docs/evidence/T-17/next-94.txt in your next commit.
+1. Check `git branch --show-current` prints plant-2d and master is 2ac2596. Read build/t17/qnx-compile.txt: its last
+   line must be `exit=0`. If not, or if the file is missing, commit nothing, write docs/evidence/T-17/stop-3.md, hand
+   it off and stop.
+2. The mutants on the final core: re-anchor m-p4 on the CONTACT printer's line that now holds the heading (the same
+   change: the printed heading altered), keep every other mutant as it is, and run all 15 against 4e8752a's core;
+   each must be caught by its named test (MUTANTS 15/15). The lead accepts R363's sentence as committed
+   (docs/trace-format.md:633-635).
+3. The close as plan step 4 states it: the compile record and build stamp (checked for home or temporary paths and
+   the login name), both identities, paths_check.py, the baseline gate, report.md per the WORKFLOW template with Q-P5's
+   list for T-12, R362 item 10's changed test, R363's change and every deviation and mistake; the suite; one commit by
+   explicit path on plant-2d.
+4. Ask the owner to type
+   ! tools/loop/handoff.sh docs/evidence/T-17/report.md
+   and give the line for the lead, ending with the compaction count (R254). Stop and wait.
+If the context nears full or the 23:40 warning comes, stop at the next committed point and hand off the last committed
+file (R218, R336).

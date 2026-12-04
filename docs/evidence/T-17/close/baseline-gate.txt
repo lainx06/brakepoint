@@ -1,0 +1,9 @@
+$ env -i PATH=/usr/bin:/bin HOME=$HOME TMPDIR=$TMPDIR bash --norc -c B=fbc7860d4ed33a72640e1a640c97d865e23f1854; D="$TMPDIR/t17-baseline-gate"; mkdir -p -- "$D"; git show "$B:host/baseline_gate.py" > "$D/baseline_gate.py"; echo "gate copy sha256 $(sha256sum < "$D/baseline_gate.py" | cut -c1-64), blob sha256 $(git show "$B:host/baseline_gate.py" | sha256sum | cut -c1-64)"; python3 -I "$D/baseline_gate.py" --repo . --baseline-commit "$B"; echo "exit=$?"
+start=2026-12-04T20:09:59Z
+gate copy sha256 a165110aafe3644d1123a1e34b07e1d4598a094c85b75c5c86bad71b5ce70c1d, blob sha256 a165110aafe3644d1123a1e34b07e1d4598a094c85b75c5c86bad71b5ce70c1d
+baseline gate: the baseline of commit fbc7860d4ed33a72640e1a640c97d865e23f1854
+baseline gate: HEAD 4e8752a303f5f3f476840da2d42c3e0a7ac650b0, run in a snapshot
+baseline gate: PASS (every row equal, every guarded file unchanged before and after the checker ran)
+exit=0
+rc=0
+end=2026-12-04T20:10:11Z

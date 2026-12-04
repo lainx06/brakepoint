@@ -2,7 +2,8 @@
 """T-17 plan step 2 (plan.md section 6.5): the plan's fourteen mutants and m-l1 (added: R362 item 6's lost count has a
 test new in this step, test_t17_replay's test_a_2d_run_without_the_full_scan_is_incomplete), each run against its
 named tests on a copy under
-build/t17/mutants/ (CLAUDE.md lessons T-04c: a mutant counts only if its named test runs; T-07 M2, M3: each change is
+build/t17/mutants/ (NEXT 94 item 2: run again on 4e8752a's core, m-p4 re-anchored, every other mutant unchanged;
+step 2's record mutants.txt is this script at eefcd69) (CLAUDE.md lessons T-04c: a mutant counts only if its named test runs; T-07 M2, M3: each change is
 anchored on text that occurs once). Throwaway evidence code, stdlib only.
 
     env -i PATH=/usr/bin:/bin HOME="$HOME" python3 -I -B docs/evidence/T-17/step2/mutants.py
@@ -65,9 +66,12 @@ MUTANTS = (
      (('s->sc.plant_2d ? "2d" : "1d");', '0 ? "2d" : "1d");'),), (A4,)),
     ("m-p3", "TRACE prints the true scan's beams", CORE,
      (('fprintf(f, " %u", t->rep_mm[i]);', 'fprintf(f, " %u", t->true_mm[i]);'),), (A4,)),
+    # NEXT 94 item 2: re-anchored on the line that holds the heading since R363's change (4e8752a); the change is the
+    # same, a break after the CONTACT line. At eefcd69 its old text was that line's earlier form, with "!= NULL ?".
     ("m-p4", "only the first contact record of a tick printed", CORE,
-     (("                            s->rec2d != NULL ? s->rec2d[k].theta : 0u);\n",
-       "                            s->rec2d != NULL ? s->rec2d[k].theta : 0u);\n                    break;\n"),),
+     (("                            (long long)r->x_um, (long long)s->rec2d[k].y_um, s->rec2d[k].theta);\n",
+       "                            (long long)r->x_um, (long long)s->rec2d[k].y_um, s->rec2d[k].theta);\n"
+       "                    break;\n"),),
      (A4_FIX,)),
     ("m-p5", "an ACCEPT record's yaw rate not recorded (0)", CORE,
      (("SIM_TREV_ACCEPT_W(&s->trev[n0]) = w;", "SIM_TREV_ACCEPT_W(&s->trev[n0]) = 0;"),), (A4,)),

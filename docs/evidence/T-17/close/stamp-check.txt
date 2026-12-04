@@ -1,0 +1,14 @@
+$ env -i PATH=/usr/bin:/bin HOME=$HOME TMPDIR=$TMPDIR python3 -I -B docs/evidence/T-17/stamp_check.py
+docs/evidence/T-17/stamp_check.py sha256 a8b7af658453b5a9ccf2dca09a71f0b81998024e0eaa0b64b303c37ae3e69905
+start=2026-12-04T20:13:35Z
+stamp_check: docs/evidence/T-17/close/qnx-compile.txt 104 lines; docs/evidence/T-17/close/build-stamp.txt 153 lines; commit 4e8752a303f5f3f476840da2d42c3e0a7ac650b0
+C1 the compile record's last line: 'exit=0' -> ok
+C2 compile record: git_commit=4e8752a303f5f3f476840da2d42c3e0a7ac650b0 git_modified_tracked_files=0 git_untracked_target_files=0 mutant=none src_blob_mismatches=0 elf_check_failures=0 src_blob_files=79 -> ok
+C2 build stamp: git_commit=4e8752a303f5f3f476840da2d42c3e0a7ac650b0 git_modified_tracked_files=0 git_untracked_target_files=0 mutant=none src_blob_mismatches=0 elf_check_failures=0 src_blob_files=79 -> ok
+C3 src_blob lines 79 (marked ok 79), git ls-tree -r 4e8752a -- target 79, equal: True -> ok
+C4 compile record from mutant=none (74 lines) equals the stamp without src_blob (74 lines): ok
+C5 compile record: HOME 0 TMPDIR 0 /tmp/ 0 /var/tmp/ 0 /mnt/ 0 login name 0; HOME given yes, TMPDIR given yes; absolute paths 1: git_path=/usr/bin/git -> ok
+C5 build stamp: HOME 0 TMPDIR 0 /tmp/ 0 /var/tmp/ 0 /mnt/ 0 login name 0; HOME given yes, TMPDIR given yes; absolute paths 1: git_path=/usr/bin/git -> ok
+STAMP=PASS
+rc=0
+end=2026-12-04T20:13:35Z

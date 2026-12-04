@@ -1,0 +1,26 @@
+host_start=2026-12-04T20:18:39Z host_end=2026-12-04T20:32:28Z hero_end=2026-12-04T20:32:35Z
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+docs/evidence/T-17/close/baseline-gate.txt: OK
+docs/evidence/T-17/close/build-stamp.txt: OK
+docs/evidence/T-17/close/compactions.txt: OK
+docs/evidence/T-17/close/identity-t15.txt: OK
+docs/evidence/T-17/close/identity-t16.txt: OK
+docs/evidence/T-17/close/paths-check.txt: OK
+docs/evidence/T-17/close/paths-planted.txt: OK
+docs/evidence/T-17/close/paths-seeds.txt: OK
+docs/evidence/T-17/close/paths-staged.txt: OK
+docs/evidence/T-17/close/qnx-compile.txt: OK
+docs/evidence/T-17/close/stamp-check.txt: OK
+docs/evidence/T-17/close/stamp-planted.txt: OK
+docs/evidence/T-17/next-94.txt: OK
+docs/evidence/T-17/paths_check.py: OK
+docs/evidence/T-17/report.md: OK
+docs/evidence/T-17/stamp_check.py: OK
+docs/evidence/T-17/step2/mutant-heading.txt: OK
+docs/evidence/T-17/step2/mutant_heading.py: OK
+docs/evidence/T-17/step2/mutants-final.txt: OK
+docs/evidence/T-17/step2/mutants.py: OK
+docs/evidence/T-17/step2/record.py: OK
+check rc=0
+r305: kernel log lines 507, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0

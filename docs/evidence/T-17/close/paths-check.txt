@@ -1,0 +1,108 @@
+$ env -i PATH=/usr/bin:/bin HOME=$HOME python3 -I -B docs/evidence/T-17/paths_check.py
+docs/evidence/T-17/paths_check.py sha256 ac564bdb61a1ce440427d9699940223dd3295586f178d978411d141dfb1e03a6
+start=2026-12-04T20:09:13Z
+device or contract headers (docs/device-contract.md at 2ac2596): sim_ctl.h sim_lidar.h sim_log.h sim_motor.h
+A1: current branch plant-2d; master 2ac2596612b6e98448ea8f9ab1818f3e82420b40; base 2ac2596612b6e98448ea8f9ab1818f3e82420b40; from 44774f62ca0c7e4c860e80127a752b953cdec10c
+builder 14c29cf T-17 plan (NEXT 91 steps 3-4): locks/card T-17, next-91.txt, plan.md (: 18 paths, 0 refused
+  A docs/evidence/T-17/anchors.py
+  A docs/evidence/T-17/anchors.txt
+  A docs/evidence/T-17/draft-check.txt
+  A docs/evidence/T-17/draft_check.py
+  A docs/evidence/T-17/next-91.txt
+  A docs/evidence/T-17/patch_map.py
+  A docs/evidence/T-17/patch_map.txt
+  A docs/evidence/T-17/plan-files.sha256
+  A docs/evidence/T-17/plan.md
+  A docs/evidence/T-17/plan_arith.py
+  A docs/evidence/T-17/plan_arith.txt
+  A docs/evidence/T-17/suite-plan-hero.txt
+  A docs/evidence/T-17/suite-plan-host.txt
+  A docs/evidence/T-17/suite-plan-times.txt
+  A docs/evidence/T-17/suite-plan.txt
+  A docs/evidence/T-17/suite.sh
+  A docs/evidence/T-17/suite_summary.py
+  M locks/card
+owner 875c92c lead: T-17 plan ruling (R362) (1 paths, listed apart, not checked)
+builder 25b268f T-17 plan step 1 (NEXT 92 item 2; R362 item 11): the ruled document ad: 15 paths, 0 refused
+  A docs/evidence/T-17/a2_docs.py
+  A docs/evidence/T-17/next-92.txt
+  A docs/evidence/T-17/step1-files.sha256
+  A docs/evidence/T-17/step1/a2-apply.txt
+  A docs/evidence/T-17/step1/a2-green.txt
+  A docs/evidence/T-17/step1/a2-planted.txt
+  A docs/evidence/T-17/step1/a2-red.txt
+  A docs/evidence/T-17/step1/doc-numstat.txt
+  A docs/evidence/T-17/step1/notes.md
+  A docs/evidence/T-17/suite-step1-hero.txt
+  A docs/evidence/T-17/suite-step1-host.txt
+  A docs/evidence/T-17/suite-step1-times.txt
+  A docs/evidence/T-17/suite-step1.txt
+  M docs/scenario-format.md
+  M docs/trace-format.md
+builder eefcd69 T-17 plan step 2 (NEXT 92 item 2; R362): the 2D grammar, printers, rep: 41 paths, 0 refused
+  A docs/evidence/T-17/a4_full.py
+  A docs/evidence/T-17/compile-try.sh
+  A docs/evidence/T-17/core_same.py
+  A docs/evidence/T-17/step2-files.sha256
+  A docs/evidence/T-17/step2/a4-full.txt
+  A docs/evidence/T-17/step2/compile-try.txt
+  A docs/evidence/T-17/step2/core-same-planted-2d.txt
+  A docs/evidence/T-17/step2/core-same-planted.txt
+  A docs/evidence/T-17/step2/core-same.txt
+  A docs/evidence/T-17/step2/fixtures.txt
+  A docs/evidence/T-17/step2/fixtures2d.py
+  A docs/evidence/T-17/step2/green.txt
+  A docs/evidence/T-17/step2/mutants-run1.txt
+  A docs/evidence/T-17/step2/mutants.py
+  A docs/evidence/T-17/step2/mutants.txt
+  A docs/evidence/T-17/step2/notes.md
+  A docs/evidence/T-17/step2/record.py
+  A docs/evidence/T-17/step2/red-run1.txt
+  A docs/evidence/T-17/step2/red2.txt
+  A docs/evidence/T-17/step2/run_tests.py
+  A docs/evidence/T-17/suite-step2-hero.txt
+  A docs/evidence/T-17/suite-step2-host.txt
+  A docs/evidence/T-17/suite-step2-times.txt
+  A docs/evidence/T-17/suite-step2.txt
+  M target/include/sim_core.h
+  M target/include/sim_scenario.h
+  M target/sim/simd.c
+  A target/tests/fixtures2d/d-aisle.scn
+  A target/tests/fixtures2d/d-contact.scn
+  A target/tests/fixtures2d/d-max.scn
+  A target/tests/fixtures2d/d-turn.accept
+  A target/tests/fixtures2d/d-turn.scn
+  M tests/host/sim_model.py
+  A tests/host/sim_replay2d.c
+  A tests/host/sim_section2d_host.c
+  A tests/host/t17_cases.py
+  M tests/host/test_t07_grammar.py
+  A tests/host/test_t17_grammar.py
+  A tests/host/test_t17_replay.py
+  A tests/host/test_t17_sections.py
+  A tests/host/test_t17_simd_source.py
+owner 334452d lead: T-17 step 2 ruling (R363) (1 paths, listed apart, not checked)
+builder 4e8752a T-17 step 2b (NEXT 93 item 2; R363 on Q-S2-1): no CONTACT line in a 2D: 20 paths, 0 refused
+  A docs/evidence/T-17/next-93.txt
+  A docs/evidence/T-17/step2/a2-2b.txt
+  A docs/evidence/T-17/step2/a4-full-2b.txt
+  A docs/evidence/T-17/step2/compile-try-2b.txt
+  A docs/evidence/T-17/step2/core-same-2b.txt
+  A docs/evidence/T-17/step2/doc-green-2b.txt
+  A docs/evidence/T-17/step2/doc-planted-2b.txt
+  A docs/evidence/T-17/step2/doc-red-2b.txt
+  A docs/evidence/T-17/step2/doc_sentence.py
+  A docs/evidence/T-17/step2/green2b.txt
+  A docs/evidence/T-17/step2/notes-2b.md
+  A docs/evidence/T-17/step2/red2b.txt
+  A docs/evidence/T-17/step2b-files.sha256
+  A docs/evidence/T-17/suite-step2b-hero.txt
+  A docs/evidence/T-17/suite-step2b-host.txt
+  A docs/evidence/T-17/suite-step2b-times.txt
+  A docs/evidence/T-17/suite-step2b.txt
+  M docs/trace-format.md
+  M target/include/sim_core.h
+  M tests/host/test_t17_replay.py
+paths_check=PASS (4 builder commits, 94 paths; 2 owner commits and 0 other commits listed apart; base 2ac2596, from 44774f6)
+rc=0
+end=2026-12-04T20:09:13Z
