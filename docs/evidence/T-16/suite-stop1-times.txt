@@ -1,0 +1,9 @@
+host_start=2026-12-04T00:38:57Z host_end=2026-12-04T00:51:33Z hero_end=2026-12-04T00:51:41Z
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+docs/evidence/T-16/next-87.txt: OK
+docs/evidence/T-16/anchors.py: OK
+docs/evidence/T-16/anchors.txt: OK
+docs/evidence/T-16/stop-1.md: OK
+check rc=0
+r305: kernel log lines 517, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0

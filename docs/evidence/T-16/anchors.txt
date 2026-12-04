@@ -1,0 +1,40 @@
+$ env -i PATH=/usr/bin:/bin HOME="$HOME" python3 -I -B docs/evidence/T-16/anchors.py
+1. test literals found in the core headers: 30 (from 130 test files)
+  sim_core.h:403 count=1 'static inline int sim_rule_lease(struct sim *s)' <- tests/host/test_simd_source.py:624
+  sim_core.h:687 count=1 '    s->stamp_state = 0;\n' <- tests/host/test_simd_source.py:686
+  sim_core.h:740 count=1 '    int r = sim_rule_cmd_apply(s, c);\n' <- tests/host/test_simd_source.py:683
+  sim_core.h:930 count=1 '    sim_rule_lease(s);\n' <- tests/host/test_simd_source.py:627
+  sim_core.h:940 count=1 '        s->x_um += s->v_um_s / 100;\n' <- tests/host/test_simd_source.py:617
+  sim_core.h:975 count=1 '\n    s->last_wall_ns = wall;\n}' <- tests/host/test_simd_source.py:614
+  sim_core.h:976 count=1 '    s->last_wall_ns = wall;\n}' <- tests/host/test_s5_plant_check.py:43, tests/host/test_simd_source.py:614
+  sim_core.h:976 count=1 '    s->last_wall_ns = wall;\n}\n\n/* Tick 0' <- tests/host/test_simd_source.py:638
+  sim_core.h:1000 count=1 '    sim_note_wall(s, wall);\n' <- tests/host/test_simd_source.py:630
+  sim_core.h:1001 count=1 '    over = sim_rule_tick(s);\n' <- tests/host/test_simd_source.py:621, tests/host/test_simd_source.py:681
+  sim_core.h:1024 count=1 '    s->cyc[s->tick].msgs = msgs;' <- tests/host/test_simd_source.py:558
+  sim_core.h:1178 count=1 "not 'FAULT <tick> F2 signal=SIGKILL|F3 signal=SIGSTOP" <- tests/host/test_sim_log.py:238
+  sim_core.h:1178 count=1 'F2 signal=SIGKILL' <- tests/host/test_sim_log.py:177
+  sim_core.h:1178 count=1 'F3 signal=SIGSTOP' <- tests/host/test_sim_log.py:177
+  sim_core.h:1233 count=1 '=== CRASHLAB BEGIN ' <- tests/host/test_lab_judge.py:742, tests/host/test_t03b_r103.py:101
+  sim_core.h:1233 count=1 '=== CRASHLAB BEGIN %s' <- tests/host/test_markers.py:23
+  sim_core.h:1233 count=1 '=== CRASHLAB BEGIN' <- tests/host/test_sim_replay.py:88
+  sim_core.h:1233 count=2 '=== CRASHLAB ' <- tests/host/test_t04d_r166_marks.py:69
+  sim_core.h:1234 count=1 'SCENARIO sha256=%s ' <- tests/host/test_checker_gates.py:367
+  sim_core.h:1234 count=1 'SCENARIO sha256=' <- tests/host/test_checker_thresholds.py:97
+  sim_core.h:1237 count=1 'REPLAY sha256=' <- tests/host/test_a6_lab.py:439, tests/host/test_a6_lab.py:440, tests/host/test_sim_core.py:400
+  sim_core.h:1365 count=1 'contact=none' <- tests/host/test_a6_sim.py:627
+  sim_core.h:1370 count=1 '=== CRASHLAB END %s ' <- tests/host/test_a6_lab.py:498, tests/host/test_checker_report.py:159, tests/host/test_t04b_r134.py:51
+  sim_core.h:1370 count=1 '=== CRASHLAB END ' <- tests/host/test_lab_judge.py:746
+  sim_core.h:1370 count=1 '=== CRASHLAB END' <- tests/host/test_markers.py:94, tests/host/test_t07_form.py:196, tests/host/test_t07_form.py:198
+  sim_core.h:1370 count=1 '=== CRASHLAB END %s rc=%d' <- tests/host/test_markers.py:23
+  sim_scenario.h:12 count=2 ' contract_version=5 ' <- tests/host/test_t07_grammar.py:166
+  sim_scenario.h:40 count=1 ' f4_at_tick=none ' <- tests/host/sim_model.py:164, tests/host/sim_model.py:165
+  sim_scenario.h:42 count=1 'f7_ticks=none' <- tests/host/test_run_faults.py:90
+  sim_scenario.h:196 count=1 'not key=value' <- tests/host/test_sim_core.py:176
+2. the 1D position line '        s->x_um += s->v_um_s / 100;\n' occurs 1 time(s) in today's sim_core.h, at line 940 (sim_rule_tick)
+  today's core, the test unchanged: tests run 1, failures 0, errors 0
+  copy with the stand-in '        s->x_um += sim_tdiv(d * c, SIM_Q30);\n': the 1D line occurs 0 time(s), the stand-in 1
+  the copy, the test unchanged: tests run 1, failures 1, errors 0
+    AssertionError: 0 != 1 :         s->x_um += s->v_um_s / 100;
+  re-anchored case on the copy (the stand-in line, the same plant '+ ((s->last_wall_ns % 2u) ? 1 : 0)'): needle found: True
+  the copy unplanted: wall_free_problems lists 0 problem(s)
+rc=0
