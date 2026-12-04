@@ -1,0 +1,18 @@
+number: 86
+date: 2026-12-03
+Card T-16 (docs/tasks/T-16.md, with R356). T-15 is closed by R355 (docs/tasks/T-15.md). Builder: Opus 5.5 / xhigh.
+New terminal, fresh session in the crashlab tmux window, in a shell that has not loaded the SDP (`compgen -e | grep -c
+'^QNX_'` prints 0; check again before any suite). HEAD is the owner's commit of this card on plant-2d. R317 item 3:
+copy this NEXT verbatim into docs/evidence/T-16/next-86.txt in your first commit.
+1. Check `git branch --show-current` prints plant-2d and `git rev-parse master` prints 2ac2596 (R351, R353).
+2. Read CLAUDE.md, docs/CONTEXT.md, docs/WORKFLOW.md (R317 amendment), docs/tasks/T-16.md in full, then the files its
+   "Read first" line names.
+3. Write the plan to docs/evidence/T-16/plan.md: an answer to each of Q-P1 .. Q-P6 with file and line. Mark anything
+   not checked UNVERIFIED. Write no core code yet.
+4. First commit, by explicit path on plant-2d: `locks/card` set to `T-16`, docs/evidence/T-16/next-86.txt and plan.md,
+   after `make host-test` and `make hero-test` exit 0.
+5. Ask the owner to type
+   ! tools/loop/handoff.sh docs/evidence/T-16/plan.md
+   and give the line for the lead, ending with "compaction: none" or "compaction: auto at <step>" (R254). Stop and wait.
+If the context nears full or the 23:40 warning comes before step 5, stop at the next safe point and hand off the last
+committed file (R218, R336).
