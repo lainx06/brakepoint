@@ -1,0 +1,39 @@
+$ env -i PATH=/usr/bin:/bin HOME="$HOME" python3 -I -B docs/evidence/T-16/int_check.py; ... --planted
+b90da5ab30e0d4709ae1537d204a6d0689a610104a49b24d97a7d9ad2463a52d  target/include/sim_core.h
+da9dc2b417cbda151b98ac97f33b1708ab15d9ef579063f271f9bf69e4e2f99f  target/include/sim_scenario.h
+2d60ee2af850a84349ed5fd172ac34308f409be941d7dde3737f73594f121196  docs/evidence/T-16/int_check.py
+target/include/sim_core.h: 1821 line(s), 0 problem(s)
+target/include/sim_scenario.h: 505 line(s), 0 problem(s)
+A6=PASS files=2
+rc=0
+base (sim_core.h as it is): 0 problem(s)
+planted float      refused: True (a floating type: 'float' on line 1823)
+planted double     refused: True (a floating type: 'double' on line 1823)
+planted long double refused: True (a floating type: 'double' on line 1823)
+planted _Float32   refused: True (a floating type: '_Float32' on line 1823)
+planted _Float64x  refused: True (a floating type: '_Float64x' on line 1823)
+planted __float128 refused: True (a floating type: '__float128' on line 1823)
+planted math.h     refused: True (an include of a floating-point header: '#include <math.h>' on line 1823)
+planted tgmath.h   refused: True (an include of a floating-point header: '#include <tgmath.h>' on line 1823)
+planted complex.h  refused: True (an include of a floating-point header: '#include <complex.h>' on line 1823)
+planted fenv.h     refused: True (an include of a floating-point header: '#include <fenv.h>' on line 1823)
+planted 1.5        refused: True (a floating literal: '1.5' on line 1823)
+planted 2.         refused: True (a floating literal: '2.' on line 1823)
+planted .5         refused: True (a floating literal: '.5' on line 1823)
+planted 1e9        refused: True (a floating literal: '1e9' on line 1823)
+planted 1.0f       refused: True (a floating literal: '1.0f' on line 1823)
+planted 0x1p4      refused: True (a hexadecimal floating literal: '0x1p4' on line 1823)
+planted 0x1.8p1    refused: True (a hexadecimal floating literal: '0x1.8p1' on line 1823)
+planted sqrt(      refused: True (a call of a <math.h> function: 'sqrt(' on line 1823)
+planted floor(     refused: True (a call of a <math.h> function: 'floor(' on line 1823)
+planted sinf(      refused: True (a call of a <math.h> function: 'sinf(' on line 1823)
+planted %f         refused: True (a floating printf conversion: '"%f\\n"')
+planted %.3g       refused: True (a floating printf conversion: '"x=%.3g\\n"')
+control a hex integer with E         kept: True
+control a name with digits and e     kept: True
+control floating words in a comment  kept: True
+control a decimal point in a string  kept: True
+control a member after an index      kept: True
+control an integer suffix            kept: True
+PLANTED=PASS planted=22 controls=6
+rc=0

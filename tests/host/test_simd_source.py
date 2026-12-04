@@ -614,8 +614,14 @@ class TestWallFreeGuardFails(unittest.TestCase):
                  ("    s->last_wall_ns = wall;\n}", "    " + codex + "\n    s->last_wall_ns = wall;\n}",
                   "sim_note_wall (the wall side) touches the rule field 'x_um'"),
                  # the same idea in the rules, through a wall field of the struct
-                 ("        s->x_um += s->v_um_s / 100;\n",
-                  "        s->x_um += s->v_um_s / 100 + ((s->last_wall_ns % 2u) ? 1 : 0);\n",
+                 ("    s->x_um += sim_tdiv(d * cs, SIM_Q30);\n",
+                  "    s->x_um += sim_tdiv(d * cs, SIM_Q30) + ((s->last_wall_ns % 2u) ? 1 : 0);\n",
+                  "sim_rule_tick (a rule, or a function a rule calls) has wall time in its body: 'last_wall_ns'"),
+                 ("    s->y_um += sim_tdiv(d * sn, SIM_Q30);\n",
+                  "    s->y_um += sim_tdiv(d * sn, SIM_Q30) + ((s->last_wall_ns % 2u) ? 1 : 0);\n",
+                  "sim_rule_tick (a rule, or a function a rule calls) has wall time in its body: 'last_wall_ns'"),
+                 ("    s->theta += (uint32_t)(s->w / 100);\n",
+                  "    s->theta += (uint32_t)(s->w / 100) + ((s->last_wall_ns % 2u) ? 1u : 0u);\n",
                   "sim_rule_tick (a rule, or a function a rule calls) has wall time in its body: 'last_wall_ns'"),
                  # in the wrapper, after the rules
                  ("    over = sim_rule_tick(s);\n", "    over = sim_rule_tick(s);\n    s->x_um += wall & 1u;\n",

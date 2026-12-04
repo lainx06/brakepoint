@@ -1,0 +1,100 @@
+--- stop1b/wip.patch: tests/host/test_sim_core2d.py
++++ tests/host/test_sim_core2d.py
+@@ -1 +1 @@
+-"""T-16 (R356, R357, R358): the 2D plant in simd's C core (target/include/sim_core.h, sim_scenario.h), run by the host
++"""T-16 (R356-R359): the 2D plant in simd's C core (target/include/sim_core.h, sim_scenario.h), run by the host
+@@ -9,2 +9,3 @@
+-docs/evidence/T-16/a2_full.py). C1-C8 T-15's 2D cases through C, with T-15's own values. B1-B4 the section's bounds
+-with the undefined-behaviour sanitizer. E1-E2 the footprint's rear and front edge mutants are caught. I1 integers only.
++docs/evidence/T-16/a2_full.py). C1-C8 T-15's 2D cases through C, with T-15's own values; C4, C5 and C7 moved
+++50000 mm in y, with the model's check that the move changes nothing but y (R359). B1-B4 the section's bounds with the
++undefined-behaviour sanitizer. E1-E2 the footprint's rear and front edge mutants are caught. I1 integers only.
+@@ -548,0 +550,27 @@
++DY = 50000   # R359: C4, C5 and C7 run moved +50000 mm in y (T-15 sets y < 0 on the model, which no scenario holds)
++
++
++def moved_case(sc):
++    """The case moved +DY mm in y: start y, person y, every vertex and the goal, but T-15's never-reached FAR_GOAL,
++    which moved would leave the quadrant (R359)."""
++    m = dict(sc, robot_start_y_mm=sc["robot_start_y_mm"] + DY, person_y_mm=sc["person_y_mm"] + DY,
++             obstacle=[[(x, y + DY) for x, y in poly] for poly in sc["obstacle"]])
++    if sc["goal"] is not None and tuple(sc["goal"]) != tuple(T15.FAR_GOAL):
++        x1, y1, x2, y2 = sc["goal"]
++        m["goal"] = (x1, y1 + DY, x2, y2 + DY)
++    return m
++
++
++def shift_differences(r0, res0, r1, res1):
++    """Where the model's moved run (r1, res1) differs from its run of T-15's inputs (r0, res0) other than by DY mm in
++    y on every tick: the names of the outputs that differ (R359)."""
++    d = [name for name in ("rows", "scans", "reported", "mid", "contacts", "contact", "goal_tick")
++         if getattr(r0, name) != getattr(r1, name)]
++    if res0 != res1:
++        d.append("entries")
++    if len(r0.rows2d) != len(r1.rows2d) or any((a[0] + DY * 1000,) + tuple(a[1:]) != tuple(b)
++                                               for a, b in zip(r0.rows2d, r1.rows2d)):
++        d.append("rows2d (y + %d um, the rest equal)" % (DY * 1000))
++    return d
++
++
+@@ -559,0 +588,10 @@
++    def moved(self, tag, sc, log):
++        # R359: C on the case moved +DY mm in y equals the model there, and the model's moved run equals its run of
++        # T-15's own inputs but for y, so every value T-15's case asserts (none is on y) is checked on C's output
++        c, _ = self.both(tag, moved_case(sc), log)
++        r0, res0 = m_run(sc, log)
++        r1, res1 = m_run(moved_case(sc), log)
++        bad = shift_differences(r0, res0, r1, res1)
++        self.assertEqual(bad, [], "%s: the model's run moved %d mm in y differs from T-15's in %r" % (tag, DY, bad))
++        return c
++
+@@ -564,2 +602,2 @@
+-            self.assertEqual((c["T"][512][2], c["T"][512][4]), (theta0, w), "C1: 512 ticks at 2^23 from %d end at %r" % (
+-                theta0, c["T"][512][2:5]))
++            self.assertEqual((c["T"][512][2], c["T"][512][4]), (theta0, w),
++                             "C1: 512 ticks at 2^23 from %d end at %r" % (theta0, c["T"][512][2:5]))
+@@ -598 +636 @@
+-        c, _ = self.both("C4", T15.sc2d(ticks_total=420, accel_mm_s2=190, obstacle=[away, far]), T15.drive_log(420))
++        c = self.moved("C4", T15.sc2d(ticks_total=420, accel_mm_s2=190, obstacle=[away, far]), T15.drive_log(420))
+@@ -601 +639 @@
+-        c, _ = self.both("C4", T15.sc2d(ticks_total=393, accel_mm_s2=190, obstacle=[away, far]), T15.drive_log(393))
++        c = self.moved("C4", T15.sc2d(ticks_total=393, accel_mm_s2=190, obstacle=[away, far]), T15.drive_log(393))
+@@ -603 +641 @@
+-        c, _ = self.both("C4", T15.sc2d(ticks_total=100, obstacle=[[(1020, 251), (1520, 251), (1520, 800),
++        c = self.moved("C4", T15.sc2d(ticks_total=100, obstacle=[[(1020, 251), (1520, 251), (1520, 800),
+@@ -606 +644 @@
+-        c, _ = self.both("C4", T15.sc2d(ticks_total=100, obstacle=[[(1020, 250), (1520, 250), (1520, 800),
++        c = self.moved("C4", T15.sc2d(ticks_total=100, obstacle=[[(1020, 250), (1520, 250), (1520, 800),
+@@ -609 +647 @@
+-        c, _ = self.both("C4", T15.sc2d(ticks_total=40, obstacle=[box], person_x_mm=1010, person_appear_tick=30),
++        c = self.moved("C4", T15.sc2d(ticks_total=40, obstacle=[box], person_x_mm=1010, person_appear_tick=30),
+@@ -614 +652 @@
+-        c, _ = self.both("C5", T15.sc2d(ticks_total=1, person_x_mm=4000, person_radius_mm=250, person_appear_tick=0),
++        c = self.moved("C5", T15.sc2d(ticks_total=1, person_x_mm=4000, person_radius_mm=250, person_appear_tick=0),
+@@ -619 +657 @@
+-        c, _ = self.both("C5", T15.sc2d(ticks_total=1, obstacle=[wall]), [])
++        c = self.moved("C5", T15.sc2d(ticks_total=1, obstacle=[wall]), [])
+@@ -625 +663 @@
+-        c, _ = self.both("C5", T15.sc2d(ticks_total=1, obstacle=[[(700, -100), (900, -100), (900, 100), (700, 100)]]),
++        c = self.moved("C5", T15.sc2d(ticks_total=1, obstacle=[[(700, -100), (900, -100), (900, 100), (700, 100)]]),
+@@ -628 +666 @@
+-        c, _ = self.both("C5", T15.sc2d(ticks_total=40, obstacle=[wall], lidar_latency_ticks=3), T15.drive_log(40))
++        c = self.moved("C5", T15.sc2d(ticks_total=40, obstacle=[wall], lidar_latency_ticks=3), T15.drive_log(40))
+@@ -632 +670 @@
+-        c, _ = self.both("C5", T15.sc2d(ticks_total=40, obstacle=[wall], lidar_latency_ticks=1, contract_version=5,
++        c = self.moved("C5", T15.sc2d(ticks_total=40, obstacle=[wall], lidar_latency_ticks=1, contract_version=5,
+@@ -653 +691 @@
+-        c, _ = self.both("C7", T15.sc2d(ticks_total=40, goal=(1019, 0, 2000, 100)), T15.drive_log(40))
++        c = self.moved("C7", T15.sc2d(ticks_total=40, goal=(1019, 0, 2000, 100)), T15.drive_log(40))
+@@ -655 +693 @@
+-        c, _ = self.both("C7", T15.sc2d(ticks_total=10, goal=(900, 0, 1100, 100)), T15.drive_log(10, v=0))
++        c = self.moved("C7", T15.sc2d(ticks_total=10, goal=(900, 0, 1100, 100)), T15.drive_log(10, v=0))
+@@ -657 +695 @@
+-        c, _ = self.both("C7", T15.sc2d(ticks_total=40, goal=(3000, -100, 4000, 100)), T15.drive_log(40))
++        c = self.moved("C7", T15.sc2d(ticks_total=40, goal=(3000, -100, 4000, 100)), T15.drive_log(40))
+@@ -658,0 +697,5 @@
++        sc = T15.sc2d(ticks_total=40, goal=(1019, 0, 2000, 100))
++        r0, res0 = m_run(sc, T15.drive_log(40))
++        r1, res1 = m_run(dict(moved_case(sc), robot_start_y_mm=DY + 1), T15.drive_log(40))
++        self.assertEqual(shift_differences(r0, res0, r1, res1), ["rows2d (y + %d um, the rest equal)" % (DY * 1000)],
++                         "C7: the shift check does not see a start moved 1 mm more than the rest")

@@ -15,6 +15,12 @@
  * T-07b (R328 item 3, R344, R346; docs/scenario-format.md, "Keys new in v5"): F8's one key, f8_at_tick, a tick of
  * 1 .. ticks_total - 1 (f8_out_of_range), only in a version-5 file (OR8); the SCENARIO line prints it after F7's keys
  * when declared. F8 is armed by the runner and delivered by simd (sim_ctl.h); the scenario only says when.
+ *
+ * T-16 (R356 item 2; docs/scenario-format.md, "The 2D plant (new in v5)"): the 2D plant's inputs are fields appended
+ * to struct sim_scenario (the form, start y and heading, the person's y and radius, the yaw acceleration, the goal and
+ * the obstacles). The parser's rules do not change: its memset leaves every one at its 1D value (the 1D form, y 0,
+ * heading 0, a point person on y = 0, no obstacle, no goal), and no key sets them (the 2D keys are T-17's). In this
+ * card only a host driver (tests/host/sim_core2d_host.c) sets them. No printer reads them.
  */
 #ifndef SIM_SCENARIO_H
 #define SIM_SCENARIO_H
@@ -29,6 +35,10 @@
 #include "sim_motor.h"
 
 #define SIM_ROBOT_LENGTH_MM 600            /* constant, not a key */
+#define SIM_ROBOT_WIDTH_MM 500             /* T-16 ("Constants", spec D1.2): the footprint's half width is 250000 um */
+#define SIM_PERSON_RADIUS_MAX_MM 1000u     /* T-16 ("Footprint and contact", spec D1.12): person_radius_mm 0 .. 1000 */
+#define SIM_OBSTACLES_MAX 16u              /* T-16 (spec D1.12, D7.7): at most 16 obstacles, ids 1, 2, ... */
+#define SIM_POLY_VERTICES_MAX 6u           /* T-16: an obstacle is a convex polygon of 3 to 6 vertices */
 #define SIM_TICKS_MAX 60000u
 #define SIM_POS_MAX_MM 100000u
 #define SIM_LATENCY_MAX_TICKS 50u
@@ -44,6 +54,14 @@
 #define SIM_F7_THREADS_MAX 2u              /* T-07 (OR5): the lab's normal runs' virtual CPUs (D4.9=two-CPU) */
 #define SIM_SCENARIO_LINE_MAX 640u         /* T-07: room for the SCENARIO keys with both v5 groups */
 #define SIM_NAME_MAX 32u
+
+/* T-16: an obstacle, a convex polygon of 3 to 6 vertices in mm, counter-clockwise (docs/scenario-format.md,
+ * "Footprint and contact"). */
+struct sim_obstacle {
+    uint32_t n_vertices;                   /* 3 .. SIM_POLY_VERTICES_MAX */
+    uint32_t x_mm[SIM_POLY_VERTICES_MAX];
+    uint32_t y_mm[SIM_POLY_VERTICES_MAX];
+};
 
 struct sim_scenario {
     char name[SIM_NAME_MAX + 1];
@@ -65,6 +83,20 @@ struct sim_scenario {
     uint32_t f7_priority;                  /* T-07: 1 .. 63 but 30, 35 and 40; SIM_KEY_ABSENT */
     uint32_t f7_threads;                   /* T-07: 1 .. 2; SIM_KEY_ABSENT */
     uint32_t f8_at_tick;                   /* T-07b: 1 .. ticks_total - 1; SIM_KEY_ABSENT when F8 is not declared */
+    /* T-16: the 2D plant's inputs (R356 item 2). 0 in every file the parser takes: the 1D values. */
+    uint32_t plant_2d;                     /* 0: the 1D form (yaw limit 0); 1: the 2D form (SIM_MOTOR_WMAX) */
+    uint32_t robot_start_y_mm;             /* 0 .. SIM_POS_MAX_MM */
+    uint32_t robot_heading_mdeg;           /* 0 .. 359999 */
+    uint32_t person_y_mm;                  /* 0 .. SIM_POS_MAX_MM */
+    uint32_t person_radius_mm;             /* 0 .. SIM_PERSON_RADIUS_MAX_MM; 0 is a point */
+    uint32_t yaw_accel_mrad_s2;            /* the 2D form: 100 .. 20000; 0 in the 1D form (no yaw step) */
+    uint32_t has_goal;                     /* 1 when goal_*_mm hold a goal (x1 < x2, y1 < y2) */
+    uint32_t goal_x1_mm;
+    uint32_t goal_y1_mm;
+    uint32_t goal_x2_mm;
+    uint32_t goal_y2_mm;
+    uint32_t n_obstacles;                  /* 0 .. SIM_OBSTACLES_MAX; obstacle[i] has id i + 1 */
+    struct sim_obstacle obstacle[SIM_OBSTACLES_MAX];
 };
 
 /* Decimal "0" or [1-9][0-9]* in s[0 .. n), at most max. Returns 1 and sets *out, or 0. */

@@ -1,0 +1,24 @@
+$ env -i PATH=/usr/bin:/bin HOME="$HOME" TMPDIR="$TMPDIR" python3 -I -B docs/evidence/T-16/a2_full.py
+start=2026-12-04T03:09:24Z
+sha256 b90da5ab30e0d4709ae1537d204a6d0689a610104a49b24d97a7d9ad2463a52d  target/include/sim_core.h
+sha256 da9dc2b417cbda151b98ac97f33b1708ab15d9ef579063f271f9bf69e4e2f99f  target/include/sim_scenario.h
+sha256 0873b6e48a10270f5de69f70de039530d9b11bf56d3df26a37f10c03e4fa89fe  tests/host/sim_core2d_host.c
+sha256 98dc93513b8700ea5d7216999c63884b5fda248f96a04579cca61587648a670f  tests/host/test_sim_core2d.py
+sha256 ad19f7e2a418b558e53d7ae94ae45b9f88ba97b1a35b379851b52356469fff6a  tests/host/sim_model.py
+sha256 e795d5f8998bef25bb6c9c48551ae2271dffb48cd7f1f636fefe3fca409de47a  tests/host/test_sim_model_2d.py
+a2_full: driver built: gcc -std=c11 -O2 -Wall -Wextra -Werror -I target/include -o build/t16/a2full/sim_core2d_host tests/host/sim_core2d_host.c
+coverage contact               567
+coverage contact_after_latch   139
+coverage polygon_contact       217
+coverage goal                  238
+coverage YAW                   334
+coverage VELOCITY             1537
+coverage EXPIRED              1646
+coverage f6                    200
+coverage turn_left            1030
+coverage turn_right           1026
+coverage radius                665
+coverage latency              1261
+A2=PASS cases=2000 differing=0 min_coverage=139
+rc=0
+end=2026-12-04T03:10:11Z

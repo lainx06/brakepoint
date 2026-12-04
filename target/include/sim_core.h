@@ -19,6 +19,16 @@
  * when a write is due; the caller (simd) sends the reply and reports the outcome (sim_rule_log_resolve), which is what
  * the LOG record keeps. In replay mode the core resolves due writes itself, from the accept log's recorded outcomes.
  *
+ * T-16 (R356, R357, R358): the 2D plant of docs/scenario-format.md, "The 2D plant (new in v5)" (lines 249-406),
+ * written from that section's text; each function below cites its subsection. The 2D inputs are fields of struct
+ * sim_scenario (sim_scenario.h) and the 2D state fields appended to struct sim; in a 1D run they hold the 1D values
+ * (y 0, heading 0, every yaw rate 0, a point person on y = 0, no obstacle, no goal), and the rules then give the 1D
+ * rules exactly ("Today's aisle as the special case", :397-406): the TRACE record (struct sim_tick_rec) is
+ * unchanged. A 1D contact goes through the section's one footprint rule (sim_person_meets); sim_in_footprint stays
+ * for sim_host's footprint command (R357 item 1). Without per-tick 2D records (sim_full_scan, R357 item 2) the core
+ * computes beam 16 only, the TRACE record's range; with them, all 33 beams and the 2D state each tick. The yaw rate
+ * enters by sim_rule_cmd_apply_yaw (R357 item 3); the v1 command path (simd, sim_replay) is a command with yaw 0.
+ *
  * sim_test (target/tests/sim_test.c) and lab_test must not include this file: they check simd against the documents,
  * not against simd's own code (checked by tests/host/test_sim_core.py).
  */
@@ -62,6 +72,14 @@
 #define SIM_ACC_W 2u                           /* CLIENT: write (both bits: rw; neither, as a stat: none, R131) */
 #define SIM_TR_HAS_CLIENT 1                    /* this core records CLIENT lines (lets a harness build against older cores) */
 #define SIM_DEV_PREFIX "/dev/sim"              /* T-07 (R326 item 3): the one prefix simd attaches its devices under */
+/* T-16: the 2D plant's constants (docs/scenario-format.md:258-279, "Numbers ..." and "Constants") */
+#define SIM_Q30 ((int64_t)1 << 30)             /* 2^30: a quarter turn of a binary angle, and 1.0 in Q30 */
+#define SIM_HALF_PI_Q30 ((int64_t)1686629713)  /* pi/2 x 2^30, rounded to the nearest integer */
+#define SIM_TURN_PER_MRAD_Q32 ((int64_t)683565)  /* binary-angle units per milliradian */
+#define SIM_MOTOR_WMAX 2000                    /* 2D form's yaw-rate limit, mrad/s (1D form's: 0; R357 item 3) */
+#define SIM_MOTOR_REASON_YAW 7u                /* "Yaw": a command's yaw rate above the run's limit (R357 item 3) */
+#define SIM_BEAMS 33                           /* the scan's beams, 0 .. 32; beam 16 is bearing 0 */
+#define SIM_BEAM_STEP (1u << 25)               /* beam i's bearing from the heading: (i - 16) x 2^25 */
 
 /* One tick's TRACE record. */
 struct sim_tick_rec {
@@ -76,6 +94,20 @@ struct sim_tick_rec {
     uint8_t person;
     uint8_t contact;
     uint8_t rep_valid;
+};
+_Static_assert(sizeof(struct sim_tick_rec) == 48, "a TRACE record is 48 bytes (T-16: unchanged by the 2D plant)");
+
+/* T-16 (R357 item 2): one tick's 2D record, for a caller that asks for the full scan (sim_full_scan): the 2D state
+ * after the tick's rules, the true scan and the reported scan ("The scan", docs/scenario-format.md:364-387). */
+struct sim_tick2d_rec {
+    int64_t y_um;
+    int64_t w;                       /* yaw rate w_k, binary-angle units per second */
+    uint32_t theta;                  /* heading theta_k, a binary angle */
+    uint32_t mid;                    /* phi, the heading at the middle of the step into tick k (0 at tick 0) */
+    int32_t cmd_w_mrad_s;            /* the commanded yaw rate */
+    uint32_t goal;                   /* 1 from the goal's first tick on */
+    uint32_t true_mm[SIM_BEAMS];
+    uint32_t rep_mm[SIM_BEAMS];
 };
 
 enum sim_trev_kind { SIM_TR_OPEN = 1, SIM_TR_CLOSE = 2, SIM_TR_ACCEPT = 3, SIM_TR_LOG = 4, SIM_TR_FAULT = 5,
@@ -171,6 +203,21 @@ struct sim {
     uint8_t stamp_accept;            /* enum sim_accept_stamp: what last_accept_ns gets */
     struct sim_cycle_rec *cyc;       /* T-07: ticks_total + 1 CYCLE records, from the caller; NULL (sim_init's default):
                                       * the committed section forms, no LAUNCH and no CYCLE line */
+    /* T-16: the 2D plant's state (docs/scenario-format.md:280-287, "The state"). In a 1D run all stay 0 but met and
+     * met_tick[0] (the person's contact record). */
+    int64_t y_um;
+    uint32_t theta;                  /* the heading, a binary angle (wraps modulo 2^32) */
+    uint32_t mid;                    /* phi of the last step */
+    int64_t w;                       /* the yaw rate, binary-angle units per second, a multiple of 200 */
+    int64_t dw;                      /* the yaw step per tick, from yaw_accel_mrad_s2 */
+    int32_t cmd_w_mrad_s;            /* the commanded yaw rate (0 in a 1D-form run) */
+    int64_t person_y_um;
+    int64_t person_r_um;             /* the person's radius R */
+    uint32_t met;                    /* contact records made: bit 0 the person, bit id obstacle id */
+    uint64_t met_tick[SIM_OBSTACLES_MAX + 1];   /* each record's tick */
+    uint32_t goal_reached;
+    uint64_t goal_tick;              /* the goal's first tick, when goal_reached */
+    struct sim_tick2d_rec *rec2d;    /* ticks_total + 1 2D records from the caller (sim_full_scan); NULL: beam 16 */
 };
 
 static inline const char *sim_state_name(uint32_t s)
@@ -269,6 +316,330 @@ static inline uint32_t sim_true_range_mm(int present, int64_t x_um, int64_t p_um
     return SIM_LIDAR_MAX_MM;
 }
 
+/* ---- the 2D plant (T-16; docs/scenario-format.md, "The 2D plant (new in v5)", lines 249-406) ------------------ */
+
+/* "Numbers and the three integer operations" (:258-269): tdiv(a, b), b > 0, the quotient rounded toward zero, is C's
+ * own `/` on signed values (C99 and later; R356 item 4). */
+static inline int64_t sim_tdiv(int64_t a, int64_t b)
+{
+    return a / b;
+}
+
+/* (:265) isqrt(n), n >= 0: the largest r with r x r <= n, digit by digit in base 4. */
+static inline int64_t sim_isqrt(int64_t n)
+{
+    int64_t r = 0;
+    int64_t bit = (int64_t)1 << 62;
+
+    while (bit > n) {
+        bit >>= 2;
+    }
+    while (bit != 0) {
+        if (n >= r + bit) {
+            n -= r + bit;
+            r = (r >> 1) + bit;
+        } else {
+            r >>= 1;
+        }
+        bit >>= 2;
+    }
+    return r;
+}
+
+/* "Sine and cosine" (:288-306), step 3: m(a, b) = floor(a x b / 2^30); a and b are not negative there. */
+static inline int64_t sim_q30_mul(int64_t a, int64_t b)
+{
+    return a * b / SIM_Q30;
+}
+
+/* (:298-300) S(t), the Taylor polynomial of sin to t^9, in the section's nested order. */
+static inline int64_t sim_taylor_sin(int64_t t)
+{
+    int64_t t2 = sim_q30_mul(t, t);
+    int64_t h = SIM_Q30 - t2 / 72;
+
+    h = SIM_Q30 - sim_q30_mul(t2, h) / 42;
+    h = SIM_Q30 - sim_q30_mul(t2, h) / 20;
+    h = SIM_Q30 - sim_q30_mul(t2, h) / 6;
+    return sim_q30_mul(t, h);
+}
+
+/* (:301-302) C(t), the Taylor polynomial of cos to t^10, in the section's nested order. */
+static inline int64_t sim_taylor_cos(int64_t t)
+{
+    int64_t t2 = sim_q30_mul(t, t);
+    int64_t h = SIM_Q30 - t2 / 90;
+
+    h = SIM_Q30 - sim_q30_mul(t2, h) / 56;
+    h = SIM_Q30 - sim_q30_mul(t2, h) / 30;
+    h = SIM_Q30 - sim_q30_mul(t2, h) / 12;
+    return SIM_Q30 - sim_q30_mul(t2, h) / 2;
+}
+
+/* (:288-306) sin th and cos th in Q30, for any binary angle th: steps 1 to 4. */
+static inline void sim_sin_cos(uint32_t th, int64_t *sn, int64_t *cs)
+{
+    uint32_t q = th >> 30;                                   /* step 1: the quadrant, 0 .. 3 */
+    int64_t u = (int64_t)th - (int64_t)q * SIM_Q30;          /* 0 <= u < 2^30 */
+    int64_t t, s1, c1;
+
+    if (u < SIM_Q30 / 2) {                                   /* step 2 */
+        t = u * SIM_HALF_PI_Q30 / SIM_Q30;
+        s1 = sim_taylor_sin(t);
+        c1 = sim_taylor_cos(t);
+    } else {
+        t = (SIM_Q30 - u) * SIM_HALF_PI_Q30 / SIM_Q30;
+        s1 = sim_taylor_cos(t);
+        c1 = sim_taylor_sin(t);
+    }
+    if (q == 0) {                                            /* step 4 */
+        *sn = s1;
+        *cs = c1;
+    } else if (q == 1) {
+        *sn = c1;
+        *cs = -s1;
+    } else if (q == 2) {
+        *sn = -s1;
+        *cs = -c1;
+    } else {
+        *sn = -c1;
+        *cs = s1;
+    }
+}
+
+/* "The state" (:280-287): theta_0 = trunc(robot_heading_mdeg x 2^32 / 360000); the key is not negative. */
+static inline uint32_t sim_heading_from_mdeg(uint32_t mdeg)
+{
+    return (uint32_t)(((uint64_t)mdeg << 32) / 360000u);
+}
+
+/* "Yaw" (:307-324): W(c) = 200 x tdiv(c x 683565, 200), a yaw-rate command of c mrad/s in binary-angle units per
+ * second. */
+static inline int64_t sim_yaw_rate(int32_t c_mrad_s)
+{
+    return 200 * sim_tdiv((int64_t)c_mrad_s * SIM_TURN_PER_MRAD_Q32, 200);
+}
+
+/* (:311-312) dw = 200 x floor(A x 683565 / 20000), the per-tick yaw step for yaw_accel_mrad_s2 = A. */
+static inline int64_t sim_yaw_step(uint32_t a)
+{
+    return 200 * ((int64_t)a * SIM_TURN_PER_MRAD_Q32 / 20000);
+}
+
+/* "The robot's frame" (:335-341): a(P) (ahead of the front centre) and b(P) (to the left) of the point (px, py),
+ * seen from (x, y) with c = cos and sn = sin of the heading. */
+static inline void sim_frame(int64_t px, int64_t py, int64_t x, int64_t y, int64_t c, int64_t sn, int64_t *a,
+                             int64_t *b)
+{
+    *a = sim_tdiv((px - x) * c + (py - y) * sn, SIM_Q30);
+    *b = sim_tdiv((py - y) * c - (px - x) * sn, SIM_Q30);
+}
+
+/* "Footprint and contact" (:342-352): the footprint -l <= a <= 0, -h <= b <= h meets the circle of radius r around
+ * (ap, bp). The core calls it with l = L and h = H. */
+static inline int sim_person_meets(int64_t ap, int64_t bp, int64_t r, int64_t l, int64_t h)
+{
+    int64_t ea = ap > 0 ? ap : ap < -l ? -l - ap : 0;
+    int64_t bb = bp < 0 ? -bp : bp;
+    int64_t eb = bb > h ? bb - h : 0;
+
+    return ea <= r && eb <= r && ea * ea + eb * eb <= r * r;
+}
+
+/* (:353-359) the footprint at (x, y) with c = cos and sn = sin of the heading meets obstacle o (touching counts):
+ * they are apart when one of the four box tests holds, or when for an edge's normal n every corner K of the footprint
+ * has K.n below the smallest V.n of the mapped vertices, or every corner above the largest. */
+static inline int sim_polygon_meets(const struct sim_obstacle *o, int64_t x, int64_t y, int64_t c, int64_t sn)
+{
+    const int64_t l = (int64_t)SIM_ROBOT_LENGTH_MM * 1000;
+    const int64_t h = (int64_t)SIM_ROBOT_WIDTH_MM * 1000 / 2;
+    const int64_t ka[4] = { -l, -l, 0, 0 };
+    const int64_t kb[4] = { -h, h, -h, h };
+    int64_t a[SIM_POLY_VERTICES_MAX] = { 0 }, b[SIM_POLY_VERTICES_MAX] = { 0 };   /* n is 3 .. 6 */
+    int64_t amin, amax, bmin, bmax;
+    uint32_t n = o->n_vertices;
+
+    for (uint32_t j = 0; j < n; j++) {
+        sim_frame((int64_t)o->x_mm[j] * 1000, (int64_t)o->y_mm[j] * 1000, x, y, c, sn, &a[j], &b[j]);
+    }
+    amin = amax = a[0];
+    bmin = bmax = b[0];
+    for (uint32_t j = 1; j < n; j++) {
+        amin = a[j] < amin ? a[j] : amin;
+        amax = a[j] > amax ? a[j] : amax;
+        bmin = b[j] < bmin ? b[j] : bmin;
+        bmax = b[j] > bmax ? b[j] : bmax;
+    }
+    if (amax < -l || amin > 0 || bmax < -h || bmin > h) {
+        return 0;
+    }
+    for (uint32_t j = 0; j < n; j++) {
+        uint32_t j1 = (j + 1) % n;
+        int64_t na = b[j1] - b[j];
+        int64_t nb = a[j] - a[j1];
+        int64_t vmin = a[0] * na + b[0] * nb;
+        int64_t vmax = vmin;
+        int below = 1, above = 1;
+
+        for (uint32_t i = 1; i < n; i++) {
+            int64_t vn = a[i] * na + b[i] * nb;
+
+            vmin = vn < vmin ? vn : vmin;
+            vmax = vn > vmax ? vn : vmax;
+        }
+        for (int i = 0; i < 4; i++) {
+            int64_t kn = ka[i] * na + kb[i] * nb;
+
+            below = below && kn < vmin;
+            above = above && kn > vmax;
+        }
+        if (below || above) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+/* (:342-359) which present obstacles the footprint meets at the current pose: bit 0 the person (when present), bit
+ * id the obstacle with that id (1 .. n_obstacles, file order). */
+static inline uint32_t sim_meets_mask(const struct sim *s, int present)
+{
+    int64_t c, sn, ap, bp;
+    uint32_t mask = 0;
+
+    sim_sin_cos(s->theta, &sn, &c);
+    if (present) {
+        sim_frame(s->person_um, s->person_y_um, s->x_um, s->y_um, c, sn, &ap, &bp);
+        if (sim_person_meets(ap, bp, s->person_r_um, (int64_t)SIM_ROBOT_LENGTH_MM * 1000,
+                             (int64_t)SIM_ROBOT_WIDTH_MM * 1000 / 2)) {
+            mask |= 1u;
+        }
+    }
+    for (uint32_t i = 0; i < s->sc.n_obstacles; i++) {
+        if (sim_polygon_meets(&s->sc.obstacle[i], s->x_um, s->y_um, c, sn)) {
+            mask |= 1u << (i + 1u);
+        }
+    }
+    return mask;
+}
+
+/* (:360-363) step 4's contact check: each present obstacle the footprint meets (mask) with no contact record yet gets
+ * one at this tick, the person first, then the obstacles in id order; the first record latches the robot (v = 0 and
+ * w = 0 from the next tick on, sim_rule_tick). */
+static inline void sim_rule_contact(struct sim *s, uint32_t mask)
+{
+    for (uint32_t id = 0; id <= s->sc.n_obstacles; id++) {
+        if ((mask >> id & 1u) != 0 && (s->met >> id & 1u) == 0) {
+            s->met |= 1u << id;
+            s->met_tick[id] = s->tick;
+            if (!s->contact) {
+                s->contact = 1;
+                s->contact_tick = s->tick;
+            }
+        }
+    }
+}
+
+/* "The goal" (:388-392): the first tick the front centre is in the goal, edges included. */
+static inline void sim_rule_goal(struct sim *s)
+{
+    if (s->sc.has_goal && !s->goal_reached &&
+        (int64_t)s->sc.goal_x1_mm * 1000 <= s->x_um && s->x_um <= (int64_t)s->sc.goal_x2_mm * 1000 &&
+        (int64_t)s->sc.goal_y1_mm * 1000 <= s->y_um && s->y_um <= (int64_t)s->sc.goal_y2_mm * 1000) {
+        s->goal_reached = 1;
+        s->goal_tick = s->tick;
+    }
+}
+
+/* "The scan" (:364-381): the range in mm (rounded up) at which the beam from (x, y) along c = cos, sn = sin meets
+ * obstacle o, at the nearest of its crossing edges; -1 when the beam does not hit it. */
+static inline int64_t sim_polygon_beam(const struct sim_obstacle *o, int64_t x, int64_t y, int64_t c, int64_t sn)
+{
+    int64_t u[SIM_POLY_VERTICES_MAX] = { 0 }, w[SIM_POLY_VERTICES_MAX] = { 0 };
+    int64_t best = -1;
+    uint32_t n = o->n_vertices;
+
+    for (uint32_t j = 0; j < n; j++) {
+        sim_frame((int64_t)o->x_mm[j] * 1000, (int64_t)o->y_mm[j] * 1000, x, y, c, sn, &u[j], &w[j]);
+    }
+    for (uint32_t j = 0; j < n; j++) {
+        uint32_t j1 = (j + 1) % n;
+        int64_t wlo = w[j] < w[j1] ? w[j] : w[j1];
+        int64_t whi = w[j] > w[j1] ? w[j] : w[j1];
+        int64_t mm;
+
+        if (wlo > 0 || whi < 0) {
+            continue;                       /* the edge does not cross the beam's line */
+        }
+        if (w[j] == w[j1]) {                /* both 0: the edge lies on the line */
+            int64_t ulo = u[j] < u[j1] ? u[j] : u[j1];
+            int64_t uhi = u[j] > u[j1] ? u[j] : u[j1];
+
+            if (uhi < 0) {
+                continue;
+            }
+            mm = ((ulo > 0 ? ulo : 0) + SIM_LIDAR_MM_UM - 1) / SIM_LIDAR_MM_UM;
+        } else {
+            int64_t num = u[j] * w[j1] - u[j1] * w[j];
+            int64_t den = w[j1] - w[j];
+
+            if (den < 0) {
+                num = -num;
+                den = -den;
+            }
+            if (num < 0) {
+                continue;
+            }
+            mm = (num + den * SIM_LIDAR_MM_UM - 1) / (den * SIM_LIDAR_MM_UM);
+        }
+        if (best < 0 || mm < best) {
+            best = mm;
+        }
+    }
+    return best;
+}
+
+/* (:364-381) beam i's true range in mm at the current pose: 0 when the footprint meets a present obstacle (mask is
+ * not 0); else the smallest range of the present obstacles the beam hits, at most SIM_LIDAR_MAX_MM. */
+static inline uint32_t sim_beam_range(const struct sim *s, int present, uint32_t mask, uint32_t i)
+{
+    uint32_t beta = s->theta + (i - 16u) * SIM_BEAM_STEP;
+    int64_t best = SIM_LIDAR_MAX_MM;
+    int64_t c, sn;
+
+    if (mask != 0) {
+        return 0;
+    }
+    sim_sin_cos(beta, &sn, &c);
+    if (present) {                          /* the person: a circle of radius R around C */
+        int64_t dx = s->person_um - s->x_um;
+        int64_t dy = s->person_y_um - s->y_um;
+        int64_t p = dx * c + dy * sn;
+        int64_t q = dy * c - dx * sn;
+        int64_t r = s->person_r_um;
+
+        if ((q < 0 ? -q : q) <= r * SIM_Q30) {
+            int64_t qu = sim_tdiv(q, SIM_Q30);
+            int64_t g = sim_isqrt(r * r - qu * qu);
+            int64_t pu = sim_tdiv(p, SIM_Q30);
+
+            if (pu + g >= 0) {
+                int64_t mm = ((pu - g > 0 ? pu - g : 0) + SIM_LIDAR_MM_UM - 1) / SIM_LIDAR_MM_UM;
+
+                best = mm < best ? mm : best;
+            }
+        }
+    }
+    for (uint32_t j = 0; j < s->sc.n_obstacles; j++) {
+        int64_t mm = sim_polygon_beam(&s->sc.obstacle[j], s->x_um, s->y_um, c, sn);
+
+        if (mm >= 0 && mm < best) {
+            best = mm;
+        }
+    }
+    return (uint32_t)best;
+}
+
 /* ---- motor rules (docs/device-contract.md) ---------------------------------------------------------------- */
 
 /* Motor events and trace records stop once the run is over (R33d): nothing at or after the end is recorded. The
@@ -340,6 +711,7 @@ static inline void sim_rule_writer_opened(struct sim *s)
     sim_set_state(s, SIM_MOTOR_IDLE);
     sim_record(s, SIM_MOTOR_EV_WRITER_OPEN, 0, 0);
     sim_trace_event(s, SIM_TR_OPEN, 0, 0);
+    s->cmd_w_mrad_s = 0;   /* T-16 ("Yaw", docs/scenario-format.md:317-320): an open sets cmd_w to 0 with cmd */
 }
 
 /* The writer closed or died. */
@@ -351,6 +723,7 @@ static inline void sim_rule_writer_closed(struct sim *s)
     sim_set_state(s, SIM_MOTOR_DISCONNECTED);
     sim_record(s, SIM_MOTOR_EV_DISCONNECTED, 0, 0);
     sim_trace_event(s, SIM_TR_CLOSE, 0, 0);
+    s->cmd_w_mrad_s = 0;   /* T-16 ("Yaw"): a writer's close sets cmd_w to 0 with cmd */
 }
 
 static inline int sim_reject(struct sim *s, uint32_t reason, uint32_t seq, int err)
@@ -399,6 +772,26 @@ static inline int sim_rule_cmd_apply(struct sim *s, const struct sim_motor_cmd *
     return 0;
 }
 
+/* T-16 ("Yaw", docs/scenario-format.md:317-324; R357 item 3): a command with a yaw rate of w mrad/s. Its yaw rate
+ * is checked right after VELOCITY: above the run's limit (SIM_MOTOR_WMAX in the 2D form, 0 in the 1D form) it is
+ * refused with reason YAW and EINVAL; then sim_rule_cmd_apply's checks run unchanged (MAGIC and VERSION before,
+ * which this check leaves to it, then SEQ), and an accepted command sets cmd_w. A v1 command is one with w = 0. */
+static inline int sim_rule_cmd_apply_yaw(struct sim *s, const struct sim_motor_cmd *c, int32_t w)
+{
+    int32_t lim = s->sc.plant_2d ? SIM_MOTOR_WMAX : 0;
+    int rc;
+
+    if (c->magic == SIM_MOTOR_MAGIC && c->version == SIM_MOTOR_VERSION && c->velocity_mm_s <= SIM_MOTOR_VMAX_MM_S &&
+        c->velocity_mm_s >= -SIM_MOTOR_VMAX_MM_S && (w > lim || w < -lim)) {
+        return sim_reject(s, SIM_MOTOR_REASON_YAW, c->seq, EINVAL);
+    }
+    rc = sim_rule_cmd_apply(s, c);
+    if (rc == 0) {
+        s->cmd_w_mrad_s = w;
+    }
+    return rc;
+}
+
 /* The lease check at the start of a tick: 1 if the lease ran out now. */
 static inline int sim_rule_lease(struct sim *s)
 {
@@ -407,6 +800,7 @@ static inline int sim_rule_lease(struct sim *s)
         s->st.expired++;
         sim_set_state(s, SIM_MOTOR_EXPIRED);
         sim_record(s, SIM_MOTOR_EV_EXPIRED, 0, 0);
+        s->cmd_w_mrad_s = 0;   /* T-16 ("Yaw"): the lease's expiry sets both targets to 0 */
         return 1;
     }
     return 0;
@@ -791,9 +1185,37 @@ static inline uint64_t sim_next_deadline(uint64_t prev_deadline, uint64_t now)
 
 /* ---- ticks (docs/scenario-format.md, "Ticks") ------------------------------------------------------------- */
 
+/* T-16 (R357 item 2): the current tick's 2D record, for a caller that gave rec2d: the 2D state, the 33 beams of the
+ * true scan, and the reported scan ("The scan", docs/scenario-format.md:382-385: valid from tick lat on with the true
+ * scan of tick k - lat, else invalid with every range at the maximum; during F6 the reported scan of tick
+ * f6_at_tick - 1). lat is sim_rule_sample's, so the 1D record's reported range is this scan's beam 16. */
+static inline void sim_rule_sample_2d(struct sim *s, int present, uint32_t mask, uint64_t lat)
+{
+    uint64_t k = s->tick;
+    struct sim_tick2d_rec *t = &s->rec2d[k];
+
+    t->y_um = s->y_um;
+    t->w = s->w;
+    t->theta = s->theta;
+    t->mid = s->mid;
+    t->cmd_w_mrad_s = s->cmd_w_mrad_s;
+    t->goal = s->goal_reached;
+    for (uint32_t i = 0; i < SIM_BEAMS; i++) {
+        t->true_mm[i] = sim_beam_range(s, present, mask, i);
+    }
+    for (uint32_t i = 0; i < SIM_BEAMS; i++) {
+        t->rep_mm[i] = k >= lat ? s->rec2d[k - lat].true_mm[i] : SIM_LIDAR_MAX_MM;
+    }
+    if (sim_f6_on(&s->sc, k)) {
+        memcpy(t->rep_mm, s->rec2d[s->sc.f6_at_tick - 1u].rep_mm, sizeof t->rep_mm);
+    }
+}
+
 /* Steps 4-6 for the current tick: contact, the lidar measurement, the TRACE record (its wall_ns is stamped by the
  * caller). A contact at tick k keeps v_k (the v that moved the robot there); sim_rule_tick holds v = 0 from tick
- * k+1 on (R33g). */
+ * k+1 on (R33g). T-16 ("Order within a tick", docs/scenario-format.md:393-396): step 4 is the contact check through
+ * the 2D footprint (sim_rule_contact), then the goal check; the TRACE record's true range is beam 16 of the true
+ * scan (sim_beam_range), its reported range unchanged. */
 static inline void sim_rule_sample(struct sim *s)
 {
     uint64_t k = s->tick;
@@ -801,17 +1223,17 @@ static inline void sim_rule_sample(struct sim *s)
     int present = sim_person_present(&s->sc, k);
     struct sim_tick_rec *r = &s->rec[k];
 
-    if (!s->contact && present && sim_in_footprint(s->x_um, s->person_um)) {
-        s->contact = 1;
-        s->contact_tick = k;
-    }
+    uint32_t mask = sim_meets_mask(s, present);   /* T-16: what the footprint meets; step 5's scan reads it too */
+
+    sim_rule_contact(s, mask);
+    sim_rule_goal(s);
     r->x_um = s->x_um;
     r->v_um_s = s->v_um_s;
     r->cmd_mm_s = s->st.commanded_velocity_mm_s;
     r->state = (uint8_t)s->st.state;
     r->person = (uint8_t)present;
     r->contact = (uint8_t)s->contact;
-    r->range_true_mm = sim_true_range_mm(present, s->x_um, s->person_um);
+    r->range_true_mm = sim_beam_range(s, present, mask, 16u);
     if (k >= lat) {
         r->rep_valid = 1;
         r->rep_tick = k - lat;
@@ -825,6 +1247,9 @@ static inline void sim_rule_sample(struct sim *s)
         r->rep_valid = s->rec[s->sc.f6_at_tick - 1u].rep_valid;
         r->rep_tick = s->rec[s->sc.f6_at_tick - 1u].rep_tick;
         r->range_rep_mm = s->rec[s->sc.f6_at_tick - 1u].range_rep_mm;
+    }
+    if (s->rec2d != NULL) {
+        sim_rule_sample_2d(s, present, mask, lat);
     }
 }
 
@@ -901,6 +1326,11 @@ static inline void sim_init(struct sim *s, const struct sim_scenario *sc, uint32
     s->st.state = SIM_MOTOR_IDLE;
     s->x_um = (int64_t)sc->robot_start_mm * 1000;
     s->person_um = (int64_t)sc->person_x_mm * 1000;
+    s->y_um = (int64_t)sc->robot_start_y_mm * 1000;           /* T-16 ("The state"): the 2D inputs, 0 in 1D */
+    s->theta = sim_heading_from_mdeg(sc->robot_heading_mdeg);
+    s->dw = sim_yaw_step(sc->yaw_accel_mrad_s2);
+    s->person_y_um = (int64_t)sc->person_y_mm * 1000;
+    s->person_r_um = (int64_t)sc->person_radius_mm * 1000;
     s->rec = rec;
     s->trev = trev;
     s->trev_cap = trev_cap;
@@ -908,6 +1338,14 @@ static inline void sim_init(struct sim *s, const struct sim_scenario *sc, uint32
     s->stall_cap = stall_cap;
     s->rp = rp;
     s->nrp = nrp;
+}
+
+/* T-16 (R357 item 2): ask for the full scan and the 2D state each tick, in rec2d (ticks_total + 1 records, owned by
+ * the caller). Call after sim_init and before sim_start. Without it (sim_init's NULL) the core computes beam 16 only:
+ * simd, tests/host/sim_replay.c and tests/host/sim_host.c (simd's 2D wiring is T-11's and T-17's). */
+static inline void sim_full_scan(struct sim *s, struct sim_tick2d_rec *rec2d)
+{
+    s->rec2d = rec2d;
 }
 
 /* Tick 0's rules: its TRACE record, the scenario's FAULT records, then the tick-0 replay entries. */
@@ -924,7 +1362,7 @@ static inline void sim_rule_start(struct sim *s)
 /* The rules of the next tick (steps 1-8; no wall time). Returns 1 when the run is over. */
 static inline int sim_rule_tick(struct sim *s)
 {
-    int64_t target;
+    int64_t target, yaw_target, d, sn, cs;
 
     s->tick++;
     sim_rule_lease(s);
@@ -932,13 +1370,23 @@ static inline int sim_rule_tick(struct sim *s)
         sim_rule_log_replay_due(s);
     }
     target = s->st.state == SIM_MOTOR_OK ? (int64_t)s->st.commanded_velocity_mm_s * 1000 : 0;
-    if (s->contact) {   /* contact at an earlier tick: stopped from this step on (R33g) */
+    yaw_target = s->st.state == SIM_MOTOR_OK ? sim_yaw_rate(s->cmd_w_mrad_s) : 0;   /* T-16 ("Yaw"): T_w */
+    if (s->contact) {   /* contact at an earlier tick: stopped from this step on (R33g); T-16: w too */
         s->v_um_s = 0;
+        s->w = 0;
     } else {
         s->v_um_s = sim_next_velocity(s->v_um_s, target, (int64_t)s->sc.accel_mm_s2 * 10,
                                       (int64_t)s->sc.brake_mm_s2 * 10);
-        s->x_um += s->v_um_s / 100;
+        s->w = sim_next_velocity(s->w, yaw_target, s->dw, s->dw);   /* T-16 ("Yaw"): both limits dw */
     }
+    /* T-16 ("Position and heading", docs/scenario-format.md:325-334), steps 1-4; after a contact v = w = 0, so x, y
+     * and the heading stay. In a 1D run cos = 2^30 and sin = 0: x moves by v / 100 and y stays 0. */
+    s->mid = s->theta + (uint32_t)(s->w / 200);
+    d = s->v_um_s / 100;
+    sim_sin_cos(s->mid, &sn, &cs);
+    s->x_um += sim_tdiv(d * cs, SIM_Q30);
+    s->y_um += sim_tdiv(d * sn, SIM_Q30);
+    s->theta += (uint32_t)(s->w / 100);
     sim_rule_sample(s);
     sim_rule_scenario_faults(s);
     sim_rule_replay(s);

@@ -1,0 +1,32 @@
+host_start=2026-12-04T03:11:53Z host_end=2026-12-04T03:24:59Z hero_end=2026-12-04T03:25:07Z
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+target/include/sim_core.h: OK
+target/include/sim_scenario.h: OK
+tests/host/sim_core2d_host.c: OK
+tests/host/test_sim_core2d.py: OK
+tests/host/test_simd_source.py: OK
+docs/evidence/T-16/next-89.txt: OK
+docs/evidence/T-16/core_same.py: OK
+docs/evidence/T-16/a2_full.py: OK
+docs/evidence/T-16/compile-try.sh: OK
+docs/evidence/T-16/mutant_moves.py: OK
+docs/evidence/T-16/step1/notes.md: OK
+docs/evidence/T-16/step1/patch-check.txt: OK
+docs/evidence/T-16/step1/red.txt: OK
+docs/evidence/T-16/step1/green.txt: OK
+docs/evidence/T-16/step1/r358-red.txt: OK
+docs/evidence/T-16/step1/r358-green.txt: OK
+docs/evidence/T-16/step1/core-same.txt: OK
+docs/evidence/T-16/step1/core-same-planted.txt: OK
+docs/evidence/T-16/step1/mutant-moves.txt: OK
+docs/evidence/T-16/step1/mutant-moves-run1.txt: OK
+docs/evidence/T-16/step1/mutant-moves-run2.txt: OK
+docs/evidence/T-16/step1/a2-full-green.txt: OK
+docs/evidence/T-16/step1/compile-try.txt: OK
+docs/evidence/T-16/step1/int-check.txt: OK
+docs/evidence/T-16/step1/diffs/sim_core.h.diff: OK
+docs/evidence/T-16/step1/diffs/test_sim_core2d.py.diff: OK
+docs/evidence/T-16/step1/diffs/test_simd_source.py.diff: OK
+check rc=0
+r305: kernel log lines 524, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0

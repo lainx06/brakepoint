@@ -1,0 +1,13 @@
+--- a/tests/host/test_simd_source.py
++++ b/tests/host/test_simd_source.py
+@@ -617,2 +617,8 @@
+-                 ("        s->x_um += s->v_um_s / 100;\n",
+-                  "        s->x_um += s->v_um_s / 100 + ((s->last_wall_ns % 2u) ? 1 : 0);\n",
++                 ("    s->x_um += sim_tdiv(d * cs, SIM_Q30);\n",
++                  "    s->x_um += sim_tdiv(d * cs, SIM_Q30) + ((s->last_wall_ns % 2u) ? 1 : 0);\n",
++                  "sim_rule_tick (a rule, or a function a rule calls) has wall time in its body: 'last_wall_ns'"),
++                 ("    s->y_um += sim_tdiv(d * sn, SIM_Q30);\n",
++                  "    s->y_um += sim_tdiv(d * sn, SIM_Q30) + ((s->last_wall_ns % 2u) ? 1 : 0);\n",
++                  "sim_rule_tick (a rule, or a function a rule calls) has wall time in its body: 'last_wall_ns'"),
++                 ("    s->theta += (uint32_t)(s->w / 100);\n",
++                  "    s->theta += (uint32_t)(s->w / 100) + ((s->last_wall_ns % 2u) ? 1u : 0u);\n",

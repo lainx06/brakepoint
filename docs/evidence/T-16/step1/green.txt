@@ -1,0 +1,51 @@
+$ env -i PATH=/usr/bin:/bin HOME="$HOME" TMPDIR="$TMPDIR" python3 -I -B docs/evidence/T-16/core_tests.py green
+start=2026-12-04T03:00:35Z
+core_tests green: HEAD fa29952281481717538397fb8dce6c2a4ff51de6
+git status --porcelain of the files: M target/include/sim_core.h;  M target/include/sim_scenario.h; ?? tests/host/sim_core2d_host.c; ?? tests/host/test_sim_core2d.py
+sha256 b90da5ab30e0d4709ae1537d204a6d0689a610104a49b24d97a7d9ad2463a52d  target/include/sim_core.h (77863 bytes)
+sha256 da9dc2b417cbda151b98ac97f33b1708ab15d9ef579063f271f9bf69e4e2f99f  target/include/sim_scenario.h (23645 bytes)
+sha256 0873b6e48a10270f5de69f70de039530d9b11bf56d3df26a37f10c03e4fa89fe  tests/host/sim_core2d_host.c (18371 bytes)
+sha256 98dc93513b8700ea5d7216999c63884b5fda248f96a04579cca61587648a670f  tests/host/test_sim_core2d.py (45751 bytes)
+sha256 2d60ee2af850a84349ed5fd172ac34308f409be941d7dde3737f73594f121196  docs/evidence/T-16/int_check.py (7686 bytes)
+child environment: HOME PATH TMPDIR
+child python: /usr/bin/python3 Python 3.12.3
+child command (in tests/host): /usr/bin/python3 -B -X pycache_prefix=build/t16/pycache-green -W ignore::ResourceWarning -m unittest -v test_sim_core2d
+--- unittest: exit 0, output follows (stdout, then stderr; the checkout's path written <repo>) ---
+test_b1_60000_ticks_at_2000_mm_s_from_two_corners (test_sim_core2d.Bounds.test_b1_60000_ticks_at_2000_mm_s_from_two_corners) ... ok
+test_b2_corners_with_a_1000_mm_person_and_16_hexagons (test_sim_core2d.Bounds.test_b2_corners_with_a_1000_mm_person_and_16_hexagons) ... ok
+test_b3_the_largest_yaw_rates_and_steps (test_sim_core2d.Bounds.test_b3_the_largest_yaw_rates_and_steps) ... ok
+test_b4_every_beam_at_its_maximum_and_the_trig_on_every_2_20th_angle (test_sim_core2d.Bounds.test_b4_every_beam_at_its_maximum_and_the_trig_on_every_2_20th_angle) ... ok
+test_c1_full_turn_returns_exactly (test_sim_core2d.Cases2D.test_c1_full_turn_returns_exactly) ... ok
+test_c2_straight_path_at_y_above_0_moves_as_the_1d_run (test_sim_core2d.Cases2D.test_c2_straight_path_at_y_above_0_moves_as_the_1d_run) ... ok
+test_c3_quarter_turn_heading_moves_along_y_as_the_1d_run_along_x (test_sim_core2d.Cases2D.test_c3_quarter_turn_heading_moves_along_y_as_the_1d_run_along_x) ... ok
+test_c4_polygon_contact_at_its_first_tick_with_its_id (test_sim_core2d.Cases2D.test_c4_polygon_contact_at_its_first_tick_with_its_id) ... ok
+test_c5_scans (test_sim_core2d.Cases2D.test_c5_scans) ... ok
+test_c6_yaw_refused_in_a_1d_form_run_and_the_check_order (test_sim_core2d.Cases2D.test_c6_yaw_refused_in_a_1d_form_run_and_the_check_order) ... ok
+test_c7_goal_first_entry (test_sim_core2d.Cases2D.test_c7_goal_first_entry) ... ok
+test_c8_yaw_rule (test_sim_core2d.Cases2D.test_c8_yaw_rule) ... ok
+test_e1_the_rear_edge_mutant_is_caught (test_sim_core2d.EdgeMutants.test_e1_the_rear_edge_mutant_is_caught) ... ok
+test_e2_the_front_edge_mutant_is_caught (test_sim_core2d.EdgeMutants.test_e2_the_front_edge_mutant_is_caught) ... ok
+test_x1_sin_0_cos_0 (test_sim_core2d.Exactness.test_x1_sin_0_cos_0) ... ok
+test_x2_every_reachable_speed_moves_x_by_v_over_100_at_heading_0 (test_sim_core2d.Exactness.test_x2_every_reachable_speed_moves_x_by_v_over_100_at_heading_0) ... ok
+test_x3_1d_cases_keep_y_heading_w_cmd_w_zero_and_equal_the_model (test_sim_core2d.Exactness.test_x3_1d_cases_keep_y_heading_w_cmd_w_zero_and_equal_the_model) ... ok
+test_x4_beam_16_is_todays_range_for_a_point_person_at_y_0 (test_sim_core2d.Exactness.test_x4_beam_16_is_todays_range_for_a_point_person_at_y_0) ... ok
+test_x5_the_footprint_is_todays_contact_rule_for_any_width (test_sim_core2d.Exactness.test_x5_the_footprint_is_todays_contact_rule_for_any_width) ... ok
+test_x6_half_step_heading_in_c (test_sim_core2d.Exactness.test_x6_half_step_heading_in_c) ... ok
+test_p1_a_parsed_file_holds_the_1d_values (test_sim_core2d.Fields.test_p1_a_parsed_file_holds_the_1d_values) ... ok
+test_p2_every_committed_core_patch_applies_at_fuzz_0 (test_sim_core2d.Fields.test_p2_every_committed_core_patch_applies_at_fuzz_0) ... ok
+test_i1_no_floating_point_in_the_core_headers (test_sim_core2d.Integers.test_i1_no_floating_point_in_the_core_headers) ... ok
+test_n1_the_null_path_gives_the_same_1d_record (test_sim_core2d.NullPath.test_n1_the_null_path_gives_the_same_1d_record) ... ok
+test_a2_500_seeded_2d_cases_equal_the_model (test_sim_core2d.SeededCases.test_a2_500_seeded_2d_cases_equal_the_model) ... ok
+test_t1_0_and_every_quarter_turn (test_sim_core2d.Trig.test_t1_0_and_every_quarter_turn) ... ok
+test_t2_the_24_octant_boundary_angles (test_sim_core2d.Trig.test_t2_the_24_octant_boundary_angles) ... ok
+test_t3_the_100000_seeded_angles (test_sim_core2d.Trig.test_t3_the_100000_seeded_angles) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 30.082s
+
+OK
+--- unittest: end ---
+result lines: 28 (ok 28, FAIL 0, ERROR 0); unittest's Ran line: ['28']
+GREEN=PASS tests=28 ok=28
+rc=0
+end=2026-12-04T03:01:03Z

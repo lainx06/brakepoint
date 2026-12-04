@@ -1,0 +1,26 @@
+$ env -i PATH=/usr/bin:/bin HOME="$HOME" python3 -I -B docs/evidence/T-16/mutant_moves.py
+7dc3a8e5934efd6f782d1d9710549cb27f1d2b9d4de15b9ba85423230724933c  docs/evidence/T-16/mutant_moves.py
+6635615ccc43410508be4c71ac71b7984086bca9ec5826dc990fc8a167d6bdfc  docs/evidence/T-16/core_same.py
+0d174abd71399a04afd4656098810778cd46b16e6e5b3e5cda096e335b6ccbb2  tests/host/test_sim_core.py
+946e1a852f50e1b2293e4b3d65bb627d73cd4e4d7875d74d887698e24a80559d  target/include/sim_core.h
+start=2026-12-04T02:43:26Z
+MUTANT m1   SAME      sections=1293 t07=33 cases=6000 different=0; edge problems old footprint=0 replay=0, new footprint=0 replay=0
+MUTANT m10  SAME      sections=1293 t07=33 cases=6000 different=0; edge problems old footprint=0 replay=0, new footprint=0 replay=0
+MUTANT m12  SAME      sections=1293 t07=33 cases=6000 different=0; edge problems old footprint=0 replay=0, new footprint=0 replay=0
+MUTANT m13  SAME      sections=1293 t07=33 cases=6000 different=0; edge problems old footprint=0 replay=0, new footprint=0 replay=0
+MUTANT m14  SAME      sections=1293 t07=33 cases=6000 different=0; edge problems old footprint=0 replay=0, new footprint=0 replay=0
+MUTANT m2   SAME      sections=1293 t07=33 cases=6000 different=0; edge problems old footprint=0 replay=0, new footprint=0 replay=0
+MUTANT m3   SAME      sections=1293 t07=33 cases=6000 different=0; edge problems old footprint=0 replay=0, new footprint=0 replay=0
+MUTANT m4   SAME      sections=1293 t07=33 cases=6000 different=0; edge problems old footprint=0 replay=0, new footprint=0 replay=0
+MUTANT m5   SAME      sections=1293 t07=33 cases=6000 different=0; edge problems old footprint=0 replay=0, new footprint=0 replay=0
+MUTANT m6   SAME      sections=1293 t07=33 cases=6000 different=0; edge problems old footprint=0 replay=0, new footprint=0 replay=0
+MUTANT m7   SAME      sections=1293 t07=33 cases=6000 different=0; edge problems old footprint=0 replay=0, new footprint=0 replay=0
+MUTANT m8   SAME      sections=1293 t07=33 cases=6000 different=0; edge problems old footprint=0 replay=0, new footprint=0 replay=0
+MUTANT m9   SAME      sections=1293 t07=33 cases=6000 different=0; edge problems old footprint=0 replay=0, new footprint=0 replay=0
+MUTANT m19  SAME      sections=1293 t07=33 cases=6000 different=0; edge problems old footprint=0 replay=0, new footprint=0 replay=0
+MUTANT h1   SAME      sections=1293 t07=33 cases=6000 different=0; edge problems old footprint=2 replay=1, new footprint=2 replay=0
+MUTANT h2   DIFFERENT sections=1293 t07=33 cases=6000 different=9; edge problems old footprint=2 replay=1, new footprint=2 replay=0; first: docs/evidence/T-03a/runs/lab-m21-20261113T154734Z/serial.log#simd.C7-replay: rc 0/0, stderr same, first stdout line differing 1174: b'TRACE 590 9000000 500000 0
+FAIL moved ['h2'], expected ['h1', 'h2']
+MUTANT_MOVES=FAIL mutants=16 moved=h2 same=15
+rc=1
+end=2026-12-04T02:50:53Z

@@ -1,0 +1,8 @@
+$ bash --norc docs/evidence/T-16/compile-try.sh
+b90da5ab30e0d4709ae1537d204a6d0689a610104a49b24d97a7d9ad2463a52d  target/include/sim_core.h
+da9dc2b417cbda151b98ac97f33b1708ab15d9ef579063f271f9bf69e4e2f99f  target/include/sim_scenario.h
+compile-try: ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0
+compile-try: target/sim/simd.c sha256 14a5e5929ddf77ecf182e0968b712285520a4b9b6b956f336291fc8ab1333744
+compile-try: target/sim/simd.c exit=0
+compile-try: overall=OK
+rc=0

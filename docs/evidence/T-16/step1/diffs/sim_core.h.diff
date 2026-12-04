@@ -1,0 +1,24 @@
+--- stop1b/wip.patch: target/include/sim_core.h
++++ target/include/sim_core.h
+@@ -26,5 +26,5 @@
+- * rules exactly ("Today's aisle as the special case"): the TRACE record (struct sim_tick_rec) is unchanged. A 1D
+- * contact goes through the section's one footprint rule (sim_person_meets); sim_in_footprint stays for sim_host's
+- * footprint command (R357 item 1). Without per-tick 2D records (sim_full_scan, R357 item 2) the core computes beam
+- * 16 only, the TRACE record's range; with them, all 33 beams and the 2D state each tick. The yaw rate enters by
+- * sim_rule_cmd_apply_yaw (R357 item 3); the v1 command path (simd, sim_replay) is a command with yaw 0.
++ * rules exactly ("Today's aisle as the special case", :397-406): the TRACE record (struct sim_tick_rec) is
++ * unchanged. A 1D contact goes through the section's one footprint rule (sim_person_meets); sim_in_footprint stays
++ * for sim_host's footprint command (R357 item 1). Without per-tick 2D records (sim_full_scan, R357 item 2) the core
++ * computes beam 16 only, the TRACE record's range; with them, all 33 beams and the 2D state each tick. The yaw rate
++ * enters by sim_rule_cmd_apply_yaw (R357 item 3); the v1 command path (simd, sim_replay) is a command with yaw 0.
+@@ -79 +79 @@
+-#define SIM_MOTOR_WMAX 2000                    /* the 2D form's yaw-rate limit, mrad/s (the 1D form's is 0; R357 item 3) */
++#define SIM_MOTOR_WMAX 2000                    /* 2D form's yaw-rate limit, mrad/s (1D form's: 0; R357 item 3) */
+@@ -220 +220 @@
+-    struct sim_tick2d_rec *rec2d;    /* ticks_total + 1 2D records, from the caller (sim_full_scan); NULL: beam 16 only */
++    struct sim_tick2d_rec *rec2d;    /* ticks_total + 1 2D records from the caller (sim_full_scan); NULL: beam 16 */
+@@ -554,2 +554,2 @@
+-/* "The scan" (:364-381): the range in um at which the beam from (x, y) along c = cos, sn = sin meets obstacle o, the
+- * nearest of its crossing edges, rounded up to mm; -1 when the beam does not hit it. */
++/* "The scan" (:364-381): the range in mm (rounded up) at which the beam from (x, y) along c = cos, sn = sin meets
++ * obstacle o, at the nearest of its crossing edges; -1 when the beam does not hit it. */

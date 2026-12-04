@@ -1,0 +1,425 @@
+$ env -i PATH=/usr/bin:/bin HOME="$HOME" TMPDIR="$TMPDIR" python3 -I -B docs/evidence/T-16/core_tests.py red
+core_tests red: HEAD fa29952281481717538397fb8dce6c2a4ff51de6
+git status --porcelain of the files: ?? tests/host/sim_core2d_host.c; ?? tests/host/test_sim_core2d.py
+sha256 7380c65edeb551db1c5364b8de21bd0c21a375b2c54922eae98dc364c25dfbad  target/include/sim_core.h (58151 bytes)
+sha256 5a7cacf957fee337a7761fc8edb25d3848ba7f48abfc2ab06e664c8f8af1c793  target/include/sim_scenario.h (21336 bytes)
+sha256 0873b6e48a10270f5de69f70de039530d9b11bf56d3df26a37f10c03e4fa89fe  tests/host/sim_core2d_host.c (18371 bytes)
+sha256 98dc93513b8700ea5d7216999c63884b5fda248f96a04579cca61587648a670f  tests/host/test_sim_core2d.py (45751 bytes)
+sha256 2d60ee2af850a84349ed5fd172ac34308f409be941d7dde3737f73594f121196  docs/evidence/T-16/int_check.py (7686 bytes)
+child environment: HOME PATH TMPDIR
+child python: /usr/bin/python3 Python 3.12.3
+child command (in tests/host): /usr/bin/python3 -B -X pycache_prefix=build/t16/pycache-red -W ignore::ResourceWarning -m unittest -v test_sim_core2d
+--- unittest: exit 1, output follows (stdout, then stderr; the checkout's path written <repo>) ---
+test_b1_60000_ticks_at_2000_mm_s_from_two_corners (test_sim_core2d.Bounds.test_b1_60000_ticks_at_2000_mm_s_from_two_corners) ... FAIL
+test_b2_corners_with_a_1000_mm_person_and_16_hexagons (test_sim_core2d.Bounds.test_b2_corners_with_a_1000_mm_person_and_16_hexagons) ... FAIL
+test_b3_the_largest_yaw_rates_and_steps (test_sim_core2d.Bounds.test_b3_the_largest_yaw_rates_and_steps) ... FAIL
+test_b4_every_beam_at_its_maximum_and_the_trig_on_every_2_20th_angle (test_sim_core2d.Bounds.test_b4_every_beam_at_its_maximum_and_the_trig_on_every_2_20th_angle) ... FAIL
+test_c1_full_turn_returns_exactly (test_sim_core2d.Cases2D.test_c1_full_turn_returns_exactly) ... FAIL
+test_c2_straight_path_at_y_above_0_moves_as_the_1d_run (test_sim_core2d.Cases2D.test_c2_straight_path_at_y_above_0_moves_as_the_1d_run) ... FAIL
+test_c3_quarter_turn_heading_moves_along_y_as_the_1d_run_along_x (test_sim_core2d.Cases2D.test_c3_quarter_turn_heading_moves_along_y_as_the_1d_run_along_x) ... FAIL
+test_c4_polygon_contact_at_its_first_tick_with_its_id (test_sim_core2d.Cases2D.test_c4_polygon_contact_at_its_first_tick_with_its_id) ... FAIL
+test_c5_scans (test_sim_core2d.Cases2D.test_c5_scans) ... FAIL
+test_c6_yaw_refused_in_a_1d_form_run_and_the_check_order (test_sim_core2d.Cases2D.test_c6_yaw_refused_in_a_1d_form_run_and_the_check_order) ... FAIL
+test_c7_goal_first_entry (test_sim_core2d.Cases2D.test_c7_goal_first_entry) ... FAIL
+test_c8_yaw_rule (test_sim_core2d.Cases2D.test_c8_yaw_rule) ... FAIL
+test_e1_the_rear_edge_mutant_is_caught (test_sim_core2d.EdgeMutants.test_e1_the_rear_edge_mutant_is_caught) ... FAIL
+test_e2_the_front_edge_mutant_is_caught (test_sim_core2d.EdgeMutants.test_e2_the_front_edge_mutant_is_caught) ... FAIL
+test_x1_sin_0_cos_0 (test_sim_core2d.Exactness.test_x1_sin_0_cos_0) ... FAIL
+test_x2_every_reachable_speed_moves_x_by_v_over_100_at_heading_0 (test_sim_core2d.Exactness.test_x2_every_reachable_speed_moves_x_by_v_over_100_at_heading_0) ... FAIL
+test_x3_1d_cases_keep_y_heading_w_cmd_w_zero_and_equal_the_model (test_sim_core2d.Exactness.test_x3_1d_cases_keep_y_heading_w_cmd_w_zero_and_equal_the_model) ... FAIL
+test_x4_beam_16_is_todays_range_for_a_point_person_at_y_0 (test_sim_core2d.Exactness.test_x4_beam_16_is_todays_range_for_a_point_person_at_y_0) ... FAIL
+test_x5_the_footprint_is_todays_contact_rule_for_any_width (test_sim_core2d.Exactness.test_x5_the_footprint_is_todays_contact_rule_for_any_width) ... FAIL
+test_x6_half_step_heading_in_c (test_sim_core2d.Exactness.test_x6_half_step_heading_in_c) ... FAIL
+test_p1_a_parsed_file_holds_the_1d_values (test_sim_core2d.Fields.test_p1_a_parsed_file_holds_the_1d_values) ... FAIL
+test_p2_every_committed_core_patch_applies_at_fuzz_0 (test_sim_core2d.Fields.test_p2_every_committed_core_patch_applies_at_fuzz_0) ... FAIL
+test_i1_no_floating_point_in_the_core_headers (test_sim_core2d.Integers.test_i1_no_floating_point_in_the_core_headers) ... FAIL
+test_n1_the_null_path_gives_the_same_1d_record (test_sim_core2d.NullPath.test_n1_the_null_path_gives_the_same_1d_record) ... FAIL
+test_a2_500_seeded_2d_cases_equal_the_model (test_sim_core2d.SeededCases.test_a2_500_seeded_2d_cases_equal_the_model) ... FAIL
+test_t1_0_and_every_quarter_turn (test_sim_core2d.Trig.test_t1_0_and_every_quarter_turn) ... FAIL
+test_t2_the_24_octant_boundary_angles (test_sim_core2d.Trig.test_t2_the_24_octant_boundary_angles) ... FAIL
+test_t3_the_100000_seeded_angles (test_sim_core2d.Trig.test_t3_the_100000_seeded_angles) ... FAIL
+
+======================================================================
+FAIL: test_b1_60000_ticks_at_2000_mm_s_from_two_corners (test_sim_core2d.Bounds.test_b1_60000_ticks_at_2000_mm_s_from_two_corners)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_core2d.py", line 736, in test_b1_60000_ticks_at_2000_mm_s_from_two_corners
+    exe = driver(self, "B1", "ubsan")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_sim_core2d.py", line 65, in driver
+    test.fail("%s: the driver did not build: %s" % (tag, err))
+AssertionError: B1: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle’ declared inside parameter list will not be visible outside of this definition or declaration [-Werror]
+
+======================================================================
+FAIL: test_b2_corners_with_a_1000_mm_person_and_16_hexagons (test_sim_core2d.Bounds.test_b2_corners_with_a_1000_mm_person_and_16_hexagons)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_core2d.py", line 745, in test_b2_corners_with_a_1000_mm_person_and_16_hexagons
+    exe = driver(self, "B2", "ubsan")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_sim_core2d.py", line 65, in driver
+    test.fail("%s: the driver did not build: %s" % (tag, err))
+AssertionError: B2: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle’ declared inside parameter list will not be visible outside of this definition or declaration [-Werror]
+
+======================================================================
+FAIL: test_b3_the_largest_yaw_rates_and_steps (test_sim_core2d.Bounds.test_b3_the_largest_yaw_rates_and_steps)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_core2d.py", line 755, in test_b3_the_largest_yaw_rates_and_steps
+    exe = driver(self, "B3", "ubsan")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_sim_core2d.py", line 65, in driver
+    test.fail("%s: the driver did not build: %s" % (tag, err))
+AssertionError: B3: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle’ declared inside parameter list will not be visible outside of this definition or declaration [-Werror]
+
+======================================================================
+FAIL: test_b4_every_beam_at_its_maximum_and_the_trig_on_every_2_20th_angle (test_sim_core2d.Bounds.test_b4_every_beam_at_its_maximum_and_the_trig_on_every_2_20th_angle)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_core2d.py", line 763, in test_b4_every_beam_at_its_maximum_and_the_trig_on_every_2_20th_angle
+    exe = driver(self, "B4", "ubsan")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_sim_core2d.py", line 65, in driver
+    test.fail("%s: the driver did not build: %s" % (tag, err))
+AssertionError: B4: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle’ declared inside parameter list will not be visible outside of this definition or declaration [-Werror]
+
+======================================================================
+FAIL: test_c1_full_turn_returns_exactly (test_sim_core2d.Cases2D.test_c1_full_turn_returns_exactly)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_core2d.py", line 601, in test_c1_full_turn_returns_exactly
+    c, _ = self.both("C1", T15.sc2d(ticks_total=512), [(0, "set", theta0, w, 0)])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_sim_core2d.py", line 581, in both
+    exe = exe or driver(self, tag)
+                 ^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_sim_core2d.py", line 65, in driver
+    test.fail("%s: the driver did not build: %s" % (tag, err))
+AssertionError: C1: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle’ declared inside parameter list will not be visible outside of this definition or declaration [-Werror]
+
+======================================================================
+FAIL: test_c2_straight_path_at_y_above_0_moves_as_the_1d_run (test_sim_core2d.Cases2D.test_c2_straight_path_at_y_above_0_moves_as_the_1d_run)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_core2d.py", line 612, in test_c2_straight_path_at_y_above_0_moves_as_the_1d_run
+    exe = driver(self, "C2")
+          ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_sim_core2d.py", line 65, in driver
+    test.fail("%s: the driver did not build: %s" % (tag, err))
+AssertionError: C2: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle’ declared inside parameter list will not be visible outside of this definition or declaration [-Werror]
+
+======================================================================
+FAIL: test_c3_quarter_turn_heading_moves_along_y_as_the_1d_run_along_x (test_sim_core2d.Cases2D.test_c3_quarter_turn_heading_moves_along_y_as_the_1d_run_along_x)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_core2d.py", line 621, in test_c3_quarter_turn_heading_moves_along_y_as_the_1d_run_along_x
+    exe = driver(self, "C3")
+          ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_sim_core2d.py", line 65, in driver
+    test.fail("%s: the driver did not build: %s" % (tag, err))
+AssertionError: C3: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle’ declared inside parameter list will not be visible outside of this definition or declaration [-Werror]
+
+======================================================================
+FAIL: test_c4_polygon_contact_at_its_first_tick_with_its_id (test_sim_core2d.Cases2D.test_c4_polygon_contact_at_its_first_tick_with_its_id)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_core2d.py", line 636, in test_c4_polygon_contact_at_its_first_tick_with_its_id
+    c = self.moved("C4", T15.sc2d(ticks_total=420, accel_mm_s2=190, obstacle=[away, far]), T15.drive_log(420))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_sim_core2d.py", line 591, in moved
+    c, _ = self.both(tag, moved_case(sc), log)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_sim_core2d.py", line 581, in both
+    exe = exe or driver(self, tag)
+                 ^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_sim_core2d.py", line 65, in driver
+    test.fail("%s: the driver did not build: %s" % (tag, err))
+AssertionError: C4: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle’ declared inside parameter list will not be visible outside of this definition or declaration [-Werror]
+
+======================================================================
+FAIL: test_c5_scans (test_sim_core2d.Cases2D.test_c5_scans)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_core2d.py", line 652, in test_c5_scans
+    c = self.moved("C5", T15.sc2d(ticks_total=1, person_x_mm=4000, person_radius_mm=250, person_appear_tick=0),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_sim_core2d.py", line 591, in moved
+    c, _ = self.both(tag, moved_case(sc), log)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_sim_core2d.py", line 581, in both
+    exe = exe or driver(self, tag)
+                 ^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_sim_core2d.py", line 65, in driver
+    test.fail("%s: the driver did not build: %s" % (tag, err))
+AssertionError: C5: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle’ declared inside parameter list will not be visible outside of this definition or declaration [-Werror]
+
+======================================================================
+FAIL: test_c6_yaw_refused_in_a_1d_form_run_and_the_check_order (test_sim_core2d.Cases2D.test_c6_yaw_refused_in_a_1d_form_run_and_the_check_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_core2d.py", line 681, in test_c6_yaw_refused_in_a_1d_form_run_and_the_check_order
+    c, _ = self.both("C6", one, log)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_sim_core2d.py", line 581, in both
+    exe = exe or driver(self, tag)
+                 ^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_sim_core2d.py", line 65, in driver
+    test.fail("%s: the driver did not build: %s" % (tag, err))
+AssertionError: C6: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle’ declared inside parameter list will not be visible outside of this definition or declaration [-Werror]
+
+======================================================================
+FAIL: test_c7_goal_first_entry (test_sim_core2d.Cases2D.test_c7_goal_first_entry)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_core2d.py", line 691, in test_c7_goal_first_entry
+    c = self.moved("C7", T15.sc2d(ticks_total=40, goal=(1019, 0, 2000, 100)), T15.drive_log(40))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_sim_core2d.py", line 591, in moved
+    c, _ = self.both(tag, moved_case(sc), log)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_sim_core2d.py", line 581, in both
+    exe = exe or driver(self, tag)
+                 ^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_sim_core2d.py", line 65, in driver
+    test.fail("%s: the driver did not build: %s" % (tag, err))
+AssertionError: C7: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle’ declared inside parameter list will not be visible outside of this definition or declaration [-Werror]
+
+======================================================================
+FAIL: test_c8_yaw_rule (test_sim_core2d.Cases2D.test_c8_yaw_rule)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_core2d.py", line 705, in test_c8_yaw_rule
+    c, _ = self.both("C8", T15.sc2d(ticks_total=12, yaw_accel_mrad_s2=20000), T15.drive_log(12, v=0, w=cw))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_sim_core2d.py", line 581, in both
+    exe = exe or driver(self, tag)
+                 ^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_sim_core2d.py", line 65, in driver
+    test.fail("%s: the driver did not build: %s" % (tag, err))
+AssertionError: C8: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle’ declared inside parameter list will not be visible outside of this definition or declaration [-Werror]
+
+======================================================================
+FAIL: test_e1_the_rear_edge_mutant_is_caught (test_sim_core2d.EdgeMutants.test_e1_the_rear_edge_mutant_is_caught)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_core2d.py", line 816, in test_e1_the_rear_edge_mutant_is_caught
+    self.caught("E1", T15.sc2d(ticks_total=130, robot_start_mm=3000, person_x_mm=1795, person_appear_tick=0),
+  File "<repo>/tests/host/test_sim_core2d.py", line 803, in caught
+    exe = self.mutant(tag)
+          ^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_sim_core2d.py", line 786, in mutant
+    driver(self, tag)
+  File "<repo>/tests/host/test_sim_core2d.py", line 65, in driver
+    test.fail("%s: the driver did not build: %s" % (tag, err))
+AssertionError: E1: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle’ declared inside parameter list will not be visible outside of this definition or declaration [-Werror]
+
+======================================================================
+FAIL: test_e2_the_front_edge_mutant_is_caught (test_sim_core2d.EdgeMutants.test_e2_the_front_edge_mutant_is_caught)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_core2d.py", line 821, in test_e2_the_front_edge_mutant_is_caught
+    self.caught("E2", T15.sc2d(ticks_total=60, person_x_mm=1019, person_appear_tick=0), T15.drive_log(60))
+  File "<repo>/tests/host/test_sim_core2d.py", line 803, in caught
+    exe = self.mutant(tag)
+          ^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_sim_core2d.py", line 786, in mutant
+    driver(self, tag)
+  File "<repo>/tests/host/test_sim_core2d.py", line 65, in driver
+    test.fail("%s: the driver did not build: %s" % (tag, err))
+AssertionError: E2: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle’ declared inside parameter list will not be visible outside of this definition or declaration [-Werror]
+
+======================================================================
+FAIL: test_x1_sin_0_cos_0 (test_sim_core2d.Exactness.test_x1_sin_0_cos_0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_core2d.py", line 406, in test_x1_sin_0_cos_0
+    exe = driver(self, "X1")
+          ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_sim_core2d.py", line 65, in driver
+    test.fail("%s: the driver did not build: %s" % (tag, err))
+AssertionError: X1: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle’ declared inside parameter list will not be visible outside of this definition or declaration [-Werror]
+
+======================================================================
+FAIL: test_x2_every_reachable_speed_moves_x_by_v_over_100_at_heading_0 (test_sim_core2d.Exactness.test_x2_every_reachable_speed_moves_x_by_v_over_100_at_heading_0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_core2d.py", line 411, in test_x2_every_reachable_speed_moves_x_by_v_over_100_at_heading_0
+    exe = driver(self, "X2")
+          ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_sim_core2d.py", line 65, in driver
+    test.fail("%s: the driver did not build: %s" % (tag, err))
+AssertionError: X2: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle’ declared inside parameter list will not be visible outside of this definition or declaration [-Werror]
+
+======================================================================
+FAIL: test_x3_1d_cases_keep_y_heading_w_cmd_w_zero_and_equal_the_model (test_sim_core2d.Exactness.test_x3_1d_cases_keep_y_heading_w_cmd_w_zero_and_equal_the_model)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_core2d.py", line 431, in test_x3_1d_cases_keep_y_heading_w_cmd_w_zero_and_equal_the_model
+    exe = driver(self, "X3")
+          ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_sim_core2d.py", line 65, in driver
+    test.fail("%s: the driver did not build: %s" % (tag, err))
+AssertionError: X3: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle’ declared inside parameter list will not be visible outside of this definition or declaration [-Werror]
+
+======================================================================
+FAIL: test_x4_beam_16_is_todays_range_for_a_point_person_at_y_0 (test_sim_core2d.Exactness.test_x4_beam_16_is_todays_range_for_a_point_person_at_y_0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_core2d.py", line 448, in test_x4_beam_16_is_todays_range_for_a_point_person_at_y_0
+    exe = driver(self, "X4")
+          ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_sim_core2d.py", line 65, in driver
+    test.fail("%s: the driver did not build: %s" % (tag, err))
+AssertionError: X4: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle’ declared inside parameter list will not be visible outside of this definition or declaration [-Werror]
+
+======================================================================
+FAIL: test_x5_the_footprint_is_todays_contact_rule_for_any_width (test_sim_core2d.Exactness.test_x5_the_footprint_is_todays_contact_rule_for_any_width)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_core2d.py", line 458, in test_x5_the_footprint_is_todays_contact_rule_for_any_width
+    exe = driver(self, "X5")
+          ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_sim_core2d.py", line 65, in driver
+    test.fail("%s: the driver did not build: %s" % (tag, err))
+AssertionError: X5: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle’ declared inside parameter list will not be visible outside of this definition or declaration [-Werror]
+
+======================================================================
+FAIL: test_x6_half_step_heading_in_c (test_sim_core2d.Exactness.test_x6_half_step_heading_in_c)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_core2d.py", line 473, in test_x6_half_step_heading_in_c
+    exe = driver(self, "X6")
+          ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_sim_core2d.py", line 65, in driver
+    test.fail("%s: the driver did not build: %s" % (tag, err))
+AssertionError: X6: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle’ declared inside parameter list will not be visible outside of this definition or declaration [-Werror]
+
+======================================================================
+FAIL: test_p1_a_parsed_file_holds_the_1d_values (test_sim_core2d.Fields.test_p1_a_parsed_file_holds_the_1d_values)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_core2d.py", line 354, in test_p1_a_parsed_file_holds_the_1d_values
+    exe = driver(self, "P1")
+          ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_sim_core2d.py", line 65, in driver
+    test.fail("%s: the driver did not build: %s" % (tag, err))
+AssertionError: P1: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle’ declared inside parameter list will not be visible outside of this definition or declaration [-Werror]
+
+======================================================================
+FAIL: test_p2_every_committed_core_patch_applies_at_fuzz_0 (test_sim_core2d.Fields.test_p2_every_committed_core_patch_applies_at_fuzz_0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_core2d.py", line 368, in test_p2_every_committed_core_patch_applies_at_fuzz_0
+    driver(self, "P2")
+  File "<repo>/tests/host/test_sim_core2d.py", line 65, in driver
+    test.fail("%s: the driver did not build: %s" % (tag, err))
+AssertionError: P2: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle’ declared inside parameter list will not be visible outside of this definition or declaration [-Werror]
+
+======================================================================
+FAIL: test_i1_no_floating_point_in_the_core_headers (test_sim_core2d.Integers.test_i1_no_floating_point_in_the_core_headers)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_core2d.py", line 828, in test_i1_no_floating_point_in_the_core_headers
+    driver(self, "I1")
+  File "<repo>/tests/host/test_sim_core2d.py", line 65, in driver
+    test.fail("%s: the driver did not build: %s" % (tag, err))
+AssertionError: I1: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle’ declared inside parameter list will not be visible outside of this definition or declaration [-Werror]
+
+======================================================================
+FAIL: test_n1_the_null_path_gives_the_same_1d_record (test_sim_core2d.NullPath.test_n1_the_null_path_gives_the_same_1d_record)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_core2d.py", line 501, in test_n1_the_null_path_gives_the_same_1d_record
+    exe = driver(self, "N1")
+          ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_sim_core2d.py", line 65, in driver
+    test.fail("%s: the driver did not build: %s" % (tag, err))
+AssertionError: N1: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle’ declared inside parameter list will not be visible outside of this definition or declaration [-Werror]
+
+======================================================================
+FAIL: test_a2_500_seeded_2d_cases_equal_the_model (test_sim_core2d.SeededCases.test_a2_500_seeded_2d_cases_equal_the_model)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_core2d.py", line 543, in test_a2_500_seeded_2d_cases_equal_the_model
+    exe = driver(self, "A2")
+          ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_sim_core2d.py", line 65, in driver
+    test.fail("%s: the driver did not build: %s" % (tag, err))
+AssertionError: A2: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle’ declared inside parameter list will not be visible outside of this definition or declaration [-Werror]
+
+======================================================================
+FAIL: test_t1_0_and_every_quarter_turn (test_sim_core2d.Trig.test_t1_0_and_every_quarter_turn)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_core2d.py", line 528, in test_t1_0_and_every_quarter_turn
+    got = self.check("T1", [0, 1 << 30, 1 << 31, 3 << 30])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_sim_core2d.py", line 518, in check
+    exe = driver(self, tag)
+          ^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_sim_core2d.py", line 65, in driver
+    test.fail("%s: the driver did not build: %s" % (tag, err))
+AssertionError: T1: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle’ declared inside parameter list will not be visible outside of this definition or declaration [-Werror]
+
+======================================================================
+FAIL: test_t2_the_24_octant_boundary_angles (test_sim_core2d.Trig.test_t2_the_24_octant_boundary_angles)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_core2d.py", line 533, in test_t2_the_24_octant_boundary_angles
+    self.check("T2", T15.t2_angles())
+  File "<repo>/tests/host/test_sim_core2d.py", line 518, in check
+    exe = driver(self, tag)
+          ^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_sim_core2d.py", line 65, in driver
+    test.fail("%s: the driver did not build: %s" % (tag, err))
+AssertionError: T2: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle’ declared inside parameter list will not be visible outside of this definition or declaration [-Werror]
+
+======================================================================
+FAIL: test_t3_the_100000_seeded_angles (test_sim_core2d.Trig.test_t3_the_100000_seeded_angles)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_core2d.py", line 536, in test_t3_the_100000_seeded_angles
+    self.check("T3", T15.t3_angles())
+  File "<repo>/tests/host/test_sim_core2d.py", line 518, in check
+    exe = driver(self, tag)
+          ^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_sim_core2d.py", line 65, in driver
+    test.fail("%s: the driver did not build: %s" % (tag, err))
+AssertionError: T3: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle’ declared inside parameter list will not be visible outside of this definition or declaration [-Werror]
+
+----------------------------------------------------------------------
+Ran 28 tests in 0.124s
+
+FAILED (failures=28)
+--- unittest: end ---
+result lines: 28 (ok 0, FAIL 28, ERROR 0); unittest's Ran line: ['28']
+  AS-EXPECTED test_b1_60000_ticks_at_2000_mm_s_from_two_corners: FAIL; message 'AssertionError: B1: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle'
+  AS-EXPECTED test_b2_corners_with_a_1000_mm_person_and_16_hexagons: FAIL; message 'AssertionError: B2: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle'
+  AS-EXPECTED test_b3_the_largest_yaw_rates_and_steps: FAIL; message 'AssertionError: B3: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle'
+  AS-EXPECTED test_b4_every_beam_at_its_maximum_and_the_trig_on_every_2_20th_angle: FAIL; message 'AssertionError: B4: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle'
+  AS-EXPECTED test_c1_full_turn_returns_exactly: FAIL; message 'AssertionError: C1: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle'
+  AS-EXPECTED test_c2_straight_path_at_y_above_0_moves_as_the_1d_run: FAIL; message 'AssertionError: C2: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle'
+  AS-EXPECTED test_c3_quarter_turn_heading_moves_along_y_as_the_1d_run_along_x: FAIL; message 'AssertionError: C3: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle'
+  AS-EXPECTED test_c4_polygon_contact_at_its_first_tick_with_its_id: FAIL; message 'AssertionError: C4: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle'
+  AS-EXPECTED test_c5_scans: FAIL; message 'AssertionError: C5: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle'
+  AS-EXPECTED test_c6_yaw_refused_in_a_1d_form_run_and_the_check_order: FAIL; message 'AssertionError: C6: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle'
+  AS-EXPECTED test_c7_goal_first_entry: FAIL; message 'AssertionError: C7: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle'
+  AS-EXPECTED test_c8_yaw_rule: FAIL; message 'AssertionError: C8: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle'
+  AS-EXPECTED test_e1_the_rear_edge_mutant_is_caught: FAIL; message 'AssertionError: E1: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle'
+  AS-EXPECTED test_e2_the_front_edge_mutant_is_caught: FAIL; message 'AssertionError: E2: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle'
+  AS-EXPECTED test_x1_sin_0_cos_0: FAIL; message 'AssertionError: X1: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle'
+  AS-EXPECTED test_x2_every_reachable_speed_moves_x_by_v_over_100_at_heading_0: FAIL; message 'AssertionError: X2: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle'
+  AS-EXPECTED test_x3_1d_cases_keep_y_heading_w_cmd_w_zero_and_equal_the_model: FAIL; message 'AssertionError: X3: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle'
+  AS-EXPECTED test_x4_beam_16_is_todays_range_for_a_point_person_at_y_0: FAIL; message 'AssertionError: X4: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle'
+  AS-EXPECTED test_x5_the_footprint_is_todays_contact_rule_for_any_width: FAIL; message 'AssertionError: X5: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle'
+  AS-EXPECTED test_x6_half_step_heading_in_c: FAIL; message 'AssertionError: X6: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle'
+  AS-EXPECTED test_p1_a_parsed_file_holds_the_1d_values: FAIL; message 'AssertionError: P1: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle'
+  AS-EXPECTED test_p2_every_committed_core_patch_applies_at_fuzz_0: FAIL; message 'AssertionError: P2: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle'
+  AS-EXPECTED test_i1_no_floating_point_in_the_core_headers: FAIL; message 'AssertionError: I1: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle'
+  AS-EXPECTED test_n1_the_null_path_gives_the_same_1d_record: FAIL; message 'AssertionError: N1: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle'
+  AS-EXPECTED test_a2_500_seeded_2d_cases_equal_the_model: FAIL; message 'AssertionError: A2: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle'
+  AS-EXPECTED test_t1_0_and_every_quarter_turn: FAIL; message 'AssertionError: T1: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle'
+  AS-EXPECTED test_t2_the_24_octant_boundary_angles: FAIL; message 'AssertionError: T2: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle'
+  AS-EXPECTED test_t3_the_100000_seeded_angles: FAIL; message 'AssertionError: T3: the driver did not build: tests/host/sim_core2d_host.c:117:36: error: ‘struct sim_obstacle'
+RED=PASS tests=28 fail_with_own_tag=28 unexpected=0
+rc=0

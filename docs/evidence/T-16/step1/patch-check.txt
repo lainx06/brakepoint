@@ -1,0 +1,12 @@
+$ git archive HEAD target/include | tar -x -C build/t16/step1/applycheck2; patch -p1 --batch --forward --fuzz=0 -d build/t16/step1/applycheck2 < docs/evidence/T-16/stop1b/wip.patch; (cd build/t16/step1/applycheck2 && sha256sum -c <wip-files.sha256>)
+HEAD fa29952281481717538397fb8dce6c2a4ff51de6
+patching file target/include/sim_core.h
+patching file target/include/sim_scenario.h
+patching file tests/host/sim_core2d_host.c
+patching file tests/host/test_sim_core2d.py
+patch rc=0
+target/include/sim_core.h: OK
+target/include/sim_scenario.h: OK
+tests/host/sim_core2d_host.c: OK
+tests/host/test_sim_core2d.py: OK
+check rc=0
