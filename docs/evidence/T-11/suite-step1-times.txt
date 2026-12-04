@@ -1,0 +1,22 @@
+host_start=2026-12-04T22:26:39Z host_end=2026-12-04T22:40:34Z hero_end=2026-12-04T22:40:42Z
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+docs/device-contract.md: OK
+target/include/sim_core.h: OK
+target/include/sim_motor.h: OK
+target/include/sim_scan.h: OK
+tests/host/test_contract_doc.py: OK
+tests/host/contract_layout5.c: OK
+tests/host/test_contract_v5.py: OK
+docs/evidence/T-11/contract_check.py: OK
+docs/evidence/T-11/next-96.txt: OK
+docs/evidence/T-11/step1/anchors.py: OK
+docs/evidence/T-11/step1/anchors.txt: OK
+docs/evidence/T-11/step1/core-same.txt: OK
+docs/evidence/T-11/step1/green.txt: OK
+docs/evidence/T-11/step1/notes.md: OK
+docs/evidence/T-11/step1/pin.txt: OK
+docs/evidence/T-11/step1/record.sh: OK
+docs/evidence/T-11/step1/red.txt: OK
+check rc=0
+r305: kernel log lines 511, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0

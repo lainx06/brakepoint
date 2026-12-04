@@ -1,4 +1,4 @@
-# `/dev/sim/motor`, `/dev/sim/lidar`, `/dev/sim/log` and `/dev/sim/ctl` device contract (version 4, T-03b)
+# Device contract, version 5 (T-11; new in v5): `/dev/sim/motor`, `lidar`, `log`, `ctl` and `scan`
 
 All four devices are QNX resource managers owned by one process, `simd` (`target/sim/simd.c`), which also runs the
 simulated world on deterministic ticks (`docs/scenario-format.md`) and records the plant trace
@@ -38,7 +38,7 @@ R10 (the 5 ms expiry check) no longer applies: the tick does the lease check.
 - No struct has padding; sizes and offsets are checked at compile time with `_Static_assert`.
 - Each struct carries its own layout version (R32 Q16): the command `version` is still `1`; the status and events
   replies have `struct_version` `2`; the lidar reading has `version` `1`; the control device's arm command has
-  `version` `1`. This document is contract version 4.
+  `version` `1`. This document is contract version 5 (new in v5: "Contract version 5", below).
 
 ## Ticks
 Simulation time is a tick count (R31a). One tick is nominally 10 ms (`SIM_TICK_NS`), driven by a `CLOCK_MONOTONIC`
@@ -393,7 +393,9 @@ A reader killed while it waits is expected to see the signal's unblock first, as
 **F7, a CPU hog (T-07; R326 item 6).** F7 is not a device behaviour: no device replies differently. A version-5
 scenario may declare it (`docs/scenario-format.md`, "Keys new in v5"), and the runner then runs busy `SCHED_FIFO`
 threads at `f7_priority` for `f7_ticks` ticks. What a controller sees, in emulation, under the T-07 block's assumptions
-(`docs/evidence/T-07/readout/readout.md`): with `f7_threads=2` the hog takes both virtual CPUs at its priority; with 1 it takes one, and a controller free to run on the other CPU may not be delayed. simd's own thread runs at priority 40 on a fixed-priority channel; in
+(`docs/evidence/T-07/readout/readout.md`): with `f7_threads=2` the hog takes both virtual CPUs at its priority; with 1
+it takes one, and a controller free to run on the other CPU may not be delayed. simd's own thread runs at priority 40 on
+a fixed-priority channel; in
 the six traced rows at 33 the plant's largest lateness in the hog's window was 0.367-1.350 ms, and in the one row at 50
 the plant stopped while the hog ran (1 501.741 ms). These are the measured rows only.
 
@@ -412,3 +414,134 @@ scenario may declare F8 (`f8_at_tick`, `docs/scenario-format.md`, "Keys new in v
   (`target/secpol/lab-policy.txt`, T-07b's part); HAM never opens the motor itself, and every F8 row's readout
   prints `ham_motor_open`.
 No other device behaves differently under F8. The Control section above is unchanged.
+
+## Contract version 5 (T-11; spec D6.1 (a), R253, R365, R366; new in v5)
+- This document is contract version 5. Version 4's text is this file at commit `1dd684d`; lines 1-365 here are that
+  text word for word except two lines, each labelled "new in v5": the title and the version sentence (line 41). The
+  line numbers of `target/sim/simd.c` and `target/secpol/lab-policy.txt` that version 4's text cites are those of
+  commit `1dd684d`. The sections "Faults new in v5" (T-07, T-07b) and those below are version 5's additions.
+- A run is under the contract its scenario names (`docs/scenario-format.md`, "Keys new in v5"): with no
+  `contract_version`, or `contract_version=4`, it is a contract-4 run; with `contract_version=5`, a contract-5 run.
+  simd records the version on its LAUNCH line (`docs/trace-format.md`).
+- **A contract-4 run** is exactly version 4: simd attaches the four devices of version 4 under `/dev/sim`, with
+  version 4's layouts, replies and errors (spec Requirement 6.A). A 16-byte `write()` is refused `SIZE` as any write
+  that is not 12 bytes; the two new DCMDs get `ENOTTY` as any unknown `devctl`; there is no `/dev/sim/scan`.
+- **A contract-5 run** keeps every rule of version 4's text and adds the sections below; each names the version-4
+  clause it extends. F6 and F8 ("Faults new in v5") exist only in a contract-5 run.
+- **The plant form.** A contract-5 run is of the 1D form (its scenario has no 2D key) or the 2D form (any 2D key;
+  `docs/scenario-format.md`, "The 2D plant (new in v5)"). The run's **yaw limit** is `SIM_MOTOR_WMAX`, 2000 mrad/s,
+  in the 2D form and 0 in the 1D form (spec D1.11, D1.13 (a)). A contract-4 run is of the 1D form. A controller
+  tells the form from the version-3 status's `plant` field (below).
+
+## Motor command version 2 (T-11; spec D6.4 (a); new in v5)
+In a contract-5 run, each `write()` to `/dev/sim/motor` carries one command of either version: version 1, exactly as
+"The command" above (12 bytes, `struct sim_motor_cmd`), which is a command with yaw rate 0; or version 2, **16 bytes**
+(`struct sim_motor_cmd2`):
+
+| Offset | Size | Type | Field | Rule |
+|---|---|---|---|---|
+| 0 | 2 | `uint16_t` | `magic` | must be `0x4D53` (`SIM_MOTOR_MAGIC`) |
+| 2 | 2 | `uint16_t` | `version` | must be `2` (`SIM_MOTOR_VERSION2`) |
+| 4 | 4 | `uint32_t` | `seq` | as in version 1 |
+| 8 | 4 | `int32_t` | `velocity_mm_s` | as in version 1: -2000 .. 2000 inclusive |
+| 12 | 4 | `int32_t` | `yaw_rate_mrad_s` | at most the run's yaw limit in magnitude (`SIM_MOTOR_WMAX` or 0) |
+
+The yaw rate is in milliradians per second, counter-clockwise positive. The plant turns toward it within the
+scenario's yaw acceleration (`docs/scenario-format.md`, "Yaw").
+
+**Validation order in a contract-5 run** (it replaces the table of "Validation order and error codes" in a
+contract-5 run only; the motor stops at the first failure and `write()` returns -1 with `errno`):
+
+| # | Condition | `errno` | `last_reject_reason` |
+|---|---|---|---|
+| 1 | the connection is EXPIRED | `ETIMEDOUT` | 6 `EXPIRED` |
+| 2 | the write is neither 12 nor 16 bytes | `EMSGSIZE` | 1 `SIZE` |
+| 3 | `magic != 0x4D53` | `EPROTO` | 2 `MAGIC` |
+| 4 | 12 bytes with `version != 1`, or 16 bytes with `version != 2` | `EPROTO` | 3 `VERSION` |
+| 5 | `velocity_mm_s > 2000` or `< -2000` | `EINVAL` | 4 `VELOCITY` |
+| 6 | 16 bytes with `yaw_rate_mrad_s` above the run's yaw limit in magnitude | `EINVAL` | 7 `YAW` |
+| 7 | `seq <=` the last accepted `seq` on this connection | `EINVAL` | 5 `SEQ` |
+
+- `SIM_MOTOR_REASON_YAW` (7) and `SIM_MOTOR_WMAX` (2000) are in `target/include/sim_motor.h`.
+- "A rejected command changes nothing" holds for both versions as written; the REJECT event's `seq` is 0 for
+  `EXPIRED` and `SIZE` and the command's otherwise.
+- An accepted command of either version does everything "An accepted command" says, and sets the commanded yaw rate
+  (**cmd_w**) to its yaw rate (0 for version 1), in the same step.
+- The lease is unchanged (10 ticks). Its expiry sets both cmd and cmd_w to 0; a new writer's open and the writer's
+  close set cmd_w to 0 with cmd.
+- In the 1D form the yaw limit is 0: a version-2 command with a nonzero yaw rate is refused `YAW` (spec D1.13 (a)).
+  The refusal shows in the status, the events and the counters below; its record in the plant trace is a later
+  card's (T-11b).
+- The version-2 status ("Status devctl") of a contract-5 run can show `last_reject_reason` 7.
+
+## Status version 3 (T-11; spec D6.4 (a), D6.8 (d); new in v5)
+`DCMD_SIM_MOTOR_STATUS3 = __DIOF(_DCMD_MISC, 0x03, struct sim_motor_status3)`: read-only, allowed on any fd of the
+motor, in a contract-5 run only. Reply: **152 bytes**. Bytes 0-103 are the version-2 status's fields at their
+offsets ("Status devctl"), with `struct_version` 3; then:
+
+| Offset | Type | Field |
+|---|---|---|
+| 104 | `int32_t` | `cmd_w_mrad_s` (the commanded yaw rate after the tick's lease check) |
+| 108 | `int32_t` | `w` (the plant's yaw rate in binary-angle units per second, as TRACE's `w`) |
+| 112 | `uint32_t` | `heading` (the plant's heading, a binary angle: 2^32 units per turn, counter-clockwise) |
+| 116 | `uint32_t` | `plant` (0 the 1D form, 1 the 2D form) |
+| 120 | `int64_t` | `y_um` (the front centre's y, as TRACE's `y_um`) |
+| 128 | `int32_t` | `wmax_mrad_s` (the run's yaw limit: 2000 in the 2D form, 0 in the 1D form) |
+| 132 | `uint32_t` | `accel_mm_s2` (the scenario's) |
+| 136 | `uint32_t` | `brake_mm_s2` (the scenario's) |
+| 140 | `uint32_t` | `age_max_ticks` (the largest age, tick - `measured_tick`, a valid reading can have in this run) |
+| 144 | `uint32_t` | `yaw_accel_mrad_s2` (the scenario's; 0 in the 1D form; R366 item 9) |
+| 148 | `uint32_t` | `reserved` (0) |
+
+- The plant fields (`w`, `heading`, `y_um`) are the state at the end of tick `tick`'s rules: the values that tick's
+  TRACE line records. In the 1D form they are 0.
+- `age_max_ticks` is the scenario's `lidar_latency_ticks` while the reading's age is fixed (it is the age bound of
+  spec D6.3 when a later card makes the age vary).
+
+## Events version 3 (T-11; spec D6.4 (a); new in v5)
+`DCMD_SIM_MOTOR_EVENTS3 = __DIOF(_DCMD_MISC, 0x04, struct sim_motor_events3)`: read-only, any fd of the motor, in a
+contract-5 run only. Reply: **2576 bytes** = 16-byte header (`total`, `count`, `struct_version` 3, at the offsets of
+"Events devctl") + 64 events of **40 bytes**: the version-2 event's six fields at their offsets, then
+`int32_t yaw_rate_mrad_s` at 32 (the commanded yaw rate after the event, as `velocity_mm_s` is the commanded velocity
+after it; an ACCEPT's is the accepted command's yaw rate, 0 for version 1) and `uint32_t reserved` at 36 (0). It is
+the same ring as version 2's (the newest 64 events), with the same lost-events rule; the version-2 DCMD keeps
+returning the same events without the yaw rate.
+
+## Scan: `/dev/sim/scan` (T-11; spec D6.5 (a), D1.3 (b); new in v5)
+A read-only device, attached only in a contract-5 run of the 2D form (R366 item 2): a contract-5 run of the 1D form,
+like a contract-4 run, has no `/dev/sim/scan`. Any number of readers. Reads never change the plant, the motor or the
+trace. It is not guarded by the security policy, like the lidar.
+
+`read()` returns one `struct sim_scan_reading` (`target/include/sim_scan.h`), **160 bytes**:
+
+| Offset | Size | Type | Field | Rule |
+|---|---|---|---|---|
+| 0 | 2 | `uint16_t` | `magic` | `0x5353` (`SIM_SCAN_MAGIC`) |
+| 2 | 2 | `uint16_t` | `version` | `1` (`SIM_SCAN_VERSION`) |
+| 4 | 4 | `uint32_t` | `valid` | 1 = a measurement; 0 = none yet (before tick `lidar_latency_ticks`) |
+| 8 | 8 | `uint64_t` | `measured_tick` | the tick the scan was taken at; 0 when `valid` is 0 |
+| 16 | 2 | `uint16_t` | `beams` | 33 (`SIM_SCAN_BEAMS`) |
+| 18 | 2 | `uint16_t` | `reserved` | 0 |
+| 20 | 4 | `int32_t` | `bearing0` | beam 0's bearing from the heading: -536870912 (-16 x 2^25, 45 degrees right) |
+| 24 | 4 | `int32_t` | `step` | 33554432 (2^25, a 128th of a turn, counter-clockwise) between beams |
+| 28 | 132 | `uint32_t[33]` | `range_mm` | beam i's range, 0 .. 10000; every range 10000 when `valid` is 0 |
+
+- A read during tick k returns the reported scan of tick k (`docs/scenario-format.md`, "The scan"): valid from tick
+  L = `lidar_latency_ticks`, measured at tick k - L, the true scan of that tick. Beam 16 is bearing 0: its range,
+  `valid` and `measured_tick` equal the `/dev/sim/lidar` reading of the same tick.
+- Under F6 the scan is the reported scan of tick `f6_at_tick - 1`, as the lidar's reading is; under variant b the
+  scan's reads are held and released with the lidar's, as the F6 table above says for the lidar (R366 item 3).
+- Errors, as the lidar's: an open with write access → `EPERM`; `write()` on a read-only fd → `EBADF`; `read()` with
+  fewer than 160 bytes → `EMSGSIZE`; a larger read returns 160 bytes; the offset is ignored and there is no end of
+  file; an unknown `devctl` → `ENOTTY`. In replay mode it works as in live mode.
+
+## The mount prefix (T-11; spec D6.6 (a); new in v5)
+- simd attaches its devices under a prefix P, a launch parameter (`simd --prefix P`), `/dev/sim` when not given: the
+  paths are P`/motor`, P`/lidar`, P`/log`, P`/ctl` and, in a contract-5 run of the 2D form, P`/scan`. This document's
+  `/dev/sim/...` names are those paths under the default prefix.
+- P is 2 to 48 characters: `/`, then one to four parts of a lower-case letter and up to 15 lower-case letters, digits
+  or `_`, joined by `/`. A contract-4 run is refused (simd exits 2 before attaching anything) unless P is `/dev/sim`
+  (R366 item 5).
+- simd records P on its LAUNCH line (`prefix=`), and the runner on its RUN line (`prefix=`).
+- The lab's security policy names the default prefix's paths only. Under the enforcing policy simd cannot attach
+  under another prefix until the policy names it (a later card, with spec D9.1's `/dev/lab`).

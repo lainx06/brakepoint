@@ -45,6 +45,7 @@
 #include "sim_lidar.h"
 #include "sim_log.h"
 #include "sim_motor.h"
+#include "sim_scan.h"
 #include "sim_scenario.h"
 
 #define SIM_STALL_NS (3u * SIM_TICK_NS)        /* STALL: consecutive ticks more than 3 nominal ticks apart */
@@ -76,11 +77,12 @@
 #define SIM_Q30 ((int64_t)1 << 30)             /* 2^30: a quarter turn of a binary angle, and 1.0 in Q30 */
 #define SIM_HALF_PI_Q30 ((int64_t)1686629713)  /* pi/2 x 2^30, rounded to the nearest integer */
 #define SIM_TURN_PER_MRAD_Q32 ((int64_t)683565)  /* binary-angle units per milliradian */
-#define SIM_MOTOR_WMAX 2000                    /* 2D form's yaw-rate limit, mrad/s (1D form's: 0; R357 item 3) */
 _Static_assert(SIM_MOTOR_WMAX == SIM_SCENARIO_WMAX_MRAD_S, "T-17: a 2D SCENARIO line prints SIM_MOTOR_WMAX");
-#define SIM_MOTOR_REASON_YAW 7u                /* "Yaw": a command's yaw rate above the run's limit (R357 item 3) */
 #define SIM_BEAMS 33                           /* the scan's beams, 0 .. 32; beam 16 is bearing 0 */
 #define SIM_BEAM_STEP (1u << 25)               /* beam i's bearing from the heading: (i - 16) x 2^25 */
+/* T-11 (R365 item 2): SIM_MOTOR_WMAX and SIM_MOTOR_REASON_YAW are in sim_motor.h; the core's beams are the scan's */
+_Static_assert(SIM_BEAMS == SIM_SCAN_BEAMS, "T-11: the core computes the beams /dev/sim/scan reports");
+_Static_assert(SIM_BEAM_STEP == SIM_SCAN_STEP, "T-11: the core's beam step is the scan's");
 
 /* One tick's TRACE record. */
 struct sim_tick_rec {

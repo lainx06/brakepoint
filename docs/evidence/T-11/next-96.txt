@@ -1,0 +1,19 @@
+number: 96
+date: 2026-12-04
+Card T-11 (docs/tasks/T-11.md, with R365 and the plan ruling R366). Builder: Opus 5.5 / xhigh, the same session or a
+fresh one (compgen check first). HEAD is the owner's commit of R366 on plant-2d. After a compaction, re-read this
+NEXT's copy, the card's rulings and the resume note before the next step (R339). R317 item 3: copy this NEXT verbatim
+into docs/evidence/T-11/next-96.txt in your next commit.
+1. Check `git branch --show-current` prints plant-2d, master is 2ac2596 and HEAD is the owner's R366 commit. Read R366.
+2. Do the plan's steps 1 to 4 ("Steps after the ruling") as R366 rules them, with R366 item 7's `contract_probe` and
+   its rows in step 4: one commit per step, by explicit path on plant-2d, each red then green from a clean build,
+   after `make host-test` and `make hero-test` exit 0 (R305; R311).
+3. At the plan's step 5, stop for the owner's builds: write in your hand-off message the owner's commands (a separate
+   Ubuntu terminal at the repository root: `. ~/qnx800/qnxsdp-env.sh`, `unset MAKEFLAGS`, then the plan's recorded
+   `make target` and `make image PROFILE=lab` commands), and the two block files with their sha256 for the lead to
+   list; hand off the last committed file and wait. Do not touch target/ after step 4's commit.
+4. If any result differs from the plan (the policy compiler refuses the appended statement, a contract-4 byte moves,
+   an identity no longer passes, a test cannot be made green without changing a ruled rule), commit what is done,
+   write the facts to docs/evidence/T-11/stop-<step>.md, hand it off and stop.
+If the context nears full or the 23:40 warning comes, stop at the next committed point and hand off the last committed
+file (R218, R336).

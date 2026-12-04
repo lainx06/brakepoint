@@ -193,7 +193,12 @@ class TestConstantsMatchDoc(unittest.TestCase):
         self.assertEqual(define("SIM_CTL_VERSION", CTL_HEADER), "1")
         self.assertIn("`1` (`SIM_CTL_VERSION`)", d)
         self.assertIn("## Log: `/dev/sim/log`", d)
-        self.assertIn("This document is contract version 4.", d)
+        # T-11 (spec D6.1 (a), R366 item 1; plan Q-P1): line 41's version sentence is one of the two version-4 lines
+        # that change, labelled "new in v5"; version 4's own sentence is kept in its text by hash (1dd684d)
+        self.assertIn("This document is contract version 5 (new in v5: \"Contract version 5\", below).", d)
+        v4 = subprocess.run(["git", "-C", REPO, "--no-replace-objects", "show", "1dd684d:docs/device-contract.md"],
+                            check=True, capture_output=True, text=True, timeout=60).stdout
+        self.assertIn("\n  `version` `1`. This document is contract version 4.\n", v4)
 
     def test_log_outcome_values(self):
         outcomes = enum_values("SIM_LOG_", LOG_HEADER)

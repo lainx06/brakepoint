@@ -1,0 +1,212 @@
+T-11 step 1 record red, 2026-12-04T22:21:29Z
+HEAD ebb52d28638e9a45b295e0f78fa4890b09998da7 branch plant-2d
+$ git status --porcelain -- (the step's files)
+?? docs/evidence/T-11/contract_check.py
+?? docs/evidence/T-11/step1/record.sh
+?? tests/host/contract_layout5.c
+?? tests/host/test_contract_v5.py
+$ sha256sum (each input; a missing file says so)
+9ff18b7948d39ec28d9efd966df459c7fcf7a1832f31e8c08b191288aaf6296f  target/include/sim_motor.h
+missing target/include/sim_scan.h
+203e51a989e47c1828e1f357f26f7d083b7aff9bef906467406858dfe96cbf9a  target/include/sim_core.h
+946982884cf4fa9c1d0dbb1f13352487f30303873a3ff8901067560779d70c20  docs/device-contract.md
+22f86773e4dc5ce78f0a01dec1a2b318f067ea91b62d66e74902babe13056658  tests/host/contract_layout5.c
+fa9c9d065b3d30da1c3d6c93b1fc39f94087a7d9581c516181f04e570c77d281  tests/host/contract_layout.c
+e7c028745be17227c8e6cbf2c342d34e3242f4cd873caeb10499ac59b9cf9c3a  tests/host/test_contract_v5.py
+366a87c43f554c9a034244ab31fbc35893b5ff81dfd5f28431e09c6805ae473e  tests/host/test_contract_doc.py
+e39a4a40999810220e07875f13845ca2473626c2b171b6053d46b0c09b80b925  docs/evidence/T-11/contract_check.py
+cfda8d2deee5320e2364c13a85b485b8049cb700f1ea255a2faab3f71bbf67e9  docs/evidence/T-11/step1/record.sh
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_contract_v5.py
+test_cmd2_table_matches_header (test_contract_v5.TestCmd2.test_cmd2_table_matches_header) ... FAIL
+test_validation_table_matches_enum (test_contract_v5.TestCmd2.test_validation_table_matches_enum) ... FAIL
+test_constants_moved_from_the_core (test_contract_v5.TestConstants.test_constants_moved_from_the_core) ... FAIL
+test_motor_constants_and_dcmds (test_contract_v5.TestConstants.test_motor_constants_and_dcmds) ... FAIL
+test_event3_and_events3_layout (test_contract_v5.TestEvents3.test_event3_and_events3_layout) ... FAIL
+test_scan_constants_in_doc (test_contract_v5.TestScan.test_scan_constants_in_doc) ... FAIL
+test_scan_header_form (test_contract_v5.TestScan.test_scan_header_form) ... FAIL
+test_scan_table_matches_header (test_contract_v5.TestScan.test_scan_table_matches_header) ... FAIL
+test_status3_keeps_the_v2_fields (test_contract_v5.TestStatus3.test_status3_keeps_the_v2_fields) ... FAIL
+test_status3_table_matches_header (test_contract_v5.TestStatus3.test_status3_table_matches_header) ... FAIL
+
+======================================================================
+FAIL: test_cmd2_table_matches_header (test_contract_v5.TestCmd2.test_cmd2_table_matches_header)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_contract_v5.py", line 110, in setUp
+    self.assertIsNotNone(fields, "L1: tests/host/contract_layout5.c does not compile: %s" % (other,))
+AssertionError: L1: tests/host/contract_layout5.c does not compile: tests/host/contract_layout5.c:14:10: fatal error: sim_scan.h: No such file or directory
+   14 | #include "sim_scan.h"
+      |          ^~~~~~~~~~~~
+compilation terminated.
+
+
+======================================================================
+FAIL: test_validation_table_matches_enum (test_contract_v5.TestCmd2.test_validation_table_matches_enum)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_contract_v5.py", line 110, in setUp
+    self.assertIsNotNone(fields, "L1: tests/host/contract_layout5.c does not compile: %s" % (other,))
+AssertionError: L1: tests/host/contract_layout5.c does not compile: tests/host/contract_layout5.c:14:10: fatal error: sim_scan.h: No such file or directory
+   14 | #include "sim_scan.h"
+      |          ^~~~~~~~~~~~
+compilation terminated.
+
+
+======================================================================
+FAIL: test_constants_moved_from_the_core (test_contract_v5.TestConstants.test_constants_moved_from_the_core)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_contract_v5.py", line 110, in setUp
+    self.assertIsNotNone(fields, "L1: tests/host/contract_layout5.c does not compile: %s" % (other,))
+AssertionError: L1: tests/host/contract_layout5.c does not compile: tests/host/contract_layout5.c:14:10: fatal error: sim_scan.h: No such file or directory
+   14 | #include "sim_scan.h"
+      |          ^~~~~~~~~~~~
+compilation terminated.
+
+
+======================================================================
+FAIL: test_motor_constants_and_dcmds (test_contract_v5.TestConstants.test_motor_constants_and_dcmds)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_contract_v5.py", line 110, in setUp
+    self.assertIsNotNone(fields, "L1: tests/host/contract_layout5.c does not compile: %s" % (other,))
+AssertionError: L1: tests/host/contract_layout5.c does not compile: tests/host/contract_layout5.c:14:10: fatal error: sim_scan.h: No such file or directory
+   14 | #include "sim_scan.h"
+      |          ^~~~~~~~~~~~
+compilation terminated.
+
+
+======================================================================
+FAIL: test_event3_and_events3_layout (test_contract_v5.TestEvents3.test_event3_and_events3_layout)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_contract_v5.py", line 110, in setUp
+    self.assertIsNotNone(fields, "L1: tests/host/contract_layout5.c does not compile: %s" % (other,))
+AssertionError: L1: tests/host/contract_layout5.c does not compile: tests/host/contract_layout5.c:14:10: fatal error: sim_scan.h: No such file or directory
+   14 | #include "sim_scan.h"
+      |          ^~~~~~~~~~~~
+compilation terminated.
+
+
+======================================================================
+FAIL: test_scan_constants_in_doc (test_contract_v5.TestScan.test_scan_constants_in_doc)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_contract_v5.py", line 110, in setUp
+    self.assertIsNotNone(fields, "L1: tests/host/contract_layout5.c does not compile: %s" % (other,))
+AssertionError: L1: tests/host/contract_layout5.c does not compile: tests/host/contract_layout5.c:14:10: fatal error: sim_scan.h: No such file or directory
+   14 | #include "sim_scan.h"
+      |          ^~~~~~~~~~~~
+compilation terminated.
+
+
+======================================================================
+FAIL: test_scan_header_form (test_contract_v5.TestScan.test_scan_header_form)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_contract_v5.py", line 110, in setUp
+    self.assertIsNotNone(fields, "L1: tests/host/contract_layout5.c does not compile: %s" % (other,))
+AssertionError: L1: tests/host/contract_layout5.c does not compile: tests/host/contract_layout5.c:14:10: fatal error: sim_scan.h: No such file or directory
+   14 | #include "sim_scan.h"
+      |          ^~~~~~~~~~~~
+compilation terminated.
+
+
+======================================================================
+FAIL: test_scan_table_matches_header (test_contract_v5.TestScan.test_scan_table_matches_header)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_contract_v5.py", line 110, in setUp
+    self.assertIsNotNone(fields, "L1: tests/host/contract_layout5.c does not compile: %s" % (other,))
+AssertionError: L1: tests/host/contract_layout5.c does not compile: tests/host/contract_layout5.c:14:10: fatal error: sim_scan.h: No such file or directory
+   14 | #include "sim_scan.h"
+      |          ^~~~~~~~~~~~
+compilation terminated.
+
+
+======================================================================
+FAIL: test_status3_keeps_the_v2_fields (test_contract_v5.TestStatus3.test_status3_keeps_the_v2_fields)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_contract_v5.py", line 110, in setUp
+    self.assertIsNotNone(fields, "L1: tests/host/contract_layout5.c does not compile: %s" % (other,))
+AssertionError: L1: tests/host/contract_layout5.c does not compile: tests/host/contract_layout5.c:14:10: fatal error: sim_scan.h: No such file or directory
+   14 | #include "sim_scan.h"
+      |          ^~~~~~~~~~~~
+compilation terminated.
+
+
+======================================================================
+FAIL: test_status3_table_matches_header (test_contract_v5.TestStatus3.test_status3_table_matches_header)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_contract_v5.py", line 110, in setUp
+    self.assertIsNotNone(fields, "L1: tests/host/contract_layout5.c does not compile: %s" % (other,))
+AssertionError: L1: tests/host/contract_layout5.c does not compile: tests/host/contract_layout5.c:14:10: fatal error: sim_scan.h: No such file or directory
+   14 | #include "sim_scan.h"
+      |          ^~~~~~~~~~~~
+compilation terminated.
+
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.038s
+
+FAILED (failures=10)
+exit=1
+
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_contract_doc.py
+test_doc_links_are_qnx_8_docs_only (test_contract_doc.TestConstantsMatchDoc.test_doc_links_are_qnx_8_docs_only) ... ok
+test_doc_names_every_contract_ruling (test_contract_doc.TestConstantsMatchDoc.test_doc_names_every_contract_ruling) ... ok
+test_event_type_values (test_contract_doc.TestConstantsMatchDoc.test_event_type_values) ... ok
+test_f5_and_l3_rules_in_doc (test_contract_doc.TestConstantsMatchDoc.test_f5_and_l3_rules_in_doc) ... ok
+test_fault_values (test_contract_doc.TestConstantsMatchDoc.test_fault_values) ... ok
+test_lidar_constants (test_contract_doc.TestConstantsMatchDoc.test_lidar_constants) ... ok
+test_lidar_errors_in_doc (test_contract_doc.TestConstantsMatchDoc.test_lidar_errors_in_doc) ... ok
+test_log_and_ctl_errors_in_doc (test_contract_doc.TestConstantsMatchDoc.test_log_and_ctl_errors_in_doc) ... ok
+test_log_and_ctl_paths_and_magic (test_contract_doc.TestConstantsMatchDoc.test_log_and_ctl_paths_and_magic) ... ok
+test_log_outcome_values (test_contract_doc.TestConstantsMatchDoc.test_log_outcome_values) ... ok
+test_mode_values (test_contract_doc.TestConstantsMatchDoc.test_mode_values) ... ok
+test_motor_constants (test_contract_doc.TestConstantsMatchDoc.test_motor_constants) ... ok
+test_new_headers_use_no_deprecated_qnx_macro (test_contract_doc.TestConstantsMatchDoc.test_new_headers_use_no_deprecated_qnx_macro)
+Scope 8 (R50, Manifests page): __QNXNTO__ is deprecated; new contract headers don't use it. ... ok
+test_reason_values_and_errnos (test_contract_doc.TestConstantsMatchDoc.test_reason_values_and_errnos) ... ok
+test_state_values (test_contract_doc.TestConstantsMatchDoc.test_state_values) ... ok
+test_v1_timing_constants_are_gone (test_contract_doc.TestConstantsMatchDoc.test_v1_timing_constants_are_gone)
+Contract version 2 has no wall-clock lease and no 5 ms expiry timer (R31a). ... ok
+test_arm_table_offsets_and_sizes (test_contract_doc.TestLayoutMatchesDoc.test_arm_table_offsets_and_sizes) ... ok
+test_command_table_offsets_and_sizes (test_contract_doc.TestLayoutMatchesDoc.test_command_table_offsets_and_sizes) ... ok
+test_event_fields_in_doc_order (test_contract_doc.TestLayoutMatchesDoc.test_event_fields_in_doc_order) ... ok
+test_events_header_table_offsets (test_contract_doc.TestLayoutMatchesDoc.test_events_header_table_offsets) ... ok
+test_lidar_table_offsets_and_sizes (test_contract_doc.TestLayoutMatchesDoc.test_lidar_table_offsets_and_sizes) ... ok
+test_log_constants_in_header_and_doc (test_contract_doc.TestLayoutMatchesDoc.test_log_constants_in_header_and_doc) ... ok
+test_status_table_offsets (test_contract_doc.TestLayoutMatchesDoc.test_status_table_offsets) ... ok
+test_status_v1_prefix_unchanged (test_contract_doc.TestLayoutMatchesDoc.test_status_v1_prefix_unchanged)
+The first 72 bytes keep their version 1 offsets (the doc says so; checked here). ... ok
+test_struct_sizes_in_doc (test_contract_doc.TestLayoutMatchesDoc.test_struct_sizes_in_doc) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 0.247s
+
+OK
+exit=0
+
+$ gcc -std=c11 -Wall -Wextra -Werror -Itarget/include -o build/t11/step1-red/contract_layout5 tests/host/contract_layout5.c
+tests/host/contract_layout5.c:14:10: fatal error: sim_scan.h: No such file or directory
+   14 | #include "sim_scan.h"
+      |          ^~~~~~~~~~~~
+compilation terminated.
+exit=1
+
+$ python3 -I -B docs/evidence/T-11/contract_check.py
+contract_check: docs/device-contract.md at 1dd684d sha256 41b498638d964372109acfcbb4fcdc04f92e0f180d0846733174fe69817bb71a (365 lines)
+contract_check: docs/device-contract.md at e7e3210 lines 366-414 sha256 5b01e3960c573093875ccaf5f8cc05b317bbfabcb45c59959b8e99d744ec6e48
+contract_check: docs/device-contract.md (working tree) sha256 946982884cf4fa9c1d0dbb1f13352487f30303873a3ff8901067560779d70c20 (414 lines)
+V4 FAIL: lines differing from 1dd684d: none; lines 1/41 without the label or unchanged: [1, 41]; line 41 keeps version 4's first words: True
+T07 FAIL: 0 lines start '## Contract version 5'
+CLAUSE FAIL: clauses 59; missing 6; ## Contract version 5: 0 headings; ## Motor command version 2: 0 headings; ## Status version 3: 0 headings; ## Events version 3: 0 headings; ## Scan: `/dev/sim/scan`: 0 headings; ## The mount prefix: 0 headings
+WIDTH FAIL: lines 366-414: over 120 characters, prose ['396:268']; table rows (excepted, R366 item 1) ['383:137', '386:121']
+CONTRACT=FAIL
+exit=1

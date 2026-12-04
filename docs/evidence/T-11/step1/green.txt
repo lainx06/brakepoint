@@ -1,0 +1,187 @@
+T-11 step 1 record green, 2026-12-04T22:24:22Z
+HEAD ebb52d28638e9a45b295e0f78fa4890b09998da7 branch plant-2d
+$ git status --porcelain -- (the step's files)
+ M docs/device-contract.md
+ M target/include/sim_core.h
+ M target/include/sim_motor.h
+ M tests/host/test_contract_doc.py
+?? docs/evidence/T-11/contract_check.py
+?? docs/evidence/T-11/step1/record.sh
+?? target/include/sim_scan.h
+?? tests/host/contract_layout5.c
+?? tests/host/test_contract_v5.py
+$ sha256sum (each input; a missing file says so)
+8d80796efb1d0122642a9c974509a4a0051ca495b94a6cc6d9bb1700985149b2  target/include/sim_motor.h
+c6b9b9b086cbf622c130eb8542d4f64a8c6178af2aa44398f061558a37c1e07c  target/include/sim_scan.h
+6d524be749d21337eab99ecbdfe5637b3bb6dca56f46aa46c19c811dc536abc7  target/include/sim_core.h
+03dd078d7979b335541fe37dd70bf43b7fe4cb8b491bc411f6c3f64dfbcab7b5  docs/device-contract.md
+22f86773e4dc5ce78f0a01dec1a2b318f067ea91b62d66e74902babe13056658  tests/host/contract_layout5.c
+fa9c9d065b3d30da1c3d6c93b1fc39f94087a7d9581c516181f04e570c77d281  tests/host/contract_layout.c
+e7c028745be17227c8e6cbf2c342d34e3242f4cd873caeb10499ac59b9cf9c3a  tests/host/test_contract_v5.py
+92a61b44b06fbc755bd807beeef43751b2d6794f832e69c4b5006f93c94578fc  tests/host/test_contract_doc.py
+e39a4a40999810220e07875f13845ca2473626c2b171b6053d46b0c09b80b925  docs/evidence/T-11/contract_check.py
+cfda8d2deee5320e2364c13a85b485b8049cb700f1ea255a2faab3f71bbf67e9  docs/evidence/T-11/step1/record.sh
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_contract_v5.py
+test_cmd2_table_matches_header (test_contract_v5.TestCmd2.test_cmd2_table_matches_header) ... ok
+test_validation_table_matches_enum (test_contract_v5.TestCmd2.test_validation_table_matches_enum) ... ok
+test_constants_moved_from_the_core (test_contract_v5.TestConstants.test_constants_moved_from_the_core) ... ok
+test_motor_constants_and_dcmds (test_contract_v5.TestConstants.test_motor_constants_and_dcmds) ... ok
+test_event3_and_events3_layout (test_contract_v5.TestEvents3.test_event3_and_events3_layout) ... ok
+test_scan_constants_in_doc (test_contract_v5.TestScan.test_scan_constants_in_doc) ... ok
+test_scan_header_form (test_contract_v5.TestScan.test_scan_header_form) ... ok
+test_scan_table_matches_header (test_contract_v5.TestScan.test_scan_table_matches_header) ... ok
+test_status3_keeps_the_v2_fields (test_contract_v5.TestStatus3.test_status3_keeps_the_v2_fields) ... ok
+test_status3_table_matches_header (test_contract_v5.TestStatus3.test_status3_table_matches_header) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.062s
+
+OK
+exit=0
+
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_contract_doc.py
+test_doc_links_are_qnx_8_docs_only (test_contract_doc.TestConstantsMatchDoc.test_doc_links_are_qnx_8_docs_only) ... ok
+test_doc_names_every_contract_ruling (test_contract_doc.TestConstantsMatchDoc.test_doc_names_every_contract_ruling) ... ok
+test_event_type_values (test_contract_doc.TestConstantsMatchDoc.test_event_type_values) ... ok
+test_f5_and_l3_rules_in_doc (test_contract_doc.TestConstantsMatchDoc.test_f5_and_l3_rules_in_doc) ... ok
+test_fault_values (test_contract_doc.TestConstantsMatchDoc.test_fault_values) ... ok
+test_lidar_constants (test_contract_doc.TestConstantsMatchDoc.test_lidar_constants) ... ok
+test_lidar_errors_in_doc (test_contract_doc.TestConstantsMatchDoc.test_lidar_errors_in_doc) ... ok
+test_log_and_ctl_errors_in_doc (test_contract_doc.TestConstantsMatchDoc.test_log_and_ctl_errors_in_doc) ... ok
+test_log_and_ctl_paths_and_magic (test_contract_doc.TestConstantsMatchDoc.test_log_and_ctl_paths_and_magic) ... ok
+test_log_outcome_values (test_contract_doc.TestConstantsMatchDoc.test_log_outcome_values) ... ok
+test_mode_values (test_contract_doc.TestConstantsMatchDoc.test_mode_values) ... ok
+test_motor_constants (test_contract_doc.TestConstantsMatchDoc.test_motor_constants) ... ok
+test_new_headers_use_no_deprecated_qnx_macro (test_contract_doc.TestConstantsMatchDoc.test_new_headers_use_no_deprecated_qnx_macro)
+Scope 8 (R50, Manifests page): __QNXNTO__ is deprecated; new contract headers don't use it. ... ok
+test_reason_values_and_errnos (test_contract_doc.TestConstantsMatchDoc.test_reason_values_and_errnos) ... ok
+test_state_values (test_contract_doc.TestConstantsMatchDoc.test_state_values) ... ok
+test_v1_timing_constants_are_gone (test_contract_doc.TestConstantsMatchDoc.test_v1_timing_constants_are_gone)
+Contract version 2 has no wall-clock lease and no 5 ms expiry timer (R31a). ... ok
+test_arm_table_offsets_and_sizes (test_contract_doc.TestLayoutMatchesDoc.test_arm_table_offsets_and_sizes) ... ok
+test_command_table_offsets_and_sizes (test_contract_doc.TestLayoutMatchesDoc.test_command_table_offsets_and_sizes) ... ok
+test_event_fields_in_doc_order (test_contract_doc.TestLayoutMatchesDoc.test_event_fields_in_doc_order) ... ok
+test_events_header_table_offsets (test_contract_doc.TestLayoutMatchesDoc.test_events_header_table_offsets) ... ok
+test_lidar_table_offsets_and_sizes (test_contract_doc.TestLayoutMatchesDoc.test_lidar_table_offsets_and_sizes) ... ok
+test_log_constants_in_header_and_doc (test_contract_doc.TestLayoutMatchesDoc.test_log_constants_in_header_and_doc) ... ok
+test_status_table_offsets (test_contract_doc.TestLayoutMatchesDoc.test_status_table_offsets) ... ok
+test_status_v1_prefix_unchanged (test_contract_doc.TestLayoutMatchesDoc.test_status_v1_prefix_unchanged)
+The first 72 bytes keep their version 1 offsets (the doc says so; checked here). ... ok
+test_struct_sizes_in_doc (test_contract_doc.TestLayoutMatchesDoc.test_struct_sizes_in_doc) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 0.248s
+
+OK
+exit=0
+
+$ gcc -std=c11 -Wall -Wextra -Werror -Itarget/include -o build/t11/step1-green/contract_layout5 tests/host/contract_layout5.c
+exit=0
+$ build/t11/step1-green/contract_layout5
+cmd2.magic 0 2
+cmd2.version 2 2
+cmd2.seq 4 4
+cmd2.velocity_mm_s 8 4
+cmd2.yaw_rate_mrad_s 12 4
+status3.struct_version 0 4
+status3.commanded_velocity_mm_s 4 4
+status3.last_accepted_seq 8 4
+status3.state 12 4
+status3.writer_connected 16 4
+status3.last_reject_reason 20 4
+status3.accepted 24 8
+status3.rejected 32 8
+status3.expired 40 8
+status3.disconnected 48 8
+status3.last_accept_ns 56 8
+status3.last_state_change_ns 64 8
+status3.tick 72 8
+status3.last_accept_tick 80 8
+status3.last_state_change_tick 88 8
+status3.last_write_prio 96 4
+status3.mode 100 4
+status3.cmd_w_mrad_s 104 4
+status3.w 108 4
+status3.heading 112 4
+status3.plant 116 4
+status3.y_um 120 8
+status3.wmax_mrad_s 128 4
+status3.accel_mm_s2 132 4
+status3.brake_mm_s2 136 4
+status3.age_max_ticks 140 4
+status3.yaw_accel_mrad_s2 144 4
+status3.reserved 148 4
+event3.t_ns 0 8
+event3.tick 8 8
+event3.type 16 4
+event3.seq 20 4
+event3.velocity_mm_s 24 4
+event3.reason 28 4
+event3.yaw_rate_mrad_s 32 4
+event3.reserved 36 4
+events3.total 0 8
+events3.count 8 4
+events3.struct_version 12 4
+events3.ev 16 2560
+scan.magic 0 2
+scan.version 2 2
+scan.valid 4 4
+scan.measured_tick 8 8
+scan.beams 16 2
+scan.reserved 18 2
+scan.bearing0 20 4
+scan.step 24 4
+scan.range_mm 28 132
+sizeof cmd2 16
+sizeof status3 152
+sizeof event3 40
+sizeof events3 2576
+sizeof scan 160
+const SIM_MOTOR_VERSION2 2
+const SIM_MOTOR_STRUCT_VERSION3 3
+const SIM_MOTOR_WMAX 2000
+const SIM_MOTOR_REASON_YAW 7
+const SIM_SCAN_MAGIC 21331
+const SIM_SCAN_VERSION 1
+const SIM_SCAN_BEAMS 33
+const SIM_SCAN_BEARING0 -536870912
+const SIM_SCAN_STEP 33554432
+exit=0
+87e3c8a7a9471f37de9881f47f8556d9385b33ffb88194c97810d48067e1e842  build/t11/step1-green/contract_layout5
+
+$ python3 -I -B docs/evidence/T-11/contract_check.py
+contract_check: docs/device-contract.md at 1dd684d sha256 41b498638d964372109acfcbb4fcdc04f92e0f180d0846733174fe69817bb71a (365 lines)
+contract_check: docs/device-contract.md at e7e3210 lines 366-414 sha256 5b01e3960c573093875ccaf5f8cc05b317bbfabcb45c59959b8e99d744ec6e48
+contract_check: docs/device-contract.md (working tree) sha256 03dd078d7979b335541fe37dd70bf43b7fe4cb8b491bc411f6c3f64dfbcab7b5 (547 lines)
+V4 PASS: lines differing from 1dd684d: none; lines 1/41 without the label or unchanged: none; line 41 keeps version 4's first words: True
+T07 PASS: lines 366-417 against e7e3210 lines 366-414 (white space folded): equal
+CLAUSE PASS: clauses 59; missing 0
+WIDTH PASS: lines 366-547: over 120 characters, prose none; table rows (excepted, R366 item 1) ['383:137', '386:121']
+CONTRACT=PASS
+exit=0
+
+$ python3 -I -B docs/evidence/T-11/contract_check.py --planted
+contract_check: docs/device-contract.md at 1dd684d sha256 41b498638d964372109acfcbb4fcdc04f92e0f180d0846733174fe69817bb71a (365 lines)
+contract_check: docs/device-contract.md at e7e3210 lines 366-414 sha256 5b01e3960c573093875ccaf5f8cc05b317bbfabcb45c59959b8e99d744ec6e48
+contract_check: docs/device-contract.md (working tree) sha256 03dd078d7979b335541fe37dd70bf43b7fe4cb8b491bc411f6c3f64dfbcab7b5 (547 lines)
+clean: V4 PASS: lines differing from 1dd684d: none; lines 1/41 without the label or unchanged: none; line 41 keeps version 4's first words: True
+clean: T07 PASS: lines 366-417 against e7e3210 lines 366-414 (white space folded): equal
+clean: CLAUSE PASS: clauses 59; missing 0
+clean: WIDTH PASS: lines 366-547: over 120 characters, prose none; table rows (excepted, R366 item 1) ['383:137', '386:121']
+planted v4word: expected V4 FAIL only; failed ['V4']: AS-EXPECTED
+  V4 FAIL: lines differing from 1dd684d: [100]; lines 1/41 without the label or unchanged: none; line 41 keeps version 4's first words: True
+planted v41: expected V4 FAIL only; failed ['V4']: AS-EXPECTED
+  V4 FAIL: lines differing from 1dd684d: none; lines 1/41 without the label or unchanged: [41]; line 41 keeps version 4's first words: True
+planted t07word: expected T07 FAIL only; failed ['T07']: AS-EXPECTED
+  T07 FAIL: lines 366-417 against e7e3210 lines 366-414 (white space folded): first different word 402: 'all virtual CPUs at' against 'both virtual CPUs at'
+planted clause: expected CLAUSE FAIL only; failed ['CLAUSE']: AS-EXPECTED
+  CLAUSE FAIL: clauses 59; missing 1; ## The mount prefix: "The lab's security policy names the default prefix's paths only"
+planted heading: expected CLAUSE FAIL only; failed ['CLAUSE']: AS-EXPECTED
+  CLAUSE FAIL: clauses 59; missing 1; ## Scan: `/dev/sim/scan`: heading without 'new in v5'
+planted width: expected WIDTH FAIL only; failed ['WIDTH']: AS-EXPECTED
+  WIDTH FAIL: lines 366-548: over 120 characters, prose ['548:121']; table rows (excepted, R366 item 1) ['383:137', '386:121']
+PLANTED=PASS
+exit=0
