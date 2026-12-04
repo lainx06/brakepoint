@@ -233,3 +233,14 @@
   from the ruling before step 1.
 - A card id must match `locks/card`'s pattern (`T-[0-9]{2}[a-z]?`, checker/check.py and the tests) before the card's
   first suite: a lead-chosen working title is not an id (R353).
+
+## Lessons from T-16 (R360)
+- A pass condition for "a catch moved" compares the catching check's result on both sides, not whether the inputs
+  reach the changed line (T-16 mutant_moves run 1).
+- Run every later step's check on a file before the commit that freezes it: the rules map, a step-2 check, found an
+  uncited subsection before `target/` froze (T-16 step 1).
+- A close script is written from the plan's section for it, not from the previous card's script (T-16 paths_check).
+- In a builder session, WORKFLOW's baseline gate command is refused by the removal guard (`rm -rf` in `bash -c`) and
+  the gate refuses a copy inside the tree: put the copy in a fixed folder under TMPDIR, without the removal, and check
+  its sha256 against the committed file (T-16, R360).
+- List a header's anchored test literals by script before planning a change to that header (T-16 stop 1, R358).
