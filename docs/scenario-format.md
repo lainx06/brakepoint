@@ -236,6 +236,76 @@ in place of the refusal as an unknown key that the first paragraph of this secti
 - HAM's settings live in `/data/crashlab/ham.conf` (the image's copy of `target/image/ham.conf`), never in the
   scenario.
 
+**The 2D keys (T-17; R361 items 1 and 2; spec D7.1, D7.7, D1.4, D1.7, D1.11, D1.12; new in v5).** From T-17 the
+seven keys below are read as this paragraph says, in place of the refusal as an unknown key that the first paragraph
+of this section describes (T-07's text). A file with any of them is a **2D file** and runs by "The 2D plant (new in
+v5)" below; a file with none is a 1D file, read and printed as above, byte for byte. Numbers have the form of "File
+format" (decimal, no sign, no leading zeros); lengths are in mm. Each key is new in v5.
+- `robot_start_y_mm`: 0 .. 100000, default 0; the front centre's y at tick 0 ("The state").
+- `robot_heading_mdeg`: 0 .. 359999, default 0; the heading at tick 0 in millidegrees, counter-clockwise from the
+  x axis, turned into a binary angle as "The state" says.
+- `person_y_mm`: 0 .. 100000, default 0; the y of the person's centre (its x is `person_x_mm`).
+- `person_radius_mm`: 0 .. 1000, default 0 (a point person); the person's radius R ("Footprint and contact").
+- `yaw_accel_mrad_s2`: 100 .. 20000, a multiple of 100, default 4000 (the standard value); A of "Yaw".
+- `obstacle=<x1>,<y1>,<x2>,<y2>,...`: one obstacle, 3 to 6 vertices of two numbers each (6 to 12 numbers, one comma
+  between each two, nothing else), each number 0 .. 100000, counter-clockwise and convex (below). The key may
+  repeat, up to 16 lines: the one exception to the rule of "File format" that a key appears at most once (D7.7).
+  The obstacles' ids are 1, 2, ... in file order. Default: no obstacle.
+- `goal=<x1>,<y1>,<x2>,<y2>`: the goal region of "The goal", four numbers 0 .. 100000 with `x1 < x2` and `y1 < y2`.
+  Required in every 2D file (D1.7), so a 1D file never has one.
+
+The checks, each refusal with its reason word on stderr (exit 2, before any device is attached, as above). Each line
+is checked when it is read, in file order, after the line rules of "File format":
+- a repeated key other than `obstacle` is refused as every repeated key is (duplicate key);
+- the 17th `obstacle` line: `too_many_obstacles`;
+- `robot_start_y_mm` or `person_y_mm` not a number 0 .. 100000: `position_out_of_range`;
+- `robot_heading_mdeg` not a number 0 .. 359999: `heading_out_of_range`;
+- `person_radius_mm` not a number 0 .. 1000: `radius_out_of_range`;
+- `yaw_accel_mrad_s2` not a multiple of 100 in 100 .. 20000: `yaw_accel_out_of_range`;
+- `obstacle` not 6 to 12 numbers, an even count, each 0 .. 100000: `obstacle_out_of_range`; then the turn test
+  below: `obstacle_clockwise` or `obstacle_not_convex`;
+- `goal` not four numbers 0 .. 100000: `goal_out_of_range`; `x1 >= x2` or `y1 >= y2`: `goal_out_of_order`.
+After the last line, after the file checks above (missing keys, OR8, OR6, OR4, OR5 and F8's):
+- OR8 covers these keys too: any of them in a file with no `contract_version`, or with `contract_version=4`, is
+  refused (`v5_key_in_v4_file`), naming the first such key in this section's order (the table, then this list);
+- last, a 2D file with no `goal` line is refused (`missing_goal`).
+
+**The turn test, in integers.** For an obstacle with vertices V_0 .. V_(n−1) in file order (mm; after V_(n−1) comes
+V_0), let `cross(j, i) = (x_(j+1) − x_j) × (y_i − y_j) − (y_(j+1) − y_j) × (x_i − x_j)` for each edge j and each vertex
+i other than V_j and V_(j+1). The obstacle is accepted when every `cross(j, i)` is above 0: every other vertex lies
+strictly to the left of every edge, so the polygon is convex and counter-clockwise. A vertex on the line of an edge
+(collinear vertices, a repeated vertex) is refused. When every `cross(j, i)` is below 0 the polygon is convex but
+clockwise (`obstacle_clockwise`); otherwise it is `obstacle_not_convex`. Each product is at most 10^10 in magnitude,
+so `int64` holds every value.
+
+**The SCENARIO line of a 2D file.** After `contract_version=5` and the F6, F7 and F8 keys the file declares (as
+above), and before the constants, it carries `plant=2d`, then the five number keys in the list's order, each always
+printed (its default when the file leaves it out), then one `obstacle=...` per obstacle in id order, then `goal=...`;
+an obstacle's and the goal's numbers are printed as parsed, which is the file's text. After `lease_ticks` come two
+more constants, `robot_width_mm=500 wmax_mrad_s=2000` (`SIM_ROBOT_WIDTH_MM` and `SIM_MOTOR_WMAX`, "Constants" below).
+`docs/trace-format.md`, "The 2D form", gives the whole line. A 2D file of the largest kind (16 obstacles of 6
+vertices) is under 2000 bytes, inside the 4096-byte limit of "File format"; the 16384-byte limit that spec D7.4 gives
+contract-5 files is not built yet (T-11).
+
+Example (a 2D file):
+```
+# an aisle along y = 50 m, a shelf 3 m to the right of it, a person 3 m to the left; the goal 50 m ahead
+name=d-aisle
+ticks_total=3000
+robot_start_mm=10000
+person_x_mm=40000
+person_appear_tick=100
+lidar_latency_ticks=2
+accel_mm_s2=1000
+brake_mm_s2=2000
+contract_version=5
+robot_start_y_mm=50000
+person_y_mm=53000
+person_radius_mm=250
+obstacle=30000,46000,34000,46000,34000,47000,30000,47000
+goal=60000,45000,65000,55000
+```
+
 ### What F7 means on the lab's two virtual CPUs (T-07; R326 item 6; `F7.m2=KEPT`)
 In emulation, under the block's assumptions (`docs/evidence/T-07/readout/readout.md`: QEMU 8.2.2, TCG, two virtual
 CPUs, 1 GiB, no `-icount`; the guest's `CLOCK_MONOTONIC`; tick 10 ms; `tracelogger` at priority 34 in the traced

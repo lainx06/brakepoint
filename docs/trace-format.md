@@ -574,3 +574,78 @@ HAMLAUNCH pid=<n> ppid=<n> mono_ns=<n> type0=<name> setgid=<step> setuid=<step> 
 ```
 A step is `ok`, `failed:<errno>` or `none` (not reached). If the exec returns, one more line, `HAMLAUNCH_EXEC
 pid=<n> errno=<n>`, and the launcher exits 2.
+
+## The 2D form (T-17; R361 items 1 and 2; spec D8.1 (a), D8.2 (a), D8.7 (a); new in v5)
+A run of a 2D scenario file (`docs/scenario-format.md`, "Keys new in v5": a file with any 2D key) prints its section
+in the T-07 form above, with five line kinds in their 2D form: SCENARIO, LAUNCH, TRACE, CONTACT and ACCEPT. Every
+other line keeps the form given above: REPLAY, STALL, CYCLE, WRITER, CLIENT, LOG, DENIED, FAULT (F1 keeps
+`person_x_mm` only) and SUMMARY (its `contact` is the first contact tick, of the person or an obstacle; it counts no
+CONTACT line). A 1D file's run prints every line as above, byte for byte. A section holds one form: a 2D section
+with a 1D TRACE, CONTACT or ACCEPT line, or a 1D section with a 2D one, is malformed. The readers learn this form in
+T-12 (R361 item 3); until then no 2D run is published or judged. New in v5.
+
+**SCENARIO.** `SCENARIO sha256=<hex> file=<basename>`, the 1D keys, `contract_version=5` and the declared F6, F7 and
+F8 keys as above, then the 2D part, the constants, two 2D constants and the mode, each piece after one space:
+```
+plant=2d robot_start_y_mm=<n> robot_heading_mdeg=<n> person_y_mm=<n> person_radius_mm=<n> yaw_accel_mrad_s2=<n>
+obstacle=<x1>,<y1>,...,<xn>,<yn>        (one per obstacle, in id order; none when the file has none)
+goal=<x1>,<y1>,<x2>,<y2>
+robot_length_mm=600 vmax_mm_s=2000 lidar_max_mm=10000 tick_ns=10000000 lease_ticks=10
+robot_width_mm=500 wmax_mrad_s=2000 mode=<live|replay>
+```
+These pieces are one line in the record. Every 2D key is printed, its default when the file leaves it out; the
+numbers of an obstacle and of the goal are printed as parsed, so they equal the file's text. With 16 obstacles of 6
+vertices and every field at its widest, the keys and constants are 2125 characters (`plan_arith.txt` in
+`docs/evidence/T-17/`); the whole line adds the hash, the file name and the mode.
+
+**LAUNCH.** `LAUNCH prefix=/dev/sim contract=5 plant=2d`: `plant=2d` in place of `1d` (spec D8.7 (a)). A 2D file is
+always under contract 5.
+
+**TRACE** (spec D8.2 (a)): the 1D line's fields up to `contact`, then the 2D fields, then `wall_ns`, still last; 50
+fields after the word TRACE, in one line:
+```
+TRACE <tick> <x_um> <v_um_s> <cmd_mm_s> <state> <range_true_mm> <range_rep_mm> <rep_tick> <rep_valid> <person>
+      <contact> <y_um> <heading> <w> <cmd_w_mrad_s> <goal> <beam_0> <beam_1> ... <beam_32> <wall_ns>
+```
+The fields, from `docs/scenario-format.md`, "The 2D plant (new in v5)":
+- `x_um`, `v_um_s`: the front centre's x and the speed along the heading. `cmd_mm_s`, `state`, `rep_tick`,
+  `rep_valid`, `person` and `wall_ns`: as in 1D. `contact`: 1 from the first contact tick on (the person or any
+  obstacle).
+- `range_true_mm`: beam 16 of the true scan; `range_rep_mm`: beam 16 of the reported scan (the v1 lidar reading).
+- `y_um`: the front centre's y.
+- `heading`: θ, the heading as a binary angle, 0 .. 4294967295 (2^32 units per turn, counter-clockwise from the x
+  axis; 1073741824 is a quarter turn).
+- `w`: the yaw rate in binary-angle units per second, signed, counter-clockwise positive (a multiple of 200).
+- `cmd_w_mrad_s`: the commanded yaw rate in mrad/s after the tick's lease check, signed.
+- `goal`: 1 from the goal's first tick on, else 0.
+- `beam_0` .. `beam_32`: the reported scan's 33 ranges in mm, 0 .. 10000, beam 0 first (45° to the right of the
+  heading): every range 10000 while the scan is invalid, and the held scan during F6 ("The scan").
+
+**CONTACT** (spec D8.1 (a)): one line per contact record ("Footprint and contact"), at the record's tick, in the
+place of the 1D CONTACT line (after the tick's CYCLE line): the person's first, then obstacles in id order.
+```
+CONTACT <tick> with=<person|id> x_um=<n> y_um=<n> heading=<n>
+```
+- `with`: `person`, or the obstacle's id, 1 .. 16 (its place in the file's order).
+- `x_um`, `y_um`, `heading`: the robot's front centre and heading at that tick, as on the tick's TRACE line.
+- A run has at most 17. The first is at the contact tick; several can share a tick, and a later one can come after
+  it, since the robot is held still but the person can appear on it.
+
+**ACCEPT** (positional, as the 1D line):
+```
+ACCEPT <tick> <seq> <velocity_mm_s> <yaw_rate_mrad_s>
+```
+- `yaw_rate_mrad_s`: the accepted command's yaw rate in mrad/s, signed; 0 for a contract-1 command (12 bytes, no yaw
+  rate), the only kind a controller can send before the motor command of T-11.
+- It is accept-log input. The accept log of a 2D section holds this form; the core's accept-log parser takes it
+  only with a 2D scenario file and the 1D form only with a 1D file (anything else is a malformed line, rc 2). The
+  yaw rate's magnitude must be at most 9999 there, as the velocity's; a yaw rate the motor refuses (above 2000 in
+  magnitude, reason 7 `YAW`) stops the replay with rc 4, as any refused entry does.
+- The extraction pattern of "Accept log and replay" is unchanged. The determinism claim holds as written, with the
+  2D TRACE fields, every 2D CONTACT line and the 2D ACCEPT lines in it, and LAUNCH compared as in the T-07 form.
+
+**Memory and serial cost** (arithmetic, `docs/evidence/T-17/plan_arith.txt`; estimates until the first QNX 2D run
+measures them, T-11): a 2D run keeps 296 more bytes of record memory per tick (the full scan's record; 17760296 bytes
+for 60000 ticks) and prints a TRACE line of about 300 characters (330 at most with a 13-digit `wall_ns`). simd
+refuses a 2D run whose record memory it cannot allocate as it refuses a 1D one (`simd: out of memory for the trace`,
+exit 1, before any device is attached). A 1D run allocates and prints as before.

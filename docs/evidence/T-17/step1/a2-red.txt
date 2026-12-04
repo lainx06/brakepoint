@@ -1,0 +1,12 @@
+command: env -i PATH=/usr/bin:/bin HOME="$HOME" python3 -I -B docs/evidence/T-17/a2_docs.py
+A2: ruled text from docs/evidence/T-17/plan.md at 14c29cf53e5c; old documents at 44774f62ca0c; new documents from working tree
+  ruled block: 70 lines, sha256 e0176b7371a899fee833c6fae30882a9633501d228fb8073b233101d87bb937a
+  old 406 lines; new sha256 e2d3ed5f82769e8653937a27d04740ff80981057383ee82b5baa37e38c8c7c7c
+docs/scenario-format.md: DIFFERENT (406 lines, 476 expected); first difference at line 239: got "### What F7 means on the lab's two virtual CPUs (T-07; R326 item 6; `F7.m2=KEPT`)", expected '**The 2D keys (T-17; R361 items 1 and 2; spec D7.1, D7.7, D1.4, D1.7, D1.11, D1.12; new in v5).** From T-17 the'
+  added lines over 120 characters: none
+  ruled block: 75 lines, sha256 7cf7070fcea376fc0a824cc6718a4143f262fb6649d7ee0b3b56a6a7e3f9ea52
+  old 576 lines; new sha256 a5b9177b054575d98051a04ba46675d64a95f8d89dfa926c0cf2bd001df94df6
+docs/trace-format.md: DIFFERENT (576 lines, 651 expected); first difference at line 577: got None, expected ''
+  added lines over 120 characters: none
+A2=FAIL
+exit=0

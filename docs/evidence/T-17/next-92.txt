@@ -1,0 +1,19 @@
+number: 92
+date: 2026-12-04
+Card T-17 (docs/tasks/T-17.md, with R361 and the plan ruling R362). Builder: Opus 5.5 / xhigh, the same session or a
+fresh one (compgen check first). HEAD is the owner's commit of R362 on plant-2d. After a compaction, re-read this
+NEXT's copy, the card's rulings and the resume note before the next step (R339). R317 item 3: copy this NEXT verbatim
+into docs/evidence/T-17/next-92.txt in your next commit.
+1. Check `git branch --show-current` prints plant-2d, master is 2ac2596 and HEAD is the owner's R362 commit. Read R362.
+2. Do plan section 8's steps 1 and 2 as R362 rules them, one commit each, by explicit path on plant-2d, after
+   `make host-test` and `make hero-test` exit 0 (R305; R311).
+3. At plan step 3, stop for the owner's QNX compile: write the owner's commands (a separate Ubuntu terminal, the
+   repository root: `. ~/qnx800/qnxsdp-env.sh`, `unset MAKEFLAGS`, then `make target > build/t17/qnx-compile.txt
+   2>&1; echo "exit=$?" >> build/t17/qnx-compile.txt`) in your hand-off message, hand off the last committed file, and
+   wait. Do not touch target/ after plan step 2's commit.
+4. If any result differs from the plan (a C-model disagreement, a 1D byte that moves, an identity that no longer
+   passes), commit what is done, write the facts to docs/evidence/T-17/stop-<step>.md, hand it off and stop. Never
+   change a ruled rule, sim_model.py's plant rules or a test's expectation (other than R362 item 10's) to make a check
+   pass.
+If the context nears full or the 23:40 warning comes, stop at the next committed point and hand off the last committed
+file (R218, R336).
