@@ -244,3 +244,14 @@
   the gate refuses a copy inside the tree: put the copy in a fixed folder under TMPDIR, without the removal, and check
   its sha256 against the committed file (T-16, R360).
 - List a header's anchored test literals by script before planning a change to that header (T-16 stop 1, R358).
+
+## Lessons from T-17 (R364)
+- A seed whose path a broader rule also refuses shows nothing about its own rule: check the rule's own reason among
+  those printed, and plant the rule's removal once (T-17 paths_check).
+- A record names its script's sha256: rewrap or reformat an evidence script before its recorded run, never after
+  (T-17 close).
+- A record maker writes every environment value it is given as its name, TMPDIR's as well as HOME's: TMPDIR holds a
+  temporary path (T-17 close).
+- When a NEXT describes a committed mutant in other words than its definition, keep the definition and run the
+  described change once as information; report both (T-17 m-p4).
+- A record must never state a value that was not kept: print no line rather than a placeholder value (R363).
