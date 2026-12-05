@@ -102,6 +102,7 @@
 #include "lab_fd.h"
 #include "run_faults.h"
 #include "run_launch.h"
+#include "run_snapshot.h"
 #include "ham_conf.h"
 #include "lab_spawn.h"
 
@@ -435,6 +436,7 @@ static int start_child(pid_t *pid, const char *path, char *const argv[], int out
     want.policy = SCHED_RR;
     want.priority = CHILD_PRIO;
     want.type_wanted = restricted && type != NULL;
+    want.type_name = type;   /* T-11 (R352 D) */
     want.enforced = lab_pol.enforced;
     if (bad == NULL && lab_spawn_readback(&at, &want, &bad) != 0) {   /* bad names the attribute */
         fprintf(stderr, "runner: spawn attribute %s does not read back as set\n", bad);
@@ -503,6 +505,7 @@ static int start_hog(pid_t *pid, const char *path, char *const argv[], int out_f
     hw.policy = SCHED_RR;
     hw.priority = CHILD_PRIO;
     hw.type_wanted = 1;
+    hw.type_name = LAB_HOG_TYPE;   /* T-11 (R352 D) */
     hw.enforced = lab_pol.enforced;
     if (hbad == NULL && lab_spawn_readback(&at, &hw, &hbad) != 0) {   /* hbad names the attribute */
         fprintf(stderr, "runner: spawn attribute %s does not read back as set\n", hbad);
@@ -760,6 +763,11 @@ int main(int argc, char **argv)
     int give_simd_pid;
     char scen_sha[65], ctl_sha[65], simd_sha[65];
     char *scen_text = NULL;
+    size_t scen_len = 0;              /* T-11 (R333 A2): the bytes read once, checked, then the snapshot */
+    char scen_why[256];
+    char snap[512];                   /* T-11: <out>/snap.<label>/<basename>, simd's --scenario */
+    const char *snap_why = "";
+    int launch_overflow = 0;          /* T-11 (R352 E1): a launcher listing over LAUNCH_MAX */
     char **cargv;
     int nargs = 0;
     int first_arg = argc;
@@ -848,9 +856,17 @@ int main(int argc, char **argv)
         }
     }
     nargs = argc - first_arg;
-    if (hash_file(scen, scen_sha, &scen_text) != 0 || hash_file(ctl, ctl_sha, NULL) != 0 ||
-        hash_file(simd, simd_sha, NULL) != 0) {
+    scen_text = run_read_head(scen, RF_SCENARIO_V5_MAX_BYTES + 1u, &scen_len);   /* T-11 (R333 A2): one read */
+    if (scen_text == NULL || hash_file(ctl, ctl_sha, NULL) != 0 || hash_file(simd, simd_sha, NULL) != 0) {
         return usage("cannot read the scenario, the controller or simd");
+    }
+    sim_sha256_hex(scen_text, scen_len, scen_sha);
+    if (rf_scenario_check(scen_text, scen_len, scen_why, sizeof scen_why) != 0) {   /* T-11: simd's rules and reasons */
+        char refused[300];
+
+        snprintf(refused, sizeof refused, "scenario refused: %s", scen_why);
+        free(scen_text);
+        return usage(refused);
     }
     ticks = ticks_total_of(scen_text);
     if (rf_read_f7(scen_text, &f7, f7why, sizeof f7why) != 0) {   /* T-07: before anything starts */
@@ -861,7 +877,6 @@ int main(int argc, char **argv)
         free(scen_text);
         return usage(f8why);
     }
-    free(scen_text);
     {   /* T-07b (R328 item 3): D7.2, F8 never with F2 or F3 */
         const char *d72f8 = rf_f8_alone(argc, argv, f8.declared);
 
@@ -913,6 +928,12 @@ int main(int argc, char **argv)
         close(info);
     }
 
+    if (run_snapshot(out, label, base_name(scen), scen_text, scen_len, snap, sizeof snap, &snap_why) != 0) {
+        fprintf(stderr, "runner: the scenario's snapshot in %s: %s (errno %d)\n", out, snap_why, errno);   /* T-11 */
+        free(scen_text);
+        return 1;
+    }
+    free(scen_text);
     trace_fd = open_out(out, "simd", label, "trace");
     err_fd = open_out(out, "simd", label, "err");
     cout_fd = open_out(out, "controller", label, "txt");
@@ -927,7 +948,7 @@ int main(int argc, char **argv)
         return usage("the image enforces a policy but libsecpol gives no type setter (R333 F1)");
     }
     {
-        char *sargv[] = { (char *)simd, "--scenario", (char *)scen, "--label", (char *)label, NULL };
+        char *sargv[] = { (char *)simd, "--scenario", snap, "--label", (char *)label, NULL };   /* T-11: the snapshot */
 
         int ssc = start_child(&simd_pid, simd, sargv, trace_fd, err_fd, 0, 0, NULL);   /* simd is never restricted */
 
@@ -1234,6 +1255,7 @@ stop:
         detach_rc = run_ham_setup("detach", label, -1, out);
         nlaunch1 = launch_list(hc.launch_records, launch1, LAUNCH_MAX);
         nrestarted = launch_restarted(hc.launch_records, launch0, nlaunch0, launch1, nlaunch1, restarted);
+        launch_overflow = launch_overflowed(nlaunch0, nlaunch1);   /* T-11 (R352 E1) */
         restarted_killed = nrestarted > 0;
         for (int i = 0; i < nrestarted; i++) {   /* HAM's group and session: the group kill below misses it */
             restarted_killed = kill(restarted[i], SIGKILL) == 0 && restarted_killed;
@@ -1313,6 +1335,9 @@ stop:
     if (rc == 0 && (!simd_done || !WIFEXITED(simd_status) || WEXITSTATUS(simd_status) != 0)) {
         rc = 4;
     }
+    if (rc == 0 && launch_overflow) {   /* T-11 (R352 E1, R366 item 8): the cleanup is incomplete */
+        rc = 9;
+    }
 
 report:
     printf("=== CRASHLAB BEGIN runner.%s\n", label);
@@ -1350,7 +1375,9 @@ report:
         } else {
             printf(" detach_rc=%d", detach_rc);
         }
-        if (nrestarted == 0) {
+        if (launch_overflow) {   /* T-11 (R352 E1) */
+            printf(" restarted_pid=overflow restarted_killed=%d", restarted_killed);
+        } else if (nrestarted == 0) {
             printf(" restarted_pid=none restarted_killed=none");
         } else if (nrestarted == 1) {
             printf(" restarted_pid=%d restarted_killed=%d", (int)restarted[0], restarted_killed);
@@ -1410,7 +1437,9 @@ report:
     }
     printf(" timeout=%d", timeout);
     if (f8.declared) {   /* T-07b (Q-D3): EXIT's two fields, on F8 rows only */
-        if (nrestarted == 0) {
+        if (launch_overflow) {   /* T-11 (R352 E1) */
+            printf(" restarted_pid=overflow restarted_gone=%d", restarted_gone);
+        } else if (nrestarted == 0) {
             printf(" restarted_pid=none restarted_gone=none");
         } else if (nrestarted == 1) {
             printf(" restarted_pid=%d restarted_gone=%d", (int)restarted[0], restarted_gone);

@@ -34,8 +34,11 @@ RUNNER = os.path.join(REPO, "target", "runner", "runner.c")
 # T-11 (R366, plan Q-P5 "R352 E1"; the stated reason for the added header): run_launch.h, the reader of HAM's launcher
 # records moved out of runner.c (dirent.h, stdio.h, string.h, sys/types.h and run_faults.h, no simulator code;
 # tests/host/test_t11_launch.py checks its includes)
+# T-11 step 3b (R366, plan Q-P5 "The snapshot"; the stated reason for the added header): run_snapshot.h, the runner's
+# one read of the scenario and its snapshot for simd (POSIX calls only, no simulator code;
+# tests/host/test_t11_snapshot.py checks its includes)
 ALLOWED = {"sim_ctl.h", "sim_log.h", "sim_lidar.h", "sim_motor.h", "sim_sha256.h", "lab_fd.h", "run_faults.h",
-           "ham_conf.h", "lab_spawn.h", "run_launch.h"}
+           "ham_conf.h", "lab_spawn.h", "run_launch.h", "run_snapshot.h"}
 SIMD_KINDS = ("SCENARIO", "REPLAY", "STALL", "TRACE", "CONTACT", "WRITER", "ACCEPT", "LOG", "FAULT", "SUMMARY")
 
 

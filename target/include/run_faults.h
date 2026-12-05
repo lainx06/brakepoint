@@ -16,6 +16,8 @@
  *     the key without contract_version=5 (OR8; stricter than F7's reader, simd refuses such a file anyway) are
  *     refused.
  *   - rf_f8_alone (T-07b, R328 item 3): F8 cannot share a row with F2 or F3, all three acting on the controller.
+ *   - rf_scenario_check (T-11, R333 A1, R352 B1-B4): every file-level rule and every F6, F7 and F8 key rule of
+ *     simd's parser, with its reason text, on the bytes the runner read; the runner runs it before rf_read_f7.
  * tests/host/run_faults_host.c drives them on the host (tests/host/test_run_faults.py).
  */
 #ifndef RUN_FAULTS_H
@@ -203,6 +205,301 @@ static inline const char *rf_f8_alone(int argc, char *const argv[], int f8_decla
         }
     }
     return NULL;
+}
+
+/* T-11 (plan Q-P5; R333 A1, A2; R352 B1-B4; R366): the runner's own reading of the scenario's file-level rules and
+ * its F6, F7 and F8 key rules, in sim_scenario_parse's order and with its reason texts (target/include/sim_scenario.h;
+ * the runner never includes simd's rules, tests/host/test_runner_source.py), with the grammar of ticks_total and
+ * contract_version those rules need. rf_key_names is a copy of sim_key_names (tests/host/test_t11_reader.py compares
+ * the two lists). Every other key is read by name only: a file whose only fault is in such a key's value (or in
+ * person_appear_tick or f4_at_tick against ticks_total) is left to simd, which refuses it before it attaches a
+ * device. RF_SCENARIO_CHECK names the check for tests/host/run_reader_host.c, which builds against the header before
+ * and after T-11. */
+#define RF_SCENARIO_CHECK 1
+#define RF_SCENARIO_MAX_BYTES 4096u       /* sim_scenario.h's SIM_SCENARIO_MAX_BYTES */
+#define RF_SCENARIO_V5_MAX_BYTES 16384u   /* SIM_SCENARIO_V5_MAX_BYTES (D7.4 (a)) */
+#define RF_LINE_MAX 120u                  /* SIM_LINE_MAX (OR12) */
+#define RF_TICKS_MAX 60000u               /* SIM_TICKS_MAX */
+#define RF_F7_PRIO_MAX 63u                /* SIM_F7_PRIO_MAX (OR5) */
+#define RF_F7_THREADS_MAX 2u              /* SIM_F7_THREADS_MAX (OR5) */
+#define RF_SPAN_TO_END 0xFFFFFFFEu        /* SIM_TICKS_TO_END: f6_ticks=none or f7_ticks=none */
+
+enum rf_key {
+    RF_K_NAME, RF_K_TICKS, RF_K_START, RF_K_PERSON_X, RF_K_APPEAR, RF_K_LATENCY, RF_K_ACCEL, RF_K_BRAKE,
+    RF_K_LOG_LATENCY, RF_K_F4,
+    RF_K_CONTRACT, RF_K_F6_AT, RF_K_F6_VARIANT, RF_K_F6_TICKS,
+    RF_K_F7_AT, RF_K_F7_TICKS, RF_K_F7_PRIO, RF_K_F7_THREADS,
+    RF_K_F8_AT,
+    RF_K_START_Y, RF_K_HEADING, RF_K_PERSON_Y, RF_K_RADIUS, RF_K_YAW_ACCEL, RF_K_OBSTACLE, RF_K_GOAL,
+    RF_K_COUNT
+};
+
+static const char *const rf_key_names[RF_K_COUNT] = {
+    "name", "ticks_total", "robot_start_mm", "person_x_mm", "person_appear_tick", "lidar_latency_ticks",
+    "accel_mm_s2", "brake_mm_s2", "log_latency_ticks", "f4_at_tick",
+    "contract_version", "f6_at_tick", "f6_variant", "f6_ticks", "f7_at_tick", "f7_ticks", "f7_priority", "f7_threads",
+    "f8_at_tick",
+    "robot_start_y_mm", "robot_heading_mdeg", "person_y_mm", "person_radius_mm", "yaw_accel_mrad_s2", "obstacle", "goal"
+};
+
+/* sim_parse_uint's grammar: decimal "0" or [1-9][0-9]* in s[0 .. n), 10 digits at most, at most max. */
+static inline int rf_uint(const char *s, size_t n, unsigned max, unsigned *out)
+{
+    unsigned long long v = 0;
+
+    if (n == 0 || n > 10 || (s[0] == '0' && n > 1)) {
+        return 0;
+    }
+    for (size_t i = 0; i < n; i++) {
+        if (s[i] < '0' || s[i] > '9') {
+            return 0;
+        }
+        v = v * 10u + (unsigned long long)(s[i] - '0');
+    }
+    if (v > max) {
+        return 0;
+    }
+    *out = (unsigned)v;
+    return 1;
+}
+
+/* sim_parse_ticks_or_none's grammar: 1 .. RF_TICKS_MAX, or none (RF_SPAN_TO_END). */
+static inline int rf_ticks_or_none(const char *s, size_t n, unsigned *out)
+{
+    if (n == 4 && memcmp(s, "none", 4) == 0) {
+        *out = RF_SPAN_TO_END;
+        return 1;
+    }
+    return rf_uint(s, n, RF_TICKS_MAX, out) && *out >= 1u;
+}
+
+/* sim_fault_span_ok: at 1 .. total - 1; ticks (a number) at most total and at + ticks at most total. */
+static inline int rf_span_ok(unsigned at, unsigned ticks, unsigned total)
+{
+    if (at < 1u || at >= total) {
+        return 0;
+    }
+    return ticks == RF_SPAN_TO_END || (ticks <= total && (unsigned long long)at + ticks <= total);
+}
+
+/* sim_scenario_has_line: 1 when a line of buf[0 .. len) is exactly want. */
+static inline int rf_has_line(const char *buf, size_t len, const char *want)
+{
+    size_t w = strlen(want), pos = 0;
+
+    while (pos < len) {
+        const char *nl = (const char *)memchr(buf + pos, '\n', len - pos);
+        size_t end = nl != NULL ? (size_t)(nl - buf) : len;
+
+        if (end - pos == w && memcmp(buf + pos, want, w) == 0) {
+            return 1;
+        }
+        pos = end + 1;
+    }
+    return 0;
+}
+
+/* The check of buf[0 .. len) (the bytes the runner read; a NUL byte is a byte like any other). 0, or 1 with
+ * sim_scenario_parse's reason for the same file in err. */
+static inline int rf_scenario_check(const char *buf, size_t len, char *err, size_t errlen)
+{
+    unsigned line_of[RF_K_COUNT];
+    unsigned ticks_total = 0, contract = 4u, f6_at = 0, f6_ticks = 0, f7_at = 0, f7_ticks = 0, f8_at = 0;
+    int plant_2d = 0;
+    size_t pos = 0;
+    unsigned line = 0;
+
+    memset(line_of, 0, sizeof line_of);
+    if (len == 0) {
+        snprintf(err, errlen, "the file is empty");
+        return 1;
+    }
+    if (len > RF_SCENARIO_V5_MAX_BYTES) {
+        snprintf(err, errlen, "the file is over %u bytes", RF_SCENARIO_V5_MAX_BYTES);
+        return 1;
+    }
+    if (len > RF_SCENARIO_MAX_BYTES && !rf_has_line(buf, len, "contract_version=5")) {
+        snprintf(err, errlen, "the file is over %u bytes", RF_SCENARIO_MAX_BYTES);
+        return 1;
+    }
+    if (buf[len - 1] != '\n') {
+        snprintf(err, errlen, "the last line does not end with \\n");
+        return 1;
+    }
+    while (pos < len) {
+        size_t end = pos;
+
+        line++;
+        while (buf[end] != '\n') {   /* ends: the last byte is '\n' (checked above) */
+            unsigned char c = (unsigned char)buf[end];
+
+            if (c == '\r') {
+                snprintf(err, errlen, "line %u: carriage return (\\r)", line);
+                return 1;
+            }
+            if (c < 0x20 || c > 0x7e) {
+                snprintf(err, errlen, "line %u: byte 0x%02x is not printable ASCII", line, c);
+                return 1;
+            }
+            end++;
+        }
+        size_t n = end - pos;
+        const char *l = buf + pos;
+
+        pos = end + 1;
+        if (n > RF_LINE_MAX) {
+            snprintf(err, errlen, "line %u: longer than %u characters", line, RF_LINE_MAX);
+            return 1;
+        }
+        if (n == 0 || l[0] == '#') {   /* empty line or comment */
+            continue;
+        }
+        if (memchr(l, ' ', n) != NULL) {
+            snprintf(err, errlen, "line %u: a space (none allowed outside comments)", line);
+            return 1;
+        }
+        const char *eqp = (const char *)memchr(l, '=', n);
+
+        if (eqp == NULL) {
+            snprintf(err, errlen, "line %u: not key=value", line);
+            return 1;
+        }
+        size_t klen = (size_t)(eqp - l);
+        const char *val = eqp + 1;
+        size_t vlen = n - klen - 1;
+        int k = -1;
+
+        for (int i = 0; i < RF_K_COUNT; i++) {
+            if (strlen(rf_key_names[i]) == klen && memcmp(rf_key_names[i], l, klen) == 0) {
+                k = i;
+            }
+        }
+        if (k < 0) {
+            snprintf(err, errlen, "line %u: unknown key '%.*s'", line, (int)(klen < 40 ? klen : 40), l);
+            return 1;
+        }
+        if (line_of[k] != 0 && k != RF_K_OBSTACLE) {   /* obstacle is the one key that repeats (D7.7) */
+            snprintf(err, errlen, "line %u: duplicate key '%s' (first on line %u)", line, rf_key_names[k], line_of[k]);
+            return 1;
+        }
+        if (line_of[k] == 0) {
+            line_of[k] = line;
+        }
+        int ok = 1;
+        unsigned v = 0;
+        const char *why = NULL;
+
+        switch (k) {
+        case RF_K_TICKS:
+            ok = rf_uint(val, vlen, RF_TICKS_MAX, &ticks_total) && ticks_total >= 1u;
+            break;
+        case RF_K_CONTRACT:
+            ok = vlen == 1 && (val[0] == '4' || val[0] == '5');
+            contract = ok ? (unsigned)(val[0] - '0') : 4u;
+            why = "is not 4 or 5 (bad_contract_version, OR13)";
+            break;
+        case RF_K_F6_AT:
+        case RF_K_F7_AT:
+            ok = rf_uint(val, vlen, RF_TICKS_MAX, &v) && v >= 1u;
+            *(k == RF_K_F6_AT ? &f6_at : &f7_at) = v;
+            why = k == RF_K_F6_AT ? "is not a tick of 1 or more (f6_out_of_range, OR4)" :
+                                    "is not a tick of 1 or more (f7_out_of_range, OR5)";
+            break;
+        case RF_K_F6_VARIANT:
+            ok = vlen == 1 && (val[0] == 'a' || val[0] == 'b');
+            why = "is not a or b (f6_out_of_range, OR4)";
+            break;
+        case RF_K_F6_TICKS:
+        case RF_K_F7_TICKS:
+            ok = rf_ticks_or_none(val, vlen, k == RF_K_F6_TICKS ? &f6_ticks : &f7_ticks);
+            why = k == RF_K_F6_TICKS ? "is not a tick count of 1 or more or none (f6_out_of_range, OR4)" :
+                                       "is not a tick count of 1 or more or none (f7_out_of_range, OR5)";
+            break;
+        case RF_K_F7_PRIO:
+            ok = rf_uint(val, vlen, RF_F7_PRIO_MAX, &v) && v >= 1u;
+            why = "is not a priority of 1 .. 63 (f7_out_of_range, OR5)";
+            if (ok && (v == 30u || v == 35u || v == 40u)) {
+                ok = 0;
+                why = "is the controller's (30), the runner's (35) or simd's (40) priority (f7_priority_excluded, OR5)";
+            }
+            break;
+        case RF_K_F7_THREADS:
+            ok = rf_uint(val, vlen, RF_F7_THREADS_MAX, &v) && v >= 1u;
+            why = "is not 1 or 2 threads (f7_out_of_range, OR5)";
+            break;
+        case RF_K_F8_AT:
+            ok = rf_uint(val, vlen, RF_TICKS_MAX, &f8_at) && f8_at >= 1u;
+            why = "is not a tick of 1 or more (f8_out_of_range, R328 item 3)";
+            break;
+        default:   /* read by name only: simd's parser judges the value */
+            break;
+        }
+        if (!ok && why != NULL) {
+            snprintf(err, errlen, "line %u: %s='%.*s' %s", line, rf_key_names[k], (int)(vlen < 40 ? vlen : 40), val,
+                     why);
+            return 1;
+        }
+        if (!ok) {
+            snprintf(err, errlen, "line %u: %s='%.*s' is malformed or out of range (see docs/scenario-format.md)",
+                     line, rf_key_names[k], (int)(vlen < 40 ? vlen : 40), val);
+            return 1;
+        }
+    }
+    for (int i = 0; i < RF_K_COUNT; i++) {
+        if (line_of[i] == 0 && i != RF_K_LOG_LATENCY && i != RF_K_F4 && i < RF_K_CONTRACT) {
+            snprintf(err, errlen, "missing key '%s' (every key but log_latency_ticks and f4_at_tick is required)",
+                     rf_key_names[i]);
+            return 1;
+        }
+    }
+    for (int i = RF_K_F6_AT; i <= RF_K_GOAL; i++) {   /* OR8 */
+        if (line_of[i] != 0 && contract != 5u) {
+            snprintf(err, errlen, "line %u: %s needs contract_version=5 (v5_key_in_v4_file, OR8)", line_of[i],
+                     rf_key_names[i]);
+            return 1;
+        }
+    }
+    for (int g = 0; g < 2; g++) {   /* OR6 */
+        int first = g == 0 ? RF_K_F6_AT : RF_K_F7_AT;
+        int last = g == 0 ? RF_K_F6_TICKS : RF_K_F7_THREADS;
+        int have = 0;
+
+        for (int i = first; i <= last; i++) {
+            have += line_of[i] != 0;
+        }
+        if (have != 0 && have != last - first + 1) {
+            for (int i = first; i <= last; i++) {
+                if (line_of[i] == 0) {
+                    snprintf(err, errlen, "%s's keys are all or none: %s is missing (incomplete_fault_keys, OR6)",
+                             g == 0 ? "F6" : "F7", rf_key_names[i]);
+                    return 1;
+                }
+            }
+        }
+    }
+    if (line_of[RF_K_F6_AT] != 0 && !rf_span_ok(f6_at, f6_ticks, ticks_total)) {   /* OR4 */
+        snprintf(err, errlen, "line %u: f6_at_tick=%u with f6_ticks does not fit in ticks_total=%u (f6_out_of_range, "
+                 "OR4)", line_of[RF_K_F6_AT], f6_at, ticks_total);
+        return 1;
+    }
+    if (line_of[RF_K_F7_AT] != 0 && !rf_span_ok(f7_at, f7_ticks, ticks_total)) {   /* OR5 */
+        snprintf(err, errlen, "line %u: f7_at_tick=%u with f7_ticks does not fit in ticks_total=%u (f7_out_of_range, "
+                 "OR5)", line_of[RF_K_F7_AT], f7_at, ticks_total);
+        return 1;
+    }
+    if (line_of[RF_K_F8_AT] != 0 && f8_at >= ticks_total) {   /* R328 item 3: 1 .. ticks_total - 1 */
+        snprintf(err, errlen, "line %u: f8_at_tick=%u is not before ticks_total=%u (f8_out_of_range, R328 item 3)",
+                 line_of[RF_K_F8_AT], f8_at, ticks_total);
+        return 1;
+    }
+    for (int i = RF_K_START_Y; i <= RF_K_GOAL; i++) {   /* D7.1: any 2D key makes a 2D file */
+        plant_2d |= line_of[i] != 0;
+    }
+    if (plant_2d && line_of[RF_K_GOAL] == 0) {   /* D1.7 */
+        snprintf(err, errlen, "a 2D file has no goal line; every 2D file needs one (missing_goal, D1.7)");
+        return 1;
+    }
+    return 0;
 }
 
 #endif /* RUN_FAULTS_H */

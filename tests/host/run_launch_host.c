@@ -4,7 +4,9 @@
  * and closedir are this file's stand-ins, named to the header by macros after <dirent.h>, so a test chooses readdir's
  * order (a real directory's order depends on its file system). launch_pid_of reads the real files in DIR.
  * Usage: run_launch_host DIR BEFORE AFTER   (BEFORE, AFTER: files of names, one a line, in listing order)
- * Prints "N0 <launch_list before>", "N1 <launch_list after>" and "R <count> <pid> ..." (launch_restarted's set).
+ * Prints "N0 <launch_list before>", "N1 <launch_list after>" and "R <count> <pid> ..." (launch_restarted's set),
+ * then, from step 3b (R352 E1), "O <launch_overflowed>" when the header has it (RUN_LAUNCH_OVERFLOWED), so the same
+ * driver builds against the header before step 3b too and shows what that header gives.
  */
 #define _GNU_SOURCE
 #include <dirent.h>
@@ -92,5 +94,8 @@ int main(int argc, char **argv)
         printf(" %d", (int)restarted[i]);
     }
     printf("\n");
+#ifdef RUN_LAUNCH_OVERFLOWED
+    printf("O %d\n", launch_overflowed(n0, n1));
+#endif
     return 0;
 }

@@ -4,7 +4,7 @@
  * (tests/host/test_t11_launch.py, with tests/host/run_launch_host.c). launch_list and launch_pid_of are runner.c's at
  * ebb52d2 byte for byte; launch_restarted is main's restarted-set loop with its body unchanged but for
  * hc.launch_records, which is dir here, and its indent. Portable C: dirent.h, stdio.h, string.h, sys/types.h and
- * run_faults.h (rf_number); no simulator code.
+ * run_faults.h (rf_number); no simulator code. Step 3b adds launch_overflowed (R352 E1).
  */
 #ifndef RUN_LAUNCH_H
 #define RUN_LAUNCH_H
@@ -100,6 +100,17 @@ static int launch_restarted(const char *dir, const pid_t *launch0, int nlaunch0,
         }
     }
     return nrestarted;
+}
+
+/* T-11 step 3b (R352 E1; R366 item 8): 1 when either listing counted more records than it keeps (LAUNCH_MAX). Then
+ * the kept lists are not the whole folder: a restarted controller's record can be missing from the set, and an
+ * earlier record missing from launch0 can be in it. The runner prints restarted_pid=overflow, still kills the pids
+ * it kept, and exits 9. RUN_LAUNCH_OVERFLOWED names it for tests/host/run_launch_host.c, which builds against the
+ * header before and after step 3b. */
+#define RUN_LAUNCH_OVERFLOWED 1
+static inline int launch_overflowed(int nlaunch0, int nlaunch1)
+{
+    return nlaunch0 > LAUNCH_MAX || nlaunch1 > LAUNCH_MAX;
 }
 
 #endif /* RUN_LAUNCH_H */

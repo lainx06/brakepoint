@@ -18,6 +18,11 @@
  *     POSIX_SPAWN_SETTYPEID and the type id must not be 0; secpol_posix_spawnattr_settypeid() "does nothing" and
  *     returns 0 when no policy is in force (secpol.h), so its return alone cannot show that the type took. When no
  *     policy is enforced, the type is not required.
+ *     T-11 (R352 D; docs/evidence/T-11/plan.md Q-P5): the flags are compared exactly (the flags read back without
+ *     POSIX_SPAWN_SETTYPEID must equal the flags set; POSIX_SPAWN_SETTYPEID must be absent when no type was asked
+ *     for), and under an enforced policy the type id must equal the id of the type asked for, looked up before the
+ *     spawn with secpol_resolve_name(NULL, name, 0) (lab_type_id), and not SECPOL_INVALID_TYPE. With a type asked
+ *     for and no policy enforced the bit may be either: settypeid "does nothing" then (secpol.h).
  */
 #ifndef LAB_SPAWN_H
 #define LAB_SPAWN_H
@@ -84,8 +89,23 @@ struct lab_spawn_want {
     int policy;
     int priority;
     int type_wanted;          /* a security type was asked for */
+    const char *type_name;    /* T-11 (R352 D): its name, for lab_type_id (NULL when none) */
     int enforced;             /* the image enforces a policy (lab_policy_decide) */
 };
+
+#define LAB_SPAWN_WANT_TYPE_NAME 1   /* T-11: tests/host/t11_spawn_host.c builds against the header before and after */
+
+/* T-11 (R352 D): the id of the type named name, as secpol_resolve_name(NULL, name, 0) gives it (flags 0: the type
+ * "selected based on the process' current type and the name passed in", QNX 8.0 secpol.h, as settypeid with flags 0
+ * selects it), reached through dlopen as the type setter is (R86); SECPOL_INVALID_TYPE when name is NULL, libsecpol
+ * does not load or has no such function. */
+static inline uint32_t lab_type_id(const char *name)
+{
+    void *lib = name != NULL ? dlopen("libsecpol.so.1", RTLD_NOW) : NULL;
+    __typeof__(&secpol_resolve_name) rn = lib != NULL ? (__typeof__(rn))dlsym(lib, "secpol_resolve_name") : NULL;
+
+    return rn != NULL ? rn(NULL, name, 0) : SECPOL_INVALID_TYPE;
+}
 
 /* 0 when every attribute reads back as set; -1 with the attribute's name in *what otherwise. */
 static inline int lab_spawn_readback(const posix_spawnattr_t *at, const struct lab_spawn_want *w, const char **what)
@@ -101,7 +121,8 @@ static inline int lab_spawn_readback(const posix_spawnattr_t *at, const struct l
 
     memset(&sp, 0, sizeof sp);
     sigemptyset(&mask);
-    if (posix_spawnattr_getxflags(at, &xf) != 0 || (xf & w->xflags) != w->xflags) {   /* every flag set is there */
+    if (posix_spawnattr_getxflags(at, &xf) != 0 ||   /* T-11 (R352 D): exactly the flags set, but SETTYPEID */
+        (xf & ~(uint32_t)POSIX_SPAWN_SETTYPEID) != (w->xflags & ~(uint32_t)POSIX_SPAWN_SETTYPEID)) {
         *what = "xflags";
         return -1;
     }
@@ -136,10 +157,18 @@ static inline int lab_spawn_readback(const posix_spawnattr_t *at, const struct l
         *what = "schedparam";
         return -1;
     }
-    if (w->type_wanted && w->enforced &&
-        ((xf & POSIX_SPAWN_SETTYPEID) == 0 || posix_spawnattr_gettypeid(at, &tid) != 0 || tid == 0)) {
+    if (!w->type_wanted && (xf & POSIX_SPAWN_SETTYPEID) != 0) {   /* T-11 (R352 D): no type asked for, none set */
         *what = "typeid";
         return -1;
+    }
+    if (w->type_wanted && w->enforced) {
+        uint32_t want_id = lab_type_id(w->type_name);   /* T-11 (R352 D): the id asked for */
+
+        if ((xf & POSIX_SPAWN_SETTYPEID) == 0 || posix_spawnattr_gettypeid(at, &tid) != 0 || tid == 0 ||
+            want_id == SECPOL_INVALID_TYPE || tid != want_id) {
+            *what = "typeid";
+            return -1;
+        }
     }
     return 0;
 }

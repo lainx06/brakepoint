@@ -230,6 +230,7 @@ static int spawn_checked(pid_t *pid, const char *path, char *const argv[], char 
     }
     memset(&want, 0, sizeof want);
     want.type_wanted = type != NULL;
+    want.type_name = type;   /* T-11 (R352 D) */
     want.enforced = pol->enforced;
     if (bad == NULL && lab_spawn_readback(&at, &want, &bad) != 0) {
         fprintf(stderr, "ham_setup: spawn attribute %s does not read back as set\n", bad);

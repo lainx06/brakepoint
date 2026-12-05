@@ -1,0 +1,136 @@
+$ env -i PATH=/usr/bin:/bin HOME="$HOME" TMPDIR="$TMPDIR" python3 -I -B docs/evidence/T-11/step3b/mutants.py
+T-11 step 3b check mutants, 2026-12-04T23:51:11Z
+HEAD 6a178ca2a3b344fb9fa8e4514e9ef5bfd603fe3d branch plant-2d
+$ git status --porcelain -- (the step's files)
+ M target/include/lab_spawn.h
+ M target/include/run_faults.h
+ M target/include/run_launch.h
+ M target/runner/ham_setup.c
+ M target/runner/runner.c
+ M tests/host/test_t11_launch.py
+?? docs/evidence/T-11/step3b/checks.sh
+?? docs/evidence/T-11/step3b/mutants.py
+?? target/include/run_snapshot.h
+?? tests/host/test_t11_reader.py
+?? tests/host/test_t11_snapshot.py
+?? tests/host/test_t11_spawn.py
+$ sha256sum (each input; a missing file says so)
+7f10fc5ef4e5643cdcd4c6ad71e668f9d9991e1368c2bd46c6c802a37e7b4d79  target/include/run_faults.h
+112828d11bee652b7f949fa6f5dd49fab322f229f93a3fc541d5378f3cf933fa  target/include/run_launch.h
+66a161ada453ddad2565d92c72da3e03a258f8633cac853e34faaf7e9eb5bfc7  target/include/run_snapshot.h
+456a1ae7ac400b85dc9113ca45700492c7dee8cc9e497fe68313b2b472aeccbb  target/include/lab_spawn.h
+e90b5997610c4a41a9ff63cd37cef8dc94ffe7e46fa0cc9af5f23f960009c69f  target/runner/runner.c
+f586c0ef80480ba897c0214a3e5e7f2e5bb8260a52ff1d93e197a04376304b5e  target/runner/ham_setup.c
+ac1ad39e7b09cbabeabd40a57a8426664167d6b174e98b7447647ecdaa605d72  tests/host/test_t11_launch.py
+d3f16f70ca186c7cecd8207bf848181a5421a084a89aeb9c190e76a5d3ff6d46  tests/host/test_t11_reader.py
+ed37a1ff087d463c07773faff2ece9c1180dc0df930d02f0569a2ca344512068  tests/host/test_t11_snapshot.py
+daa1670837f0bc28b9ce83dd22cdffedae9f601f4e872593e92ed663349d2d05  tests/host/test_t11_spawn.py
+be81dcde8120eca309f08de272153aeb77a22f7cc61a83d4570a0536086bb618  docs/evidence/T-11/step3b/checks.sh
+d1ed9341b28de5e3b077d255897132c6d8ef32177919f3b0e589d12b06ed6a14  docs/evidence/T-11/step3b/mutants.py
+
+mutants: working tree target/include/run_snapshot.h sha256 66a161ada453ddad2565d92c72da3e03a258f8633cac853e34faaf7e9eb5bfc7
+mutants: working tree target/include/run_faults.h sha256 7f10fc5ef4e5643cdcd4c6ad71e668f9d9991e1368c2bd46c6c802a37e7b4d79
+mutants: working tree target/include/lab_spawn.h sha256 456a1ae7ac400b85dc9113ca45700492c7dee8cc9e497fe68313b2b472aeccbb
+mutants: working tree target/include/run_launch.h sha256 112828d11bee652b7f949fa6f5dd49fab322f229f93a3fc541d5378f3cf933fa
+control: the unmutated copy, every named test
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_launch.py -k TestBehaviour.test_e1_63_earlier_new_last
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_reader.py -k TestSameReason.test_r1_each_rule_same_reason
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_reader.py -k TestSameReason.test_r2_valid_files_accepted
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_reader.py -k TestSameReason.test_r4_key_lists
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_snapshot.py -k TestSnapshot.test_n1_snapshot
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_snapshot.py -k TestSnapshot.test_n3_read_back_differs
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_snapshot.py -k TestSnapshot.test_n4_read_head
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_spawn.py -k TestReadback.test_p1_table
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+control: ok
+m-n1 (the snapshot's folder is 0755): target/include/run_snapshot.h sha256 4279c66927caaed09fa3f605e03f2b62385da6d4d8b2d23a600c84191e708a55
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_snapshot.py -k TestSnapshot.test_n1_snapshot
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: N1: the folder is not 0700
+    FAIL blocks with the named tag 'N1': 1
+m-n1: CAUGHT by test_t11_snapshot TestSnapshot.test_n1_snapshot
+m-n2 (the snapshot's file is 0644): target/include/run_snapshot.h sha256 a50154311b6451e3c8a5e59d989d5d4473652c8a285be967c731aee06f00292c
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_snapshot.py -k TestSnapshot.test_n1_snapshot
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: N1: the file is not 0400
+    FAIL blocks with the named tag 'N1': 1
+m-n2: CAUGHT by test_t11_snapshot TestSnapshot.test_n1_snapshot
+m-n3 (the read-back compares lengths only): target/include/run_snapshot.h sha256 d933d722b58d216c9525cc0895036bcd01b3cb5f8652be197b8b2394fb4953b3
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_snapshot.py -k TestSnapshot.test_n3_read_back_differs
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: N3: (0, 'OK <tmpdir>/tmpzbi0qtlt/tmp7xmxmt2j/out/snap.row-1/row.scn')
+    FAIL blocks with the named tag 'N3': 1
+m-n3: CAUGHT by test_t11_snapshot TestSnapshot.test_n3_read_back_differs
+m-n4 (run_read_head reads one byte more than max): target/include/run_snapshot.h sha256 4e40f66adf1af035343ea5070ad67a3d33b4413aaefbe193f9e85807f4e3eda2
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_snapshot.py -k TestSnapshot.test_n4_read_head
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: N4: 20000 bytes
+    FAIL blocks with the named tag 'N4': 1
+m-n4: CAUGHT by test_t11_snapshot TestSnapshot.test_n4_read_head
+m-r1 (the reader skips the byte check (F5)): target/include/run_faults.h sha256 8ca5bf677f9534527bd05d2a5fb05e60fd6576147c0aeb14459283205a741af4
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_reader.py -k TestSameReason.test_r1_each_rule_same_reason
+    exit 1, ran 1, not ok, FAIL blocks 5, ERROR blocks 0
+    first FAIL message: R1: F5 NUL: runner 'OK', simd 'ERR line 9: byte 0x00 is not printable ASCII'
+    FAIL blocks with the named tag 'R1': 5
+m-r1: CAUGHT by test_t11_reader TestSameReason.test_r1_each_rule_same_reason
+m-r2 (the reader's key list names goal goals): target/include/run_faults.h sha256 44439ce8892cbc27345490a8b260552a92629949b8ea757d69482e536c88f8a2
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_reader.py -k TestSameReason.test_r4_key_lists
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: R4: the key names differ
+    FAIL blocks with the named tag 'R4': 1
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_reader.py -k TestSameReason.test_r2_valid_files_accepted
+    exit 1, ran 1, not ok, FAIL blocks 2, ERROR blocks 0
+    first FAIL message: R2: v5 2D: runner "ERR line 13: unknown key 'goal'", simd 'OK'
+    FAIL blocks with the named tag 'R2': 2
+m-r2: CAUGHT by test_t11_reader TestSameReason.test_r4_key_lists, test_t11_reader TestSameReason.test_r2_valid_files_accepted
+m-r3 (the reader has no OR6 check): target/include/run_faults.h sha256 74206ade2f9ff8d43cc9713460f712b46c27fae112edee534ebbccb003f5ade2
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_reader.py -k TestSameReason.test_r1_each_rule_same_reason
+    exit 1, ran 1, not ok, FAIL blocks 2, ERROR blocks 0
+    first FAIL message: R1: K5 F6 without f6_ticks: runner 'OK', simd "ERR F6's keys are all or none: f6_ticks is missing (incomplete_fault_keys, OR6)"
+    FAIL blocks with the named tag 'R1': 2
+m-r3: CAUGHT by test_t11_reader TestSameReason.test_r1_each_rule_same_reason
+m-r4 (the reader lets f8_at_tick equal ticks_total): target/include/run_faults.h sha256 774861340eac9990b93273c08fef26caae0602edf031bbd3522b8f3d7b00dc63
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_reader.py -k TestSameReason.test_r1_each_rule_same_reason
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: R1: K14 f8_at_tick=ticks_total (B4): runner 'OK', simd 'ERR line 10: f8_at_tick=600 is not before ticks_total=600 (f8_out_of_range, R328 item 3)'
+    FAIL blocks with the named tag 'R1': 1
+m-r4: CAUGHT by test_t11_reader TestSameReason.test_r1_each_rule_same_reason
+m-p1 (the read-back accepts extra flags (the old subset test)): target/include/lab_spawn.h sha256 d308a87f172718025dda1610170b91159fde9daa394633aec4ce9a5e92585c49
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_spawn.py -k TestReadback.test_p1_table
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: P1: an extra flag read back: got ['OK']
+    FAIL blocks with the named tag 'P1': 1
+m-p1: CAUGHT by test_t11_spawn TestReadback.test_p1_table
+m-p2 (the read-back takes any nonzero type id): target/include/lab_spawn.h sha256 71f611c4b56384f871a1ce7c5e5727d4375163d7280cd7f14bf1c3d36205f77a
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_spawn.py -k TestReadback.test_p1_table
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: P1: enforced: another nonzero id: got ['RESOLVE name=ctl_t flags=0 handle=null', 'OK']
+    FAIL blocks with the named tag 'P1': 1
+m-p2: CAUGHT by test_t11_spawn TestReadback.test_p1_table
+m-p3 (the type is looked up with flags 1): target/include/lab_spawn.h sha256 76d10b104610d2f615ff9b94d48cb7003ef4b3891d5944a62167c4bf2aa3627b
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_spawn.py -k TestReadback.test_p1_table
+    exit 1, ran 1, not ok, FAIL blocks 7, ERROR blocks 0
+    first FAIL message: P1: enforced: the id asked for: got ['RESOLVE name=ctl_t flags=1 handle=null', 'OK']
+    FAIL blocks with the named tag 'P1': 7
+m-p3: CAUGHT by test_t11_spawn TestReadback.test_p1_table
+m-p4 (SETTYPEID without a type asked for is accepted): target/include/lab_spawn.h sha256 a79f21af3e2ae9fc075dde148b1e33f2af9164ed09b488f5b6104ef5b035eeaa
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_spawn.py -k TestReadback.test_p1_table
+    exit 1, ran 1, not ok, FAIL blocks 2, ERROR blocks 0
+    first FAIL message: P1: no type asked for, SETTYPEID read back: got ['OK']
+    FAIL blocks with the named tag 'P1': 2
+m-p4: CAUGHT by test_t11_spawn TestReadback.test_p1_table
+m-e1 (the overflow is 64 records or more): target/include/run_launch.h sha256 916678e31fb946101ea47fd55b07391c4f4426049764fb9cacbeb63bb8fce2e9
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_launch.py -k TestBehaviour.test_e1_63_earlier_new_last
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: E1: 63 earlier records and one new: 64 kept, no overflow: got ['N0 63', 'N1 64', 'R 1 4000', 'O 1']
+    FAIL blocks with the named tag 'E1': 1
+m-e1: CAUGHT by test_t11_launch TestBehaviour.test_e1_63_earlier_new_last
+MUTANTS=PASS caught=13/13 control=ok
+exit=0

@@ -1,0 +1,1021 @@
+T-11 step 3b record red, 2026-12-04T23:50:29Z
+HEAD 6a178ca2a3b344fb9fa8e4514e9ef5bfd603fe3d branch plant-2d
+$ git status --porcelain -- (the step's files)
+ M tests/host/run_launch_host.c
+ M tests/host/test_t11_launch.py
+?? docs/evidence/T-11/step3b/record.sh
+?? tests/host/run_reader_host.c
+?? tests/host/run_snapshot_host.c
+?? tests/host/stub_qnx/secpol/secpol.h
+?? tests/host/stub_qnx/spawn.h
+?? tests/host/t11_spawn_host.c
+?? tests/host/test_t11_reader.py
+?? tests/host/test_t11_snapshot.py
+?? tests/host/test_t11_spawn.py
+$ sha256sum (each input; a missing file says so)
+fde795b8a86a3fe376a466e9a007b8ef6f47a5ae791e3dd41f6547d57aab9a88  target/include/run_faults.h
+d8664561710cc915cfee68f8ae014cabea59239c9b1a6f17891408987348189a  target/include/run_launch.h
+missing target/include/run_snapshot.h
+e794429f1721db648aed048cc49545c81a4bfa9be190f7b0f1dedd963d064821  target/include/lab_spawn.h
+e28d2ba5b254403c153c698be7b6e0500301463a17839f2b320b50abb3ba36b2  target/runner/runner.c
+ff1b73f6f19286a91ba872aee2ad9c67c2fa60b43bf9f484568dfeb508e54fcc  target/runner/ham_setup.c
+0a014b3af639ee19befb35bceeb1254bfb2bdf5d85cb8334c60d064c9a917e0d  tests/host/run_launch_host.c
+3661531630bb5b5e4aa2b73be35d38971254757d91ec5551dcabdd71d3b2bc35  tests/host/run_reader_host.c
+1d21cddb6b216b745579e6140c2e8689ece3727c6dc6a0251d24da3b0e3c10fb  tests/host/run_snapshot_host.c
+84799d67662a5429a7aacf209ec535c4b314fd81a4673afb4af05dc196271df3  tests/host/t11_spawn_host.c
+a4dbe6a601945f74b5b33846f147d8f82f8125436428ce0a4475941a8b76172d  tests/host/stub_qnx/spawn.h
+ff3fbcef68480d55d2cbb31b3322c7ff3545777fc4398e8845a39008a8d9d5e5  tests/host/stub_qnx/secpol/secpol.h
+ac1ad39e7b09cbabeabd40a57a8426664167d6b174e98b7447647ecdaa605d72  tests/host/test_t11_launch.py
+d3f16f70ca186c7cecd8207bf848181a5421a084a89aeb9c190e76a5d3ff6d46  tests/host/test_t11_reader.py
+ed37a1ff087d463c07773faff2ece9c1180dc0df930d02f0569a2ca344512068  tests/host/test_t11_snapshot.py
+daa1670837f0bc28b9ce83dd22cdffedae9f601f4e872593e92ed663349d2d05  tests/host/test_t11_spawn.py
+6d634490094233df4a64fd5b61b439d520f1966ff720fc71cdfd2f6bd0a159ac  tests/host/sim_host.c
+541f2e75e4657e3371a2a9a9bd67ddfff83aacd870daac40f2ebe82d755d01f8  tests/host/test_runner_source.py
+1fb5a8cc70658fdda33b0e285f99aa33775b893d39ecbc2b2554a8c197438c1c  tests/host/test_run_faults.py
+220fd6bcf91b3648409ca9cf85f0522ca4890a7e54fabef6a8c7d6409c619f5c  tests/host/test_t07b_spawn_source.py
+c42dc477b4e0ff09305bc3d1432ecf79858a251ee465a2dddab815c546403b97  tests/host/test_t07b_runner_report.py
+916f4caab39c6ca96e55439e99b526cde907d5300a59c59dcc57a7234f0b798a  docs/evidence/T-11/step3b/record.sh
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_launch.py
+test_e1_63_earlier_new_last (test_t11_launch.TestBehaviour.test_e1_63_earlier_new_last) ... FAIL
+test_e1_64_earlier_new_last (test_t11_launch.TestBehaviour.test_e1_64_earlier_new_last) ... FAIL
+test_e1_65_earlier_new_first (test_t11_launch.TestBehaviour.test_e1_65_earlier_new_first) ... FAIL
+test_e1_65_earlier_new_last (test_t11_launch.TestBehaviour.test_e1_65_earlier_new_last) ... FAIL
+test_e1_65_earlier_reordered_none_new (test_t11_launch.TestBehaviour.test_e1_65_earlier_reordered_none_new) ... FAIL
+test_l4_count_over_the_cap (test_t11_launch.TestBehaviour.test_l4_count_over_the_cap) ... FAIL
+test_l4_names_that_are_not_records (test_t11_launch.TestBehaviour.test_l4_names_that_are_not_records) ... FAIL
+test_l4_none_new (test_t11_launch.TestBehaviour.test_l4_none_new) ... FAIL
+test_l4_one_new_record (test_t11_launch.TestBehaviour.test_l4_one_new_record) ... FAIL
+test_l4_record_names_another_pid (test_t11_launch.TestBehaviour.test_l4_record_names_another_pid) ... FAIL
+test_l4_record_without_file (test_t11_launch.TestBehaviour.test_l4_record_without_file) ... FAIL
+test_l1_moved_byte_for_byte (test_t11_launch.TestMove.test_l1_moved_byte_for_byte) ... ok
+test_l2_header_includes (test_t11_launch.TestMove.test_l2_header_includes) ... ok
+test_l3_runner_calls_the_header (test_t11_launch.TestMove.test_l3_runner_calls_the_header) ... FAIL
+test_m1_checks_fail_on_planted_copies (test_t11_launch.TestMove.test_m1_checks_fail_on_planted_copies) ... FAIL
+test_e2_runner_prints_overflow_and_exits_9 (test_t11_launch.TestOverflowSource.test_e2_runner_prints_overflow_and_exits_9) ... FAIL
+test_m2_e2_fails_on_planted_copies (test_t11_launch.TestOverflowSource.test_m2_e2_fails_on_planted_copies) ... 
+  test_m2_e2_fails_on_planted_copies (test_t11_launch.TestOverflowSource.test_m2_e2_fails_on_planted_copies) (planted=0) ... FAIL
+  test_m2_e2_fails_on_planted_copies (test_t11_launch.TestOverflowSource.test_m2_e2_fails_on_planted_copies) (planted=1) ... FAIL
+  test_m2_e2_fails_on_planted_copies (test_t11_launch.TestOverflowSource.test_m2_e2_fails_on_planted_copies) (planted=2) ... FAIL
+  test_m2_e2_fails_on_planted_copies (test_t11_launch.TestOverflowSource.test_m2_e2_fails_on_planted_copies) (planted=3) ... FAIL
+
+======================================================================
+FAIL: test_e1_63_earlier_new_last (test_t11_launch.TestBehaviour.test_e1_63_earlier_new_last)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_launch.py", line 258, in test_e1_63_earlier_new_last
+    self.overflow_case(old, old + ["ham_launch.4000.txt"], self.rec(4000), ["N0 63", "N1 64", "R 1 4000", "O 0"],
+  File "<repo>/tests/host/test_t11_launch.py", line 244, in overflow_case
+    self.assertEqual(out, want, "E1: %s: got %s" % (what, out))
+AssertionError: E1: 63 earlier records and one new: 64 kept, no overflow: got ['N0 63', 'N1 64', 'R 1 4000']
+
+======================================================================
+FAIL: test_e1_64_earlier_new_last (test_t11_launch.TestBehaviour.test_e1_64_earlier_new_last)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_launch.py", line 253, in test_e1_64_earlier_new_last
+    self.overflow_case(old, old + ["ham_launch.4000.txt"], self.rec(4000), ["N0 64", "N1 65", "R 0", "O 1"],
+  File "<repo>/tests/host/test_t11_launch.py", line 244, in overflow_case
+    self.assertEqual(out, want, "E1: %s: got %s" % (what, out))
+AssertionError: E1: 64 earlier records and one new listed last: got ['N0 64', 'N1 65', 'R 0']
+
+======================================================================
+FAIL: test_e1_65_earlier_new_first (test_t11_launch.TestBehaviour.test_e1_65_earlier_new_first)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_launch.py", line 263, in test_e1_65_earlier_new_first
+    self.overflow_case(old, ["ham_launch.4000.txt"] + old, self.rec(4000), ["N0 65", "N1 66", "R 1 4000", "O 1"],
+  File "<repo>/tests/host/test_t11_launch.py", line 244, in overflow_case
+    self.assertEqual(out, want, "E1: %s: got %s" % (what, out))
+AssertionError: E1: 65 earlier records and one new listed first: got ['N0 65', 'N1 66', 'R 1 4000']
+
+======================================================================
+FAIL: test_e1_65_earlier_new_last (test_t11_launch.TestBehaviour.test_e1_65_earlier_new_last)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_launch.py", line 248, in test_e1_65_earlier_new_last
+    self.overflow_case(old, old + ["ham_launch.4000.txt"], self.rec(4000), ["N0 65", "N1 66", "R 0", "O 1"],
+  File "<repo>/tests/host/test_t11_launch.py", line 244, in overflow_case
+    self.assertEqual(out, want, "E1: %s: got %s" % (what, out))
+AssertionError: E1: 65 earlier records and one new listed last (the set misses it; overflow reported): got ['N0 65', 'N1 66', 'R 0']
+
+======================================================================
+FAIL: test_e1_65_earlier_reordered_none_new (test_t11_launch.TestBehaviour.test_e1_65_earlier_reordered_none_new)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_launch.py", line 268, in test_e1_65_earlier_reordered_none_new
+    self.overflow_case(old, list(reversed(old)), self.rec(3064), ["N0 65", "N1 65", "R 1 3064", "O 1"],
+  File "<repo>/tests/host/test_t11_launch.py", line 244, in overflow_case
+    self.assertEqual(out, want, "E1: %s: got %s" % (what, out))
+AssertionError: E1: 65 earlier records listed in another order, none new (an earlier record in the set): got ['N0 65', 'N1 65', 'R 1 3064']
+
+======================================================================
+FAIL: test_l4_count_over_the_cap (test_t11_launch.TestBehaviour.test_l4_count_over_the_cap)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_launch.py", line 240, in test_l4_count_over_the_cap
+    self.assertEqual(out, ["N0 70", "N1 70", "R 0", "O 1"], "L4: 70 records, none new: %s" % out)
+AssertionError: L4: 70 records, none new: ['N0 70', 'N1 70', 'R 0']
+
+======================================================================
+FAIL: test_l4_names_that_are_not_records (test_t11_launch.TestBehaviour.test_l4_names_that_are_not_records)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_launch.py", line 235, in test_l4_names_that_are_not_records
+    self.assertEqual(out, ["N0 0", "N1 1", "R 1 123456789", "O 0"], "L4: names that are not records: %s" % out)
+AssertionError: L4: names that are not records: ['N0 0', 'N1 1', 'R 1 123456789']
+
+======================================================================
+FAIL: test_l4_none_new (test_t11_launch.TestBehaviour.test_l4_none_new)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_launch.py", line 216, in test_l4_none_new
+    self.assertEqual(out, ["N0 2", "N1 2", "R 0", "O 0"], "L4: no new record: %s" % out)
+AssertionError: L4: no new record: ['N0 2', 'N1 2', 'R 0']
+
+======================================================================
+FAIL: test_l4_one_new_record (test_t11_launch.TestBehaviour.test_l4_one_new_record)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_launch.py", line 210, in test_l4_one_new_record
+    self.assertEqual(out, ["N0 2", "N1 3", "R 1 1200", "O 0"], "L4: one new record: %s" % out)
+AssertionError: L4: one new record: ['N0 2', 'N1 3', 'R 1 1200']
+
+======================================================================
+FAIL: test_l4_record_names_another_pid (test_t11_launch.TestBehaviour.test_l4_record_names_another_pid)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_launch.py", line 220, in test_l4_record_names_another_pid
+    self.assertEqual(out, ["N0 0", "N1 1", "R 1 1200", "O 0"], "L4: another pid: %s" % out)
+AssertionError: L4: another pid: ['N0 0', 'N1 1', 'R 1 1200']
+
+======================================================================
+FAIL: test_l4_record_without_file (test_t11_launch.TestBehaviour.test_l4_record_without_file)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_launch.py", line 226, in test_l4_record_without_file
+    self.assertEqual(out, ["N0 0", "N1 1", "R 1 1200", "O 0"], "L4: no file: %s" % out)
+AssertionError: L4: no file: ['N0 0', 'N1 1', 'R 1 1200']
+
+======================================================================
+FAIL: test_l3_runner_calls_the_header (test_t11_launch.TestMove.test_l3_runner_calls_the_header)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_launch.py", line 143, in test_l3_runner_calls_the_header
+    self.assertEqual(runner_problems(read(RUNNER)), [], "L3: %s" % runner_problems(read(RUNNER)))
+AssertionError: L3: ['L3: launch_restarted is not called once, between the after-run listing and the kill loop (step 3b: with the overflow line after it)']
+
+======================================================================
+FAIL: test_m1_checks_fail_on_planted_copies (test_t11_launch.TestMove.test_m1_checks_fail_on_planted_copies)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_launch.py", line 147, in test_m1_checks_fail_on_planted_copies
+    self.assertEqual(header_problems(hdr, OLD_RUNNER) + runner_problems(src), [],
+AssertionError: M1: the checks fail on the files themselves, so a planted copy shows nothing
+
+======================================================================
+FAIL: test_e2_runner_prints_overflow_and_exits_9 (test_t11_launch.TestOverflowSource.test_e2_runner_prints_overflow_and_exits_9)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_launch.py", line 171, in test_e2_runner_prints_overflow_and_exits_9
+    self.assertEqual(e1_problems(read(RUNNER)), [], "E2: %s" % e1_problems(read(RUNNER)))
+AssertionError: E2: ['E2: runner.c lacks the overflow line after launch_restarted (once)', "E2: runner.c lacks the HAM line's overflow (once)", "E2: runner.c lacks EXIT's overflow (once)", 'E2: runner.c lacks exit 9 when rc is still 0, before report: (once)', 'E2: launch_overflow is not declared, set once and read three times']
+
+======================================================================
+FAIL: test_m2_e2_fails_on_planted_copies (test_t11_launch.TestOverflowSource.test_m2_e2_fails_on_planted_copies) (planted=0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_launch.py", line 180, in test_m2_e2_fails_on_planted_copies
+    self.assertNotEqual(text, src, "M2: planted copy %d changed nothing" % i)
+AssertionError: M2: planted copy 0 changed nothing
+
+======================================================================
+FAIL: test_m2_e2_fails_on_planted_copies (test_t11_launch.TestOverflowSource.test_m2_e2_fails_on_planted_copies) (planted=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_launch.py", line 180, in test_m2_e2_fails_on_planted_copies
+    self.assertNotEqual(text, src, "M2: planted copy %d changed nothing" % i)
+AssertionError: M2: planted copy 1 changed nothing
+
+======================================================================
+FAIL: test_m2_e2_fails_on_planted_copies (test_t11_launch.TestOverflowSource.test_m2_e2_fails_on_planted_copies) (planted=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_launch.py", line 180, in test_m2_e2_fails_on_planted_copies
+    self.assertNotEqual(text, src, "M2: planted copy %d changed nothing" % i)
+AssertionError: M2: planted copy 2 changed nothing
+
+======================================================================
+FAIL: test_m2_e2_fails_on_planted_copies (test_t11_launch.TestOverflowSource.test_m2_e2_fails_on_planted_copies) (planted=3)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_launch.py", line 180, in test_m2_e2_fails_on_planted_copies
+    self.assertNotEqual(text, src, "M2: planted copy %d changed nothing" % i)
+AssertionError: M2: planted copy 3 changed nothing
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.087s
+
+FAILED (failures=18)
+exit=1
+
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_reader.py
+test_m3_r5_fails_on_planted_copies (test_t11_reader.TestSameReason.test_m3_r5_fails_on_planted_copies) ... 
+  test_m3_r5_fails_on_planted_copies (test_t11_reader.TestSameReason.test_m3_r5_fails_on_planted_copies) (planted=0) ... FAIL
+  test_m3_r5_fails_on_planted_copies (test_t11_reader.TestSameReason.test_m3_r5_fails_on_planted_copies) (planted=1) ... FAIL
+  test_m3_r5_fails_on_planted_copies (test_t11_reader.TestSameReason.test_m3_r5_fails_on_planted_copies) (planted=3) ... FAIL
+test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) ... 
+  test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='F1 empty') ... FAIL
+  test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='F2 v4 4097 bytes') ... FAIL
+  test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='F2 v5 16385 bytes') ... FAIL
+  test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='F2 v4 4097 bytes, contract_version=5 in a comment') ... FAIL
+  test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='F3 no final newline') ... FAIL
+  test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='F4 carriage return') ... FAIL
+  test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='F5 NUL') ... FAIL
+  test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='F5 0x7f') ... FAIL
+  test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='F5 0x80') ... FAIL
+  test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='F6 121 characters') ... FAIL
+  test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='F7 a space') ... FAIL
+  test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='F8 not key=value') ... FAIL
+  test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='F9 unknown key after the F7 set (R333 A1)') ... FAIL
+  test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='F10 name twice') ... FAIL
+  test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='F10 an F7 key twice') ... FAIL
+  test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='F10 contract_version twice') ... FAIL
+  test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='F11 no brake_mm_s2') ... FAIL
+  test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='F12 contract_version=6') ... FAIL
+  test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='F13 an F6 key in v4') ... FAIL
+  test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='F13 an F7 key in v4') ... FAIL
+  test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='F13 F8 in v4') ... FAIL
+  test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='F13 a 2D key in v4') ... FAIL
+  test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='K1 f6_at_tick=0') ... FAIL
+  test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='K2 f6_variant=c') ... FAIL
+  test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='K3 f6_ticks=0') ... FAIL
+  test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='K4 F6 past ticks_total') ... FAIL
+  test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='K5 F6 without f6_ticks') ... FAIL
+  test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='K6 f7_at_tick=0') ... FAIL
+  test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='K7 f7_ticks=0') ... FAIL
+  test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='K8 f7_priority=64') ... FAIL
+  test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='K9 f7_priority=35 (R333 A1)') ... FAIL
+  test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='K10 f7_threads=3') ... FAIL
+  test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='K11 F7 past ticks_total') ... FAIL
+  test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='K12 F7 without f7_threads') ... FAIL
+  test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='K13 f8_at_tick=0 (B4)') ... FAIL
+  test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='K14 f8_at_tick=ticks_total (B4)') ... FAIL
+  test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='K14 f8_at_tick=1234567890') ... FAIL
+  test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='T1 ticks_total=x') ... FAIL
+  test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='T1 ticks_total=0600') ... FAIL
+  test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='B1 a NUL byte in an F8 file (R352 B1)') ... FAIL
+  test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='B2 an F8 file of 16385 bytes (R352 B2; 4097 is valid in v5, D7.4)') ... FAIL
+  test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='B3 an F8 file without its final newline (R352 B3)') ... FAIL
+  test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='A1 a NUL line after the F7 set (R333 A1)') ... FAIL
+  test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='D1.7 a 2D file without goal') ... FAIL
+test_r2_valid_files_accepted (test_t11_reader.TestSameReason.test_r2_valid_files_accepted) ... ok
+test_r3_left_to_simd (test_t11_reader.TestSameReason.test_r3_left_to_simd) ... ok
+test_r4_key_lists (test_t11_reader.TestSameReason.test_r4_key_lists) ... FAIL
+test_r5_runner_reads_once_and_checks_first (test_t11_reader.TestSameReason.test_r5_runner_reads_once_and_checks_first) ... FAIL
+
+======================================================================
+FAIL: test_m3_r5_fails_on_planted_copies (test_t11_reader.TestSameReason.test_m3_r5_fails_on_planted_copies) (planted=0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 224, in test_m3_r5_fails_on_planted_copies
+    self.assertNotEqual(text, src, "M3: planted copy %d changed nothing" % i)
+AssertionError: M3: planted copy 0 changed nothing
+
+======================================================================
+FAIL: test_m3_r5_fails_on_planted_copies (test_t11_reader.TestSameReason.test_m3_r5_fails_on_planted_copies) (planted=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 224, in test_m3_r5_fails_on_planted_copies
+    self.assertNotEqual(text, src, "M3: planted copy %d changed nothing" % i)
+AssertionError: M3: planted copy 1 changed nothing
+
+======================================================================
+FAIL: test_m3_r5_fails_on_planted_copies (test_t11_reader.TestSameReason.test_m3_r5_fails_on_planted_copies) (planted=3)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 224, in test_m3_r5_fails_on_planted_copies
+    self.assertNotEqual(text, src, "M3: planted copy %d changed nothing" % i)
+AssertionError: M3: planted copy 3 changed nothing
+
+======================================================================
+FAIL: test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='F1 empty')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 182, in test_r1_each_rule_same_reason
+    self.assertEqual(run, sim, "R1: %s %s: runner %r, simd %r" % (tag, rule, run, sim))
+AssertionError: R1: F1 empty: runner 'OK', simd 'ERR the file is empty'
+
+======================================================================
+FAIL: test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='F2 v4 4097 bytes')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 182, in test_r1_each_rule_same_reason
+    self.assertEqual(run, sim, "R1: %s %s: runner %r, simd %r" % (tag, rule, run, sim))
+AssertionError: R1: F2 v4 4097 bytes: runner 'OK', simd 'ERR the file is over 4096 bytes'
+
+======================================================================
+FAIL: test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='F2 v5 16385 bytes')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 182, in test_r1_each_rule_same_reason
+    self.assertEqual(run, sim, "R1: %s %s: runner %r, simd %r" % (tag, rule, run, sim))
+AssertionError: R1: F2 v5 16385 bytes: runner 'OK', simd 'ERR the file is over 16384 bytes'
+
+======================================================================
+FAIL: test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='F2 v4 4097 bytes, contract_version=5 in a comment')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 182, in test_r1_each_rule_same_reason
+    self.assertEqual(run, sim, "R1: %s %s: runner %r, simd %r" % (tag, rule, run, sim))
+AssertionError: R1: F2 v4 4097 bytes, contract_version=5 in a comment: runner 'OK', simd 'ERR the file is over 4096 bytes'
+
+======================================================================
+FAIL: test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='F3 no final newline')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 182, in test_r1_each_rule_same_reason
+    self.assertEqual(run, sim, "R1: %s %s: runner %r, simd %r" % (tag, rule, run, sim))
+AssertionError: R1: F3 no final newline: runner 'OK', simd 'ERR the last line does not end with \\n'
+
+======================================================================
+FAIL: test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='F4 carriage return')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 182, in test_r1_each_rule_same_reason
+    self.assertEqual(run, sim, "R1: %s %s: runner %r, simd %r" % (tag, rule, run, sim))
+AssertionError: R1: F4 carriage return: runner 'OK', simd 'ERR line 1: carriage return (\\r)'
+
+======================================================================
+FAIL: test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='F5 NUL')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 182, in test_r1_each_rule_same_reason
+    self.assertEqual(run, sim, "R1: %s %s: runner %r, simd %r" % (tag, rule, run, sim))
+AssertionError: R1: F5 NUL: runner 'OK', simd 'ERR line 9: byte 0x00 is not printable ASCII'
+
+======================================================================
+FAIL: test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='F5 0x7f')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 182, in test_r1_each_rule_same_reason
+    self.assertEqual(run, sim, "R1: %s %s: runner %r, simd %r" % (tag, rule, run, sim))
+AssertionError: R1: F5 0x7f: runner 'OK', simd 'ERR line 9: byte 0x7f is not printable ASCII'
+
+======================================================================
+FAIL: test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='F5 0x80')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 182, in test_r1_each_rule_same_reason
+    self.assertEqual(run, sim, "R1: %s %s: runner %r, simd %r" % (tag, rule, run, sim))
+AssertionError: R1: F5 0x80: runner 'OK', simd 'ERR line 9: byte 0x80 is not printable ASCII'
+
+======================================================================
+FAIL: test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='F6 121 characters')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 182, in test_r1_each_rule_same_reason
+    self.assertEqual(run, sim, "R1: %s %s: runner %r, simd %r" % (tag, rule, run, sim))
+AssertionError: R1: F6 121 characters: runner 'OK', simd 'ERR line 9: longer than 120 characters'
+
+======================================================================
+FAIL: test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='F7 a space')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 182, in test_r1_each_rule_same_reason
+    self.assertEqual(run, sim, "R1: %s %s: runner %r, simd %r" % (tag, rule, run, sim))
+AssertionError: R1: F7 a space: runner 'ERR cannot read f7_ticks', simd 'ERR line 11: a space (none allowed outside comments)'
+
+======================================================================
+FAIL: test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='F8 not key=value')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 182, in test_r1_each_rule_same_reason
+    self.assertEqual(run, sim, "R1: %s %s: runner %r, simd %r" % (tag, rule, run, sim))
+AssertionError: R1: F8 not key=value: runner 'OK', simd 'ERR line 9: not key=value'
+
+======================================================================
+FAIL: test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='F9 unknown key after the F7 set (R333 A1)')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 182, in test_r1_each_rule_same_reason
+    self.assertEqual(run, sim, "R1: %s %s: runner %r, simd %r" % (tag, rule, run, sim))
+AssertionError: R1: F9 unknown key after the F7 set (R333 A1): runner 'OK', simd "ERR line 14: unknown key 'f7_extra'"
+
+======================================================================
+FAIL: test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='F10 name twice')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 182, in test_r1_each_rule_same_reason
+    self.assertEqual(run, sim, "R1: %s %s: runner %r, simd %r" % (tag, rule, run, sim))
+AssertionError: R1: F10 name twice: runner 'OK', simd "ERR line 9: duplicate key 'name' (first on line 1)"
+
+======================================================================
+FAIL: test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='F10 an F7 key twice')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 182, in test_r1_each_rule_same_reason
+    self.assertEqual(run, sim, "R1: %s %s: runner %r, simd %r" % (tag, rule, run, sim))
+AssertionError: R1: F10 an F7 key twice: runner 'ERR D7.2: F7 declared twice (f7_priority on two lines)', simd "ERR line 14: duplicate key 'f7_priority' (first on line 12)"
+
+======================================================================
+FAIL: test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='F10 contract_version twice')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 182, in test_r1_each_rule_same_reason
+    self.assertEqual(run, sim, "R1: %s %s: runner %r, simd %r" % (tag, rule, run, sim))
+AssertionError: R1: F10 contract_version twice: runner 'ERR contract_version given twice', simd "ERR line 10: duplicate key 'contract_version' (first on line 9)"
+
+======================================================================
+FAIL: test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='F11 no brake_mm_s2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 182, in test_r1_each_rule_same_reason
+    self.assertEqual(run, sim, "R1: %s %s: runner %r, simd %r" % (tag, rule, run, sim))
+AssertionError: R1: F11 no brake_mm_s2: runner 'OK', simd "ERR missing key 'brake_mm_s2' (every key but log_latency_ticks and f4_at_tick is required)"
+
+======================================================================
+FAIL: test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='F12 contract_version=6')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 182, in test_r1_each_rule_same_reason
+    self.assertEqual(run, sim, "R1: %s %s: runner %r, simd %r" % (tag, rule, run, sim))
+AssertionError: R1: F12 contract_version=6: runner 'OK', simd "ERR line 9: contract_version='6' is not 4 or 5 (bad_contract_version, OR13)"
+
+======================================================================
+FAIL: test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='F13 an F6 key in v4')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 182, in test_r1_each_rule_same_reason
+    self.assertEqual(run, sim, "R1: %s %s: runner %r, simd %r" % (tag, rule, run, sim))
+AssertionError: R1: F13 an F6 key in v4: runner 'OK', simd 'ERR line 9: f6_at_tick needs contract_version=5 (v5_key_in_v4_file, OR8)'
+
+======================================================================
+FAIL: test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='F13 an F7 key in v4')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 182, in test_r1_each_rule_same_reason
+    self.assertEqual(run, sim, "R1: %s %s: runner %r, simd %r" % (tag, rule, run, sim))
+AssertionError: R1: F13 an F7 key in v4: runner 'OK', simd 'ERR line 9: f7_at_tick needs contract_version=5 (v5_key_in_v4_file, OR8)'
+
+======================================================================
+FAIL: test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='F13 F8 in v4')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 182, in test_r1_each_rule_same_reason
+    self.assertEqual(run, sim, "R1: %s %s: runner %r, simd %r" % (tag, rule, run, sim))
+AssertionError: R1: F13 F8 in v4: runner 'ERR f8_at_tick needs contract_version=5 (OR8)', simd 'ERR line 9: f8_at_tick needs contract_version=5 (v5_key_in_v4_file, OR8)'
+
+======================================================================
+FAIL: test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='F13 a 2D key in v4')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 182, in test_r1_each_rule_same_reason
+    self.assertEqual(run, sim, "R1: %s %s: runner %r, simd %r" % (tag, rule, run, sim))
+AssertionError: R1: F13 a 2D key in v4: runner 'OK', simd 'ERR line 9: robot_start_y_mm needs contract_version=5 (v5_key_in_v4_file, OR8)'
+
+======================================================================
+FAIL: test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='K1 f6_at_tick=0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 182, in test_r1_each_rule_same_reason
+    self.assertEqual(run, sim, "R1: %s %s: runner %r, simd %r" % (tag, rule, run, sim))
+AssertionError: R1: K1 f6_at_tick=0: runner 'OK', simd "ERR line 10: f6_at_tick='0' is not a tick of 1 or more (f6_out_of_range, OR4)"
+
+======================================================================
+FAIL: test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='K2 f6_variant=c')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 182, in test_r1_each_rule_same_reason
+    self.assertEqual(run, sim, "R1: %s %s: runner %r, simd %r" % (tag, rule, run, sim))
+AssertionError: R1: K2 f6_variant=c: runner 'OK', simd "ERR line 11: f6_variant='c' is not a or b (f6_out_of_range, OR4)"
+
+======================================================================
+FAIL: test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='K3 f6_ticks=0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 182, in test_r1_each_rule_same_reason
+    self.assertEqual(run, sim, "R1: %s %s: runner %r, simd %r" % (tag, rule, run, sim))
+AssertionError: R1: K3 f6_ticks=0: runner 'OK', simd "ERR line 12: f6_ticks='0' is not a tick count of 1 or more or none (f6_out_of_range, OR4)"
+
+======================================================================
+FAIL: test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='K4 F6 past ticks_total')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 182, in test_r1_each_rule_same_reason
+    self.assertEqual(run, sim, "R1: %s %s: runner %r, simd %r" % (tag, rule, run, sim))
+AssertionError: R1: K4 F6 past ticks_total: runner 'OK', simd 'ERR line 10: f6_at_tick=590 with f6_ticks does not fit in ticks_total=600 (f6_out_of_range, OR4)'
+
+======================================================================
+FAIL: test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='K5 F6 without f6_ticks')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 182, in test_r1_each_rule_same_reason
+    self.assertEqual(run, sim, "R1: %s %s: runner %r, simd %r" % (tag, rule, run, sim))
+AssertionError: R1: K5 F6 without f6_ticks: runner 'OK', simd "ERR F6's keys are all or none: f6_ticks is missing (incomplete_fault_keys, OR6)"
+
+======================================================================
+FAIL: test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='K6 f7_at_tick=0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 182, in test_r1_each_rule_same_reason
+    self.assertEqual(run, sim, "R1: %s %s: runner %r, simd %r" % (tag, rule, run, sim))
+AssertionError: R1: K6 f7_at_tick=0: runner 'OK', simd "ERR line 10: f7_at_tick='0' is not a tick of 1 or more (f7_out_of_range, OR5)"
+
+======================================================================
+FAIL: test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='K7 f7_ticks=0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 182, in test_r1_each_rule_same_reason
+    self.assertEqual(run, sim, "R1: %s %s: runner %r, simd %r" % (tag, rule, run, sim))
+AssertionError: R1: K7 f7_ticks=0: runner 'ERR cannot read f7_ticks', simd "ERR line 11: f7_ticks='0' is not a tick count of 1 or more or none (f7_out_of_range, OR5)"
+
+======================================================================
+FAIL: test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='K8 f7_priority=64')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 182, in test_r1_each_rule_same_reason
+    self.assertEqual(run, sim, "R1: %s %s: runner %r, simd %r" % (tag, rule, run, sim))
+AssertionError: R1: K8 f7_priority=64: runner 'OK', simd "ERR line 12: f7_priority='64' is not a priority of 1 .. 63 (f7_out_of_range, OR5)"
+
+======================================================================
+FAIL: test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='K9 f7_priority=35 (R333 A1)')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 182, in test_r1_each_rule_same_reason
+    self.assertEqual(run, sim, "R1: %s %s: runner %r, simd %r" % (tag, rule, run, sim))
+AssertionError: R1: K9 f7_priority=35 (R333 A1): runner 'OK', simd "ERR line 12: f7_priority='35' is the controller's (30), the runner's (35) or simd's (40) priority (f7_priority_excluded, OR5)"
+
+======================================================================
+FAIL: test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='K10 f7_threads=3')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 182, in test_r1_each_rule_same_reason
+    self.assertEqual(run, sim, "R1: %s %s: runner %r, simd %r" % (tag, rule, run, sim))
+AssertionError: R1: K10 f7_threads=3: runner 'OK', simd "ERR line 13: f7_threads='3' is not 1 or 2 threads (f7_out_of_range, OR5)"
+
+======================================================================
+FAIL: test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='K11 F7 past ticks_total')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 182, in test_r1_each_rule_same_reason
+    self.assertEqual(run, sim, "R1: %s %s: runner %r, simd %r" % (tag, rule, run, sim))
+AssertionError: R1: K11 F7 past ticks_total: runner 'OK', simd 'ERR line 10: f7_at_tick=100 with f7_ticks does not fit in ticks_total=600 (f7_out_of_range, OR5)'
+
+======================================================================
+FAIL: test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='K12 F7 without f7_threads')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 182, in test_r1_each_rule_same_reason
+    self.assertEqual(run, sim, "R1: %s %s: runner %r, simd %r" % (tag, rule, run, sim))
+AssertionError: R1: K12 F7 without f7_threads: runner "ERR F7's keys are not all four (f7_at_tick, f7_ticks, f7_priority, f7_threads)", simd "ERR F7's keys are all or none: f7_threads is missing (incomplete_fault_keys, OR6)"
+
+======================================================================
+FAIL: test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='K13 f8_at_tick=0 (B4)')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 182, in test_r1_each_rule_same_reason
+    self.assertEqual(run, sim, "R1: %s %s: runner %r, simd %r" % (tag, rule, run, sim))
+AssertionError: R1: K13 f8_at_tick=0 (B4): runner 'OK', simd "ERR line 10: f8_at_tick='0' is not a tick of 1 or more (f8_out_of_range, R328 item 3)"
+
+======================================================================
+FAIL: test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='K14 f8_at_tick=ticks_total (B4)')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 182, in test_r1_each_rule_same_reason
+    self.assertEqual(run, sim, "R1: %s %s: runner %r, simd %r" % (tag, rule, run, sim))
+AssertionError: R1: K14 f8_at_tick=ticks_total (B4): runner 'OK', simd 'ERR line 10: f8_at_tick=600 is not before ticks_total=600 (f8_out_of_range, R328 item 3)'
+
+======================================================================
+FAIL: test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='K14 f8_at_tick=1234567890')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 182, in test_r1_each_rule_same_reason
+    self.assertEqual(run, sim, "R1: %s %s: runner %r, simd %r" % (tag, rule, run, sim))
+AssertionError: R1: K14 f8_at_tick=1234567890: runner 'ERR cannot read f8_at_tick', simd "ERR line 10: f8_at_tick='1234567890' is not a tick of 1 or more (f8_out_of_range, R328 item 3)"
+
+======================================================================
+FAIL: test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='T1 ticks_total=x')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 182, in test_r1_each_rule_same_reason
+    self.assertEqual(run, sim, "R1: %s %s: runner %r, simd %r" % (tag, rule, run, sim))
+AssertionError: R1: T1 ticks_total=x: runner 'OK', simd "ERR line 2: ticks_total='x' is malformed or out of range (see docs/scenario-format.md)"
+
+======================================================================
+FAIL: test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='T1 ticks_total=0600')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 182, in test_r1_each_rule_same_reason
+    self.assertEqual(run, sim, "R1: %s %s: runner %r, simd %r" % (tag, rule, run, sim))
+AssertionError: R1: T1 ticks_total=0600: runner 'OK', simd "ERR line 2: ticks_total='0600' is malformed or out of range (see docs/scenario-format.md)"
+
+======================================================================
+FAIL: test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='B1 a NUL byte in an F8 file (R352 B1)')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 182, in test_r1_each_rule_same_reason
+    self.assertEqual(run, sim, "R1: %s %s: runner %r, simd %r" % (tag, rule, run, sim))
+AssertionError: R1: B1 a NUL byte in an F8 file (R352 B1): runner 'OK', simd 'ERR line 1: byte 0x00 is not printable ASCII'
+
+======================================================================
+FAIL: test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='B2 an F8 file of 16385 bytes (R352 B2; 4097 is valid in v5, D7.4)')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 182, in test_r1_each_rule_same_reason
+    self.assertEqual(run, sim, "R1: %s %s: runner %r, simd %r" % (tag, rule, run, sim))
+AssertionError: R1: B2 an F8 file of 16385 bytes (R352 B2; 4097 is valid in v5, D7.4): runner 'OK', simd 'ERR the file is over 16384 bytes'
+
+======================================================================
+FAIL: test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='B3 an F8 file without its final newline (R352 B3)')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 182, in test_r1_each_rule_same_reason
+    self.assertEqual(run, sim, "R1: %s %s: runner %r, simd %r" % (tag, rule, run, sim))
+AssertionError: R1: B3 an F8 file without its final newline (R352 B3): runner 'OK', simd 'ERR the last line does not end with \\n'
+
+======================================================================
+FAIL: test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='A1 a NUL line after the F7 set (R333 A1)')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 182, in test_r1_each_rule_same_reason
+    self.assertEqual(run, sim, "R1: %s %s: runner %r, simd %r" % (tag, rule, run, sim))
+AssertionError: R1: A1 a NUL line after the F7 set (R333 A1): runner 'OK', simd 'ERR line 14: byte 0x00 is not printable ASCII'
+
+======================================================================
+FAIL: test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) (rule='D1.7 a 2D file without goal')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 182, in test_r1_each_rule_same_reason
+    self.assertEqual(run, sim, "R1: %s %s: runner %r, simd %r" % (tag, rule, run, sim))
+AssertionError: R1: D1.7 a 2D file without goal: runner 'OK', simd 'ERR a 2D file has no goal line; every 2D file needs one (missing_goal, D1.7)'
+
+======================================================================
+FAIL: test_r4_key_lists (test_t11_reader.TestSameReason.test_r4_key_lists)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 209, in test_r4_key_lists
+    self.assertIsNotNone(names(rf, "rf_key_names"), "R4: run_faults.h has no rf_key_names")
+AssertionError: R4: run_faults.h has no rf_key_names
+
+======================================================================
+FAIL: test_r5_runner_reads_once_and_checks_first (test_t11_reader.TestSameReason.test_r5_runner_reads_once_and_checks_first)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 214, in test_r5_runner_reads_once_and_checks_first
+    self.assertEqual(runner_problems(read(RUNNER)), [], "R5: %s" % runner_problems(read(RUNNER)))
+AssertionError: R5: ['R5: runner.c does not read the scenario once (16385 bytes), hash those bytes and check them once', 'R5: runner.c still reads the scenario with hash_file']
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.696s
+
+FAILED (failures=49)
+exit=1
+
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_snapshot.py
+test_m4_n6_fails_on_planted_copies (test_t11_snapshot.TestSnapshot.test_m4_n6_fails_on_planted_copies) ... 
+  test_m4_n6_fails_on_planted_copies (test_t11_snapshot.TestSnapshot.test_m4_n6_fails_on_planted_copies) (planted=0) ... FAIL
+  test_m4_n6_fails_on_planted_copies (test_t11_snapshot.TestSnapshot.test_m4_n6_fails_on_planted_copies) (planted=1) ... FAIL
+  test_m4_n6_fails_on_planted_copies (test_t11_snapshot.TestSnapshot.test_m4_n6_fails_on_planted_copies) (planted=2) ... FAIL
+test_n1_snapshot (test_t11_snapshot.TestSnapshot.test_n1_snapshot) ... FAIL
+test_n2_refused_when_something_is_there (test_t11_snapshot.TestSnapshot.test_n2_refused_when_something_is_there) ... 
+  test_n2_refused_when_something_is_there (test_t11_snapshot.TestSnapshot.test_n2_refused_when_something_is_there) (kind='folder') ... FAIL
+  test_n2_refused_when_something_is_there (test_t11_snapshot.TestSnapshot.test_n2_refused_when_something_is_there) (kind='file') ... FAIL
+  test_n2_refused_when_something_is_there (test_t11_snapshot.TestSnapshot.test_n2_refused_when_something_is_there) (kind='link') ... FAIL
+test_n3_read_back_differs (test_t11_snapshot.TestSnapshot.test_n3_read_back_differs) ... FAIL
+test_n4_read_head (test_t11_snapshot.TestSnapshot.test_n4_read_head) ... FAIL
+test_n5_header_includes (test_t11_snapshot.TestSnapshot.test_n5_header_includes) ... FAIL
+test_n6_runner_uses_the_snapshot (test_t11_snapshot.TestSnapshot.test_n6_runner_uses_the_snapshot) ... FAIL
+
+======================================================================
+FAIL: test_m4_n6_fails_on_planted_copies (test_t11_snapshot.TestSnapshot.test_m4_n6_fails_on_planted_copies) (planted=0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_snapshot.py", line 147, in test_m4_n6_fails_on_planted_copies
+    self.assertNotEqual(text, src, "M4: planted copy %d changed nothing" % i)
+AssertionError: M4: planted copy 0 changed nothing
+
+======================================================================
+FAIL: test_m4_n6_fails_on_planted_copies (test_t11_snapshot.TestSnapshot.test_m4_n6_fails_on_planted_copies) (planted=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_snapshot.py", line 147, in test_m4_n6_fails_on_planted_copies
+    self.assertNotEqual(text, src, "M4: planted copy %d changed nothing" % i)
+AssertionError: M4: planted copy 1 changed nothing
+
+======================================================================
+FAIL: test_m4_n6_fails_on_planted_copies (test_t11_snapshot.TestSnapshot.test_m4_n6_fails_on_planted_copies) (planted=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_snapshot.py", line 147, in test_m4_n6_fails_on_planted_copies
+    self.assertNotEqual(text, src, "M4: planted copy %d changed nothing" % i)
+AssertionError: M4: planted copy 2 changed nothing
+
+======================================================================
+FAIL: test_n1_snapshot (test_t11_snapshot.TestSnapshot.test_n1_snapshot)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_snapshot.py", line 89, in test_n1_snapshot
+    rc, line = self.drv("N1", "snap", out, "row-1", "row.scn", src)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_snapshot.py", line 73, in drv
+    self.assertIsNotNone(EXE["exe"], "%s: the driver did not build: %s" % (tag, EXE["err"]))
+AssertionError: N1: the driver did not build: tests/host/run_snapshot_host.c:31:10: fatal error: run_snapshot.h: No such file or directory
+
+======================================================================
+FAIL: test_n2_refused_when_something_is_there (test_t11_snapshot.TestSnapshot.test_n2_refused_when_something_is_there) (kind='folder')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_snapshot.py", line 112, in test_n2_refused_when_something_is_there
+    rc, line = self.drv("N2", "snap", out, "row-1", "row.scn", src)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_snapshot.py", line 73, in drv
+    self.assertIsNotNone(EXE["exe"], "%s: the driver did not build: %s" % (tag, EXE["err"]))
+AssertionError: N2: the driver did not build: tests/host/run_snapshot_host.c:31:10: fatal error: run_snapshot.h: No such file or directory
+
+======================================================================
+FAIL: test_n2_refused_when_something_is_there (test_t11_snapshot.TestSnapshot.test_n2_refused_when_something_is_there) (kind='file')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_snapshot.py", line 112, in test_n2_refused_when_something_is_there
+    rc, line = self.drv("N2", "snap", out, "row-1", "row.scn", src)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_snapshot.py", line 73, in drv
+    self.assertIsNotNone(EXE["exe"], "%s: the driver did not build: %s" % (tag, EXE["err"]))
+AssertionError: N2: the driver did not build: tests/host/run_snapshot_host.c:31:10: fatal error: run_snapshot.h: No such file or directory
+
+======================================================================
+FAIL: test_n2_refused_when_something_is_there (test_t11_snapshot.TestSnapshot.test_n2_refused_when_something_is_there) (kind='link')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_snapshot.py", line 112, in test_n2_refused_when_something_is_there
+    rc, line = self.drv("N2", "snap", out, "row-1", "row.scn", src)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_snapshot.py", line 73, in drv
+    self.assertIsNotNone(EXE["exe"], "%s: the driver did not build: %s" % (tag, EXE["err"]))
+AssertionError: N2: the driver did not build: tests/host/run_snapshot_host.c:31:10: fatal error: run_snapshot.h: No such file or directory
+
+======================================================================
+FAIL: test_n3_read_back_differs (test_t11_snapshot.TestSnapshot.test_n3_read_back_differs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_snapshot.py", line 119, in test_n3_read_back_differs
+    rc, line = self.drv("N3", "snap", out, "row-1", "row.scn", src, "flip")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_snapshot.py", line 73, in drv
+    self.assertIsNotNone(EXE["exe"], "%s: the driver did not build: %s" % (tag, EXE["err"]))
+AssertionError: N3: the driver did not build: tests/host/run_snapshot_host.c:31:10: fatal error: run_snapshot.h: No such file or directory
+
+======================================================================
+FAIL: test_n4_read_head (test_t11_snapshot.TestSnapshot.test_n4_read_head)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_snapshot.py", line 124, in test_n4_read_head
+    self.assertEqual(self.drv("N4", "head", src, "16385"), (0, "LEN 16385 FIRST 78 NUL 1"), "N4: 20000 bytes")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_snapshot.py", line 73, in drv
+    self.assertIsNotNone(EXE["exe"], "%s: the driver did not build: %s" % (tag, EXE["err"]))
+AssertionError: N4: the driver did not build: tests/host/run_snapshot_host.c:31:10: fatal error: run_snapshot.h: No such file or directory
+
+======================================================================
+FAIL: test_n5_header_includes (test_t11_snapshot.TestSnapshot.test_n5_header_includes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_snapshot.py", line 133, in test_n5_header_includes
+    self.assertEqual(inc, {"errno.h", "fcntl.h", "stdio.h", "stdlib.h", "string.h", "sys/stat.h", "sys/types.h",
+AssertionError: N5: the header's includes are []
+
+======================================================================
+FAIL: test_n6_runner_uses_the_snapshot (test_t11_snapshot.TestSnapshot.test_n6_runner_uses_the_snapshot)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_snapshot.py", line 137, in test_n6_runner_uses_the_snapshot
+    self.assertEqual(runner_problems(read(RUNNER)), [], "N6: %s" % runner_problems(read(RUNNER)))
+AssertionError: N6: ["N6: simd's argv does not name the snapshot (snap) as --scenario, once", "N6: simd is still started with the runner's --scenario path", 'N6: the snapshot (exit 1 on failure, then free, then the output files) is not there once']
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.028s
+
+FAILED (failures=11)
+exit=1
+
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_spawn.py
+test_m5_p2_fails_on_planted_copies (test_t11_spawn.TestReadback.test_m5_p2_fails_on_planted_copies) ... 
+  test_m5_p2_fails_on_planted_copies (test_t11_spawn.TestReadback.test_m5_p2_fails_on_planted_copies) (caller='runner start_child') ... FAIL
+  test_m5_p2_fails_on_planted_copies (test_t11_spawn.TestReadback.test_m5_p2_fails_on_planted_copies) (caller='runner start_hog') ... FAIL
+  test_m5_p2_fails_on_planted_copies (test_t11_spawn.TestReadback.test_m5_p2_fails_on_planted_copies) (caller='ham_setup spawn_checked') ... FAIL
+test_p1_table (test_t11_spawn.TestReadback.test_p1_table) ... 
+  test_p1_table (test_t11_spawn.TestReadback.test_p1_table) (row='an extra flag read back') ... FAIL
+  test_p1_table (test_t11_spawn.TestReadback.test_p1_table) (row='enforced: the id asked for') ... FAIL
+  test_p1_table (test_t11_spawn.TestReadback.test_p1_table) (row='enforced: SETTYPEID in the flags set too') ... FAIL
+  test_p1_table (test_t11_spawn.TestReadback.test_p1_table) (row='enforced: another nonzero id') ... FAIL
+  test_p1_table (test_t11_spawn.TestReadback.test_p1_table) (row='enforced: the name resolves to SECPOL_INVALID_TYPE') ... FAIL
+  test_p1_table (test_t11_spawn.TestReadback.test_p1_table) (row='enforced: libsecpol does not load') ... FAIL
+  test_p1_table (test_t11_spawn.TestReadback.test_p1_table) (row='enforced: SETTYPEID missing') ... FAIL
+  test_p1_table (test_t11_spawn.TestReadback.test_p1_table) (row='enforced: type id 0') ... FAIL
+  test_p1_table (test_t11_spawn.TestReadback.test_p1_table) (row='enforced: gettypeid fails') ... FAIL
+  test_p1_table (test_t11_spawn.TestReadback.test_p1_table) (row='no type asked for, SETTYPEID read back') ... FAIL
+  test_p1_table (test_t11_spawn.TestReadback.test_p1_table) (row='no type asked for, not enforced, SETTYPEID read back') ... FAIL
+test_p2_callers_name_the_type (test_t11_spawn.TestReadback.test_p2_callers_name_the_type) ... FAIL
+
+======================================================================
+FAIL: test_m5_p2_fails_on_planted_copies (test_t11_spawn.TestReadback.test_m5_p2_fails_on_planted_copies) (caller='runner start_child')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_spawn.py", line 107, in test_m5_p2_fails_on_planted_copies
+    self.assertNotEqual(planted[path], texts[path], "M5: %s: the planted copy changed nothing" % name)
+AssertionError: M5: runner start_child: the planted copy changed nothing
+
+======================================================================
+FAIL: test_m5_p2_fails_on_planted_copies (test_t11_spawn.TestReadback.test_m5_p2_fails_on_planted_copies) (caller='runner start_hog')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_spawn.py", line 107, in test_m5_p2_fails_on_planted_copies
+    self.assertNotEqual(planted[path], texts[path], "M5: %s: the planted copy changed nothing" % name)
+AssertionError: M5: runner start_hog: the planted copy changed nothing
+
+======================================================================
+FAIL: test_m5_p2_fails_on_planted_copies (test_t11_spawn.TestReadback.test_m5_p2_fails_on_planted_copies) (caller='ham_setup spawn_checked')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_spawn.py", line 107, in test_m5_p2_fails_on_planted_copies
+    self.assertNotEqual(planted[path], texts[path], "M5: %s: the planted copy changed nothing" % name)
+AssertionError: M5: ham_setup spawn_checked: the planted copy changed nothing
+
+======================================================================
+FAIL: test_p1_table (test_t11_spawn.TestReadback.test_p1_table) (row='an extra flag read back')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_spawn.py", line 94, in test_p1_table
+    self.assertEqual(r.stdout.splitlines(), want, "P1: %s: got %s" % (row, r.stdout.splitlines()))
+AssertionError: P1: an extra flag read back: got ['OK']
+
+======================================================================
+FAIL: test_p1_table (test_t11_spawn.TestReadback.test_p1_table) (row='enforced: the id asked for')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_spawn.py", line 94, in test_p1_table
+    self.assertEqual(r.stdout.splitlines(), want, "P1: %s: got %s" % (row, r.stdout.splitlines()))
+AssertionError: P1: enforced: the id asked for: got ['OK']
+
+======================================================================
+FAIL: test_p1_table (test_t11_spawn.TestReadback.test_p1_table) (row='enforced: SETTYPEID in the flags set too')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_spawn.py", line 94, in test_p1_table
+    self.assertEqual(r.stdout.splitlines(), want, "P1: %s: got %s" % (row, r.stdout.splitlines()))
+AssertionError: P1: enforced: SETTYPEID in the flags set too: got ['OK']
+
+======================================================================
+FAIL: test_p1_table (test_t11_spawn.TestReadback.test_p1_table) (row='enforced: another nonzero id')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_spawn.py", line 94, in test_p1_table
+    self.assertEqual(r.stdout.splitlines(), want, "P1: %s: got %s" % (row, r.stdout.splitlines()))
+AssertionError: P1: enforced: another nonzero id: got ['OK']
+
+======================================================================
+FAIL: test_p1_table (test_t11_spawn.TestReadback.test_p1_table) (row='enforced: the name resolves to SECPOL_INVALID_TYPE')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_spawn.py", line 94, in test_p1_table
+    self.assertEqual(r.stdout.splitlines(), want, "P1: %s: got %s" % (row, r.stdout.splitlines()))
+AssertionError: P1: enforced: the name resolves to SECPOL_INVALID_TYPE: got ['OK']
+
+======================================================================
+FAIL: test_p1_table (test_t11_spawn.TestReadback.test_p1_table) (row='enforced: libsecpol does not load')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_spawn.py", line 94, in test_p1_table
+    self.assertEqual(r.stdout.splitlines(), want, "P1: %s: got %s" % (row, r.stdout.splitlines()))
+AssertionError: P1: enforced: libsecpol does not load: got ['OK']
+
+======================================================================
+FAIL: test_p1_table (test_t11_spawn.TestReadback.test_p1_table) (row='enforced: SETTYPEID missing')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_spawn.py", line 94, in test_p1_table
+    self.assertEqual(r.stdout.splitlines(), want, "P1: %s: got %s" % (row, r.stdout.splitlines()))
+AssertionError: P1: enforced: SETTYPEID missing: got ['REFUSED typeid']
+
+======================================================================
+FAIL: test_p1_table (test_t11_spawn.TestReadback.test_p1_table) (row='enforced: type id 0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_spawn.py", line 94, in test_p1_table
+    self.assertEqual(r.stdout.splitlines(), want, "P1: %s: got %s" % (row, r.stdout.splitlines()))
+AssertionError: P1: enforced: type id 0: got ['REFUSED typeid']
+
+======================================================================
+FAIL: test_p1_table (test_t11_spawn.TestReadback.test_p1_table) (row='enforced: gettypeid fails')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_spawn.py", line 94, in test_p1_table
+    self.assertEqual(r.stdout.splitlines(), want, "P1: %s: got %s" % (row, r.stdout.splitlines()))
+AssertionError: P1: enforced: gettypeid fails: got ['REFUSED typeid']
+
+======================================================================
+FAIL: test_p1_table (test_t11_spawn.TestReadback.test_p1_table) (row='no type asked for, SETTYPEID read back')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_spawn.py", line 94, in test_p1_table
+    self.assertEqual(r.stdout.splitlines(), want, "P1: %s: got %s" % (row, r.stdout.splitlines()))
+AssertionError: P1: no type asked for, SETTYPEID read back: got ['OK']
+
+======================================================================
+FAIL: test_p1_table (test_t11_spawn.TestReadback.test_p1_table) (row='no type asked for, not enforced, SETTYPEID read back')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_spawn.py", line 94, in test_p1_table
+    self.assertEqual(r.stdout.splitlines(), want, "P1: %s: got %s" % (row, r.stdout.splitlines()))
+AssertionError: P1: no type asked for, not enforced, SETTYPEID read back: got ['OK']
+
+======================================================================
+FAIL: test_p2_callers_name_the_type (test_t11_spawn.TestReadback.test_p2_callers_name_the_type)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_spawn.py", line 99, in test_p2_callers_name_the_type
+    self.assertEqual(caller_problems(texts), [], "P2: %s" % caller_problems(texts))
+AssertionError: P2: ['P2: runner start_child does not name the type it asks for (want.type_name), once', 'P2: runner start_hog does not name the type it asks for (want.type_name), once', 'P2: ham_setup spawn_checked does not name the type it asks for (want.type_name), once']
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.063s
+
+FAILED (failures=15)
+exit=1
+
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_runner_source.py
+test_card_command_line_in_usage (test_runner_source.TestRunnerSource.test_card_command_line_in_usage) ... ok
+test_each_condition_fails_once (test_runner_source.TestRunnerSource.test_each_condition_fails_once) ... ok
+test_real_source (test_runner_source.TestRunnerSource.test_real_source) ... ok
+test_t03b_f4_launch_isolation_and_user_containment (test_runner_source.TestRunnerSource.test_t03b_f4_launch_isolation_and_user_containment)
+T-03b: the F4 two-launch (R85, Q6), the controller's restricted spawn (R86) and the user-wide cleanup ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.045s
+
+OK
+exit=0
+
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_run_faults.py
+test_cases (test_run_faults.TestArgv.test_cases) ... ok
+test_read (test_run_faults.TestF7Keys.test_read) ... ok
+test_refused (test_run_faults.TestF7Keys.test_refused) ... ok
+test_cases (test_run_faults.TestF8Alone.test_cases) ... ok
+test_a_longer_key_is_not_f8s (test_run_faults.TestF8Key.test_a_longer_key_is_not_f8s) ... ok
+test_read (test_run_faults.TestF8Key.test_read) ... ok
+test_refused (test_run_faults.TestF8Key.test_refused) ... ok
+test_header_holds_no_simulator_code (test_run_faults.TestRunnerSource.test_header_holds_no_simulator_code) ... ok
+test_order (test_run_faults.TestRunnerSource.test_order) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.105s
+
+OK
+exit=0
+
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t07b_spawn_source.py
+test_each_guard_fails_on_its_mutant (test_t07b_spawn_source.TestMutants.test_each_guard_fails_on_its_mutant) ... ok
+test_every_guard_tag_has_a_mutant (test_t07b_spawn_source.TestMutants.test_every_guard_tag_has_a_mutant) ... ok
+test_no_problems (test_t07b_spawn_source.TestRealSource.test_no_problems) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.022s
+
+OK
+exit=0
+
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t07b_runner_report.py
+test_f8_row (test_t07b_runner_report.TestF8Rows.test_f8_row) ... ok
+test_f8_row_attach_failed (test_t07b_runner_report.TestF8Rows.test_f8_row_attach_failed) ... ok
+test_f8_row_ham_not_running (test_t07b_runner_report.TestF8Rows.test_f8_row_ham_not_running) ... ok
+test_f8_row_many (test_t07b_runner_report.TestF8Rows.test_f8_row_many) ... ok
+test_the_f8_row_differs_from_the_plain_row_only_where_it_should (test_t07b_runner_report.TestF8Rows.test_the_f8_row_differs_from_the_plain_row_only_where_it_should) ... ok
+test_each_case_byte_for_byte (test_t07b_runner_report.TestNonF8RowsUnchanged.test_each_case_byte_for_byte) ... ok
+test_the_record_holds_the_rows_it_names (test_t07b_runner_report.TestNonF8RowsUnchanged.test_the_record_holds_the_rows_it_names) ... ok
+test_seeds_are_seen (test_t07b_runner_report.TestSeeds.test_seeds_are_seen) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.217s
+
+OK
+exit=0
+
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_ham_conf.py
+test_accepted (test_ham_conf.TestCommittedFile.test_accepted) ... ok
+test_every_key_once (test_ham_conf.TestCommittedFile.test_every_key_once) ... ok
+test_conf_path (test_ham_conf.TestHeader.test_conf_path) ... ok
+test_standard_includes_only (test_ham_conf.TestHeader.test_standard_includes_only) ... ok
+test_bytes (test_ham_conf.TestRefused.test_bytes) ... ok
+test_each_key_missing_repeated (test_ham_conf.TestRefused.test_each_key_missing_repeated) ... ok
+test_unknown_keys (test_ham_conf.TestRefused.test_unknown_keys) ... ok
+test_values (test_ham_conf.TestRefused.test_values) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.098s
+
+OK
+exit=0
+
