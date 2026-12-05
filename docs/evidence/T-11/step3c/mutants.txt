@@ -1,0 +1,55 @@
+$ env -i PATH=/usr/bin:/bin HOME="$HOME" TMPDIR="$TMPDIR" python3 -I -B docs/evidence/T-11/step3c/mutants.py
+T-11 step 3c check mutants, 2026-12-05T02:05:30Z
+HEAD 0aa0f3eee96d753cc8b2ba652f1815163536cd63 branch plant-2d
+$ git status --porcelain -- (the step's files)
+ M target/include/run_faults.h
+ M target/include/run_launch.h
+ M target/runner/runner.c
+ M tests/host/test_t11_launch.py
+?? docs/evidence/T-11/step3c/checks.sh
+?? docs/evidence/T-11/step3c/mutants.py
+?? tests/host/test_t11_run_prefix.py
+$ sha256sum (each input; a missing file says so)
+9bfc5662df67b70e9606b6a3058179716dfe7950a7006578ac6605e0c7ff4b54  target/include/run_faults.h
+11bb8b37e5bd9c1556dd9f9c71165e78fb952b2c70dbba5b9b373f0c8fd06734  target/include/run_launch.h
+16b0da88e0783c72fa1099c24eb5ca965be56541b229e4b40a6f55b3aff7e538  target/runner/runner.c
+f586c0ef80480ba897c0214a3e5e7f2e5bb8260a52ff1d93e197a04376304b5e  target/runner/ham_setup.c
+48dafc80e3cf2c6218c19cf6957e0d64d437978406ad5717d925fe215edcbff3  tests/host/test_t11_launch.py
+c571f661fea867bd8298e195af3b15a33c99bd30404aeed0f1890ffe2ab9cf5d  tests/host/test_t11_run_prefix.py
+badcc38860dead3b26a6848e2736ac5a0ce820571a2f7d0be63654b9150fa526  docs/evidence/T-11/step3c/checks.sh
+db2d5eae6cea4cfb05ef37f0f2ac3a05201060c088aca21352e3bfe53fdae3fc  docs/evidence/T-11/step3c/mutants.py
+
+mutants: working tree target/include/run_faults.h sha256 9bfc5662df67b70e9606b6a3058179716dfe7950a7006578ac6605e0c7ff4b54
+mutants: working tree target/include/run_launch.h sha256 11bb8b37e5bd9c1556dd9f9c71165e78fb952b2c70dbba5b9b373f0c8fd06734
+control: the unmutated copy, every named test
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_launch.py -k TestBehaviour.test_e1_65_earlier_reordered_none_new
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_run_prefix.py -k TestRunPrefix.test_p1_folder
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+control: ok
+m-s1 (an overflow signals the restarted set): target/include/run_launch.h sha256 ccd54ebf87cb542c420263cae8720ba1b9b1b1d4efcbe61d1d5c9cf0b4422e7d
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_launch.py -k TestBehaviour.test_e1_65_earlier_reordered_none_new
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: E1: 65 earlier records listed in another order, none new (an earlier record in the set; no record pid signalled): got ['N0 65', 'N1 65', 'R 1 3064', 'O 1', 'S 1 3064']
+    FAIL blocks with the named tag 'E1', not a build failure: 1
+m-s1: CAUGHT by test_t11_launch TestBehaviour.test_e1_65_earlier_reordered_none_new
+m-f1 (the folder keeps its last '/'): target/include/run_faults.h sha256 2ae2b488f13b547e7f51eaf5766a53f6090a71c8a7d4c6fb6580589dbfe3a952
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_run_prefix.py -k TestRunPrefix.test_p1_folder
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: P1: the folder of SIM_CTL_PATH is not SIM_DEV_PREFIX: ['CTL 0 /dev/sim/', 'DEV /dev/sim']
+    FAIL blocks with the named tag 'P1', not a build failure: 1
+m-f1: CAUGHT by test_t11_run_prefix TestRunPrefix.test_p1_folder
+m-f2 (the folder may fill the buffer without its NUL): target/include/run_faults.h sha256 91ee5b1a351ce46e484466c1a9c7e8354fea8df8376247fd1dc8510a6d016cf1
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_run_prefix.py -k TestRunPrefix.test_p1_folder
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: P1: /dev/sim/ctl in 8 bytes
+    FAIL blocks with the named tag 'P1', not a build failure: 1
+m-f2: CAUGHT by test_t11_run_prefix TestRunPrefix.test_p1_folder
+m-f3 (an empty folder is taken): target/include/run_faults.h sha256 50f4384d41918cd22d5fb2aed36c2f8bc363167aece6fd6a806a4d9d6dba3e0e
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_run_prefix.py -k TestRunPrefix.test_p1_folder
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: P1: /ctl in 64 bytes
+    FAIL blocks with the named tag 'P1', not a build failure: 1
+m-f3: CAUGHT by test_t11_run_prefix TestRunPrefix.test_p1_folder
+MUTANTS=PASS caught=4/4 control=ok
+exit=0

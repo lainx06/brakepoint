@@ -6,7 +6,9 @@
  * Usage: run_launch_host DIR BEFORE AFTER   (BEFORE, AFTER: files of names, one a line, in listing order)
  * Prints "N0 <launch_list before>", "N1 <launch_list after>" and "R <count> <pid> ..." (launch_restarted's set),
  * then, from step 3b (R352 E1), "O <launch_overflowed>" when the header has it (RUN_LAUNCH_OVERFLOWED), so the same
- * driver builds against the header before step 3b too and shows what that header gives.
+ * driver builds against the header before step 3b too and shows what that header gives. Step 3c (R367) adds
+ * "S <count> <pid> ...": the pids runner.c signals after the run, launch_signalled's count of the set when the header
+ * has it (RUN_LAUNCH_SIGNALLED); before step 3c runner.c's kill loop signals the whole set (runner.c at 3f96ce8).
  */
 #define _GNU_SOURCE
 #include <dirent.h>
@@ -78,7 +80,7 @@ static int load(const char *path, int k)
 int main(int argc, char **argv)
 {
     pid_t launch0[LAUNCH_MAX], launch1[LAUNCH_MAX], restarted[LAUNCH_MAX];
-    int n0, n1, nr;
+    int n0, n1, nr, ns;
 
     if (argc != 4 || load(argv[2], 0) != 0 || load(argv[3], 1) != 0) {
         fprintf(stderr, "usage: run_launch_host DIR BEFORE AFTER (at most %d names a list)\n", NAMES_MAX);
@@ -97,5 +99,15 @@ int main(int argc, char **argv)
 #ifdef RUN_LAUNCH_OVERFLOWED
     printf("O %d\n", launch_overflowed(n0, n1));
 #endif
+#ifdef RUN_LAUNCH_SIGNALLED
+    ns = launch_signalled(nr, launch_overflowed(n0, n1));
+#else
+    ns = nr;   /* runner.c up to 3f96ce8: for (int i = 0; i < nrestarted; i++) kill(restarted[i], SIGKILL) */
+#endif
+    printf("S %d", ns);
+    for (int i = 0; i < ns; i++) {
+        printf(" %d", (int)restarted[i]);
+    }
+    printf("\n");
     return 0;
 }

@@ -59,7 +59,9 @@
  *     f8_at_tick (simd sends SIGKILL to the group and records FAULT F8). After the run, before the cleanup's signals,
  *     it runs `ham_setup detach <label>` (HAM restarts nothing after the run), lists the records again, and SIGKILLs
  *     each controller HAM restarted (a new record names its pid; HAM's group and session, which the group kill
- *     misses); after reap_user it confirms each gone (kill(pid, 0), ESRCH), and user_gone needs that too. A HAM line
+ *     misses); after reap_user it confirms each gone (kill(pid, 0), ESRCH), and user_gone needs that too. In an
+ *     overflow (a listing over LAUNCH_MAX) it signals no pid taken from a record and confirms none (T-11, R367;
+ *     restarted_pid=overflow, exit 9). A HAM line
  *     (after ARM) and two EXIT fields record it, on F8 rows only; every other row's section is as before.
  *   - R333 F1 (lab_spawn.h): every spawn checks the return of each setter on a free line, then reads every attribute
  *     back and refuses the spawn when one differs (the setter lines that mutants and source guards pin stay as they
@@ -768,6 +770,7 @@ int main(int argc, char **argv)
     char snap[512];                   /* T-11: <out>/snap.<label>/<basename>, simd's --scenario */
     const char *snap_why = "";
     int launch_overflow = 0;          /* T-11 (R352 E1): a launcher listing over LAUNCH_MAX */
+    char run_prefix[64] = "";         /* T-11 (R367, R368): RUN's prefix, set on a contract-5 run only */
     char **cargv;
     int nargs = 0;
     int first_arg = argc;
@@ -872,6 +875,11 @@ int main(int argc, char **argv)
     if (rf_read_f7(scen_text, &f7, f7why, sizeof f7why) != 0) {   /* T-07: before anything starts */
         free(scen_text);
         return usage(f7why);
+    }
+    if (f7.contract == 5u && rf_dev_folder(SIM_CTL_PATH, run_prefix, sizeof run_prefix) != 0) {   /* T-11 (R368) */
+        fprintf(stderr, "runner: no folder in %s for RUN's prefix\n", SIM_CTL_PATH);
+        free(scen_text);
+        return 1;
     }
     if (rf_read_f8(scen_text, &f8, f8why, sizeof f8why) != 0) {   /* T-07b: F8's key, before anything starts */
         free(scen_text);
@@ -1256,6 +1264,7 @@ stop:
         nlaunch1 = launch_list(hc.launch_records, launch1, LAUNCH_MAX);
         nrestarted = launch_restarted(hc.launch_records, launch0, nlaunch0, launch1, nlaunch1, restarted);
         launch_overflow = launch_overflowed(nlaunch0, nlaunch1);   /* T-11 (R352 E1) */
+        nrestarted = launch_signalled(nrestarted, launch_overflow);   /* T-11 (R367): none in an overflow */
         restarted_killed = nrestarted > 0;
         for (int i = 0; i < nrestarted; i++) {   /* HAM's group and session: the group kill below misses it */
             restarted_killed = kill(restarted[i], SIGKILL) == 0 && restarted_killed;
@@ -1327,6 +1336,7 @@ stop:
             }
             restarted_gone = restarted_gone && gone;
         }
+        restarted_gone = restarted_gone && !launch_overflow;   /* T-11 (R367): none confirmed in an overflow */
         if (f8.declared) {
             user_gone = user_gone && restarted_gone;
         }
@@ -1348,7 +1358,11 @@ report:
     } else {
         printf("none");
     }
-    printf(" args=%d\n", nargs);
+    printf(" args=%d", nargs);
+    if (run_prefix[0] != '\0') {   /* T-11 (R367, R368): a contract-5 run only */
+        printf(" prefix=%s", run_prefix);
+    }
+    printf("\n");
     if (ctl_pid > 0) {
         printf("SPAWN simd_pid=%d controller_pid=%d controller_pgid=%d", (int)simd_pid, (int)ctl_pid, (int)ctl_pid);
         print_tick("controller_tick", spawn_tick);

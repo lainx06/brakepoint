@@ -18,6 +18,8 @@
  *   - rf_f8_alone (T-07b, R328 item 3): F8 cannot share a row with F2 or F3, all three acting on the controller.
  *   - rf_scenario_check (T-11, R333 A1, R352 B1-B4): every file-level rule and every F6, F7 and F8 key rule of
  *     simd's parser, with its reason text, on the bytes the runner read; the runner runs it before rf_read_f7.
+ *   - rf_dev_folder (T-11 step 3c, R367, R368): a device path's folder, which the runner prints as RUN's prefix on a
+ *     contract-5 run (the folder of SIM_CTL_PATH, the paths it opens; tests/host/test_t11_run_prefix.py).
  * tests/host/run_faults_host.c drives them on the host (tests/host/test_run_faults.py).
  */
 #ifndef RUN_FAULTS_H
@@ -499,6 +501,25 @@ static inline int rf_scenario_check(const char *buf, size_t len, char *err, size
         snprintf(err, errlen, "a 2D file has no goal line; every 2D file needs one (missing_goal, D1.7)");
         return 1;
     }
+    return 0;
+}
+
+/* T-11 step 3c (R367, R368): the folder of a device path, its text before the last '/', into out as a string. 0, or
+ * -1 with nothing written when the path has no '/', the folder would be empty, or it does not fit in outlen bytes. */
+static inline int rf_dev_folder(const char *path, char *out, size_t outlen)
+{
+    const char *slash = strrchr(path, '/');
+    size_t n;
+
+    if (slash == NULL || slash == path) {
+        return -1;
+    }
+    n = (size_t)(slash - path);
+    if (n + 1u > outlen) {
+        return -1;
+    }
+    memcpy(out, path, n);
+    out[n] = '\0';
     return 0;
 }
 

@@ -1,0 +1,14 @@
+number: 98
+date: 2026-12-04
+Card T-11 (docs/tasks/T-11.md, with R365-R367 and the stop 3c ruling R368). Builder: Opus 5.5 / xhigh, the same
+session or a fresh one (compgen check first). HEAD is the owner's commit of R368 on plant-2d. After a compaction,
+re-read this NEXT's copy, the card's rulings and the resume note before the next step (R339). R317 item 3: copy this
+NEXT verbatim into docs/evidence/T-11/next-98.txt in your next commit.
+1. Check `git branch --show-current` prints plant-2d, master is 2ac2596 and HEAD is the owner's R368 commit. Read R368.
+2. Step 3c as R367 and R368 rule it (the prefix field on contract-5 runs only, with its host test; the overflow change
+   from stop-3c/'s drafts): red then green from a clean build, the suite, one commit by explicit path on plant-2d.
+3. Then NEXT 96's items 2 to 4 resume at the plan's step 4 (with R366 item 7's `contract_probe`), and its step 5 stop
+   for the owner's builds as NEXT 96 item 3 says. Any other difference from the plan is a stop with
+   docs/evidence/T-11/stop-<step>.md.
+If the context nears full or the 23:40 warning comes, stop at the next committed point and hand off the last committed
+file (R218, R336).

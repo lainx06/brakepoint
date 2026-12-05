@@ -1,0 +1,30 @@
+$ grep -rlE "#include \"(run_faults|run_launch)\.h\"" target --include=*.c | sort
+target/runner/ham_setup.c
+target/runner/runner.c
+$ env -i PATH=/usr/bin:/bin HOME="$HOME" bash --norc docs/evidence/T-11/compile-try.sh <the files above>
+T-11 step 3c check compile-try, 2026-12-05T02:04:41Z
+HEAD 0aa0f3eee96d753cc8b2ba652f1815163536cd63 branch plant-2d
+$ git status --porcelain -- (the step's files)
+ M target/include/run_faults.h
+ M target/include/run_launch.h
+ M target/runner/runner.c
+ M tests/host/test_t11_launch.py
+?? docs/evidence/T-11/step3c/checks.sh
+?? tests/host/test_t11_run_prefix.py
+$ sha256sum (each input; a missing file says so)
+9bfc5662df67b70e9606b6a3058179716dfe7950a7006578ac6605e0c7ff4b54  target/include/run_faults.h
+11bb8b37e5bd9c1556dd9f9c71165e78fb952b2c70dbba5b9b373f0c8fd06734  target/include/run_launch.h
+16b0da88e0783c72fa1099c24eb5ca965be56541b229e4b40a6f55b3aff7e538  target/runner/runner.c
+f586c0ef80480ba897c0214a3e5e7f2e5bb8260a52ff1d93e197a04376304b5e  target/runner/ham_setup.c
+48dafc80e3cf2c6218c19cf6957e0d64d437978406ad5717d925fe215edcbff3  tests/host/test_t11_launch.py
+c571f661fea867bd8298e195af3b15a33c99bd30404aeed0f1890ffe2ab9cf5d  tests/host/test_t11_run_prefix.py
+badcc38860dead3b26a6848e2736ac5a0ce820571a2f7d0be63654b9150fa526  docs/evidence/T-11/step3c/checks.sh
+1e966d0b3f8388e941f52c5c7bef698d5b6c572a3e854bed1f4b49aeddebb54f  docs/evidence/T-11/compile-try.sh
+
+compile-try: ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0
+compile-try: target/runner/ham_setup.c sha256 f586c0ef80480ba897c0214a3e5e7f2e5bb8260a52ff1d93e197a04376304b5e
+compile-try: target/runner/ham_setup.c exit=0
+compile-try: target/runner/runner.c sha256 16b0da88e0783c72fa1099c24eb5ca965be56541b229e4b40a6f55b3aff7e538
+compile-try: target/runner/runner.c exit=0
+compile-try: overall=OK
+exit=0

@@ -104,13 +104,23 @@ static int launch_restarted(const char *dir, const pid_t *launch0, int nlaunch0,
 
 /* T-11 step 3b (R352 E1; R366 item 8): 1 when either listing counted more records than it keeps (LAUNCH_MAX). Then
  * the kept lists are not the whole folder: a restarted controller's record can be missing from the set, and an
- * earlier record missing from launch0 can be in it. The runner prints restarted_pid=overflow, still kills the pids
- * it kept, and exits 9. RUN_LAUNCH_OVERFLOWED names it for tests/host/run_launch_host.c, which builds against the
- * header before and after step 3b. */
+ * earlier record missing from launch0 can be in it. The runner prints restarted_pid=overflow, signals none of the
+ * pids it kept (step 3c, launch_signalled) and exits 9. RUN_LAUNCH_OVERFLOWED names it for
+ * tests/host/run_launch_host.c, which builds against the header before and after step 3b. */
 #define RUN_LAUNCH_OVERFLOWED 1
 static inline int launch_overflowed(int nlaunch0, int nlaunch1)
 {
     return nlaunch0 > LAUNCH_MAX || nlaunch1 > LAUNCH_MAX;
+}
+
+/* T-11 step 3c (R367, Q-S3b-1): how many pids of the restarted set the runner signals after the run (SIGKILL, then
+ * kill(pid, 0) until each is gone): every one, or none in an overflow, where a record the runner cannot tie to this
+ * row may name a pid that now belongs to another process. reap_user still ends the controller's own user's
+ * processes. RUN_LAUNCH_SIGNALLED names it for tests/host/run_launch_host.c. */
+#define RUN_LAUNCH_SIGNALLED 1
+static inline int launch_signalled(int nrestarted, int overflow)
+{
+    return overflow ? 0 : nrestarted;
 }
 
 #endif /* RUN_LAUNCH_H */

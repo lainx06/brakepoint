@@ -1,0 +1,21 @@
+host_start=2026-12-05T02:07:03Z host_end=2026-12-05T02:20:48Z hero_end=2026-12-05T02:20:57Z
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+target/include/run_faults.h: OK
+target/include/run_launch.h: OK
+target/runner/runner.c: OK
+tests/host/run_launch_host.c: OK
+tests/host/test_t11_launch.py: OK
+tests/host/run_prefix_host.c: OK
+tests/host/test_t11_run_prefix.py: OK
+docs/evidence/T-11/next-98.txt: OK
+docs/evidence/T-11/step3c/record.sh: OK
+docs/evidence/T-11/step3c/checks.sh: OK
+docs/evidence/T-11/step3c/mutants.py: OK
+docs/evidence/T-11/step3c/notes.md: OK
+docs/evidence/T-11/step3c/red.txt: OK
+docs/evidence/T-11/step3c/green.txt: OK
+docs/evidence/T-11/step3c/compile-try.txt: OK
+docs/evidence/T-11/step3c/mutants.txt: OK
+check rc=0
+r305: kernel log lines 517, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0

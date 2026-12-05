@@ -1,0 +1,195 @@
+T-11 step 3c record green, 2026-12-05T02:04:02Z
+HEAD 0aa0f3eee96d753cc8b2ba652f1815163536cd63 branch plant-2d
+$ git status --porcelain -- (the step's files)
+ M target/include/run_faults.h
+ M target/include/run_launch.h
+ M target/runner/runner.c
+ M tests/host/run_launch_host.c
+ M tests/host/test_t11_launch.py
+?? docs/evidence/T-11/step3c/record.sh
+?? tests/host/run_prefix_host.c
+?? tests/host/test_t11_run_prefix.py
+$ sha256sum (each input; a missing file says so)
+9bfc5662df67b70e9606b6a3058179716dfe7950a7006578ac6605e0c7ff4b54  target/include/run_faults.h
+11bb8b37e5bd9c1556dd9f9c71165e78fb952b2c70dbba5b9b373f0c8fd06734  target/include/run_launch.h
+16b0da88e0783c72fa1099c24eb5ca965be56541b229e4b40a6f55b3aff7e538  target/runner/runner.c
+810a9002794f4660a4977ef0280d0dc34fb7abd9090e952050dcc9e2034d4a65  tests/host/run_launch_host.c
+cb19ac27c91af257245cb98d276566744786bc060a02f5bfe5163b6754fb58af  tests/host/run_prefix_host.c
+48dafc80e3cf2c6218c19cf6957e0d64d437978406ad5717d925fe215edcbff3  tests/host/test_t11_launch.py
+c571f661fea867bd8298e195af3b15a33c99bd30404aeed0f1890ffe2ab9cf5d  tests/host/test_t11_run_prefix.py
+c42dc477b4e0ff09305bc3d1432ecf79858a251ee465a2dddab815c546403b97  tests/host/test_t07b_runner_report.py
+26b420f9ab440616fb117b30312eb61e7cc9aadd66d8275881e913c34174943d  tests/host/t07b_report_base.txt
+220fd6bcf91b3648409ca9cf85f0522ca4890a7e54fabef6a8c7d6409c619f5c  tests/host/test_t07b_spawn_source.py
+b40d49080d0f0b0201b1b645731658f2a8852277f81e8127e041aefddbbc5b6a  tests/host/test_runner_source.py
+1fb5a8cc70658fdda33b0e285f99aa33775b893d39ecbc2b2554a8c197438c1c  tests/host/test_run_faults.py
+f5ada9ee99dd81d1a28d31b17b48af9168e2ffe2f1b03a28bc6b646d545f769b  tests/host/test_t07_runner_hog.py
+78a133e2b6f477ae82a4de822461deeb4a2d7e0dbf2343df528dfd285ef58fff  docs/evidence/T-11/stop-3c/patch_3c_overflow.py
+09c1285d60754ab45903be9a6e71f78c32f77cf84c70bf53cd48523d16f50dfa  docs/evidence/T-11/step3c/record.sh
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_launch.py
+test_e1_63_earlier_new_last (test_t11_launch.TestBehaviour.test_e1_63_earlier_new_last) ... ok
+test_e1_64_earlier_new_last (test_t11_launch.TestBehaviour.test_e1_64_earlier_new_last) ... ok
+test_e1_65_earlier_new_first (test_t11_launch.TestBehaviour.test_e1_65_earlier_new_first) ... ok
+test_e1_65_earlier_new_last (test_t11_launch.TestBehaviour.test_e1_65_earlier_new_last) ... ok
+test_e1_65_earlier_reordered_none_new (test_t11_launch.TestBehaviour.test_e1_65_earlier_reordered_none_new) ... ok
+test_l4_count_over_the_cap (test_t11_launch.TestBehaviour.test_l4_count_over_the_cap) ... ok
+test_l4_names_that_are_not_records (test_t11_launch.TestBehaviour.test_l4_names_that_are_not_records) ... ok
+test_l4_none_new (test_t11_launch.TestBehaviour.test_l4_none_new) ... ok
+test_l4_one_new_record (test_t11_launch.TestBehaviour.test_l4_one_new_record) ... ok
+test_l4_record_names_another_pid (test_t11_launch.TestBehaviour.test_l4_record_names_another_pid) ... ok
+test_l4_record_without_file (test_t11_launch.TestBehaviour.test_l4_record_without_file) ... ok
+test_l1_moved_byte_for_byte (test_t11_launch.TestMove.test_l1_moved_byte_for_byte) ... ok
+test_l2_header_includes (test_t11_launch.TestMove.test_l2_header_includes) ... ok
+test_l3_runner_calls_the_header (test_t11_launch.TestMove.test_l3_runner_calls_the_header) ... ok
+test_m1_checks_fail_on_planted_copies (test_t11_launch.TestMove.test_m1_checks_fail_on_planted_copies) ... ok
+test_e2_runner_prints_overflow_and_exits_9 (test_t11_launch.TestOverflowSource.test_e2_runner_prints_overflow_and_exits_9) ... ok
+test_m2_e2_fails_on_planted_copies (test_t11_launch.TestOverflowSource.test_m2_e2_fails_on_planted_copies) ... ok
+test_e3_runner_signals_launch_signalled (test_t11_launch.TestSignalledSource.test_e3_runner_signals_launch_signalled) ... ok
+test_m3_e3_fails_on_planted_copies (test_t11_launch.TestSignalledSource.test_m3_e3_fails_on_planted_copies) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.099s
+
+OK
+exit=0
+
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_run_prefix.py
+test_m6_p3_fails_on_planted_copies (test_t11_run_prefix.TestRunPrefix.test_m6_p3_fails_on_planted_copies) ... ok
+test_p1_folder (test_t11_run_prefix.TestRunPrefix.test_p1_folder) ... ok
+test_p2_report_adds_only_the_field (test_t11_run_prefix.TestRunPrefix.test_p2_report_adds_only_the_field) ... ok
+test_p3_runner_source (test_t11_run_prefix.TestRunPrefix.test_p3_runner_source) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.094s
+
+OK
+exit=0
+
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t07b_runner_report.py
+test_f8_row (test_t07b_runner_report.TestF8Rows.test_f8_row) ... ok
+test_f8_row_attach_failed (test_t07b_runner_report.TestF8Rows.test_f8_row_attach_failed) ... ok
+test_f8_row_ham_not_running (test_t07b_runner_report.TestF8Rows.test_f8_row_ham_not_running) ... ok
+test_f8_row_many (test_t07b_runner_report.TestF8Rows.test_f8_row_many) ... ok
+test_the_f8_row_differs_from_the_plain_row_only_where_it_should (test_t07b_runner_report.TestF8Rows.test_the_f8_row_differs_from_the_plain_row_only_where_it_should) ... ok
+test_each_case_byte_for_byte (test_t07b_runner_report.TestNonF8RowsUnchanged.test_each_case_byte_for_byte) ... ok
+test_the_record_holds_the_rows_it_names (test_t07b_runner_report.TestNonF8RowsUnchanged.test_the_record_holds_the_rows_it_names) ... ok
+test_seeds_are_seen (test_t07b_runner_report.TestSeeds.test_seeds_are_seen) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.225s
+
+OK
+exit=0
+
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t07b_spawn_source.py
+test_each_guard_fails_on_its_mutant (test_t07b_spawn_source.TestMutants.test_each_guard_fails_on_its_mutant) ... ok
+test_every_guard_tag_has_a_mutant (test_t07b_spawn_source.TestMutants.test_every_guard_tag_has_a_mutant) ... ok
+test_no_problems (test_t07b_spawn_source.TestRealSource.test_no_problems) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.021s
+
+OK
+exit=0
+
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_runner_source.py
+test_card_command_line_in_usage (test_runner_source.TestRunnerSource.test_card_command_line_in_usage) ... ok
+test_each_condition_fails_once (test_runner_source.TestRunnerSource.test_each_condition_fails_once) ... ok
+test_real_source (test_runner_source.TestRunnerSource.test_real_source) ... ok
+test_t03b_f4_launch_isolation_and_user_containment (test_runner_source.TestRunnerSource.test_t03b_f4_launch_isolation_and_user_containment)
+T-03b: the F4 two-launch (R85, Q6), the controller's restricted spawn (R86) and the user-wide cleanup ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.047s
+
+OK
+exit=0
+
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_run_faults.py
+test_cases (test_run_faults.TestArgv.test_cases) ... ok
+test_read (test_run_faults.TestF7Keys.test_read) ... ok
+test_refused (test_run_faults.TestF7Keys.test_refused) ... ok
+test_cases (test_run_faults.TestF8Alone.test_cases) ... ok
+test_a_longer_key_is_not_f8s (test_run_faults.TestF8Key.test_a_longer_key_is_not_f8s) ... ok
+test_read (test_run_faults.TestF8Key.test_read) ... ok
+test_refused (test_run_faults.TestF8Key.test_refused) ... ok
+test_header_holds_no_simulator_code (test_run_faults.TestRunnerSource.test_header_holds_no_simulator_code) ... ok
+test_order (test_run_faults.TestRunnerSource.test_order) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.108s
+
+OK
+exit=0
+
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t07_runner_hog.py
+test_a_hog_block_change_is_judged_on_the_whole_file (test_t07_runner_hog.TestHogType.test_a_hog_block_change_is_judged_on_the_whole_file) ... ok
+test_each_condition_fails_once (test_t07_runner_hog.TestHogType.test_each_condition_fails_once) ... ok
+test_only_the_hogs_type_is_added (test_t07_runner_hog.TestHogType.test_only_the_hogs_type_is_added) ... ok
+test_each_condition_fails_once (test_t07_runner_hog.TestRunnerStartsTheHog.test_each_condition_fails_once) ... ok
+test_real_source (test_t07_runner_hog.TestRunnerStartsTheHog.test_real_source) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.017s
+
+OK
+exit=0
+
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_reader.py
+test_m3_r5_fails_on_planted_copies (test_t11_reader.TestSameReason.test_m3_r5_fails_on_planted_copies) ... ok
+test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) ... ok
+test_r2_valid_files_accepted (test_t11_reader.TestSameReason.test_r2_valid_files_accepted) ... ok
+test_r3_left_to_simd (test_t11_reader.TestSameReason.test_r3_left_to_simd) ... ok
+test_r4_key_lists (test_t11_reader.TestSameReason.test_r4_key_lists) ... ok
+test_r5_runner_reads_once_and_checks_first (test_t11_reader.TestSameReason.test_r5_runner_reads_once_and_checks_first) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.766s
+
+OK
+exit=0
+
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_snapshot.py
+test_m4_n6_fails_on_planted_copies (test_t11_snapshot.TestSnapshot.test_m4_n6_fails_on_planted_copies) ... ok
+test_n1_snapshot (test_t11_snapshot.TestSnapshot.test_n1_snapshot) ... ok
+test_n2_refused_when_something_is_there (test_t11_snapshot.TestSnapshot.test_n2_refused_when_something_is_there) ... ok
+test_n3_read_back_differs (test_t11_snapshot.TestSnapshot.test_n3_read_back_differs) ... ok
+test_n4_read_head (test_t11_snapshot.TestSnapshot.test_n4_read_head) ... ok
+test_n5_header_includes (test_t11_snapshot.TestSnapshot.test_n5_header_includes) ... ok
+test_n6_runner_uses_the_snapshot (test_t11_snapshot.TestSnapshot.test_n6_runner_uses_the_snapshot) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.080s
+
+OK
+exit=0
+
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_spawn.py
+test_m5_p2_fails_on_planted_copies (test_t11_spawn.TestReadback.test_m5_p2_fails_on_planted_copies) ... ok
+test_p1_table (test_t11_spawn.TestReadback.test_p1_table) ... ok
+test_p2_callers_name_the_type (test_t11_spawn.TestReadback.test_p2_callers_name_the_type) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.063s
+
+OK
+exit=0
+
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_ham_conf.py
+test_accepted (test_ham_conf.TestCommittedFile.test_accepted) ... ok
+test_every_key_once (test_ham_conf.TestCommittedFile.test_every_key_once) ... ok
+test_conf_path (test_ham_conf.TestHeader.test_conf_path) ... ok
+test_standard_includes_only (test_ham_conf.TestHeader.test_standard_includes_only) ... ok
+test_bytes (test_ham_conf.TestRefused.test_bytes) ... ok
+test_each_key_missing_repeated (test_ham_conf.TestRefused.test_each_key_missing_repeated) ... ok
+test_unknown_keys (test_ham_conf.TestRefused.test_unknown_keys) ... ok
+test_values (test_ham_conf.TestRefused.test_values) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.099s
+
+OK
+exit=0
+

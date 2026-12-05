@@ -12,7 +12,14 @@ Step 3b (R352 E1, R366 item 8): E1 the overflow on the host: when either listing
 records, launch_overflowed is 1 (the driver prints "O"; before step 3b the header has no such function and the driver
 prints no O line); with the new record listed last, the set misses it (red on step 3a: R 0 and nothing else). E2
 runner.c prints restarted_pid=overflow on the HAM and EXIT lines and exits 9 when rc is still 0. M2 E2's check fails on
-planted copies. Each failure message starts with its tag.
+planted copies.
+Step 3c (R367, Q-S3b-1): in an overflow the runner signals no pid taken from a launcher record. The driver's "S" line
+is the set runner.c signals (launch_signalled's count; before step 3c the whole set, as 3f96ce8's kill loop does):
+every behaviour case gains it, and an overflow's is "S 0" (red on 3f96ce8: the new-first and reordered cases signal
+4000 and 3064). E3 runner.c bounds its kill and confirm loops by launch_signalled, right after the overflow line, and
+sets restarted_gone to 0 in an overflow before user_gone reads it; L3 keeps the call between the after-run listing
+and the overflow line (the kill loop now follows launch_signalled's line, E3). M3 E3's check fails on planted copies.
+Each failure message starts with its tag.
 """
 
 import os
@@ -39,6 +46,12 @@ EXIT_OVER = ("        if (launch_overflow) {   /* T-11 (R352 E1) */\n"
              "            printf(\" restarted_pid=overflow restarted_gone=%d\", restarted_gone);\n"
              "        } else if (nrestarted == 0) {\n"
              "            printf(\" restarted_pid=none restarted_gone=none\");\n")
+SIGNALLED = ("        nrestarted = launch_signalled(nrestarted, launch_overflow);   /* T-11 (R367): none in an overflow"
+             " */\n")
+LOOP_END = "            restarted_gone = restarted_gone && gone;\n        }\n"
+CONFIRMED = ("        restarted_gone = restarted_gone && !launch_overflow;   /* T-11 (R367): none confirmed in an "
+             "overflow */\n")
+F8_USER = "        if (f8.declared) {\n            user_gone = user_gone && restarted_gone;\n"
 RC9 = ("        rc = 4;\n    }\n    if (rc == 0 && launch_overflow) {   /* T-11 (R352 E1, R366 item 8): the cleanup is "
        "incomplete */\n        rc = 9;\n    }\n\nreport:\n")
 EXE = {}
@@ -105,9 +118,8 @@ def runner_problems(src):
             p.append("L3: runner.c still defines %s" % d[:-1].split()[-1])
     if len(re.findall(r'(?m)^#include "run_launch\.h"$', src)) != 1:
         p.append('L3: runner.c does not include "run_launch.h" once')
-    if src.count(CALL) != 1 or src.count(AFTER_LIST + CALL + OVERFLOW + KILLED) != 1:
-        p.append("L3: launch_restarted is not called once, between the after-run listing and the kill loop (step 3b: "
-                 "with the overflow line after it)")
+    if src.count(CALL) != 1 or src.count(AFTER_LIST + CALL + OVERFLOW) != 1:
+        p.append("L3: launch_restarted is not called once, between the after-run listing and the overflow line")
     if "seen = seen || launch0[j] == launch1[i];" in src:
         p.append("L3: runner.c still holds the restarted-set loop")
     if re.findall(r"(?m)^#define LAUNCH_MAX (\S+)", src) != ["64"]:
@@ -121,8 +133,19 @@ def e1_problems(src):
                        ("EXIT's overflow", EXIT_OVER), ("exit 9 when rc is still 0, before report:", RC9)):
         if src.count(text) != 1:
             p.append("E2: runner.c lacks %s (once)" % name)
-    if len(re.findall(r"\blaunch_overflow\b", src)) != 5:
-        p.append("E2: launch_overflow is not declared, set once and read three times")
+    if len(re.findall(r"\blaunch_overflow\b", src)) != 7:
+        p.append("E2: launch_overflow is not declared, set once and read five times (step 3c: two more reads)")
+    return p
+
+
+def e3_problems(src):
+    p = []
+    if src.count(OVERFLOW + SIGNALLED + KILLED) != 1:
+        p.append("E3: the kill loop does not follow launch_signalled's line, right after the overflow line (once)")
+    if src.count(SIGNALLED) != 1 or len(re.findall(r"\blaunch_signalled\(", src)) != 1:
+        p.append("E3: runner.c does not call launch_signalled once")
+    if src.count(LOOP_END + CONFIRMED + F8_USER) != 1:
+        p.append("E3: restarted_gone is not 0 in an overflow after the confirm loop, before user_gone reads it")
     return p
 
 
@@ -181,6 +204,23 @@ class TestOverflowSource(unittest.TestCase):
                 self.assertTrue(e1_problems(text), "M2: planted copy %d passes E2" % i)
 
 
+class TestSignalledSource(unittest.TestCase):
+    longMessage = False
+
+    def test_e3_runner_signals_launch_signalled(self):
+        self.assertEqual(e3_problems(read(RUNNER)), [], "E3: %s" % e3_problems(read(RUNNER)))
+
+    def test_m3_e3_fails_on_planted_copies(self):
+        src = read(RUNNER)
+        planted = (src.replace(SIGNALLED, "", 1),
+                   src.replace(SIGNALLED, SIGNALLED.replace("launch_overflow)", "0)"), 1),
+                   src.replace(CONFIRMED, "", 1), src.replace(OVERFLOW + SIGNALLED, SIGNALLED + OVERFLOW, 1))
+        for i, text in enumerate(planted):
+            with self.subTest(planted=i):
+                self.assertNotEqual(text, src, "M3: planted copy %d changed nothing" % i)
+                self.assertTrue(e3_problems(text) or e1_problems(text), "M3: planted copy %d passes E3" % i)
+
+
 class TestBehaviour(unittest.TestCase):
     longMessage = False
 
@@ -207,23 +247,23 @@ class TestBehaviour(unittest.TestCase):
         old = ["ham_launch.1100.txt", "ham_launch.1101.txt"]
         recs = {**self.rec(1100), **self.rec(1101), **self.rec(1200)}
         out, err = self.run_case("L4", old, old + ["ham_launch.1200.txt"], recs)
-        self.assertEqual(out, ["N0 2", "N1 3", "R 1 1200", "O 0"], "L4: one new record: %s" % out)
+        self.assertEqual(out, ["N0 2", "N1 3", "R 1 1200", "O 0", "S 1 1200"], "L4: one new record: %s" % out)
         self.assertEqual(err, [], "L4: one new record: stderr %s" % err)
 
     def test_l4_none_new(self):
         old = ["ham_launch.1100.txt", "ham_launch.1101.txt"]
         out, err = self.run_case("L4", old, list(reversed(old)), {**self.rec(1100), **self.rec(1101)})
-        self.assertEqual(out, ["N0 2", "N1 2", "R 0", "O 0"], "L4: no new record: %s" % out)
+        self.assertEqual(out, ["N0 2", "N1 2", "R 0", "O 0", "S 0"], "L4: no new record: %s" % out)
 
     def test_l4_record_names_another_pid(self):
         out, err = self.run_case("L4", [], ["ham_launch.1200.txt"], self.rec(1200, 1300))
-        self.assertEqual(out, ["N0 0", "N1 1", "R 1 1200", "O 0"], "L4: another pid: %s" % out)
+        self.assertEqual(out, ["N0 0", "N1 1", "R 1 1200", "O 0", "S 1 1200"], "L4: another pid: %s" % out)
         self.assertEqual(err, ["runner: launcher record ham_launch.1200.txt: HAMLAUNCH pid=1300"],
                          "L4: another pid: stderr %s" % err)
 
     def test_l4_record_without_file(self):
         out, err = self.run_case("L4", [], ["ham_launch.1200.txt"], {})
-        self.assertEqual(out, ["N0 0", "N1 1", "R 1 1200", "O 0"], "L4: no file: %s" % out)
+        self.assertEqual(out, ["N0 0", "N1 1", "R 1 1200", "O 0", "S 1 1200"], "L4: no file: %s" % out)
         self.assertEqual(err, ["runner: launcher record ham_launch.1200.txt: HAMLAUNCH pid=-1"],
                          "L4: no file: stderr %s" % err)
 
@@ -232,12 +272,13 @@ class TestBehaviour(unittest.TestCase):
                "ham_launch.1234567890.txt", "xham_launch.1300.txt", "ham_launch.1300.log", "ham_launch.1300.txt.bak",
                "ham_launch.13a0.txt", "ham_launch.-1300.txt", ".", ".."]
         out, err = self.run_case("L4", bad, bad + ["ham_launch.123456789.txt"], self.rec(123456789))
-        self.assertEqual(out, ["N0 0", "N1 1", "R 1 123456789", "O 0"], "L4: names that are not records: %s" % out)
+        self.assertEqual(out, ["N0 0", "N1 1", "R 1 123456789", "O 0", "S 1 123456789"],
+                         "L4: names that are not records: %s" % out)
 
     def test_l4_count_over_the_cap(self):
         old = ["ham_launch.%d.txt" % (2000 + i) for i in range(70)]
         out, err = self.run_case("L4", old, old, {})
-        self.assertEqual(out, ["N0 70", "N1 70", "R 0", "O 1"], "L4: 70 records, none new: %s" % out)
+        self.assertEqual(out, ["N0 70", "N1 70", "R 0", "O 1", "S 0"], "L4: 70 records, none new: %s" % out)
 
     def overflow_case(self, before, after, records, want, what):
         out, err = self.run_case("E1", before, after, records)
@@ -245,28 +286,32 @@ class TestBehaviour(unittest.TestCase):
 
     def test_e1_65_earlier_new_last(self):
         old = ["ham_launch.%d.txt" % (3000 + i) for i in range(65)]
-        self.overflow_case(old, old + ["ham_launch.4000.txt"], self.rec(4000), ["N0 65", "N1 66", "R 0", "O 1"],
+        self.overflow_case(old, old + ["ham_launch.4000.txt"], self.rec(4000),
+                           ["N0 65", "N1 66", "R 0", "O 1", "S 0"],
                            "65 earlier records and one new listed last (the set misses it; overflow reported)")
 
     def test_e1_64_earlier_new_last(self):
         old = ["ham_launch.%d.txt" % (3000 + i) for i in range(64)]
-        self.overflow_case(old, old + ["ham_launch.4000.txt"], self.rec(4000), ["N0 64", "N1 65", "R 0", "O 1"],
-                           "64 earlier records and one new listed last")
+        self.overflow_case(old, old + ["ham_launch.4000.txt"], self.rec(4000),
+                           ["N0 64", "N1 65", "R 0", "O 1", "S 0"], "64 earlier records and one new listed last")
 
     def test_e1_63_earlier_new_last(self):
         old = ["ham_launch.%d.txt" % (3000 + i) for i in range(63)]
-        self.overflow_case(old, old + ["ham_launch.4000.txt"], self.rec(4000), ["N0 63", "N1 64", "R 1 4000", "O 0"],
+        self.overflow_case(old, old + ["ham_launch.4000.txt"], self.rec(4000),
+                           ["N0 63", "N1 64", "R 1 4000", "O 0", "S 1 4000"],
                            "63 earlier records and one new: 64 kept, no overflow")
 
     def test_e1_65_earlier_new_first(self):
         old = ["ham_launch.%d.txt" % (3000 + i) for i in range(65)]
-        self.overflow_case(old, ["ham_launch.4000.txt"] + old, self.rec(4000), ["N0 65", "N1 66", "R 1 4000", "O 1"],
-                           "65 earlier records and one new listed first")
+        self.overflow_case(old, ["ham_launch.4000.txt"] + old, self.rec(4000),
+                           ["N0 65", "N1 66", "R 1 4000", "O 1", "S 0"],
+                           "65 earlier records and one new listed first (no record pid signalled)")
 
     def test_e1_65_earlier_reordered_none_new(self):
         old = ["ham_launch.%d.txt" % (3000 + i) for i in range(65)]
-        self.overflow_case(old, list(reversed(old)), self.rec(3064), ["N0 65", "N1 65", "R 1 3064", "O 1"],
-                           "65 earlier records listed in another order, none new (an earlier record in the set)")
+        self.overflow_case(old, list(reversed(old)), self.rec(3064), ["N0 65", "N1 65", "R 1 3064", "O 1", "S 0"],
+                           "65 earlier records listed in another order, none new (an earlier record in the set; "
+                           "no record pid signalled)")
 
 
 if __name__ == "__main__":
