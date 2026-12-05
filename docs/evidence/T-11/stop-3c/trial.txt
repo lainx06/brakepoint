@@ -1,0 +1,848 @@
+T-11 stop 3c trial, 2026-12-05T00:45:37Z
+HEAD 337b55630d245865b2ba57683f02db55153d412f branch plant-2d
+$ sha256sum (this folder's files)
+7c3df2361fd0af74f880b4cda5c5f819e3aa19cfaa2744a38c91594c2a4e48cf  docs/evidence/T-11/stop-3c/trial.sh
+fcfaa42577d1ca2a32b50acc50734fab4ec1ec07a2beae7821586f8007a42df4  docs/evidence/T-11/stop-3c/edit_run.py
+78a133e2b6f477ae82a4de822461deeb4a2d7e0dbf2343df528dfd285ef58fff  docs/evidence/T-11/stop-3c/patch_3c_overflow.py
+48dafc80e3cf2c6218c19cf6957e0d64d437978406ad5717d925fe215edcbff3  docs/evidence/T-11/stop-3c/test_t11_launch.py
+810a9002794f4660a4977ef0280d0dc34fb7abd9090e952050dcc9e2034d4a65  docs/evidence/T-11/stop-3c/run_launch_host.c
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ git clone -q --no-hardlinks . build/t11/trial3c && git -C build/t11/trial3c checkout -q 3f96ce8
+exit=0 clone HEAD 3f96ce89fa82113ddadcc375cf49b30e21cd70b6
+$ sha256sum (the clone's runner.c and run_launch.h at 3f96ce8)
+e90b5997610c4a41a9ff63cd37cef8dc94ffe7e46fa0cc9af5f23f960009c69f  target/runner/runner.c
+112828d11bee652b7f949fa6f5dd49fab322f229f93a3fc541d5378f3cf933fa  target/include/run_launch.h
+
+=== A: RUN's field, form ctl
+edit_run: ctl
+edit exit=0
+diff --git a/target/runner/runner.c b/target/runner/runner.c
+index 4559c9a..adbdd0a 100644
+--- a/target/runner/runner.c
++++ b/target/runner/runner.c
+@@ -1351 +1351,2 @@ report:
+-    printf(" args=%d\n", nargs);
++    printf(" args=%d prefix=%.*s\n", nargs, (int)(strrchr(SIM_CTL_PATH, '/') - SIM_CTL_PATH),
++           SIM_CTL_PATH);   /* trial: the folder of SIM_CTL_PATH */
+$ (in build/t11/trial3c) python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t07b_runner_report.py
+test_f8_row (test_t07b_runner_report.TestF8Rows.test_f8_row) ... FAIL
+test_f8_row_attach_failed (test_t07b_runner_report.TestF8Rows.test_f8_row_attach_failed) ... FAIL
+test_f8_row_ham_not_running (test_t07b_runner_report.TestF8Rows.test_f8_row_ham_not_running) ... FAIL
+test_f8_row_many (test_t07b_runner_report.TestF8Rows.test_f8_row_many) ... FAIL
+test_the_f8_row_differs_from_the_plain_row_only_where_it_should (test_t07b_runner_report.TestF8Rows.test_the_f8_row_differs_from_the_plain_row_only_where_it_should) ... FAIL
+test_each_case_byte_for_byte (test_t07b_runner_report.TestNonF8RowsUnchanged.test_each_case_byte_for_byte) ... FAIL
+test_the_record_holds_the_rows_it_names (test_t07b_runner_report.TestNonF8RowsUnchanged.test_the_record_holds_the_rows_it_names) ... ok
+test_seeds_are_seen (test_t07b_runner_report.TestSeeds.test_seeds_are_seen) ... 
+  test_seeds_are_seen (test_t07b_runner_report.TestSeeds.test_seeds_are_seen) (seed='ham-line') ... FAIL
+  test_seeds_are_seen (test_t07b_runner_report.TestSeeds.test_seeds_are_seen) (seed='exit-fields') ... FAIL
+
+======================================================================
+FAIL: test_f8_row (test_t07b_runner_report.TestF8Rows.test_f8_row)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t11/trial3c/tests/host/test_t07b_runner_report.py", line 262, in test_f8_row
+    ls = self.lines("f8")
+         ^^^^^^^^^^^^^^^^
+  File "<repo>/build/t11/trial3c/tests/host/test_t07b_runner_report.py", line 258, in lines
+    self.assertIsNotNone(self.outs, "QD3-f8-build %s" % self.err)
+AssertionError: unexpectedly None : QD3-f8-build <tmpdir>/tmp8tnepwhu/h.c: In function ‘main’:
+<tmpdir>/tmp8tnepwhu/h.c:251:59: error: ‘SIM_CTL_PATH’ undeclared (first use in this function)
+  251 |     printf(" args=%d prefix=%.*s\n", nargs, (int)(strrchr(SIM_CTL_PATH, '/') - SIM_CTL_PATH),
+      |                                                           ^~~~~~~~~~~~
+<tmpdir>/tmp8tnepwhu/h.c:251:59: note: each undeclared identifier is reported only once for each function it appears in
+
+
+======================================================================
+FAIL: test_f8_row_attach_failed (test_t07b_runner_report.TestF8Rows.test_f8_row_attach_failed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t11/trial3c/tests/host/test_t07b_runner_report.py", line 284, in test_f8_row_attach_failed
+    ls = self.lines("f8-attach-failed")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t11/trial3c/tests/host/test_t07b_runner_report.py", line 258, in lines
+    self.assertIsNotNone(self.outs, "QD3-f8-build %s" % self.err)
+AssertionError: unexpectedly None : QD3-f8-build <tmpdir>/tmp8tnepwhu/h.c: In function ‘main’:
+<tmpdir>/tmp8tnepwhu/h.c:251:59: error: ‘SIM_CTL_PATH’ undeclared (first use in this function)
+  251 |     printf(" args=%d prefix=%.*s\n", nargs, (int)(strrchr(SIM_CTL_PATH, '/') - SIM_CTL_PATH),
+      |                                                           ^~~~~~~~~~~~
+<tmpdir>/tmp8tnepwhu/h.c:251:59: note: each undeclared identifier is reported only once for each function it appears in
+
+
+======================================================================
+FAIL: test_f8_row_ham_not_running (test_t07b_runner_report.TestF8Rows.test_f8_row_ham_not_running)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t11/trial3c/tests/host/test_t07b_runner_report.py", line 275, in test_f8_row_ham_not_running
+    ls = self.lines("f8-noham")
+         ^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t11/trial3c/tests/host/test_t07b_runner_report.py", line 258, in lines
+    self.assertIsNotNone(self.outs, "QD3-f8-build %s" % self.err)
+AssertionError: unexpectedly None : QD3-f8-build <tmpdir>/tmp8tnepwhu/h.c: In function ‘main’:
+<tmpdir>/tmp8tnepwhu/h.c:251:59: error: ‘SIM_CTL_PATH’ undeclared (first use in this function)
+  251 |     printf(" args=%d prefix=%.*s\n", nargs, (int)(strrchr(SIM_CTL_PATH, '/') - SIM_CTL_PATH),
+      |                                                           ^~~~~~~~~~~~
+<tmpdir>/tmp8tnepwhu/h.c:251:59: note: each undeclared identifier is reported only once for each function it appears in
+
+
+======================================================================
+FAIL: test_f8_row_many (test_t07b_runner_report.TestF8Rows.test_f8_row_many)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t11/trial3c/tests/host/test_t07b_runner_report.py", line 291, in test_f8_row_many
+    ls = self.lines("f8-many")
+         ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t11/trial3c/tests/host/test_t07b_runner_report.py", line 258, in lines
+    self.assertIsNotNone(self.outs, "QD3-f8-build %s" % self.err)
+AssertionError: unexpectedly None : QD3-f8-build <tmpdir>/tmp8tnepwhu/h.c: In function ‘main’:
+<tmpdir>/tmp8tnepwhu/h.c:251:59: error: ‘SIM_CTL_PATH’ undeclared (first use in this function)
+  251 |     printf(" args=%d prefix=%.*s\n", nargs, (int)(strrchr(SIM_CTL_PATH, '/') - SIM_CTL_PATH),
+      |                                                           ^~~~~~~~~~~~
+<tmpdir>/tmp8tnepwhu/h.c:251:59: note: each undeclared identifier is reported only once for each function it appears in
+
+
+======================================================================
+FAIL: test_the_f8_row_differs_from_the_plain_row_only_where_it_should (test_t07b_runner_report.TestF8Rows.test_the_f8_row_differs_from_the_plain_row_only_where_it_should)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t11/trial3c/tests/host/test_t07b_runner_report.py", line 300, in test_the_f8_row_differs_from_the_plain_row_only_where_it_should
+    self.assertIsNotNone(outs, "QD3-plain-build %s" % err)
+AssertionError: unexpectedly None : QD3-plain-build <tmpdir>/tmp0hky85pa/h.c: In function ‘main’:
+<tmpdir>/tmp0hky85pa/h.c:250:59: error: ‘SIM_CTL_PATH’ undeclared (first use in this function)
+  250 |     printf(" args=%d prefix=%.*s\n", nargs, (int)(strrchr(SIM_CTL_PATH, '/') - SIM_CTL_PATH),
+      |                                                           ^~~~~~~~~~~~
+<tmpdir>/tmp0hky85pa/h.c:250:59: note: each undeclared identifier is reported only once for each function it appears in
+
+
+======================================================================
+FAIL: test_each_case_byte_for_byte (test_t07b_runner_report.TestNonF8RowsUnchanged.test_each_case_byte_for_byte)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t11/trial3c/tests/host/test_t07b_runner_report.py", line 232, in test_each_case_byte_for_byte
+    self.assertIsNotNone(outs, "QD3-build %s" % err)
+AssertionError: unexpectedly None : QD3-build <tmpdir>/tmpdblzc4k1/h.c: In function ‘main’:
+<tmpdir>/tmpdblzc4k1/h.c:250:59: error: ‘SIM_CTL_PATH’ undeclared (first use in this function)
+  250 |     printf(" args=%d prefix=%.*s\n", nargs, (int)(strrchr(SIM_CTL_PATH, '/') - SIM_CTL_PATH),
+      |                                                           ^~~~~~~~~~~~
+<tmpdir>/tmpdblzc4k1/h.c:250:59: note: each undeclared identifier is reported only once for each function it appears in
+
+
+======================================================================
+FAIL: test_seeds_are_seen (test_t07b_runner_report.TestSeeds.test_seeds_are_seen) (seed='ham-line')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t11/trial3c/tests/host/test_t07b_runner_report.py", line 321, in test_seeds_are_seen
+    self.assertIsNotNone(outs, "QD3-seed-build %s %s" % (tag, err))
+AssertionError: unexpectedly None : QD3-seed-build ham-line <tmpdir>/tmpk8y64hb1/h.c: In function ‘main’:
+<tmpdir>/tmpk8y64hb1/h.c:250:59: error: ‘SIM_CTL_PATH’ undeclared (first use in this function)
+  250 |     printf(" args=%d prefix=%.*s\n", nargs, (int)(strrchr(SIM_CTL_PATH, '/') - SIM_CTL_PATH),
+      |                                                           ^~~~~~~~~~~~
+<tmpdir>/tmpk8y64hb1/h.c:250:59: note: each undeclared identifier is reported only once for each function it appears in
+
+
+======================================================================
+FAIL: test_seeds_are_seen (test_t07b_runner_report.TestSeeds.test_seeds_are_seen) (seed='exit-fields')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t11/trial3c/tests/host/test_t07b_runner_report.py", line 321, in test_seeds_are_seen
+    self.assertIsNotNone(outs, "QD3-seed-build %s %s" % (tag, err))
+AssertionError: unexpectedly None : QD3-seed-build exit-fields <tmpdir>/tmpl4rz86p_/h.c: In function ‘main’:
+<tmpdir>/tmpl4rz86p_/h.c:250:59: error: ‘SIM_CTL_PATH’ undeclared (first use in this function)
+  250 |     printf(" args=%d prefix=%.*s\n", nargs, (int)(strrchr(SIM_CTL_PATH, '/') - SIM_CTL_PATH),
+      |                                                           ^~~~~~~~~~~~
+<tmpdir>/tmpl4rz86p_/h.c:250:59: note: each undeclared identifier is reported only once for each function it appears in
+
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.103s
+
+FAILED (failures=8)
+exit=1
+
+restored: 0 changed files
+
+=== A: RUN's field, form literal
+edit_run: literal
+edit exit=0
+diff --git a/target/runner/runner.c b/target/runner/runner.c
+index 4559c9a..718dcb9 100644
+--- a/target/runner/runner.c
++++ b/target/runner/runner.c
+@@ -1351 +1351 @@ report:
+-    printf(" args=%d\n", nargs);
++    printf(" args=%d prefix=%s\n", nargs, "/dev/sim");   /* trial: a literal the harness can build */
+$ (in build/t11/trial3c) python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t07b_runner_report.py
+test_f8_row (test_t07b_runner_report.TestF8Rows.test_f8_row) ... ok
+test_f8_row_attach_failed (test_t07b_runner_report.TestF8Rows.test_f8_row_attach_failed) ... ok
+test_f8_row_ham_not_running (test_t07b_runner_report.TestF8Rows.test_f8_row_ham_not_running) ... ok
+test_f8_row_many (test_t07b_runner_report.TestF8Rows.test_f8_row_many) ... ok
+test_the_f8_row_differs_from_the_plain_row_only_where_it_should (test_t07b_runner_report.TestF8Rows.test_the_f8_row_differs_from_the_plain_row_only_where_it_should) ... ok
+test_each_case_byte_for_byte (test_t07b_runner_report.TestNonF8RowsUnchanged.test_each_case_byte_for_byte) ... 
+  test_each_case_byte_for_byte (test_t07b_runner_report.TestNonF8RowsUnchanged.test_each_case_byte_for_byte) (case='f2') ... FAIL
+  test_each_case_byte_for_byte (test_t07b_runner_report.TestNonF8RowsUnchanged.test_each_case_byte_for_byte) (case='f2-refused') ... FAIL
+  test_each_case_byte_for_byte (test_t07b_runner_report.TestNonF8RowsUnchanged.test_each_case_byte_for_byte) (case='f7') ... FAIL
+  test_each_case_byte_for_byte (test_t07b_runner_report.TestNonF8RowsUnchanged.test_each_case_byte_for_byte) (case='f7-running') ... FAIL
+  test_each_case_byte_for_byte (test_t07b_runner_report.TestNonF8RowsUnchanged.test_each_case_byte_for_byte) (case='plain') ... FAIL
+  test_each_case_byte_for_byte (test_t07b_runner_report.TestNonF8RowsUnchanged.test_each_case_byte_for_byte) (case='early') ... FAIL
+  test_each_case_byte_for_byte (test_t07b_runner_report.TestNonF8RowsUnchanged.test_each_case_byte_for_byte) (case='escaped') ... FAIL
+test_the_record_holds_the_rows_it_names (test_t07b_runner_report.TestNonF8RowsUnchanged.test_the_record_holds_the_rows_it_names) ... ok
+test_seeds_are_seen (test_t07b_runner_report.TestSeeds.test_seeds_are_seen) ... ok
+
+======================================================================
+FAIL: test_each_case_byte_for_byte (test_t07b_runner_report.TestNonF8RowsUnchanged.test_each_case_byte_for_byte) (case='f2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t11/trial3c/tests/host/test_t07b_runner_report.py", line 235, in test_each_case_byte_for_byte
+    self.assertEqual(outs[case], base[case], "QD3-same %s" % case)
+AssertionError: '=== [333 chars]rgs=0 prefix=/dev/sim\nSPAWN simd_pid=1201 con[483 chars]=0\n' != '=== [333 chars]rgs=0\nSPAWN simd_pid=1201 controller_pid=1202[467 chars]=0\n'
+Diff is 1517 characters long. Set self.maxDiff to None to see it. : QD3-same f2
+
+======================================================================
+FAIL: test_each_case_byte_for_byte (test_t07b_runner_report.TestNonF8RowsUnchanged.test_each_case_byte_for_byte) (case='f2-refused')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t11/trial3c/tests/host/test_t07b_runner_report.py", line 235, in test_each_case_byte_for_byte
+    self.assertEqual(outs[case], base[case], "QD3-same %s" % case)
+AssertionError: '=== [333 chars]rgs=0 prefix=/dev/sim\nSPAWN simd_pid=1201 con[486 chars]=5\n' != '=== [333 chars]rgs=0\nSPAWN simd_pid=1201 controller_pid=1202[470 chars]=5\n'
+Diff is 1520 characters long. Set self.maxDiff to None to see it. : QD3-same f2-refused
+
+======================================================================
+FAIL: test_each_case_byte_for_byte (test_t07b_runner_report.TestNonF8RowsUnchanged.test_each_case_byte_for_byte) (case='f7')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t11/trial3c/tests/host/test_t07b_runner_report.py", line 235, in test_each_case_byte_for_byte
+    self.assertEqual(outs[case], base[case], "QD3-same %s" % case)
+AssertionError: '=== [337 chars]rgs=0 prefix=/dev/sim\nSPAWN simd_pid=1201 con[661 chars]=0\n' != '=== [337 chars]rgs=0\nSPAWN simd_pid=1201 controller_pid=1202[645 chars]=0\n'
+Diff is 1707 characters long. Set self.maxDiff to None to see it. : QD3-same f7
+
+======================================================================
+FAIL: test_each_case_byte_for_byte (test_t07b_runner_report.TestNonF8RowsUnchanged.test_each_case_byte_for_byte) (case='f7-running')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t11/trial3c/tests/host/test_t07b_runner_report.py", line 235, in test_each_case_byte_for_byte
+    self.assertEqual(outs[case], base[case], "QD3-same %s" % case)
+AssertionError: '=== [337 chars]rgs=0 prefix=/dev/sim\nSPAWN simd_pid=1201 con[657 chars]=0\n' != '=== [337 chars]rgs=0\nSPAWN simd_pid=1201 controller_pid=1202[641 chars]=0\n'
+Diff is 1703 characters long. Set self.maxDiff to None to see it. : QD3-same f7-running
+
+======================================================================
+FAIL: test_each_case_byte_for_byte (test_t07b_runner_report.TestNonF8RowsUnchanged.test_each_case_byte_for_byte) (case='plain')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t11/trial3c/tests/host/test_t07b_runner_report.py", line 235, in test_each_case_byte_for_byte
+    self.assertEqual(outs[case], base[case], "QD3-same %s" % case)
+AssertionError: '=== [337 chars]rgs=0 prefix=/dev/sim\nSPAWN simd_pid=1201 con[438 chars]=0\n' != '=== [337 chars]rgs=0\nSPAWN simd_pid=1201 controller_pid=1202[422 chars]=0\n'
+Diff is 1483 characters long. Set self.maxDiff to None to see it. : QD3-same plain
+
+======================================================================
+FAIL: test_each_case_byte_for_byte (test_t07b_runner_report.TestNonF8RowsUnchanged.test_each_case_byte_for_byte) (case='early')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t11/trial3c/tests/host/test_t07b_runner_report.py", line 235, in test_each_case_byte_for_byte
+    self.assertEqual(outs[case], base[case], "QD3-same %s" % case)
+AssertionError: '=== [337 chars]rgs=0 prefix=/dev/sim\nEXIT simd_rc=-1 control[270 chars]=2\n' != '=== [337 chars]rgs=0\nEXIT simd_rc=-1 controller=running stop[254 chars]=2\n'
+Diff is 1314 characters long. Set self.maxDiff to None to see it. : QD3-same early
+
+======================================================================
+FAIL: test_each_case_byte_for_byte (test_t07b_runner_report.TestNonF8RowsUnchanged.test_each_case_byte_for_byte) (case='escaped')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t11/trial3c/tests/host/test_t07b_runner_report.py", line 235, in test_each_case_byte_for_byte
+    self.assertEqual(outs[case], base[case], "QD3-same %s" % case)
+AssertionError: '=== [337 chars]rgs=0 prefix=/dev/sim\nSPAWN simd_pid=1201 con[432 chars]=3\n' != '=== [337 chars]rgs=0\nSPAWN simd_pid=1201 controller_pid=1202[416 chars]=3\n'
+Diff is 1477 characters long. Set self.maxDiff to None to see it. : QD3-same escaped
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.240s
+
+FAILED (failures=7)
+exit=1
+
+restored: 0 changed files
+
+=== B1: the overflow half's test and driver on 3f96ce8's code
+$ (in build/t11/trial3c) python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_launch.py
+test_e1_63_earlier_new_last (test_t11_launch.TestBehaviour.test_e1_63_earlier_new_last) ... ok
+test_e1_64_earlier_new_last (test_t11_launch.TestBehaviour.test_e1_64_earlier_new_last) ... ok
+test_e1_65_earlier_new_first (test_t11_launch.TestBehaviour.test_e1_65_earlier_new_first) ... FAIL
+test_e1_65_earlier_new_last (test_t11_launch.TestBehaviour.test_e1_65_earlier_new_last) ... ok
+test_e1_65_earlier_reordered_none_new (test_t11_launch.TestBehaviour.test_e1_65_earlier_reordered_none_new) ... FAIL
+test_l4_count_over_the_cap (test_t11_launch.TestBehaviour.test_l4_count_over_the_cap) ... ok
+test_l4_names_that_are_not_records (test_t11_launch.TestBehaviour.test_l4_names_that_are_not_records) ... ok
+test_l4_none_new (test_t11_launch.TestBehaviour.test_l4_none_new) ... ok
+test_l4_one_new_record (test_t11_launch.TestBehaviour.test_l4_one_new_record) ... ok
+test_l4_record_names_another_pid (test_t11_launch.TestBehaviour.test_l4_record_names_another_pid) ... ok
+test_l4_record_without_file (test_t11_launch.TestBehaviour.test_l4_record_without_file) ... ok
+test_l1_moved_byte_for_byte (test_t11_launch.TestMove.test_l1_moved_byte_for_byte) ... ok
+test_l2_header_includes (test_t11_launch.TestMove.test_l2_header_includes) ... ok
+test_l3_runner_calls_the_header (test_t11_launch.TestMove.test_l3_runner_calls_the_header) ... ok
+test_m1_checks_fail_on_planted_copies (test_t11_launch.TestMove.test_m1_checks_fail_on_planted_copies) ... ok
+test_e2_runner_prints_overflow_and_exits_9 (test_t11_launch.TestOverflowSource.test_e2_runner_prints_overflow_and_exits_9) ... FAIL
+test_m2_e2_fails_on_planted_copies (test_t11_launch.TestOverflowSource.test_m2_e2_fails_on_planted_copies) ... ok
+test_e3_runner_signals_launch_signalled (test_t11_launch.TestSignalledSource.test_e3_runner_signals_launch_signalled) ... FAIL
+test_m3_e3_fails_on_planted_copies (test_t11_launch.TestSignalledSource.test_m3_e3_fails_on_planted_copies) ... 
+  test_m3_e3_fails_on_planted_copies (test_t11_launch.TestSignalledSource.test_m3_e3_fails_on_planted_copies) (planted=0) ... FAIL
+  test_m3_e3_fails_on_planted_copies (test_t11_launch.TestSignalledSource.test_m3_e3_fails_on_planted_copies) (planted=1) ... FAIL
+  test_m3_e3_fails_on_planted_copies (test_t11_launch.TestSignalledSource.test_m3_e3_fails_on_planted_copies) (planted=2) ... FAIL
+  test_m3_e3_fails_on_planted_copies (test_t11_launch.TestSignalledSource.test_m3_e3_fails_on_planted_copies) (planted=3) ... FAIL
+
+======================================================================
+FAIL: test_e1_65_earlier_new_first (test_t11_launch.TestBehaviour.test_e1_65_earlier_new_first)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t11/trial3c/tests/host/test_t11_launch.py", line 306, in test_e1_65_earlier_new_first
+    self.overflow_case(old, ["ham_launch.4000.txt"] + old, self.rec(4000),
+  File "<repo>/build/t11/trial3c/tests/host/test_t11_launch.py", line 285, in overflow_case
+    self.assertEqual(out, want, "E1: %s: got %s" % (what, out))
+AssertionError: E1: 65 earlier records and one new listed first (no record pid signalled): got ['N0 65', 'N1 66', 'R 1 4000', 'O 1', 'S 1 4000']
+
+======================================================================
+FAIL: test_e1_65_earlier_reordered_none_new (test_t11_launch.TestBehaviour.test_e1_65_earlier_reordered_none_new)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t11/trial3c/tests/host/test_t11_launch.py", line 312, in test_e1_65_earlier_reordered_none_new
+    self.overflow_case(old, list(reversed(old)), self.rec(3064), ["N0 65", "N1 65", "R 1 3064", "O 1", "S 0"],
+  File "<repo>/build/t11/trial3c/tests/host/test_t11_launch.py", line 285, in overflow_case
+    self.assertEqual(out, want, "E1: %s: got %s" % (what, out))
+AssertionError: E1: 65 earlier records listed in another order, none new (an earlier record in the set; no record pid signalled): got ['N0 65', 'N1 65', 'R 1 3064', 'O 1', 'S 1 3064']
+
+======================================================================
+FAIL: test_e2_runner_prints_overflow_and_exits_9 (test_t11_launch.TestOverflowSource.test_e2_runner_prints_overflow_and_exits_9)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t11/trial3c/tests/host/test_t11_launch.py", line 194, in test_e2_runner_prints_overflow_and_exits_9
+    self.assertEqual(e1_problems(read(RUNNER)), [], "E2: %s" % e1_problems(read(RUNNER)))
+AssertionError: E2: ['E2: launch_overflow is not declared, set once and read five times (step 3c: two more reads)']
+
+======================================================================
+FAIL: test_e3_runner_signals_launch_signalled (test_t11_launch.TestSignalledSource.test_e3_runner_signals_launch_signalled)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t11/trial3c/tests/host/test_t11_launch.py", line 211, in test_e3_runner_signals_launch_signalled
+    self.assertEqual(e3_problems(read(RUNNER)), [], "E3: %s" % e3_problems(read(RUNNER)))
+AssertionError: E3: ["E3: the kill loop does not follow launch_signalled's line, right after the overflow line (once)", 'E3: runner.c does not call launch_signalled once', 'E3: restarted_gone is not 0 in an overflow after the confirm loop, before user_gone reads it']
+
+======================================================================
+FAIL: test_m3_e3_fails_on_planted_copies (test_t11_launch.TestSignalledSource.test_m3_e3_fails_on_planted_copies) (planted=0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t11/trial3c/tests/host/test_t11_launch.py", line 220, in test_m3_e3_fails_on_planted_copies
+    self.assertNotEqual(text, src, "M3: planted copy %d changed nothing" % i)
+AssertionError: M3: planted copy 0 changed nothing
+
+======================================================================
+FAIL: test_m3_e3_fails_on_planted_copies (test_t11_launch.TestSignalledSource.test_m3_e3_fails_on_planted_copies) (planted=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t11/trial3c/tests/host/test_t11_launch.py", line 220, in test_m3_e3_fails_on_planted_copies
+    self.assertNotEqual(text, src, "M3: planted copy %d changed nothing" % i)
+AssertionError: M3: planted copy 1 changed nothing
+
+======================================================================
+FAIL: test_m3_e3_fails_on_planted_copies (test_t11_launch.TestSignalledSource.test_m3_e3_fails_on_planted_copies) (planted=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t11/trial3c/tests/host/test_t11_launch.py", line 220, in test_m3_e3_fails_on_planted_copies
+    self.assertNotEqual(text, src, "M3: planted copy %d changed nothing" % i)
+AssertionError: M3: planted copy 2 changed nothing
+
+======================================================================
+FAIL: test_m3_e3_fails_on_planted_copies (test_t11_launch.TestSignalledSource.test_m3_e3_fails_on_planted_copies) (planted=3)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t11/trial3c/tests/host/test_t11_launch.py", line 220, in test_m3_e3_fails_on_planted_copies
+    self.assertNotEqual(text, src, "M3: planted copy %d changed nothing" % i)
+AssertionError: M3: planted copy 3 changed nothing
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.096s
+
+FAILED (failures=8)
+exit=1
+
+=== B2: patch_3c_overflow.py applied in the clone
+patch_3c_overflow: applied
+diff --git a/target/include/run_launch.h b/target/include/run_launch.h
+index 16b9315..a97e958 100644
+--- a/target/include/run_launch.h
++++ b/target/include/run_launch.h
+@@ -107,3 +107,3 @@ static int launch_restarted(const char *dir, const pid_t *launch0, int nlaunch0,
+- * earlier record missing from launch0 can be in it. The runner prints restarted_pid=overflow, still kills the pids
+- * it kept, and exits 9. RUN_LAUNCH_OVERFLOWED names it for tests/host/run_launch_host.c, which builds against the
+- * header before and after step 3b. */
++ * earlier record missing from launch0 can be in it. The runner prints restarted_pid=overflow, signals none of the
++ * pids it kept (step 3c, launch_signalled) and exits 9. RUN_LAUNCH_OVERFLOWED names it for
++ * tests/host/run_launch_host.c, which builds against the header before and after step 3b. */
+@@ -115,0 +116,10 @@ static inline int launch_overflowed(int nlaunch0, int nlaunch1)
++/* T-11 step 3c (R367, Q-S3b-1): how many pids of the restarted set the runner signals after the run (SIGKILL, then
++ * kill(pid, 0) until each is gone): every one, or none in an overflow, where a record the runner cannot tie to this
++ * row may name a pid that now belongs to another process. reap_user still ends the controller's own user's
++ * processes. RUN_LAUNCH_SIGNALLED names it for tests/host/run_launch_host.c. */
++#define RUN_LAUNCH_SIGNALLED 1
++static inline int launch_signalled(int nrestarted, int overflow)
++{
++    return overflow ? 0 : nrestarted;
++}
++
+diff --git a/target/runner/runner.c b/target/runner/runner.c
+index 4559c9a..e8aa112 100644
+--- a/target/runner/runner.c
++++ b/target/runner/runner.c
+@@ -62 +62,3 @@
+- *     misses); after reap_user it confirms each gone (kill(pid, 0), ESRCH), and user_gone needs that too. A HAM line
++ *     misses); after reap_user it confirms each gone (kill(pid, 0), ESRCH), and user_gone needs that too. In an
++ *     overflow (a listing over LAUNCH_MAX) it signals no pid taken from a record and confirms none (T-11, R367;
++ *     restarted_pid=overflow, exit 9). A HAM line
+@@ -1258,0 +1261 @@ stop:
++        nrestarted = launch_signalled(nrestarted, launch_overflow);   /* T-11 (R367): none in an overflow */
+@@ -1329,0 +1333 @@ stop:
++        restarted_gone = restarted_gone && !launch_overflow;   /* T-11 (R367): none confirmed in an overflow */
+patch exit=0
+$ (in build/t11/trial3c) python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_launch.py
+test_e1_63_earlier_new_last (test_t11_launch.TestBehaviour.test_e1_63_earlier_new_last) ... ok
+test_e1_64_earlier_new_last (test_t11_launch.TestBehaviour.test_e1_64_earlier_new_last) ... ok
+test_e1_65_earlier_new_first (test_t11_launch.TestBehaviour.test_e1_65_earlier_new_first) ... ok
+test_e1_65_earlier_new_last (test_t11_launch.TestBehaviour.test_e1_65_earlier_new_last) ... ok
+test_e1_65_earlier_reordered_none_new (test_t11_launch.TestBehaviour.test_e1_65_earlier_reordered_none_new) ... ok
+test_l4_count_over_the_cap (test_t11_launch.TestBehaviour.test_l4_count_over_the_cap) ... ok
+test_l4_names_that_are_not_records (test_t11_launch.TestBehaviour.test_l4_names_that_are_not_records) ... ok
+test_l4_none_new (test_t11_launch.TestBehaviour.test_l4_none_new) ... ok
+test_l4_one_new_record (test_t11_launch.TestBehaviour.test_l4_one_new_record) ... ok
+test_l4_record_names_another_pid (test_t11_launch.TestBehaviour.test_l4_record_names_another_pid) ... ok
+test_l4_record_without_file (test_t11_launch.TestBehaviour.test_l4_record_without_file) ... ok
+test_l1_moved_byte_for_byte (test_t11_launch.TestMove.test_l1_moved_byte_for_byte) ... ok
+test_l2_header_includes (test_t11_launch.TestMove.test_l2_header_includes) ... ok
+test_l3_runner_calls_the_header (test_t11_launch.TestMove.test_l3_runner_calls_the_header) ... ok
+test_m1_checks_fail_on_planted_copies (test_t11_launch.TestMove.test_m1_checks_fail_on_planted_copies) ... ok
+test_e2_runner_prints_overflow_and_exits_9 (test_t11_launch.TestOverflowSource.test_e2_runner_prints_overflow_and_exits_9) ... ok
+test_m2_e2_fails_on_planted_copies (test_t11_launch.TestOverflowSource.test_m2_e2_fails_on_planted_copies) ... ok
+test_e3_runner_signals_launch_signalled (test_t11_launch.TestSignalledSource.test_e3_runner_signals_launch_signalled) ... ok
+test_m3_e3_fails_on_planted_copies (test_t11_launch.TestSignalledSource.test_m3_e3_fails_on_planted_copies) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.094s
+
+OK
+exit=0
+
+$ (in build/t11/trial3c) python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t07b_runner_report.py
+test_f8_row (test_t07b_runner_report.TestF8Rows.test_f8_row) ... ok
+test_f8_row_attach_failed (test_t07b_runner_report.TestF8Rows.test_f8_row_attach_failed) ... ok
+test_f8_row_ham_not_running (test_t07b_runner_report.TestF8Rows.test_f8_row_ham_not_running) ... ok
+test_f8_row_many (test_t07b_runner_report.TestF8Rows.test_f8_row_many) ... ok
+test_the_f8_row_differs_from_the_plain_row_only_where_it_should (test_t07b_runner_report.TestF8Rows.test_the_f8_row_differs_from_the_plain_row_only_where_it_should) ... ok
+test_each_case_byte_for_byte (test_t07b_runner_report.TestNonF8RowsUnchanged.test_each_case_byte_for_byte) ... ok
+test_the_record_holds_the_rows_it_names (test_t07b_runner_report.TestNonF8RowsUnchanged.test_the_record_holds_the_rows_it_names) ... ok
+test_seeds_are_seen (test_t07b_runner_report.TestSeeds.test_seeds_are_seen) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.219s
+
+OK
+exit=0
+
+$ (in build/t11/trial3c) python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t07b_spawn_source.py
+test_each_guard_fails_on_its_mutant (test_t07b_spawn_source.TestMutants.test_each_guard_fails_on_its_mutant) ... ok
+test_every_guard_tag_has_a_mutant (test_t07b_spawn_source.TestMutants.test_every_guard_tag_has_a_mutant) ... ok
+test_no_problems (test_t07b_spawn_source.TestRealSource.test_no_problems) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.021s
+
+OK
+exit=0
+
+$ (in build/t11/trial3c) python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_runner_source.py
+test_card_command_line_in_usage (test_runner_source.TestRunnerSource.test_card_command_line_in_usage) ... ok
+test_each_condition_fails_once (test_runner_source.TestRunnerSource.test_each_condition_fails_once) ... ok
+test_real_source (test_runner_source.TestRunnerSource.test_real_source) ... ok
+test_t03b_f4_launch_isolation_and_user_containment (test_runner_source.TestRunnerSource.test_t03b_f4_launch_isolation_and_user_containment)
+T-03b: the F4 two-launch (R85, Q6), the controller's restricted spawn (R86) and the user-wide cleanup ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.046s
+
+OK
+exit=0
+
+$ (in build/t11/trial3c) python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t07_runner_hog.py
+test_a_hog_block_change_is_judged_on_the_whole_file (test_t07_runner_hog.TestHogType.test_a_hog_block_change_is_judged_on_the_whole_file) ... ok
+test_each_condition_fails_once (test_t07_runner_hog.TestHogType.test_each_condition_fails_once) ... ok
+test_only_the_hogs_type_is_added (test_t07_runner_hog.TestHogType.test_only_the_hogs_type_is_added) ... ok
+test_each_condition_fails_once (test_t07_runner_hog.TestRunnerStartsTheHog.test_each_condition_fails_once) ... ok
+test_real_source (test_t07_runner_hog.TestRunnerStartsTheHog.test_real_source) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.017s
+
+OK
+exit=0
+
+$ (in build/t11/trial3c) python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_run_faults.py
+test_cases (test_run_faults.TestArgv.test_cases) ... ok
+test_read (test_run_faults.TestF7Keys.test_read) ... ok
+test_refused (test_run_faults.TestF7Keys.test_refused) ... ok
+test_cases (test_run_faults.TestF8Alone.test_cases) ... ok
+test_a_longer_key_is_not_f8s (test_run_faults.TestF8Key.test_a_longer_key_is_not_f8s) ... ok
+test_read (test_run_faults.TestF8Key.test_read) ... ok
+test_refused (test_run_faults.TestF8Key.test_refused) ... ok
+test_header_holds_no_simulator_code (test_run_faults.TestRunnerSource.test_header_holds_no_simulator_code) ... ok
+test_order (test_run_faults.TestRunnerSource.test_order) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.148s
+
+OK
+exit=0
+
+$ (in build/t11/trial3c) python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_reader.py
+test_m3_r5_fails_on_planted_copies (test_t11_reader.TestSameReason.test_m3_r5_fails_on_planted_copies) ... ok
+test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) ... ok
+test_r2_valid_files_accepted (test_t11_reader.TestSameReason.test_r2_valid_files_accepted) ... ok
+test_r3_left_to_simd (test_t11_reader.TestSameReason.test_r3_left_to_simd) ... ok
+test_r4_key_lists (test_t11_reader.TestSameReason.test_r4_key_lists) ... ok
+test_r5_runner_reads_once_and_checks_first (test_t11_reader.TestSameReason.test_r5_runner_reads_once_and_checks_first) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.760s
+
+OK
+exit=0
+
+$ (in build/t11/trial3c) python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_snapshot.py
+test_m4_n6_fails_on_planted_copies (test_t11_snapshot.TestSnapshot.test_m4_n6_fails_on_planted_copies) ... ok
+test_n1_snapshot (test_t11_snapshot.TestSnapshot.test_n1_snapshot) ... ok
+test_n2_refused_when_something_is_there (test_t11_snapshot.TestSnapshot.test_n2_refused_when_something_is_there) ... ok
+test_n3_read_back_differs (test_t11_snapshot.TestSnapshot.test_n3_read_back_differs) ... ok
+test_n4_read_head (test_t11_snapshot.TestSnapshot.test_n4_read_head) ... ok
+test_n5_header_includes (test_t11_snapshot.TestSnapshot.test_n5_header_includes) ... ok
+test_n6_runner_uses_the_snapshot (test_t11_snapshot.TestSnapshot.test_n6_runner_uses_the_snapshot) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.079s
+
+OK
+exit=0
+
+$ (in build/t11/trial3c) python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_spawn.py
+test_m5_p2_fails_on_planted_copies (test_t11_spawn.TestReadback.test_m5_p2_fails_on_planted_copies) ... ok
+test_p1_table (test_t11_spawn.TestReadback.test_p1_table) ... ok
+test_p2_callers_name_the_type (test_t11_spawn.TestReadback.test_p2_callers_name_the_type) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.062s
+
+OK
+exit=0
+
+$ (in build/t11/trial3c) python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_ham_conf.py
+test_accepted (test_ham_conf.TestCommittedFile.test_accepted) ... ok
+test_every_key_once (test_ham_conf.TestCommittedFile.test_every_key_once) ... ok
+test_conf_path (test_ham_conf.TestHeader.test_conf_path) ... ok
+test_standard_includes_only (test_ham_conf.TestHeader.test_standard_includes_only) ... ok
+test_bytes (test_ham_conf.TestRefused.test_bytes) ... ok
+test_each_key_missing_repeated (test_ham_conf.TestRefused.test_each_key_missing_repeated) ... ok
+test_unknown_keys (test_ham_conf.TestRefused.test_unknown_keys) ... ok
+test_values (test_ham_conf.TestRefused.test_values) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.098s
+
+OK
+exit=0
+
+$ (in build/t11/trial3c) python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t03b_r103.py
+test_a6_accepts_the_boundary_probe_section_where_lab_test_puts_it (test_t03b_r103.FC1TheProbeSectionIsTopLevel.test_a6_accepts_the_boundary_probe_section_where_lab_test_puts_it) ... ok
+test_lab_test_prints_no_section_marker_itself (test_t03b_r103.FC1TheProbeSectionIsTopLevel.test_lab_test_prints_no_section_marker_itself) ... ok
+test_the_section_file_cannot_be_missing_silently (test_t03b_r103.FC1TheProbeSectionIsTopLevel.test_the_section_file_cannot_be_missing_silently) ... ok
+test_every_return_after_the_trace_loaded_notes_the_hashes (test_t03b_r103.FC2HashesOnEveryReturnAfterTheTrace.test_every_return_after_the_trace_loaded_notes_the_hashes) ... ok
+test_the_hash_note_is_the_rows_form (test_t03b_r103.FC2HashesOnEveryReturnAfterTheTrace.test_the_hash_note_is_the_rows_form) ... ok
+test_lab_test_asks_for_the_pid_in_row_i1_only (test_t03b_r103.FC3TheProbeGetsSimdsPid.test_lab_test_asks_for_the_pid_in_row_i1_only) ... ok
+test_no_proc_scan (test_t03b_r103.FC3TheProbeGetsSimdsPid.test_no_proc_scan) ... ok
+test_row_i1_reads_every_report_line_with_the_judges_parser (test_t03b_r103.FC3TheProbeGetsSimdsPid.test_row_i1_reads_every_report_line_with_the_judges_parser) ... ok
+test_signal_simd_signals_the_pid_the_runner_gave_or_records_not_attempted (test_t03b_r103.FC3TheProbeGetsSimdsPid.test_signal_simd_signals_the_pid_the_runner_gave_or_records_not_attempted) ... ok
+test_the_report_has_the_two_line_forms_the_judge_reads (test_t03b_r103.FC3TheProbeGetsSimdsPid.test_the_report_has_the_two_line_forms_the_judge_reads) ... ok
+test_the_runner_gives_the_pid_to_row_i1s_controller_only (test_t03b_r103.FC3TheProbeGetsSimdsPid.test_the_runner_gives_the_pid_to_row_i1s_controller_only) ... ok
+test_write_trace_without_a_trace_is_not_attempted (test_t03b_r103.FC3TheProbeGetsSimdsPid.test_write_trace_without_a_trace_is_not_attempted) ... ok
+test_the_judges_expected_errnos_are_isolation_mds (test_t03b_r103.FC4TheStatProbe.test_the_judges_expected_errnos_are_isolation_mds) ... ok
+test_the_probe_stats_both_devices (test_t03b_r103.FC4TheStatProbe.test_the_probe_stats_both_devices) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.502s
+
+OK
+exit=0
+
+$ (in build/t11/trial3c) python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t03c_m2_source.py
+test_r114_row_i2 (test_t03c_m2_source.R114R115R128LabTest.test_r114_row_i2) ... ok
+test_r115_the_witness_check_after_the_motor_witness (test_t03c_m2_source.R114R115R128LabTest.test_r115_the_witness_check_after_the_motor_witness) ... ok
+test_r128_2_the_probe_section_is_bound (test_t03c_m2_source.R114R115R128LabTest.test_r128_2_the_probe_section_is_bound) ... ok
+test_every_print_is_a_documented_form (test_t03c_m2_source.R114R115TheForkingController.test_every_print_is_a_documented_form) ... ok
+test_the_child_checks_and_prints_setpgid_then_opens_the_lidar (test_t03c_m2_source.R114R115TheForkingController.test_the_child_checks_and_prints_setpgid_then_opens_the_lidar) ... ok
+test_the_parent_opens_the_lidar_before_it_forks (test_t03c_m2_source.R114R115TheForkingController.test_the_parent_opens_the_lidar_before_it_forks) ... ok
+test_r114_the_childs_group_before_any_cleanup_signal (test_t03c_m2_source.R114R128TheRunner.test_r114_the_childs_group_before_any_cleanup_signal) ... ok
+test_r114_the_controllers_group_right_after_the_spawn (test_t03c_m2_source.R114R128TheRunner.test_r114_the_controllers_group_right_after_the_spawn) ... ok
+test_r128_4_the_deadline_before_the_f4_windows (test_t03c_m2_source.R114R128TheRunner.test_r128_4_the_deadline_before_the_f4_windows) ... ok
+test_r128_6_the_user_probe_after_the_cleanup (test_t03c_m2_source.R114R128TheRunner.test_r128_6_the_user_probe_after_the_cleanup) ... ok
+test_each_handler_witnesses_its_granted_opens (test_t03c_m2_source.R115SimdWitnessesEveryGrantedOpen.test_each_handler_witnesses_its_granted_opens) ... ok
+test_r131_a_no_access_open_is_recorded_not_skipped (test_t03c_m2_source.R115SimdWitnessesEveryGrantedOpen.test_r131_a_no_access_open_is_recorded_not_skipped) ... ok
+test_the_witness_reads_the_kernel (test_t03c_m2_source.R115SimdWitnessesEveryGrantedOpen.test_the_witness_reads_the_kernel) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.014s
+
+OK
+exit=0
+
+$ (in build/t11/trial3c) python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t04c_r147.py
+test_an_unlisted_file_is_searched_as_before (test_t04c_r147.A5Exemptions.test_an_unlisted_file_is_searched_as_before) ... ok
+test_other_searches_still_apply_to_a_listed_file (test_t04c_r147.A5Exemptions.test_other_searches_still_apply_to_a_listed_file) ... ok
+test_red_an_exact_exemption_passes (test_t04c_r147.A5Exemptions.test_red_an_exact_exemption_passes) ... ok
+test_red_malformed_lists_fail (test_t04c_r147.A5Exemptions.test_red_malformed_lists_fail) ... ok
+test_red_the_count_must_be_exact (test_t04c_r147.A5Exemptions.test_red_the_count_must_be_exact) ... ok
+test_codex_none_record_before_any_freeze_is_accepted (test_t04c_r147.A6FreezeCommits.test_codex_none_record_before_any_freeze_is_accepted) ... ok
+test_red_a_real_but_older_freeze (test_t04c_r147.A6FreezeCommits.test_red_a_real_but_older_freeze) ... ok
+test_red_another_tags_commit (test_t04c_r147.A6FreezeCommits.test_red_another_tags_commit) ... ok
+test_red_codex_reproducer_on_a_committed_run (test_t04c_r147.A6FreezeCommits.test_red_codex_reproducer_on_a_committed_run) ... ok
+test_red_codex_zero_commits (test_t04c_r147.A6FreezeCommits.test_red_codex_zero_commits) ... ok
+test_red_s2_checker_files_changed_since_the_tag (test_t04c_r147.A6FreezeCommits.test_red_s2_checker_files_changed_since_the_tag) ... ok
+test_red_s2_lab_files_changed_since_the_freeze (test_t04c_r147.A6FreezeCommits.test_red_s2_lab_files_changed_since_the_freeze) ... ok
+test_red_s3_none_where_the_commit_has_a_freeze_record (test_t04c_r147.A6FreezeCommits.test_red_s3_none_where_the_commit_has_a_freeze_record) ... ok
+test_red_s3_none_where_the_tag_is_in_reach (test_t04c_r147.A6FreezeCommits.test_red_s3_none_where_the_tag_is_in_reach) ... ok
+test_red_a_path_that_is_not_at_the_commit (test_t04c_r147.A6SourceHash.test_red_a_path_that_is_not_at_the_commit) ... ok
+test_red_a_real_blob_of_another_file (test_t04c_r147.A6SourceHash.test_red_a_real_blob_of_another_file) ... ok
+test_red_codex_reproducer_on_a_committed_run (test_t04c_r147.A6SourceHash.test_red_codex_reproducer_on_a_committed_run) ... ok
+test_red_codex_sha_zeroes (test_t04c_r147.A6SourceHash.test_red_codex_sha_zeroes) ... ok
+test_red_refused_with_a_git_variable_set (test_t04c_r147.A6SourceHash.test_red_refused_with_a_git_variable_set) ... ok
+test_red_s1_no_build_line (test_t04c_r147.A6SourceHash.test_red_s1_no_build_line) ... ok
+test_red_s1_the_build_line_names_another_binary (test_t04c_r147.A6SourceHash.test_red_s1_the_build_line_names_another_binary) ... ok
+test_red_s1_the_build_line_names_another_file (test_t04c_r147.A6SourceHash.test_red_s1_the_build_line_names_another_file) ... ok
+test_red_the_sha_of_another_file (test_t04c_r147.A6SourceHash.test_red_the_sha_of_another_file) ... ok
+test_the_true_record_is_accepted (test_t04c_r147.A6SourceHash.test_the_true_record_is_accepted) ... ok
+test_nothing_hidden_still_passes (test_t04c_r147.FreezeHiddenChange.test_nothing_hidden_still_passes) ... ok
+test_red_a_mode_change_git_diff_does_not_show (test_t04c_r147.FreezeHiddenChange.test_red_a_mode_change_git_diff_does_not_show) ... ok
+test_red_assume_unchanged (test_t04c_r147.FreezeHiddenChange.test_red_assume_unchanged) ... ok
+test_red_codex_skip_worktree (test_t04c_r147.FreezeHiddenChange.test_red_codex_skip_worktree) ... ok
+test_red_the_bit_alone_refuses (test_t04c_r147.FreezeHiddenChange.test_red_the_bit_alone_refuses) ... ok
+test_red_codex_numbers (test_t04c_r147.HandbackAccountValue.test_red_codex_numbers) ... ok
+test_red_other_kinds_of_value (test_t04c_r147.HandbackAccountValue.test_red_other_kinds_of_value) ... ok
+test_red_s5_a_key_inside_a_json_string (test_t04c_r147.HandbackAccountValue.test_red_s5_a_key_inside_a_json_string) ... ok
+test_red_s5_a_key_outside_a_json_record (test_t04c_r147.HandbackAccountValue.test_red_s5_a_key_outside_a_json_record) ... ok
+test_string_values_are_redacted (test_t04c_r147.HandbackAccountValue.test_string_values_are_redacted) ... ok
+test_red_codex_a_high_descriptor_above_the_soft_limit (test_t04c_r147.LabFdHighDescriptor.test_red_codex_a_high_descriptor_above_the_soft_limit) ... ok
+test_red_fails_closed_when_it_cannot_list (test_t04c_r147.LabFdHighDescriptor.test_red_fails_closed_when_it_cannot_list) ... ok
+test_red_an_empty_folder_inside_an_allowed_one (test_t04c_r147.PackageExtraFolder.test_red_an_empty_folder_inside_an_allowed_one) ... ok
+test_red_codex_empty_checker_folder (test_t04c_r147.PackageExtraFolder.test_red_codex_empty_checker_folder) ... ok
+test_red_s4_a_folder_it_cannot_list (test_t04c_r147.PackageExtraFolder.test_red_s4_a_folder_it_cannot_list) ... ok
+test_the_copy_passes (test_t04c_r147.PackageExtraFolder.test_the_copy_passes) ... ok
+test_red_a_link_inside_codex (test_t04c_r147.PreflightLinks.test_red_a_link_inside_codex) ... ok
+test_red_codex_codex_folder_is_a_link (test_t04c_r147.PreflightLinks.test_red_codex_codex_folder_is_a_link) ... ok
+test_red_s6_a_clone_behind_a_link_in_tmp (test_t04c_r147.PreflightLinks.test_red_s6_a_clone_behind_a_link_in_tmp) ... ok
+test_red_the_attempts_folder_is_a_link (test_t04c_r147.PreflightLinks.test_red_the_attempts_folder_is_a_link) ... ok
+test_red_the_scratch_folder_is_a_link (test_t04c_r147.PreflightLinks.test_red_the_scratch_folder_is_a_link) ... ok
+test_the_layout_passes (test_t04c_r147.PreflightLinks.test_the_layout_passes) ... ok
+test_red_a_function_call_requests_escalation (test_t04c_r147.TranscriptEscalation.test_red_a_function_call_requests_escalation) ... ok
+test_red_an_exec_call_requests_escalation (test_t04c_r147.TranscriptEscalation.test_red_an_exec_call_requests_escalation) ... ok
+test_red_an_unknown_value_is_unreadable (test_t04c_r147.TranscriptEscalation.test_red_an_unknown_value_is_unreadable) ... ok
+test_the_default_and_the_declaration_are_not_flagged (test_t04c_r147.TranscriptEscalation.test_the_default_and_the_declaration_are_not_flagged) ... ok
+test_red_codex_hidden_call (test_t04c_r147.TranscriptHiddenCall.test_red_codex_hidden_call) ... ok
+test_red_each_form (test_t04c_r147.TranscriptHiddenCall.test_red_each_form) ... ok
+test_the_readable_forms_stay_readable (test_t04c_r147.TranscriptHiddenCall.test_the_readable_forms_stay_readable) ... ok
+
+----------------------------------------------------------------------
+Ran 53 tests in 7.064s
+
+OK
+exit=0
+
+$ (in build/t11/trial3c) python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t04b_r141.py
+test_a_new_run_without_the_report_and_the_pre_r141_runs (test_t04b_r141.A6TheDescriptorReport.test_a_new_run_without_the_report_and_the_pre_r141_runs) ... ok
+test_a_run_whose_probe_found_a_descriptor (test_t04b_r141.A6TheDescriptorReport.test_a_run_whose_probe_found_a_descriptor) ... ok
+test_each_case_as_lab_test_judges_it (test_t04b_r141.A6TheDescriptorReport.test_each_case_as_lab_test_judges_it) ... ok
+test_the_made_up_new_run_passes_with_the_report (test_t04b_r141.A6TheDescriptorReport.test_the_made_up_new_run_passes_with_the_report) ... ok
+test_the_two_lists_are_the_committed_runs (test_t04b_r141.A6TheDescriptorReport.test_the_two_lists_are_the_committed_runs) ... ok
+test_green_both (test_t04b_r141.Chain.test_green_both) ... ok
+test_green_r141s_lab_test_alone (test_t04b_r141.Chain.test_green_r141s_lab_test_alone) ... ok
+test_green_the_runners_sweep_alone (test_t04b_r141.Chain.test_green_the_runners_sweep_alone) ... ok
+test_mutants_of_lab_tests_two_layers (test_t04b_r141.Chain.test_mutants_of_lab_tests_two_layers)
+R141 #2's mutant: dropping the O_CLOEXEC alone leaves the close after dup2, and dropping the close alone ... ok
+test_mutants_of_the_probes_scan (test_t04b_r141.Chain.test_mutants_of_the_probes_scan)
+A probe whose scan is blind reports no descriptor even while one leaks; its self-check then finds no ... ok
+test_mutants_of_the_sweep (test_t04b_r141.Chain.test_mutants_of_the_sweep)
+With the old lab_test (descriptor 3 leaks) and the sweep on: a sweep that cannot set the flag is refused by ... ok
+test_red_f3_reproduced_with_the_old_lab_test_and_no_sweep (test_t04b_r141.Chain.test_red_f3_reproduced_with_the_old_lab_test_and_no_sweep) ... ok
+test_each_condition_fails_once (test_t04b_r141.LabTestSource.test_each_condition_fails_once) ... ok
+test_real_source (test_t04b_r141.LabTestSource.test_real_source) ... ok
+test_the_old_source_fails_both (test_t04b_r141.LabTestSource.test_the_old_source_fails_both) ... ok
+test_every_case_of_lj_i1_fds (test_t04b_r141.SweepAndJudge.test_every_case_of_lj_i1_fds) ... ok
+test_the_runner_rc_reasons (test_t04b_r141.SweepAndJudge.test_the_runner_rc_reasons) ... ok
+test_the_sweep_marks_every_descriptor_from_3 (test_t04b_r141.SweepAndJudge.test_the_sweep_marks_every_descriptor_from_3) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 3.714s
+
+OK
+exit=0
+
+$ (in build/t11/trial3c) python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_ctrl.py
+test_constants (test_ctrl.TestFrozen.test_constants) ... ok
+test_fixtures (test_ctrl.TestFrozen.test_fixtures) ... ok
+test_boundary_probe_tries_every_forbidden_action (test_ctrl.TestIncludes.test_boundary_probe_tries_every_forbidden_action)
+R86/R92 #3: the probe reports all six forbidden actions the I1 judge requires, each refused. ... ok
+test_controllers_use_only_the_contract (test_ctrl.TestIncludes.test_controllers_use_only_the_contract) ... ok
+test_no_deprecated_qnx_macro_in_new_code (test_ctrl.TestIncludes.test_no_deprecated_qnx_macro_in_new_code)
+Scope 8 (R50, the Manifests page): __QNXNTO__ is deprecated; no new file uses it (T-03a and T-03b). ... ok
+test_policy_generation_pass_skips_the_isolation_probe (test_ctrl.TestIncludes.test_policy_generation_pass_skips_the_isolation_probe)
+R92 #1: pass 1 (open mode) must not run the boundary_probe, so lab_test skips I1 on LAB_POLICY_GEN and ... ok
+test_t03b_probes_are_labelled_deliberate (test_ctrl.TestIncludes.test_t03b_probes_are_labelled_deliberate)
+R85-R87: the F4/isolation/containment test programs are labelled as deliberate in code. ... ok
+test_buggy_fast_reaches_the_person (test_ctrl.TestModelSweep.test_buggy_fast_reaches_the_person) ... ok
+test_cruise_without_a_person (test_ctrl.TestModelSweep.test_cruise_without_a_person) ... ok
+test_faults_come_during_cruise_and_the_lab_stops_the_robot (test_ctrl.TestModelSweep.test_faults_come_during_cruise_and_the_lab_stops_the_robot) ... ok
+test_logblock_with_the_slow_log_reaches_the_person_while_blocked (test_ctrl.TestModelSweep.test_logblock_with_the_slow_log_reaches_the_person_while_blocked) ... ok
+test_logblock_without_a_slow_log_stops_too (test_ctrl.TestModelSweep.test_logblock_without_a_slow_log_stops_too) ... ok
+test_reference_stops_clear_of_the_person (test_ctrl.TestModelSweep.test_reference_stops_clear_of_the_person) ... ok
+test_required_distances (test_ctrl.TestModelSweep.test_required_distances) ... ok
+test_ring (test_ctrl.TestModelSweep.test_ring) ... ok
+test_buggy_fast_parameters_are_the_models (test_ctrl.TestMutationsAreLabelled.test_buggy_fast_parameters_are_the_models) ... ok
+test_logblock_writes_its_decision_line_in_the_loop_before_the_command (test_ctrl.TestMutationsAreLabelled.test_logblock_writes_its_decision_line_in_the_loop_before_the_command) ... ok
+test_only_labelled_lines_differ (test_ctrl.TestMutationsAreLabelled.test_only_labelled_lines_differ) ... ok
+test_reference_never_writes_the_log_from_its_control_loop (test_ctrl.TestMutationsAreLabelled.test_reference_never_writes_the_log_from_its_control_loop) ... ok
+test_the_check_catches_an_unlabelled_change (test_ctrl.TestMutationsAreLabelled.test_the_check_catches_an_unlabelled_change) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.747s
+
+OK
+exit=0
+
+$ (in build/t11/trial3c) python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_mutants.py
+test_lab_mutant_comes_from_the_t03a_folder (test_mutants.TestMakefileReadsTheMutantFolder.test_lab_mutant_comes_from_the_t03a_folder) ... ok
+test_mutant_comes_from_the_t02_folder (test_mutants.TestMakefileReadsTheMutantFolder.test_mutant_comes_from_the_t02_folder) ... ok
+test_sim_and_lab_take_only_their_own_mutants (test_mutants.TestMakefileReadsTheMutantFolder.test_sim_and_lab_take_only_their_own_mutants) ... ok
+test_unknown_mutant_is_refused (test_mutants.TestMakefileReadsTheMutantFolder.test_unknown_mutant_is_refused) ... ok
+test_each_patch_applies_and_touches_only_simds_sources (test_mutants.TestMutantFiles.test_each_patch_applies_and_touches_only_simds_sources) ... ok
+test_every_patch_changes_something_different (test_mutants.TestMutantFiles.test_every_patch_changes_something_different) ... ok
+test_list_and_patch_files_agree (test_mutants.TestMutantFiles.test_list_and_patch_files_agree) ... ok
+test_lab_mutant_suites_run_with_a_matching_manifest (test_mutants.TestQemuRunMutantSuites.test_lab_mutant_suites_run_with_a_matching_manifest) ... ok
+test_new_mutant_suites_run_with_a_matching_manifest (test_mutants.TestQemuRunMutantSuites.test_new_mutant_suites_run_with_a_matching_manifest) ... ok
+test_old_target_test_mutant_suites_are_refused (test_mutants.TestQemuRunMutantSuites.test_old_target_test_mutant_suites_are_refused) ... ok
+test_unknown_lab_and_sim_mutant_suites_are_refused (test_mutants.TestQemuRunMutantSuites.test_unknown_lab_and_sim_mutant_suites_are_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 13.831s
+
+OK
+exit=0
+
+$ (in build/t11/trial3c) python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_matrix_target.py
+test_a_freeze_with_nothing_changed (test_matrix_target.FreezeCheck.test_a_freeze_with_nothing_changed) ... ok
+test_a_malformed_record_refuses (test_matrix_target.FreezeCheck.test_a_malformed_record_refuses) ... ok
+test_a_record_that_is_not_an_ancestor (test_matrix_target.FreezeCheck.test_a_record_that_is_not_an_ancestor) ... ok
+test_make_matrix_ctl_refuses_after_a_lab_edit (test_matrix_target.FreezeCheck.test_make_matrix_ctl_refuses_after_a_lab_edit) ... ok
+test_nothing_recorded (test_matrix_target.FreezeCheck.test_nothing_recorded) ... ok
+test_r141_a_later_freeze_record_is_the_freeze (test_matrix_target.FreezeCheck.test_r141_a_later_freeze_record_is_the_freeze)
+T-04b R141 #4: a new LAB_FREEZE goes in lab-freeze-2.txt; the committed lab-freeze.txt is not rewritten. ... ok
+test_r141_freeze_records_must_be_numbered_without_a_gap (test_matrix_target.FreezeCheck.test_r141_freeze_records_must_be_numbered_without_a_gap) ... ok
+test_r141_the_checker_v5_tag_is_checked_once_it_exists (test_matrix_target.FreezeCheck.test_r141_the_checker_v5_tag_is_checked_once_it_exists)
+T-04b R141 #3: the newest checker tag is the one checked, and its lines are named after it. ... ok
+test_red_a_checker_file_edited_after_the_checker_v4_tag (test_matrix_target.FreezeCheck.test_red_a_checker_file_edited_after_the_checker_v4_tag) ... ok
+test_red_a_lab_file_edited_after_the_freeze (test_matrix_target.FreezeCheck.test_red_a_lab_file_edited_after_the_freeze) ... ok
+test_red_each_kind_of_lab_path (test_matrix_target.FreezeCheck.test_red_each_kind_of_lab_path) ... ok
+test_a_source_that_changes_during_the_build (test_matrix_target.MakeMatrixCtl.test_a_source_that_changes_during_the_build) ... ok
+test_a_symlinked_source (test_matrix_target.MakeMatrixCtl.test_a_symlinked_source) ... ok
+test_an_untracked_or_uncommitted_source (test_matrix_target.MakeMatrixCtl.test_an_untracked_or_uncommitted_source) ... ok
+test_make_matrix_refuses_before_it_builds (test_matrix_target.MakeMatrixCtl.test_make_matrix_refuses_before_it_builds) ... ok
+test_refusals (test_matrix_target.MakeMatrixCtl.test_refusals) ... ok
+test_the_build_and_its_stamp_lines (test_matrix_target.MakeMatrixCtl.test_the_build_and_its_stamp_lines) ... ok
+test_the_calibration_name_is_the_programs_own_source (test_matrix_target.MakeMatrixCtl.test_the_calibration_name_is_the_programs_own_source) ... ok
+test_twice_on_one_build (test_matrix_target.MakeMatrixCtl.test_twice_on_one_build) ... ok
+test_a_malformed_matrix_trace_lock (test_matrix_target.MatrixImage.test_a_malformed_matrix_trace_lock) ... ok
+test_a_matrix_image_needs_a_matrix_build (test_matrix_target.MatrixImage.test_a_matrix_image_needs_a_matrix_build) ... ok
+test_the_image (test_matrix_target.MatrixImage.test_the_image) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 14.077s
+
+OK
+exit=0
+
+$ (in build/t11/trial3c) python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t01e_build_chain.py
+test_b1_a_make_planted_first_on_path (test_t01e_build_chain.B1.test_b1_a_make_planted_first_on_path) ... ok
+test_b1p_a_parent_identity_that_is_not_this_make (test_t01e_build_chain.B1.test_b1p_a_parent_identity_that_is_not_this_make) ... ok
+test_b1r_the_run_targets_with_a_planted_make (test_t01e_build_chain.B1.test_b1r_the_run_targets_with_a_planted_make) ... ok
+test_b1s_the_sdps_make_first_on_path (test_t01e_build_chain.B1.test_b1s_the_sdps_make_first_on_path) ... ok
+test_b2_a_source_changed_after_make_target (test_t01e_build_chain.B2.test_b2_a_source_changed_after_make_target) ... ok
+test_b2a_a_change_marked_assume_unchanged (test_t01e_build_chain.B2.test_b2a_a_change_marked_assume_unchanged) ... ok
+test_b2d_a_file_outside_target_changed (test_t01e_build_chain.B2.test_b2d_a_file_outside_target_changed) ... ok
+test_c1_a_card_holding_shell_code (test_t01e_build_chain.C1.test_c1_a_card_holding_shell_code) ... ok
+test_c1b_the_backtick_form (test_t01e_build_chain.C1.test_c1b_the_backtick_form) ... ok
+test_c1o_o_card_check (test_t01e_build_chain.C1.test_c1o_o_card_check) ... ok
+test_c1t_each_target_that_uses_the_card (test_t01e_build_chain.C1.test_c1t_each_target_that_uses_the_card) ... ok
+test_c1w_a_loop_card_id (test_t01e_build_chain.C1.test_c1w_a_loop_card_id) ... ok
+test_c1t_matrix_ctl_after_an_honest_target (test_t01e_build_chain.C1Matrix.test_c1t_matrix_ctl_after_an_honest_target) ... ok
+test_nr_a_recipe_reads_no_startup_file (test_t01e_build_chain.NR.test_nr_a_recipe_reads_no_startup_file) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 9.838s
+
+OK
+exit=0
+
+$ (in build/t11/trial3c) python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t01g_build_chain.py
+test_gc0_the_calibration_build (test_t01g_build_chain.Calibration.test_gc0_the_calibration_build) ... ok
+test_gc0m_the_calibration_build_through_make_matrix (test_t01g_build_chain.Calibration.test_gc0m_the_calibration_build_through_make_matrix) ... ok
+test_gc1_a_rebuilt_binary_that_differs (test_t01g_build_chain.Calibration.test_gc1_a_rebuilt_binary_that_differs) ... ok
+test_gk_the_honest_ctl_x_build (test_t01g_build_chain.Control.test_gk_the_honest_ctl_x_build) ... ok
+test_gs2b_name_not_a_lab_program (test_t01g_build_chain.Scope2.test_gs2b_name_not_a_lab_program) ... ok
+test_gs2c_ctrl_a_copy_outside_the_source_groups (test_t01g_build_chain.Scope2.test_gs2c_ctrl_a_copy_outside_the_source_groups) ... ok
+test_gs2m_a_malformed_program_line (test_t01g_build_chain.Scope2.test_gs2m_a_malformed_program_line) ... ok
+test_gs2n_no_program_line (test_t01g_build_chain.Scope2.test_gs2n_no_program_line) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 9.699s
+
+OK
+exit=0
+
+$ (in build/t11/trial3c) python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t03c_docs.py
+test_isolation_md (test_t03c_docs.M2TheNewRecordsAreDocumented.test_isolation_md) ... ok
+test_the_checker_reads_client_lines_for_their_form_only (test_t03c_docs.M2TheNewRecordsAreDocumented.test_the_checker_reads_client_lines_for_their_form_only) ... ok
+test_the_client_line (test_t03c_docs.M2TheNewRecordsAreDocumented.test_the_client_line) ... ok
+test_the_contract_mentions_the_client_line (test_t03c_docs.M2TheNewRecordsAreDocumented.test_the_contract_mentions_the_client_line) ... ok
+test_the_exit_line_keys (test_t03c_docs.M2TheNewRecordsAreDocumented.test_the_exit_line_keys) ... ok
+test_the_f4_deadline (test_t03c_docs.M2TheNewRecordsAreDocumented.test_the_f4_deadline) ... ok
+test_the_section_hashes_and_the_forking_section (test_t03c_docs.M2TheNewRecordsAreDocumented.test_the_section_hashes_and_the_forking_section) ... ok
+test_the_denied_row_no_longer_says_the_section_tells_the_device (test_t03c_docs.R117TheDeniedLineNamesItsDevice.test_the_denied_row_no_longer_says_the_section_tells_the_device) ... ok
+test_the_documented_form_has_the_device (test_t03c_docs.R117TheDeniedLineNamesItsDevice.test_the_documented_form_has_the_device) ... ok
+test_k5_names_the_three_record_checks (test_t03c_docs.R118K5CrossCheckIsStated.test_k5_names_the_three_record_checks) ... ok
+test_what_a_rule_reads_lists_the_test_line_as_a_cross_check_only (test_t03c_docs.R118K5CrossCheckIsStated.test_what_a_rule_reads_lists_the_test_line_as_a_cross_check_only) ... ok
+test_isolation_md_states_the_meaning_and_the_pid_checks (test_t03c_docs.R121UserGoneMeansWhatItDoes.test_isolation_md_states_the_meaning_and_the_pid_checks) ... ok
+test_no_document_or_comment_keeps_the_old_claim (test_t03c_docs.R121UserGoneMeansWhatItDoes.test_no_document_or_comment_keeps_the_old_claim) ... ok
+test_the_exit_row_of_user_gone_states_the_meaning (test_t03c_docs.R121UserGoneMeansWhatItDoes.test_the_exit_row_of_user_gone_states_the_meaning) ... ok
+test_forking_controller_comment (test_t03c_docs.R123TheIsolationDocMatchesTheCode.test_forking_controller_comment) ... ok
+test_group_gone_keeps_its_old_meaning (test_t03c_docs.R123TheIsolationDocMatchesTheCode.test_group_gone_keeps_its_old_meaning) ... ok
+test_no_proc_scan_and_the_helper_described (test_t03c_docs.R123TheIsolationDocMatchesTheCode.test_no_proc_scan_and_the_helper_described) ... ok
+test_open_ctl_needs_the_denied_line_r126 (test_t03c_docs.R123TheIsolationDocMatchesTheCode.test_open_ctl_needs_the_denied_line_r126) ... ok
+test_t03bs_copy_is_still_there (test_t03c_docs.R123TheIsolationDocMatchesTheCode.test_t03bs_copy_is_still_there) ... ok
+test_the_abilities_listed_are_the_policys (test_t03c_docs.R123TheIsolationDocMatchesTheCode.test_the_abilities_listed_are_the_policys) ... ok
+test_the_action_count_is_the_tables (test_t03c_docs.R123TheIsolationDocMatchesTheCode.test_the_action_count_is_the_tables) ... ok
+test_the_expected_results_are_the_judges (test_t03c_docs.R123TheIsolationDocMatchesTheCode.test_the_expected_results_are_the_judges) ... ok
+test_the_maintained_doc_is_cited_not_t03bs_copy (test_t03c_docs.R123TheIsolationDocMatchesTheCode.test_the_maintained_doc_is_cited_not_t03bs_copy) ... ok
+test_access_none_is_documented (test_t03c_docs.R131NoAccessAndTheUserProbe.test_access_none_is_documented) ... ok
+test_the_user_probe_is_stated_uninformative (test_t03c_docs.R131NoAccessAndTheUserProbe.test_the_user_probe_is_stated_uninformative) ... ok
+test_the_card_from_locks (test_t03c_docs.R132TheCheckerV3Paragraph.test_the_card_from_locks) ... ok
+test_the_client_form (test_t03c_docs.R132TheCheckerV3Paragraph.test_the_client_form) ... ok
+test_the_rulings_and_what_changed (test_t03c_docs.R132TheCheckerV3Paragraph.test_the_rulings_and_what_changed) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 0.027s
+
+OK
+exit=0
+
+$ (in build/t11/trial3c) bash --norc docs/evidence/T-11/compile-try.sh target/runner/runner.c
+compile-try: ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0
+compile-try: target/runner/runner.c sha256 f62185012b30df4410a958317873e1184b0ed753867165722c6087105d465191
+compile-try: target/runner/runner.c exit=0
+compile-try: overall=OK
+exit=0
