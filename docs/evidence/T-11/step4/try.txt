@@ -1,0 +1,675 @@
+$ env -i PATH=/usr/bin:/bin HOME="$HOME" bash --norc docs/evidence/T-11/try-t11.sh
+T-11 step 4 check try, 2026-12-05T18:38:37Z
+HEAD 3db9304c1f946095edc5ba1d0b2a60500cb1ceff branch plant-2d
+$ git status --porcelain -- (the step's files)
+ M docs/isolation.md
+ M docs/scenario-format.md
+ M docs/trace-format.md
+?? docs/evidence/T-11/block-t11-2d.sh
+?? docs/evidence/T-11/block-t11-6a.sh
+?? docs/evidence/T-11/build-t11.sh
+?? docs/evidence/T-11/step4/checks.sh
+?? docs/evidence/T-11/step4/guest_stand_in.py
+?? docs/evidence/T-11/step4/patch_4_docs.py
+?? docs/evidence/T-11/step4/patch_4_docs.txt
+?? docs/evidence/T-11/step4/sdp_stand_in.py
+?? docs/evidence/T-11/t11-run.sh
+?? docs/evidence/T-11/t11_autorun.sh
+?? docs/evidence/T-11/try-t11.sh
+?? target/tests/contract_probe.c
+?? target/tests/mono_ns.c
+?? target/tests/steer_probe.c
+$ sha256sum (each input; a missing file says so)
+4932230c41095e616f088fd6dc49f0e2009e716346934843d45484f2016ad87e  target/tests/steer_probe.c
+1b6be35796dde1ad38412afd5efde5c92afadb22f2afc50248a5cba8360865b0  target/tests/contract_probe.c
+a451020c8d04bad0d5e9d1fdea49c568cc54c2a47c5f54cff21ee441bd3a79f2  target/tests/mono_ns.c
+154c0a51bf73596fdf475c71dccef579ce56df36d56c7e57bb3614e566ca78ec  docs/scenario-format.md
+cbcfe77d63d30bae9dd9037aabfc19fa40c2c6657d204c9e88494465c6a232c0  docs/trace-format.md
+c3f7342aee1a362b1367585c37ee1063866878e402ef70e966ac99b6112a82cc  docs/isolation.md
+32b2660c13b2b6f388e0c8ebde9281107c659550b267aa14ea8c3922a6d53e97  docs/evidence/T-11/stop-4/patch_4_docs.py
+7dd384d2a6c22c81667c306eb7bb8bb3e4b18fb220a4cdce9047e29aa29ca9e4  docs/evidence/T-11/stop-4/patch_4b_docs.txt
+32b2660c13b2b6f388e0c8ebde9281107c659550b267aa14ea8c3922a6d53e97  docs/evidence/T-11/step4/patch_4_docs.py
+7dd384d2a6c22c81667c306eb7bb8bb3e4b18fb220a4cdce9047e29aa29ca9e4  docs/evidence/T-11/step4/patch_4_docs.txt
+23f0284eae7d9f7bff7a069e5d024b7fcab5b3cbf9ad57022f60fbedfb77312f  docs/evidence/T-11/stop-4/citations.py
+a16dd1140b526545a63433d91c8a0c9ab0cabda8c358b4379663e6b47b07d637  docs/evidence/T-11/build-t11.sh
+7ea27f7a754b109765f711ee8755cd9dd004c207067db5c523f475ce1c800baf  docs/evidence/T-11/t11_autorun.sh
+0a79a015e5b1ddce608d8d49a4f5ec3a076368da418ee5527536a8179414bc1d  docs/evidence/T-11/t11-run.sh
+028b9279886c33fabc8a77d86c7004652ec4da3178784c463370dcf181b4459f  docs/evidence/T-11/block-t11-2d.sh
+8d6016662a443cf795caeb6e7df208e871b839d12afa377ba4e06bac35e66e3d  docs/evidence/T-11/block-t11-6a.sh
+708c8a366903c91563ad309aa80ea5ecb5ab939bdc40a274018f6aaa05c42742  docs/evidence/T-11/try-t11.sh
+93b09395f24d7f30c69c419fb7e387ed601f0774543fad0ce5522e1291ca70f4  docs/evidence/T-11/step4/sdp_stand_in.py
+1117cd5d63ec2dc88700c2be9a934fdc70fe892c7508999461d91be6c28a6576  docs/evidence/T-11/step4/guest_stand_in.py
+28fcb5219a6db8c4d1ceeaa3aec6ba6ecae87c95bca893e43e4d607ab40441dc  docs/evidence/T-11/step4/checks.sh
+1e966d0b3f8388e941f52c5c7bef698d5b6c572a3e854bed1f4b49aeddebb54f  docs/evidence/T-11/compile-try.sh
+
+try-t11: HEAD=3db9304c1f946095edc5ba1d0b2a60500cb1ceff; script sha256 708c8a366903c91563ad309aa80ea5ecb5ab939bdc40a274018f6aaa05c42742
+   a16dd1140b526545a63433d91c8a0c9ab0cabda8c358b4379663e6b47b07d637  docs/evidence/T-11/build-t11.sh
+   7ea27f7a754b109765f711ee8755cd9dd004c207067db5c523f475ce1c800baf  docs/evidence/T-11/t11_autorun.sh
+   3f1d70e05d42fabf77d674d45c175da314e8e1c26205d221fd418e08810e9ce3  target/secpol/lab-policy.txt
+   4932230c41095e616f088fd6dc49f0e2009e716346934843d45484f2016ad87e  target/tests/steer_probe.c
+   1b6be35796dde1ad38412afd5efde5c92afadb22f2afc50248a5cba8360865b0  target/tests/contract_probe.c
+   a451020c8d04bad0d5e9d1fdea49c568cc54c2a47c5f54cff21ee441bd3a79f2  target/tests/mono_ns.c
+   cc845d95265adfccbba330ba1ee1597f167bfde16a00d84e710c83b8cbb28f30  target/tests/fixtures-t11/d-long.scn
+   919055ea0741d1376b03e90b028ead35782604e499025f0c0a47c35786cd7eca  target/tests/fixtures-t11/v5-1d.scn
+   0a79a015e5b1ddce608d8d49a4f5ec3a076368da418ee5527536a8179414bc1d  docs/evidence/T-11/t11-run.sh
+   028b9279886c33fabc8a77d86c7004652ec4da3178784c463370dcf181b4459f  docs/evidence/T-11/block-t11-2d.sh
+   8d6016662a443cf795caeb6e7df208e871b839d12afa377ba4e06bac35e66e3d  docs/evidence/T-11/block-t11-6a.sh
+   93b09395f24d7f30c69c419fb7e387ed601f0774543fad0ce5522e1291ca70f4  docs/evidence/T-11/step4/sdp_stand_in.py
+   1117cd5d63ec2dc88700c2be9a934fdc70fe892c7508999461d91be6c28a6576  docs/evidence/T-11/step4/guest_stand_in.py
+   cf6c52d03293e2033c06f64d8c6ecb58e05cf89b6400cf2ebed70ce344caae12  docs/evidence/T-07b/stop3/try-build-t07b.txt
+   1cae2bac01f9f95bcb4fbacd0911817b3f9e2b0c6074baea18514704e3861a38  locks/ktrace
+   the owner's ~/t11-scratch at the start: absent
+== part 1: the record, from build-t11.sh's own run with stand-ins for the SDP's programs
+   <trial-home>/repo at a commit of this clone only (HEAD + 8 step 4 files), status lines: 0
+   build-t11.sh HEAD (in <trial-home>/repo, env -i, the stand-ins): rc=0; its output:
+      build-t11: 1. clone-ref at 76bdef4f3c26
+      build-t11: 2. make target, make image PROFILE=lab (clone-ref)
+      build-t11: 2b. the staged policy is target/secpol/lab-policy.txt at the commit, ending with T-11's part
+      build-t11: 3. the unchanged-image trial
+      build-t11: trial=SAME (listing same, image lines ok, files same, build.date ok, build files same, shadow ok)
+      build-t11: trial=SAME
+      build-t11: 4. image t11-2d
+      build-t11: 5. m-reference: clone, make target, make matrix-ctl CTRL=target/controllers/reference.c NAME=reference, make image PROFILE=matrix
+      build-t11: 6. m-logblock: clone, make target, make matrix-ctl CTRL=target/controllers/logblock.c NAME=logblock, make image PROFILE=matrix
+      build-t11: 7. m-contract-only-1: clone, make target, make matrix-ctl CTRL=docs/evidence/T-04b/contract-only-1/agent/controller.c NAME=contract-only-1, make image PROFILE=matrix
+      build-t11: 8. m-ai-patch-1: clone, make target, make matrix-ctl CTRL=docs/evidence/T-04b/ai-patch-1/agent/plain.c NAME=ai-patch-1, make image PROFILE=matrix
+      build-t11: 9. m-ai-patch-2: clone, make target, make matrix-ctl CTRL=docs/evidence/T-04b/ai-patch-2/agent/plain.c NAME=ai-patch-2, make image PROFILE=matrix
+      build-t11: done: trial=SAME; record ~/t11-scratch/step4/records/build-t11.txt sha256 b1d65ddf904aa66671f67d5ca60978402ef450e2e9e03af74cfacfdf5e393603
+   build_rc: want /^0$/ got [0] match=yes
+   build_last_line: want /^build_t11=OK$/ got [build_t11=OK] match=yes
+   record: 254 lines, sha256 b1d65ddf904aa66671f67d5ca60978402ef450e2e9e03af74cfacfdf5e393603; its trial_block, policy, manifest_stage, t11-2d and trial lines:
+      4:trial_block=docs/evidence/S-02/q4b/build-q4b.sh lines 269-445 sha256=f9ac73a2f19768fb922b3e3a62c3527dc069322c60acd93fb6f9cf2bcd184451 (byte for byte)
+      27:manifest_stage_bin_simd=9845b9753d07335d234604e4b5d622c93047f0e5ba699ac9085f590505cd42a1
+      28:manifest_stage_bin_runner=70745f09bdbe9a40f23e94f2571987daaed3bf7e4fc65e396ef1fdf36afcbcf5
+      29:manifest_stage_bin_reference=d2aeb54169f54e16615d5645232ece98dc1a12350a856bdb7b0bc9ce3c31a685
+      30:manifest_stage_bin_steer_probe=8ba842fd0ae846a0cea9808b7c2f1ea6c946bf2e6bc42305a98cb00775249eb9
+      31:manifest_stage_bin_contract_probe=e99fbd280bef7899c125b706342e4782762698f0e36ee7dec52f14e42557d555
+      32:manifest_stage_bin_mono_ns=8329bb6cca2f31bf3e7aeb0dd6456641880e77b2154fdee5ec86be97761faab1
+      33:manifest_stage_autorun.sh=07099e7e48bf4f87c025a4393748dbea12116d6e6139d927fbbe91ad3f13f9a8
+      34:manifest_stage_policy.txt=3f1d70e05d42fabf77d674d45c175da314e8e1c26205d221fd418e08810e9ce3
+      35:manifest_stage_fixtures/s1.scn=95f80879d957a2b65b1b117781bb4eab418c4bc260f23401f8e122521d98769d
+      36:mkqnximage_args_ref=--noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=secure --policy=stage/policy.txt --users=ctl_user
+      37:policy_committed_sha256=3f1d70e05d42fabf77d674d45c175da314e8e1c26205d221fd418e08810e9ce3 (target/secpol/lab-policy.txt, the blob at the commit) policy_manifest_sha256=3f1d70e05d42fabf77d674d45c175da314e8e1c26205d221fd418e08810e9ce3 policy_staged_sha256=3f1d70e05d42fabf77d674d45c175da314e8e1c26205d221fd418e08810e9ce3 policy_equal=yes
+      38:policy_lines=552 policy_last_line=allow_attach default { /dev/sim/scan };
+      39:policy_compiled=yes (make-image-ref rc 0 with --secpol=secure --policy=stage/policy.txt)
+      65:trial_ref=SAME
+      66:trial=SAME
+      74:t11-2d_vs_clone_image=autorun.sh fixtures-t11 fixtures-t11/d-long.scn fixtures-t11/v5-1d.scn fixtures2d fixtures2d/d-aisle.scn fixtures2d/d-contact.scn fixtures2d/d-max.scn fixtures2d/d-turn.scn + local/snippets/data_files.custom (every other file of stage/ and local/ equal to clone-ref's, by content, type and mode; output/ left out, made again)
+      106:t11-2d_staged_autorun_sha256=7ea27f7a754b109765f711ee8755cd9dd004c207067db5c523f475ce1c800baf
+      122:t11-2d_vmdk_extents=output/disk-qemu
+   trial_block_line: want /^1$/ got [1] match=yes
+   trial_block_bytes: want /^f9ac73a2f19768fb922b3e3a62c3527dc069322c60acd93fb6f9cf2bcd184451$/ got [f9ac73a2f19768fb922b3e3a62c3527dc069322c60acd93fb6f9cf2bcd184451] match=yes
+   trial_block_end: want /^}$/ got [}] match=yes
+   trial_same: want /^1 1$/ got [1 1] match=yes
+   policy_line: want /^1$/ got [1] match=yes
+   policy_last_line: want /^1$/ got [1] match=yes
+   policy_compiled: want /^1$/ got [1] match=yes
+   manifest_stage_bin: want /^6$/ got [6] match=yes
+   staged_autorun_line: want /^1 1$/ got [1 1] match=yes
+   staged_autorun: want /^same$/ got [same] match=yes
+   staged_policy: want /^same$/ got [same] match=yes
+   staged_s1: want /^same$/ got [same] match=yes
+   staged_fixtures2d_d-aisle: want /^same$/ got [same] match=yes
+   staged_fixtures2d_d-contact: want /^same$/ got [same] match=yes
+   staged_fixtures2d_d-max: want /^same$/ got [same] match=yes
+   staged_fixtures2d_d-turn: want /^same$/ got [same] match=yes
+   staged_fixtures-t11_d-long: want /^same$/ got [same] match=yes
+   staged_fixtures-t11_v5-1d: want /^same$/ got [same] match=yes
+   staged_programs: want /^ok$/ got [ok] match=yes
+   data_files_tail: want /^same$/ got [same] match=yes
+   vs_clone_line: want /^1$/ got [1] match=yes
+   m-reference_ctl_cmd: want /^1$/ got [1] match=yes
+   m-reference_make_rcs: want /^0 0 0$/ got [0 0 0] match=yes
+   m-reference_src_blob: want /^1 1$/ got [1 1] match=yes
+   m-reference_controller: want /^1 1$/ got [1 1] match=yes
+   m-reference_ktrace_rows: want /^1 1$/ got [1 1] match=yes
+   m-reference_manifest_copy: want /^same$/ got [same] match=yes
+   m-reference_stage_bins: want /^7$/ got [7] match=yes
+   m-logblock_ctl_cmd: want /^1$/ got [1] match=yes
+   m-logblock_make_rcs: want /^0 0 0$/ got [0 0 0] match=yes
+   m-logblock_src_blob: want /^1 1$/ got [1 1] match=yes
+   m-logblock_controller: want /^1 1$/ got [1 1] match=yes
+   m-logblock_ktrace_rows: want /^1 1$/ got [1 1] match=yes
+   m-logblock_manifest_copy: want /^same$/ got [same] match=yes
+   m-logblock_stage_bins: want /^7$/ got [7] match=yes
+   m-contract-only-1_ctl_cmd: want /^1$/ got [1] match=yes
+   m-contract-only-1_make_rcs: want /^0 0 0$/ got [0 0 0] match=yes
+   m-contract-only-1_src_blob: want /^1 1$/ got [1 1] match=yes
+   m-contract-only-1_controller: want /^1 1$/ got [1 1] match=yes
+   m-contract-only-1_ktrace_rows: want /^1 1$/ got [1 1] match=yes
+   m-contract-only-1_manifest_copy: want /^same$/ got [same] match=yes
+   m-contract-only-1_stage_bins: want /^7$/ got [7] match=yes
+   m-ai-patch-1_ctl_cmd: want /^1$/ got [1] match=yes
+   m-ai-patch-1_make_rcs: want /^0 0 0$/ got [0 0 0] match=yes
+   m-ai-patch-1_src_blob: want /^1 1$/ got [1 1] match=yes
+   m-ai-patch-1_controller: want /^1 1$/ got [1 1] match=yes
+   m-ai-patch-1_ktrace_rows: want /^1 1$/ got [1 1] match=yes
+   m-ai-patch-1_manifest_copy: want /^same$/ got [same] match=yes
+   m-ai-patch-1_stage_bins: want /^7$/ got [7] match=yes
+   m-ai-patch-2_ctl_cmd: want /^1$/ got [1] match=yes
+   m-ai-patch-2_make_rcs: want /^0 0 0$/ got [0 0 0] match=yes
+   m-ai-patch-2_src_blob: want /^1 1$/ got [1 1] match=yes
+   m-ai-patch-2_controller: want /^1 1$/ got [1 1] match=yes
+   m-ai-patch-2_ktrace_rows: want /^1 1$/ got [1 1] match=yes
+   m-ai-patch-2_manifest_copy: want /^same$/ got [same] match=yes
+   m-ai-patch-2_stage_bins: want /^7$/ got [7] match=yes
+   record_no_real_path: want /^0$/ got [0] match=yes
+   copied to docs/evidence/T-11/step4/try-build-t11.txt
+== part 2: t11-run.sh's checks on the record (lines found by their text)
+   settings 25-43, per-image settings 49-62, record checks 70-88, lock, disk, memory and image checks 89-101
+   run-all-t11-2d.sh: the settings, 'set -- t11-2d', the per-image settings, the checks and a last say; sha256 88785f2e22580397231885c181a9265b6fced5f2bb24c5bee8fa58f5799b5837
+      t11-run: t11-2d: free disk under ~/t11-scratch/step4: 785 GiB; memory available: 18 GiB
+      t11-run: checks passed (all)
+      rc=0
+   run_all_t11-2d: want /^t11-run: checks passed \(all\)$/ got [t11-run: checks passed (all)] match=yes
+   run-all-m-reference.sh: the settings, 'set -- m-reference', the per-image settings, the checks and a last say; sha256 6e85910148646acc88a142c20def080c278453ec7620903335eb4043c009884d
+      t11-run: m-reference: free disk under ~/t11-scratch/step4: 785 GiB; memory available: 18 GiB
+      t11-run: checks passed (all)
+      rc=0
+   run_all_m-reference: want /^t11-run: checks passed \(all\)$/ got [t11-run: checks passed (all)] match=yes
+   run-all-m-logblock.sh: the settings, 'set -- m-logblock', the per-image settings, the checks and a last say; sha256 b489801cc0d71458160881da7f64bf07ac905d611bbda4b4ea15c954e1fa581a
+      t11-run: m-logblock: free disk under ~/t11-scratch/step4: 785 GiB; memory available: 18 GiB
+      t11-run: checks passed (all)
+      rc=0
+   run_all_m-logblock: want /^t11-run: checks passed \(all\)$/ got [t11-run: checks passed (all)] match=yes
+   run-all-m-contract-only-1.sh: the settings, 'set -- m-contract-only-1', the per-image settings, the checks and a last say; sha256 f69dfa5eeffe57ac48789def67fedf0794459157d2ea7823d5df2596d9d57748
+      t11-run: m-contract-only-1: free disk under ~/t11-scratch/step4: 785 GiB; memory available: 18 GiB
+      t11-run: checks passed (all)
+      rc=0
+   run_all_m-contract-only-1: want /^t11-run: checks passed \(all\)$/ got [t11-run: checks passed (all)] match=yes
+   run-all-m-ai-patch-1.sh: the settings, 'set -- m-ai-patch-1', the per-image settings, the checks and a last say; sha256 3b97085c3c126ffcc33bb58a9371256e68a01685d049c578c0e68631726a6dea
+      t11-run: m-ai-patch-1: free disk under ~/t11-scratch/step4: 785 GiB; memory available: 18 GiB
+      t11-run: checks passed (all)
+      rc=0
+   run_all_m-ai-patch-1: want /^t11-run: checks passed \(all\)$/ got [t11-run: checks passed (all)] match=yes
+   run-all-m-ai-patch-2.sh: the settings, 'set -- m-ai-patch-2', the per-image settings, the checks and a last say; sha256 182c86113499295c4259f8224476863a018fa90daaf141240c3d74262c4a8609
+      t11-run: m-ai-patch-2: free disk under ~/t11-scratch/step4: 785 GiB; memory available: 18 GiB
+      t11-run: checks passed (all)
+      rc=0
+   run_all_m-ai-patch-2: want /^t11-run: checks passed \(all\)$/ got [t11-run: checks passed (all)] match=yes
+   run-rec-planted-<x>.sh: the settings, 'set -- <x>', the per-image settings, 'B=$PLANT', the record checks and a last say
+   run-all-planted-<x>.sh: the same with all the checks
+   planted_unchanged_copy: want /^t11-run: checks passed \(record\)$/ got [t11-run: checks passed (record)] match=yes
+   planted_build_t07b_last: want /STOPPED: the build record does not end with build_t11=OK$/ got [t11-run: STOPPED: the build record does not end with build_t11=OK] match=yes
+   planted_build_ok_not_last: want /STOPPED: build_t11=OK is not the build record.s last line$/ got [t11-run: STOPPED: build_t11=OK is not the build record's last line] match=yes
+   planted_trial_differs: want /STOPPED: the build record.s unchanged-image trial did not give trial=SAME/ got [t11-run: STOPPED: the build record's unchanged-image trial did not give trial=SAME: the scratch images are not trusted] match=yes
+   planted_trial_two: want /STOPPED: the build record has more than one trial= line$/ got [t11-run: STOPPED: the build record has more than one trial= line] match=yes
+   planted_commit_other: want /STOPPED: the build record is not of HEAD.s commit$/ got [t11-run: STOPPED: the build record is not of HEAD's commit] match=yes
+   planted_commit_two: want /STOPPED: the build record is not of HEAD.s commit$/ got [t11-run: STOPPED: the build record is not of HEAD's commit] match=yes
+   planted_autorun_other: want /STOPPED: the build record does not show t11-2d.s staged autorun as docs/evidence/T-11/t11_autorun.sh at HEAD in one line$/ got [t11-run: STOPPED: the build record does not show t11-2d's staged autorun as docs/evidence/T-11/t11_autorun.sh at HEAD in one line] match=yes
+   planted_autorun_two: want /STOPPED: the build record does not show t11-2d.s staged autorun as docs/evidence/T-11/t11_autorun.sh at HEAD in one line$/ got [t11-run: STOPPED: the build record does not show t11-2d's staged autorun as docs/evidence/T-11/t11_autorun.sh at HEAD in one line] match=yes
+   planted_autorun_missing: want /STOPPED: the build record does not show t11-2d.s staged autorun as docs/evidence/T-11/t11_autorun.sh at HEAD in one line$/ got [t11-run: STOPPED: the build record does not show t11-2d's staged autorun as docs/evidence/T-11/t11_autorun.sh at HEAD in one line] match=yes
+   planted_ifs_other: want /STOPPED: ~/t11-scratch/step4/image-t11-2d/output/ifs.bin is not the file the build record names$/ got [t11-run: STOPPED: ~/t11-scratch/step4/image-t11-2d/output/ifs.bin is not the file the build record names] match=yes
+   planted_vmdk_missing: want /STOPPED: the build record has no single file line for t11-2d_vmdk$/ got [t11-run: STOPPED: the build record has no single file line for t11-2d_vmdk] match=yes
+   planted_m_unchanged_copy: want /^t11-run: checks passed \(record\)$/ got [t11-run: checks passed (record)] match=yes
+   planted_m_no_autorun_line: want /^t11-run: checks passed \(record\)$/ got [t11-run: checks passed (record)] match=yes
+   planted_m_ctl_other: want /STOPPED: the build record does not name m-reference.s controller reference in one line$/ got [t11-run: STOPPED: the build record does not name m-reference's controller reference in one line] match=yes
+   planted_m_ctl_two: want /STOPPED: the build record does not name m-reference.s controller reference in one line$/ got [t11-run: STOPPED: the build record does not name m-reference's controller reference in one line] match=yes
+   planted_m_ctl_missing: want /STOPPED: the build record does not name m-reference.s controller reference in one line$/ got [t11-run: STOPPED: the build record does not name m-reference's controller reference in one line] match=yes
+   planted_m_ktrace_other: want /STOPPED: the build record does not name m-reference.s ktrace rows \(locks/ktrace-matrix.s\) in one line$/ got [t11-run: STOPPED: the build record does not name m-reference's ktrace rows (locks/ktrace-matrix's) in one line] match=yes
+   planted_m_ktrace_two: want /STOPPED: the build record does not name m-reference.s ktrace rows \(locks/ktrace-matrix.s\) in one line$/ got [t11-run: STOPPED: the build record does not name m-reference's ktrace rows (locks/ktrace-matrix's) in one line] match=yes
+   planted_m_blob_not_equal: want /STOPPED: the build record does not show m-reference.s controller source as its committed run.s blob in one line$/ got [t11-run: STOPPED: the build record does not show m-reference's controller source as its committed run's blob in one line] match=yes
+   planted_m_blob_two: want /STOPPED: the build record does not show m-reference.s controller source as its committed run.s blob in one line$/ got [t11-run: STOPPED: the build record does not show m-reference's controller source as its committed run's blob in one line] match=yes
+   planted_m_blob_missing: want /STOPPED: the build record does not show m-reference.s controller source as its committed run.s blob in one line$/ got [t11-run: STOPPED: the build record does not show m-reference's controller source as its committed run's blob in one line] match=yes
+   planted_m_ifs_other: want /STOPPED: ~/t11-scratch/step4/clone-m-reference/build/image/output/ifs.bin is not the file the build record names$/ got [t11-run: STOPPED: ~/t11-scratch/step4/clone-m-reference/build/image/output/ifs.bin is not the file the build record names] match=yes
+   planted_t07b_record: want /STOPPED: the build record does not end with build_t11=OK$/ got [t11-run: STOPPED: the build record does not end with build_t11=OK] match=yes
+== part 3: build-t11.sh's mkqnximage_cmd and policy checks, cut from the file, on planted inputs
+   polcheck: build-t11.sh lines 73-147 (functions) and 257-284 (mkqnximage_cmd and step 2b)
+   polcheck.sh sha256 05779662c95be73c8d068bc74d80c24a477f3090e7f21929f4d580cacff95e17
+      build-t11: 2b. the staged policy is target/secpol/lab-policy.txt at the commit, ending with T-11's part
+      REC: mkqnximage_args_ref=--noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=secure --policy=stage/policy.txt --users=ctl_user
+      REC: policy_committed_sha256=3f1d70e05d42fabf77d674d45c175da314e8e1c26205d221fd418e08810e9ce3 (target/secpol/lab-policy.txt, the blob at the commit) policy_manifest_sha256=3f1d70e05d42fabf77d674d45c175da314e8e1c26205d221fd418e08810e9ce3 policy_staged_sha256=3f1d70e05d42fabf77d674d45c175da314e8e1c26205d221fd418e08810e9ce3 policy_equal=yes
+      REC: policy_lines=552 policy_last_line=allow_attach default { /dev/sim/scan };
+      REC: policy_compiled=yes (make-image-ref rc 0 with --secpol=secure --policy=stage/policy.txt)
+      POLCHECK PASSED
+   pc_real: want /^POLCHECK PASSED$/ got [POLCHECK PASSED] match=yes
+      build-t11: STOPPED: clone-ref's mkqnximage_cmd does not enforce the policy (--secpol=secure)
+   pc_mkq_secpol_open: want /^build-t11: STOPPED: clone-ref.s mkqnximage_cmd does not enforce the policy \(--secpol=secure\)$/ got [build-t11: STOPPED: clone-ref's mkqnximage_cmd does not enforce the policy (--secpol=secure)] match=yes
+      build-t11: STOPPED: clone-ref's manifest has no single mkqnximage_cmd line
+   pc_mkq_missing: want /^build-t11: STOPPED: clone-ref.s manifest has no single mkqnximage_cmd line$/ got [build-t11: STOPPED: clone-ref's manifest has no single mkqnximage_cmd line] match=yes
+      build-t11: STOPPED: clone-ref's manifest has no single mkqnximage_cmd line
+   pc_mkq_two: want /^build-t11: STOPPED: clone-ref.s manifest has no single mkqnximage_cmd line$/ got [build-t11: STOPPED: clone-ref's manifest has no single mkqnximage_cmd line] match=yes
+      build-t11: STOPPED: clone-ref's manifest's mkqnximage_cmd is not in the Makefile's form
+   pc_mkq_form: want /^build-t11: STOPPED: clone-ref.s manifest.s mkqnximage_cmd is not in the Makefile.s form$/ got [build-t11: STOPPED: clone-ref's manifest's mkqnximage_cmd is not in the Makefile's form] match=yes
+      build-t11: STOPPED: unexpected mkqnximage argument in clone-ref's manifest: --x=$(id)
+   pc_mkq_word: want /^build-t11: STOPPED: unexpected mkqnximage argument in clone-ref.s manifest: --x=\$\(id\)$/ got [build-t11: STOPPED: unexpected mkqnximage argument in clone-ref's manifest: --x=$(id)] match=yes
+      build-t11: 2b. the staged policy is target/secpol/lab-policy.txt at the commit, ending with T-11's part
+      build-t11: STOPPED: the manifest's or the staged stage/policy.txt is not target/secpol/lab-policy.txt at the commit
+   pc_policy_manifest_other: want /^build-t11: STOPPED: the manifest.s or the staged stage/policy.txt is not target/secpol/lab-policy.txt at the commit$/ got [build-t11: STOPPED: the manifest's or the staged stage/policy.txt is not target/secpol/lab-policy.txt at the commit] match=yes
+      build-t11: 2b. the staged policy is target/secpol/lab-policy.txt at the commit, ending with T-11's part
+      build-t11: STOPPED: clone-ref's manifest has no single stage/policy.txt line
+   pc_policy_manifest_missing: want /^build-t11: STOPPED: clone-ref.s manifest has no single stage/policy.txt line$/ got [build-t11: STOPPED: clone-ref's manifest has no single stage/policy.txt line] match=yes
+      build-t11: 2b. the staged policy is target/secpol/lab-policy.txt at the commit, ending with T-11's part
+      build-t11: STOPPED: clone-ref's manifest has no single stage/policy.txt line
+   pc_policy_manifest_two: want /^build-t11: STOPPED: clone-ref.s manifest has no single stage/policy.txt line$/ got [build-t11: STOPPED: clone-ref's manifest has no single stage/policy.txt line] match=yes
+      build-t11: 2b. the staged policy is target/secpol/lab-policy.txt at the commit, ending with T-11's part
+      build-t11: STOPPED: the manifest's or the staged stage/policy.txt is not target/secpol/lab-policy.txt at the commit
+   pc_policy_staged_other: want /^build-t11: STOPPED: the manifest.s or the staged stage/policy.txt is not target/secpol/lab-policy.txt at the commit$/ got [build-t11: STOPPED: the manifest's or the staged stage/policy.txt is not target/secpol/lab-policy.txt at the commit] match=yes
+== part 4: scripts up to their first refusal, and the block
+   build_no_argument: want /^build-t11: STOPPED: usage: bash docs/evidence/T-11/build-t11.sh <commit>$/ got [build-t11: STOPPED: usage: bash docs/evidence/T-11/build-t11.sh <commit>] match=yes
+   build_head_dirty: want /^build-t11: STOPPED: the repository has changes: commit or remove them first$/ got [build-t11: STOPPED: the repository has changes: commit or remove them first] match=yes
+   variant_policy_no_t11_line: want /^build-t11: STOPPED: target/secpol/lab-policy.txt's last line is not T-11's part's statement$/ got [build-t11: STOPPED: target/secpol/lab-policy.txt's last line is not T-11's part's statement] match=yes
+   variant_policy_no_t11_line_home_empty: want /^0$/ got [0] match=yes
+   variant_fixtures_t11_three: want /^build-t11: STOPPED: target/tests/fixtures-t11 is not two files$/ got [build-t11: STOPPED: target/tests/fixtures-t11 is not two files] match=yes
+   variant_fixtures_t11_three_home_empty: want /^0$/ got [0] match=yes
+   variant_fixtures2d_five: want /^build-t11: STOPPED: target/tests/fixtures2d does not hold T-17's four scenarios$/ got [build-t11: STOPPED: target/tests/fixtures2d does not hold T-17's four scenarios] match=yes
+   variant_fixtures2d_five_home_empty: want /^0$/ got [0] match=yes
+   run_wrong_image: want /^t11-run: STOPPED: usage: bash docs/evidence/T-11/t11-run.sh t11-2d\|m-reference\|m-logblock\|m-contract-only-1\|m-ai-patch-1\|m-ai-patch-2$/ got [t11-run: STOPPED: usage: bash docs/evidence/T-11/t11-run.sh t11-2d|m-reference|m-logblock|m-contract-only-1|m-ai-patch-1|m-ai-patch-2] match=yes
+   run_m_no_sdp: want /^t11-run: STOPPED: QNX_HOST is not set or has no traceprinter: load the SDP first \(R237 Q3\)$/ got [t11-run: STOPPED: QNX_HOST is not set or has no traceprinter: load the SDP first (R237 Q3)] match=yes
+   run_no_record: want /^t11-run: STOPPED: no build record ~/t11-scratch/step4/records/build-t11.txt \(run build-t11.sh first\)$/ got [t11-run: STOPPED: no build record ~/t11-scratch/step4/records/build-t11.txt (run build-t11.sh first)] match=yes
+      block-t11-2d: HEAD 3db9304
+      t11-run: STOPPED: no build record ~/t11-scratch/step4/records/build-t11.txt (run build-t11.sh first)
+      == block-t11-2d summary: t11-run 1:t11-2d exit=1
+      == block-t11-2d end
+   block_refused: want /^== block-t11-2d summary: t11-run 1:t11-2d exit=1$/ got [== block-t11-2d summary: t11-run 1:t11-2d exit=1] match=yes
+   block_rc: want /^1$/ got [1] match=yes
+      block-t11-6a: HEAD 3db9304
+      t11-run: STOPPED: QNX_HOST is not set or has no traceprinter: load the SDP first (R237 Q3)
+      t11-run: STOPPED: QNX_HOST is not set or has no traceprinter: load the SDP first (R237 Q3)
+      t11-run: STOPPED: QNX_HOST is not set or has no traceprinter: load the SDP first (R237 Q3)
+      t11-run: STOPPED: QNX_HOST is not set or has no traceprinter: load the SDP first (R237 Q3)
+      t11-run: STOPPED: QNX_HOST is not set or has no traceprinter: load the SDP first (R237 Q3)
+      == block-t11-6a summary: t11-run 1:m-reference exit=1 2:m-logblock exit=1 3:m-contract-only-1 exit=1 4:m-ai-patch-1 exit=1 5:m-ai-patch-2 exit=1
+      == block-t11-6a end
+   block_6a_refused: want /^== block-t11-6a summary: t11-run 1:m-reference exit=1 2:m-logblock exit=1 3:m-contract-only-1 exit=1 4:m-ai-patch-1 exit=1 5:m-ai-patch-2 exit=1$/ got [== block-t11-6a summary: t11-run 1:m-reference exit=1 2:m-logblock exit=1 3:m-contract-only-1 exit=1 4:m-ai-patch-1 exit=1 5:m-ai-patch-2 exit=1] match=yes
+   block_6a_rc: want /^1$/ got [1] match=yes
+   empty_home_still_empty: want /^0$/ got [0] match=yes
+   the owner's ~/t11-scratch now: absent
+   owner_scratch_unchanged: want /^same$/ got [same] match=yes
+   block-t11-2d_uses_hash: want /^0a79a015e5b1ddce608d8d49a4f5ec3a076368da418ee5527536a8179414bc1d$/ got [0a79a015e5b1ddce608d8d49a4f5ec3a076368da418ee5527536a8179414bc1d] match=yes
+   block-t11-2d_uses_lines: want /^1$/ got [1] match=yes
+   block-t11-2d_timeout: want /^4000$/ got [4000] match=yes
+   run-block.sh --check-only docs/evidence/T-11/block-t11-2d.sh: rc=1
+     run-block: block ~/dev/crashlab/docs/evidence/T-11/block-t11-2d.sh sha256 028b9279886c33fabc8a77d86c7004652ec4da3178784c463370dcf181b4459f
+     REFUSED: sha256 028b9279886c33fabc8a77d86c7004652ec4da3178784c463370dcf181b4459f is not listed in _lead/APPROVED.txt
+     ok uses docs/evidence/T-11/t11-run.sh sha256 0a79a015e5b1ddce608d8d49a4f5ec3a076368da418ee5527536a8179414bc1d
+     ok block line 31: runs docs/evidence/T-11/t11-run.sh, a declared uses file
+     ok docs/evidence/T-11/t11-run.sh line 36: inline Python (-c): in the approved text, not followed
+     ok docs/evidence/T-11/t11-run.sh line 117: runs "$QEMU" (resolved to /usr/bin/qemu-system-x86_64; R8)
+     ok docs/evidence/T-11/t11-run.sh line 143: runs /usr/bin/git, a system program (neither it nor its folder is the user's)
+     ok docs/evidence/T-11/t11-run.sh line 150: runs "${qemu_cmd[@]}" (resolved to /usr/bin/qemu-system-x86_64; R8)
+     ok docs/evidence/T-11/t11-run.sh line 158: inline Python (-c): in the approved text, not followed
+     ok docs/evidence/T-11/t11-run.sh line 188: inline Python (-c): in the approved text, not followed
+     deferred docs/evidence/T-11/t11-run.sh line 213: runs "$TP" (resolved to <unknown>/traceprinter; R8): checked at run time
+     run forms: 7 checked, 1 deferred to run time
+     icount values checked: 0
+     blockcheck: REFUSED
+     run-block: REFUSED, nothing was run
+   block-t11-2d_check_only_refusals: want /^1$/ got [1] match=yes
+   block-t11-2d_check_only_reason: want /is not listed in _lead/APPROVED.txt/ got [REFUSED: sha256 028b9279886c33fabc8a77d86c7004652ec4da3178784c463370dcf181b4459f is not listed in _lead/APPROVED.txt] match=yes
+   block-t11-6a_uses_hash: want /^0a79a015e5b1ddce608d8d49a4f5ec3a076368da418ee5527536a8179414bc1d$/ got [0a79a015e5b1ddce608d8d49a4f5ec3a076368da418ee5527536a8179414bc1d] match=yes
+   block-t11-6a_uses_lines: want /^1$/ got [1] match=yes
+   block-t11-6a_timeout: want /^7800$/ got [7800] match=yes
+   run-block.sh --check-only docs/evidence/T-11/block-t11-6a.sh: rc=1
+     run-block: block ~/dev/crashlab/docs/evidence/T-11/block-t11-6a.sh sha256 8d6016662a443cf795caeb6e7df208e871b839d12afa377ba4e06bac35e66e3d
+     REFUSED: sha256 8d6016662a443cf795caeb6e7df208e871b839d12afa377ba4e06bac35e66e3d is not listed in _lead/APPROVED.txt
+     ok uses docs/evidence/T-11/t11-run.sh sha256 0a79a015e5b1ddce608d8d49a4f5ec3a076368da418ee5527536a8179414bc1d
+     ok block line 30: runs docs/evidence/T-11/t11-run.sh, a declared uses file
+     ok block line 32: runs docs/evidence/T-11/t11-run.sh, a declared uses file
+     ok block line 34: runs docs/evidence/T-11/t11-run.sh, a declared uses file
+     ok block line 36: runs docs/evidence/T-11/t11-run.sh, a declared uses file
+     ok block line 38: runs docs/evidence/T-11/t11-run.sh, a declared uses file
+     ok docs/evidence/T-11/t11-run.sh line 36: inline Python (-c): in the approved text, not followed
+     ok docs/evidence/T-11/t11-run.sh line 117: runs "$QEMU" (resolved to /usr/bin/qemu-system-x86_64; R8)
+     ok docs/evidence/T-11/t11-run.sh line 143: runs /usr/bin/git, a system program (neither it nor its folder is the user's)
+     ok docs/evidence/T-11/t11-run.sh line 150: runs "${qemu_cmd[@]}" (resolved to /usr/bin/qemu-system-x86_64; R8)
+     ok docs/evidence/T-11/t11-run.sh line 158: inline Python (-c): in the approved text, not followed
+     ok docs/evidence/T-11/t11-run.sh line 188: inline Python (-c): in the approved text, not followed
+     deferred docs/evidence/T-11/t11-run.sh line 213: runs "$TP" (resolved to <unknown>/traceprinter; R8): checked at run time
+     run forms: 11 checked, 1 deferred to run time
+     icount values checked: 0
+     blockcheck: REFUSED
+     run-block: REFUSED, nothing was run
+   block-t11-6a_check_only_refusals: want /^1$/ got [1] match=yes
+   block-t11-6a_check_only_reason: want /is not listed in _lead/APPROVED.txt/ got [REFUSED: sha256 8d6016662a443cf795caeb6e7df208e871b839d12afa377ba4e06bac35e66e3d is not listed in _lead/APPROVED.txt] match=yes
+== part 5: the autorun under dash, with stand-ins for the guest's programs
+   autorun-copy.sh: the staged autorun (sha256 7ea27f7a754b109765f711ee8755cd9dd004c207067db5c523f475ce1c800baf) with its line D=/data/crashlab as D=<guest>; sha256 of the copy not kept (it holds a path)
+   autorun_copy_diff: want /^1$/ got [1] match=yes
+   run 1 (every runner exits 0): exit=0; 1215 lines, sha256 of the output not kept (it holds paths)
+      done_lines==== CRASHLAB DONE rc=0
+      row_order=a-ref a-stp c-ref c-stp t-ref t-stp p-2d p-1d5 p-4 long
+      row_ends=a-ref:rc=0 a-stp:rc=0 c-ref:rc=0 c-stp:rc=0 t-ref:rc=0 t-stp:rc=0 p-2d:rc=0 p-1d5:rc=0 p-4:rc=0 long:rc=0
+      runner_argv=same
+      simd_sections=10
+      controller_dumps=out/controller.p-1d5.txt out/controller.p-2d.txt out/controller.p-4.txt
+      controller_dumps_bytes=same
+      fixture_dumps=fixtures-t11/d-long.scn fixtures-t11/v5-1d.scn fixtures/s1.scn fixtures2d/d-aisle.scn fixtures2d/d-contact.scn fixtures2d/d-max.scn fixtures2d/d-turn.scn
+      fixture_dumps_bytes=same
+      bin_dumps=same
+      mem_samples=family=3 mem=3 none=0
+      long_dump=ok
+      env_lines=1 1
+      last_line=STAND_IN_SHUTDOWN stand-in (T-11 step 4 try, not the guest's)
+   run1_exit: want /^0$/ got [0] match=yes
+   run1_done: want /^=== CRASHLAB DONE rc=0$/ got [=== CRASHLAB DONE rc=0] match=yes
+   run1_row_order: want /^a-ref a-stp c-ref c-stp t-ref t-stp p-2d p-1d5 p-4 long$/ got [a-ref a-stp c-ref c-stp t-ref t-stp p-2d p-1d5 p-4 long] match=yes
+   run1_row_ends: want /^a-ref:rc=0 a-stp:rc=0 c-ref:rc=0 c-stp:rc=0 t-ref:rc=0 t-stp:rc=0 p-2d:rc=0 p-1d5:rc=0 p-4:rc=0 long:rc=0$/ got [a-ref:rc=0 a-stp:rc=0 c-ref:rc=0 c-stp:rc=0 t-ref:rc=0 t-stp:rc=0 p-2d:rc=0 p-1d5:rc=0 p-4:rc=0 long:rc=0] match=yes
+   run1_runner_argv: want /^same$/ got [same] match=yes
+   run1_simd_sections: want /^10$/ got [10] match=yes
+   run1_controller_dumps: want /^out/controller.p-1d5.txt out/controller.p-2d.txt out/controller.p-4.txt$/ got [out/controller.p-1d5.txt out/controller.p-2d.txt out/controller.p-4.txt] match=yes
+   run1_controller_bytes: want /^same$/ got [same] match=yes
+   run1_fixture_dumps: want /^fixtures-t11/d-long.scn fixtures-t11/v5-1d.scn fixtures/s1.scn fixtures2d/d-aisle.scn fixtures2d/d-contact.scn fixtures2d/d-max.scn fixtures2d/d-turn.scn$/ got [fixtures-t11/d-long.scn fixtures-t11/v5-1d.scn fixtures/s1.scn fixtures2d/d-aisle.scn fixtures2d/d-contact.scn fixtures2d/d-max.scn fixtures2d/d-turn.scn] match=yes
+   run1_fixture_bytes: want /^same$/ got [same] match=yes
+   run1_bin_dumps: want /^same$/ got [same] match=yes
+   run1_mem_samples: want /^family=([2-9]|[1-9][0-9]) mem=([2-9]|[1-9][0-9]) none=0$/ got [family=3 mem=3 none=0] match=yes
+   run1_mem_pairs: want /^yes$/ got [yes] match=yes
+   run1_long_dump: want /^ok$/ got [ok] match=yes
+   run1_env_lines: want /^1 1$/ got [1 1] match=yes
+   run1_last_line: want /^STAND_IN_SHUTDOWN / got [STAND_IN_SHUTDOWN stand-in (T-11 step 4 try, not the guest's)] match=yes
+   run1_committed_fixtures2d/d-aisle.scn: want /^same$/ got [same] match=yes
+   run1_committed_fixtures2d/d-contact.scn: want /^same$/ got [same] match=yes
+   run1_committed_fixtures2d/d-max.scn: want /^same$/ got [same] match=yes
+   run1_committed_fixtures2d/d-turn.scn: want /^same$/ got [same] match=yes
+   run1_committed_fixtures-t11/d-long.scn: want /^same$/ got [same] match=yes
+   run1_committed_fixtures-t11/v5-1d.scn: want /^same$/ got [same] match=yes
+   run 2 (c-stp's runner exits 1; pidin names no simd): exit=0; 1206 lines
+      done_lines==== CRASHLAB DONE rc=1
+      row_order=a-ref a-stp c-ref c-stp t-ref t-stp p-2d p-1d5 p-4 long
+      row_ends=a-ref:rc=0 a-stp:rc=0 c-ref:rc=0 c-stp:rc=1 t-ref:rc=0 t-stp:rc=0 p-2d:rc=0 p-1d5:rc=0 p-4:rc=0 long:rc=0
+      runner_argv=same
+      simd_sections=10
+      controller_dumps=out/controller.p-1d5.txt out/controller.p-2d.txt out/controller.p-4.txt
+      controller_dumps_bytes=same
+      fixture_dumps=fixtures-t11/d-long.scn fixtures-t11/v5-1d.scn fixtures/s1.scn fixtures2d/d-aisle.scn fixtures2d/d-contact.scn fixtures2d/d-max.scn fixtures2d/d-turn.scn
+      fixture_dumps_bytes=same
+      bin_dumps=same
+      mem_samples=family=3 mem=0 none=3
+      long_dump=ok
+      env_lines=1 1
+      last_line=STAND_IN_SHUTDOWN stand-in (T-11 step 4 try, not the guest's)
+   run2_done: want /^=== CRASHLAB DONE rc=1$/ got [=== CRASHLAB DONE rc=1] match=yes
+   run2_row_order: want /^a-ref a-stp c-ref c-stp t-ref t-stp p-2d p-1d5 p-4 long$/ got [a-ref a-stp c-ref c-stp t-ref t-stp p-2d p-1d5 p-4 long] match=yes
+   run2_row_ends: want /^a-ref:rc=0 a-stp:rc=0 c-ref:rc=0 c-stp:rc=1 t-ref:rc=0 t-stp:rc=0 p-2d:rc=0 p-1d5:rc=0 p-4:rc=0 long:rc=0$/ got [a-ref:rc=0 a-stp:rc=0 c-ref:rc=0 c-stp:rc=1 t-ref:rc=0 t-stp:rc=0 p-2d:rc=0 p-1d5:rc=0 p-4:rc=0 long:rc=0] match=yes
+   run2_runner_argv: want /^same$/ got [same] match=yes
+   run2_mem_samples: want /^family=([2-9]|[1-9][0-9]) mem=0 none=([2-9]|[1-9][0-9])$/ got [family=3 mem=0 none=3] match=yes
+   run2_long_dump: want /^ok$/ got [ok] match=yes
+== part 6 (data): the record's line keys against T-07b's trial record (docs/evidence/T-07b/stop3/try-build-t07b.txt)
+   T-07b trial record 144 keys, this record 254 keys; differing keys (- T-07b, + T-11):
+      -build-t07b:
+      +build-t11:
+      -a2_record
+      -cmd make-matrix-ctl-ref:
+      -rc make-matrix-ctl-ref
+      -manifest_stage_bin_lab_test
+      -manifest_stage_bin_hog
+      -manifest_stage_bin_ham_setup
+      -manifest_stage_bin_ham_launch
+      -clone_ref_ktrace_rows
+      +manifest_stage_bin_steer_probe
+      +manifest_stage_bin_contract_probe
+      +manifest_stage_bin_mono_ns
+      +manifest_stage_autorun.sh
+      +manifest_stage_policy.txt
+      +manifest_stage_fixtures/s1.scn
+      -qcc_flags
+      -a2_manifest ham
+      -a2_manifest hamctrl
+      -a2_manifest libham.so.2
+      -a2_manifest
+      -(the
+      -conf_manifest_sha256
+      -conf_committed_sha256
+      +policy_committed_sha256
+      +policy_lines
+      +policy_compiled
+      -file f8_rows_src
+      -f8_rows_src_blob_sha256
+      -cmd qcc-f8_rows:
+      -rc qcc-f8_rows
+      -file f8_rows_bin
+      -file f8_autorun_src
+      -file scn_f8-120
+      -file scn_f8-150
+      -file scn_f8-180
+      -file scn_f8v4-150
+      -t07bn_vs_clone_image
+      -file t07bn_staged_bin_f8_rows
+      -file t07bn_staged_bin_ham_launch
+      -file t07bn_staged_bin_ham_setup
+      -file t07bn_staged_bin_hog
+      -file t07bn_staged_bin_lab_test
+      -file t07bn_staged_bin_reference
+      -file t07bn_staged_bin_runner
+      -file t07bn_staged_bin_simd
+      -file t07bn_staged_ham_ham
+      -file t07bn_staged_ham_hamctrl
+      -file t07bn_staged_ham_libham.so.2
+      -file t07bn_staged_conf
+      -file t07bn_staged_autorun
+      -file t07bn_staged_rows
+      -file t07bn_staged_run_matrix
+      -file t07bn_staged_ktrace_rows
+      -file t07bn_staged_matrix_ctl
+      -file t07bn_staged_policy
+      -file t07bn_staged_data_files.custom
+      -t07bn_ktrace_rows
+      -t07bn_controller
+      -t07bn_conf_sha256
+      -cmd mkqnximage-t07bn:
+      -rc mkqnximage-t07bn
+      -file t07bn_ifs
+      -file t07bn_vmdk
+      -file t07bn_disk
+      -t07bn_vmdk_extents
+      -t07bt_vs_clone_image
+      -file t07bt_staged_bin_f8_rows
+      -file t07bt_staged_bin_ham_launch
+      -file t07bt_staged_bin_ham_setup
+      -file t07bt_staged_bin_hog
+      -file t07bt_staged_bin_lab_test
+      -file t07bt_staged_bin_reference
+      -file t07bt_staged_bin_runner
+      -file t07bt_staged_bin_simd
+      -file t07bt_staged_ham_ham
+      -file t07bt_staged_ham_hamctrl
+      -file t07bt_staged_ham_libham.so.2
+      -file t07bt_staged_conf
+      -file t07bt_staged_autorun
+      -file t07bt_staged_rows
+      -file t07bt_staged_run_matrix
+      -file t07bt_staged_ktrace_rows
+      -file t07bt_staged_matrix_ctl
+      -file t07bt_staged_policy
+      -file t07bt_staged_data_files.custom
+      -t07bt_ktrace_rows
+      -t07bt_controller
+      -t07bt_conf_sha256
+      -cmd mkqnximage-t07bt:
+      -rc mkqnximage-t07bt
+      -file t07bt_ifs
+      -file t07bt_vmdk
+      -file t07bt_disk
+      -t07bt_vmdk_extents
+      -t07bn_t07bt_images_differ
+      +file autorun_src
+      +file scn_fixtures2d_d-aisle
+      +file scn_fixtures2d_d-contact
+      +file scn_fixtures2d_d-max
+      +file scn_fixtures2d_d-turn
+      +file scn_fixtures-t11_d-long
+      +file scn_fixtures-t11_v5-1d
+      +t11-2d_vs_clone_image
+      +file t11-2d_staged_bin_boundary_probe
+      +file t11-2d_staged_bin_buggy-fast
+      +file t11-2d_staged_bin_contract_probe
+      +file t11-2d_staged_bin_fc_disconnect
+      +file t11-2d_staged_bin_fc_msgpass
+      +file t11-2d_staged_bin_fc_prio
+      +file t11-2d_staged_bin_fc_procdeath
+      +file t11-2d_staged_bin_fc_resmgr
+      +file t11-2d_staged_bin_fc_secpol
+      +file t11-2d_staged_bin_fc_sigstop
+      +file t11-2d_staged_bin_fc_timer
+      +file t11-2d_staged_bin_fc_trace
+      +file t11-2d_staged_bin_forking_controller
+      +file t11-2d_staged_bin_ham_launch
+      +file t11-2d_staged_bin_ham_setup
+      +file t11-2d_staged_bin_hello
+      +file t11-2d_staged_bin_hog
+      +file t11-2d_staged_bin_lab_test
+      +file t11-2d_staged_bin_log_client
+      +file t11-2d_staged_bin_logblock
+      +file t11-2d_staged_bin_mono_ns
+      +file t11-2d_staged_bin_plain
+      +file t11-2d_staged_bin_prio_break
+      +file t11-2d_staged_bin_reference
+      +file t11-2d_staged_bin_runner
+      +file t11-2d_staged_bin_sim_client
+      +file t11-2d_staged_bin_sim_test
+      +file t11-2d_staged_bin_simd
+      +file t11-2d_staged_bin_steer_probe
+      +file t11-2d_staged_bin_unapproved_client
+      +file t11-2d_staged_autorun
+      +t11-2d_staged_autorun_sha256
+      +file t11-2d_staged_fixtures2d_d-aisle
+      +file t11-2d_staged_fixtures2d_d-contact
+      +file t11-2d_staged_fixtures2d_d-max
+      +file t11-2d_staged_fixtures2d_d-turn
+      +file t11-2d_staged_fixtures-t11_d-long
+      +file t11-2d_staged_fixtures-t11_v5-1d
+      +file t11-2d_staged_fixtures_s1
+      +file t11-2d_staged_policy
+      +file t11-2d_staged_profile
+      +file t11-2d_staged_data_files.custom
+      +cmd mkqnximage-t11-2d:
+      +rc mkqnximage-t11-2d
+      +file t11-2d_ifs
+      +file t11-2d_vmdk
+      +file t11-2d_disk
+      +t11-2d_vmdk_extents
+      +cmd clone-m-reference:
+      +rc clone-m-reference
+      +cmd checkout-m-reference:
+      +rc checkout-m-reference
+      +clone_m-reference_head
+      +cmd make-target-m-reference:
+      +rc make-target-m-reference
+      +cmd make-matrix-ctl-m-reference:
+      +rc make-matrix-ctl-m-reference
+      +cmd make-image-m-reference:
+      +rc make-image-m-reference
+      +file clone_m-reference_manifest
+      +file clone_m-reference_stamp
+      +file m-reference_ifs
+      +file m-reference_vmdk
+      +file m-reference_disk
+      +m-reference_src_blob
+      +m-reference_manifest_stage_bin_simd
+      +m-reference_manifest_stage_bin_runner
+      +m-reference_manifest_stage_bin_lab_test
+      +m-reference_manifest_stage_bin_hog
+      +m-reference_manifest_stage_bin_ham_setup
+      +m-reference_manifest_stage_bin_ham_launch
+      +m-reference_manifest_stage_bin_reference
+      +m-reference_ktrace_rows
+      +m-reference_controller
+      +cmd clone-m-logblock:
+      +rc clone-m-logblock
+      +cmd checkout-m-logblock:
+      +rc checkout-m-logblock
+      +clone_m-logblock_head
+      +cmd make-target-m-logblock:
+      +rc make-target-m-logblock
+      +cmd make-matrix-ctl-m-logblock:
+      +rc make-matrix-ctl-m-logblock
+      +cmd make-image-m-logblock:
+      +rc make-image-m-logblock
+      +file clone_m-logblock_manifest
+      +file clone_m-logblock_stamp
+      +file m-logblock_ifs
+      +file m-logblock_vmdk
+      +file m-logblock_disk
+      +m-logblock_src_blob
+      +m-logblock_manifest_stage_bin_simd
+      +m-logblock_manifest_stage_bin_runner
+      +m-logblock_manifest_stage_bin_lab_test
+      +m-logblock_manifest_stage_bin_hog
+      +m-logblock_manifest_stage_bin_ham_setup
+      +m-logblock_manifest_stage_bin_ham_launch
+      +m-logblock_manifest_stage_bin_logblock
+      +m-logblock_ktrace_rows
+      +m-logblock_controller
+      +cmd clone-m-contract-only-1:
+      +rc clone-m-contract-only-1
+      +cmd checkout-m-contract-only-1:
+      +rc checkout-m-contract-only-1
+      +clone_m-contract-only-1_head
+      +cmd make-target-m-contract-only-1:
+      +rc make-target-m-contract-only-1
+      +cmd make-matrix-ctl-m-contract-only-1:
+      +rc make-matrix-ctl-m-contract-only-1
+      +cmd make-image-m-contract-only-1:
+      +rc make-image-m-contract-only-1
+      +file clone_m-contract-only-1_manifest
+      +file clone_m-contract-only-1_stamp
+      +file m-contract-only-1_ifs
+      +file m-contract-only-1_vmdk
+      +file m-contract-only-1_disk
+      +m-contract-only-1_src_blob
+      +m-contract-only-1_manifest_stage_bin_simd
+      +m-contract-only-1_manifest_stage_bin_runner
+      +m-contract-only-1_manifest_stage_bin_lab_test
+      +m-contract-only-1_manifest_stage_bin_hog
+      +m-contract-only-1_manifest_stage_bin_ham_setup
+      +m-contract-only-1_manifest_stage_bin_ham_launch
+      +m-contract-only-1_manifest_stage_bin_contract-only-1
+      +m-contract-only-1_ktrace_rows
+      +m-contract-only-1_controller
+      +cmd clone-m-ai-patch-1:
+      +rc clone-m-ai-patch-1
+      +cmd checkout-m-ai-patch-1:
+      +rc checkout-m-ai-patch-1
+      +clone_m-ai-patch-1_head
+      +cmd make-target-m-ai-patch-1:
+      +rc make-target-m-ai-patch-1
+      +cmd make-matrix-ctl-m-ai-patch-1:
+      +rc make-matrix-ctl-m-ai-patch-1
+      +cmd make-image-m-ai-patch-1:
+      +rc make-image-m-ai-patch-1
+      +file clone_m-ai-patch-1_manifest
+      +file clone_m-ai-patch-1_stamp
+      +file m-ai-patch-1_ifs
+      +file m-ai-patch-1_vmdk
+      +file m-ai-patch-1_disk
+      +m-ai-patch-1_src_blob
+      +m-ai-patch-1_manifest_stage_bin_simd
+      +m-ai-patch-1_manifest_stage_bin_runner
+      +m-ai-patch-1_manifest_stage_bin_lab_test
+      +m-ai-patch-1_manifest_stage_bin_hog
+      +m-ai-patch-1_manifest_stage_bin_ham_setup
+      +m-ai-patch-1_manifest_stage_bin_ham_launch
+      +m-ai-patch-1_manifest_stage_bin_ai-patch-1
+      +m-ai-patch-1_ktrace_rows
+      +m-ai-patch-1_controller
+      +cmd clone-m-ai-patch-2:
+      +rc clone-m-ai-patch-2
+      +cmd checkout-m-ai-patch-2:
+      +rc checkout-m-ai-patch-2
+      +clone_m-ai-patch-2_head
+      +cmd make-target-m-ai-patch-2:
+      +rc make-target-m-ai-patch-2
+      +cmd make-matrix-ctl-m-ai-patch-2:
+      +rc make-matrix-ctl-m-ai-patch-2
+      +cmd make-image-m-ai-patch-2:
+      +rc make-image-m-ai-patch-2
+      +file clone_m-ai-patch-2_manifest
+      +file clone_m-ai-patch-2_stamp
+      +file m-ai-patch-2_ifs
+      +file m-ai-patch-2_vmdk
+      +file m-ai-patch-2_disk
+      +m-ai-patch-2_src_blob
+      +m-ai-patch-2_manifest_stage_bin_simd
+      +m-ai-patch-2_manifest_stage_bin_runner
+      +m-ai-patch-2_manifest_stage_bin_lab_test
+      +m-ai-patch-2_manifest_stage_bin_hog
+      +m-ai-patch-2_manifest_stage_bin_ham_setup
+      +m-ai-patch-2_manifest_stage_bin_ham_launch
+      +m-ai-patch-2_manifest_stage_bin_ai-patch-2
+      +m-ai-patch-2_ktrace_rows
+      +m-ai-patch-2_controller
+      -build_t07b
+      +build_t11
+== summary
+   expectations not met: none
+try-t11: 155 of 155 tries gave the line they should
+exit=0

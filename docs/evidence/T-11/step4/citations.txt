@@ -1,0 +1,122 @@
+$ env -i PATH=/usr/bin:/bin HOME="$HOME" git clone -q --no-hardlinks . build/t11/step4-base
+$ env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-11/stop-4/citations.py build/t11/step4-base .
+T-11 step 4 check citations, 2026-12-05T18:38:16Z
+HEAD 3db9304c1f946095edc5ba1d0b2a60500cb1ceff branch plant-2d
+$ git status --porcelain -- (the step's files)
+ M docs/isolation.md
+ M docs/scenario-format.md
+ M docs/trace-format.md
+?? docs/evidence/T-11/block-t11-2d.sh
+?? docs/evidence/T-11/block-t11-6a.sh
+?? docs/evidence/T-11/build-t11.sh
+?? docs/evidence/T-11/step4/checks.sh
+?? docs/evidence/T-11/step4/guest_stand_in.py
+?? docs/evidence/T-11/step4/patch_4_docs.py
+?? docs/evidence/T-11/step4/patch_4_docs.txt
+?? docs/evidence/T-11/step4/sdp_stand_in.py
+?? docs/evidence/T-11/t11-run.sh
+?? docs/evidence/T-11/t11_autorun.sh
+?? docs/evidence/T-11/try-t11.sh
+?? target/tests/contract_probe.c
+?? target/tests/mono_ns.c
+?? target/tests/steer_probe.c
+$ sha256sum (each input; a missing file says so)
+4932230c41095e616f088fd6dc49f0e2009e716346934843d45484f2016ad87e  target/tests/steer_probe.c
+1b6be35796dde1ad38412afd5efde5c92afadb22f2afc50248a5cba8360865b0  target/tests/contract_probe.c
+a451020c8d04bad0d5e9d1fdea49c568cc54c2a47c5f54cff21ee441bd3a79f2  target/tests/mono_ns.c
+154c0a51bf73596fdf475c71dccef579ce56df36d56c7e57bb3614e566ca78ec  docs/scenario-format.md
+cbcfe77d63d30bae9dd9037aabfc19fa40c2c6657d204c9e88494465c6a232c0  docs/trace-format.md
+c3f7342aee1a362b1367585c37ee1063866878e402ef70e966ac99b6112a82cc  docs/isolation.md
+32b2660c13b2b6f388e0c8ebde9281107c659550b267aa14ea8c3922a6d53e97  docs/evidence/T-11/stop-4/patch_4_docs.py
+7dd384d2a6c22c81667c306eb7bb8bb3e4b18fb220a4cdce9047e29aa29ca9e4  docs/evidence/T-11/stop-4/patch_4b_docs.txt
+32b2660c13b2b6f388e0c8ebde9281107c659550b267aa14ea8c3922a6d53e97  docs/evidence/T-11/step4/patch_4_docs.py
+7dd384d2a6c22c81667c306eb7bb8bb3e4b18fb220a4cdce9047e29aa29ca9e4  docs/evidence/T-11/step4/patch_4_docs.txt
+23f0284eae7d9f7bff7a069e5d024b7fcab5b3cbf9ad57022f60fbedfb77312f  docs/evidence/T-11/stop-4/citations.py
+a16dd1140b526545a63433d91c8a0c9ab0cabda8c358b4379663e6b47b07d637  docs/evidence/T-11/build-t11.sh
+7ea27f7a754b109765f711ee8755cd9dd004c207067db5c523f475ce1c800baf  docs/evidence/T-11/t11_autorun.sh
+0a79a015e5b1ddce608d8d49a4f5ec3a076368da418ee5527536a8179414bc1d  docs/evidence/T-11/t11-run.sh
+028b9279886c33fabc8a77d86c7004652ec4da3178784c463370dcf181b4459f  docs/evidence/T-11/block-t11-2d.sh
+8d6016662a443cf795caeb6e7df208e871b839d12afa377ba4e06bac35e66e3d  docs/evidence/T-11/block-t11-6a.sh
+708c8a366903c91563ad309aa80ea5ecb5ab939bdc40a274018f6aaa05c42742  docs/evidence/T-11/try-t11.sh
+93b09395f24d7f30c69c419fb7e387ed601f0774543fad0ce5522e1291ca70f4  docs/evidence/T-11/step4/sdp_stand_in.py
+1117cd5d63ec2dc88700c2be9a934fdc70fe892c7508999461d91be6c28a6576  docs/evidence/T-11/step4/guest_stand_in.py
+28fcb5219a6db8c4d1ceeaa3aec6ba6ecae87c95bca893e43e4d607ab40441dc  docs/evidence/T-11/step4/checks.sh
+1e966d0b3f8388e941f52c5c7bef698d5b6c572a3e854bed1f4b49aeddebb54f  docs/evidence/T-11/compile-try.sh
+
+clone exit=0 HEAD 3db9304c1f946095edc5ba1d0b2a60500cb1ceff
+c1: ../../..
+docs/spec-v1.md:113 docs/scenario-format.md:116-119 | Position: `x_k = x_(k−1) | c1=same
+docs/spec-v1.md:114 docs/scenario-format.md:60-82 | ## Ticks | c1=same
+docs/spec-v1.md:123 docs/scenario-format.md:91-131 | ## Physics (per tick, k− | c1=same
+docs/spec-v1.md:131 docs/trace-format.md:143-148 |   it belongs in the acce | c1=same
+docs/spec-v1.md:154 docs/scenario-format.md:116-119 | Position: `x_k = x_(k−1) | c1=same
+docs/spec-v1.md:173 docs/scenario-format.md:43-45 | **Constants** (not keys; | c1=same
+docs/spec-v1.md:217 docs/scenario-format.md:21 | - Numbers are decimal: ` | c1=same
+docs/spec-v1.md:385 docs/scenario-format.md:15 | - At most 4096 bytes in  | c1=same
+docs/spec-v1.md:638 docs/scenario-format.md:43-45 | **Constants** (not keys; | c1=same
+docs/spec-v1.md:738 docs/trace-format.md:100-101 | **End of the run** (ruli | c1=same
+docs/spec-v1.md:784 docs/isolation.md:48-54 | simd's own policy checks | c1=same
+docs/spec-v1.md:825 docs/isolation.md:48-54 | simd's own policy checks | c1=same
+docs/spec-v1.md:869 docs/trace-format.md:73 | | CLIENT | | T-03c (R115 | c1=same
+docs/spec-v1.md:870 docs/isolation.md:48-54 | simd's own policy checks | c1=same
+docs/spec-v1.md:1139 docs/isolation.md:25-36 | - **only its stdin, stdo | c1=same
+docs/spec-v1.md:1146 docs/isolation.md:173-174 | ## What this isolation d | c1=same
+docs/spec-v1.md:1156 docs/isolation.md:48-54 | simd's own policy checks | c1=same
+docs/spec-v1.md:1166 docs/isolation.md:25-36 | - **only its stdin, stdo | c1=same
+docs/spec-v1.md:1166 docs/isolation.md:48-54 | simd's own policy checks | c1=same
+docs/spec-v1.md:1202 docs/isolation.md:172-184 |  | c1=changed
+docs/spec-v1.md:1276 docs/trace-format.md:143-148 |   it belongs in the acce | c1=same
+docs/spec-v1.md:1376 docs/scenario-format.md:139-143 | - **Reported at tick k** | c1=same
+docs/spec-v1.md:1563 docs/scenario-format.md:13-24 | ## File format | c1=same
+docs/spec-v1.md:1564 docs/scenario-format.md:26-37 | | Key | Allowed values | | c1=same
+docs/spec-v1.md:1565 docs/scenario-format.md:43-45 | **Constants** (not keys; | c1=same
+docs/spec-v1.md:1568 docs/scenario-format.md:145-158 | ## Faults in the scenari | c1=same
+docs/spec-v1.md:1569 docs/scenario-format.md:78-82 | k in both modes. Everyth | c1=same
+docs/spec-v1.md:1570 docs/trace-format.md:100-101 | **End of the run** (ruli | c1=same
+docs/spec-v1.md:1571 docs/trace-format.md:190-195 | | ARM | | only for `--fa | c1=same
+docs/spec-v1.md:1587 docs/scenario-format.md:17-21 | - Every key below appear | c1=same
+docs/spec-v1.md:1600 docs/scenario-format.md:60-77 | ## Ticks | c1=same
+docs/spec-v1.md:1607 docs/scenario-format.md:145-158 | ## Faults in the scenari | c1=same
+docs/spec-v1.md:1648 docs/scenario-format.md:13-24 | ## File format | c1=same
+docs/spec-v1.md:1687 docs/scenario-format.md:78-82 | k in both modes. Everyth | c1=same
+docs/spec-v1.md:1687 docs/trace-format.md:100-101 | **End of the run** (ruli | c1=same
+docs/spec-v1.md:1687 docs/trace-format.md:190-195 | | ARM | | only for `--fa | c1=same
+docs/spec-v1.md:1704 docs/scenario-format.md:17-20 | - Every key below appear | c1=same
+docs/spec-v1.md:1716 docs/trace-format.md:9-26 | ## Section | c1=same
+docs/spec-v1.md:1718 docs/trace-format.md:31-49 | ``` | c1=same
+docs/spec-v1.md:1719 docs/trace-format.md:50-55 | The SCENARIO line carrie | c1=same
+docs/spec-v1.md:1721 docs/trace-format.md:112 | Buffers: `ticks_total +  | c1=same
+docs/spec-v1.md:1721 docs/trace-format.md:84-85 | | SUMMARY | `lost` | rec | c1=same
+docs/spec-v1.md:1722 docs/trace-format.md:143-148 |   it belongs in the acce | c1=same
+docs/spec-v1.md:1723 docs/trace-format.md:150-162 | identical, every CONTACT | c1=same
+docs/spec-v1.md:1739 docs/trace-format.md:31-49 | ``` | c1=same
+docs/spec-v1.md:1739 docs/trace-format.md:73 | | CLIENT | | T-03c (R115 | c1=same
+docs/spec-v1.md:1739 docs/trace-format.md:79 | | DENIED | | a policy-re | c1=same
+docs/spec-v1.md:1759 docs/trace-format.md:35 | TRACE <tick> <x_um> <v_u | c1=same
+docs/spec-v1.md:1759 docs/trace-format.md:57-70 | | Line | Field | Meaning | c1=same
+docs/spec-v1.md:1793 docs/trace-format.md:21-23 | - SCENARIO and REPLAY ar | c1=same
+docs/spec-v1.md:1803 docs/trace-format.md:76 | | LOG | `outcome`, `done | c1=same
+docs/spec-v1.md:1810 docs/trace-format.md:76 | | LOG | `outcome`, `done | c1=same
+docs/spec-v1.md:1811 docs/trace-format.md:68 | | TRACE | `range_rep_mm` | c1=same
+docs/spec-v1.md:1847 docs/trace-format.md:112 | Buffers: `ticks_total +  | c1=same
+docs/spec-v1.md:1847 docs/trace-format.md:84-85 | | SUMMARY | `lost` | rec | c1=same
+docs/spec-v1.md:1866 docs/trace-format.md:50-55 | The SCENARIO line carrie | c1=same
+docs/spec-v1.md:1866 docs/trace-format.md:150-162 | identical, every CONTACT | c1=same
+docs/tasks/T-07.md:234 docs/scenario-format.md:227 | - It joins OR8: in a fil | c1=moved
+docs/tasks/T-17.md:164 docs/trace-format.md:633-635 | - A 2D run given no full | c1=moved
+target/include/sim_core.h:78 docs/scenario-format.md:258-279 | is checked when it is re | c1=moved
+target/include/sim_core.h:106 docs/scenario-format.md:364-387 |    from 0 to 843314856 ( | c1=moved
+target/include/sim_core.h:220 docs/scenario-format.md:280-287 |  | c1=moved
+target/include/sim_core.h:733 docs/scenario-format.md:317-320 | rows only; it says nothi | c1=moved
+target/include/sim_core.h:794 docs/scenario-format.md:317-324 | rows only; it says nothi | c1=moved
+target/include/sim_core.h:1391 docs/scenario-format.md:382-385 | - The yaw target: `T_w = | c1=moved
+target/include/sim_core.h:1418 docs/scenario-format.md:393-396 |   1D-form run the limit  | c1=moved
+target/include/sim_core.h:1586 docs/scenario-format.md:325-334 | only. Every quantity is  | c1=moved
+counts (citing file, cited doc, clone: same, moved, changed):
+  docs/spec-v1.md docs/isolation.md c1: same 8, moved 0, changed 1
+  docs/spec-v1.md docs/scenario-format.md c1: same 20, moved 0, changed 0
+  docs/spec-v1.md docs/trace-format.md c1: same 28, moved 0, changed 0
+  docs/tasks/T-07.md docs/scenario-format.md c1: same 0, moved 1, changed 0
+  docs/tasks/T-17.md docs/trace-format.md c1: same 0, moved 1, changed 0
+  target/include/sim_core.h docs/scenario-format.md c1: same 0, moved 8, changed 0
+exit=0

@@ -1,0 +1,508 @@
+T-11 step 4 record redb, 2026-12-05T18:37:01Z
+HEAD 3db9304c1f946095edc5ba1d0b2a60500cb1ceff branch plant-2d
+$ git status --porcelain -- (the step's files)
+ M target/secpol/lab-policy.txt
+?? docs/evidence/T-11/probe-expect.txt
+?? docs/evidence/T-11/step4/record.sh
+?? tests/host/t11_probe_host.c
+?? tests/host/t11_probe_shim.h
+?? tests/host/test_t11_docs.py
+?? tests/host/test_t11_policy_part.py
+?? tests/host/test_t11_probes.py
+$ sha256sum (each input; a missing file says so)
+76ec2966b26607625b0af236276d91e331d140eb7614842025be5e376bf51e70  tests/host/test_t11_probes.py
+3a0e93339a488428b2dc1c68f0c24bf56c14a88365fb6b55f46e66d507e6362f  tests/host/t11_probe_shim.h
+0ddfac5c8bc458655b680a8cc3f264c5e8727a2031fbed4409f29773fc5e855e  tests/host/t11_probe_host.c
+411db0ecf7004df682f950c8ae3dc9708a021df36fbca7141f7f3fe8c1ce0b4a  tests/host/test_t11_policy_part.py
+67d78e650f0774077f7c272a2a2c8360e547b5775e8dc35c95b9cdd4b4e29be0  tests/host/test_t07b_policy_part.py
+bbb4da11e4e7cfe27c7e27f5dff5bb87ee0b011e20aa5b3d312df39c27a0b946  tests/host/test_t11_docs.py
+af1940c344fb90e0a134309c3c9dc041877f7bee18e5a5e273d975360b60cdda  docs/evidence/T-11/probe-expect.txt
+missing target/tests/steer_probe.c
+missing target/tests/contract_probe.c
+missing target/tests/mono_ns.c
+missing target/tests/fixtures-t11/d-long.scn
+missing target/tests/fixtures-t11/v5-1d.scn
+3f1d70e05d42fabf77d674d45c175da314e8e1c26205d221fd418e08810e9ce3  target/secpol/lab-policy.txt
+e22f9b9ff0083bcbcde0afc1462e7f8c57b57f8bb01f6d698fba05541d8bbd43  docs/scenario-format.md
+f9d816f6597e3c0bbcfe85fd5bc6f204d479d21f3e90794a26690268ab1d89f2  docs/trace-format.md
+2fdc7a79f9663246b56379223c11829622347d7727eea9be4e5f7c32044a1370  docs/isolation.md
+7dd384d2a6c22c81667c306eb7bb8bb3e4b18fb220a4cdce9047e29aa29ca9e4  docs/evidence/T-11/stop-4/patch_4b_docs.txt
+missing docs/evidence/T-11/step4/patch_4_docs.py
+missing docs/evidence/T-11/step4/patch_4_docs.txt
+f1c70dfbe61ee928607f3fa7437b28a74af57dbe31fe5ce33e1d8561ed44b93f  docs/evidence/T-11/step4/record.sh
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_probes.py
+test_c1_each_kind (test_t11_probes.TestContractProbe.test_c1_each_kind) ... 
+  test_c1_each_kind (test_t11_probes.TestContractProbe.test_c1_each_kind) (kind='2d') ... FAIL
+  test_c1_each_kind (test_t11_probes.TestContractProbe.test_c1_each_kind) (kind='1d5') ... FAIL
+  test_c1_each_kind (test_t11_probes.TestContractProbe.test_c1_each_kind) (kind='4') ... FAIL
+test_c2_table (test_t11_probes.TestContractProbe.test_c2_table) ... ok
+test_m1_two_runs (test_t11_probes.TestMonoNs.test_m1_two_runs) ... FAIL
+test_f1_each_check_fails_once (test_t11_probes.TestPlanted.test_f1_each_check_fails_once) ... FAIL
+test_p1_commands (test_t11_probes.TestSteer.test_p1_commands) ... 
+  test_p1_commands (test_t11_probes.TestSteer.test_p1_commands) (scenario='d-aisle') ... FAIL
+  test_p1_commands (test_t11_probes.TestSteer.test_p1_commands) (scenario='d-contact') ... FAIL
+  test_p1_commands (test_t11_probes.TestSteer.test_p1_commands) (scenario='d-turn') ... FAIL
+test_p2_heading (test_t11_probes.TestSteer.test_p2_heading) ... 
+  test_p2_heading (test_t11_probes.TestSteer.test_p2_heading) (scenario='d-aisle') ... FAIL
+  test_p2_heading (test_t11_probes.TestSteer.test_p2_heading) (scenario='d-contact') ... FAIL
+  test_p2_heading (test_t11_probes.TestSteer.test_p2_heading) (scenario='d-turn') ... FAIL
+
+======================================================================
+FAIL: test_c1_each_kind (test_t11_probes.TestContractProbe.test_c1_each_kind) (kind='2d')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_probes.py", line 216, in test_c1_each_kind
+    rc, out, _ = run_probe("C1", "contract_probe", scenario, "probe-" + kind)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_probes.py", line 82, in run_probe
+    raise AssertionError("%s: %s did not build: %s" % (tag, prog, why))
+AssertionError: C1: contract_probe did not build: cc1: fatal error: target/tests/contract_probe.c: No such file or directory
+
+======================================================================
+FAIL: test_c1_each_kind (test_t11_probes.TestContractProbe.test_c1_each_kind) (kind='1d5')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_probes.py", line 216, in test_c1_each_kind
+    rc, out, _ = run_probe("C1", "contract_probe", scenario, "probe-" + kind)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_probes.py", line 82, in run_probe
+    raise AssertionError("%s: %s did not build: %s" % (tag, prog, why))
+AssertionError: C1: contract_probe did not build: cc1: fatal error: target/tests/contract_probe.c: No such file or directory
+
+======================================================================
+FAIL: test_c1_each_kind (test_t11_probes.TestContractProbe.test_c1_each_kind) (kind='4')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_probes.py", line 216, in test_c1_each_kind
+    rc, out, _ = run_probe("C1", "contract_probe", scenario, "probe-" + kind)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_probes.py", line 82, in run_probe
+    raise AssertionError("%s: %s did not build: %s" % (tag, prog, why))
+AssertionError: C1: contract_probe did not build: cc1: fatal error: target/tests/contract_probe.c: No such file or directory
+
+======================================================================
+FAIL: test_m1_two_runs (test_t11_probes.TestMonoNs.test_m1_two_runs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_probes.py", line 228, in test_m1_two_runs
+    self.assertIsNotNone(exe, "M1: mono_ns did not build: %s" % why)
+AssertionError: M1: mono_ns did not build: cc1: fatal error: target/tests/mono_ns.c: No such file or directory
+
+======================================================================
+FAIL: test_f1_each_check_fails_once (test_t11_probes.TestPlanted.test_f1_each_check_fails_once)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_probes.py", line 240, in test_f1_each_check_fails_once
+    rc, out, trace = run_probe("F1", "steer_probe", os.path.join(TESTS, "fixtures2d", "d-aisle.scn"), "d-aisle")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_probes.py", line 82, in run_probe
+    raise AssertionError("%s: %s did not build: %s" % (tag, prog, why))
+AssertionError: F1: steer_probe did not build: cc1: fatal error: target/tests/steer_probe.c: No such file or directory
+
+======================================================================
+FAIL: test_p1_commands (test_t11_probes.TestSteer.test_p1_commands) (scenario='d-aisle')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_probes.py", line 197, in test_p1_commands
+    rc, out, trace = run_probe("P1", "steer_probe", os.path.join(TESTS, "fixtures2d", f + ".scn"), f)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_probes.py", line 82, in run_probe
+    raise AssertionError("%s: %s did not build: %s" % (tag, prog, why))
+AssertionError: P1: steer_probe did not build: cc1: fatal error: target/tests/steer_probe.c: No such file or directory
+
+======================================================================
+FAIL: test_p1_commands (test_t11_probes.TestSteer.test_p1_commands) (scenario='d-contact')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_probes.py", line 197, in test_p1_commands
+    rc, out, trace = run_probe("P1", "steer_probe", os.path.join(TESTS, "fixtures2d", f + ".scn"), f)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_probes.py", line 82, in run_probe
+    raise AssertionError("%s: %s did not build: %s" % (tag, prog, why))
+AssertionError: P1: steer_probe did not build: cc1: fatal error: target/tests/steer_probe.c: No such file or directory
+
+======================================================================
+FAIL: test_p1_commands (test_t11_probes.TestSteer.test_p1_commands) (scenario='d-turn')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_probes.py", line 197, in test_p1_commands
+    rc, out, trace = run_probe("P1", "steer_probe", os.path.join(TESTS, "fixtures2d", f + ".scn"), f)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_probes.py", line 82, in run_probe
+    raise AssertionError("%s: %s did not build: %s" % (tag, prog, why))
+AssertionError: P1: steer_probe did not build: cc1: fatal error: target/tests/steer_probe.c: No such file or directory
+
+======================================================================
+FAIL: test_p2_heading (test_t11_probes.TestSteer.test_p2_heading) (scenario='d-aisle')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_probes.py", line 204, in test_p2_heading
+    got = heading_range(run_probe("P2", "steer_probe", os.path.join(TESTS, "fixtures2d", f + ".scn"),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_probes.py", line 82, in run_probe
+    raise AssertionError("%s: %s did not build: %s" % (tag, prog, why))
+AssertionError: P2: steer_probe did not build: cc1: fatal error: target/tests/steer_probe.c: No such file or directory
+
+======================================================================
+FAIL: test_p2_heading (test_t11_probes.TestSteer.test_p2_heading) (scenario='d-contact')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_probes.py", line 204, in test_p2_heading
+    got = heading_range(run_probe("P2", "steer_probe", os.path.join(TESTS, "fixtures2d", f + ".scn"),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_probes.py", line 82, in run_probe
+    raise AssertionError("%s: %s did not build: %s" % (tag, prog, why))
+AssertionError: P2: steer_probe did not build: cc1: fatal error: target/tests/steer_probe.c: No such file or directory
+
+======================================================================
+FAIL: test_p2_heading (test_t11_probes.TestSteer.test_p2_heading) (scenario='d-turn')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_probes.py", line 204, in test_p2_heading
+    got = heading_range(run_probe("P2", "steer_probe", os.path.join(TESTS, "fixtures2d", f + ".scn"),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_probes.py", line 82, in run_probe
+    raise AssertionError("%s: %s did not build: %s" % (tag, prog, why))
+AssertionError: P2: steer_probe did not build: cc1: fatal error: target/tests/steer_probe.c: No such file or directory
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.682s
+
+FAILED (failures=11)
+exit=1
+
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_policy_part.py
+test_each_condition_fails_once (test_t11_policy_part.TestT11PolicyPart.test_each_condition_fails_once) ... 
+  test_each_condition_fails_once (test_t11_policy_part.TestT11PolicyPart.test_each_condition_fails_once) (tag='T1-base') ... ERROR
+  test_each_condition_fails_once (test_t11_policy_part.TestT11PolicyPart.test_each_condition_fails_once) (tag='T1-bound') ... ERROR
+  test_each_condition_fails_once (test_t11_policy_part.TestT11PolicyPart.test_each_condition_fails_once) (tag='T2-comment') ... ERROR
+  test_each_condition_fails_once (test_t11_policy_part.TestT11PolicyPart.test_each_condition_fails_once) (tag='T2-names') ... ERROR
+  test_each_condition_fails_once (test_t11_policy_part.TestT11PolicyPart.test_each_condition_fails_once) (tag='T2-line') ... ERROR
+  test_each_condition_fails_once (test_t11_policy_part.TestT11PolicyPart.test_each_condition_fails_once) (tag='T2-after') ... ERROR
+  test_each_condition_fails_once (test_t11_policy_part.TestT11PolicyPart.test_each_condition_fails_once) (tag='T2-newline') ... ERROR
+  test_each_condition_fails_once (test_t11_policy_part.TestT11PolicyPart.test_each_condition_fails_once) (tag='T3-policy') ... ERROR
+  test_each_condition_fails_once (test_t11_policy_part.TestT11PolicyPart.test_each_condition_fails_once) (tag='T3-simd') ... ERROR
+  test_each_condition_fails_once (test_t11_policy_part.TestT11PolicyPart.test_each_condition_fails_once) (tag='T3-prefix') ... ERROR
+  test_each_condition_fails_once (test_t11_policy_part.TestT11PolicyPart.test_each_condition_fails_once) (tag='T1-t07b') ... ERROR
+test_the_committed_part (test_t11_policy_part.TestT11PolicyPart.test_the_committed_part) ... ERROR
+
+======================================================================
+ERROR: test_each_condition_fails_once (test_t11_policy_part.TestT11PolicyPart.test_each_condition_fails_once) (tag='T1-base')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_policy_part.py", line 121, in test_each_condition_fails_once
+    got = t11_problems(nf, nb, ns, nc)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_policy_part.py", line 61, in t11_problems
+    if t07b.t07b_text(full) != full[:i + 1]:
+       ^^^^^^^^^^^^^^
+AttributeError: module 'test_t07b_policy_part' has no attribute 't07b_text'
+
+======================================================================
+ERROR: test_each_condition_fails_once (test_t11_policy_part.TestT11PolicyPart.test_each_condition_fails_once) (tag='T1-bound')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_policy_part.py", line 121, in test_each_condition_fails_once
+    got = t11_problems(nf, nb, ns, nc)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_policy_part.py", line 61, in t11_problems
+    if t07b.t07b_text(full) != full[:i + 1]:
+       ^^^^^^^^^^^^^^
+AttributeError: module 'test_t07b_policy_part' has no attribute 't07b_text'
+
+======================================================================
+ERROR: test_each_condition_fails_once (test_t11_policy_part.TestT11PolicyPart.test_each_condition_fails_once) (tag='T2-comment')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_policy_part.py", line 121, in test_each_condition_fails_once
+    got = t11_problems(nf, nb, ns, nc)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_policy_part.py", line 61, in t11_problems
+    if t07b.t07b_text(full) != full[:i + 1]:
+       ^^^^^^^^^^^^^^
+AttributeError: module 'test_t07b_policy_part' has no attribute 't07b_text'
+
+======================================================================
+ERROR: test_each_condition_fails_once (test_t11_policy_part.TestT11PolicyPart.test_each_condition_fails_once) (tag='T2-names')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_policy_part.py", line 121, in test_each_condition_fails_once
+    got = t11_problems(nf, nb, ns, nc)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_policy_part.py", line 61, in t11_problems
+    if t07b.t07b_text(full) != full[:i + 1]:
+       ^^^^^^^^^^^^^^
+AttributeError: module 'test_t07b_policy_part' has no attribute 't07b_text'
+
+======================================================================
+ERROR: test_each_condition_fails_once (test_t11_policy_part.TestT11PolicyPart.test_each_condition_fails_once) (tag='T2-line')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_policy_part.py", line 121, in test_each_condition_fails_once
+    got = t11_problems(nf, nb, ns, nc)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_policy_part.py", line 61, in t11_problems
+    if t07b.t07b_text(full) != full[:i + 1]:
+       ^^^^^^^^^^^^^^
+AttributeError: module 'test_t07b_policy_part' has no attribute 't07b_text'
+
+======================================================================
+ERROR: test_each_condition_fails_once (test_t11_policy_part.TestT11PolicyPart.test_each_condition_fails_once) (tag='T2-after')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_policy_part.py", line 121, in test_each_condition_fails_once
+    got = t11_problems(nf, nb, ns, nc)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_policy_part.py", line 61, in t11_problems
+    if t07b.t07b_text(full) != full[:i + 1]:
+       ^^^^^^^^^^^^^^
+AttributeError: module 'test_t07b_policy_part' has no attribute 't07b_text'
+
+======================================================================
+ERROR: test_each_condition_fails_once (test_t11_policy_part.TestT11PolicyPart.test_each_condition_fails_once) (tag='T2-newline')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_policy_part.py", line 121, in test_each_condition_fails_once
+    got = t11_problems(nf, nb, ns, nc)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_policy_part.py", line 61, in t11_problems
+    if t07b.t07b_text(full) != full[:i + 1]:
+       ^^^^^^^^^^^^^^
+AttributeError: module 'test_t07b_policy_part' has no attribute 't07b_text'
+
+======================================================================
+ERROR: test_each_condition_fails_once (test_t11_policy_part.TestT11PolicyPart.test_each_condition_fails_once) (tag='T3-policy')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_policy_part.py", line 121, in test_each_condition_fails_once
+    got = t11_problems(nf, nb, ns, nc)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_policy_part.py", line 61, in t11_problems
+    if t07b.t07b_text(full) != full[:i + 1]:
+       ^^^^^^^^^^^^^^
+AttributeError: module 'test_t07b_policy_part' has no attribute 't07b_text'
+
+======================================================================
+ERROR: test_each_condition_fails_once (test_t11_policy_part.TestT11PolicyPart.test_each_condition_fails_once) (tag='T3-simd')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_policy_part.py", line 121, in test_each_condition_fails_once
+    got = t11_problems(nf, nb, ns, nc)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_policy_part.py", line 61, in t11_problems
+    if t07b.t07b_text(full) != full[:i + 1]:
+       ^^^^^^^^^^^^^^
+AttributeError: module 'test_t07b_policy_part' has no attribute 't07b_text'
+
+======================================================================
+ERROR: test_each_condition_fails_once (test_t11_policy_part.TestT11PolicyPart.test_each_condition_fails_once) (tag='T3-prefix')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_policy_part.py", line 121, in test_each_condition_fails_once
+    got = t11_problems(nf, nb, ns, nc)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_policy_part.py", line 61, in t11_problems
+    if t07b.t07b_text(full) != full[:i + 1]:
+       ^^^^^^^^^^^^^^
+AttributeError: module 'test_t07b_policy_part' has no attribute 't07b_text'
+
+======================================================================
+ERROR: test_each_condition_fails_once (test_t11_policy_part.TestT11PolicyPart.test_each_condition_fails_once) (tag='T1-t07b')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_policy_part.py", line 124, in test_each_condition_fails_once
+    kept = t07b.T11_HEADER
+           ^^^^^^^^^^^^^^^
+AttributeError: module 'test_t07b_policy_part' has no attribute 'T11_HEADER'
+
+======================================================================
+ERROR: test_the_committed_part (test_t11_policy_part.TestT11PolicyPart.test_the_committed_part)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_policy_part.py", line 95, in test_the_committed_part
+    got = t11_problems(self.full, self.base, self.simd, self.core)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11_policy_part.py", line 61, in t11_problems
+    if t07b.t07b_text(full) != full[:i + 1]:
+       ^^^^^^^^^^^^^^
+AttributeError: module 'test_t07b_policy_part' has no attribute 't07b_text'
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.011s
+
+FAILED (errors=12)
+exit=1
+
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t07b_policy_part.py
+test_each_condition_fails_once (test_t07b_policy_part.TestPolicyPart.test_each_condition_fails_once) ... 
+  test_each_condition_fails_once (test_t07b_policy_part.TestPolicyPart.test_each_condition_fails_once) (tag='PP2-header') ... FAIL
+  test_each_condition_fails_once (test_t07b_policy_part.TestPolicyPart.test_each_condition_fails_once) (tag='PP3-device') ... FAIL
+  test_each_condition_fails_once (test_t07b_policy_part.TestPolicyPart.test_each_condition_fails_once) (tag='PP3-default') ... FAIL
+  test_each_condition_fails_once (test_t07b_policy_part.TestPolicyPart.test_each_condition_fails_once) (tag='PP3-ctl') ... FAIL
+  test_each_condition_fails_once (test_t07b_policy_part.TestPolicyPart.test_each_condition_fails_once) (tag='PP4') ... FAIL
+test_the_committed_part (test_t07b_policy_part.TestPolicyPart.test_the_committed_part) ... FAIL
+
+======================================================================
+FAIL: test_each_condition_fails_once (test_t07b_policy_part.TestPolicyPart.test_each_condition_fails_once) (tag='PP2-header')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07b_policy_part.py", line 130, in test_each_condition_fails_once
+    self.assertTrue(any(needle in x for x in got), "%s-mutant: %r not among %r" % (tag, needle, got))
+AssertionError: PP2-header-mutant: 'not a comment' not among ['PP2: the part does not end with e3-type-b.txt lines 8-47 byte for byte']
+
+======================================================================
+FAIL: test_each_condition_fails_once (test_t07b_policy_part.TestPolicyPart.test_each_condition_fails_once) (tag='PP3-device')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07b_policy_part.py", line 130, in test_each_condition_fails_once
+    self.assertTrue(any(needle in x for x in got), "%s-mutant: %r not among %r" % (tag, needle, got))
+AssertionError: PP3-device-mutant: 'plant device' not among ['PP2: the part does not end with e3-type-b.txt lines 8-47 byte for byte']
+
+======================================================================
+FAIL: test_each_condition_fails_once (test_t07b_policy_part.TestPolicyPart.test_each_condition_fails_once) (tag='PP3-default')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07b_policy_part.py", line 130, in test_each_condition_fails_once
+    self.assertTrue(any(needle in x for x in got), "%s-mutant: %r not among %r" % (tag, needle, got))
+AssertionError: PP3-default-mutant: 'a rule on default' not among ['PP2: the part does not end with e3-type-b.txt lines 8-47 byte for byte']
+
+======================================================================
+FAIL: test_each_condition_fails_once (test_t07b_policy_part.TestPolicyPart.test_each_condition_fails_once) (tag='PP3-ctl')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07b_policy_part.py", line 130, in test_each_condition_fails_once
+    self.assertTrue(any(needle in x for x in got), "%s-mutant: %r not among %r" % (tag, needle, got))
+AssertionError: PP3-ctl-mutant: 'for default__ctl' not among ['PP2: the part does not end with e3-type-b.txt lines 8-47 byte for byte']
+
+======================================================================
+FAIL: test_each_condition_fails_once (test_t07b_policy_part.TestPolicyPart.test_each_condition_fails_once) (tag='PP4')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07b_policy_part.py", line 130, in test_each_condition_fails_once
+    self.assertTrue(any(needle in x for x in got), "%s-mutant: %r not among %r" % (tag, needle, got))
+AssertionError: PP4-mutant: 'does not say' not among ['PP2: the part does not end with e3-type-b.txt lines 8-47 byte for byte']
+
+======================================================================
+FAIL: test_the_committed_part (test_t07b_policy_part.TestPolicyPart.test_the_committed_part)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07b_policy_part.py", line 99, in test_the_committed_part
+    self.assertEqual(got, [], "PP: the committed part: %r" % got)
+AssertionError: PP: the committed part: ['PP2: the part does not end with e3-type-b.txt lines 8-47 byte for byte']
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.007s
+
+FAILED (failures=6)
+exit=1
+
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_docs.py
+test_each_condition_fails_once (test_t11_docs.TestT11Docs.test_each_condition_fails_once) ... FAIL
+test_the_committed_docs (test_t11_docs.TestT11Docs.test_the_committed_docs) ... FAIL
+
+======================================================================
+FAIL: test_each_condition_fails_once (test_t11_docs.TestT11Docs.test_each_condition_fails_once)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_docs.py", line 125, in test_each_condition_fails_once
+    self.assertEqual((d[scn].count(s1), d[trc].count(exit9), d[iso].count(new_i1)), (1, 1, 1),
+AssertionError: D-mutant anchors: the planted copies' anchors are not each once in the docs
+
+======================================================================
+FAIL: test_the_committed_docs (test_t11_docs.TestT11Docs.test_the_committed_docs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_docs.py", line 115, in test_the_committed_docs
+    self.assertEqual(got, [], "D: the committed docs: %r" % got)
+AssertionError: D: the committed docs: ['D1: S1: its new text is in docs/scenario-format.md 0 times', "D3: S2-rewrap: a line over 120 characters, or the words differ from BASE's", 'D1: T2: its new text is in docs/trace-format.md 0 times', 'D1: T2: its old text is still in docs/trace-format.md', 'D1: T3: its new text is in docs/trace-format.md 0 times', 'D1: T3: its old text is still in docs/trace-format.md', 'D1: T7: its new text is in docs/trace-format.md 0 times', 'D1: T7: its old text is still in docs/trace-format.md', 'D1: T4: its new text is in docs/trace-format.md 0 times', 'D1: T4: its old text is still in docs/trace-format.md', 'D1: T5: its new text is in docs/trace-format.md 0 times', 'D1: T6: its new text is in docs/trace-format.md 0 times', 'D1: T6: its old text is still in docs/trace-format.md', 'D1: I1: its new text is in docs/isolation.md 0 times', 'D1: I1: its old text is still in docs/isolation.md', 'D1: I2: its new text is in docs/isolation.md 0 times', 'D2: S1\'s text is not once inside the section "Keys new in v5"', "D4: docs/isolation.md does not end with I2's new text"]
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.015s
+
+FAILED (failures=2)
+exit=1
+
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t17_grammar.py
+test_2000_seeds (test_t17_grammar.TestDrawnObstacles.test_2000_seeds) ... ok
+test_case_count (test_t17_grammar.TestTable.test_case_count) ... ok
+test_table (test_t17_grammar.TestTable.test_table) ... ok
+test_the_documented_example (test_t17_grammar.TestTable.test_the_documented_example) ... ok
+test_the_fixtures (test_t17_grammar.TestTable.test_the_fixtures) ... ok
+test_the_longest_line_is_not_cut (test_t17_grammar.TestTable.test_the_longest_line_is_not_cut) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 2.866s
+
+OK
+exit=0
+
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t03c_docs.py
+test_isolation_md (test_t03c_docs.M2TheNewRecordsAreDocumented.test_isolation_md) ... ok
+test_the_checker_reads_client_lines_for_their_form_only (test_t03c_docs.M2TheNewRecordsAreDocumented.test_the_checker_reads_client_lines_for_their_form_only) ... ok
+test_the_client_line (test_t03c_docs.M2TheNewRecordsAreDocumented.test_the_client_line) ... ok
+test_the_contract_mentions_the_client_line (test_t03c_docs.M2TheNewRecordsAreDocumented.test_the_contract_mentions_the_client_line) ... ok
+test_the_exit_line_keys (test_t03c_docs.M2TheNewRecordsAreDocumented.test_the_exit_line_keys) ... ok
+test_the_f4_deadline (test_t03c_docs.M2TheNewRecordsAreDocumented.test_the_f4_deadline) ... ok
+test_the_section_hashes_and_the_forking_section (test_t03c_docs.M2TheNewRecordsAreDocumented.test_the_section_hashes_and_the_forking_section) ... ok
+test_the_denied_row_no_longer_says_the_section_tells_the_device (test_t03c_docs.R117TheDeniedLineNamesItsDevice.test_the_denied_row_no_longer_says_the_section_tells_the_device) ... ok
+test_the_documented_form_has_the_device (test_t03c_docs.R117TheDeniedLineNamesItsDevice.test_the_documented_form_has_the_device) ... ok
+test_k5_names_the_three_record_checks (test_t03c_docs.R118K5CrossCheckIsStated.test_k5_names_the_three_record_checks) ... ok
+test_what_a_rule_reads_lists_the_test_line_as_a_cross_check_only (test_t03c_docs.R118K5CrossCheckIsStated.test_what_a_rule_reads_lists_the_test_line_as_a_cross_check_only) ... ok
+test_isolation_md_states_the_meaning_and_the_pid_checks (test_t03c_docs.R121UserGoneMeansWhatItDoes.test_isolation_md_states_the_meaning_and_the_pid_checks) ... ok
+test_no_document_or_comment_keeps_the_old_claim (test_t03c_docs.R121UserGoneMeansWhatItDoes.test_no_document_or_comment_keeps_the_old_claim) ... ok
+test_the_exit_row_of_user_gone_states_the_meaning (test_t03c_docs.R121UserGoneMeansWhatItDoes.test_the_exit_row_of_user_gone_states_the_meaning) ... ok
+test_forking_controller_comment (test_t03c_docs.R123TheIsolationDocMatchesTheCode.test_forking_controller_comment) ... ok
+test_group_gone_keeps_its_old_meaning (test_t03c_docs.R123TheIsolationDocMatchesTheCode.test_group_gone_keeps_its_old_meaning) ... ok
+test_no_proc_scan_and_the_helper_described (test_t03c_docs.R123TheIsolationDocMatchesTheCode.test_no_proc_scan_and_the_helper_described) ... ok
+test_open_ctl_needs_the_denied_line_r126 (test_t03c_docs.R123TheIsolationDocMatchesTheCode.test_open_ctl_needs_the_denied_line_r126) ... ok
+test_t03bs_copy_is_still_there (test_t03c_docs.R123TheIsolationDocMatchesTheCode.test_t03bs_copy_is_still_there) ... ok
+test_the_abilities_listed_are_the_policys (test_t03c_docs.R123TheIsolationDocMatchesTheCode.test_the_abilities_listed_are_the_policys) ... ok
+test_the_action_count_is_the_tables (test_t03c_docs.R123TheIsolationDocMatchesTheCode.test_the_action_count_is_the_tables) ... ok
+test_the_expected_results_are_the_judges (test_t03c_docs.R123TheIsolationDocMatchesTheCode.test_the_expected_results_are_the_judges) ... ok
+test_the_maintained_doc_is_cited_not_t03bs_copy (test_t03c_docs.R123TheIsolationDocMatchesTheCode.test_the_maintained_doc_is_cited_not_t03bs_copy) ... ok
+test_access_none_is_documented (test_t03c_docs.R131NoAccessAndTheUserProbe.test_access_none_is_documented) ... ok
+test_the_user_probe_is_stated_uninformative (test_t03c_docs.R131NoAccessAndTheUserProbe.test_the_user_probe_is_stated_uninformative) ... ok
+test_the_card_from_locks (test_t03c_docs.R132TheCheckerV3Paragraph.test_the_card_from_locks) ... ok
+test_the_client_form (test_t03c_docs.R132TheCheckerV3Paragraph.test_the_client_form) ... ok
+test_the_rulings_and_what_changed (test_t03c_docs.R132TheCheckerV3Paragraph.test_the_rulings_and_what_changed) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 0.036s
+
+OK
+exit=0
+
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_fixtures.py
+test_s1_expect (test_fixtures.TestExpectedValues.test_s1_expect) ... ok
+test_s2_reported_range_changes_every_tick_from_64 (test_fixtures.TestExpectedValues.test_s2_reported_range_changes_every_tick_from_64) ... ok
+test_s3_expect (test_fixtures.TestExpectedValues.test_s3_expect) ... ok
+test_s4_schedule_covers_state_changes (test_fixtures.TestExpectedValues.test_s4_schedule_covers_state_changes) ... ok
+test_accept_logs_replay_cleanly (test_fixtures.TestFixtureFiles.test_accept_logs_replay_cleanly) ... ok
+test_fixture_files_are_lf_ascii (test_fixtures.TestFixtureFiles.test_fixture_files_are_lf_ascii) ... ok
+test_s2_early_lidar_phases (test_fixtures.TestFixtureFiles.test_s2_early_lidar_phases) ... ok
+test_scenarios_parse_with_the_stated_values (test_fixtures.TestFixtureFiles.test_scenarios_parse_with_the_stated_values) ... ok
+test_the_fixture_folder_holds_exactly_these_files (test_fixtures.TestFixtureFiles.test_the_fixture_folder_holds_exactly_these_files) ... ok
+test_sim_test_does_not_include_simds_rules (test_fixtures.TestIndependence.test_sim_test_does_not_include_simds_rules) ... ok
+test_a_stat_is_recorded_as_access_none_and_read (test_fixtures.TestR131NoAccessOpen.test_a_stat_is_recorded_as_access_none_and_read) ... ok
+test_an_undocumented_access_value_is_refused (test_fixtures.TestR131NoAccessOpen.test_an_undocumented_access_value_is_refused) ... ok
+test_empty_type_witness_stays_plain_writer (test_fixtures.TestTraceReader.test_empty_type_witness_stays_plain_writer)
+R99 #1: a motor open with no security type (the no-secpol sim image) records no witness, so simd emits the ... ok
+test_reads_log_and_fault_lines (test_fixtures.TestTraceReader.test_reads_log_and_fault_lines)
+T-03a: LOG and FAULT lines are read exactly; the accept log holds LOG and FAULT F2/F3, never F1/F5. ... ok
+test_reads_stall_and_contact_lines (test_fixtures.TestTraceReader.test_reads_stall_and_contact_lines) ... ok
+test_reads_the_cores_traces_exactly (test_fixtures.TestTraceReader.test_reads_the_cores_traces_exactly) ... ok
+test_refusals (test_fixtures.TestTraceReader.test_refusals) ... ok
+test_writer_witness_reduced_to_plain_in_accept_log (test_fixtures.TestTraceReader.test_writer_witness_reduced_to_plain_in_accept_log)
+R97 #2: a live WRITER open carries simd's uid/gid/type witness (R96 #1). The target's own trace reader ... ok
+test_read_and_not_an_accept_log_input (test_fixtures.TestTraceReaderClientLines.test_read_and_not_an_accept_log_input) ... ok
+test_refused_out_of_its_block_or_form (test_fixtures.TestTraceReaderClientLines.test_refused_out_of_its_block_or_form) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 1.132s
+
+OK
+exit=0
+

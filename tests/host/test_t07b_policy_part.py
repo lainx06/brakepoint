@@ -8,7 +8,10 @@
        motor's write); none names sim_ctl; none is a rule on default; default__ctl appears only in P1's derive_type
        and in the settypeid ability of default__ham__run (CTL_NAMED_BY).
   PP4  the header says what the design's header says (R343 reading 4).
-Each condition is also shown failing on a one-change copy. Each failure message starts with the test's tag."""
+Each condition is also shown failing on a one-change copy. Each failure message starts with the test's tag.
+T-11 (R369 item 2): T-07b's part is no longer the file's tail, so the file is read up to the line before T-11's part
+header (T11_HEADER; the whole file when it has none) and PP1-PP4 are checked on that text, unchanged. T-11's part is
+tests/host/test_t11_policy_part.py's."""
 
 import os
 import re
@@ -25,6 +28,7 @@ T07_BASE = "7c7af68"   # the commit before T-07b's stop 3 code: lab-policy.txt a
 CTL_NAMED_BY = ("derive_type default__ham__run ctl default__ctl", "allow default__ham__run self:ability")
 R342_HEADS = ["allow default__ham default:sim_motor", "allow default__ham__run default:sim_motor"]
 R342_LINE = "allow default__ham__run default:sim_motor { write };"   # e3-type-b.txt line 47 (its statement)
+T11_HEADER = "# ---- T-11:"   # the first line of T-11's part (R369 item 2); T-07b's part ends on the line before it
 HEADER_SAYS = ("T-07b stop 3: HAM's types (R340's P1, R341) and R342's two statements",
                "The only rules here that name a plant device are R342's two",
                "QNX's policy compiler refuses a type switch that gains a right",
@@ -35,6 +39,12 @@ HEADER_SAYS = ("T-07b stop 3: HAM's types (R340's P1, R341) and R342's two state
 def read(path):
     with open(path, encoding="utf-8") as f:
         return f.read()
+
+
+def t07b_text(full):
+    """The policy up to the line before T-11's part header (R369 item 2), or the whole file when it has none."""
+    i = full.find("\n" + T11_HEADER)
+    return full if i < 0 else full[:i + 1]
 
 
 def unwrap(lines):
@@ -90,7 +100,7 @@ class TestPolicyPart(unittest.TestCase):
     def setUp(self):
         self.base = subprocess.run(["git", "-C", REPO, "show", "%s:target/secpol/lab-policy.txt" % T07_BASE],
                                    capture_output=True, text=True, check=True, timeout=30).stdout
-        self.full = read(POLICY)
+        self.full = t07b_text(read(POLICY))
         self.type_b = read(TYPE_B)
         self.read_stop = read(READ_STOP)
 

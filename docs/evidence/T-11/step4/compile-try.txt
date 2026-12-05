@@ -1,0 +1,53 @@
+$ env -i PATH=/usr/bin:/bin HOME="$HOME" bash --norc docs/evidence/T-11/compile-try.sh target/tests/steer_probe.c target/tests/contract_probe.c target/tests/mono_ns.c
+T-11 step 4 check compile-try, 2026-12-05T18:38:16Z
+HEAD 3db9304c1f946095edc5ba1d0b2a60500cb1ceff branch plant-2d
+$ git status --porcelain -- (the step's files)
+ M docs/isolation.md
+ M docs/scenario-format.md
+ M docs/trace-format.md
+?? docs/evidence/T-11/block-t11-2d.sh
+?? docs/evidence/T-11/block-t11-6a.sh
+?? docs/evidence/T-11/build-t11.sh
+?? docs/evidence/T-11/step4/checks.sh
+?? docs/evidence/T-11/step4/guest_stand_in.py
+?? docs/evidence/T-11/step4/patch_4_docs.py
+?? docs/evidence/T-11/step4/patch_4_docs.txt
+?? docs/evidence/T-11/step4/sdp_stand_in.py
+?? docs/evidence/T-11/t11-run.sh
+?? docs/evidence/T-11/t11_autorun.sh
+?? docs/evidence/T-11/try-t11.sh
+?? target/tests/contract_probe.c
+?? target/tests/mono_ns.c
+?? target/tests/steer_probe.c
+$ sha256sum (each input; a missing file says so)
+4932230c41095e616f088fd6dc49f0e2009e716346934843d45484f2016ad87e  target/tests/steer_probe.c
+1b6be35796dde1ad38412afd5efde5c92afadb22f2afc50248a5cba8360865b0  target/tests/contract_probe.c
+a451020c8d04bad0d5e9d1fdea49c568cc54c2a47c5f54cff21ee441bd3a79f2  target/tests/mono_ns.c
+154c0a51bf73596fdf475c71dccef579ce56df36d56c7e57bb3614e566ca78ec  docs/scenario-format.md
+cbcfe77d63d30bae9dd9037aabfc19fa40c2c6657d204c9e88494465c6a232c0  docs/trace-format.md
+c3f7342aee1a362b1367585c37ee1063866878e402ef70e966ac99b6112a82cc  docs/isolation.md
+32b2660c13b2b6f388e0c8ebde9281107c659550b267aa14ea8c3922a6d53e97  docs/evidence/T-11/stop-4/patch_4_docs.py
+7dd384d2a6c22c81667c306eb7bb8bb3e4b18fb220a4cdce9047e29aa29ca9e4  docs/evidence/T-11/stop-4/patch_4b_docs.txt
+32b2660c13b2b6f388e0c8ebde9281107c659550b267aa14ea8c3922a6d53e97  docs/evidence/T-11/step4/patch_4_docs.py
+7dd384d2a6c22c81667c306eb7bb8bb3e4b18fb220a4cdce9047e29aa29ca9e4  docs/evidence/T-11/step4/patch_4_docs.txt
+23f0284eae7d9f7bff7a069e5d024b7fcab5b3cbf9ad57022f60fbedfb77312f  docs/evidence/T-11/stop-4/citations.py
+a16dd1140b526545a63433d91c8a0c9ab0cabda8c358b4379663e6b47b07d637  docs/evidence/T-11/build-t11.sh
+7ea27f7a754b109765f711ee8755cd9dd004c207067db5c523f475ce1c800baf  docs/evidence/T-11/t11_autorun.sh
+0a79a015e5b1ddce608d8d49a4f5ec3a076368da418ee5527536a8179414bc1d  docs/evidence/T-11/t11-run.sh
+028b9279886c33fabc8a77d86c7004652ec4da3178784c463370dcf181b4459f  docs/evidence/T-11/block-t11-2d.sh
+8d6016662a443cf795caeb6e7df208e871b839d12afa377ba4e06bac35e66e3d  docs/evidence/T-11/block-t11-6a.sh
+708c8a366903c91563ad309aa80ea5ecb5ab939bdc40a274018f6aaa05c42742  docs/evidence/T-11/try-t11.sh
+93b09395f24d7f30c69c419fb7e387ed601f0774543fad0ce5522e1291ca70f4  docs/evidence/T-11/step4/sdp_stand_in.py
+1117cd5d63ec2dc88700c2be9a934fdc70fe892c7508999461d91be6c28a6576  docs/evidence/T-11/step4/guest_stand_in.py
+28fcb5219a6db8c4d1ceeaa3aec6ba6ecae87c95bca893e43e4d607ab40441dc  docs/evidence/T-11/step4/checks.sh
+1e966d0b3f8388e941f52c5c7bef698d5b6c572a3e854bed1f4b49aeddebb54f  docs/evidence/T-11/compile-try.sh
+
+compile-try: ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0
+compile-try: target/tests/steer_probe.c sha256 4932230c41095e616f088fd6dc49f0e2009e716346934843d45484f2016ad87e
+compile-try: target/tests/steer_probe.c exit=0
+compile-try: target/tests/contract_probe.c sha256 1b6be35796dde1ad38412afd5efde5c92afadb22f2afc50248a5cba8360865b0
+compile-try: target/tests/contract_probe.c exit=0
+compile-try: target/tests/mono_ns.c sha256 a451020c8d04bad0d5e9d1fdea49c568cc54c2a47c5f54cff21ee441bd3a79f2
+compile-try: target/tests/mono_ns.c exit=0
+compile-try: overall=OK
+exit=0

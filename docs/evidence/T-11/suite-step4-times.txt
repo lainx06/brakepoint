@@ -1,0 +1,45 @@
+host_start=2026-12-05T18:43:04Z host_end=2026-12-05T19:00:07Z hero_end=2026-12-05T19:00:18Z
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+docs/evidence/T-11/block-t11-2d.sh: OK
+docs/evidence/T-11/block-t11-6a.sh: OK
+docs/evidence/T-11/build-t11.sh: OK
+docs/evidence/T-11/next-100.txt: OK
+docs/evidence/T-11/probe-expect.txt: OK
+docs/evidence/T-11/step4/checks.sh: OK
+docs/evidence/T-11/step4/citations.txt: OK
+docs/evidence/T-11/step4/compile-try.txt: OK
+docs/evidence/T-11/step4/diffs.txt: OK
+docs/evidence/T-11/step4/docs.txt: OK
+docs/evidence/T-11/step4/green.txt: OK
+docs/evidence/T-11/step4/guest_stand_in.py: OK
+docs/evidence/T-11/step4/notes.md: OK
+docs/evidence/T-11/step4/patch_4_docs.py: OK
+docs/evidence/T-11/step4/patch_4_docs.txt: OK
+docs/evidence/T-11/step4/record.sh: OK
+docs/evidence/T-11/step4/reda.txt: OK
+docs/evidence/T-11/step4/redb.txt: OK
+docs/evidence/T-11/step4/sdp_stand_in.py: OK
+docs/evidence/T-11/step4/try-build-t11.txt: OK
+docs/evidence/T-11/step4/try.txt: OK
+docs/evidence/T-11/stop-5.md: OK
+docs/evidence/T-11/t11-run.sh: OK
+docs/evidence/T-11/t11_autorun.sh: OK
+docs/evidence/T-11/try-t11.sh: OK
+docs/isolation.md: OK
+docs/scenario-format.md: OK
+docs/trace-format.md: OK
+target/secpol/lab-policy.txt: OK
+target/tests/contract_probe.c: OK
+target/tests/fixtures-t11/d-long.scn: OK
+target/tests/fixtures-t11/v5-1d.scn: OK
+target/tests/mono_ns.c: OK
+target/tests/steer_probe.c: OK
+tests/host/t11_probe_host.c: OK
+tests/host/t11_probe_shim.h: OK
+tests/host/test_t07b_policy_part.py: OK
+tests/host/test_t11_docs.py: OK
+tests/host/test_t11_policy_part.py: OK
+tests/host/test_t11_probes.py: OK
+check rc=0
+r305: kernel log lines 479, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0

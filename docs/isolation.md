@@ -177,7 +177,7 @@ So B-T02-02's two windows are closed **for the controller under test**.
   action, is out of scope.
 - **B-T02-01's serial-log authenticity** stays a stated limit: the host still trusts the guest's `serial.log` as the
   guest's output. Isolation does not change that.
-- The motor and `/dev/sim/ctl` are guarded by the policy; the lidar and log devices are not.
+- The motor and `/dev/sim/ctl` are guarded by the policy; the lidar, log and scan devices are not (scan: new in v5).
 - WRITER lines carry no pid, so a child of the controller with the same identity cannot be told from the controller
   on the motor (R124; `docs/checker-rules.md`, K5).
 - Inserting a QNX user trace event needs no ability (T-04d, R166), so the controller can put events into a recorded
@@ -186,3 +186,8 @@ So B-T02-02's two windows are closed **for the controller under test**.
 - Emulation only, under the run's stated assumptions (TCG, virtual time); not a statement about real hardware.
 - QEMU `snapshot=on`, the hard timeout and the pidfile stop are unchanged and are the lab's outer stop, not part of
   this boundary.
+
+## The scan device and the policy's T-11 part (T-11, R365 item 6, R366 item 11; new in v5)
+In a contract-5 2D run simd attaches `/dev/sim/scan` as well. Like the lidar it is not guarded: simd's open
+handler for it makes no policy check. The policy's last part lets `default` attach it
+(`allow_attach default { /dev/sim/scan };`); no class, permission or other type changes.

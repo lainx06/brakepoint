@@ -1,0 +1,16 @@
+# d-aisle's scene (an aisle along y = 50 m, a shelf 3 m to the right, a person 3 m to the left, the goal 50 m
+# ahead) for 60000 ticks, no fault: D8.2's longest 2D run (T-11, R366 item 4, R369 item 1)
+name=d-long
+ticks_total=60000
+robot_start_mm=10000
+person_x_mm=40000
+person_appear_tick=100
+lidar_latency_ticks=2
+accel_mm_s2=1000
+brake_mm_s2=2000
+contract_version=5
+robot_start_y_mm=50000
+person_y_mm=53000
+person_radius_mm=250
+obstacle=30000,46000,34000,46000,34000,47000,30000,47000
+goal=60000,45000,65000,55000

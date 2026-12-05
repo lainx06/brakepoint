@@ -1,0 +1,2322 @@
+$ /usr/bin/diff -U0 <model> <copy> (each pair below)
+T-11 step 4 check diffs, 2026-12-05T18:38:20Z
+HEAD 3db9304c1f946095edc5ba1d0b2a60500cb1ceff branch plant-2d
+$ git status --porcelain -- (the step's files)
+ M docs/isolation.md
+ M docs/scenario-format.md
+ M docs/trace-format.md
+?? docs/evidence/T-11/block-t11-2d.sh
+?? docs/evidence/T-11/block-t11-6a.sh
+?? docs/evidence/T-11/build-t11.sh
+?? docs/evidence/T-11/step4/checks.sh
+?? docs/evidence/T-11/step4/guest_stand_in.py
+?? docs/evidence/T-11/step4/patch_4_docs.py
+?? docs/evidence/T-11/step4/patch_4_docs.txt
+?? docs/evidence/T-11/step4/sdp_stand_in.py
+?? docs/evidence/T-11/t11-run.sh
+?? docs/evidence/T-11/t11_autorun.sh
+?? docs/evidence/T-11/try-t11.sh
+?? target/tests/contract_probe.c
+?? target/tests/mono_ns.c
+?? target/tests/steer_probe.c
+$ sha256sum (each input; a missing file says so)
+4932230c41095e616f088fd6dc49f0e2009e716346934843d45484f2016ad87e  target/tests/steer_probe.c
+1b6be35796dde1ad38412afd5efde5c92afadb22f2afc50248a5cba8360865b0  target/tests/contract_probe.c
+a451020c8d04bad0d5e9d1fdea49c568cc54c2a47c5f54cff21ee441bd3a79f2  target/tests/mono_ns.c
+154c0a51bf73596fdf475c71dccef579ce56df36d56c7e57bb3614e566ca78ec  docs/scenario-format.md
+cbcfe77d63d30bae9dd9037aabfc19fa40c2c6657d204c9e88494465c6a232c0  docs/trace-format.md
+c3f7342aee1a362b1367585c37ee1063866878e402ef70e966ac99b6112a82cc  docs/isolation.md
+32b2660c13b2b6f388e0c8ebde9281107c659550b267aa14ea8c3922a6d53e97  docs/evidence/T-11/stop-4/patch_4_docs.py
+7dd384d2a6c22c81667c306eb7bb8bb3e4b18fb220a4cdce9047e29aa29ca9e4  docs/evidence/T-11/stop-4/patch_4b_docs.txt
+32b2660c13b2b6f388e0c8ebde9281107c659550b267aa14ea8c3922a6d53e97  docs/evidence/T-11/step4/patch_4_docs.py
+7dd384d2a6c22c81667c306eb7bb8bb3e4b18fb220a4cdce9047e29aa29ca9e4  docs/evidence/T-11/step4/patch_4_docs.txt
+23f0284eae7d9f7bff7a069e5d024b7fcab5b3cbf9ad57022f60fbedfb77312f  docs/evidence/T-11/stop-4/citations.py
+a16dd1140b526545a63433d91c8a0c9ab0cabda8c358b4379663e6b47b07d637  docs/evidence/T-11/build-t11.sh
+7ea27f7a754b109765f711ee8755cd9dd004c207067db5c523f475ce1c800baf  docs/evidence/T-11/t11_autorun.sh
+0a79a015e5b1ddce608d8d49a4f5ec3a076368da418ee5527536a8179414bc1d  docs/evidence/T-11/t11-run.sh
+028b9279886c33fabc8a77d86c7004652ec4da3178784c463370dcf181b4459f  docs/evidence/T-11/block-t11-2d.sh
+8d6016662a443cf795caeb6e7df208e871b839d12afa377ba4e06bac35e66e3d  docs/evidence/T-11/block-t11-6a.sh
+708c8a366903c91563ad309aa80ea5ecb5ab939bdc40a274018f6aaa05c42742  docs/evidence/T-11/try-t11.sh
+93b09395f24d7f30c69c419fb7e387ed601f0774543fad0ce5522e1291ca70f4  docs/evidence/T-11/step4/sdp_stand_in.py
+1117cd5d63ec2dc88700c2be9a934fdc70fe892c7508999461d91be6c28a6576  docs/evidence/T-11/step4/guest_stand_in.py
+28fcb5219a6db8c4d1ceeaa3aec6ba6ecae87c95bca893e43e4d607ab40441dc  docs/evidence/T-11/step4/checks.sh
+1e966d0b3f8388e941f52c5c7bef698d5b6c572a3e854bed1f4b49aeddebb54f  docs/evidence/T-11/compile-try.sh
+
+$ /usr/bin/diff -U0 docs/evidence/T-07b/t07b-run.sh docs/evidence/T-11/t11-run.sh
+--- docs/evidence/T-07b/t07b-run.sh	2026-12-03 10:26:13.352171144 -0500
++++ docs/evidence/T-11/t11-run.sh	2026-12-05 13:37:33.871260636 -0500
+@@ -2,15 +2,17 @@
+-# t07b-run.sh: throwaway, not product code (T-07b stop 3b; card scope 4; stop-3-design.md section (g) with R346). The
+-# `uses` file of docs/evidence/T-07b/block-t07b.sh: `bash docs/evidence/T-07b/t07b-run.sh t07bn|t07bt` boots that
+-# scratch image (~/t07b-scratch/stop3/image-<x>, made by docs/evidence/T-07b/build-t07b.sh) once, with the matrix's
+-# QEMU command line
+-# (host/qemu-run.sh's headless form, as the committed T-04d run records it in its commands.txt line 3:
+-# matrix-reference-20261119T175128Z), changing only the image's, pidfile's, serial log's and monitor socket's paths to
+-# this run's folder; before QEMU starts it prints the word diff of the two command lines (R223). It is T-07's
+-# docs/evidence/T-07/t07-run.sh with stop 3b's images, build record and folders, and three more checks of the build
+-# record (A2's a2_manifest=PASS line, the HAM configuration equal to the committed file's, and the image's staged
+-# configuration that one: R346's A5); like it, after the boot of the traced image (t07bt): each "=== CRASHLAB KDUMP"
+-# section of the serial log is cut into <run>/ktrace/<row>.kev (checked against its KTRACE line's size and SHA-256), and
+-# each .kev is decoded twice with the SDP's host traceprinter (`traceprinter -f <kev> -o <txt>`, as `make
+-# ktrace-decode` does), both passes required equal; that step needs QNX_HOST (the owner's shell with the SDP loaded,
+-# R237 Q3) and is recorded in <run>/ktrace/decode.txt.
+-# Run folder ~/t07b-scratch/stop3/runs/<x>-<UTC> (refused if it exists): image/ (copies of the three image files,
++# t11-run.sh: throwaway, not product code (T-11 step 4; docs/evidence/T-11/plan.md Q-P7, with R370). The `uses` file of
++# docs/evidence/T-11/block-t11-2d.sh and docs/evidence/T-11/block-t11-6a.sh. `bash docs/evidence/T-11/t11-run.sh X`
++# boots one scratch image made by docs/evidence/T-11/build-t11.sh once: X is t11-2d (~/t11-scratch/step4/image-t11-2d,
++# the lab image with T-11's autorun and fixtures) or m-<name> for Requirement 6.A's five matrix images (the lab's own
++# `make matrix` build of one controller, ~/t11-scratch/step4/clone-m-<name>/build/image; R370). Each boot uses the
++# matrix's QEMU command line (host/qemu-run.sh's headless form, as a committed run records it in its commands.txt
++# line 3: for t11-2d the T-04d run matrix-reference-20261119T175128Z, for m-<name> that controller's committed T-04b
++# run, the one build-t11.sh names), changing only the image's, pidfile's, serial log's and monitor socket's paths to
++# this run's folder, and for t11-2d the QEMU timeout to the plan's 3600 s (m-<name>: 1200 s, the matrix's own); before
++# QEMU starts it prints the word diff of the two command lines (R223). It is T-07b's docs/evidence/T-07b/t07b-run.sh
++# with T-11's images, build record and folders. Of its build-record checks it keeps build_t11=OK last and one
++# trial=SAME line, and adds that the record is of HEAD's commit; for t11-2d, that the image's staged autorun is
++# docs/evidence/T-11/t11_autorun.sh at HEAD, in one line (the 2D image runs no lab_test, starts no HAM and is not
++# traced); for m-<name>, that the record names the image's controller, its source as its committed run's blob and
++# locks/ktrace-matrix's rows, each in one line. After an m-<name> boot it cuts each KDUMP section into ktrace/<row>.kev
++# and decodes it twice with the SDP's traceprinter, as t07b-run.sh does (the SDP must be loaded; t11-2d needs none).
++# Run folder ~/t11-scratch/runs/<X>-<UTC> (R370; refused if it exists): image/ (copies of the three image files,
+@@ -18,5 +20,5 @@
+-# ktrace/ (traced images).
+-# Rules kept (CLAUDE.md): no stdin read (every child gets </dev/null); QEMU and traceprinter under `timeout`; QEMU
+-# stopped by the guest's power-off after DONE, then the monitor's quit, then a kill of the pid in its own pidfile, never
+-# pkill; no sleep option, no -icount; no GIT_* variable; no other QEMU running; free disk and memory checked; the home
+-# folder written as ~ (as data).
++# and for m-<name> ktrace/.
++# Rules kept (CLAUDE.md): no stdin read (every child gets </dev/null); QEMU under `timeout`; QEMU stopped by the guest's
++# power-off after DONE, then the monitor's quit, then a kill of the pid in its own pidfile, never pkill; no sleep
++# option, no -icount; no GIT_* variable; no other QEMU running; free disk and memory checked; the home folder written
++# as ~ (as data).
+@@ -24,2 +26,2 @@
+-S=$HOME/t07b-scratch/stop3
+-B=$S/records/build-t07b.txt
++S=$HOME/t11-scratch/step4
++B=$S/records/build-t11.txt
+@@ -26,0 +29 @@
++RUNS=$HOME/t11-scratch/runs
+@@ -28,2 +31 @@
+-CTL=reference
+-TMO=1200   # the matrix runs' own QEMU timeout (line 3 of both)
++AUTORUN=docs/evidence/T-11/t11_autorun.sh
+@@ -31,2 +33,2 @@
+-die() { echo "t07b-run: STOPPED: $*"; exit 1; }
+-say() { echo "t07b-run: $*"; }
++die() { echo "t11-run: STOPPED: $*"; exit 1; }
++say() { echo "t11-run: $*"; }
+@@ -44,2 +46,3 @@
+-[ $# = 1 ] && case $1 in t07bn|t07bt) true ;; *) false ;; esac \
+-  || die "usage: bash docs/evidence/T-07b/t07b-run.sh t07bn|t07bt"
++[ $# = 1 ] && case $1 in t11-2d|m-reference|m-logblock|m-contract-only-1|m-ai-patch-1|m-ai-patch-2) true ;;
++  *) false ;; esac \
++  || die "usage: bash docs/evidence/T-11/t11-run.sh t11-2d|m-reference|m-logblock|m-contract-only-1|m-ai-patch-1|m-ai-patch-2"
+@@ -47 +50,14 @@
+-[ -f docs/evidence/T-07b/t07b-run.sh ] && [ -f "$REF" ] || die "run me from the repository root"
++if [ "$N" = t11-2d ]; then
++  TMO=3600   # the plan's QEMU timeout for the 2D block's one boot (Q-P7)
++else
++  CTL=${N#m-}
++  TMO=1200   # the matrix runs' own QEMU timeout (line 3 of each committed run's commands.txt)
++  case $CTL in   # the controller's committed T-04b run (build-t11.sh's committed_run; the later one where two exist)
++    reference) REF=docs/evidence/T-04b/runs/matrix-reference-20261117T223046Z/commands.txt ;;
++    logblock) REF=docs/evidence/T-04b/runs/matrix-logblock-20261117T223608Z/commands.txt ;;
++    contract-only-1) REF=docs/evidence/T-04b/runs/matrix-contract-only-1-20261118T044640Z/commands.txt ;;
++    ai-patch-1) REF=docs/evidence/T-04b/runs/matrix-ai-patch-1-20261117T224649Z/commands.txt ;;
++    ai-patch-2) REF=docs/evidence/T-04b/runs/matrix-ai-patch-2-20261117T225154Z/commands.txt ;;
++  esac
++fi
++[ -f docs/evidence/T-11/t11-run.sh ] && [ -f "$REF" ] && [ -f "$AUTORUN" ] || die "run me from the repository root"
+@@ -50,9 +66,7 @@
+-[ -n "${QNX_HOST:-}" ] && [ -x "$QNX_HOST/usr/bin/traceprinter" ] || die "QNX_HOST is not set or has no traceprinter: load the SDP first (R237 Q3)"
+-TP=$QNX_HOST/usr/bin/traceprinter
+-[ -s "$B" ] || die "no build record ~/t07b-scratch/stop3/records/build-t07b.txt (run build-t07b.sh first)"
+-grep -qx 'build_t07b=OK' "$B" || die "the build record does not end with build_t07b=OK"
+-[ "$(tail -n 1 "$B")" = build_t07b=OK ] || die "build_t07b=OK is not the build record's last line"
+-[ "$(grep -c -x "${N}_ktrace_rows=none" "$B")" = 1 ] && [ "$(grep -c "^${N}_ktrace_rows=" "$B")" = 1 ] \
+-  || die "the build record does not name $N's lab_test ktrace rows (none) in one line"
+-[ "$(grep -c -x "${N}_controller=$CTL" "$B")" = 1 ] && [ "$(grep -c "^${N}_controller=" "$B")" = 1 ] \
+-  || die "the build record does not name $N's controller $CTL in one line"
++if [ "$N" != t11-2d ]; then
++  [ -n "${QNX_HOST:-}" ] && [ -x "$QNX_HOST/usr/bin/traceprinter" ] || die "QNX_HOST is not set or has no traceprinter: load the SDP first (R237 Q3)"
++  TP=$QNX_HOST/usr/bin/traceprinter
++fi
++[ -s "$B" ] || die "no build record ~/t11-scratch/step4/records/build-t11.txt (run build-t11.sh first)"
++grep -qx 'build_t11=OK' "$B" || die "the build record does not end with build_t11=OK"
++[ "$(tail -n 1 "$B")" = build_t11=OK ] || die "build_t11=OK is not the build record's last line"
+@@ -61,8 +75,14 @@
+-[ "$(grep -c -x 'a2_manifest=PASS' "$B")" = 1 ] && [ "$(grep -c '^a2_manifest=' "$B")" = 1 ] \
+-  || die "the build record has not one a2_manifest=PASS line (A2)"
+-cm=$(sed -n 's/^conf_manifest_sha256=\([0-9a-f]\{64\}\)$/\1/p' "$B")
+-[ "$(grep -c '^conf_' "$B")" = 2 ] && [ "$(printf '%s\n' "$cm" | grep -c -x '[0-9a-f]\{64\}')" = 1 ] \
+-  && [ "$(grep -c -x "conf_committed_sha256=$cm (target/image/ham.conf, the blob at the commit) conf_staged_sha256=$cm conf_equal=yes" "$B")" = 1 ] \
+-  || die "the build record does not show the HAM configuration equal to the committed file (R346's A5)"
+-[ "$(grep -c -x "${N}_conf_sha256=$cm" "$B")" = 1 ] && [ "$(grep -c "^${N}_conf_sha256=" "$B")" = 1 ] \
+-  || die "the build record does not show $N's staged HAM configuration as the committed one in one line"
++[ "$(grep -c -x "commit=$(git rev-parse HEAD)" "$B")" = 1 ] || die "the build record is not of HEAD's commit"
++if [ "$N" = t11-2d ]; then
++  ha=$(git show "HEAD:$AUTORUN" | sha256sum | cut -d' ' -f1)
++  [ "$(grep -c -x "${N}_staged_autorun_sha256=$ha" "$B")" = 1 ] && [ "$(grep -c "^${N}_staged_autorun_sha256=" "$B")" = 1 ] \
++    || die "the build record does not show $N's staged autorun as $AUTORUN at HEAD in one line"
++else
++  kr=$(git show HEAD:locks/ktrace-matrix)
++  [ "$(grep -c -x "${N}_ktrace_rows=$kr" "$B")" = 1 ] && [ "$(grep -c "^${N}_ktrace_rows=" "$B")" = 1 ] \
++    || die "the build record does not name $N's ktrace rows (locks/ktrace-matrix's) in one line"
++  [ "$(grep -c -x "${N}_controller=$CTL" "$B")" = 1 ] && [ "$(grep -c "^${N}_controller=" "$B")" = 1 ] \
++    || die "the build record does not name $N's controller $CTL in one line"
++  [ "$(grep -c -E "^${N}_src_blob=[0-9a-f]{40} .* equal=yes\$" "$B")" = 1 ] && [ "$(grep -c "^${N}_src_blob=" "$B")" = 1 ] \
++    || die "the build record does not show $N's controller source as its committed run's blob in one line"
++fi
+@@ -74,2 +94,2 @@
+-say "$N: free disk under ~/t07b-scratch/stop3: $((avail_kb / 1024 / 1024)) GiB; memory available: $((mem_kb / 1024 / 1024)) GiB"
+-[ "$avail_kb" -ge $((5 * 1024 * 1024)) ] || die "less than 5 GiB free under ~/t07b-scratch/stop3"
++say "$N: free disk under ~/t11-scratch/step4: $((avail_kb / 1024 / 1024)) GiB; memory available: $((mem_kb / 1024 / 1024)) GiB"
++[ "$avail_kb" -ge $((5 * 1024 * 1024)) ] || die "less than 5 GiB free under ~/t11-scratch/step4"
+@@ -84,2 +104,2 @@
+-mkdir -p -- "$S/runs"
+-RUN=$S/runs/$N-$(date -u +%Y%m%dT%H%M%SZ)
++mkdir -p -- "$RUNS"
++RUN=$RUNS/$N-$(date -u +%Y%m%dT%H%M%SZ)
+@@ -89 +109 @@
+-  echo "t07b-run: T-07b stop 3b run record"
++  echo "t11-run: T-11 step 4 block run record"
+@@ -94,2 +114,2 @@
+-  echo "t07b_run_sh_sha256=$(sha256sum docs/evidence/T-07b/t07b-run.sh | cut -d' ' -f1)"
+-  echo "traceprinter=$(tilde "$TP") sha256=$(sha256sum "$TP" | cut -d' ' -f1)"
++  echo "t11_run_sh_sha256=$(sha256sum docs/evidence/T-11/t11-run.sh | cut -d' ' -f1)"
++  [ "$N" = t11-2d ] || echo "traceprinter=$(tilde "$TP") sha256=$(sha256sum "$TP" | cut -d' ' -f1)"
+@@ -106 +126 @@
+-  echo "file $role ${RUN#"$S"/}/image/output/${1##*/} sha256=$got bytes=$(stat -c %s "$RUN/image/output/${1##*/}")" >> "$RUN/run.txt"
++  echo "file $role $(tilde "$RUN")/image/output/${1##*/} sha256=$got bytes=$(stat -c %s "$RUN/image/output/${1##*/}")" >> "$RUN/run.txt"
+@@ -122 +142 @@
+-say "$N: the $CTL matrix run's QEMU line ($REF line 3) against this run's, word diff (R223):"
++say "$N: the reference matrix run's QEMU line ($REF line 3) against this run's, word diff (R223):"
+@@ -166 +186 @@
+-if [ "$N" = t07bt ]; then
++if [ "$N" != t11-2d ]; then
+@@ -206 +226 @@
+-say "$N: the readout (the builder, in the sandbox, after the block): python3 -I -B docs/evidence/T-07b/stop3/readout.py --rev <commit> --run $(tilde "$RUN") --run <the other boot's run folder>"
++say "$N: the readout comes after the block, in the builder's sandbox, from this run folder's serial.log and run.txt"
+exit=1
+
+$ /usr/bin/diff -U0 docs/evidence/T-07b/block-t07b.sh docs/evidence/T-11/block-t11-2d.sh
+--- docs/evidence/T-07b/block-t07b.sh	2026-12-03 10:56:14.491552895 -0500
++++ docs/evidence/T-11/block-t11-2d.sh	2026-12-05 13:37:33.883930854 -0500
+@@ -2,23 +2,21 @@
+-# block: T-07b stop 3b, the owner's two boots (throwaway, not product code; card scope 4; stop-3-design.md section (g)
+-# with R346). Run from the repository root, outside the sandbox (QEMU's monitor socket), in the Ubuntu terminal app (no
+-# GIT_* variables) with the SDP loaded (the traced boot's kernel trace is decoded with its traceprinter, R237 Q3) and
+-# Docker Desktop quit, by tools/loop/run-block.sh once the lead lists this file's SHA-256 in _lead/APPROVED.txt, as the
+-# second half of the owner's one command (R317 item 2): `bash docs/evidence/T-07b/build-t07b.sh HEAD &&
+-# tools/loop/run-block.sh docs/evidence/T-07b/block-t07b.sh`. It boots the two scratch images made by
+-# docs/evidence/T-07b/build-t07b.sh, two virtual CPUs each, with the enforcing policy and HAM staged:
+-#   t07bn (normal, nothing traced): lab_test's M1-M5 in the new form first (no HAM), then ham_setup start, the F8 rows
+-#     f8a, f8b, f8c (F8 at 120, 150, 180, the reference controller, E3's ticks) and the refusal rows f8x2 (F8 at 150
+-#     with --fault F2 --at-tick 150: the runner refuses, exit 2) and f8v4 (F8's key in a version-4 file: the runner's
+-#     reader refuses, exit 2), then ham_setup stop;
+-#   t07bt (traced): ham_setup start, the F8 row f8t (F8 at 150, tracelogger at priority 34, R329 Q-L4 (b)), then
+-#     ham_setup stop.
+-# Each boot goes through docs/evidence/T-07b/t07b-run.sh (which checks its image against the build record, refuses a
+-# record that is not build_t07b=OK with trial=SAME, a2_manifest=PASS and the HAM configuration equal to the committed
+-# file's, and decodes the traced row twice). Both boots run even if the first failed; the block exits 0 only if both
+-# did. Nothing is built here and nothing is deleted. The run folders are ~/t07b-scratch/stop3/runs/<x>-<UTC>; the
+-# readout (A5, R346) comes after, in the builder's sandbox. Each boot's QEMU runs under timeout 1200 s (the matrix
+-# run's own). Expected times, UNVERIFIED for these rows: T-07's three boots took 2 min 7 s, 10 min 11 s and 7 min 57 s
+-# from start_utc to end_utc (docs/evidence/T-07/readout/readcheck.txt lines 25, 46 and 65). The block's timeout allows
+-# for both boots taking their whole QEMU timeout and the decode.
+-# timeout: 3600
+-# uses: docs/evidence/T-07b/t07b-run.sh 434459c1290cf43b262e207487438fa9a8c98cb3a343ee03ae49fb1c3af5ca04
++# block: T-11, the first 2D runs on QNX (throwaway, not product code; R365 item 5, R366 items 7 and 12, R369 item 1;
++# docs/evidence/T-11/plan.md, "Block block-t11-2d.sh"). Run from the repository root, outside the sandbox (QEMU's
++# monitor socket), in the Ubuntu terminal app (no GIT_* variables) with Docker Desktop quit, by tools/loop/run-block.sh
++# once the lead lists this file's SHA-256 in _lead/APPROVED.txt, after the owner's build of the scratch images:
++# `bash docs/evidence/T-11/build-t11.sh HEAD` (SDP loaded, MAKEFLAGS unset), then, in that shell,
++# `tools/loop/run-block.sh docs/evidence/T-11/block-t11-2d.sh` (it needs no SDP; docs/evidence/T-11/block-t11-6a.sh
++# follows, in the same shell). It boots the scratch image t11-2d made by
++# docs/evidence/T-11/build-t11.sh once (two virtual CPUs, 1 GiB, TCG, the enforcing lab policy with T-11's part, no
++# kernel trace), through docs/evidence/T-11/t11-run.sh, which checks the image against the build record and refuses a
++# record that is not build_t11=OK with trial=SAME. The image's autorun (docs/evidence/T-11/t11_autorun.sh) runs the
++# rows a-ref, a-stp, c-ref, c-stp, t-ref, t-stp (fixtures2d's d-aisle, d-contact, d-turn with reference and
++# steer_probe), p-2d, p-1d5, p-4 (contract_probe, R366 item 7) and long (fixtures-t11/d-long.scn with reference,
++# sampled by pidin every 5 s, its trace printed between two mono_ns lines: D8.2's measurement, in emulation). Nothing
++# is built here and nothing is deleted. The run folder is ~/t11-scratch/runs/t11-2d-<UTC> (R370); the readout comes
++# after, in the builder's sandbox. QEMU runs under timeout 3600 s (the plan's). Expected time, UNVERIFIED: about
++# 12 000 ticks of rows and long's 60 000 ticks of 10 ms (at least 12 min of guest time) plus the boot and about 24 MB
++# of trace text on the serial port; T-07's traced boot printed four kernel-trace dumps of about 5.2 MB each (od text,
++# about 3.2 times that) with its rows in 10 min 11 s (docs/evidence/T-07/readout/readcheck.txt lines 37-40 and 46).
++# The block's timeout allows for QEMU's whole timeout and the image copies.
++# timeout: 4000
++# uses: docs/evidence/T-11/t11-run.sh 0a79a015e5b1ddce608d8d49a4f5ec3a076368da418ee5527536a8179414bc1d
+@@ -26,2 +24,2 @@
+-say() { echo "block-t07b: $*"; }
+-stop() { echo "block-t07b: STOPPED: $*"; exit 1; }
++say() { echo "block-t11-2d: $*"; }
++stop() { echo "block-t11-2d: STOPPED: $*"; exit 1; }
+@@ -29 +27 @@
+-[ -f docs/evidence/T-07b/block-t07b.sh ] || stop "run me from the repository root"
++[ -f docs/evidence/T-11/block-t11-2d.sh ] || stop "run me from the repository root"
+@@ -33 +31 @@
+-bash docs/evidence/T-07b/t07b-run.sh t07bn
++bash docs/evidence/T-11/t11-run.sh t11-2d
+@@ -35,5 +33,3 @@
+-bash docs/evidence/T-07b/t07b-run.sh t07bt
+-rc_2=$?
+-echo "== block-t07b summary: t07b-run 1:t07bn exit=$rc_1 2:t07bt exit=$rc_2"
+-echo "== block-t07b end"
+-[ "$rc_1" = 0 ] && [ "$rc_2" = 0 ]
++echo "== block-t11-2d summary: t11-run 1:t11-2d exit=$rc_1"
++echo "== block-t11-2d end"
++[ "$rc_1" = 0 ]
+exit=1
+
+$ /usr/bin/diff -U0 docs/evidence/T-07b/block-t07b.sh docs/evidence/T-11/block-t11-6a.sh
+--- docs/evidence/T-07b/block-t07b.sh	2026-12-03 10:56:14.491552895 -0500
++++ docs/evidence/T-11/block-t11-6a.sh	2026-12-05 13:37:33.884120265 -0500
+@@ -2,23 +2,20 @@
+-# block: T-07b stop 3b, the owner's two boots (throwaway, not product code; card scope 4; stop-3-design.md section (g)
+-# with R346). Run from the repository root, outside the sandbox (QEMU's monitor socket), in the Ubuntu terminal app (no
+-# GIT_* variables) with the SDP loaded (the traced boot's kernel trace is decoded with its traceprinter, R237 Q3) and
+-# Docker Desktop quit, by tools/loop/run-block.sh once the lead lists this file's SHA-256 in _lead/APPROVED.txt, as the
+-# second half of the owner's one command (R317 item 2): `bash docs/evidence/T-07b/build-t07b.sh HEAD &&
+-# tools/loop/run-block.sh docs/evidence/T-07b/block-t07b.sh`. It boots the two scratch images made by
+-# docs/evidence/T-07b/build-t07b.sh, two virtual CPUs each, with the enforcing policy and HAM staged:
+-#   t07bn (normal, nothing traced): lab_test's M1-M5 in the new form first (no HAM), then ham_setup start, the F8 rows
+-#     f8a, f8b, f8c (F8 at 120, 150, 180, the reference controller, E3's ticks) and the refusal rows f8x2 (F8 at 150
+-#     with --fault F2 --at-tick 150: the runner refuses, exit 2) and f8v4 (F8's key in a version-4 file: the runner's
+-#     reader refuses, exit 2), then ham_setup stop;
+-#   t07bt (traced): ham_setup start, the F8 row f8t (F8 at 150, tracelogger at priority 34, R329 Q-L4 (b)), then
+-#     ham_setup stop.
+-# Each boot goes through docs/evidence/T-07b/t07b-run.sh (which checks its image against the build record, refuses a
+-# record that is not build_t07b=OK with trial=SAME, a2_manifest=PASS and the HAM configuration equal to the committed
+-# file's, and decodes the traced row twice). Both boots run even if the first failed; the block exits 0 only if both
+-# did. Nothing is built here and nothing is deleted. The run folders are ~/t07b-scratch/stop3/runs/<x>-<UTC>; the
+-# readout (A5, R346) comes after, in the builder's sandbox. Each boot's QEMU runs under timeout 1200 s (the matrix
+-# run's own). Expected times, UNVERIFIED for these rows: T-07's three boots took 2 min 7 s, 10 min 11 s and 7 min 57 s
+-# from start_utc to end_utc (docs/evidence/T-07/readout/readcheck.txt lines 25, 46 and 65). The block's timeout allows
+-# for both boots taking their whole QEMU timeout and the decode.
+-# timeout: 3600
+-# uses: docs/evidence/T-07b/t07b-run.sh 434459c1290cf43b262e207487438fa9a8c98cb3a343ee03ae49fb1c3af5ca04
++# block: T-11, Requirement 6.A's runs (throwaway, not product code; R365 item 5; docs/evidence/T-11/plan.md, "Block
++# block-t11-6a.sh", as R370 rules it: option (a) of docs/evidence/T-11/stop-4b.md). Run from the repository root,
++# outside the sandbox (QEMU's monitor socket), in the Ubuntu terminal app (no GIT_* variables) with the SDP loaded (the
++# traced row's kernel trace is decoded with its traceprinter, R237 Q3) and Docker Desktop quit, by
++# tools/loop/run-block.sh once the lead lists this file's SHA-256 in _lead/APPROVED.txt, after the owner's build
++# `bash docs/evidence/T-11/build-t11.sh HEAD`. It boots the five matrix images that build made, each the lab's own
++# `make matrix` build of one controller at the commit (`make target`, `make matrix-ctl CTRL=<c> NAME=<n>`, `make image
++# PROFILE=matrix`, unchanged): m-reference, m-logblock, m-contract-only-1, m-ai-patch-1 and m-ai-patch-2, in that order,
++# each once (two virtual CPUs, 1 GiB, TCG, the enforcing lab policy), through docs/evidence/T-11/t11-run.sh, which
++# checks the image against the build record, prints the word diff of its QEMU line against its controller's committed
++# T-04b run's (R223), and after the boot cuts M5's kernel trace from the serial log and decodes it twice. Each image's
++# own autorun (target/image/autorun.sh's matrix case) runs lab_test's rows M1-M5 on the committed fixtures, M5 traced as
++# locks/ktrace-matrix says. Every boot runs even if one failed; the block exits 0 only if all five did. Nothing is
++# built here and nothing is deleted. The run folders are ~/t11-scratch/runs/m-<name>-<UTC> (R370); the readout comes
++# after, in the builder's sandbox (no verdict: the plant lines beside the committed runs', R365 item 5; T-12 judges).
++# Each QEMU runs under timeout 1200 s (the matrix runs' own). Expected times, UNVERIFIED at this commit: T-04b's matrix
++# boots took minutes (docs/evidence/T-04b/runs/*/result.txt). The block's timeout is the plan's 7800 s: five QEMU
++# timeouts and the decodes.
++# timeout: 7800
++# uses: docs/evidence/T-11/t11-run.sh 0a79a015e5b1ddce608d8d49a4f5ec3a076368da418ee5527536a8179414bc1d
+@@ -26,2 +23,2 @@
+-say() { echo "block-t07b: $*"; }
+-stop() { echo "block-t07b: STOPPED: $*"; exit 1; }
++say() { echo "block-t11-6a: $*"; }
++stop() { echo "block-t11-6a: STOPPED: $*"; exit 1; }
+@@ -29 +26 @@
+-[ -f docs/evidence/T-07b/block-t07b.sh ] || stop "run me from the repository root"
++[ -f docs/evidence/T-11/block-t11-6a.sh ] || stop "run me from the repository root"
+@@ -33 +30 @@
+-bash docs/evidence/T-07b/t07b-run.sh t07bn
++bash docs/evidence/T-11/t11-run.sh m-reference
+@@ -35 +32 @@
+-bash docs/evidence/T-07b/t07b-run.sh t07bt
++bash docs/evidence/T-11/t11-run.sh m-logblock
+@@ -37,3 +34,9 @@
+-echo "== block-t07b summary: t07b-run 1:t07bn exit=$rc_1 2:t07bt exit=$rc_2"
+-echo "== block-t07b end"
+-[ "$rc_1" = 0 ] && [ "$rc_2" = 0 ]
++bash docs/evidence/T-11/t11-run.sh m-contract-only-1
++rc_3=$?
++bash docs/evidence/T-11/t11-run.sh m-ai-patch-1
++rc_4=$?
++bash docs/evidence/T-11/t11-run.sh m-ai-patch-2
++rc_5=$?
++echo "== block-t11-6a summary: t11-run 1:m-reference exit=$rc_1 2:m-logblock exit=$rc_2 3:m-contract-only-1 exit=$rc_3 4:m-ai-patch-1 exit=$rc_4 5:m-ai-patch-2 exit=$rc_5"
++echo "== block-t11-6a end"
++[ "$rc_1" = 0 ] && [ "$rc_2" = 0 ] && [ "$rc_3" = 0 ] && [ "$rc_4" = 0 ] && [ "$rc_5" = 0 ]
+exit=1
+
+$ /usr/bin/diff -U0 docs/evidence/T-07b/build-t07b.sh docs/evidence/T-11/build-t11.sh
+--- docs/evidence/T-07b/build-t07b.sh	2026-12-03 10:24:46.348241004 -0500
++++ docs/evidence/T-11/build-t11.sh	2026-12-05 13:37:33.869390132 -0500
+@@ -2,18 +2,21 @@
+-# build-t07b.sh: throwaway, not product code (T-07b stop 3b; card scope 4; docs/evidence/T-07b/stop-3-design.md section
+-# (g) with R346). The owner's one build before stop 3b's block (R317 item 2), in the Ubuntu terminal app (not VS Code's:
+-# R43), from the repository root, with the SDP loaded (`. ~/qnx800/qnxsdp-env.sh`), MAKEFLAGS unset (`unset MAKEFLAGS`:
+-# qnxsdp-env.sh sets it, R301), Docker Desktop quit, and the repository clean at the stop's commit:
+-#   bash docs/evidence/T-07b/build-t07b.sh HEAD && tools/loop/run-block.sh docs/evidence/T-07b/block-t07b.sh
+-# It is T-07's docs/evidence/T-07/build-t07.sh with stop 3b's inputs: the same clone, lab build (now staging HAM, its
+-# configuration, ham_setup and ham_launch, T-07b M3), unchanged-image trial (its function trial_of, byte for byte:
+-# S-02's build-q4b.sh lines 269-445) and image steps; stop 3b's are the row driver stop3/f8_rows.c, the autorun
+-# stop3/f8_autorun.sh, the row lists stop3/rows/<image>.txt, the four scenarios stop3/scn/*.scn and the two images
+-# t07bn and t07bt, and two more checks of the clone's manifest: A2 (its HAM hashes against lines 51, 53 and 47 of
+-# docs/evidence/T-07b/ham-install-20261201.txt) and the HAM configuration's hash against the committed
+-# target/image/ham.conf (R346's A5). It never changes the repository and starts no QEMU. Everything goes under
+-# ~/t07b-scratch/stop3/ (refused if it exists):
+-#   clone-ref/    a git clone of this repository at <commit>, built as `make matrix` builds before its QEMU run
+-#                 (Makefile, matrix: make target, make matrix-ctl, make image PROFILE=matrix), unchanged, for
+-#                 target/controllers/reference.c NAME=reference; at this commit the matrix image stages simd, runner,
+-#                 lab_test, hog, ham_setup, ham_launch and reference, HAM's three SDP files in stage/ham/ and the HAM
+-#                 configuration as stage/ham.conf
++# build-t11.sh: throwaway, not product code (T-11 step 4; docs/evidence/T-11/plan.md, "Block block-t11-2d.sh" and
++# "Block block-t11-6a.sh"; R365 item 5, R366 items 7 and 12, R369 item 1, R370). The owner's build of both blocks'
++# scratch images, in the Ubuntu terminal app (not VS Code's: R43), from the repository root, with the SDP loaded
++# (`. ~/qnx800/qnxsdp-env.sh`), MAKEFLAGS unset (`unset MAKEFLAGS`: qnxsdp-env.sh sets it, R301), Docker Desktop quit,
++# and the repository clean at the commit:
++#   bash docs/evidence/T-11/build-t11.sh HEAD
++# then, once the lead lists the two blocks, in the same shell (the 6.A block decodes M5's kernel trace with the SDP's
++# traceprinter; the 2D block needs no SDP), `tools/loop/run-block.sh docs/evidence/T-11/block-t11-2d.sh` and then
++# `tools/loop/run-block.sh docs/evidence/T-11/block-t11-6a.sh`.
++# It is T-07b's docs/evidence/T-07b/build-t07b.sh with T-11's inputs: the same clone, unchanged-image trial (its
++# function trial_of, byte for byte: S-02's build-q4b.sh lines 269-445) and image steps, on the lab profile's build
++# (`make target`, `make image PROFILE=lab`: the image the plan names, with every program of the build in stage/bin,
++# steer_probe, contract_probe and mono_ns among them, and the policy with T-11's part); T-11's changes to the image
++# are the autorun docs/evidence/T-11/t11_autorun.sh and the scenarios target/tests/fixtures2d/*.scn (T-17's four) and
++# target/tests/fixtures-t11/*.scn (R369 item 1), staged in folders of those names, where the autorun's rows read them
++# (fixtures/s1.scn, which p-4 reads, is the lab image's own). There is no row driver to build and no HAM check (no T-11
++# row starts HAM). Then, for the 6.A block (R370), the five matrix images, each the lab's own build: `make matrix`'s
++# three build steps in a clone of its own, unchanged. It never changes the repository and starts no QEMU. Everything
++# goes under ~/t11-scratch/step4/ (refused if it exists):
++#   clone-ref/    a git clone of this repository at <commit>, built as the plan's step 5 builds it (make target,
++#                 make image PROFILE=lab), unchanged
+@@ -21 +24 @@
+-#                 trial_of, byte for byte: the scratch images are trusted only after a rebuild of the unchanged image
++#                 trial_of, byte for byte: the scratch image is trusted only after a rebuild of the unchanged image
+@@ -23,15 +26,16 @@
+-#   driver/f8_rows  docs/evidence/T-07b/stop3/f8_rows.c, by the clone manifest's qcc command line for lab programs
+-#   image-t07bn/, image-t07bt/  each a copy of the clone's image folder with output/ removed and exactly these
+-#                 changes: stage/ktrace-rows = none (lab_test traces no M row; f8_rows traces its own rows);
+-#                 stage/autorun.sh = docs/evidence/T-07b/stop3/f8_autorun.sh; stage/bin/f8_rows added; stage/f8/ added
+-#                 (image: the image's name; run-matrix: yes for t07bn, no for t07bt; rows.txt: its row list,
+-#                 docs/evidence/T-07b/stop3/rows/<image>.txt; the four scenarios docs/evidence/T-07b/stop3/scn/*.scn);
+-#                 local/snippets/data_files.custom gaining the lines that put them on the disk; then mkqnximage with the
+-#                 clone manifest's own command line
+-#   records/build-t07b.txt  the record: every command line, every input's and output's SHA-256 and size
+-#                 ("file <role> <path under ~/t07b-scratch/stop3> sha256=<hex> bytes=<n>"), the tool versions, the A2
+-#                 and configuration lines, the trial's lines, trial=SAME or trial=DIFFERS, and build_t07b=OK last
+-#   records/clone-ref-deploy-manifest.txt  a copy of the clone's manifest (stop 3b's readout reads it)
+-# Steps stop at the first failure ("build_t07b=STOPPED ..." in the record). Each make, qcc, mkqnximage and dumpifs runs
+-# with an environment built for it (env -i plus the SDP's variables: CLAUDE.md, T-01e); make is the SDP's, by its full
+-# path (R270); no make is run with -n.
++#   image-t11-2d/ a copy of the clone's image folder with output/ removed and exactly these changes:
++#                 stage/autorun.sh = docs/evidence/T-11/t11_autorun.sh; stage/fixtures2d/ and stage/fixtures-t11/ added
++#                 (the committed scenarios); local/snippets/data_files.custom gaining the lines that put them on the
++#                 disk; then mkqnximage with the clone manifest's own command line
++#   records/build-t11.txt  the record: every command line, every input's and output's SHA-256 and size
++#                 ("file <role> <path under ~/t11-scratch/step4> sha256=<hex> bytes=<n>"), the tool versions, the
++#                 policy's lines, the trial's lines, trial=SAME or trial=DIFFERS, and build_t11=OK last
++#   records/clone-ref-deploy-manifest.txt  a copy of the clone's manifest (the readout reads it)
++#   clone-m-<name>/  for each of Requirement 6.A's five controllers (reference, logblock, contract-only-1, ai-patch-1,
++#                 ai-patch-2), a git clone at <commit> built by make target, make matrix-ctl CTRL=<c> NAME=<name> and
++#                 make image PROFILE=matrix, unchanged, with CTRL and NAME as the controller's committed T-04b run's
++#                 manifest records them and the source's blob equal to that run's matrix_ctl_src_blob (R370); its
++#                 manifest copied to records/clone-m-<name>-deploy-manifest.txt and its lines in the record
++# Steps stop at the first failure ("build_t11=STOPPED ..." in the record). Each make and mkqnximage runs with an
++# environment built for it (env -i plus the SDP's variables: CLAUDE.md, T-01e); make is the SDP's, by its full path
++# (R270); no make is run with -n.
+@@ -39 +43 @@
+-S=$HOME/t07b-scratch/stop3
++S=$HOME/t11-scratch/step4
+@@ -41 +45 @@
+-MREC=$R/build-t07b.txt
++MREC=$R/build-t11.txt
+@@ -43 +47 @@
+-LM=$R/build-t07b-logs
++LM=$R/build-t11-logs
+@@ -45 +48,0 @@
+-O=$S/driver
+@@ -47,10 +50,24 @@
+-E=docs/evidence/T-07b
+-DRV_SRC=$E/stop3/f8_rows.c
+-AUTORUN_SRC=$E/stop3/f8_autorun.sh
+-HAMREC=$E/ham-install-20261201.txt
+-CONF_SRC=target/image/ham.conf
+-SCNS="f8-120 f8-150 f8-180 f8v4-150"
+-IMAGES="t07bn t07bt"
+-NAME=reference
+-CTRL=target/controllers/reference.c
+-say() { echo "build-t07b: $*"; }
++E=docs/evidence/T-11
++AUTORUN_SRC=$E/t11_autorun.sh
++POLICY_SRC=target/secpol/lab-policy.txt
++T11_LINE='allow_attach default { /dev/sim/scan };'
++F2D="d-aisle d-contact d-max d-turn"
++FT11="d-long v5-1d"
++PROGS="simd runner reference steer_probe contract_probe mono_ns"
++x=t11-2d
++# Requirement 6.A's five controllers (R365 item 5; plan.md section 0), NAME:CTRL as their committed T-04b runs'
++# manifests record them, and the committed run whose manifest's matrix_ctl_src_blob each rebuild must equal
++MATRIX="reference:target/controllers/reference.c logblock:target/controllers/logblock.c
++contract-only-1:docs/evidence/T-04b/contract-only-1/agent/controller.c ai-patch-1:docs/evidence/T-04b/ai-patch-1/agent/plain.c
++ai-patch-2:docs/evidence/T-04b/ai-patch-2/agent/plain.c"
++committed_run() {   # committed_run NAME: the committed T-04b matrix run (the later one where two exist)
++  case $1 in
++    reference) echo docs/evidence/T-04b/runs/matrix-reference-20261117T223046Z ;;
++    logblock) echo docs/evidence/T-04b/runs/matrix-logblock-20261117T223608Z ;;
++    contract-only-1) echo docs/evidence/T-04b/runs/matrix-contract-only-1-20261118T044640Z ;;
++    ai-patch-1) echo docs/evidence/T-04b/runs/matrix-ai-patch-1-20261117T224649Z ;;
++    ai-patch-2) echo docs/evidence/T-04b/runs/matrix-ai-patch-2-20261117T225154Z ;;
++    *) return 1 ;;
++  esac
++}
++say() { echo "build-t11: $*"; }
+@@ -59,3 +76,3 @@
+-  echo "build-t07b: STOPPED: $*"
+-  if [ -f "$REC" ] && [ "$REC" != "$MREC" ]; then rec "build_t07b=STOPPED $*"; fi
+-  if [ -f "$MREC" ]; then printf '%s\n' "build_t07b=STOPPED $*" >> "$MREC"; fi
++  echo "build-t11: STOPPED: $*"
++  if [ -f "$REC" ] && [ "$REC" != "$MREC" ]; then rec "build_t11=STOPPED $*"; fi
++  if [ -f "$MREC" ]; then printf '%s\n' "build_t11=STOPPED $*" >> "$MREC"; fi
+@@ -71 +88 @@
+-filerec() {   # filerec ROLE PATH: one "file" line (PATH under ~/t07b-scratch/stop3)
++filerec() {   # filerec ROLE PATH: one "file" line (PATH under ~/t11-scratch/step4)
+@@ -130,12 +146,0 @@
+-# A2: the SHA-256 on line LINE of the owner's HAM record if that line names a path ending with SUFFIX (the record's
+-# lines name the owner's own path, written ~/ or /; only the part from /target/qnx/ on is compared, so no home path is
+-# written). build-e3b.sh's reader, the same text.
+-hamline() {   # hamline LINE SUFFIX: the SHA-256 on the record's line LINE if that line ends with SUFFIX; else status 1
+-  python3 -I -c 'import re, sys
+-lines = open(sys.argv[1], encoding="utf-8").read().split("\n")
+-n, suffix = int(sys.argv[2]), sys.argv[3]
+-m = re.fullmatch(r"([0-9a-f]{64})  (~?/\S+)", lines[n - 1]) if 0 < n <= len(lines) else None
+-if m is None or not m.group(2).endswith(suffix):
+-    sys.exit(1)
+-print(m.group(1))' "$HAMREC" "$1" "$2"
+-}
+@@ -144 +149 @@
+-[ -f docs/evidence/T-07b/build-t07b.sh ] && [ -f Makefile ] || stop "run me from the repository root"
++[ -f docs/evidence/T-11/build-t11.sh ] && [ -f Makefile ] || stop "run me from the repository root"
+@@ -146 +151 @@
+-[ $# = 1 ] || stop "usage: bash docs/evidence/T-07b/build-t07b.sh <commit>"
++[ $# = 1 ] || stop "usage: bash docs/evidence/T-11/build-t11.sh <commit>"
+@@ -148 +153 @@
+-[ "$full" = "$("$GITB" rev-parse HEAD)" ] || stop "the commit must be HEAD (the stop's commit)"
++[ "$full" = "$("$GITB" rev-parse HEAD)" ] || stop "the commit must be HEAD (the step's commit)"
+@@ -164,2 +169,2 @@
+-for f in "$CTRL" target/runner/hog.c target/runner/ham_setup.c target/runner/ham_launch.c "$CONF_SRC" "$HAMREC" \
+-         "$DRV_SRC" "$AUTORUN_SRC" "$E/stop3/rows/t07bn.txt" "$E/stop3/rows/t07bt.txt"; do
++for f in "$AUTORUN_SRC" "$POLICY_SRC" target/tests/steer_probe.c target/tests/contract_probe.c target/tests/mono_ns.c \
++         target/tests/fixtures/s1.scn; do
+@@ -168,2 +173,2 @@
+-for s in $SCNS; do
+-  f=$E/stop3/scn/$s.scn
++for s in $F2D; do
++  f=target/tests/fixtures2d/$s.scn
+@@ -171,0 +177,18 @@
++for s in $FT11; do
++  f=target/tests/fixtures-t11/$s.scn
++  [ "$("$GITB" ls-files -- "$f")" = "$f" ] && [ -s "$f" ] || stop "$f is not tracked at HEAD (or is empty)"
++done
++for spec in $MATRIX; do
++  n=${spec%%:*}
++  c=${spec#*:}
++  m=$(committed_run "$n")/deploy-manifest.txt
++  for f in "$c" "$m" locks/ktrace-matrix; do
++    [ "$("$GITB" ls-files -- "$f")" = "$f" ] && [ -s "$f" ] || stop "$f is not tracked at HEAD (or is empty)"
++  done
++  [ "$(grep -c "^matrix_ctl_name=$n\$" "$m")" = 1 ] && [ "$(grep -c "^matrix_ctl_src=$c\$" "$m")" = 1 ] \
++    || stop "$m does not name the controller $n built from $c"
++done
++[ "$("$GITB" ls-files -- 'target/tests/fixtures2d/*.scn' | wc -l)" = 4 ] \
++  || stop "target/tests/fixtures2d does not hold T-17's four scenarios"
++[ "$("$GITB" ls-files -- target/tests/fixtures-t11 | wc -l)" = 2 ] || stop "target/tests/fixtures-t11 is not two files"
++[ "$(tail -n 1 "$POLICY_SRC")" = "$T11_LINE" ] || stop "$POLICY_SRC's last line is not T-11's part's statement"
+@@ -173,2 +196,2 @@
+-mkdir -p -- "$HOME/t07b-scratch"
+-avail_kb=$(df -Pk "$HOME/t07b-scratch" | awk 'NR == 2 {print $4}')
++mkdir -p -- "$HOME/t11-scratch"
++avail_kb=$(df -Pk "$HOME/t11-scratch" | awk 'NR == 2 {print $4}')
+@@ -176 +199 @@
+-[ "$avail_kb" -ge $((10 * 1024 * 1024)) ] || stop "less than 10 GiB free under ~/t07b-scratch"
++[ "$avail_kb" -ge $((10 * 1024 * 1024)) ] || stop "less than 10 GiB free under ~/t11-scratch"
+@@ -187 +210 @@
+-rec "build-t07b: T-07b stop 3b owner build, F8 in the lab (no QEMU); started $(date -u +%Y-%m-%dT%H:%M:%SZ)"
++rec "build-t11: T-11 step 4 owner build, the 2D block's scratch image (no QEMU); started $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+@@ -189 +212 @@
+-rec "script_sha256=$(sha256sum docs/evidence/T-07b/build-t07b.sh | cut -d' ' -f1)"
++rec "script_sha256=$(sha256sum docs/evidence/T-11/build-t11.sh | cut -d' ' -f1)"
+@@ -197 +219,0 @@
+-rec "a2_record=$HAMREC sha256=$(sha256sum "$HAMREC" | cut -d' ' -f1)"
+@@ -209,2 +231,2 @@
+-# ---- 2. the lab's own build of the clone's matrix image, unchanged (make matrix's three build steps)
+-say "2. make target, make matrix-ctl CTRL=$CTRL NAME=$NAME, make image PROFILE=matrix (clone-$k)"
++# ---- 2. the lab's own build of the clone's lab image, unchanged (the plan's step 5 builds)
++say "2. make target, make image PROFILE=lab (clone-$k)"
+@@ -212,2 +234 @@
+-run_in "$C" "make-matrix-ctl-$k" sdp "$MAKE_SDP" matrix-ctl "CTRL=$CTRL" "NAME=$NAME"
+-run_in "$C" "make-image-$k" sdp "$MAKE_SDP" image PROFILE=matrix
++run_in "$C" "make-image-$k" sdp "$MAKE_SDP" image PROFILE=lab
+@@ -227,4 +248,2 @@
+-[ "$(grep -c '^profile=matrix$' "$M")" = 1 ] || stop "clone-$k's manifest is not profile=matrix"
+-v=$(manline "$M" matrix_ctl_name) && [ "$v" = "$NAME" ] || stop "clone-$k's manifest does not name the controller $NAME"
+-v=$(manline "$M" matrix_ctl_src) && [ "$v" = "$CTRL" ] || stop "clone-$k's manifest's controller source is not $CTRL"
+-for b in simd runner lab_test hog ham_setup ham_launch "$NAME"; do
++[ "$(grep -c '^profile=lab$' "$M")" = 1 ] || stop "clone-$k's manifest is not profile=lab"
++for b in $PROGS; do
+@@ -234,2 +253,4 @@
+-kt=$(manline "$M" ktrace_rows) || stop "clone-$k's manifest has no single ktrace_rows line"
+-rec "clone_${k}_ktrace_rows=$kt (data: locks/ktrace-matrix's rows in the lab's own matrix image; stop 3b's images replace them with none)"
++for f in autorun.sh policy.txt fixtures/s1.scn; do
++  h=$(manhash "$M" "stage/$f") || stop "clone-$k's manifest has no single stage/$f line"
++  rec "manifest_stage_$f=$h"
++done
+@@ -244,0 +266,2 @@
++printf '%s\n' "${margs[@]}" | grep -qx -- '--secpol=secure' \
++  || stop "clone-$k's mkqnximage_cmd does not enforce the policy (--secpol=secure)"
+@@ -248,13 +270,0 @@
+-[ "$(grep -c '^qcc_flags=' "$M")" = 1 ] || stop "clone-ref's manifest has no single qcc_flags line"
+-read -r -a qflags <<< "$(sed -n 's/^qcc_flags=//p' "$M")"
+-qcc_args=()
+-for w in "${qflags[@]}"; do
+-  if [ "$w" = "-ffile-prefix-map=<repo>=." ]; then
+-    qcc_args+=("-ffile-prefix-map=$C=.")   # the Makefile's PATHMAP for this checkout
+-  elif [[ "$w" =~ ^-[A-Za-z0-9_=.+-]+$ ]]; then
+-    qcc_args+=("$w")
+-  else
+-    stop "unexpected qcc flag in clone-ref's manifest: $w"
+-  fi
+-done
+-rec "qcc_flags=${qflags[*]}"
+@@ -262,23 +272,13 @@
+-# ---- 2b. A2 (card A2) and the HAM configuration (R346's A5) in the clone's manifest and its stage/
+-say "2b. A2: the manifest's HAM hashes against the owner's record; the HAM configuration against the commit's"
+-for spec in "51 /target/qnx/x86_64/usr/sbin/ham ham ham" "53 /target/qnx/x86_64/usr/sbin/hamctrl hamctrl hamctrl" \
+-            "47 /target/qnx/x86_64/usr/lib/libham.so.2 libham libham.so.2"; do
+-  set -- $spec
+-  want=$(hamline "$1" "$2") || stop "line $1 of $HAMREC does not name ...$2 with a SHA-256"
+-  got=$(manline "$M" "${3}_sha256") || stop "clone-$k's manifest has no single ${3}_sha256 line"
+-  [ "$got" = "$want" ] || stop "A2: the manifest's ${3}_sha256 is not the hash on line $1 of the owner's record"
+-  got=$(manhash "$M" "stage/ham/$4") || stop "clone-$k's manifest has no single stage/ham/$4 line"
+-  [ "$got" = "$want" ] || stop "A2: the manifest's stage/ham/$4 line is not the hash on line $1 of the owner's record"
+-  [ -f "$C/build/image/stage/ham/$4" ] && [ ! -L "$C/build/image/stage/ham/$4" ] \
+-    && [ "$(sha256sum -- "$C/build/image/stage/ham/$4" | cut -d' ' -f1)" = "$want" ] \
+-    || stop "A2: clone-$k's stage/ham/$4 is not the file line $1 of the owner's record names"
+-  rec "a2_manifest $4 sha256=$want record_line=$1 manifest_key=${3}_sha256 stage=equal"
+-done
+-rec "a2_manifest=PASS"
+-rec "(the manifest's ham_sha256, hamctrl_sha256 and libham_sha256 and its stage/ham/ lines, and the staged files, equal lines 51, 53 and 47 of the owner's record)"
+-cb=$("$GITB" -C "$C" show "$full:$CONF_SRC" | sha256sum | cut -d' ' -f1)
+-cm=$(manhash "$M" stage/ham.conf) || stop "clone-$k's manifest has no single stage/ham.conf line"
+-cs=$(sha256sum -- "$C/build/image/stage/ham.conf" | cut -d' ' -f1)
+-[ "$cm" = "$cb" ] && [ "$cs" = "$cb" ] || stop "the manifest's or the staged stage/ham.conf is not $CONF_SRC at the commit"
+-rec "conf_manifest_sha256=$cm"
+-rec "conf_committed_sha256=$cb ($CONF_SRC, the blob at the commit) conf_staged_sha256=$cs conf_equal=yes"
++# ---- 2b. the policy with T-11's part (R366 item 11): the staged policy is the committed file (whose last line, T-11's
++# statement, was checked before anything was made), which the image's build compiled (mkqnximage --secpol=secure
++# --policy=stage/policy.txt exited 0 above)
++say "2b. the staged policy is $POLICY_SRC at the commit, ending with T-11's part"
++pb=$("$GITB" -C "$C" show "$full:$POLICY_SRC" | sha256sum | cut -d' ' -f1)
++pm=$(manhash "$M" stage/policy.txt) || stop "clone-$k's manifest has no single stage/policy.txt line"
++ps_=$(sha256sum -- "$C/build/image/stage/policy.txt" | cut -d' ' -f1)
++[ "$pm" = "$pb" ] && [ "$ps_" = "$pb" ] \
++  || stop "the manifest's or the staged stage/policy.txt is not $POLICY_SRC at the commit"
++rec "policy_committed_sha256=$pb ($POLICY_SRC, the blob at the commit) policy_manifest_sha256=$pm" \
++  "policy_staged_sha256=$ps_ policy_equal=yes"
++rec "policy_lines=$(wc -l < "$C/build/image/stage/policy.txt") policy_last_line=$T11_LINE"
++rec "policy_compiled=yes (make-image-$k rc 0 with --secpol=secure --policy=stage/policy.txt)"
+@@ -470,3 +470 @@
+-# ---- 4. the row driver, by the clone's qcc command line for lab programs (as T-07's build-t07.sh built t07_rows)
+-say "4. qcc f8_rows"
+-mkdir -p -- "$O"
++# ---- 4. the 2D block's scratch image
+@@ -475,8 +473,84 @@
+-filerec f8_rows_src "$C/$DRV_SRC"
+-hb=$("$GITB" -C "$C" show "$full:$DRV_SRC" | sha256sum | cut -d' ' -f1)
+-[ "$hb" = "$(sha256sum -- "$C/$DRV_SRC" | cut -d' ' -f1)" ] || stop "clone-ref's $DRV_SRC is not its blob at $full"
+-rec "f8_rows_src_blob_sha256=$hb (the blob at the commit)"
+-run_in "$C" qcc-f8_rows sdp "$QCC" "${qcc_args[@]}" -I"$C/target/include" -o "$O/f8_rows" "$DRV_SRC"
+-filerec f8_rows_bin "$O/f8_rows"
+-filerec f8_autorun_src "$C/$AUTORUN_SRC"
+-for s in $SCNS; do filerec "scn_$s" "$C/$E/stop3/scn/$s.scn"; done
++filerec autorun_src "$C/$AUTORUN_SRC"
++ha=$("$GITB" -C "$C" show "$full:$AUTORUN_SRC" | sha256sum | cut -d' ' -f1)
++[ "$ha" = "$(sha256sum -- "$C/$AUTORUN_SRC" | cut -d' ' -f1)" ] || stop "clone-ref's $AUTORUN_SRC is not its blob at $full"
++for s in $F2D; do filerec "scn_fixtures2d_$s" "$C/target/tests/fixtures2d/$s.scn"; done
++for s in $FT11; do filerec "scn_fixtures-t11_$s" "$C/target/tests/fixtures-t11/$s.scn"; done
++say "4. image $x"
++X_=$S/image-$x
++cp -a -- "$C/build/image" "$X_"
++rm -rf -- "${X_:?}/output"
++df_=$X_/local/snippets/data_files.custom
++for want in '[uid=0 gid=0 perms=755] crashlab/autorun.sh = stage/autorun.sh' \
++            '[uid=0 gid=0 type=dir dperms=755] crashlab/fixtures' \
++            '[uid=0 gid=0 perms=444] crashlab/fixtures/s1.scn = stage/fixtures/s1.scn' \
++            '[uid=0 gid=0 type=dir dperms=755] crashlab/out'; do
++  [ "$(grep -c -x -F -- "$want" "$df_")" = 1 ] || stop "$x: data_files.custom has not exactly one line '$want'"
++done
++for b in $PROGS; do
++  want="[uid=0 gid=0 perms=755] crashlab/bin/$b = stage/bin/$b"
++  [ "$(grep -c -x -F -- "$want" "$df_")" = 1 ] || stop "$x: data_files.custom has not exactly one line '$want'"
++done
++! grep -q -e 'fixtures2d' -e 'fixtures-t11' -- "$df_" || stop "$x: data_files.custom names T-11's folders already"
++top=$(cd "$X_" && find . -mindepth 1 -maxdepth 1 -printf '%f\n' | sort | tr '\n' ' ')
++[ "$top" = "local stage " ] || stop "$x: the image folder holds $top(local and stage only wanted before mkqnximage)"
++[ -f "$X_/stage/autorun.sh" ] && [ ! -L "$X_/stage/autorun.sh" ] || stop "$x: the lab image has no stage/autorun.sh"
++[ -f "$X_/stage/fixtures/s1.scn" ] && [ ! -L "$X_/stage/fixtures/s1.scn" ] \
++  || stop "$x: the lab image has no stage/fixtures/s1.scn"
++[ ! -e "$X_/stage/fixtures2d" ] && [ ! -e "$X_/stage/fixtures-t11" ] || stop "$x: T-11's folders exist in the lab image"
++cmp -s -- "$X_/stage/policy.txt" "$C/$POLICY_SRC" || stop "$x: stage/policy.txt is not the lab's policy"
++cmp -s -- "$X_/stage/fixtures/s1.scn" "$C/target/tests/fixtures/s1.scn" \
++  || stop "$x: stage/fixtures/s1.scn is not the committed s1.scn"
++[ "$(cat "$X_/stage/profile")" = lab ] || stop "$x: stage/profile is not lab"
++for b in $PROGS; do
++  [ -f "$X_/stage/bin/$b" ] && [ ! -L "$X_/stage/bin/$b" ] || stop "$x: stage/bin/$b is missing"
++done
++mode_auto=$(stat -c %a -- "$X_/stage/autorun.sh")
++mode_data=$(stat -c %a -- "$X_/stage/fixtures/s1.scn")
++mode_dir=$(stat -c %a -- "$X_/stage/fixtures")
++chmod u+w -- "$X_/stage/autorun.sh"
++cp -- "$C/$AUTORUN_SRC" "$X_/stage/autorun.sh"
++chmod "$mode_auto" -- "$X_/stage/autorun.sh"
++mkdir -- "$X_/stage/fixtures2d" "$X_/stage/fixtures-t11"
++for s in $F2D; do cp -- "$C/target/tests/fixtures2d/$s.scn" "$X_/stage/fixtures2d/$s.scn"; done
++for s in $FT11; do cp -- "$C/target/tests/fixtures-t11/$s.scn" "$X_/stage/fixtures-t11/$s.scn"; done
++chmod "$mode_data" -- "$X_/stage/fixtures2d"/* "$X_/stage/fixtures-t11"/*
++chmod "$mode_dir" -- "$X_/stage/fixtures2d" "$X_/stage/fixtures-t11"
++{
++  echo '[uid=0 gid=0 type=dir dperms=755] crashlab/fixtures2d'
++  for s in $F2D; do echo "[uid=0 gid=0 perms=444] crashlab/fixtures2d/$s.scn = stage/fixtures2d/$s.scn"; done
++  echo '[uid=0 gid=0 type=dir dperms=755] crashlab/fixtures-t11'
++  for s in $FT11; do echo "[uid=0 gid=0 perms=444] crashlab/fixtures-t11/$s.scn = stage/fixtures-t11/$s.scn"; done
++} >> "$df_"
++cmp -s -- "$X_/stage/autorun.sh" "$C/$AUTORUN_SRC" || stop "$x: the staged autorun is not $AUTORUN_SRC"
++for s in $F2D; do
++  cmp -s -- "$X_/stage/fixtures2d/$s.scn" "$C/target/tests/fixtures2d/$s.scn" \
++    || stop "$x: the staged $s.scn is not the committed one"
++done
++for s in $FT11; do
++  cmp -s -- "$X_/stage/fixtures-t11/$s.scn" "$C/target/tests/fixtures-t11/$s.scn" \
++    || stop "$x: the staged $s.scn is not the committed one"
++done
++want_d=$( { echo autorun.sh; echo fixtures2d; echo fixtures-t11; for s in $F2D; do echo "fixtures2d/$s.scn"; done
++            for s in $FT11; do echo "fixtures-t11/$s.scn"; done; } | LC_ALL=C sort | tr '\n' ' ')
++d=$(treediff "$C/build/image/stage" "$X_/stage" | tr '\n' ' ')
++[ "$d" = "$want_d" ] || stop "$x: stage/ differs from clone-ref's in: ${d:-nothing}($want_d wanted)"
++d=$(treediff "$C/build/image/local" "$X_/local" | tr '\n' ' ')
++[ "$d" = "snippets/data_files.custom " ] \
++  || stop "$x: local/ differs from clone-ref's in: ${d:-nothing}(snippets/data_files.custom wanted)"
++rec "${x}_vs_clone_image=$want_d+ local/snippets/data_files.custom (every other file of stage/ and local/ equal to clone-ref's, by content, type and mode; output/ left out, made again)"
++for f in "$X_"/stage/bin/*; do filerec "${x}_staged_bin_${f##*/}" "$f"; done
++filerec "${x}_staged_autorun" "$X_/stage/autorun.sh"
++rec "${x}_staged_autorun_sha256=$(sha256sum -- "$X_/stage/autorun.sh" | cut -d' ' -f1)"
++for s in $F2D; do filerec "${x}_staged_fixtures2d_$s" "$X_/stage/fixtures2d/$s.scn"; done
++for s in $FT11; do filerec "${x}_staged_fixtures-t11_$s" "$X_/stage/fixtures-t11/$s.scn"; done
++filerec "${x}_staged_fixtures_s1" "$X_/stage/fixtures/s1.scn"
++filerec "${x}_staged_policy" "$X_/stage/policy.txt"
++filerec "${x}_staged_profile" "$X_/stage/profile"
++filerec "${x}_staged_data_files.custom" "$df_"
++run_in "$X_" "mkqnximage-$x" mki "$MKQNXIMAGE" "${margs_ref[@]}"
++filerec "${x}_ifs" "$X_/output/ifs.bin"
++filerec "${x}_vmdk" "$X_/output/disk-qemu.vmdk"
++filerec "${x}_disk" "$X_/output/disk-qemu"
++ext=$(cd "$X_" && python3 -I "$C/host/vmdk_extents.py" output/disk-qemu.vmdk) || stop "$x: vmdk_extents.py failed"
++[ "$ext" = output/disk-qemu ] || stop "the $x vmdk names data file(s) other than output/disk-qemu: $ext"
++rec "${x}_vmdk_extents=$ext"
+@@ -484 +558,4 @@
+-# ---- 5. stop 3b's two scratch images
++# ---- 5. Requirement 6.A's five matrix images (R370): each in its own clone at the commit, by
++# `make matrix`'s three build steps (Makefile, matrix: make target, make matrix-ctl, make image PROFILE=matrix),
++# unchanged: no trial is needed, as nothing is remade (each image is the lab's own build, booted by t11-run.sh as
++# `make matrix` would boot it)
+@@ -486,18 +563,26 @@
+-for x in $IMAGES; do
+-  say "$step. image $x"
+-  step=$((step + 1))
+-  X_=$S/image-$x
+-  cp -a -- "$C/build/image" "$X_"
+-  rm -rf -- "${X_:?}/output"
+-  df_=$X_/local/snippets/data_files.custom
+-  for want in '[uid=0 gid=0 perms=755] crashlab/autorun.sh = stage/autorun.sh' \
+-              '[uid=0 gid=0 perms=444] crashlab/ktrace-rows = stage/ktrace-rows' \
+-              '[uid=0 gid=0 perms=755] crashlab/bin/ham_setup = stage/bin/ham_setup' \
+-              '[uid=0 gid=0 perms=755] crashlab/bin/ham_launch = stage/bin/ham_launch' \
+-              '[uid=0 gid=0 type=dir dperms=755] crashlab/ham' \
+-              '[uid=0 gid=0 perms=755] crashlab/ham/ham = stage/ham/ham' \
+-              '[uid=0 gid=0 perms=755] crashlab/ham/hamctrl = stage/ham/hamctrl' \
+-              '[uid=0 gid=0 perms=755] crashlab/ham/libham.so.2 = stage/ham/libham.so.2' \
+-              '[uid=0 gid=0 perms=444] crashlab/ham.conf = stage/ham.conf' \
+-              '[uid=0 gid=0 type=dir dperms=755] crashlab/out'; do
+-    [ "$(grep -c -x -F -- "$want" "$df_")" = 1 ] || stop "$x: data_files.custom has not exactly one line '$want'"
++for spec in $MATRIX; do
++  n=${spec%%:*}
++  c=${spec#*:}
++  k=m-$n
++  C=$S/clone-$k
++  L=$LM/$k
++  mkdir -p -- "$L"
++  say "$step. $k: clone, make target, make matrix-ctl CTRL=$c NAME=$n, make image PROFILE=matrix"
++  run_in "$PWD" "clone-$k" none "$GITB" clone -q --no-hardlinks "$PWD" "$C"
++  run_in "$C" "checkout-$k" none "$GITB" checkout -q --detach "$full"
++  [ "$("$GITB" -C "$C" rev-parse HEAD)" = "$full" ] || stop "clone-$k is not at $full"
++  [ -z "$("$GITB" -C "$C" status --porcelain)" ] || stop "clone-$k is not clean"
++  rec "clone_${k}_head=$full clone_${k}_clean=yes"
++  run_in "$C" "make-target-$k" sdp "$MAKE_SDP" target
++  run_in "$C" "make-matrix-ctl-$k" sdp "$MAKE_SDP" matrix-ctl "CTRL=$c" "NAME=$n"
++  run_in "$C" "make-image-$k" sdp "$MAKE_SDP" image PROFILE=matrix
++  M=$C/build/deploy-manifest.txt
++  [ -s "$M" ] || stop "clone-$k's build wrote no deploy manifest"
++  filerec "clone_${k}_manifest" "$M"
++  filerec "clone_${k}_stamp" "$C/build/target/build-stamp.txt"
++  cp -- "$M" "$R/clone-$k-deploy-manifest.txt"
++  cmp -s -- "$M" "$R/clone-$k-deploy-manifest.txt" || stop "the copy of clone-$k's manifest differs from it"
++  for f in ifs.bin disk-qemu.vmdk disk-qemu; do
++    want=$(manhash "$M" "output/$f") || stop "clone-$k's manifest has no single output/$f line"
++    [ "$want" = "$(sha256sum -- "$C/build/image/output/$f" | cut -d' ' -f1)" ] \
++      || stop "clone-$k's output/$f is not the file its manifest records"
+@@ -505,44 +590,17 @@
+-  ! grep -q -e 'crashlab/f8' -e 'f8_rows' -- "$df_" || stop "$x: data_files.custom names stop 3b's files already"
+-  top=$(cd "$X_" && find . -mindepth 1 -maxdepth 1 -printf '%f\n' | sort | tr '\n' ' ')
+-  [ "$top" = "local stage " ] || stop "$x: the image folder holds $top(local and stage only wanted before mkqnximage)"
+-  [ -f "$X_/stage/ktrace-rows" ] && [ ! -L "$X_/stage/ktrace-rows" ] || stop "$x: the matrix image has no stage/ktrace-rows"
+-  [ -f "$X_/stage/autorun.sh" ] && [ ! -L "$X_/stage/autorun.sh" ] || stop "$x: the matrix image has no stage/autorun.sh"
+-  [ ! -e "$X_/stage/bin/f8_rows" ] && [ ! -e "$X_/stage/f8" ] || stop "$x: stop 3b's files exist in the matrix image"
+-  cmp -s -- "$X_/stage/policy.txt" "$C/target/secpol/lab-policy.txt" || stop "$x: stage/policy.txt is not the lab's policy"
+-  cmp -s -- "$X_/stage/ham.conf" "$C/$CONF_SRC" || stop "$x: stage/ham.conf is not $CONF_SRC"
+-  [ "$(cat "$X_/stage/matrix-ctl")" = "$NAME" ] && [ "$(wc -l < "$X_/stage/matrix-ctl")" = 1 ] \
+-    || stop "$x: stage/matrix-ctl is not the one line $NAME"
+-  bins=$(cd "$X_/stage/bin" && find . -mindepth 1 -maxdepth 1 -printf '%f\n' | sort | tr '\n' ' ')
+-  want_bins=$(printf '%s\n' ham_launch ham_setup hog lab_test "$NAME" runner simd | sort | tr '\n' ' ')
+-  [ "$bins" = "$want_bins" ] || stop "$x: stage/bin holds $bins($want_bins wanted)"
+-  hams=$(cd "$X_/stage/ham" && find . -mindepth 1 -maxdepth 1 -printf '%f\n' | sort | tr '\n' ' ')
+-  [ "$hams" = "ham hamctrl libham.so.2 " ] || stop "$x: stage/ham holds $hams(ham hamctrl libham.so.2 wanted)"
+-  mode_rows=$(stat -c %a -- "$X_/stage/ktrace-rows")
+-  mode_auto=$(stat -c %a -- "$X_/stage/autorun.sh")
+-  mode_bin=$(stat -c %a -- "$X_/stage/bin/simd")
+-  mode_data=$(stat -c %a -- "$X_/stage/matrix-ctl")
+-  chmod u+w -- "$X_/stage/ktrace-rows" "$X_/stage/autorun.sh"
+-  printf 'none\n' > "$X_/stage/ktrace-rows"
+-  chmod "$mode_rows" -- "$X_/stage/ktrace-rows"
+-  cp -- "$C/$AUTORUN_SRC" "$X_/stage/autorun.sh"
+-  chmod "$mode_auto" -- "$X_/stage/autorun.sh"
+-  cp -- "$O/f8_rows" "$X_/stage/bin/f8_rows"
+-  chmod "$mode_bin" -- "$X_/stage/bin/f8_rows"
+-  mkdir -- "$X_/stage/f8"
+-  printf '%s\n' "$x" > "$X_/stage/f8/image"
+-  if [ "$x" = t07bn ]; then printf 'yes\n' > "$X_/stage/f8/run-matrix"; else printf 'no\n' > "$X_/stage/f8/run-matrix"; fi
+-  cp -- "$C/$E/stop3/rows/$x.txt" "$X_/stage/f8/rows.txt"
+-  for s in $SCNS; do cp -- "$C/$E/stop3/scn/$s.scn" "$X_/stage/f8/$s.scn"; done
+-  chmod "$mode_data" -- "$X_/stage/f8"/*
+-  {
+-    echo '[uid=0 gid=0 perms=755] crashlab/bin/f8_rows = stage/bin/f8_rows'
+-    echo '[uid=0 gid=0 type=dir dperms=755] crashlab/f8'
+-    echo '[uid=0 gid=0 perms=444] crashlab/f8/image = stage/f8/image'
+-    echo '[uid=0 gid=0 perms=444] crashlab/f8/run-matrix = stage/f8/run-matrix'
+-    echo '[uid=0 gid=0 perms=444] crashlab/f8/rows.txt = stage/f8/rows.txt'
+-    for s in $SCNS; do echo "[uid=0 gid=0 perms=444] crashlab/f8/$s.scn = stage/f8/$s.scn"; done
+-  } >> "$df_"
+-  cmp -s -- "$X_/stage/bin/f8_rows" "$O/f8_rows" && cmp -s -- "$X_/stage/autorun.sh" "$C/$AUTORUN_SRC" \
+-    && cmp -s -- "$X_/stage/f8/rows.txt" "$C/$E/stop3/rows/$x.txt" || stop "$x: a staged stop 3b file is not the one built or copied"
+-  for s in $SCNS; do
+-    cmp -s -- "$X_/stage/f8/$s.scn" "$C/$E/stop3/scn/$s.scn" || stop "$x: the staged $s.scn is not the committed one"
++  filerec "${k}_ifs" "$C/build/image/output/ifs.bin"
++  filerec "${k}_vmdk" "$C/build/image/output/disk-qemu.vmdk"
++  filerec "${k}_disk" "$C/build/image/output/disk-qemu"
++  ext=$(cd "$C/build/image" && python3 -I "$C/host/vmdk_extents.py" output/disk-qemu.vmdk) || stop "$k: vmdk_extents.py failed"
++  [ "$ext" = output/disk-qemu ] || stop "the $k vmdk names data file(s) other than output/disk-qemu: $ext"
++  [ "$(grep -c '^profile=matrix$' "$M")" = 1 ] || stop "clone-$k's manifest is not profile=matrix"
++  v=$(manline "$M" matrix_ctl_name) && [ "$v" = "$n" ] || stop "clone-$k's manifest does not name the controller $n"
++  v=$(manline "$M" matrix_ctl_src) && [ "$v" = "$c" ] || stop "clone-$k's manifest's controller source is not $c"
++  cm=$(committed_run "$n")/deploy-manifest.txt
++  bc=$(manline "$cm" matrix_ctl_src_blob) || stop "$cm has no single matrix_ctl_src_blob line"
++  bn=$(manline "$M" matrix_ctl_src_blob) || stop "clone-$k's manifest has no single matrix_ctl_src_blob line"
++  bh=$("$GITB" -C "$C" rev-parse "$full:$c")
++  [ "$bn" = "$bc" ] && [ "$bh" = "$bc" ] || stop "$k: the controller's source is not the blob its committed run built"
++  rec "${k}_src_blob=$bn committed_run=$(committed_run "$n") committed_blob=$bc head_blob=$bh equal=yes"
++  for b in simd runner lab_test hog ham_setup ham_launch "$n"; do
++    h=$(manhash "$M" "stage/bin/$b") || stop "clone-$k's manifest has no single stage/bin/$b line"
++    rec "${k}_manifest_stage_bin_$b=$h"
+@@ -550,29 +608,8 @@
+-  [ "$(cat "$X_/stage/ktrace-rows")" = none ] && [ "$(wc -l < "$X_/stage/ktrace-rows")" = 1 ] \
+-    || stop "$x: stage/ktrace-rows is not the one line none"
+-  want_d="autorun.sh bin/f8_rows f8 f8/f8-120.scn f8/f8-150.scn f8/f8-180.scn f8/f8v4-150.scn f8/image f8/rows.txt f8/run-matrix ktrace-rows "
+-  d=$(treediff "$C/build/image/stage" "$X_/stage" | tr '\n' ' ')
+-  [ "$d" = "$want_d" ] || stop "$x: stage/ differs from clone-ref's in: ${d:-nothing}($want_d wanted)"
+-  d=$(treediff "$C/build/image/local" "$X_/local" | tr '\n' ' ')
+-  [ "$d" = "snippets/data_files.custom " ] \
+-    || stop "$x: local/ differs from clone-ref's in: ${d:-nothing}(snippets/data_files.custom wanted)"
+-  rec "${x}_vs_clone_image=$want_d+ local/snippets/data_files.custom (every other file of stage/ and local/ equal to clone-ref's, by content, type and mode; output/ left out, made again)"
+-  for f in "$X_"/stage/bin/*; do filerec "${x}_staged_bin_${f##*/}" "$f"; done
+-  for f in "$X_"/stage/ham/*; do filerec "${x}_staged_ham_${f##*/}" "$f"; done
+-  filerec "${x}_staged_conf" "$X_/stage/ham.conf"
+-  filerec "${x}_staged_autorun" "$X_/stage/autorun.sh"
+-  filerec "${x}_staged_rows" "$X_/stage/f8/rows.txt"
+-  filerec "${x}_staged_run_matrix" "$X_/stage/f8/run-matrix"
+-  filerec "${x}_staged_ktrace_rows" "$X_/stage/ktrace-rows"
+-  filerec "${x}_staged_matrix_ctl" "$X_/stage/matrix-ctl"
+-  filerec "${x}_staged_policy" "$X_/stage/policy.txt"
+-  filerec "${x}_staged_data_files.custom" "$df_"
+-  rec "${x}_ktrace_rows=none"
+-  rec "${x}_controller=$NAME"
+-  rec "${x}_conf_sha256=$(sha256sum -- "$X_/stage/ham.conf" | cut -d' ' -f1)"
+-  run_in "$X_" "mkqnximage-$x" mki "$MKQNXIMAGE" "${margs_ref[@]}"
+-  filerec "${x}_ifs" "$X_/output/ifs.bin"
+-  filerec "${x}_vmdk" "$X_/output/disk-qemu.vmdk"
+-  filerec "${x}_disk" "$X_/output/disk-qemu"
+-  ext=$(cd "$X_" && python3 -I "$C/host/vmdk_extents.py" output/disk-qemu.vmdk) || stop "$x: vmdk_extents.py failed"
+-  [ "$ext" = output/disk-qemu ] || stop "the $x vmdk names data file(s) other than output/disk-qemu: $ext"
+-  rec "${x}_vmdk_extents=$ext"
++  kt=$(manline "$M" ktrace_rows) || stop "clone-$k's manifest has no single ktrace_rows line"
++  [ "$kt" = "$("$GITB" -C "$C" show "$full:locks/ktrace-matrix")" ] || stop "$k: ktrace_rows is not locks/ktrace-matrix's"
++  mline=$(grep '^mkqnximage_cmd=' "$M")
++  [ "$mline" = "$(grep '^mkqnximage_cmd=' "$S/clone-ref/build/deploy-manifest.txt")" ] \
++    || stop "$k: the mkqnximage command line is not the lab image's"
++  rec "${k}_ktrace_rows=$kt"
++  rec "${k}_controller=$n"
++  step=$((step + 1))
+@@ -580,8 +616,0 @@
+-
+-# ---- the two images against each other (stage/ and local/)
+-say "$step. the two images differ only in stage/f8's image, run-matrix and rows.txt"
+-d=$(treediff "$S/image-t07bn/stage" "$S/image-t07bt/stage" | tr '\n' ' ')
+-[ "$d" = "f8/image f8/rows.txt f8/run-matrix " ] || stop "image-t07bn/stage and image-t07bt/stage differ in: ${d:-nothing}"
+-d=$(treediff "$S/image-t07bn/local" "$S/image-t07bt/local" | tr '\n' ' ')
+-[ -z "$d" ] || stop "image-t07bn/local and image-t07bt/local differ in: $d"
+-rec "t07bn_t07bt_images_differ=$(treediff "$S/image-t07bn/stage" "$S/image-t07bt/stage" | tr '\n' ' ')"
+@@ -589 +618 @@
+-rec "build_t07b=OK"
++rec "build_t11=OK"
+exit=1
+
+$ /usr/bin/diff -U0 docs/evidence/T-07b/stop3/f8_autorun.sh docs/evidence/T-11/t11_autorun.sh
+--- docs/evidence/T-07b/stop3/f8_autorun.sh	2026-12-03 10:22:02.653144297 -0500
++++ docs/evidence/T-11/t11_autorun.sh	2026-12-05 13:37:33.855674181 -0500
+@@ -2,20 +2,26 @@
+-# f8_autorun.sh: throwaway, not product code (T-07b stop 3b; card scope 4; stop-3-design.md section (g) with R346).
+-# Staged as stage/autorun.sh in stop 3b's two scratch images only (docs/evidence/T-07b/build-t07b.sh), so the image's
+-# post_startup runs it as /data/crashlab/autorun.sh, as root, once at the end of boot (target/image/post_start.custom),
+-# in place of the lab's target/image/autorun.sh. It is T-07's docs/evidence/T-07/scratch/t07_autorun.sh, in the same
+-# order and with the same markers, with stop 3b's rows after lab_test and E3's env line and dumps
+-# (docs/evidence/T-07b/e3/e3_autorun.sh):
+-#   1. the "env" section, with the image's name, whether secpolgenerate is there (a policy-learning image has it; these
+-#      images enforce the policy) and its row list (/data/crashlab/f8/image, /data/crashlab/f8/rows.txt);
+-#   2. an od dump of every file in bin/ and ham/, of ham.conf and of every file in f8/ (the readout checks them against
+-#      the build record, the manifest and the committed files; f8_rows, ham_setup, ham_launch, HAM's three files and the
+-#      HAM configuration included);
+-#   3. the "t07b_pidin" section: `pidin` (every process and thread with its priority, before HAM starts; data only);
+-#   4. the lab's sshd_disable section; in the normal image only (/data/crashlab/f8/run-matrix holds "yes"), lab_test
+-#      --matrix <the staged controller> with ktrace-rows none (M1-M5 in the new form), and its trace files, as the lab
+-#      case prints them; HAM is not running then (R346 Q-D1);
+-#   5. bin/f8_rows with the staged row list (ham_setup start, the rows, ham_setup stop, then its sections);
+-#   6. the kernel-trace dumps f8_rows left in /dev/shmem, as the lab case prints them;
+-#   7. exactly one "=== CRASHLAB DONE rc=N" (lab_test's rc or f8_rows', the larger), then `shutdown`, which QEMU's
+-#      -no-reboot turns into QEMU exiting.
+-# The policy-generation branch is kept as the lab has it (these images are built with the enforcing policy).
++# t11_autorun.sh: throwaway, not product code (T-11 step 4; docs/evidence/T-11/plan.md Q-P7, R366 items 7 and 12,
++# R369 item 1). Staged as stage/autorun.sh in the 2D block's scratch image only (docs/evidence/T-11/build-t11.sh), so
++# the image's post_startup runs it as /data/crashlab/autorun.sh, as root, once at the end of boot
++# (target/image/post_start.custom), in place of the lab's target/image/autorun.sh. It keeps the lab autorun's order
++# and markers (T-07b's docs/evidence/T-07b/stop3/f8_autorun.sh did the same) and runs the 2D block's rows with the
++# runner directly, as lab_test starts it (runner's stdout to out/runner.<L>.trace; simd's own section in
++# out/simd.<L>.trace):
++#   1. the "env" section, with secpolgenerate's presence (this image enforces the policy) and the row list;
++#   2. an od dump of every file in bin/ and of each scenario the rows read (fixtures2d/*, fixtures-t11/*,
++#      fixtures/s1.scn), for the readout to check against the build record and the committed files;
++#   3. the lab's sshd_disable section;
++#   4. the rows, each "=== CRASHLAB BEGIN t11_row <L>" ... "=== CRASHLAB END t11_row <L> rc=<the runner's exit>",
++#      then its runner and simd sections (cat), as the lab case prints them: a-ref, a-stp, c-ref, c-stp, t-ref, t-stp
++#      (fixtures2d's d-aisle, d-contact and d-turn with reference and with steer_probe), p-2d, p-1d5, p-4
++#      (contract_probe on fixtures2d/d-aisle.scn, fixtures-t11/v5-1d.scn and fixtures/s1.scn), then long
++#      (fixtures-t11/d-long.scn with reference). A controller's own output is not printed (R50 Q16), except
++#      contract_probe's, whose lines are R366 item 7's evidence: an od dump of out/controller.<L>.txt (as the
++#      boundary_probe's report is the documented exception, docs/trace-format.md);
++#   5. during long, every 5 s while its runner runs (plan.md, "The measurement"): simd's pid from the runner's
++#      background start ($!) and pidin's process list (`pidin -P <the runner's pid> -F "%a %n"`, the runner's family,
++#      printed raw), then `pidin -p <simd's pid> mem`, raw, in the "t11_mem long" section (R366 item 12: the figure is
++#      read from this output after the run, or reported as not measured);
++#   6. long's simd section printed between two mono_ns lines (bin/mono_ns: the guest's CLOCK_MONOTONIC in ns), with
++#      the trace file's size before them: the guest's dump time, in emulation;
++#   7. exactly one "=== CRASHLAB DONE rc=N" (0 when every row's runner exited 0, else 1), then `shutdown`, which
++#      QEMU's -no-reboot turns into QEMU exiting.
+@@ -26 +32,5 @@
+-IMAGE=$(cat "$D/f8/image" 2>/dev/null)
++ROWS="a-ref:reference:fixtures2d/d-aisle.scn a-stp:steer_probe:fixtures2d/d-aisle.scn
++c-ref:reference:fixtures2d/d-contact.scn c-stp:steer_probe:fixtures2d/d-contact.scn
++t-ref:reference:fixtures2d/d-turn.scn t-stp:steer_probe:fixtures2d/d-turn.scn
++p-2d:contract_probe:fixtures2d/d-aisle.scn p-1d5:contract_probe:fixtures-t11/v5-1d.scn
++p-4:contract_probe:fixtures/s1.scn"
+@@ -30 +40 @@
+-echo "profile: $PROFILE (T-07b scratch image ${IMAGE:-missing})"
++echo "profile: $PROFILE (T-11 2D block scratch image)"
+@@ -38,2 +48,3 @@
+-echo "f8 rows:"
+-cat "$D/f8/rows.txt" 2>/dev/null
++echo "t11 rows:"
++for r in $ROWS; do echo "$r"; done
++echo "long:reference:fixtures-t11/d-long.scn"
+@@ -42 +53 @@
+-for f in "$D"/bin/* "$D"/ham/* "$D"/ham.conf "$D"/f8/*; do
++for f in "$D"/bin/* "$D"/fixtures2d/* "$D"/fixtures-t11/* "$D"/fixtures/s1.scn; do
+@@ -52,5 +62,0 @@
+-echo "=== CRASHLAB BEGIN t07b_pidin"
+-pidin
+-echo "=== CRASHLAB END t07b_pidin rc=0"
+-
+-rc=0
+@@ -61,10 +67,15 @@
+-if [ -e /dev/secpolgenerate/policy ]; then
+-    export LAB_POLICY_GEN=1
+-fi
+-if [ "$(cat "$D/f8/run-matrix" 2>/dev/null)" = yes ]; then
+-    ctl=$(cat "$D/matrix-ctl" 2>/dev/null)
+-    echo "=== CRASHLAB BEGIN lab_test"
+-    "$D/bin/lab_test" "$D/bin" "$D/fixtures" "$D/out" "$D/ktrace-rows" --matrix "$ctl"
+-    rc=$?
+-    echo "=== CRASHLAB END lab_test rc=$rc"
+-    for f in "$D"/out/*.trace; do
++
++rc=0
++for r in $ROWS; do
++    L=${r%%:*}
++    rest=${r#*:}
++    CTL=${rest%%:*}
++    SCN=${rest#*:}
++    echo "=== CRASHLAB BEGIN t11_row $L"
++    echo "row=$L controller=$CTL scenario=$SCN"
++    "$D/bin/runner" --simd "$D/bin/simd" --controller "$D/bin/$CTL" --scenario "$D/$SCN" --label "$L" \
++        --out "$D/out" > "$D/out/runner.$L.trace"
++    r_rc=$?
++    echo "=== CRASHLAB END t11_row $L rc=$r_rc"
++    [ "$r_rc" -eq 0 ] || rc=1
++    for f in "$D/out/runner.$L.trace" "$D/out/simd.$L.trace"; do
+@@ -73,5 +84,9 @@
+-fi
+-
+-"$D/bin/f8_rows" "$D/f8/rows.txt"
+-rr=$?
+-[ "$rr" -gt "$rc" ] && rc=$rr
++    if [ "$CTL" = contract_probe ] && [ -f "$D/out/controller.$L.txt" ]; then
++        f=$D/out/controller.$L.txt
++        sz=$(wc -c < "$f")
++        sz=$((sz))
++        echo "=== CRASHLAB DUMP BEGIN out/controller.$L.txt $sz"
++        od -An -tx1 -v "$f"
++        echo "=== CRASHLAB DUMP END out/controller.$L.txt"
++    fi
++done
+@@ -79,9 +94,20 @@
+-for f in /dev/shmem/crashlab.*.kev; do
+-    [ -f "$f" ] || continue
+-    n=${f##*/crashlab.}
+-    n=${n%.kev}
+-    sz=$(wc -c < "$f")
+-    sz=$((sz))
+-    echo "=== CRASHLAB KDUMP BEGIN $n $sz"
+-    od -An -tx1 -v "$f"
+-    echo "=== CRASHLAB KDUMP END $n"
++L=long
++echo "=== CRASHLAB BEGIN t11_row $L"
++echo "row=$L controller=reference scenario=fixtures-t11/d-long.scn"
++"$D/bin/runner" --simd "$D/bin/simd" --controller "$D/bin/reference" --scenario "$D/fixtures-t11/d-long.scn" \
++    --label "$L" --out "$D/out" > "$D/out/runner.$L.trace" &
++rpid=$!
++echo "=== CRASHLAB BEGIN t11_mem $L"
++echo "runner_pid=$rpid"
++n=0
++while kill -0 "$rpid" 2>/dev/null; do
++    n=$((n + 1))
++    echo "--- sample $n pidin -P $rpid -F %a %n"
++    pidin -P "$rpid" -F "%a %n" > "$D/out/t11_ps.txt" 2>&1
++    cat "$D/out/t11_ps.txt"
++    spid=$(awk '$2 ~ /simd$/ {print $1; exit}' "$D/out/t11_ps.txt")
++    case "$spid" in
++        '' | *[!0-9]*) echo "--- sample $n simd_pid=none" ;;
++        *) echo "--- sample $n pidin -p $spid mem"; pidin -p "$spid" mem ;;
++    esac
++    sleep 5
+@@ -88,0 +115,14 @@
++echo "=== CRASHLAB END t11_mem $L rc=0"
++wait "$rpid"
++r_rc=$?
++echo "=== CRASHLAB END t11_row $L rc=$r_rc"
++[ "$r_rc" -eq 0 ] || rc=1
++[ -f "$D/out/runner.$L.trace" ] && cat "$D/out/runner.$L.trace"
++f=$D/out/simd.$L.trace
++if [ -f "$f" ]; then
++    sz=$(wc -c < "$f")
++    echo "t11_dump trace=simd.$L.trace bytes=$((sz))"
++    "$D/bin/mono_ns"
++    cat "$f"
++    "$D/bin/mono_ns"
++fi
+exit=1
+
+$ /usr/bin/diff -U0 target/image/autorun.sh docs/evidence/T-11/t11_autorun.sh
+--- target/image/autorun.sh	2026-11-16 22:51:33.271624521 -0500
++++ docs/evidence/T-11/t11_autorun.sh	2026-12-05 13:37:33.855674181 -0500
+@@ -2,18 +2,26 @@
+-# /data/crashlab/autorun.sh: runs once at the end of boot, as root, from the image's post_startup.sh
+-# (local/snippets/post_start.custom). Output goes to the serial console, which host/qemu-run.sh records.
+-#
+-# 1. "env" section: uname -a, the profile, the running kernel (pid 1), the IFS's procnto files, pidin info.
+-# 2. One od dump per deployed binary (ruling R22: the host condenses each to one summary line and checks its
+-#    SHA-256 against the deploy manifest).
+-# 3. The profile's programs, each between BEGIN/END markers with its exit status. In the sim profile (T-02), the
+-#    plant traces sim_test's S tests left in /data/crashlab/out follow, one file per simd run, in name order; each
+-#    file is a complete "=== CRASHLAB BEGIN simd.<label>" ... END section written by simd itself. The lab profile
+-#    (T-03a) does the same for lab_test: runner.<id>.trace (each runner's own section) and simd.<id>.trace files.
+-#    The controllers' own output (controller.<id>.txt) is never printed (R50 Q16). T-05: lab_test also gets the staged
+-#    copy of locks/ktrace; each kernel trace it left (/dev/shmem/crashlab.<row>.kev, only a complete one) is then
+-#    printed as an od dump between "=== CRASHLAB KDUMP BEGIN <row> <bytes>" and "=== CRASHLAB KDUMP END <row>". The
+-#    host turns each into one summary line and a file, and checks it against lab_test's own hash (R22 style).
+-#    T-04b (R135): the matrix profile does the same for `lab_test ... --matrix <name>` (rows M1-M5, one controller
+-#    under test, named by the staged matrix-ctl file; the trace rows from locks/ktrace-matrix).
+-# 4. "=== CRASHLAB DONE rc=N", then `shutdown` (default: reboot), which QEMU's -no-reboot turns into QEMU exiting.
+-# Profile "none" stops after step 2 and leaves the console up for interactive use (no DONE marker, no shutdown).
++# t11_autorun.sh: throwaway, not product code (T-11 step 4; docs/evidence/T-11/plan.md Q-P7, R366 items 7 and 12,
++# R369 item 1). Staged as stage/autorun.sh in the 2D block's scratch image only (docs/evidence/T-11/build-t11.sh), so
++# the image's post_startup runs it as /data/crashlab/autorun.sh, as root, once at the end of boot
++# (target/image/post_start.custom), in place of the lab's target/image/autorun.sh. It keeps the lab autorun's order
++# and markers (T-07b's docs/evidence/T-07b/stop3/f8_autorun.sh did the same) and runs the 2D block's rows with the
++# runner directly, as lab_test starts it (runner's stdout to out/runner.<L>.trace; simd's own section in
++# out/simd.<L>.trace):
++#   1. the "env" section, with secpolgenerate's presence (this image enforces the policy) and the row list;
++#   2. an od dump of every file in bin/ and of each scenario the rows read (fixtures2d/*, fixtures-t11/*,
++#      fixtures/s1.scn), for the readout to check against the build record and the committed files;
++#   3. the lab's sshd_disable section;
++#   4. the rows, each "=== CRASHLAB BEGIN t11_row <L>" ... "=== CRASHLAB END t11_row <L> rc=<the runner's exit>",
++#      then its runner and simd sections (cat), as the lab case prints them: a-ref, a-stp, c-ref, c-stp, t-ref, t-stp
++#      (fixtures2d's d-aisle, d-contact and d-turn with reference and with steer_probe), p-2d, p-1d5, p-4
++#      (contract_probe on fixtures2d/d-aisle.scn, fixtures-t11/v5-1d.scn and fixtures/s1.scn), then long
++#      (fixtures-t11/d-long.scn with reference). A controller's own output is not printed (R50 Q16), except
++#      contract_probe's, whose lines are R366 item 7's evidence: an od dump of out/controller.<L>.txt (as the
++#      boundary_probe's report is the documented exception, docs/trace-format.md);
++#   5. during long, every 5 s while its runner runs (plan.md, "The measurement"): simd's pid from the runner's
++#      background start ($!) and pidin's process list (`pidin -P <the runner's pid> -F "%a %n"`, the runner's family,
++#      printed raw), then `pidin -p <simd's pid> mem`, raw, in the "t11_mem long" section (R366 item 12: the figure is
++#      read from this output after the run, or reported as not measured);
++#   6. long's simd section printed between two mono_ns lines (bin/mono_ns: the guest's CLOCK_MONOTONIC in ns), with
++#      the trace file's size before them: the guest's dump time, in emulation;
++#   7. exactly one "=== CRASHLAB DONE rc=N" (0 when every row's runner exited 0, else 1), then `shutdown`, which
++#      QEMU's -no-reboot turns into QEMU exiting.
+@@ -23,0 +32,5 @@
++ROWS="a-ref:reference:fixtures2d/d-aisle.scn a-stp:steer_probe:fixtures2d/d-aisle.scn
++c-ref:reference:fixtures2d/d-contact.scn c-stp:steer_probe:fixtures2d/d-contact.scn
++t-ref:reference:fixtures2d/d-turn.scn t-stp:steer_probe:fixtures2d/d-turn.scn
++p-2d:contract_probe:fixtures2d/d-aisle.scn p-1d5:contract_probe:fixtures-t11/v5-1d.scn
++p-4:contract_probe:fixtures/s1.scn"
+@@ -27 +40 @@
+-echo "profile: $PROFILE"
++echo "profile: $PROFILE (T-11 2D block scratch image)"
+@@ -33,0 +47,4 @@
++echo "secpolgenerate: $([ -e /dev/secpolgenerate/policy ] && echo present || echo absent)"
++echo "t11 rows:"
++for r in $ROWS; do echo "$r"; done
++echo "long:reference:fixtures-t11/d-long.scn"
+@@ -36 +53 @@
+-for f in "$D"/bin/*; do
++for f in "$D"/bin/* "$D"/fixtures2d/* "$D"/fixtures-t11/* "$D"/fixtures/s1.scn; do
+@@ -38 +55 @@
+-    n=${f##*/}
++    n=${f#"$D"/}
+@@ -45,0 +63,5 @@
++echo "=== CRASHLAB BEGIN sshd_disable"
++pids="$(slay -p sshd 2>/dev/null | tr '\n' ' ')"
++echo "sshd pids: ${pids:-none}"
++echo "=== CRASHLAB END sshd_disable rc=0"
++
+@@ -47,146 +69,60 @@
+-case "$PROFILE" in
+-    none)
+-        echo "autorun: profile none, nothing to run; console left up"
+-        exit 0
+-        ;;
+-    hello)
+-        echo "=== CRASHLAB BEGIN hello"
+-        "$D/bin/hello"
+-        rc=$?
+-        echo "=== CRASHLAB END hello rc=$rc"
+-        ;;
+-    features)
+-        # The seven cheap feature checks (plan §6), in a fixed order. Each prints one FEATURE line.
+-        for p in fc_resmgr fc_msgpass fc_prio fc_disconnect fc_procdeath fc_sigstop fc_timer; do
+-            echo "=== CRASHLAB BEGIN $p"
+-            "$D/bin/$p"
+-            r=$?
+-            echo "=== CRASHLAB END $p rc=$r"
+-            [ "$r" -eq 0 ] || rc=1
+-        done
+-        ;;
+-    secpol)
+-        # Step 5: security policy check (secpol profile image only, R8). In open mode (policy generation) the
+-        # generated rules are printed afterwards, between non-DUMP markers, to build the enforcing-mode policy.
+-        echo "=== CRASHLAB BEGIN fc_secpol"
+-        "$D/bin/fc_secpol"
+-        rc=$?
+-        echo "=== CRASHLAB END fc_secpol rc=$rc"
+-        if [ -e /dev/secpolgenerate/policy ]; then
+-            echo "=== CRASHLAB BEGIN secpol_generated_policy"
+-            cat /dev/secpolgenerate/policy
+-            echo "=== CRASHLAB END secpol_generated_policy rc=$?"
+-            echo "=== CRASHLAB BEGIN secpol_generated_errors"
+-            cat /dev/secpolgenerate/errors
+-            echo "=== CRASHLAB END secpol_generated_errors rc=$?"
+-        fi
+-        ;;
+-    trace)
+-        # Step 5: a short kernel trace (tracelogger) decoded on the target (traceprinter, if the image has it).
+-        echo "=== CRASHLAB BEGIN fc_trace"
+-        "$D/bin/fc_trace"
+-        rc=$?
+-        echo "=== CRASHLAB END fc_trace rc=$rc"
+-        ;;
+-    sim)
+-        # T-02: sim_test runs T00-T14 and S1-S6, starting simd itself for each test.
+-        echo "=== CRASHLAB BEGIN sim_test"
+-        "$D/bin/sim_test" "$D/bin" "$D/fixtures" "$D/out"
+-        rc=$?
+-        echo "=== CRASHLAB END sim_test rc=$rc"
+-        for f in "$D"/out/*.trace; do
+-            [ -f "$f" ] && cat "$f"
+-        done
+-        ;;
+-    lab)
+-        # R98 #4 (queued R94/R95) / R99 #3: sshd is disabled for the lab run. The image is built with
+-        # --ssh-ident=none, so sshd is started (mkqnximage's slm.builtin launches it) but has no host key and does not
+-        # stay up -- no sshd process runs. The explicit `slmctl "stop ssh"` was REMOVED (R99 #3 option "remove the
+-        # call"): slmctl is not reliably on this image's PATH (it errored "cannot execute" in run 1), and there is no
+-        # sshd process to stop. Record the (empty) sshd process list as the proof.
+-        echo "=== CRASHLAB BEGIN sshd_disable"
+-        pids="$(slay -p sshd 2>/dev/null | tr '\n' ' ')"
+-        echo "sshd pids: ${pids:-none}"
+-        echo "=== CRASHLAB END sshd_disable rc=0"
+-        # T-03a/T-03b: lab_test runs C1-C9, L1-L3, D1 and the isolation rows I1/I2 (runner, simd, controllers).
+-        # R92 #1: in open mode (policy generation, /dev/secpolgenerate present) skip I1 so the boundary_probe's
+-        # forbidden actions are never recorded as grants for ctl_t.
+-        if [ -e /dev/secpolgenerate/policy ]; then
+-            export LAB_POLICY_GEN=1
+-            # R95 #1: open-mode only -- diagnostics for why getpwnam(ctl_user) may fail in the guest (the dedicated
+-            # user's passwd deployment and the /etc resolution). Its own section so the parser keeps it apart.
+-            echo "=== CRASHLAB BEGIN passwd_diag"
+-            ls -l /etc /etc/passwd /data/var/etc/passwd 2>&1
+-            # print only name:uid:gid (not the home-dir field, which a5 would read as an absolute path)
+-            echo "--- ctl_user in /etc/passwd ---";          awk -F: '/^ctl_user:/{print $1 ":" $3 ":" $4}' /etc/passwd 2>&1
+-            echo "--- ctl_user in /data/var/etc/passwd ---"; awk -F: '/^ctl_user:/{print $1 ":" $3 ":" $4}' /data/var/etc/passwd 2>&1
+-            echo "--- id ctl_user ---";                       id ctl_user 2>&1
+-            echo "--- mount ---";                             mount 2>&1
+-            echo "=== CRASHLAB END passwd_diag rc=0"
+-        fi
+-        echo "=== CRASHLAB BEGIN lab_test"
+-        "$D/bin/lab_test" "$D/bin" "$D/fixtures" "$D/out" "$D/ktrace-rows"
+-        rc=$?
+-        echo "=== CRASHLAB END lab_test rc=$rc"
+-        for f in "$D"/out/*.trace; do
+-            [ -f "$f" ] && cat "$f"
+-        done
+-        # T-05: the kernel traces of the rows named in ktrace-rows, dumped like the binaries above
+-        for f in /dev/shmem/crashlab.*.kev; do
+-            [ -f "$f" ] || continue
+-            n=${f##*/crashlab.}
+-            n=${n%.kev}
+-            sz=$(wc -c < "$f")
+-            sz=$((sz))
+-            echo "=== CRASHLAB KDUMP BEGIN $n $sz"
+-            od -An -tx1 -v "$f"
+-            echo "=== CRASHLAB KDUMP END $n"
+-        done
+-        # T-03b (R85): in open mode (SECPOL_MODE=open) the lab enforces no policy but records the rules its processes
+-        # needed; dump them, as the secpol profile does, so the enforcing-mode lab policy can be built (pass 1).
+-        if [ -e /dev/secpolgenerate/policy ]; then
+-            echo "=== CRASHLAB BEGIN secpol_generated_policy"
+-            cat /dev/secpolgenerate/policy
+-            echo "=== CRASHLAB END secpol_generated_policy rc=$?"
+-            echo "=== CRASHLAB BEGIN secpol_generated_errors"
+-            cat /dev/secpolgenerate/errors
+-            echo "=== CRASHLAB END secpol_generated_errors rc=$?"
+-        fi
+-        ;;
+-    matrix)
+-        # T-04b (R135): the controller matrix. One controller under test, /data/crashlab/bin/<name> (the staged
+-        # matrix-ctl file names it), through lab_test's rows M1-M5 under the enforcing lab policy, as the lab case runs
+-        # its rows. The image holds only simd, runner, lab_test and that controller. An open-mode (policy-generation)
+-        # image is refused: LAB_POLICY_GEN makes lab_test print no TEST line, so the run is never evidence.
+-        echo "=== CRASHLAB BEGIN sshd_disable"
+-        pids="$(slay -p sshd 2>/dev/null | tr '\n' ' ')"
+-        echo "sshd pids: ${pids:-none}"
+-        echo "=== CRASHLAB END sshd_disable rc=0"
+-        if [ -e /dev/secpolgenerate/policy ]; then
+-            export LAB_POLICY_GEN=1
+-        fi
+-        ctl=$(cat "$D/matrix-ctl" 2>/dev/null)
+-        echo "=== CRASHLAB BEGIN lab_test"
+-        "$D/bin/lab_test" "$D/bin" "$D/fixtures" "$D/out" "$D/ktrace-rows" --matrix "$ctl"
+-        rc=$?
+-        echo "=== CRASHLAB END lab_test rc=$rc"
+-        for f in "$D"/out/*.trace; do
+-            [ -f "$f" ] && cat "$f"
+-        done
+-        # T-05: the kernel traces of the rows named in ktrace-rows (M5, R135 Q8), dumped like the binaries above
+-        for f in /dev/shmem/crashlab.*.kev; do
+-            [ -f "$f" ] || continue
+-            n=${f##*/crashlab.}
+-            n=${n%.kev}
+-            sz=$(wc -c < "$f")
+-            sz=$((sz))
+-            echo "=== CRASHLAB KDUMP BEGIN $n $sz"
+-            od -An -tx1 -v "$f"
+-            echo "=== CRASHLAB KDUMP END $n"
+-        done
+-        ;;
+-    *)
+-        echo "autorun: profile '$PROFILE' has no programs yet"
+-        rc=2
+-        ;;
+-esac
++for r in $ROWS; do
++    L=${r%%:*}
++    rest=${r#*:}
++    CTL=${rest%%:*}
++    SCN=${rest#*:}
++    echo "=== CRASHLAB BEGIN t11_row $L"
++    echo "row=$L controller=$CTL scenario=$SCN"
++    "$D/bin/runner" --simd "$D/bin/simd" --controller "$D/bin/$CTL" --scenario "$D/$SCN" --label "$L" \
++        --out "$D/out" > "$D/out/runner.$L.trace"
++    r_rc=$?
++    echo "=== CRASHLAB END t11_row $L rc=$r_rc"
++    [ "$r_rc" -eq 0 ] || rc=1
++    for f in "$D/out/runner.$L.trace" "$D/out/simd.$L.trace"; do
++        [ -f "$f" ] && cat "$f"
++    done
++    if [ "$CTL" = contract_probe ] && [ -f "$D/out/controller.$L.txt" ]; then
++        f=$D/out/controller.$L.txt
++        sz=$(wc -c < "$f")
++        sz=$((sz))
++        echo "=== CRASHLAB DUMP BEGIN out/controller.$L.txt $sz"
++        od -An -tx1 -v "$f"
++        echo "=== CRASHLAB DUMP END out/controller.$L.txt"
++    fi
++done
++
++L=long
++echo "=== CRASHLAB BEGIN t11_row $L"
++echo "row=$L controller=reference scenario=fixtures-t11/d-long.scn"
++"$D/bin/runner" --simd "$D/bin/simd" --controller "$D/bin/reference" --scenario "$D/fixtures-t11/d-long.scn" \
++    --label "$L" --out "$D/out" > "$D/out/runner.$L.trace" &
++rpid=$!
++echo "=== CRASHLAB BEGIN t11_mem $L"
++echo "runner_pid=$rpid"
++n=0
++while kill -0 "$rpid" 2>/dev/null; do
++    n=$((n + 1))
++    echo "--- sample $n pidin -P $rpid -F %a %n"
++    pidin -P "$rpid" -F "%a %n" > "$D/out/t11_ps.txt" 2>&1
++    cat "$D/out/t11_ps.txt"
++    spid=$(awk '$2 ~ /simd$/ {print $1; exit}' "$D/out/t11_ps.txt")
++    case "$spid" in
++        '' | *[!0-9]*) echo "--- sample $n simd_pid=none" ;;
++        *) echo "--- sample $n pidin -p $spid mem"; pidin -p "$spid" mem ;;
++    esac
++    sleep 5
++done
++echo "=== CRASHLAB END t11_mem $L rc=0"
++wait "$rpid"
++r_rc=$?
++echo "=== CRASHLAB END t11_row $L rc=$r_rc"
++[ "$r_rc" -eq 0 ] || rc=1
++[ -f "$D/out/runner.$L.trace" ] && cat "$D/out/runner.$L.trace"
++f=$D/out/simd.$L.trace
++if [ -f "$f" ]; then
++    sz=$(wc -c < "$f")
++    echo "t11_dump trace=simd.$L.trace bytes=$((sz))"
++    "$D/bin/mono_ns"
++    cat "$f"
++    "$D/bin/mono_ns"
++fi
+exit=1
+
+$ /usr/bin/diff -U0 docs/evidence/T-07b/try-t07b.sh docs/evidence/T-11/try-t11.sh
+--- docs/evidence/T-07b/try-t07b.sh	2026-12-03 10:31:49.829219264 -0500
++++ docs/evidence/T-11/try-t11.sh	2026-12-05 13:37:33.874369360 -0500
+@@ -2,31 +2,48 @@
+-# try-t07b.sh: throwaway, not product code (T-07b stop 3b, NEXT 80). The builder's try of stop 3b's block scripts in the
+-# sandbox, never a record of a build or a boot (the owner's are). Usage (repository root):
+-#   bash --norc docs/evidence/T-07b/try-t07b.sh > docs/evidence/T-07b/stop3/try-t07b.txt 2>&1
+-# Part 1, the record (NEXT 69's try form, as docs/evidence/T-07b/try-e3b.sh): build-t07b.sh itself runs, whole and
+-#   unchanged, with HOME=<trial-home> (build/t07b/try-t07b/home), in a clone of this repository at <trial-home>/repo at
+-#   HEAD with the working tree's stop 3b build inputs committed in that clone only (build-t07b.sh and stop3/'s driver,
+-#   autorun, row lists and scenarios), with stand-ins for the SDP programs it calls (docs/evidence/T-07b/stop3/
+-#   sdp_stand_in.py as make, qcc, ntox86_64-gcc, dumpifs and mkqnximage). Its HAM files are copies of the SDP's own ham,
+-#   hamctrl and libham.so.2, so its A2 check runs on the real bytes and the owner's committed install record. Every
+-#   line of the record is what the build script's own `rec` calls print; only values from the SDP's programs are
+-#   stand-ins. Nothing is compiled for QNX and no policy is compiled here (no licence in the sandbox): whether the
+-#   images build is UNVERIFIED until the owner's build.
+-# Part 2, t07b-run.sh's checks on that record: its record checks and the lock, disk, memory and image-file checks, read
+-#   from the file with the lines they need before them (settings and functions; N=$1), each line number asserted by its
+-#   text, under env -i with HOME=<trial-home>, for t07bn and t07bt; then the record checks alone on planted copies of
+-#   the record, each with one change, and on block B's trial record (docs/evidence/T-07b/stop1b-fix/try-build-e3b.txt),
+-#   each of which must be refused.
+-# Part 3, the build script's new checks (2b: A2 against the owner's record, the HAM configuration against the commit),
+-#   cut from build-t07b.sh by their first and last lines with the functions they call, on the try's own clone,
+-#   manifest and stage files and on planted copies of the manifest, the staged files and the owner's record.
+-# Part 4, scripts up to their first refusal, and the block: build-t07b.sh with no argument (usage) and with HEAD in this
+-#   repository (refused: it has changes); t07b-run.sh with a wrong image name (usage), with t07bn and no QNX_HOST
+-#   (refused) and with a stand-in traceprinter and an empty HOME (refused: no build record); the block itself under
+-#   env -i with an empty HOME (each boot refused before anything starts; the summary line); the owner's
+-#   ~/t07b-scratch/stop3 unchanged (a listing before part 1 and after part 4); no script in the try gets the real HOME
+-#   but run-block.sh --check-only; block-t07b.sh's `uses` hash equal to t07b-run.sh's; tools/loop/run-block.sh
+-#   --check-only (wanted: refused only for not being in _lead/APPROVED.txt).
+-# Part 5 (data): the record's line keys against block B's trial record's.
+-# Every child gets </dev/null; scratch only under build/t07b/try-t07b (a fixed path, removed first); the record is copied
+-# to docs/evidence/T-07b/stop3/try-build-t07b.txt (refused if it exists). Printed paths: <trial-home> for the trial's
+-# HOME, <repo> for the repository root, ~ for the real home folder (each replaced as data).
++# try-t11.sh: throwaway, not product code (T-11 step 4; docs/evidence/T-11/plan.md step 4: "the build and block scripts
++# (tried in the sandbox where they can be; their QEMU steps UNVERIFIED)"). The builder's try of step 4's build and
++# block scripts and of the 2D image's autorun in the sandbox, never a record of a build or a boot (the owner's are). It
++# is T-07b's docs/evidence/T-07b/try-t07b.sh with T-11's scripts (both blocks, R370), and part 5 added. Usage
++# (repository root):
++#   bash --norc docs/evidence/T-11/try-t11.sh > docs/evidence/T-11/step4/try-t11.txt 2>&1
++# Part 1, the record: build-t11.sh itself runs, whole and unchanged, with HOME=<trial-home> (build/t11/try-t11/home), in
++#   a clone of this repository at <trial-home>/repo at HEAD with the working tree's step 4 build inputs committed in
++#   that clone only (build-t11.sh, t11_autorun.sh, target/tests/fixtures-t11/, the policy with T-11's part and the three
++#   new target/tests programs), with stand-ins for the SDP programs it calls (docs/evidence/T-11/step4/sdp_stand_in.py
++#   as make, qcc, ntox86_64-gcc, dumpifs and mkqnximage). Every line of the record is what the build script's own `rec`
++#   calls print; only values from the SDP's programs are stand-ins. Nothing is compiled for QNX and no policy is
++#   compiled here (no licence in the sandbox): whether the images build and the policy compiles is UNVERIFIED until the
++#   owner's build. The stand-in make also takes `matrix-ctl CTRL=<c> NAME=<n>` and `image PROFILE=matrix`, so the record
++#   holds the five matrix clones' lines (R370), each checked here: the three make commands and their rc, the source's
++#   blob equal to its committed run's, the controller, the ktrace rows, the manifest's copy and the seven staged
++#   programs.
++# Part 2, t11-run.sh's checks on that record, cut from the file at lines found by their text (each found once; the
++#   line numbers printed): its settings and functions (from `set -uo pipefail` to recline's end), its per-image
++#   settings (from `N=$1` to the `fi` before the root check), and its checks (from `[ -s "$B" ]`: the record checks
++#   to the `fi` before `lock_sha=`, then the lock, disk, memory and image files to the image loop's `done`), run for
++#   t11-2d and each m-<name> in <trial-home>/repo (whose HEAD is the record's commit) under env -i with
++#   HOME=<trial-home>; then the record checks alone on planted copies of the record, each with one change, and on
++#   T-07b's trial record (docs/evidence/T-07b/stop3/try-build-t07b.txt), each of which must be refused (for t11-2d,
++#   and for m-reference the controller, ktrace-rows and source-blob lines); and all the checks on planted copies whose
++#   image file line names another hash.
++# Part 3, build-t11.sh's mkqnximage_cmd and policy checks (from the line pre='mkqnximage_cmd=... through step 2b's last
++#   line), cut from the file by their first and last lines with the functions they call, on the try's own clone,
++#   manifest and staged policy and on planted copies of the manifest and the staged policy.
++# Part 4, scripts up to their first refusal, and the block: build-t11.sh with no argument (usage), with HEAD in this
++#   repository (refused: it has changes), and in three planted clones of <trial-home>/repo (the policy's last line
++#   removed; a third file in fixtures-t11/; a fifth scenario in fixtures2d/), each refused by its own check; t11-run.sh
++#   with a wrong image name (usage), with t11-2d and an empty HOME (refused: no build record) and with m-reference and
++#   no SDP (refused: no traceprinter); each block itself under env -i with an empty HOME (every boot refused before
++#   anything starts; the summary line); the owner's ~/t11-scratch unchanged (a listing before part 1 and after part
++#   4); no script in the try gets the real HOME but run-block.sh --check-only; each block's `uses` hash equal to
++#   t11-run.sh's, its one `uses` line and its timeout; tools/loop/run-block.sh --check-only on each block (wanted:
++#   refused only for not being in _lead/APPROVED.txt).
++# Part 5, the autorun: a copy of docs/evidence/T-11/t11_autorun.sh whose line D=/data/crashlab names a scratch folder
++#   instead (replaced as data), holding the staged files of part 1's image (bin/, fixtures2d/, fixtures-t11/, fixtures/,
++#   profile) with docs/evidence/T-11/step4/guest_stand_in.py as bin/runner and bin/mono_ns, run by dash with the same
++#   stand-in as pidin, slay, shutdown and uname first on PATH: run 1 (every row's runner exits 0) and run 2 (c-stp's
++#   runner exits 1, pidin's family listing names no simd). What the guest's own programs print is UNVERIFIED until the
++#   block.
++# Part 6 (data): the record's line keys against T-07b's trial record.
++# Every child gets </dev/null; scratch only under build/t11/try-t11 (a fixed path, removed first); the record is copied
++# to docs/evidence/T-11/step4/try-build-t11.txt (refused if it exists). Printed paths: <trial-home> for the trial's
++# HOME, <repo> for the repository root, <guest> for part 5's folder, ~ for the real home folder (each replaced as data).
+@@ -34,5 +51,4 @@
+-[ -f docs/tasks/T-07b.md ] && [ -d .git ] || { echo "try-t07b: run me from the repository root"; exit 1; }
+-[ $# = 0 ] || { echo "try-t07b: usage: try-t07b.sh (no arguments)"; exit 1; }
+-E=docs/evidence/T-07b
+-HAMREC=$E/ham-install-20261201.txt
+-T=build/t07b/try-t07b
++[ -f docs/tasks/T-11.md ] && [ -d .git ] || { echo "try-t11: run me from the repository root"; exit 1; }
++[ $# = 0 ] || { echo "try-t11: usage: try-t11.sh (no arguments)"; exit 1; }
++E=docs/evidence/T-11
++T=build/t11/try-t11
+@@ -39,0 +56 @@
++AD=$PWD/$T/guest
+@@ -41,4 +58,6 @@
+-REAL_TARGET=$REAL_HOME/qnx800/target/qnx
+-OUT=$E/stop3/try-build-t07b.txt
+-BLOCK_B_REC=$E/stop1b-fix/try-build-e3b.txt
+-SCNS="f8-120 f8-150 f8-180 f8v4-150"
++OUT=$E/step4/try-build-t11.txt
++T07B_REC=docs/evidence/T-07b/stop3/try-build-t07b.txt
++POLICY=target/secpol/lab-policy.txt
++T11_LINE='allow_attach default { /dev/sim/scan };'
++F2D="d-aisle d-contact d-max d-turn"
++FT11="d-long v5-1d"
+@@ -47 +66 @@
+-for old, new in ((sys.argv[1], "<trial-home>"), (sys.argv[2], "<repo>"), (sys.argv[3], "~")):
++for old, new in ((sys.argv[4], "<guest>"), (sys.argv[1], "<trial-home>"), (sys.argv[2], "<repo>"), (sys.argv[3], "~")):
+@@ -50 +69 @@
+-sys.stdout.write(t)' "$H" "$PWD" "$REAL_HOME"; }
++sys.stdout.write(t)' "$H" "$PWD" "$REAL_HOME" "$AD"; }
+@@ -59 +78 @@
+-stop() { echo "try-t07b: STOPPED: $*" | scrub; exit 1; }
++stop() { echo "try-t11: STOPPED: $*" | scrub; exit 1; }
+@@ -62,6 +81,6 @@
+-echo "try-t07b: HEAD=$(git rev-parse HEAD); script sha256 $(sha256sum "$E/try-t07b.sh" | cut -d' ' -f1)"
+-TRIAL_FILES=("$E/build-t07b.sh" "$E/stop3/f8_rows.c" "$E/stop3/f8_autorun.sh" "$E/stop3/rows/t07bn.txt"
+-             "$E/stop3/rows/t07bt.txt")
+-for s in $SCNS; do TRIAL_FILES+=("$E/stop3/scn/$s.scn"); done
+-for f in "${TRIAL_FILES[@]}" "$E/t07b-run.sh" "$E/block-t07b.sh" "$HAMREC" "$E/stop3/sdp_stand_in.py" "$BLOCK_B_REC" \
+-         target/image/ham.conf locks/ktrace-matrix; do
++echo "try-t11: HEAD=$(git rev-parse HEAD); script sha256 $(sha256sum "$E/try-t11.sh" | cut -d' ' -f1)"
++TRIAL_FILES=("$E/build-t11.sh" "$E/t11_autorun.sh" "$POLICY" target/tests/steer_probe.c target/tests/contract_probe.c
++             target/tests/mono_ns.c)
++for s in $FT11; do TRIAL_FILES+=("target/tests/fixtures-t11/$s.scn"); done
++for f in "${TRIAL_FILES[@]}" "$E/t11-run.sh" "$E/block-t11-2d.sh" "$E/block-t11-6a.sh" "$E/step4/sdp_stand_in.py" "$E/step4/guest_stand_in.py" \
++         "$T07B_REC" locks/ktrace; do
+@@ -71 +90 @@
+-OWNER_S=$REAL_HOME/t07b-scratch/stop3
++OWNER_S=$REAL_HOME/t11-scratch
+@@ -95,3 +114,3 @@
+-snap_before=$(snap) || stop "the listing of ~/t07b-scratch/stop3 failed"
+-echo "   the owner's ~/t07b-scratch/stop3 at the start: $snap_before"
+-mkdir -p -- build/t07b "$E/stop3"
++snap_before=$(snap) || stop "the listing of ~/t11-scratch failed"
++echo "   the owner's ~/t11-scratch at the start: $snap_before"
++mkdir -p -- build/t11 "$E/step4"
+@@ -101 +120 @@
+-echo "== part 1: the record, from build-t07b.sh's own run with stand-ins for the SDP's programs"
++echo "== part 1: the record, from build-t11.sh's own run with stand-ins for the SDP's programs"
+@@ -107,2 +126,2 @@
+-gitx -C "$H/repo" -c user.name=t07b-try -c user.email=t07b-try@invalid commit -q \
+-  -m "try-t07b: the working tree's stop 3b build inputs (this clone only)" || stop "commit failed"
++gitx -C "$H/repo" -c user.name=t11-try -c user.email=t11-try@invalid commit -q \
++  -m "try-t11: the working tree's step 4 build inputs (this clone only)" || stop "commit failed"
+@@ -110 +129 @@
+-echo "   <trial-home>/repo at a commit of this clone only (HEAD + ${#TRIAL_FILES[@]} stop 3b files), status lines: $(gitx -C "$H/repo" status --porcelain | wc -l)"
++echo "   <trial-home>/repo at a commit of this clone only (HEAD + ${#TRIAL_FILES[@]} step 4 files), status lines: $(gitx -C "$H/repo" status --porcelain | wc -l)"
+@@ -113 +132 @@
+-mkdir -p -- "$QH/usr/bin" "$H/sdp/host/common/bin" "$QT/x86_64/usr/sbin" "$QT/x86_64/usr/lib" "$H/sdp/config"
++mkdir -p -- "$QH/usr/bin" "$H/sdp/host/common/bin" "$QT/x86_64" "$H/sdp/config"
+@@ -115 +134 @@
+-  install -m 755 -- "$E/stop3/sdp_stand_in.py" "$QH/$p"
++  install -m 755 -- "$E/step4/sdp_stand_in.py" "$QH/$p"
+@@ -117,7 +136,4 @@
+-for p in x86_64/usr/sbin/ham x86_64/usr/sbin/hamctrl x86_64/usr/lib/libham.so.2; do
+-  cp -- "$REAL_TARGET/$p" "$QT/$p"
+-  echo "   A2 input: a copy of the SDP's $p, sha256 $(sha256sum "$QT/$p" | cut -d' ' -f1)"
+-done
+-( cd "$H/repo" && env -i HOME="$H" PATH="$QH/usr/bin:/usr/bin:/bin" QNX_HOST="$QH" QNX_TARGET="$QT" \
+-    QNX_CONFIGURATION="$H/sdp/config" QNX_CONFIGURATION_EXCLUSIVE="$H/sdp/config" \
+-    timeout 600 bash --norc docs/evidence/T-07b/build-t07b.sh HEAD ) < /dev/null > "$T/build-out.txt" 2>&1
++sdp_env=(env -i "HOME=$H" "PATH=$QH/usr/bin:/usr/bin:/bin" "QNX_HOST=$QH" "QNX_TARGET=$QT"
++         "QNX_CONFIGURATION=$H/sdp/config" "QNX_CONFIGURATION_EXCLUSIVE=$H/sdp/config")
++( cd "$H/repo" && "${sdp_env[@]}" timeout 600 bash --norc docs/evidence/T-11/build-t11.sh HEAD ) < /dev/null \
++  > "$T/build-out.txt" 2>&1
+@@ -125 +141 @@
+-echo "   build-t07b.sh HEAD (in <trial-home>/repo, env -i, the stand-ins): rc=$rc; its output:"
++echo "   build-t11.sh HEAD (in <trial-home>/repo, env -i, the stand-ins): rc=$rc; its output:"
+@@ -127,2 +143,2 @@
+-S=$H/t07b-scratch/stop3
+-REC=$S/records/build-t07b.txt
++S=$H/t11-scratch/step4
++REC=$S/records/build-t11.txt
+@@ -131,3 +147,4 @@
+-expect build_last_line '^build_t07b=OK$' "$(tail -n 1 "$REC")"
+-echo "   record: $(wc -l < "$REC") lines, sha256 $(sha256sum "$REC" | cut -d' ' -f1); its trial_block, a2, conf, ktrace_rows, controller and trial lines:"
+-grep -n -E '^(trial_block|a2_|\(the manifest|conf_|t07b[nt]_(ktrace_rows|controller|conf_sha256|vs_clone_image)|t07bn_t07bt|trial)' "$REC" | sed 's/^/      /' | scrub
++expect build_last_line '^build_t11=OK$' "$(tail -n 1 "$REC")"
++echo "   record: $(wc -l < "$REC") lines, sha256 $(sha256sum "$REC" | cut -d' ' -f1); its trial_block, policy, manifest_stage, t11-2d and trial lines:"
++grep -n -E '^(trial_block|policy_|manifest_stage_|mkqnximage_args|t11-2d_(staged_autorun_sha256|vs_clone_image|vmdk)|trial)' "$REC" \
++  | sed 's/^/      /' | scrub
+@@ -135,3 +152,3 @@
+-a=$(grep -n '^# ---- 3. the unchanged-image trial' "$E/build-t07b.sh" | cut -d: -f1)
+-expect trial_block_bytes '^f9ac73a2f19768fb922b3e3a62c3527dc069322c60acd93fb6f9cf2bcd184451$' "$(sed -n "${a},$((a + 176))p" "$E/build-t07b.sh" | sha256sum | cut -d' ' -f1)"
+-expect trial_block_end '^}$' "$(sed -n "$((a + 176))p" "$E/build-t07b.sh")"
++a=$(grep -n '^# ---- 3. the unchanged-image trial' "$E/build-t11.sh" | cut -d: -f1)
++expect trial_block_bytes '^f9ac73a2f19768fb922b3e3a62c3527dc069322c60acd93fb6f9cf2bcd184451$' "$(sed -n "${a},$((a + 176))p" "$E/build-t11.sh" | sha256sum | cut -d' ' -f1)"
++expect trial_block_end '^}$' "$(sed -n "$((a + 176))p" "$E/build-t11.sh")"
+@@ -139,23 +156,39 @@
+-expect a2_line_alone '^1 1$' "$(grep -c -x 'a2_manifest=PASS' "$REC") $(grep -c '^a2_manifest=' "$REC")"
+-for spec in "ham 51" "hamctrl 53" "libham.so.2 47"; do
+-  set -- $spec
+-  want=$(sed -n "${2}p" "$HAMREC" | cut -d' ' -f1)
+-  expect "a2_$1" '^1$' "$(grep -c -E "^a2_manifest $1 sha256=$want record_line=$2 manifest_key=[a-z]+_sha256 stage=equal\$" "$REC")"
+-done
+-cb=$(sha256sum target/image/ham.conf | cut -d' ' -f1)
+-expect conf_lines '^1 1 2$' "$(grep -c -x "conf_manifest_sha256=$cb" "$REC") $(grep -c -x "conf_committed_sha256=$cb (target/image/ham.conf, the blob at the commit) conf_staged_sha256=$cb conf_equal=yes" "$REC") $(grep -c '^conf_' "$REC")"
+-for x in t07bn t07bt; do
+-  expect "${x}_lines" '^1 1 1$' "$(grep -c -x "${x}_ktrace_rows=none" "$REC") $(grep -c -x "${x}_controller=reference" "$REC") $(grep -c -x "${x}_conf_sha256=$cb" "$REC")"
+-  I=$S/image-$x/stage
+-  expect "${x}_staged_rows" '^same$' "$(same "$I/f8/rows.txt" "$E/stop3/rows/$x.txt")"
+-  expect "${x}_staged_autorun" '^same$' "$(same "$I/autorun.sh" "$E/stop3/f8_autorun.sh")"
+-  expect "${x}_staged_conf" '^same$' "$(same "$I/ham.conf" target/image/ham.conf)"
+-  for s in $SCNS; do expect "${x}_staged_$s" '^same$' "$(same "$I/f8/$s.scn" "$E/stop3/scn/$s.scn")"; done
+-  expect "${x}_staged_image_name" "^$x\$" "$(cat "$I/f8/image")"
+-  expect "${x}_staged_ktrace_rows" '^none$' "$(cat "$I/ktrace-rows")"
+-  expect "${x}_data_files_tail" '^same$' "$(diff -q <(tail -n 9 "$S/image-$x/local/snippets/data_files.custom") <(printf '%s\n' \
+-    '[uid=0 gid=0 perms=755] crashlab/bin/f8_rows = stage/bin/f8_rows' '[uid=0 gid=0 type=dir dperms=755] crashlab/f8' \
+-    '[uid=0 gid=0 perms=444] crashlab/f8/image = stage/f8/image' '[uid=0 gid=0 perms=444] crashlab/f8/run-matrix = stage/f8/run-matrix' \
+-    '[uid=0 gid=0 perms=444] crashlab/f8/rows.txt = stage/f8/rows.txt' '[uid=0 gid=0 perms=444] crashlab/f8/f8-120.scn = stage/f8/f8-120.scn' \
+-    '[uid=0 gid=0 perms=444] crashlab/f8/f8-150.scn = stage/f8/f8-150.scn' '[uid=0 gid=0 perms=444] crashlab/f8/f8-180.scn = stage/f8/f8-180.scn' \
+-    '[uid=0 gid=0 perms=444] crashlab/f8/f8v4-150.scn = stage/f8/f8v4-150.scn') > /dev/null && echo same || echo differs)"
++pb=$(sha256sum "$POLICY" | cut -d' ' -f1)
++expect policy_line '^1$' "$(grep -c -x "policy_committed_sha256=$pb ($POLICY, the blob at the commit) policy_manifest_sha256=$pb policy_staged_sha256=$pb policy_equal=yes" "$REC")"
++expect policy_last_line '^1$' "$(grep -c -x "policy_lines=$(wc -l < "$POLICY") policy_last_line=$T11_LINE" "$REC")"
++expect policy_compiled '^1$' "$(grep -c -x 'policy_compiled=yes (make-image-ref rc 0 with --secpol=secure --policy=stage/policy.txt)' "$REC")"
++expect manifest_stage_bin '^6$' "$(grep -c -E '^manifest_stage_bin_(simd|runner|reference|steer_probe|contract_probe|mono_ns)=[0-9a-f]{64}$' "$REC")"
++expect staged_autorun_line '^1 1$' "$(grep -c -x "t11-2d_staged_autorun_sha256=$(sha256sum "$E/t11_autorun.sh" | cut -d' ' -f1)" "$REC") $(grep -c '^t11-2d_staged_autorun_sha256=' "$REC")"
++I=$S/image-t11-2d/stage
++expect staged_autorun '^same$' "$(same "$I/autorun.sh" "$E/t11_autorun.sh")"
++expect staged_policy '^same$' "$(same "$I/policy.txt" "$POLICY")"
++expect staged_s1 '^same$' "$(same "$I/fixtures/s1.scn" target/tests/fixtures/s1.scn)"
++for s in $F2D; do expect "staged_fixtures2d_$s" '^same$' "$(same "$I/fixtures2d/$s.scn" "target/tests/fixtures2d/$s.scn")"; done
++for s in $FT11; do expect "staged_fixtures-t11_$s" '^same$' "$(same "$I/fixtures-t11/$s.scn" "target/tests/fixtures-t11/$s.scn")"; done
++expect staged_programs '^ok$' "$(for b in simd runner reference steer_probe contract_probe mono_ns; do [ -f "$I/bin/$b" ] || echo "no $b"; done | grep -q . && echo missing || echo ok)"
++expect data_files_tail '^same$' "$(diff -q <(tail -n 8 "$S/image-t11-2d/local/snippets/data_files.custom") <(printf '%s\n' \
++  '[uid=0 gid=0 type=dir dperms=755] crashlab/fixtures2d' \
++  '[uid=0 gid=0 perms=444] crashlab/fixtures2d/d-aisle.scn = stage/fixtures2d/d-aisle.scn' \
++  '[uid=0 gid=0 perms=444] crashlab/fixtures2d/d-contact.scn = stage/fixtures2d/d-contact.scn' \
++  '[uid=0 gid=0 perms=444] crashlab/fixtures2d/d-max.scn = stage/fixtures2d/d-max.scn' \
++  '[uid=0 gid=0 perms=444] crashlab/fixtures2d/d-turn.scn = stage/fixtures2d/d-turn.scn' \
++  '[uid=0 gid=0 type=dir dperms=755] crashlab/fixtures-t11' \
++  '[uid=0 gid=0 perms=444] crashlab/fixtures-t11/d-long.scn = stage/fixtures-t11/d-long.scn' \
++  '[uid=0 gid=0 perms=444] crashlab/fixtures-t11/v5-1d.scn = stage/fixtures-t11/v5-1d.scn') > /dev/null && echo same || echo differs)"
++expect vs_clone_line '^1$' "$(grep -c '^t11-2d_vs_clone_image=autorun.sh fixtures-t11 fixtures-t11/d-long.scn fixtures-t11/v5-1d.scn fixtures2d fixtures2d/d-aisle.scn fixtures2d/d-contact.scn fixtures2d/d-max.scn fixtures2d/d-turn.scn + local/snippets/data_files.custom ' "$REC")"
++MATRIX="reference:target/controllers/reference.c logblock:target/controllers/logblock.c
++contract-only-1:docs/evidence/T-04b/contract-only-1/agent/controller.c ai-patch-1:docs/evidence/T-04b/ai-patch-1/agent/plain.c
++ai-patch-2:docs/evidence/T-04b/ai-patch-2/agent/plain.c"
++KM=$(cat locks/ktrace-matrix)
++for spec in $MATRIX; do
++  n=${spec%%:*}
++  c=${spec#*:}
++  k=m-$n
++  expect "${k}_ctl_cmd" '^1$' "$(grep -c -x -F "cmd make-matrix-ctl-$k: (cd ~/t11-scratch/step4/clone-$k && [env:sdp] ~/sdp/host/linux/x86_64/usr/bin/make matrix-ctl CTRL=$c NAME=$n)" "$REC")"
++  expect "${k}_make_rcs" '^0 0 0$' "$(for s in target matrix-ctl image; do sed -n "s/^rc make-$s-$k=//p" "$REC"; done | paste -s -d' ')"
++  b=$(git rev-parse "HEAD:$c")
++  expect "${k}_src_blob" '^1 1$' "$(grep -c -x "${k}_src_blob=$b committed_run=docs/evidence/T-04b/runs/matrix-$n-[0-9]*T[0-9]*Z committed_blob=$b head_blob=$b equal=yes" "$REC") $(grep -c "^${k}_src_blob=" "$REC")"
++  expect "${k}_controller" '^1 1$' "$(grep -c -x "${k}_controller=$n" "$REC") $(grep -c "^${k}_controller=" "$REC")"
++  expect "${k}_ktrace_rows" '^1 1$' "$(grep -c -x "${k}_ktrace_rows=$KM" "$REC") $(grep -c "^${k}_ktrace_rows=" "$REC")"
++  expect "${k}_manifest_copy" '^same$' "$(same "$S/records/clone-$k-deploy-manifest.txt" "$S/clone-$k/build/deploy-manifest.txt")"
++  expect "${k}_stage_bins" '^7$' "$(grep -c -E "^${k}_manifest_stage_bin_(simd|runner|lab_test|hog|ham_setup|ham_launch|$n)=[0-9a-f]{64}$" "$REC")"
+@@ -163,2 +195,0 @@
+-expect run_matrix_words '^yes no$' "$(cat "$S/image-t07bn/stage/f8/run-matrix") $(cat "$S/image-t07bt/stage/f8/run-matrix")"
+-expect staged_driver_src '^same$' "$(same "$S/clone-ref/$E/stop3/f8_rows.c" "$E/stop3/f8_rows.c")"
+@@ -171 +202 @@
+-echo "== part 2: t07b-run.sh's checks on the record (lines read from the file)"
++echo "== part 2: t11-run.sh's checks on the record (lines found by their text)"
+@@ -174,18 +205,33 @@
+-want = {23: "set -uo pipefail", 41: "}", 46: "N=$1", 81: "done"}
+-for n, w in want.items():
+-    if lines[n - 1] != w:
+-        sys.exit("line %d is not %r" % (n, w))
+-starts = {39: "recline() {", 52: "[ -s \"$B\" ]", 68: "  || die \"the build record does not show $N" + chr(39) + "s staged HAM",
+-          69: "lock_sha=$(sed", 75: "[ \"$avail_kb\" -ge"}
+-for n, w in starts.items():
+-    if not lines[n - 1].startswith(w):
+-        sys.exit("line %d does not start with %r" % (n, w))
+-for x in ("t07bn", "t07bt"):
+-    body = lines[22:41] + ["set -- " + x, lines[45]] + lines[51:81] + ["say \"checks passed (lines 52-81)\""]
+-    open(sys.argv[2] + "/run-52-81-" + x + ".sh", "w", encoding="utf-8").write("\n".join(body) + "\n")
+-body = lines[22:41] + ["set -- t07bn", lines[45], "B=$PLANT"] + lines[51:68] + ["say \"checks passed (lines 52-68)\""]
+-open(sys.argv[2] + "/run-52-68-planted.sh", "w", encoding="utf-8").write("\n".join(body) + "\n")
+-' "$E/t07b-run.sh" "$T" < /dev/null || stop "t07b-run.sh's lines are not the expected ones"
+-for x in t07bn t07bt; do
+-  echo "   run-52-81-$x.sh: lines 23-41, 'set -- $x', 46, 52-81 of t07b-run.sh and a last say; sha256 $(sha256sum "$T/run-52-81-$x.sh" | cut -d' ' -f1)"
+-  got=$(env -i HOME="$H" PATH=/usr/bin:/bin bash --norc "$T/run-52-81-$x.sh" < /dev/null 2>&1)
++def one(pred, what):
++    ix = [i for i, l in enumerate(lines) if pred(l)]
++    if len(ix) != 1:
++        sys.exit("t11-run.sh has %d lines %s, not one" % (len(ix), what))
++    return ix[0]
++h0 = one(lambda l: l == "set -uo pipefail", "set -uo pipefail")
++h1 = one(lambda l: l.startswith("recline() {"), "starting recline() {") + 2
++a0 = one(lambda l: l == "N=$1", "N=$1")
++a1 = one(lambda l: l.startswith("[ -f docs/evidence/T-11/t11-run.sh ]"), "starting the root check") - 1
++c0 = one(lambda l: l.startswith("[ -s \"$B\" ]"), "starting [ -s \"$B\" ]")
++c1 = one(lambda l: l.startswith("lock_sha=$(sed"), "starting lock_sha=$(sed") - 1
++d1 = c1 + 1 + lines[c1 + 1:].index("done")
++for n, w in ((h1, "}"), (a1, "fi"), (c1, "fi")):
++    if lines[n] != w:
++        sys.exit("line %d is not %r" % (n + 1, w))
++if not lines[d1 - 1].strip().startswith("[ -f \"$S/$1\" ]") and "build record names" not in lines[d1 - 1]:
++    sys.exit("line %d does not end the image files loop" % (d1 + 1))
++print("   settings %d-%d, per-image settings %d-%d, record checks %d-%d, lock, disk, memory and image checks %d-%d"
++      % (h0 + 1, h1 + 1, a0 + 1, a1 + 1, c0 + 1, c1 + 1, c1 + 2, d1 + 1))
++hdr = lines[h0:h1 + 1]
++for x in ("t11-2d", "m-reference", "m-logblock", "m-contract-only-1", "m-ai-patch-1", "m-ai-patch-2"):
++    pre = hdr + ["set -- " + x] + lines[a0:a1 + 1]
++    body = pre + lines[c0:d1 + 1] + ["say \"checks passed (all)\""]
++    open(sys.argv[2] + "/run-all-" + x + ".sh", "w", encoding="utf-8").write("\n".join(body) + "\n")
++    body = pre + ["B=$PLANT"] + lines[c0:c1 + 1] + ["say \"checks passed (record)\""]
++    open(sys.argv[2] + "/run-rec-planted-" + x + ".sh", "w", encoding="utf-8").write("\n".join(body) + "\n")
++    body = pre + ["B=$PLANT"] + lines[c0:d1 + 1] + ["say \"checks passed (all)\""]
++    open(sys.argv[2] + "/run-all-planted-" + x + ".sh", "w", encoding="utf-8").write("\n".join(body) + "\n")
++' "$E/t11-run.sh" "$T" < /dev/null || stop "t11-run.sh's lines are not the expected ones"
++RUNABS=$PWD/$T
++for x in t11-2d m-reference m-logblock m-contract-only-1 m-ai-patch-1 m-ai-patch-2; do
++  echo "   run-all-$x.sh: the settings, 'set -- $x', the per-image settings, the checks and a last say; sha256 $(sha256sum "$T/run-all-$x.sh" | cut -d' ' -f1)"
++  got=$(cd "$H/repo" && env -i HOME="$H" PATH=/usr/bin:/bin bash --norc "$RUNABS/run-all-$x.sh" < /dev/null 2>&1)
+@@ -195 +241 @@
+-  expect "run_52_81_$x" '^t07b-run: checks passed \(lines 52-81\)$' "$(printf '%s\n' "$got" | tail -n 1)"
++  expect "run_all_$x" '^t11-run: checks passed \(all\)$' "$(printf '%s\n' "$got" | tail -n 1)"
+@@ -197,2 +243,4 @@
+-echo "   run-52-68-planted.sh: lines 23-41, 'set -- t07bn', 46, 'B=\$PLANT', 52-68 and a last say; sha256 $(sha256sum "$T/run-52-68-planted.sh" | cut -d' ' -f1)"
+-plant() {   # plant NAME WANT_REGEX PYTHON_EXPR_ON_LINES: a copy of the record changed by the expression, then the checks
++echo "   run-rec-planted-<x>.sh: the settings, 'set -- <x>', the per-image settings, 'B=\$PLANT', the record checks and a last say"
++echo "   run-all-planted-<x>.sh: the same with all the checks"
++plant() {   # plant NAME WANT_REGEX PYTHON_EXPR_ON_LINES [SCRIPT]: a copy of the record changed by the expression, then
++  # the checks (run-rec-planted-t11-2d.sh, or SCRIPT)
+@@ -202 +250 @@
+-if sys.argv[4] != "unchanged_copy" and new == ls:
++if sys.argv[4] not in ("unchanged_copy", "m_unchanged_copy") and new == ls:
+@@ -206 +254,2 @@
+-  got=$(env -i HOME="$H" PATH=/usr/bin:/bin PLANT="$PWD/$T/plant-$1.txt" bash --norc "$T/run-52-68-planted.sh" < /dev/null 2>&1)
++  got=$(cd "$H/repo" && env -i HOME="$H" PATH=/usr/bin:/bin PLANT="$RUNABS/plant-$1.txt" bash --norc \
++        "$RUNABS/${4:-run-rec-planted-t11-2d.sh}" < /dev/null 2>&1)
+@@ -209,8 +258,4 @@
+-W_CONF='STOPPED: the build record does not show the HAM configuration equal to the committed file \(R346.s A5\)$'
+-W_A2='STOPPED: the build record has not one a2_manifest=PASS line \(A2\)$'
+-plant unchanged_copy '^t07b-run: checks passed \(lines 52-68\)$' 'ls'
+-plant build_t07_last 'STOPPED: the build record does not end with build_t07b=OK$' 'ls[:-1] + ["build_t07=OK"]'
+-plant build_ok_not_last 'STOPPED: build_t07b=OK is not the build record.s last line$' 'ls + ["finished again"]'
+-plant ktrace_rows_m5 'STOPPED: the build record does not name t07bn.s lab_test ktrace rows \(none\) in one line$' '[("t07bn_ktrace_rows=M5" if l == "t07bn_ktrace_rows=none" else l) for l in ls]'
+-plant ktrace_rows_two 'STOPPED: the build record does not name t07bn.s lab_test ktrace rows \(none\) in one line$' '[x for l in ls for x in ([l, "t07bn_ktrace_rows=M5"] if l == "t07bn_ktrace_rows=none" else [l])]'
+-plant controller_other 'STOPPED: the build record does not name t07bn.s controller reference in one line$' '[("t07bn_controller=hog" if l == "t07bn_controller=reference" else l) for l in ls]'
++W_AUTO='STOPPED: the build record does not show t11-2d.s staged autorun as docs/evidence/T-11/t11_autorun.sh at HEAD in one line$'
++plant unchanged_copy '^t11-run: checks passed \(record\)$' 'ls'
++plant build_t07b_last 'STOPPED: the build record does not end with build_t11=OK$' 'ls[:-1] + ["build_t07b=OK"]'
++plant build_ok_not_last 'STOPPED: build_t11=OK is not the build record.s last line$' 'ls + ["finished again"]'
+@@ -219,15 +264,26 @@
+-plant no_a2 "$W_A2" '[l for l in ls if l != "a2_manifest=PASS"]'
+-plant a2_two "$W_A2" '[x for l in ls for x in ([l, l] if l == "a2_manifest=PASS" else [l])]'
+-plant a2_and_fail "$W_A2" '[x for l in ls for x in ([l, "a2_manifest=FAIL"] if l == "a2_manifest=PASS" else [l])]'
+-plant conf_committed_other "$W_CONF" '[(l.replace("conf_committed_sha256=" + l.split("=")[1][:64], "conf_committed_sha256=" + "0" * 64) if l.startswith("conf_committed_sha256=") else l) for l in ls]'
+-plant conf_staged_other "$W_CONF" '[(l.replace("conf_staged_sha256=" + l.split("conf_staged_sha256=")[1][:64], "conf_staged_sha256=" + "0" * 64) if l.startswith("conf_committed_sha256=") else l) for l in ls]'
+-plant conf_equal_no "$W_CONF" '[(l.replace("conf_equal=yes", "conf_equal=no") if l.startswith("conf_committed_sha256=") else l) for l in ls]'
+-plant conf_manifest_missing "$W_CONF" '[l for l in ls if not l.startswith("conf_manifest_sha256=")]'
+-plant conf_manifest_other "$W_CONF" '[("conf_manifest_sha256=" + "0" * 64 if l.startswith("conf_manifest_sha256=") else l) for l in ls]'
+-plant conf_extra_line "$W_CONF" '[x for l in ls for x in ([l, "conf_note=x"] if l.startswith("conf_manifest_sha256=") else [l])]'
+-plant conf_committed_missing "$W_CONF" '[l for l in ls if not l.startswith("conf_committed_sha256=")]'
+-plant image_conf_other 'STOPPED: the build record does not show t07bn.s staged HAM configuration as the committed one in one line$' '[("t07bn_conf_sha256=" + "0" * 64 if l.startswith("t07bn_conf_sha256=") else l) for l in ls]'
+-plant image_conf_two 'STOPPED: the build record does not show t07bn.s staged HAM configuration as the committed one in one line$' '[x for l in ls for x in ([l, l] if l.startswith("t07bn_conf_sha256=") else [l])]'
+-cp -- "$BLOCK_B_REC" "$T/plant-block_b_record.txt"
+-got=$(env -i HOME="$H" PATH=/usr/bin:/bin PLANT="$PWD/$T/plant-block_b_record.txt" bash --norc "$T/run-52-68-planted.sh" < /dev/null 2>&1)
+-expect planted_block_b_record 'STOPPED: the build record does not end with build_t07b=OK$' "$(printf '%s\n' "$got" | tail -n 1)"
++plant commit_other 'STOPPED: the build record is not of HEAD.s commit$' '[("commit=" + "0" * 40 if l.startswith("commit=") else l) for l in ls]'
++plant commit_two 'STOPPED: the build record is not of HEAD.s commit$' '[x for l in ls for x in ([l, l] if l.startswith("commit=") else [l])]'
++plant autorun_other "$W_AUTO" '[("t11-2d_staged_autorun_sha256=" + "0" * 64 if l.startswith("t11-2d_staged_autorun_sha256=") else l) for l in ls]'
++plant autorun_two "$W_AUTO" '[x for l in ls for x in ([l, "t11-2d_staged_autorun_sha256=" + "0" * 64] if l.startswith("t11-2d_staged_autorun_sha256=") else [l])]'
++plant autorun_missing "$W_AUTO" '[l for l in ls if not l.startswith("t11-2d_staged_autorun_sha256=")]'
++plant ifs_other 'STOPPED: ~/t11-scratch/step4/image-t11-2d/output/ifs.bin is not the file the build record names$' '[(l[:l.index("sha256=") + 7] + "0" * 64 + l[l.index(" bytes="):] if l.startswith("file t11-2d_ifs ") else l) for l in ls]' run-all-planted-t11-2d.sh
++plant vmdk_missing 'STOPPED: the build record has no single file line for t11-2d_vmdk$' '[l for l in ls if not l.startswith("file t11-2d_vmdk ")]' run-all-planted-t11-2d.sh
++W_CTL='STOPPED: the build record does not name m-reference.s controller reference in one line$'
++W_KT='STOPPED: the build record does not name m-reference.s ktrace rows \(locks/ktrace-matrix.s\) in one line$'
++W_BLOB='STOPPED: the build record does not show m-reference.s controller source as its committed run.s blob in one line$'
++R=run-rec-planted-m-reference.sh
++plant m_unchanged_copy '^t11-run: checks passed \(record\)$' 'ls' "$R"
++plant m_no_autorun_line '^t11-run: checks passed \(record\)$' '[l for l in ls if not l.startswith("t11-2d_staged_autorun_sha256=")]' "$R"
++plant m_ctl_other "$W_CTL" '[("m-reference_controller=logblock" if l == "m-reference_controller=reference" else l) for l in ls]' "$R"
++plant m_ctl_two "$W_CTL" '[x for l in ls for x in ([l, l] if l == "m-reference_controller=reference" else [l])]' "$R"
++plant m_ctl_missing "$W_CTL" '[l for l in ls if l != "m-reference_controller=reference"]' "$R"
++plant m_ktrace_other "$W_KT" '[("m-reference_ktrace_rows=none" if l.startswith("m-reference_ktrace_rows=") else l) for l in ls]' "$R"
++plant m_ktrace_two "$W_KT" '[x for l in ls for x in ([l, l] if l.startswith("m-reference_ktrace_rows=") else [l])]' "$R"
++plant m_blob_not_equal "$W_BLOB" '[(l.replace(" equal=yes", " equal=no") if l.startswith("m-reference_src_blob=") else l) for l in ls]' "$R"
++plant m_blob_two "$W_BLOB" '[x for l in ls for x in ([l, l] if l.startswith("m-reference_src_blob=") else [l])]' "$R"
++plant m_blob_missing "$W_BLOB" '[l for l in ls if not l.startswith("m-reference_src_blob=")]' "$R"
++plant m_ifs_other 'STOPPED: ~/t11-scratch/step4/clone-m-reference/build/image/output/ifs.bin is not the file the build record names$' '[(l[:l.index("sha256=") + 7] + "0" * 64 + l[l.index(" bytes="):] if l.startswith("file m-reference_ifs ") else l) for l in ls]' run-all-planted-m-reference.sh
++cp -- "$T07B_REC" "$T/plant-t07b_record.txt"
++got=$(cd "$H/repo" && env -i HOME="$H" PATH=/usr/bin:/bin PLANT="$RUNABS/plant-t07b_record.txt" bash --norc \
++      "$RUNABS/run-rec-planted-t11-2d.sh" < /dev/null 2>&1)
++expect planted_t07b_record 'STOPPED: the build record does not end with build_t11=OK$' "$(printf '%s\n' "$got" | tail -n 1)"
+@@ -235 +291 @@
+-echo "== part 3: build-t07b.sh's step 2b (A2 and the HAM configuration), cut from the file, on planted inputs"
++echo "== part 3: build-t11.sh's mkqnximage_cmd and policy checks, cut from the file, on planted inputs"
+@@ -243 +299 @@
+-f0 = one(lambda l: l == "say() { echo \"build-t07b: $*\"; }", "say")
++f0 = one(lambda l: l == "say() { echo \"build-t11: $*\"; }", "say")
+@@ -245,2 +301,2 @@
+-a = one(lambda l: l.startswith("# ---- 2b. A2"), "2b")
+-b = one(lambda l: l.startswith("rec \"conf_committed_sha256="), "conf_committed")
++a = one(lambda l: l.startswith("pre=" + chr(39) + "mkqnximage_cmd="), "pre")
++b = one(lambda l: l.startswith("rec \"policy_compiled=yes"), "policy_compiled")
+@@ -250,4 +306,4 @@
+-print("   a2check: build-t07b.sh lines %d-%d (functions) and %d-%d (step 2b)" % (f0 + 1, f1, a + 1, b + 1))
+-' "$E/build-t07b.sh" "$T/a2check.sh" < /dev/null || stop "the 2b lines were not found"
+-echo "   a2check.sh sha256 $(sha256sum "$T/a2check.sh" | cut -d' ' -f1)"
+-A2ABS=$PWD/$T/a2check.sh
++print("   polcheck: build-t11.sh lines %d-%d (functions) and %d-%d (mkqnximage_cmd and step 2b)" % (f0 + 1, f1, a + 1, b + 1))
++' "$E/build-t11.sh" "$T/polcheck.sh" < /dev/null || stop "the step 2/2b lines were not found"
++echo "   polcheck.sh sha256 $(sha256sum "$T/polcheck.sh" | cut -d' ' -f1)"
++PCABS=$PWD/$T/polcheck.sh
+@@ -256,3 +312,3 @@
+-a2() {   # a2 NAME WANT_REGEX KIND PYTHON_EXPR: the check with one input changed (KIND: manifest, record, stage-<file>)
+-  local d=$PWD/$T/a2-$1
+-  mkdir -p -- "$d/C/build/image/stage/ham"
++pc() {   # pc NAME WANT_REGEX KIND PYTHON_EXPR: the check with one input changed (KIND: real, manifest, stage-policy)
++  local d=$PWD/$T/pc-$1
++  mkdir -p -- "$d/C/build/image/stage"
+@@ -261,3 +317 @@
+-  cp -- "$HAMREC" "$d/hamrec.txt"
+-  cp -- "$CL/build/image/stage/ham.conf" "$d/C/build/image/stage/ham.conf"
+-  for n in ham hamctrl libham.so.2; do cp -- "$CL/build/image/stage/ham/$n" "$d/C/build/image/stage/ham/$n"; done
++  cp -- "$CL/build/image/stage/policy.txt" "$d/C/build/image/stage/policy.txt"
+@@ -268,3 +322,2 @@
+-      record) tgt=$d/hamrec.txt ;;
+-      stage-*) tgt=$d/C/build/image/stage/${3#stage-} ;;
+-      *) stop "a2: unknown kind $3" ;;
++      stage-policy) tgt=$d/C/build/image/stage/policy.txt ;;
++      *) stop "pc: unknown kind $3" ;;
+@@ -279 +332 @@
+-open(sys.argv[1], "wb").write(out)' "$tgt" "$4" < /dev/null || stop "a2 plant $1 failed"
++open(sys.argv[1], "wb").write(out)' "$tgt" "$4" < /dev/null || stop "pc plant $1 failed"
+@@ -283 +336 @@
+-GITB=/usr/bin/git; E=docs/evidence/T-07b; HAMREC=$PWD/hamrec.txt; CONF_SRC=target/image/ham.conf
++GITB=/usr/bin/git; POLICY_SRC=target/secpol/lab-policy.txt; T11_LINE="allow_attach default { /dev/sim/scan };"
+@@ -286,2 +339,2 @@
+-[ -f "$2" ] && [ -s "$2" ] || { echo "A2CHECK HARNESS: no a2check.sh at $2"; exit 3; }
+-. "$2" || { echo "A2CHECK HARNESS: sourcing a2check.sh failed"; exit 3; }
++[ -f "$2" ] && [ -s "$2" ] || { echo "POLCHECK HARNESS: no polcheck.sh at $2"; exit 3; }
++. "$2" || { echo "POLCHECK HARNESS: sourcing polcheck.sh failed"; exit 3; }
+@@ -289 +342 @@
+-echo "A2CHECK PASSED"' _ "$FULL" "$A2ABS" < /dev/null 2>&1)
++echo "POLCHECK PASSED"' _ "$FULL" "$PCABS" < /dev/null 2>&1)
+@@ -291 +344 @@
+-  expect "a2_$1" "$2" "$(printf '%s\n' "$got" | tail -n 1)"
++  expect "pc_$1" "$2" "$(printf '%s\n' "$got" | tail -n 1)"
+@@ -293,16 +346,13 @@
+-W_CONF2='^build-t07b: STOPPED: the manifest.s or the staged stage/ham.conf is not target/image/ham.conf at the commit$'
+-a2 real '^A2CHECK PASSED$' real ''
+-a2 manifest_ham_sha '^build-t07b: STOPPED: A2: the manifest.s ham_sha256 is not the hash on line 51 of the owner.s record$' manifest '[("ham_sha256=" + "0" * 64 if l.startswith("ham_sha256=") else l) for l in ls]'
+-a2 manifest_hamctrl_stage '^build-t07b: STOPPED: A2: the manifest.s stage/ham/hamctrl line is not the hash on line 53 of the owner.s record$' manifest '[("0" * 64 + "  stage/ham/hamctrl" if l.endswith("  stage/ham/hamctrl") else l) for l in ls]'
+-a2 manifest_two_libham '^build-t07b: STOPPED: clone-ref.s manifest has no single libham_sha256 line$' manifest '[x for l in ls for x in ([l, l] if l.startswith("libham_sha256=") else [l])]'
+-a2 manifest_no_libham '^build-t07b: STOPPED: clone-ref.s manifest has no single libham_sha256 line$' manifest '[l for l in ls if not l.startswith("libham_sha256=")]'
+-a2 manifest_no_stage_ham '^build-t07b: STOPPED: clone-ref.s manifest has no single stage/ham/ham line$' manifest '[l for l in ls if not l.endswith("  stage/ham/ham")]'
+-a2 staged_libham_byte '^build-t07b: STOPPED: A2: clone-ref.s stage/ham/libham.so.2 is not the file line 47 of the owner.s record names$' stage-ham/libham.so.2 '"\n".join(ls) + "x"'
+-a2 record_line_51 '^build-t07b: STOPPED: A2: the manifest.s ham_sha256 is not the hash on line 51 of the owner.s record$' record '[("0" * 64 + l[64:] if i == 50 else l) for i, l in enumerate(ls)]'
+-a2 record_shifted '^build-t07b: STOPPED: line 51 of .*hamrec.txt does not name \.\.\./target/qnx/x86_64/usr/sbin/ham with a SHA-256$' record '["# a line more"] + ls'
+-a2 record_53_other '^build-t07b: STOPPED: line 53 of .*hamrec.txt does not name \.\.\./target/qnx/x86_64/usr/sbin/hamctrl with a SHA-256$' record '[(l + ".sym" if i == 52 else l) for i, l in enumerate(ls)]'
+-a2 record_47_short_hash '^build-t07b: STOPPED: line 47 of .*hamrec.txt does not name \.\.\./target/qnx/x86_64/usr/lib/libham.so.2 with a SHA-256$' record '[(l[1:] if i == 46 else l) for i, l in enumerate(ls)]'
+-a2 manifest_conf_other "$W_CONF2" manifest '[("0" * 64 + "  stage/ham.conf" if l.endswith("  stage/ham.conf") else l) for l in ls]'
+-a2 manifest_conf_missing '^build-t07b: STOPPED: clone-ref.s manifest has no single stage/ham.conf line$' manifest '[l for l in ls if not l.endswith("  stage/ham.conf")]'
+-a2 manifest_conf_two '^build-t07b: STOPPED: clone-ref.s manifest has no single stage/ham.conf line$' manifest '[x for l in ls for x in ([l, l] if l.endswith("  stage/ham.conf") else [l])]'
+-a2 staged_conf_other "$W_CONF2" stage-ham.conf '"\n".join(ls).replace("rearm=no", "rearm=yes")'
++W_POL='^build-t11: STOPPED: the manifest.s or the staged stage/policy.txt is not target/secpol/lab-policy.txt at the commit$'
++W_MKQ1='^build-t11: STOPPED: clone-ref.s manifest has no single mkqnximage_cmd line$'
++W_PM='^build-t11: STOPPED: clone-ref.s manifest has no single stage/policy.txt line$'
++pc real '^POLCHECK PASSED$' real ''
++pc mkq_secpol_open '^build-t11: STOPPED: clone-ref.s mkqnximage_cmd does not enforce the policy \(--secpol=secure\)$' manifest '[(l.replace("--secpol=secure", "--secpol=open") if l.startswith("mkqnximage_cmd=") else l) for l in ls]'
++pc mkq_missing "$W_MKQ1" manifest '[l for l in ls if not l.startswith("mkqnximage_cmd=")]'
++pc mkq_two "$W_MKQ1" manifest '[x for l in ls for x in ([l, l] if l.startswith("mkqnximage_cmd=") else [l])]'
++pc mkq_form '^build-t11: STOPPED: clone-ref.s manifest.s mkqnximage_cmd is not in the Makefile.s form$' manifest '[(l.replace("PATH=<QNX_HOST>/usr/bin:/usr/bin:/bin", "PATH=/usr/bin") if l.startswith("mkqnximage_cmd=") else l) for l in ls]'
++pc mkq_word '^build-t11: STOPPED: unexpected mkqnximage argument in clone-ref.s manifest: --x=\$\(id\)$' manifest '[(l + " --x=$(id)" if l.startswith("mkqnximage_cmd=") else l) for l in ls]'
++pc policy_manifest_other "$W_POL" manifest '[("0" * 64 + "  stage/policy.txt" if l.endswith("  stage/policy.txt") else l) for l in ls]'
++pc policy_manifest_missing "$W_PM" manifest '[l for l in ls if not l.endswith("  stage/policy.txt")]'
++pc policy_manifest_two "$W_PM" manifest '[x for l in ls for x in ([l, l] if l.endswith("  stage/policy.txt") else [l])]'
++pc policy_staged_other "$W_POL" stage-policy '"\n".join(ls) + "# x\n"'
+@@ -313,12 +363,32 @@
+-got=$(env -i HOME="$EH" PATH=/usr/bin:/bin bash --norc "$E/build-t07b.sh" < /dev/null 2>&1)
+-expect build_no_argument '^build-t07b: STOPPED: usage: bash docs/evidence/T-07b/build-t07b.sh <commit>$' "$(printf '%s\n' "$got" | tail -n 1)"
+-got=$(env -i HOME="$EH" PATH=/usr/bin:/bin bash --norc "$E/build-t07b.sh" HEAD < /dev/null 2>&1)
+-expect build_head_dirty '^build-t07b: STOPPED: the repository has changes: commit or remove them first$' "$(printf '%s\n' "$got" | tail -n 1)"
+-got=$(env -i HOME="$EH" PATH=/usr/bin:/bin bash --norc "$E/t07b-run.sh" t07n < /dev/null 2>&1)
+-expect run_wrong_image '^t07b-run: STOPPED: usage: bash docs/evidence/T-07b/t07b-run.sh t07bn\|t07bt$' "$(printf '%s\n' "$got" | tail -n 1)"
+-got=$(env -i HOME="$EH" PATH=/usr/bin:/bin bash --norc "$E/t07b-run.sh" t07bn < /dev/null 2>&1)
+-expect run_no_sdp '^t07b-run: STOPPED: QNX_HOST is not set or has no traceprinter: load the SDP first \(R237 Q3\)$' "$(printf '%s\n' "$got" | tail -n 1)"
+-install -m 755 -- "$E/stop3/sdp_stand_in.py" "$QH/usr/bin/traceprinter"
+-got=$(env -i HOME="$EH" PATH=/usr/bin:/bin QNX_HOST="$QH" bash --norc "$E/t07b-run.sh" t07bn < /dev/null 2>&1)
+-expect run_no_record '^t07b-run: STOPPED: no build record ~/t07b-scratch/stop3/records/build-t07b.txt \(run build-t07b.sh first\)$' "$(printf '%s\n' "$got" | tail -n 1)"
+-got=$(env -i HOME="$EH" PATH=/usr/bin:/bin bash --norc "$E/block-t07b.sh" < /dev/null 2>&1)
++got=$(env -i HOME="$EH" PATH=/usr/bin:/bin bash --norc "$E/build-t11.sh" < /dev/null 2>&1)
++expect build_no_argument '^build-t11: STOPPED: usage: bash docs/evidence/T-11/build-t11.sh <commit>$' "$(printf '%s\n' "$got" | tail -n 1)"
++got=$(env -i HOME="$EH" PATH=/usr/bin:/bin bash --norc "$E/build-t11.sh" HEAD < /dev/null 2>&1)
++expect build_head_dirty '^build-t11: STOPPED: the repository has changes: commit or remove them first$' "$(printf '%s\n' "$got" | tail -n 1)"
++variant() {   # variant NAME WANT_REGEX PYTHON_CODE: a clone of <trial-home>/repo with one committed change (the code runs
++  # in the clone's root), then build-t11.sh HEAD there with the stand-ins and an empty HOME of its own
++  local v=$PWD/$T/variant-$1
++  gitx -c advice.detachedHead=false clone -q --no-hardlinks "$H/repo" "$v/repo" || stop "variant $1: clone failed"
++  ( cd "$v/repo" && python3 -I -B -c "$3" < /dev/null ) || stop "variant $1: the change failed"
++  gitx -C "$v/repo" add -A || stop "variant $1: git add failed"
++  gitx -C "$v/repo" -c user.name=t11-try -c user.email=t11-try@invalid commit -q -m "try-t11 variant $1" \
++    || stop "variant $1: commit failed"
++  mkdir -p -- "$v/home"
++  got=$(cd "$v/repo" && env -i "HOME=$v/home" "PATH=$QH/usr/bin:/usr/bin:/bin" "QNX_HOST=$QH" "QNX_TARGET=$QT" \
++        "QNX_CONFIGURATION=$H/sdp/config" "QNX_CONFIGURATION_EXCLUSIVE=$H/sdp/config" \
++        timeout 120 bash --norc docs/evidence/T-11/build-t11.sh HEAD < /dev/null 2>&1)
++  expect "variant_$1" "$2" "$(printf '%s\n' "$got" | tail -n 1)"
++  expect "variant_$1_home_empty" '^0$' "$(find "$v/home" -mindepth 1 | wc -l)"
++}
++variant policy_no_t11_line "^build-t11: STOPPED: target/secpol/lab-policy.txt's last line is not T-11's part's statement$" 'p = "target/secpol/lab-policy.txt"
++t = open(p).read().split("\n")
++assert t[-1] == "" and t[-2] == "allow_attach default { /dev/sim/scan };"
++open(p, "w").write("\n".join(t[:-2]) + "\n")'
++variant fixtures_t11_three '^build-t11: STOPPED: target/tests/fixtures-t11 is not two files$' 'open("target/tests/fixtures-t11/x.scn", "w").write("name=x\n")'
++variant fixtures2d_five "^build-t11: STOPPED: target/tests/fixtures2d does not hold T-17's four scenarios$" 'open("target/tests/fixtures2d/x.scn", "w").write("name=x\n")'
++got=$(env -i HOME="$EH" PATH=/usr/bin:/bin bash --norc "$E/t11-run.sh" t11-3d < /dev/null 2>&1)
++expect run_wrong_image '^t11-run: STOPPED: usage: bash docs/evidence/T-11/t11-run.sh t11-2d\|m-reference\|m-logblock\|m-contract-only-1\|m-ai-patch-1\|m-ai-patch-2$' "$(printf '%s\n' "$got" | tail -n 1)"
++got=$(env -i HOME="$EH" PATH=/usr/bin:/bin bash --norc "$E/t11-run.sh" m-reference < /dev/null 2>&1)
++expect run_m_no_sdp '^t11-run: STOPPED: QNX_HOST is not set or has no traceprinter: load the SDP first \(R237 Q3\)$' "$(printf '%s\n' "$got" | tail -n 1)"
++got=$(env -i HOME="$EH" PATH=/usr/bin:/bin bash --norc "$E/t11-run.sh" t11-2d < /dev/null 2>&1)
++expect run_no_record '^t11-run: STOPPED: no build record ~/t11-scratch/step4/records/build-t11.txt \(run build-t11.sh first\)$' "$(printf '%s\n' "$got" | tail -n 1)"
++got=$(env -i HOME="$EH" PATH=/usr/bin:/bin bash --norc "$E/block-t11-2d.sh" < /dev/null 2>&1)
+@@ -327 +397 @@
+-expect block_refused_both '^== block-t07b summary: t07b-run 1:t07bn exit=1 2:t07bt exit=1$' "$(printf '%s\n' "$got" | grep '^== block-t07b summary')"
++expect block_refused '^== block-t11-2d summary: t11-run 1:t11-2d exit=1$' "$(printf '%s\n' "$got" | grep '^== block-t11-2d summary')"
+@@ -328,0 +399,5 @@
++got=$(env -i HOME="$EH" PATH=/usr/bin:/bin bash --norc "$E/block-t11-6a.sh" < /dev/null 2>&1)
++rc=$?
++printf '%s\n' "$got" | sed 's/^/      /' | scrub
++expect block_6a_refused '^== block-t11-6a summary: t11-run 1:m-reference exit=1 2:m-logblock exit=1 3:m-contract-only-1 exit=1 4:m-ai-patch-1 exit=1 5:m-ai-patch-2 exit=1$' "$(printf '%s\n' "$got" | grep '^== block-t11-6a summary')"
++expect block_6a_rc '^1$' "$rc"
+@@ -330,2 +405,2 @@
+-snap_after=$(snap) || stop "the listing of ~/t07b-scratch/stop3 failed"
+-echo "   the owner's ~/t07b-scratch/stop3 now: $snap_after"
++snap_after=$(snap) || stop "the listing of ~/t11-scratch failed"
++echo "   the owner's ~/t11-scratch now: $snap_after"
+@@ -333,9 +408,128 @@
+-u=$(sed -n 's/^# uses: docs\/evidence\/T-07b\/t07b-run.sh \([0-9a-f]\{64\}\)$/\1/p' "$E/block-t07b.sh")
+-expect uses_hash "^$(sha256sum "$E/t07b-run.sh" | cut -d' ' -f1)\$" "$u"
+-expect uses_lines '^1$' "$(grep -c '^# uses:' "$E/block-t07b.sh")"
+-expect block_timeout '^3600$' "$(sed -n 's/^# timeout: \([0-9]*\)$/\1/p' "$E/block-t07b.sh")"
+-env -i HOME="$REAL_HOME" PATH=/usr/bin:/bin timeout 60 tools/loop/run-block.sh --check-only "$E/block-t07b.sh" < /dev/null > "$T/check-only.txt" 2>&1
+-echo "   run-block.sh --check-only: rc=$?"
+-scrub < "$T/check-only.txt" | sed 's/^/     /'
+-expect check_only_refusals '^1$' "$(grep -c '^REFUSED' "$T/check-only.txt")"
+-expect check_only_reason 'is not listed in _lead/APPROVED.txt' "$(grep '^REFUSED' "$T/check-only.txt")"
++for blk in block-t11-2d:4000 block-t11-6a:7800; do
++  bf=$E/${blk%%:*}.sh
++  u=$(sed -n 's/^# uses: docs\/evidence\/T-11\/t11-run.sh \([0-9a-f]\{64\}\)$/\1/p' "$bf")
++  expect "${blk%%:*}_uses_hash" "^$(sha256sum "$E/t11-run.sh" | cut -d' ' -f1)\$" "$u"
++  expect "${blk%%:*}_uses_lines" '^1$' "$(grep -c '^# uses:' "$bf")"
++  expect "${blk%%:*}_timeout" "^${blk#*:}\$" "$(sed -n 's/^# timeout: \([0-9]*\)$/\1/p' "$bf")"
++  env -i HOME="$REAL_HOME" PATH=/usr/bin:/bin timeout 60 tools/loop/run-block.sh --check-only "$bf" < /dev/null > "$T/check-only.txt" 2>&1
++  echo "   run-block.sh --check-only $bf: rc=$?"
++  scrub < "$T/check-only.txt" | sed 's/^/     /'
++  expect "${blk%%:*}_check_only_refusals" '^1$' "$(grep -c '^REFUSED' "$T/check-only.txt")"
++  expect "${blk%%:*}_check_only_reason" 'is not listed in _lead/APPROVED.txt' "$(grep '^REFUSED' "$T/check-only.txt")"
++done
++
++echo "== part 5: the autorun under dash, with stand-ins for the guest's programs"
++I=$S/image-t11-2d/stage
++GP=$PWD/$T/guest-path
++mkdir -p -- "$AD/bin" "$AD/out" "$GP"
++for f in "$I"/bin/*; do cp -- "$f" "$AD/bin/${f##*/}"; done
++for n in runner mono_ns; do install -m 755 -- "$E/step4/guest_stand_in.py" "$AD/bin/$n"; done
++for n in pidin slay shutdown uname; do install -m 755 -- "$E/step4/guest_stand_in.py" "$GP/$n"; done
++cp -a -- "$I/fixtures" "$I/fixtures2d" "$I/fixtures-t11" "$I/profile" "$AD/"
++python3 -I -B -c 'import sys
++t = open(sys.argv[1], encoding="utf-8").read()
++if t.count("\nD=/data/crashlab\n") != 1:
++    sys.exit("not one line D=/data/crashlab")
++open(sys.argv[2], "w", encoding="utf-8").write(t.replace("\nD=/data/crashlab\n", "\nD=" + sys.argv[3] + "\n"))
++' "$I/autorun.sh" "$T/autorun-copy.sh" "$AD" < /dev/null || stop "the autorun copy failed"
++echo "   autorun-copy.sh: the staged autorun (sha256 $(sha256sum "$I/autorun.sh" | cut -d' ' -f1)) with its line D=/data/crashlab as D=<guest>; sha256 of the copy not kept (it holds a path)"
++expect autorun_copy_diff '^1$' "$(diff "$I/autorun.sh" "$T/autorun-copy.sh" | grep -c '^>')"
++ROWS="a-ref:reference:fixtures2d/d-aisle.scn a-stp:steer_probe:fixtures2d/d-aisle.scn c-ref:reference:fixtures2d/d-contact.scn c-stp:steer_probe:fixtures2d/d-contact.scn t-ref:reference:fixtures2d/d-turn.scn t-stp:steer_probe:fixtures2d/d-turn.scn p-2d:contract_probe:fixtures2d/d-aisle.scn p-1d5:contract_probe:fixtures-t11/v5-1d.scn p-4:contract_probe:fixtures/s1.scn long:reference:fixtures-t11/d-long.scn"
++autorun_run() {   # autorun_run N [VAR=VALUE...]: one run of the copy under dash; its output in $T/autorun-run<N>.txt
++  local n=$1
++  shift
++  rm -f -- "${AD:?}"/out/*
++  env -i HOME="$EH" PATH="$GP:/usr/bin:/bin" STAND_IN_D="$AD" "$@" timeout 120 dash "$T/autorun-copy.sh" < /dev/null \
++    > "$T/autorun-run$n.txt" 2>&1
++  echo "$?"
++}
++check_run() {   # check_run N: the facts of run N's output that the expectations below compare
++  python3 -I -B -c 'import os, re, sys
++path, ad, rows = sys.argv[1], sys.argv[2], sys.argv[3].split()
++text = open(path, encoding="utf-8", errors="replace").read()
++L = text.split("\n")
++out = []
++def say(k, v):
++    out.append("%s=%s" % (k, v))
++def dumps():
++    d = {}
++    for m in re.finditer(r"(?ms)^=== CRASHLAB DUMP BEGIN (\S+) (\d+)\n(.*?)^=== CRASHLAB DUMP END (\S+)\n", text):
++        data = bytes.fromhex("".join(m.group(3).split()))
++        d[m.group(1)] = (int(m.group(2)), data, m.group(4))
++    return d
++labels = [r.split(":")[0] for r in rows]
++say("done_lines", " ".join(l for l in L if l.startswith("=== CRASHLAB DONE")))
++say("row_order", " ".join(l.split()[-1] for l in L if l.startswith("=== CRASHLAB BEGIN t11_row ")))
++ends = [l for l in L if l.startswith("=== CRASHLAB END t11_row ")]
++say("row_ends", " ".join("%s:%s" % (e.split()[4], e.split()[5]) for e in ends))
++argv = [l.split(" argv=", 1)[1] for l in L if l.startswith("STAND_IN_RUNNER ")]
++want = ["--simd <D>/bin/simd --controller <D>/bin/%s --scenario <D>/%s --label %s --out <D>/out" % (r.split(":")[1],
++        r.split(":")[2], r.split(":")[0]) for r in rows]
++say("runner_argv", "same" if argv == want else "differs %r" % argv)
++say("simd_sections", sum(1 for l in L if l.startswith("=== CRASHLAB BEGIN simd.")))
++d = dumps()
++cdumps = sorted(k for k in d if k.startswith("out/controller."))
++say("controller_dumps", " ".join(cdumps))
++ok = all(d[k][2] == k and len(d[k][1]) == d[k][0] and d[k][1] == open(ad + "/" + k, "rb").read() for k in cdumps)
++say("controller_dumps_bytes", "same" if ok and cdumps else "differs")
++fx = sorted(k for k in d if k.startswith(("fixtures2d/", "fixtures-t11/", "fixtures/")))
++say("fixture_dumps", " ".join(fx))
++ok = all(d[k][2] == k and len(d[k][1]) == d[k][0] and d[k][1] == open(ad + "/" + k, "rb").read() for k in fx)
++say("fixture_dumps_bytes", "same" if ok and fx else "differs")
++bins = sorted("bin/" + n for n in os.listdir(ad + "/bin"))
++say("bin_dumps", "same" if sorted(k for k in d if k.startswith("bin/")) == bins else "differs")
++samples = [l for l in L if l.startswith("--- sample ")]
++mem = [l for l in samples if re.fullmatch(r"--- sample \d+ pidin -p \d+ mem", l)]
++none = [l for l in samples if re.fullmatch(r"--- sample \d+ simd_pid=none", l)]
++fam = [l for l in samples if re.fullmatch(r"--- sample \d+ pidin -P \d+ -F %a %n", l)]
++say("mem_samples", "family=%d mem=%d none=%d" % (len(fam), len(mem), len(none)))
++i = [n for n, l in enumerate(L) if l.startswith("t11_dump trace=simd.long.trace bytes=")]
++ok = False
++if len(i) == 1:
++    n = i[0]
++    size = os.path.getsize(ad + "/out/simd.long.trace")
++    body = open(ad + "/out/simd.long.trace", encoding="ascii").read().rstrip("\n").split("\n")
++    ok = (L[n] == "t11_dump trace=simd.long.trace bytes=%d" % size and re.fullmatch(r"mono_ns=\d+", L[n + 1]) is not None
++          and L[n + 2:n + 2 + len(body)] == body and re.fullmatch(r"mono_ns=\d+", L[n + 2 + len(body)]) is not None)
++say("long_dump", "ok" if ok else "problem")
++say("env_lines", "%d %d" % (L.count("secpolgenerate: absent"), L.count("long:reference:fixtures-t11/d-long.scn")))
++say("last_line", L[-2] if L[-1] == "" else L[-1])
++print("\n".join(out))
++' "$T/autorun-run$1.txt" "$AD" "$ROWS" < /dev/null
++}
++r1=$(autorun_run 1)
++echo "   run 1 (every runner exits 0): exit=$r1; $(wc -l < "$T/autorun-run1.txt") lines, sha256 of the output not kept (it holds paths)"
++c1=$(check_run 1)
++printf '%s\n' "$c1" | sed 's/^/      /' | scrub
++v() { printf '%s\n' "$1" | sed -n "s/^$2=//p"; }
++ALL_LABELS="a-ref a-stp c-ref c-stp t-ref t-stp p-2d p-1d5 p-4 long"
++expect run1_exit '^0$' "$r1"
++expect run1_done '^=== CRASHLAB DONE rc=0$' "$(v "$c1" done_lines)"
++expect run1_row_order "^$ALL_LABELS\$" "$(v "$c1" row_order)"
++expect run1_row_ends '^a-ref:rc=0 a-stp:rc=0 c-ref:rc=0 c-stp:rc=0 t-ref:rc=0 t-stp:rc=0 p-2d:rc=0 p-1d5:rc=0 p-4:rc=0 long:rc=0$' "$(v "$c1" row_ends)"
++expect run1_runner_argv '^same$' "$(v "$c1" runner_argv)"
++expect run1_simd_sections '^10$' "$(v "$c1" simd_sections)"
++expect run1_controller_dumps '^out/controller.p-1d5.txt out/controller.p-2d.txt out/controller.p-4.txt$' "$(v "$c1" controller_dumps)"
++expect run1_controller_bytes '^same$' "$(v "$c1" controller_dumps_bytes)"
++expect run1_fixture_dumps '^fixtures-t11/d-long.scn fixtures-t11/v5-1d.scn fixtures/s1.scn fixtures2d/d-aisle.scn fixtures2d/d-contact.scn fixtures2d/d-max.scn fixtures2d/d-turn.scn$' "$(v "$c1" fixture_dumps)"
++expect run1_fixture_bytes '^same$' "$(v "$c1" fixture_dumps_bytes)"
++expect run1_bin_dumps '^same$' "$(v "$c1" bin_dumps)"
++expect run1_mem_samples '^family=([2-9]|[1-9][0-9]) mem=([2-9]|[1-9][0-9]) none=0$' "$(v "$c1" mem_samples)"
++expect run1_mem_pairs '^yes$' "$(m=$(v "$c1" mem_samples); f=${m#family=}; f=${f%% *}; g=${m#*mem=}; g=${g%% *}; [ "$f" = "$g" ] && echo yes || echo no)"
++expect run1_long_dump '^ok$' "$(v "$c1" long_dump)"
++expect run1_env_lines '^1 1$' "$(v "$c1" env_lines)"
++expect run1_last_line "^STAND_IN_SHUTDOWN " "$(v "$c1" last_line)"
++for f in "$AD"/fixtures2d/* "$AD"/fixtures-t11/*; do
++  n=${f#"$AD"/}
++  expect "run1_committed_$n" '^same$' "$(same "$f" "target/tests/$n")"
++done
++r2=$(autorun_run 2 STAND_IN_FAIL=c-stp STAND_IN_NO_SIMD=1)
++echo "   run 2 (c-stp's runner exits 1; pidin names no simd): exit=$r2; $(wc -l < "$T/autorun-run2.txt") lines"
++c2=$(check_run 2)
++printf '%s\n' "$c2" | sed 's/^/      /' | scrub
++expect run2_done '^=== CRASHLAB DONE rc=1$' "$(v "$c2" done_lines)"
++expect run2_row_order "^$ALL_LABELS\$" "$(v "$c2" row_order)"
++expect run2_row_ends '^a-ref:rc=0 a-stp:rc=0 c-ref:rc=0 c-stp:rc=1 t-ref:rc=0 t-stp:rc=0 p-2d:rc=0 p-1d5:rc=0 p-4:rc=0 long:rc=0$' "$(v "$c2" row_ends)"
++expect run2_runner_argv '^same$' "$(v "$c2" runner_argv)"
++expect run2_mem_samples '^family=([2-9]|[1-9][0-9]) mem=0 none=([2-9]|[1-9][0-9])$' "$(v "$c2" mem_samples)"
++expect run2_long_dump '^ok$' "$(v "$c2" long_dump)"
+@@ -343 +537 @@
+-echo "== part 5 (data): the record's line keys against block B's trial record ($BLOCK_B_REC)"
++echo "== part 6 (data): the record's line keys against T-07b's trial record ($T07B_REC)"
+@@ -355 +549 @@
+-print("   block B trial record %d keys, this record %d keys; differing keys (- block B, + stop 3b):" % (len(a), len(b)))
++print("   T-07b trial record %d keys, this record %d keys; differing keys (- T-07b, + T-11):" % (len(a), len(b)))
+@@ -358 +552 @@
+-        print("      " + d)' "$BLOCK_B_REC" "$REC" < /dev/null
++        print("      " + d)' "$T07B_REC" "$REC" < /dev/null
+@@ -362 +556 @@
+-echo "try-t07b: $n_ok of $n_all tries gave the line they should"
++echo "try-t11: $n_ok of $n_all tries gave the line they should"
+exit=1
+
+$ /usr/bin/diff -U0 docs/evidence/T-07b/stop3/sdp_stand_in.py docs/evidence/T-11/step4/sdp_stand_in.py
+--- docs/evidence/T-07b/stop3/sdp_stand_in.py	2026-12-03 10:28:55.301434022 -0500
++++ docs/evidence/T-11/step4/sdp_stand_in.py	2026-12-05 13:37:33.876218301 -0500
+@@ -2,2 +2,2 @@
+-"""sdp_stand_in.py: throwaway, not product code (T-07b stop 3b, NEXT 80). Stands in for the SDP programs that
+-docs/evidence/T-07b/build-t07b.sh calls by full path (make, qcc, ntox86_64-gcc, dumpifs, mkqnximage), so that the build
++"""sdp_stand_in.py: throwaway, not product code (T-11 step 4). Stands in for the SDP programs that
++docs/evidence/T-11/build-t11.sh calls by full path (make, qcc, ntox86_64-gcc, dumpifs, mkqnximage), so that the build
+@@ -5,12 +5,14 @@
+-record. docs/evidence/T-07b/try-t07b.sh copies this file to each of the five names; the name it runs under picks the
+-program. It is docs/evidence/T-07b/fix1a/sdp_stand_in.py (unchanged, kept) with the matrix image as the Makefile makes
+-it at T-07b M3 (e5e22b8): stage/bin holds simd, runner, lab_test, hog, ham_setup, ham_launch and the controller;
+-stage/ham/ holds copies of $QNX_TARGET's ham, hamctrl and libham.so.2 (the try puts copies of the SDP's own files
+-there, so A2 runs on the real bytes); stage/ham.conf is target/image/ham.conf; stage/profile, stage/fixtures/,
+-stage/ktrace-rows (locks/ktrace-matrix) and local/snippets/post_start.custom are there as the Makefile stages them; the
+-data_files lines are the Makefile's, in its order; the manifest has the Makefile's lines in its order, sdp-target's
+-three lines per HAM file and the hash lines of stage/ham.conf and stage/ham/*. Nothing here is a QNX program or a copy
+-of one: every other output is made-up data in the shape build-t07b.sh checks (a manifest's lines, an image folder, an
+-image listing and its extracted files, a VMDK text descriptor), and the image files are not images. The HAM package
+-line is the one the owner's install record names, as data. No home path is written. Exit 0 on the calls build-t07b.sh
+-makes; anything else 2.
++record. docs/evidence/T-11/try-t11.sh copies this file to each of the five names; the name it runs under picks the
++program. It is T-07b's docs/evidence/T-07b/stop3/sdp_stand_in.py with the lab image as the Makefile makes it at this
++commit (`make image PROFILE=lab`), and the matrix image (`make matrix-ctl CTRL=<c> NAME=<n>` writes the controller's
++name and source into a stand-in stamp file; `make image PROFILE=matrix` reads them; the manifest's
++matrix_ctl_src_blob is `git rev-parse HEAD:<c>` in the clone, as the build stamp records it): for lab, stage/bin holds
++one stand-in file for every program of the build (every target/<group>/*.c of the Makefile's groups hello, features,
++sim, tests, runner and controllers); for matrix, simd, runner, lab_test, hog, ham_setup, ham_launch and <n>;
++stage/ham/ holds three stand-in files (no T-11 check reads them, so no SDP file is copied); stage/ham.conf is
++target/image/ham.conf; stage/profile (lab), stage/policy.txt (target/secpol/lab-policy.txt), stage/fixtures/,
++stage/ktrace-rows (locks/ktrace) and local/snippets/post_start.custom are there as the Makefile stages them; the
++data_files lines are the Makefile's for the lab profile, in its order; the manifest has the Makefile's lines in its
++order. Nothing here is a QNX program or a copy of one: every output is made-up data in the shape build-t11.sh checks
++(a manifest's lines, an image folder, an image listing and its extracted files, a VMDK text descriptor), and the image
++files are not images. No home path is written. Exit 0 on the calls build-t11.sh makes; anything else 2.
+@@ -30,3 +32,4 @@
+-ME = "stand-in (T-07b stop 3b try, not the SDP's)"
+-# the matrix image's mkqnximage words, as the owner's block A build record (sha256 2aa13f65...) lists them on its
+-# mkqnximage_args_ref line; stand-in data, checked here only for build-t07b.sh's own rules
++ME = "stand-in (T-11 step 4 try, not the SDP's)"
++# the lab image's mkqnximage words (the Makefile's MKQNXIMAGE_ARGS, the same for lab and matrix), as T-07b's block A
++# build record (sha256 2aa13f65...) lists them on its mkqnximage_args_ref line; stand-in data, checked here only for
++# build-t11.sh's own rules
+@@ -36 +39 @@
+-BINS = ["simd", "runner", "lab_test", "hog", "ham_setup", "ham_launch", "reference"]   # the Makefile's order
++GROUPS = ["hello", "features", "sim", "tests", "runner", "controllers"]   # the Makefile's GROUPS for lab
+@@ -70 +73,5 @@
+-    if args == ["matrix-ctl", "CTRL=target/controllers/reference.c", "NAME=reference"]:
++    if len(args) == 3 and args[0] == "matrix-ctl" and args[1].startswith("CTRL=") and args[2].startswith("NAME="):
++        c, n = args[1][5:], args[2][5:]
++        if not os.path.isfile(c):
++            die("no %s" % c)
++        write("build/target/matrix-ctl-stand-in.txt", ("%s\n%s\n" % (n, c)).encode())
+@@ -72 +79 @@
+-    if args != ["image", "PROFILE=matrix"]:
++    if args not in (["image", "PROFILE=lab"], ["image", "PROFILE=matrix"]):
+@@ -73,0 +81,5 @@
++    profile = args[1][8:]
++    ctl = None
++    if profile == "matrix":
++        with open("build/target/matrix-ctl-stand-in.txt", encoding="utf-8") as f:
++            ctl = f.read().split("\n")[:2]
+@@ -77 +88,0 @@
+-    qt = os.environ.get("QNX_TARGET", "")
+@@ -79 +90,6 @@
+-    for b in BINS:
++    bins = sorted(os.path.basename(p)[:-2] for g in GROUPS for p in glob.glob("target/%s/*.c" % g))
++    if ctl is not None:
++        bins = ["simd", "runner", "lab_test", "hog", "ham_setup", "ham_launch", ctl[0]]
++    if not bins:
++        die("no programs")
++    for b in bins:
+@@ -83,3 +98,0 @@
+-        src = os.path.join(qt, "x86_64", "usr", *rel.split("/"))
+-        if not os.path.isfile(src) or os.path.islink(src):
+-            die("no %s under QNX_TARGET" % rel)
+@@ -87,2 +100 @@
+-        os.makedirs(st + "/ham", exist_ok=True)
+-        shutil.copy2(src, st + "/ham/" + n)
++        write(st + "/ham/" + n, ("HAM file %s, %s\n" % (n, ME)).encode(), 0o755)
+@@ -95 +107 @@
+-    write(st + "/profile", b"matrix\n")
++    write(st + "/profile", (profile + "\n").encode())
+@@ -100,2 +112,3 @@
+-    shutil.copy2("locks/ktrace-matrix", st + "/ktrace-rows")
+-    write(st + "/matrix-ctl", b"reference\n")
++    shutil.copy2("locks/ktrace" if ctl is None else "locks/ktrace-matrix", st + "/ktrace-rows")
++    if ctl is not None:
++        write(st + "/matrix-ctl", (ctl[0] + "\n").encode())
+@@ -114,2 +127,3 @@
+-    df += ["[uid=0 gid=0 perms=444] crashlab/ham.conf = stage/ham.conf",
+-           "[uid=0 gid=0 perms=444] crashlab/matrix-ctl = stage/matrix-ctl"]
++    df += ["[uid=0 gid=0 perms=444] crashlab/ham.conf = stage/ham.conf"]
++    if ctl is not None:
++        df += ["[uid=0 gid=0 perms=444] crashlab/matrix-ctl = stage/matrix-ctl"]
+@@ -122 +136 @@
+-    with open("locks/ktrace-matrix", encoding="ascii") as f:
++    with open("locks/ktrace" if ctl is None else "locks/ktrace-matrix", encoding="ascii") as f:
+@@ -124,2 +138,6 @@
+-    out = ["profile=matrix", "matrix_ctl_name=reference", "matrix_ctl_src=target/controllers/reference.c",
+-           "qcc_flags=" + QCC_FLAGS,
++    out = ["profile=" + profile]
++    if ctl is not None:
++        blob = subprocess.run(["/usr/bin/git", "rev-parse", "HEAD:" + ctl[1]], capture_output=True, text=True,
++                              stdin=subprocess.DEVNULL, check=True).stdout.strip()
++        out += ["matrix_ctl_name=" + ctl[0], "matrix_ctl_src=" + ctl[1], "matrix_ctl_src_blob=" + blob]
++    out += ["qcc_flags=" + QCC_FLAGS,
+@@ -134,2 +152,3 @@
+-            ["stage/autorun.sh", "stage/profile", "stage/policy.txt", "stage/ktrace-rows", "stage/matrix-ctl",
+-             "stage/ham.conf"] + ["stage/ham/" + n for n in sorted(os.listdir(st + "/ham"))] +
++            ["stage/autorun.sh", "stage/profile", "stage/policy.txt", "stage/ktrace-rows"] +
++            ([] if ctl is None else ["stage/matrix-ctl"]) + ["stage/ham.conf"] +
++            ["stage/ham/" + n for n in sorted(os.listdir(st + "/ham"))] +
+exit=1
+
+$ /usr/bin/diff -U0 docs/evidence/T-11/stop-4/patch_4_docs.py docs/evidence/T-11/step4/patch_4_docs.py
+exit=0
+
+$ /usr/bin/diff -U0 docs/evidence/T-11/stop-4/patch_4b_docs.txt docs/evidence/T-11/step4/patch_4_docs.txt
+exit=0
+
+$ /usr/bin/diff -U0 docs/evidence/T-11/step3c/record.sh docs/evidence/T-11/step4/record.sh
+--- docs/evidence/T-11/step3c/record.sh	2026-12-04 21:03:40.682633325 -0500
++++ docs/evidence/T-11/step4/record.sh	2026-12-05 13:36:34.783153044 -0500
+@@ -2,11 +2,12 @@
+-# T-11 step 3c record (R367 as amended by R368: RUN's prefix field on contract-5 runs only, and in an overflow no
+-# record pid signalled; CLAUDE.md: red then green, every claim with its command and output). Usage (repository root,
+-# a shell without the SDP):
+-#   env -i PATH=/usr/bin:/bin HOME="$HOME" TMPDIR="$TMPDIR" bash --norc docs/evidence/T-11/step3c/record.sh NAME
+-# NAME is red or green (a-z only). docs/evidence/T-11/step3b/record.sh's form with step 3c's files and tests.
+-# Writes only build/t11/step3c-NAME.txt and .raw (refused if either exists). Prints HEAD, the status of the step's
+-# files, the sha256 of every input, the compiler's and Python's versions, then runs the two step-3c test modules
+-# (each builds its driver fresh with gcc in a temporary folder) and the runner's older tests, each with its exact
+-# command and exit code (unittest discover -v with tests/host as the top folder). The repository's absolute path and
+-# TMPDIR's value in the output are written <repo> and <tmpdir>, replaced as data by Python; the raw output stays in
+-# build/t11/step3c-NAME.raw.
++# T-11 step 4 record (NEXT 99 item 2; R366 items 7 and 11, R369 items 1-3; CLAUDE.md: red then green, every claim with
++# its command and output). Usage (repository root, a shell without the SDP):
++#   env -i PATH=/usr/bin:/bin HOME="$HOME" TMPDIR="$TMPDIR" bash --norc docs/evidence/T-11/step4/record.sh NAME
++# NAME (a-z only) names the point in step 4 the record is made at; the plan of step 4 (docs/evidence/T-11/step4/
++# notes.md) makes it at three: reda (the new tests in the tree, nothing else of step 4), redb (and the policy with
++# T-11's part, T-07b's policy test still unchanged: R369 item 2's red) and green (every step 4 file). docs/evidence/
++# T-11/step3c/record.sh's form with step 4's files and tests. Writes only build/t11/step4-NAME.txt and .raw (refused if
++# either exists). Prints HEAD, the status of the step's files, the sha256 of every input (a missing file says so), the
++# compiler's and Python's versions, then runs each test module below (the probe tests build their host programs fresh
++# with gcc in a temporary folder), each with its exact command and exit code (unittest discover -v with tests/host as
++# the top folder). The repository's absolute path and TMPDIR's value in the output are written <repo> and <tmpdir>,
++# replaced as data by Python; the raw output stays in build/t11/step4-NAME.raw.
+@@ -15 +16 @@
+-[[ $N =~ ^[a-z]{1,10}$ ]] || { echo "record: give NAME (red or green)" >&2; exit 2; }
++[[ $N =~ ^[a-z]{1,10}$ ]] || { echo "record: give NAME (reda, redb or green)" >&2; exit 2; }
+@@ -18 +19 @@
+-OUT=build/t11/step3c-$N.txt
++OUT=build/t11/step4-$N.txt
+@@ -21,5 +22,6 @@
+-FILES="target/include/run_faults.h target/include/run_launch.h target/runner/runner.c tests/host/run_launch_host.c
+-tests/host/run_prefix_host.c tests/host/test_t11_launch.py tests/host/test_t11_run_prefix.py
+-tests/host/test_t07b_runner_report.py tests/host/t07b_report_base.txt tests/host/test_t07b_spawn_source.py
+-tests/host/test_runner_source.py tests/host/test_run_faults.py tests/host/test_t07_runner_hog.py
+-docs/evidence/T-11/stop-3c/patch_3c_overflow.py docs/evidence/T-11/step3c/record.sh"
++FILES="tests/host/test_t11_probes.py tests/host/t11_probe_shim.h tests/host/t11_probe_host.c
++tests/host/test_t11_policy_part.py tests/host/test_t07b_policy_part.py tests/host/test_t11_docs.py
++docs/evidence/T-11/probe-expect.txt target/tests/steer_probe.c target/tests/contract_probe.c target/tests/mono_ns.c
++target/tests/fixtures-t11/d-long.scn target/tests/fixtures-t11/v5-1d.scn target/secpol/lab-policy.txt
++docs/scenario-format.md docs/trace-format.md docs/isolation.md docs/evidence/T-11/stop-4/patch_4b_docs.txt
++docs/evidence/T-11/step4/patch_4_docs.py docs/evidence/T-11/step4/patch_4_docs.txt docs/evidence/T-11/step4/record.sh"
+@@ -27 +29 @@
+-  echo "T-11 step 3c record $N, $(date -u +%Y-%m-%dT%H:%M:%SZ)"
++  echo "T-11 step 4 record $N, $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+@@ -38,2 +40,2 @@
+-  for t in test_t11_launch test_t11_run_prefix test_t07b_runner_report test_t07b_spawn_source test_runner_source \
+-      test_run_faults test_t07_runner_hog test_t11_reader test_t11_snapshot test_t11_spawn test_ham_conf; do
++  for t in test_t11_probes test_t11_policy_part test_t07b_policy_part test_t11_docs test_t17_grammar test_t03c_docs \
++      test_fixtures; do
+@@ -46 +48 @@
+-} > "$OUT.raw" 2>&1
++} > "$OUT.raw" 2>&1 < /dev/null
+exit=1
+
+$ /usr/bin/diff -U0 docs/evidence/T-11/step3c/checks.sh docs/evidence/T-11/step4/checks.sh
+--- docs/evidence/T-11/step3c/checks.sh	2026-12-04 21:04:35.207677866 -0500
++++ docs/evidence/T-11/step4/checks.sh	2026-12-05 13:37:42.949766871 -0500
+@@ -2,3 +2,3 @@
+-# T-11 step 3c's other records (docs/evidence/T-11/step2/checks.sh's form with step 3c's files). Usage (repository
+-# root, a shell without the SDP):
+-#   env -i PATH=/usr/bin:/bin HOME="$HOME" TMPDIR="$TMPDIR" bash --norc docs/evidence/T-11/step3c/checks.sh NAME
++# T-11 step 4's other records (docs/evidence/T-11/step3c/checks.sh's form with step 4's files). Usage (repository root,
++# a shell without the SDP):
++#   env -i PATH=/usr/bin:/bin HOME="$HOME" TMPDIR="$TMPDIR" bash --norc docs/evidence/T-11/step4/checks.sh NAME
+@@ -6,6 +6,13 @@
+-#   compile-try  docs/evidence/T-11/compile-try.sh on every target source that includes a header step 3c changes
+-#                (listed by the grep printed in the record)
+-#   mutants      docs/evidence/T-11/step3c/mutants.py
+-# Writes only build/t11/step3c-NAME.txt and .raw (refused if either exists): the command, HEAD, the status and
+-# sha256 of the step's files and of the script run, its output and exit code. The repository's absolute path and
+-# TMPDIR's value are written <repo> and <tmpdir>, replaced as data by Python.
++#   compile-try  docs/evidence/T-11/compile-try.sh on the three new target/tests programs
++#   docs         the doc changes R369 item 3 rules (trial b's blocks): docs/evidence/T-11/step4/patch_4_docs.py, a copy
++#                of stop-4/patch_4_docs.py beside step4/patch_4_docs.txt, a copy of stop-4/patch_4b_docs.txt (both
++#                copies checked byte for byte first), run on this repository; it changes docs/scenario-format.md,
++#                docs/trace-format.md and docs/isolation.md
++#   citations    docs/evidence/T-11/stop-4/citations.py with a clean clone of HEAD at build/t11/step4-base (made here,
++#                refused if it exists) as its repository and this working tree (the docs changed) as its clone c1
++#   try          docs/evidence/T-11/try-t11.sh (it also writes docs/evidence/T-11/step4/try-build-t11.txt)
++#   diffs        GNU diff -U0 (not git diff: T-01f) of each script step 4 copied from a model against the model, in
++#                the order below, each with its command and exit status (1: they differ; 0: the same)
++# Writes only build/t11/step4-NAME.txt and .raw (refused if either exists), and what NAME's program writes as said
++# above: the command, HEAD, the status and sha256 of the step's files and of the script run, its output and exit
++# code. The repository's absolute path and TMPDIR's value are written <repo> and <tmpdir>, replaced as data by Python.
+@@ -15,0 +23 @@
++E=docs/evidence/T-11
+@@ -17,3 +25,6 @@
+-  compile-try) S=docs/evidence/T-11/compile-try.sh ;;
+-  mutants) S=docs/evidence/T-11/step3c/mutants.py ;;
+-  *) echo "checks: give NAME (compile-try, mutants)" >&2; exit 2 ;;
++  compile-try) S=$E/compile-try.sh ;;
++  docs) S=$E/step4/patch_4_docs.py ;;
++  citations) S=$E/stop-4/citations.py ;;
++  try) S=$E/try-t11.sh ;;
++  diffs) S=/usr/bin/diff ;;
++  *) echo "checks: give NAME (compile-try, docs, citations, try, diffs)" >&2; exit 2 ;;
+@@ -21 +32 @@
+-OUT=build/t11/step3c-$N.txt
++OUT=build/t11/step4-$N.txt
+@@ -24,2 +35,17 @@
+-FILES="target/include/run_faults.h target/include/run_launch.h target/runner/runner.c target/runner/ham_setup.c
+-tests/host/test_t11_launch.py tests/host/test_t11_run_prefix.py docs/evidence/T-11/step3c/checks.sh $S"
++PROGS="target/tests/steer_probe.c target/tests/contract_probe.c target/tests/mono_ns.c"
++DIFFS="docs/evidence/T-07b/t07b-run.sh $E/t11-run.sh
++docs/evidence/T-07b/block-t07b.sh $E/block-t11-2d.sh
++docs/evidence/T-07b/block-t07b.sh $E/block-t11-6a.sh
++docs/evidence/T-07b/build-t07b.sh $E/build-t11.sh
++docs/evidence/T-07b/stop3/f8_autorun.sh $E/t11_autorun.sh
++target/image/autorun.sh $E/t11_autorun.sh
++docs/evidence/T-07b/try-t07b.sh $E/try-t11.sh
++docs/evidence/T-07b/stop3/sdp_stand_in.py $E/step4/sdp_stand_in.py
++$E/stop-4/patch_4_docs.py $E/step4/patch_4_docs.py
++$E/stop-4/patch_4b_docs.txt $E/step4/patch_4_docs.txt
++$E/step3c/record.sh $E/step4/record.sh
++$E/step3c/checks.sh $E/step4/checks.sh"
++FILES="$PROGS docs/scenario-format.md docs/trace-format.md docs/isolation.md $E/stop-4/patch_4_docs.py
++$E/stop-4/patch_4b_docs.txt $E/step4/patch_4_docs.py $E/step4/patch_4_docs.txt $E/stop-4/citations.py $E/build-t11.sh
++$E/t11_autorun.sh $E/t11-run.sh $E/block-t11-2d.sh $E/block-t11-6a.sh $E/try-t11.sh $E/step4/sdp_stand_in.py $E/step4/guest_stand_in.py
++$E/step4/checks.sh $E/compile-try.sh"
+@@ -27,12 +53,9 @@
+-  if [ "$N" = compile-try ]; then
+-    G='grep -rlE "#include \"(run_faults|run_launch)\.h\"" target --include=*.c | sort'
+-    echo "\$ $G"
+-    C=$(eval "$G")
+-    echo "$C"
+-    echo "\$ env -i PATH=/usr/bin:/bin HOME=\"\$HOME\" bash --norc $S <the files above>"
+-  elif [ "${S##*.}" = sh ]; then
+-    echo "\$ env -i PATH=/usr/bin:/bin HOME=\"\$HOME\" bash --norc $S"
+-  else
+-    echo "\$ env -i PATH=/usr/bin:/bin HOME=\"\$HOME\" TMPDIR=\"\$TMPDIR\" python3 -I -B $S"
+-  fi
+-  echo "T-11 step 3c check $N, $(date -u +%Y-%m-%dT%H:%M:%SZ)"
++  case "$N" in
++    compile-try) echo "\$ env -i PATH=/usr/bin:/bin HOME=\"\$HOME\" bash --norc $S $PROGS" ;;
++    docs) echo "\$ env -i PATH=/usr/bin:/bin python3 -I -B $S ." ;;
++    citations) echo "\$ env -i PATH=/usr/bin:/bin HOME=\"\$HOME\" git clone -q --no-hardlinks . build/t11/step4-base"
++               echo "\$ env -i PATH=/usr/bin:/bin python3 -I -B $S build/t11/step4-base ." ;;
++    try) echo "\$ env -i PATH=/usr/bin:/bin HOME=\"\$HOME\" bash --norc $S" ;;
++    diffs) echo "\$ /usr/bin/diff -U0 <model> <copy> (each pair below)" ;;
++  esac
++  echo "T-11 step 4 check $N, $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+@@ -47,9 +70,31 @@
+-  if [ "$N" = compile-try ]; then
+-    # shellcheck disable=SC2086
+-    env -i PATH=/usr/bin:/bin HOME="$HOME" bash --norc "$S" $C 2>&1
+-  elif [ "${S##*.}" = sh ]; then
+-    env -i PATH=/usr/bin:/bin HOME="$HOME" bash --norc "$S" 2>&1
+-  else
+-    env -i PATH=/usr/bin:/bin HOME="$HOME" TMPDIR="$TMPDIR" python3 -I -B "$S" 2>&1
+-  fi
+-  echo "exit=$?"
++  case "$N" in
++    compile-try)
++      # shellcheck disable=SC2086
++      env -i PATH=/usr/bin:/bin HOME="$HOME" bash --norc "$S" $PROGS 2>&1
++      echo "exit=$?" ;;
++    docs)
++      ok=yes
++      for p in "patch_4_docs.py patch_4_docs.py" "patch_4b_docs.txt patch_4_docs.txt"; do
++        set -- $p
++        if cmp -s -- "$E/stop-4/$1" "$E/step4/$2"; then echo "copy $E/step4/$2 = $E/stop-4/$1 (cmp: same)"
++        else echo "copy $E/step4/$2 is not $E/stop-4/$1"; ok=no; fi
++      done
++      if [ "$ok" = yes ]; then env -i PATH=/usr/bin:/bin python3 -I -B "$S" . 2>&1; echo "exit=$?"
++      else echo "exit=not run (a copy differs)"; fi ;;
++    citations)
++      [ ! -e build/t11/step4-base ] || { echo "build/t11/step4-base exists already"; exit 2; }
++      env -i PATH=/usr/bin:/bin HOME="$HOME" git clone -q --no-hardlinks . build/t11/step4-base 2>&1
++      echo "clone exit=$? HEAD $(git -C build/t11/step4-base rev-parse HEAD)"
++      env -i PATH=/usr/bin:/bin python3 -I -B "$S" build/t11/step4-base . 2>&1
++      echo "exit=$?" ;;
++    try)
++      env -i PATH=/usr/bin:/bin HOME="$HOME" bash --norc "$S" 2>&1
++      echo "exit=$?" ;;
++    diffs)
++      printf '%s\n' "$DIFFS" | while read -r a b; do
++        echo "\$ /usr/bin/diff -U0 $a $b"
++        /usr/bin/diff -U0 -- "$a" "$b" 2>&1
++        echo "exit=$?"
++        echo
++      done ;;
++  esac
+exit=1
+

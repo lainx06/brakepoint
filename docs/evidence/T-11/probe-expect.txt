@@ -1,0 +1,91 @@
+# contract_probe's expected results (T-11, R366 item 7), written from docs/device-contract.md and the rows' scenario
+# files; the clause each line follows is in the comment above it. A line is "<kinds> <case> <key=value> ...": in the
+# output of a row of each kind named (comma-separated), the PROBE line of that case must hold every pair; its other
+# fields are information; lines for the same kind and case add their pairs. Each kind's output holds exactly the
+# cases named for it, each once. Kinds:
+#   2d   p-2d: target/tests/fixtures2d/d-aisle.scn, a contract-5 run of the 2D form
+#   1d5  p-1d5: target/tests/fixtures-t11/v5-1d.scn, a contract-5 run of the 1D form
+#   4    p-4: target/tests/fixtures/s1.scn, a contract-4 run
+# The three files: lidar_latency_ticks=2, accel_mm_s2=1000, brake_mm_s2=2000; d-aisle.scn names no yaw_accel_mrad_s2
+# (default 4000, docs/scenario-format.md "Keys new in v5"). No other process opens the motor for writing in these rows.
+#
+# "Other errors": the first open with write access makes the writer
+2d,1d5,4 c00 rc=OK
+# "Status version 3", in a contract-5 run; "Other errors": a devctl buffer smaller than the reply -> EINVAL
+2d,1d5 c01 rc=EINVAL
+# "Contract version 5": in a contract-4 run the two new DCMDs get ENOTTY as any unknown devctl
+4 c01 rc=ENOTTY
+# "Status version 3": 152 bytes; struct_version 3; plant 1 and the yaw limit 2000 in the 2D form, 0 and 0 in the 1D
+# form; accel, brake and age_max (lidar_latency_ticks) the scenario's; yaw_accel the scenario's, 0 in the 1D form;
+# reserved 0. "States" and "A new writer's open": IDLE, writer connected, reason, seq and the commanded values 0
+2d c02 rc=EOK struct_version=3 state=0 writer=1 reason=0 seq=0 cmd_v=0 cmd_w=0
+2d c02 plant=1 wmax=2000 accel=1000 brake=2000 age_max=2 yaw_accel=4000 reserved=0
+1d5 c02 rc=EOK struct_version=3 state=0 writer=1 reason=0 seq=0 cmd_v=0 cmd_w=0
+1d5 c02 plant=0 wmax=0 accel=1000 brake=2000 age_max=2 yaw_accel=0 reserved=0
+4 c02 rc=ENOTTY
+# "Events version 3": 2576 bytes, so 2575 is smaller than the reply (EINVAL); a contract-4 run: ENOTTY
+2d,1d5 c03 rc=EINVAL
+4 c03 rc=ENOTTY
+# "Motor command version 2", validation order in a contract-5 run, and "Validation order and error codes" (version 4)
+# in a contract-4 run, where a write that is not 12 bytes is SIZE ("Contract version 5")
+2d,1d5,4 c04 bytes=11 rc=EMSGSIZE reason=1
+2d,1d5,4 c05 bytes=12 rc=EPROTO reason=3
+2d,1d5 c06 bytes=16 rc=EPROTO reason=3
+4 c06 bytes=16 rc=EMSGSIZE reason=1
+2d,1d5 c07 bytes=16 rc=EINVAL reason=4
+4 c07 bytes=16 rc=EMSGSIZE reason=1
+# yaw 2001 and -2001: above the run's yaw limit in magnitude in both forms (2000, or 0 in the 1D form)
+2d,1d5 c08 bytes=16 rc=EINVAL reason=7
+4 c08 bytes=16 rc=EMSGSIZE reason=1
+2d,1d5 c09 bytes=16 rc=EINVAL reason=7
+4 c09 bytes=16 rc=EMSGSIZE reason=1
+# "Events version 3" and "Events devctl": the writer's open, then the six REJECTs; seq 0 for SIZE, the command's
+# otherwise; velocity and yaw rate after each event 0 (nothing accepted); reserved 0
+2d,1d5 c10 rc=EOK total=7 count=7 struct_version=3
+4 c10 rc=ENOTTY
+2d,1d5 c10e0 type=1 seq=0 v=0 reason=0 yaw=0 reserved=0
+2d,1d5 c10e1 type=3 seq=0 v=0 reason=1 yaw=0 reserved=0
+2d,1d5 c10e2 type=3 seq=5 v=0 reason=3 yaw=0 reserved=0
+2d,1d5 c10e3 type=3 seq=6 v=0 reason=3 yaw=0 reserved=0
+2d,1d5 c10e4 type=3 seq=7 v=0 reason=4 yaw=0 reserved=0
+2d,1d5 c10e5 type=3 seq=8 v=0 reason=7 yaw=0 reserved=0
+2d,1d5 c10e6 type=3 seq=9 v=0 reason=7 yaw=0 reserved=0
+# 64 version-1 commands with velocity 2001: VELOCITY (EINVAL) in both contracts
+2d,1d5,4 c11 writes=64 einval=64 reason=4
+# the ring keeps the newest 64 ("Lost events"): seq 1000 first, seq 1063 last; the last event fills the reply's last
+# 40 (version 3) or 32 (version 2) bytes
+2d,1d5 c12 rc=EOK total=71 count=64 struct_version=3
+4 c12 rc=ENOTTY
+2d,1d5 c12e0 type=3 seq=1000 v=0 reason=4 yaw=0 reserved=0
+2d,1d5 c12e63 type=3 seq=1063 v=0 reason=4 yaw=0 reserved=0
+2d,1d5,4 c13 rc=EOK total=71 count=64 struct_version=2
+2d,1d5,4 c13e0 type=3 seq=1000 v=0 reason=4
+2d,1d5,4 c13e63 type=3 seq=1063 v=0 reason=4
+# "Scan": attached only in a contract-5 run of the 2D form (elsewhere there is no /dev/sim/scan: open() gets ENOENT,
+# no such path); an open with write access EPERM; read() with fewer than 160 bytes EMSGSIZE; a larger read returns
+# 160 bytes; magic 0x5353, version 1, 33 beams, reserved 0, bearing0 and step; an unknown devctl ENOTTY; write() on a
+# read-only fd EBADF
+2d c14 rc=EPERM
+1d5,4 c14 rc=ENOENT
+2d c15 rc=OK
+1d5,4 c15 rc=ENOENT
+2d c16 rc=EMSGSIZE
+1d5,4 c16 rc=SKIPPED
+2d c17 rc=OK bytes=160 magic=21331 version=1 beams=33 reserved=0 bearing0=-536870912 step=33554432
+1d5,4 c17 rc=SKIPPED
+2d c18 rc=OK bytes=160 magic=21331 version=1 beams=33 reserved=0 bearing0=-536870912 step=33554432
+1d5,4 c18 rc=SKIPPED
+2d c19 rc=ENOTTY
+1d5,4 c19 rc=SKIPPED
+2d c20 rc=EBADF
+1d5,4 c20 rc=SKIPPED
+# a 16-byte command with yaw 1: accepted in the 2D form (limit 2000); YAW in the 1D form (limit 0); SIZE in a
+# contract-4 run. "An accepted command" leaves last_reject_reason as it was (4, from c11)
+2d c21 bytes=16 rc=OK reason=4
+1d5 c21 bytes=16 rc=EINVAL reason=7
+4 c21 bytes=16 rc=EMSGSIZE reason=1
+# after it: OK with seq 2000, velocity 0 and yaw rate 1 (2D); still IDLE with reason 7 (1D); ENOTTY (contract 4)
+2d c22 rc=EOK struct_version=3 state=1 writer=1 reason=4 seq=2000 cmd_v=0 cmd_w=1 plant=1
+1d5 c22 rc=EOK struct_version=3 state=0 writer=1 reason=7 seq=0 cmd_v=0 cmd_w=0 plant=0
+4 c22 rc=ENOTTY
+2d,1d5,4 c23 rc=0

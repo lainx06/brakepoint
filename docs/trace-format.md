@@ -201,8 +201,9 @@ The runner's exit code (the END marker's rc): 0 the run finished (whatever the p
 2 bad arguments; 3 the hard timeout (`ticks_total` x 10 ms x 4 + 30 s of wall time, used only to end a hung run,
 never for a plant decision; from T-03c, R128 #4, armed before the F4 windows, so a launch of the second process or
 the wait for the F4 tick that hangs also ends the run with rc 3); 4 simd did not start (it could not be started, or its devices did not all open: the
-device wait below) or exited with rc != 0; 5 the arm was refused. A section with no SPAWN line means that no
-controller was started.
+device wait below) or exited with rc != 0; 5 the arm was refused; 9 (T-11, R366 item 8; new in v5) the launcher's
+records overflowed the kept list, so the cleanup is incomplete (`restarted_pid=overflow`; "F8, HAM and the runner"
+below). A section with no SPAWN line means that no controller was started.
 
 **The device wait** (ruling R56). The runner waits for simd's devices by retrying
 `open("/dev/sim/ctl", O_WRONLY | O_CLOEXEC)` every 5 ms for at most 5 s. This is the open it needs next anyway,
@@ -450,7 +451,7 @@ CYCLE <tick> deadline_ns=<n> wall_ns=<n> done_ns=<n> msgs=<n>
 | Line | Field | Meaning |
 |---|---|---|
 | LAUNCH | | how this simd was launched: exactly one line, right after SCENARIO (and REPLAY), printed with them before tick 0 |
-| LAUNCH | `prefix` | the path prefix simd attached its devices under: `/dev/sim` (the one prefix today; a launch parameter is a later card's, spec D6.6) |
+| LAUNCH | `prefix` | the path prefix simd attached its devices under: `/dev/sim` unless simd is given `--prefix P` (T-11, spec D6.6 (a); new in v5; a contract-4 run under another prefix is refused before any attach) |
 | LAUNCH | `contract` | the contract version the run is under. It is every new-form run's record of its contract (R329 on Q-L2): a version-4 scenario prints the committed SCENARIO line unchanged, `contract_version=4` included, so LAUNCH is where its version shows |
 | LAUNCH | `plant` | `1d` (the 2D cards add `2d`) |
 | CYCLE | | one per tick, ticks 0 .. `ticks_total` in order, each right after its tick's TRACE line, kept in its own buffer of `ticks_total + 1` records and printed with the other records after the last tick (no I/O while the ticks run). Fields in this order, decimal |
@@ -494,7 +495,10 @@ FAULT <f7_at_tick> F7 priority=<n> threads=<n> ticks=<n|none>
 starts the hog, `target/runner/hog.c`, a lab program of its own (no busy work in simd or the runner). Before anything
 starts it refuses a row that breaks D7.2 (F2 with F3, a fault given twice, F7 declared twice; exit 2, the reason on
 stderr), reading the scenario's F7 keys with its own reader (`target/include/run_faults.h`); simd's parser stays the
-grammar's judge. Steps:
+grammar's judge. From T-11 (R365 item 3; new in v5) the runner first refuses every file-level rule and every F6, F7
+and F8 key rule simd's parser refuses, with the parser's reason on stderr and exit 2 (`rf_scenario_check`, the same
+header): for such a file stderr holds the parser's line, not the D7.2 text above (an F7 key given twice:
+`line 14: duplicate key 'f7_priority' (first on line 12)`). Steps:
 1. after the device wait, before the controller: the hog, in its own process group, under uid and gid 1001 (no passwd
    entry) and the security type `default__hog` (tag `hog`; `target/secpol/lab-policy.txt`, Part 3), never root, at
    the children's start priority, with SIGUSR1 and SIGTERM blocked and its output on `DIR/hog.<label>.txt`, with
@@ -554,7 +558,10 @@ HAM conf_sha256=<hex> entity=<name> attach_rc=<n|none> detach_rc=<n|none> restar
 ```
 `restarted_pid` is the restarted controller's pid when there is one (`many`: more than one; `none`: HAM restarted
 nothing). `restarted_killed` is 1 when the runner's SIGKILL reached every one, and `restarted_gone` 1 when every one
-was confirmed gone (`kill(pid, 0)` gave ESRCH); `user_gone` needs that too.
+was confirmed gone (`kill(pid, 0)` gave ESRCH); `user_gone` needs that too. `restarted_pid=overflow` (T-11, R352 E1,
+R367; new in v5): a listing of the launcher's records held more than the 64 the runner keeps, so the runner signals
+no pid taken from a record, prints `restarted_killed=0` and `restarted_gone=0` (and `user_gone=0`), still ends the
+controller's user's processes, and exits 9.
 
 **HAM's set-up program** (`target/runner/ham_setup.c`), as root in `default`; the program that runs a boot's rows
 runs `start` once before the boot's first F8 row and `stop` once after its last:
@@ -601,6 +608,11 @@ vertices and every field at its widest, the keys and constants are 2125 characte
 **LAUNCH.** `LAUNCH prefix=/dev/sim contract=5 plant=2d`: `plant=2d` in place of `1d` (spec D8.7 (a)). A 2D file is
 always under contract 5.
 
+**CLIENT and RUN** (T-11; new in v5). A 2D run attaches `/dev/sim/scan` as well, and a granted open of it is a
+CLIENT line in the form above with `device=scan`. On every contract-5 run (2D, or 1D with `contract_version=5`) the
+runner's RUN line ends ` prefix=<path>` after `args=<n>`: the folder of the device paths the runner opens
+(`/dev/sim`). A contract-4 run's RUN line is as above, byte for byte (R346 Q-D3, R368).
+
 **TRACE** (spec D8.2 (a)): the 1D line's fields up to `contact`, then the 2D fields, then `wall_ns`, still last; 50
 fields after the word TRACE, in one line:
 ```
@@ -639,7 +651,8 @@ CONTACT <tick> with=<person|id> x_um=<n> y_um=<n> heading=<n>
 ACCEPT <tick> <seq> <velocity_mm_s> <yaw_rate_mrad_s>
 ```
 - `yaw_rate_mrad_s`: the accepted command's yaw rate in mrad/s, signed; 0 for a contract-1 command (12 bytes, no yaw
-  rate), the only kind a controller can send before the motor command of T-11.
+  rate), the only kind a controller can send before the motor command of T-11. From T-11 (new in v5) a version-2
+  command (16 bytes) carries a yaw rate, and the accepted command's is the one recorded.
 - It is accept-log input. The accept log of a 2D section holds this form; the core's accept-log parser takes it
   only with a 2D scenario file and the 1D form only with a 1D file (anything else is a malformed line, rc 2). The
   yaw rate's magnitude must be at most 9999 there, as the velocity's; a yaw rate the motor refuses (above 2000 in

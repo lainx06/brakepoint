@@ -195,6 +195,9 @@ them, and the version-5 file rules OR2 and OR3 (T-11) are not applied yet. Each 
 at most once (OR7: an absent key has no value); each is new in v5. A refusal is exit 2 before any device is attached,
 with the reason word in parentheses on stderr.
 
+A contract-5 file may be up to 16384 bytes; the 120-character line limit and every line rule of "File format" are kept
+(spec D7.4 (a), OR12; new in v5).
+
 | Key | Allowed values | Meaning |
 |---|---|---|
 | `contract_version` | `4` or `5`; optional, 4 when absent (new in v5) | the contract the run is under. `4` (or no key) is today's grammar and behaviour; `5` allows the keys below. Any other value is refused (`bad_contract_version`, OR13) |
@@ -309,7 +312,9 @@ goal=60000,45000,65000,55000
 ### What F7 means on the lab's two virtual CPUs (T-07; R326 item 6; `F7.m2=KEPT`)
 In emulation, under the block's assumptions (`docs/evidence/T-07/readout/readout.md`: QEMU 8.2.2, TCG, two virtual
 CPUs, 1 GiB, no `-icount`; the guest's `CLOCK_MONOTONIC`; tick 10 ms; `tracelogger` at priority 34 in the traced
-rows): with `f7_threads=2` the hog takes both virtual CPUs at its priority; with 1 it takes one, and a controller free to run on the other CPU may not be delayed. The reading `F7.m2=KEPT` came from 4 traced rows of `reference` with `f7_priority=33` and `f7_threads=2`,
+rows): with `f7_threads=2` the hog takes both virtual CPUs at its priority; with 1 it takes one, and a controller free
+to run on the other CPU may not be delayed. The reading `F7.m2=KEPT` came from 4 traced rows of `reference` with
+`f7_priority=33` and `f7_threads=2`,
 all 4 readable (0 dropped buffers, every lateness in the hog's window at most 5 ms), each with the controller's control
 thread READY for 10 ms or more inside the hog's window (R326 item 6's rule, fixed before the rows ran). With
 `f7_threads=1` at 33 (2 traced rows, data) no such interval was seen. A hog above simd's 40 (`f7_priority=50`) stops
