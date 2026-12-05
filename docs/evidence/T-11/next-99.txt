@@ -1,0 +1,16 @@
+number: 99
+date: 2026-12-05
+Card T-11 (docs/tasks/T-11.md, with R365-R368 and the stop 4 ruling R369). Builder: Opus 5.5 / xhigh, the same
+session or a fresh one (compgen check first). HEAD is the owner's commit of R369 on plant-2d. After a compaction,
+re-read this NEXT's copy, the card's rulings and the resume note before the next step (R339). R317 item 3: copy this
+NEXT verbatim into docs/evidence/T-11/next-99.txt in your next commit.
+1. Check `git branch --show-current` prints plant-2d, master is 2ac2596 and HEAD is the owner's R369 commit. Read R369.
+2. The plan's step 4 as R366 and R369 rule it (`contract_probe`, `steer_probe`, `mono_ns`, `fixtures-t11/`, the policy
+   part with T-07b's test bounded and the new T-11 part test, the doc changes, the build and block scripts): red then
+   green from a clean build, the suite, one commit by explicit path on plant-2d.
+3. Then the plan's step 5 stop for the owner's builds, as NEXT 96 item 3 says: the owner's commands in your hand-off
+   message, the two block files and their sha256 for the lead to list, the last committed file handed off; wait. Do
+   not touch target/ after step 4's commit. Any other difference from the plan is a stop with
+   docs/evidence/T-11/stop-<step>.md.
+If the context nears full or the 23:40 warning comes, stop at the next committed point and hand off the last committed
+file (R218, R336).
