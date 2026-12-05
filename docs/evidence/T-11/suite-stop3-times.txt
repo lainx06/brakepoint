@@ -1,0 +1,6 @@
+host_start=2026-12-05T00:06:59Z host_end=2026-12-05T00:20:37Z hero_end=2026-12-05T00:20:44Z
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+docs/evidence/T-11/stop-3.md: OK
+check rc=0
+r305: kernel log lines 515, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0
