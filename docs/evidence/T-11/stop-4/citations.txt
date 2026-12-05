@@ -1,0 +1,87 @@
+T-11 stop 4: line citations of the three docs, in each trial's clone (HEAD 3828773)
+$ sha256sum docs/evidence/T-11/stop-4/citations.py
+23f0284eae7d9f7bff7a069e5d024b7fcab5b3cbf9ad57022f60fbedfb77312f  docs/evidence/T-11/stop-4/citations.py
+$ env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-11/stop-4/citations.py . build/t11/trial4/all build/t11/trial4b/alt
+c1: build/t11/trial4/all
+c2: build/t11/trial4b/alt
+docs/spec-v1.md:113 docs/scenario-format.md:116-119 | Position: `x_k = x_(k−1) | c1=moved c2=same
+docs/spec-v1.md:114 docs/scenario-format.md:60-82 | ## Ticks | c1=moved c2=same
+docs/spec-v1.md:123 docs/scenario-format.md:91-131 | ## Physics (per tick, k− | c1=moved c2=same
+docs/spec-v1.md:131 docs/trace-format.md:143-148 |   it belongs in the acce | c1=same c2=same
+docs/spec-v1.md:154 docs/scenario-format.md:116-119 | Position: `x_k = x_(k−1) | c1=moved c2=same
+docs/spec-v1.md:173 docs/scenario-format.md:43-45 | **Constants** (not keys; | c1=moved c2=same
+docs/spec-v1.md:217 docs/scenario-format.md:21 | - Numbers are decimal: ` | c1=moved c2=same
+docs/spec-v1.md:385 docs/scenario-format.md:15 | - At most 4096 bytes in  | c1=same c2=same
+docs/spec-v1.md:638 docs/scenario-format.md:43-45 | **Constants** (not keys; | c1=moved c2=same
+docs/spec-v1.md:738 docs/trace-format.md:100-101 | **End of the run** (ruli | c1=same c2=same
+docs/spec-v1.md:784 docs/isolation.md:48-54 | simd's own policy checks | c1=changed c2=same
+docs/spec-v1.md:825 docs/isolation.md:48-54 | simd's own policy checks | c1=changed c2=same
+docs/spec-v1.md:869 docs/trace-format.md:73 | | CLIENT | | T-03c (R115 | c1=same c2=same
+docs/spec-v1.md:870 docs/isolation.md:48-54 | simd's own policy checks | c1=changed c2=same
+docs/spec-v1.md:1139 docs/isolation.md:25-36 | - **only its stdin, stdo | c1=same c2=same
+docs/spec-v1.md:1146 docs/isolation.md:173-174 | ## What this isolation d | c1=moved c2=same
+docs/spec-v1.md:1156 docs/isolation.md:48-54 | simd's own policy checks | c1=changed c2=same
+docs/spec-v1.md:1166 docs/isolation.md:25-36 | - **only its stdin, stdo | c1=same c2=same
+docs/spec-v1.md:1166 docs/isolation.md:48-54 | simd's own policy checks | c1=changed c2=same
+docs/spec-v1.md:1202 docs/isolation.md:172-184 |  | c1=changed c2=changed
+docs/spec-v1.md:1276 docs/trace-format.md:143-148 |   it belongs in the acce | c1=same c2=same
+docs/spec-v1.md:1376 docs/scenario-format.md:139-143 | - **Reported at tick k** | c1=moved c2=same
+docs/spec-v1.md:1563 docs/scenario-format.md:13-24 | ## File format | c1=changed c2=same
+docs/spec-v1.md:1564 docs/scenario-format.md:26-37 | | Key | Allowed values | | c1=moved c2=same
+docs/spec-v1.md:1565 docs/scenario-format.md:43-45 | **Constants** (not keys; | c1=moved c2=same
+docs/spec-v1.md:1568 docs/scenario-format.md:145-158 | ## Faults in the scenari | c1=moved c2=same
+docs/spec-v1.md:1569 docs/scenario-format.md:78-82 | k in both modes. Everyth | c1=moved c2=same
+docs/spec-v1.md:1570 docs/trace-format.md:100-101 | **End of the run** (ruli | c1=same c2=same
+docs/spec-v1.md:1571 docs/trace-format.md:190-195 | | ARM | | only for `--fa | c1=same c2=same
+docs/spec-v1.md:1587 docs/scenario-format.md:17-21 | - Every key below appear | c1=moved c2=same
+docs/spec-v1.md:1600 docs/scenario-format.md:60-77 | ## Ticks | c1=moved c2=same
+docs/spec-v1.md:1607 docs/scenario-format.md:145-158 | ## Faults in the scenari | c1=moved c2=same
+docs/spec-v1.md:1648 docs/scenario-format.md:13-24 | ## File format | c1=changed c2=same
+docs/spec-v1.md:1687 docs/scenario-format.md:78-82 | k in both modes. Everyth | c1=moved c2=same
+docs/spec-v1.md:1687 docs/trace-format.md:100-101 | **End of the run** (ruli | c1=same c2=same
+docs/spec-v1.md:1687 docs/trace-format.md:190-195 | | ARM | | only for `--fa | c1=same c2=same
+docs/spec-v1.md:1704 docs/scenario-format.md:17-20 | - Every key below appear | c1=moved c2=same
+docs/spec-v1.md:1716 docs/trace-format.md:9-26 | ## Section | c1=same c2=same
+docs/spec-v1.md:1718 docs/trace-format.md:31-49 | ``` | c1=same c2=same
+docs/spec-v1.md:1719 docs/trace-format.md:50-55 | The SCENARIO line carrie | c1=same c2=same
+docs/spec-v1.md:1721 docs/trace-format.md:112 | Buffers: `ticks_total +  | c1=same c2=same
+docs/spec-v1.md:1721 docs/trace-format.md:84-85 | | SUMMARY | `lost` | rec | c1=same c2=same
+docs/spec-v1.md:1722 docs/trace-format.md:143-148 |   it belongs in the acce | c1=same c2=same
+docs/spec-v1.md:1723 docs/trace-format.md:150-162 | identical, every CONTACT | c1=same c2=same
+docs/spec-v1.md:1739 docs/trace-format.md:31-49 | ``` | c1=same c2=same
+docs/spec-v1.md:1739 docs/trace-format.md:73 | | CLIENT | | T-03c (R115 | c1=same c2=same
+docs/spec-v1.md:1739 docs/trace-format.md:79 | | DENIED | | a policy-re | c1=same c2=same
+docs/spec-v1.md:1759 docs/trace-format.md:35 | TRACE <tick> <x_um> <v_u | c1=same c2=same
+docs/spec-v1.md:1759 docs/trace-format.md:57-70 | | Line | Field | Meaning | c1=same c2=same
+docs/spec-v1.md:1793 docs/trace-format.md:21-23 | - SCENARIO and REPLAY ar | c1=same c2=same
+docs/spec-v1.md:1803 docs/trace-format.md:76 | | LOG | `outcome`, `done | c1=same c2=same
+docs/spec-v1.md:1810 docs/trace-format.md:76 | | LOG | `outcome`, `done | c1=same c2=same
+docs/spec-v1.md:1811 docs/trace-format.md:68 | | TRACE | `range_rep_mm` | c1=same c2=same
+docs/spec-v1.md:1847 docs/trace-format.md:112 | Buffers: `ticks_total +  | c1=same c2=same
+docs/spec-v1.md:1847 docs/trace-format.md:84-85 | | SUMMARY | `lost` | rec | c1=same c2=same
+docs/spec-v1.md:1866 docs/trace-format.md:50-55 | The SCENARIO line carrie | c1=same c2=same
+docs/spec-v1.md:1866 docs/trace-format.md:150-162 | identical, every CONTACT | c1=same c2=same
+docs/tasks/T-07.md:234 docs/scenario-format.md:227 | - It joins OR8: in a fil | c1=moved c2=moved
+docs/tasks/T-17.md:164 docs/trace-format.md:633-635 | - A 2D run given no full | c1=moved c2=moved
+target/include/sim_core.h:78 docs/scenario-format.md:258-279 | is checked when it is re | c1=moved c2=moved
+target/include/sim_core.h:106 docs/scenario-format.md:364-387 |    from 0 to 843314856 ( | c1=moved c2=moved
+target/include/sim_core.h:220 docs/scenario-format.md:280-287 |  | c1=moved c2=moved
+target/include/sim_core.h:733 docs/scenario-format.md:317-320 | rows only; it says nothi | c1=moved c2=moved
+target/include/sim_core.h:794 docs/scenario-format.md:317-324 | rows only; it says nothi | c1=moved c2=moved
+target/include/sim_core.h:1391 docs/scenario-format.md:382-385 | - The yaw target: `T_w = | c1=moved c2=moved
+target/include/sim_core.h:1418 docs/scenario-format.md:393-396 |   1D-form run the limit  | c1=moved c2=moved
+target/include/sim_core.h:1586 docs/scenario-format.md:325-334 | only. Every quantity is  | c1=moved c2=moved
+counts (citing file, cited doc, clone: same, moved, changed):
+  docs/spec-v1.md docs/isolation.md c1: same 2, moved 1, changed 6
+  docs/spec-v1.md docs/isolation.md c2: same 8, moved 0, changed 1
+  docs/spec-v1.md docs/scenario-format.md c1: same 1, moved 17, changed 2
+  docs/spec-v1.md docs/scenario-format.md c2: same 20, moved 0, changed 0
+  docs/spec-v1.md docs/trace-format.md c1: same 28, moved 0, changed 0
+  docs/spec-v1.md docs/trace-format.md c2: same 28, moved 0, changed 0
+  docs/tasks/T-07.md docs/scenario-format.md c1: same 0, moved 1, changed 0
+  docs/tasks/T-07.md docs/scenario-format.md c2: same 0, moved 1, changed 0
+  docs/tasks/T-17.md docs/trace-format.md c1: same 0, moved 1, changed 0
+  docs/tasks/T-17.md docs/trace-format.md c2: same 0, moved 1, changed 0
+  target/include/sim_core.h docs/scenario-format.md c1: same 0, moved 8, changed 0
+  target/include/sim_core.h docs/scenario-format.md c2: same 0, moved 8, changed 0
+exit=0

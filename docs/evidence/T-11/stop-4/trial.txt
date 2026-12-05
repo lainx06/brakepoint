@@ -1,0 +1,103 @@
+T-11 stop 4 trial, 2026-12-05T02:22:26Z
+HEAD 3828773c570b27da22ff0d5bb97262c09ca81631 branch plant-2d
+$ sha256sum docs/evidence/T-11/stop-4/trial.sh docs/evidence/T-11/stop-4/patch_4_docs.py docs/evidence/T-11/stop-4/patch_4_docs.txt
+71119332f0cb977a69867c668bf8f722b48e6a3e7c5ac1280532f2f5e12432af  docs/evidence/T-11/stop-4/trial.sh
+32b2660c13b2b6f388e0c8ebde9281107c659550b267aa14ea8c3922a6d53e97  docs/evidence/T-11/stop-4/patch_4_docs.py
+191863ba9bad497a4bcf4a9531a3f588e10de96cd77f62eb53495e514e43303d  docs/evidence/T-11/stop-4/patch_4_docs.txt
+python3: Python 3.12.3; make: GNU Make 4.3; gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+
+=== clone all (C1 C2 C3 C4)
+patch: S1 applied to docs/scenario-format.md
+patch: S2-rewrap applied to docs/scenario-format.md
+patch: T2 applied to docs/trace-format.md
+patch: T3 applied to docs/trace-format.md
+patch: T7 applied to docs/trace-format.md
+patch: T4 applied to docs/trace-format.md
+patch: T5 applied to docs/trace-format.md
+patch: T6 applied to docs/trace-format.md
+patch: I1 applied to docs/isolation.md
+patch: I2 applied to docs/isolation.md
+patch: docs/scenario-format.md written (480 lines, was 476); long lines added: none
+patch: docs/trace-format.md written (667 lines, was 654); long lines added: none
+patch: docs/isolation.md written (192 lines, was 188); long lines added: none
+patch: 10 edits applied
+exit=0
+$ git -C build/t11/trial4/all diff --stat HEAD~1 HEAD
+ docs/isolation.md                  |  6 +++++-
+ docs/scenario-format.md            |  6 +++++-
+ docs/trace-format.md               | 25 +++++++++++++++++++------
+ target/secpol/lab-policy.txt       |  3 +++
+ target/tests/contract_probe.c      |  5 +++++
+ target/tests/fixtures2d/d-long.scn | 15 +++++++++++++++
+ target/tests/mono_ns.c             |  5 +++++
+ target/tests/steer_probe.c         |  5 +++++
+ 8 files changed, 62 insertions(+), 8 deletions(-)
+$ tail -n 3 target/secpol/lab-policy.txt; diff d-aisle.scn d-long.scn
+
+# T-11 (R365 item 6, R366 item 11): simd attaches /dev/sim/scan in a contract-5 2D run.
+allow_attach default { /dev/sim/scan };
+2,3c2,3
+< name=d-aisle
+< ticks_total=3000
+---
+> name=d-long
+> ticks_total=60000
+
+folder tests/host exit=1 host-test: FAIL (7 failures, 0 errors)
+folder docs/evidence/P-01/tools exit=0 host-test (docs/evidence/P-01/tools): PASS (74 tests, 0 skipped)
+folder docs/evidence/P-01b/tools exit=0 host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+folder docs/evidence/P-01c/tools exit=0 host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+folder docs/evidence/S-02/tools exit=0 host-test (docs/evidence/S-02/tools): PASS (39 tests, 0 skipped)
+folder docs/evidence/SP-01/tools exit=0 host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+folder docs/evidence/T-01f/tools exit=0 host-test (docs/evidence/T-01f/tools): PASS (3 tests, 0 skipped)
+folder docs/evidence/T-04b/tools exit=0 host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+folder docs/evidence/T-04d/tools exit=0 host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+folder docs/evidence/T-04f/tools exit=0 host-test (docs/evidence/T-04f/tools): PASS (4 tests, 0 skipped)
+
+=== the FAIL and ERROR lines of clone all
+FAIL: test_each_condition_fails_once (test_t07b_policy_part.TestPolicyPart.test_each_condition_fails_once) (tag='PP2-header')
+FAIL: test_each_condition_fails_once (test_t07b_policy_part.TestPolicyPart.test_each_condition_fails_once) (tag='PP3-device')
+FAIL: test_each_condition_fails_once (test_t07b_policy_part.TestPolicyPart.test_each_condition_fails_once) (tag='PP3-default')
+FAIL: test_each_condition_fails_once (test_t07b_policy_part.TestPolicyPart.test_each_condition_fails_once) (tag='PP3-ctl')
+FAIL: test_each_condition_fails_once (test_t07b_policy_part.TestPolicyPart.test_each_condition_fails_once) (tag='PP4')
+FAIL: test_the_committed_part (test_t07b_policy_part.TestPolicyPart.test_the_committed_part)
+FAIL: test_the_fixtures (test_t17_grammar.TestTable.test_the_fixtures)
+
+=== each failing module by itself: none (control), c1, c2, c3, c4
+modules: test_t07b_policy_part test_t17_grammar
+clone none exit=0
+clone c1 exit=0
+clone c2 exit=0
+clone c3 exit=0
+patch: S1 applied to docs/scenario-format.md
+patch: S2-rewrap applied to docs/scenario-format.md
+patch: T2 applied to docs/trace-format.md
+patch: T3 applied to docs/trace-format.md
+patch: T7 applied to docs/trace-format.md
+patch: T4 applied to docs/trace-format.md
+patch: T5 applied to docs/trace-format.md
+patch: T6 applied to docs/trace-format.md
+patch: I1 applied to docs/isolation.md
+patch: I2 applied to docs/isolation.md
+patch: docs/scenario-format.md written (480 lines, was 476); long lines added: none
+patch: docs/trace-format.md written (667 lines, was 654); long lines added: none
+patch: docs/isolation.md written (192 lines, was 188); long lines added: none
+patch: 10 edits applied
+clone c4 exit=0
+module test_t07b_policy_part in none: exit=0 Ran 2 tests in 0.005s OK 
+module test_t07b_policy_part in c1: exit=0 Ran 2 tests in 0.005s OK 
+module test_t07b_policy_part in c2: exit=1 Ran 2 tests in 0.005s FAILED (failures=6) 
+    AssertionError: PP2-header-mutant: 'not a comment' not among ['PP2: the part does not end with e3-type-b.txt lines 8-47 byte for byte']
+    AssertionError: PP3-device-mutant: 'plant device' not among ['PP2: the part does not end with e3-type-b.txt lines 8-47 byte for byte']
+    AssertionError: PP3-default-mutant: 'a rule on default' not among ['PP2: the part does not end with e3-type-b.txt lines 8-47 byte for byte']
+    AssertionError: PP3-ctl-mutant: 'for default__ctl' not among ['PP2: the part does not end with e3-type-b.txt lines 8-47 byte for byte']
+    AssertionError: PP4-mutant: 'does not say' not among ['PP2: the part does not end with e3-type-b.txt lines 8-47 byte for byte']
+    AssertionError: PP: the committed part: ['PP2: the part does not end with e3-type-b.txt lines 8-47 byte for byte']
+module test_t07b_policy_part in c3: exit=0 Ran 2 tests in 0.004s OK 
+module test_t07b_policy_part in c4: exit=0 Ran 2 tests in 0.005s OK 
+module test_t17_grammar in none: exit=0 Ran 6 tests in 2.176s OK 
+module test_t17_grammar in c1: exit=1 Ran 6 tests in 2.161s FAILED (failures=1) 
+    AssertionError: A3-fixtures: ['d-aisle.scn', 'd-contact.scn', 'd-long.scn', 'd-max.scn', 'd-turn.scn']
+module test_t17_grammar in c2: exit=0 Ran 6 tests in 2.159s OK 
+module test_t17_grammar in c3: exit=0 Ran 6 tests in 2.166s OK 
+module test_t17_grammar in c4: exit=0 Ran 6 tests in 2.148s OK 

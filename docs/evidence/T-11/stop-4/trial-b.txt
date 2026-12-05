@@ -1,0 +1,77 @@
+T-11 stop 4 trial b, 2026-12-05T02:36:37Z
+HEAD 3828773c570b27da22ff0d5bb97262c09ca81631 branch plant-2d
+$ sha256sum docs/evidence/T-11/stop-4/trial-b.sh docs/evidence/T-11/stop-4/patch_4_docs.py docs/evidence/T-11/stop-4/patch_4b_docs.txt build/t11/trial4b/tool/*
+91116543942521d1d1c30a904baf0d0401f56322da9ba43b5c035af86a15881b  docs/evidence/T-11/stop-4/trial-b.sh
+32b2660c13b2b6f388e0c8ebde9281107c659550b267aa14ea8c3922a6d53e97  docs/evidence/T-11/stop-4/patch_4_docs.py
+7dd384d2a6c22c81667c306eb7bb8bb3e4b18fb220a4cdce9047e29aa29ca9e4  docs/evidence/T-11/stop-4/patch_4b_docs.txt
+32b2660c13b2b6f388e0c8ebde9281107c659550b267aa14ea8c3922a6d53e97  build/t11/trial4b/tool/patch_4_docs.py
+7dd384d2a6c22c81667c306eb7bb8bb3e4b18fb220a4cdce9047e29aa29ca9e4  build/t11/trial4b/tool/patch_4_docs.txt
+python3: Python 3.12.3; make: GNU Make 4.3; gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+
+=== clone alt (C1b C3 C4b)
+patch: S1 applied to docs/scenario-format.md
+patch: S2-rewrap applied to docs/scenario-format.md
+patch: T2 applied to docs/trace-format.md
+patch: T3 applied to docs/trace-format.md
+patch: T7 applied to docs/trace-format.md
+patch: T4 applied to docs/trace-format.md
+patch: T5 applied to docs/trace-format.md
+patch: T6 applied to docs/trace-format.md
+patch: I1 applied to docs/isolation.md
+patch: I2 applied to docs/isolation.md
+patch: docs/scenario-format.md written (481 lines, was 476); long lines added: none
+patch: docs/trace-format.md written (667 lines, was 654); long lines added: none
+patch: docs/isolation.md written (193 lines, was 188); long lines added: none
+patch: 10 edits applied
+exit=0
+$ git -C build/t11/trial4b/alt diff --stat HEAD~1 HEAD
+ docs/isolation.md                       |  7 ++++++-
+ docs/scenario-format.md                 |  7 ++++++-
+ docs/trace-format.md                    | 25 +++++++++++++++++++------
+ target/tests/contract_probe.c           |  5 +++++
+ target/tests/fixtures2d-long/d-long.scn | 15 +++++++++++++++
+ target/tests/mono_ns.c                  |  5 +++++
+ target/tests/steer_probe.c              |  5 +++++
+ 7 files changed, 61 insertions(+), 8 deletions(-)
+$ git -C build/t11/trial4b/alt diff -U0 HEAD~1 HEAD -- docs/isolation.md docs/scenario-format.md
+diff --git a/docs/isolation.md b/docs/isolation.md
+index c4538d8..a90867a 100644
+--- a/docs/isolation.md
++++ b/docs/isolation.md
+@@ -180 +180 @@ So B-T02-02's two windows are closed **for the controller under test**.
+-- The motor and `/dev/sim/ctl` are guarded by the policy; the lidar and log devices are not.
++- The motor and `/dev/sim/ctl` are guarded by the policy; the lidar, log and scan devices are not (scan: new in v5).
+@@ -188,0 +189,5 @@ So B-T02-02's two windows are closed **for the controller under test**.
++
++## The scan device and the policy's T-11 part (T-11, R365 item 6, R366 item 11; new in v5)
++In a contract-5 2D run simd attaches `/dev/sim/scan` as well. Like the lidar it is not guarded: simd's open
++handler for it makes no policy check. The policy's last part lets `default` attach it
++(`allow_attach default { /dev/sim/scan };`); no class, permission or other type changes.
+diff --git a/docs/scenario-format.md b/docs/scenario-format.md
+index e0423a3..f1a1239 100644
+--- a/docs/scenario-format.md
++++ b/docs/scenario-format.md
+@@ -197,0 +198,3 @@ with the reason word in parentheses on stderr.
++A contract-5 file may be up to 16384 bytes; the 120-character line limit and every line rule of "File format" are kept
++(spec D7.4 (a), OR12; new in v5).
++
+@@ -312 +315,3 @@ CPUs, 1 GiB, no `-icount`; the guest's `CLOCK_MONOTONIC`; tick 10 ms; `tracelogg
+-rows): with `f7_threads=2` the hog takes both virtual CPUs at its priority; with 1 it takes one, and a controller free to run on the other CPU may not be delayed. The reading `F7.m2=KEPT` came from 4 traced rows of `reference` with `f7_priority=33` and `f7_threads=2`,
++rows): with `f7_threads=2` the hog takes both virtual CPUs at its priority; with 1 it takes one, and a controller free
++to run on the other CPU may not be delayed. The reading `F7.m2=KEPT` came from 4 traced rows of `reference` with
++`f7_priority=33` and `f7_threads=2`,
+
+folder tests/host exit=0 host-test: PASS (1820 tests, 0 skipped)
+folder docs/evidence/P-01/tools exit=0 host-test (docs/evidence/P-01/tools): PASS (74 tests, 0 skipped)
+folder docs/evidence/P-01b/tools exit=0 host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+folder docs/evidence/P-01c/tools exit=0 host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+folder docs/evidence/S-02/tools exit=0 host-test (docs/evidence/S-02/tools): PASS (39 tests, 0 skipped)
+folder docs/evidence/SP-01/tools exit=0 host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+folder docs/evidence/T-01f/tools exit=0 host-test (docs/evidence/T-01f/tools): PASS (3 tests, 0 skipped)
+folder docs/evidence/T-04b/tools exit=0 host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+folder docs/evidence/T-04d/tools exit=0 host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+folder docs/evidence/T-04f/tools exit=0 host-test (docs/evidence/T-04f/tools): PASS (4 tests, 0 skipped)
+
+=== the FAIL and ERROR lines of clone alt
+
+modules: 

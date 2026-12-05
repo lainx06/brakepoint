@@ -1,0 +1,69 @@
+@@@ S1 docs/scenario-format.md old
+- At most 4096 bytes in total and at most 120 characters per line (the `\n` not counted).
+@@@ S1 new
+- At most 4096 bytes in total and at most 120 characters per line (the `\n` not counted).
+- A contract-5 file may be up to 16384 bytes; the 120-character line limit and every line rule above are kept (spec
+  D7.4 (a), OR12; new in v5).
+@@@ S2-rewrap docs/scenario-format.md wrap
+rows): with `f7_threads=2` the hog takes both virtual CPUs at its priority; with 1 it takes one, and a
+@@@ T2 docs/trace-format.md old
+device wait below) or exited with rc != 0; 5 the arm was refused. A section with no SPAWN line means that no
+controller was started.
+@@@ T2 new
+device wait below) or exited with rc != 0; 5 the arm was refused; 9 (T-11, R366 item 8; new in v5) the launcher's
+records overflowed the kept list, so the cleanup is incomplete (`restarted_pid=overflow`; "F8, HAM and the runner"
+below). A section with no SPAWN line means that no controller was started.
+@@@ T3 docs/trace-format.md old
+| LAUNCH | `prefix` | the path prefix simd attached its devices under: `/dev/sim` (the one prefix today; a launch parameter is a later card's, spec D6.6) |
+@@@ T3 new
+| LAUNCH | `prefix` | the path prefix simd attached its devices under: `/dev/sim` unless simd is given `--prefix P` (T-11, spec D6.6 (a); new in v5; a contract-4 run under another prefix is refused before any attach) |
+@@@ T7 docs/trace-format.md old
+stderr), reading the scenario's F7 keys with its own reader (`target/include/run_faults.h`); simd's parser stays the
+grammar's judge. Steps:
+@@@ T7 new
+stderr), reading the scenario's F7 keys with its own reader (`target/include/run_faults.h`); simd's parser stays the
+grammar's judge. From T-11 (R365 item 3; new in v5) the runner first refuses every file-level rule and every F6, F7
+and F8 key rule simd's parser refuses, with the parser's reason on stderr and exit 2 (`rf_scenario_check`, the same
+header): for such a file stderr holds the parser's line, not the D7.2 text above (an F7 key given twice:
+`line 14: duplicate key 'f7_priority' (first on line 12)`). Steps:
+@@@ T4 docs/trace-format.md old
+`restarted_pid` is the restarted controller's pid when there is one (`many`: more than one; `none`: HAM restarted
+nothing). `restarted_killed` is 1 when the runner's SIGKILL reached every one, and `restarted_gone` 1 when every one
+was confirmed gone (`kill(pid, 0)` gave ESRCH); `user_gone` needs that too.
+@@@ T4 new
+`restarted_pid` is the restarted controller's pid when there is one (`many`: more than one; `none`: HAM restarted
+nothing). `restarted_killed` is 1 when the runner's SIGKILL reached every one, and `restarted_gone` 1 when every one
+was confirmed gone (`kill(pid, 0)` gave ESRCH); `user_gone` needs that too. `restarted_pid=overflow` (T-11, R352 E1,
+R367; new in v5): a listing of the launcher's records held more than the 64 the runner keeps, so the runner signals
+no pid taken from a record, prints `restarted_killed=0` and `restarted_gone=0` (and `user_gone=0`), still ends the
+controller's user's processes, and exits 9.
+@@@ T5 docs/trace-format.md old
+**LAUNCH.** `LAUNCH prefix=/dev/sim contract=5 plant=2d`: `plant=2d` in place of `1d` (spec D8.7 (a)). A 2D file is
+always under contract 5.
+@@@ T5 new
+**LAUNCH.** `LAUNCH prefix=/dev/sim contract=5 plant=2d`: `plant=2d` in place of `1d` (spec D8.7 (a)). A 2D file is
+always under contract 5.
+
+**CLIENT and RUN** (T-11; new in v5). A 2D run attaches `/dev/sim/scan` as well, and a granted open of it is a
+CLIENT line in the form above with `device=scan`. On every contract-5 run (2D, or 1D with `contract_version=5`) the
+runner's RUN line ends ` prefix=<path>` after `args=<n>`: the folder of the device paths the runner opens
+(`/dev/sim`). A contract-4 run's RUN line is as above, byte for byte (R346 Q-D3, R368).
+@@@ T6 docs/trace-format.md old
+- `yaw_rate_mrad_s`: the accepted command's yaw rate in mrad/s, signed; 0 for a contract-1 command (12 bytes, no yaw
+  rate), the only kind a controller can send before the motor command of T-11.
+@@@ T6 new
+- `yaw_rate_mrad_s`: the accepted command's yaw rate in mrad/s, signed; 0 for a contract-1 command (12 bytes, no yaw
+  rate), the only kind a controller can send before the motor command of T-11. From T-11 (new in v5) a version-2
+  command (16 bytes) carries a yaw rate, and the accepted command's is the one recorded.
+@@@ I1 docs/isolation.md old
+- The motor and `/dev/sim/ctl` are guarded by the policy; the lidar and log devices are not.
+@@@ I1 new
+- The motor and `/dev/sim/ctl` are guarded by the policy; the lidar and log devices are not, nor is the scan
+  (`/dev/sim/scan`, attached only in a contract-5 2D run; T-11, R365 item 6; new in v5).
+@@@ I2 docs/isolation.md old
+mount-point permissions for it, `target/secpol/lab-policy.txt` 482), the other devices with `resmgr_attach()`.
+@@@ I2 new
+mount-point permissions for it, `target/secpol/lab-policy.txt` 482), the other devices with `resmgr_attach()`.
+From T-11 (R365 item 6, R366 item 11; new in v5) the policy's last part lets `default` attach the scan as well
+(`allow_attach default { /dev/sim/scan };`); no class, permission or other type changes, and simd's open handler for
+the scan makes no policy check, as for the lidar.
