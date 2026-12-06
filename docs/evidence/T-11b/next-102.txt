@@ -1,0 +1,20 @@
+number: 102
+date: 2026-12-06
+Card T-11b (docs/tasks/T-11b.md, with R373). T-11 is closed by R372 (docs/tasks/T-11.md). Builder: Opus 5.5 / xhigh.
+New terminal, fresh session in the crashlab tmux window, in a shell that has not loaded the SDP (`compgen -e | grep -c
+'^QNX_'` prints 0; check again before any suite). HEAD is the owner's commit of this card on plant-2d. R317 item 3:
+copy this NEXT verbatim into docs/evidence/T-11b/next-102.txt in your first commit.
+1. Check `git branch --show-current` prints plant-2d and `git rev-parse master` prints 2ac2596.
+2. Read CLAUDE.md (T-11's lessons above all: list every test and ruling that pins a file before planning a change to
+   it), docs/CONTEXT.md, docs/WORKFLOW.md (R317 amendment), docs/tasks/T-11b.md in full, then the files its "Read
+   first" line names, and docs/evidence/T-11/report.md.
+3. Write the plan to docs/evidence/T-11b/plan.md: an answer to each of Q-P1 .. Q-P6 with file and line, the full draft
+   document text (R373 item 2), and a list, made by script, of every test and ruling that pins a file the plan
+   changes. Mark anything not checked UNVERIFIED. Write no code yet.
+4. First commit, by explicit path on plant-2d: `locks/card` set to `T-11b`, docs/evidence/T-11b/next-102.txt and
+   plan.md, after `make host-test` and `make hero-test` exit 0.
+5. Ask the owner to type
+   ! tools/loop/handoff.sh docs/evidence/T-11b/plan.md
+   and give the line for the lead, ending with "compaction: none" or "compaction: auto at <step>" (R254). Stop and wait.
+If the context nears full or the 23:40 warning comes before step 5, stop at the next safe point and hand off the last
+committed file (R218, R336).

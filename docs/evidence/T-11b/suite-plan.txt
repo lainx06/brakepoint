@@ -1,0 +1,46 @@
+suite run plan: host_start=2026-12-06T18:42:32Z host_end=2026-12-06T18:56:19Z hero_end=2026-12-06T18:56:28Z
+  r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+  make on PATH first: /usr/bin/make
+  check rc=0
+  r305: kernel log lines 491, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0
+  hash list: 9 files OK, 0 not
+  host: Ran 1830 tests in 833.451s
+  host: OK
+  host: host-test: PASS (1830 tests, 0 skipped)
+  host: Ran 74 tests in 22.110s
+  host: OK
+  host: host-test (docs/evidence/P-01/tools): PASS (74 tests, 0 skipped)
+  host: Ran 35 tests in 13.258s
+  host: OK
+  host: host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+  host: Ran 31 tests in 16.571s
+  host: OK
+  host: host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+  host: Ran 39 tests in 0.007s
+  host: OK
+  host: host-test (docs/evidence/S-02/tools): PASS (39 tests, 0 skipped)
+  host: Ran 62 tests in 3.766s
+  host: OK
+  host: host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+  host: Ran 3 tests in 0.241s
+  host: OK
+  host: host-test (docs/evidence/T-01f/tools): PASS (3 tests, 0 skipped)
+  host: Ran 42 tests in 3.633s
+  host: OK
+  host: host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+  host: Ran 7 tests in 1.849s
+  host: OK
+  host: host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+  host: Ran 4 tests in 0.439s
+  host: OK
+  host: host-test (docs/evidence/T-04f/tools): PASS (4 tests, 0 skipped)
+  host: host-test exit=0
+  host: result lines ending FAIL or ERROR: 0
+  hero: hero-test: nodejs v18.19.1
+  hero: hero-test: PASS (56 tests, 0 skipped)
+  hero: hero-test exit=0
+  6a55ac3b49b6cafd3b3e399a8e922fac7b96348c1d506c963e26bbe7599aef9a  suite-plan-host.txt  absolute-path lines 0, login-name words 0
+  8e6b5ebc8657f1ffdb94a2c3687604a6f7d075fab19cba0e8bab471947ccc461  suite-plan-hero.txt  absolute-path lines 0, login-name words 0
+  d4146ab8de151cccfd2d3c5affd36be375a64e2afe2de3a4890b29aec6e462df  suite-plan-times.txt  absolute-path lines 0, login-name words 0
+  fb47c8a8f97620fcd595bd61f3856215619d5adae7dda81b76d65744a4a75b88  plan-files.sha256  absolute-path lines 0, login-name words 0
+SUITE=PASS

@@ -1,0 +1,14 @@
+host_start=2026-12-06T18:42:32Z host_end=2026-12-06T18:56:19Z hero_end=2026-12-06T18:56:28Z
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+locks/card: OK
+docs/evidence/T-11b/next-102.txt: OK
+docs/evidence/T-11b/plan.md: OK
+docs/evidence/T-11b/pins.py: OK
+docs/evidence/T-11b/pins.txt: OK
+docs/evidence/T-11b/gen_vectors.py: OK
+docs/evidence/T-11b/gen-vectors.txt: OK
+docs/evidence/T-11b/suite.sh: OK
+docs/evidence/T-11b/suite_summary.py: OK
+check rc=0
+r305: kernel log lines 491, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0
