@@ -1,0 +1,68 @@
+# T-11-r1 report
+Commit: d101b6c639af8c61fc9765d636edf58afbe21790
+
+The report is also saved at [.breaker/report.md](~/breaker/T-11-r1/.breaker/report.md), with the running record at [.breaker/findings.md](~/breaker/T-11-r1/.breaker/findings.md).
+
+| ID | Target | Status (CONFIRMED / SUSPICION) | Effect (wrong run / wrong record / missed refusal / hardening) | File:line |
+|---|---|---|---|---|
+| T11-01 | A: runner scenario reader | CONFIRMED | missed refusal | [run_faults.h:436](~/breaker/T-11-r1/.breaker/work/target/include/run_faults.h:436) |
+| T11-02 | G: restart-record overflow | CONFIRMED | wrong record | [runner.c:1348](~/breaker/T-11-r1/.breaker/work/target/runner/runner.c:1348) |
+| T11-03 | B: snapshot handoff | SUSPICION | hardening | [run_snapshot.h:134](~/breaker/T-11-r1/.breaker/work/target/include/run_snapshot.h:134) |
+
+## T11-01 — the readers disagree on 2D values
+
+From `.breaker/work`, I ran `python3 -I -B .breaker/probe_readers.py`. It builds the repository’s two host reader drivers with `gcc -std=c11 -O2 -Wall -Wextra -Werror -Itarget/include`, writes two contract-5 scenarios, and runs both readers:
+
+```text
+bad-yaw.scn runner rc=0 'OK'
+bad-yaw.scn simd rc=2 "ERR line 10: yaw_accel_mrad_s2='99' is not a multiple of 100 in 100 .. 20000 (yaw_accel_out_of_range, D1.11)"
+bad-yaw-f6.scn runner rc=2 "ERR F6's keys are all or none: f6_ticks is missing (incomplete_fault_keys, OR6)"
+bad-yaw-f6.scn simd rc=2 "ERR line 10: yaw_accel_mrad_s2='99' is not a multiple of 100 in 100 .. 20000 (yaw_accel_out_of_range, D1.11)"
+```
+
+The runner checks `yaw_accel_mrad_s2` by key name only. Under the requested same-refusal rule, it should refuse the value on line 10 before checking F6. The existing `test_t11_reader.py` R3 deliberately expects this deferral; simd subsequently refuses before attaching devices. **Smallest complete change:** mirror simd’s value and post-line checks in the runner, in the same order.
+
+## T11-02 — overflow does not always exit 9
+
+From `.breaker/work`, I ran `python3 -I -B .breaker/probe_overflow.py`. It feeds the repository host launcher-record driver 65 valid record names, then compiles and runs the HAM-attach return-code assignment and overflow exit branch extracted verbatim from `runner.c`:
+
+```text
+N0 65
+N1 65
+R 0
+O 1
+S 0
+overflow=1 attach_rc=0 exit=9
+overflow=1 attach_rc=-1 exit=8
+```
+
+A failed F8 HAM attach sets `rc=8` at [runner.c:1133](~/breaker/T-11-r1/.breaker/work/target/runner/runner.c:1133). Cleanup still detects the overflow, but the `rc == 0` guard preserves exit 8. R367 calls for `restarted_pid=overflow` and exit 9; the END marker and process exit would therefore report the wrong code. **Smallest change:** use `if (launch_overflow) rc = 9;` after the other cleanup return-code choices. This is a host reproduction of the source branch; a full QNX runner run was unavailable.
+
+## T11-03 — snapshot handoff remains path based
+
+This is a source-only suspicion. From `.breaker/work`, I ran `nl -ba target/include/run_snapshot.h | sed -n '65,145p'` and `nl -ba target/runner/runner.c | sed -n '939,961p'`. The readback descriptor closes at line 134; simd later receives the snapshot pathname at line 959. A caller able to mutate that directory between those operations could make simd read different bytes. I did not attempt a file swap, as the review rules prohibit it, and reachability under the lab policy is unverified. **Smallest change:** pass the runner’s hash to simd and have simd compare it with the bytes it reads before attaching devices.
+
+## Full host gate
+
+`make host-test > .breaker/host-test.log 2>&1` exited 2. Its main suite printed `host-test: PASS (1830 tests, 0 skipped)`. The later P-01 tools suite had eight failures because this sandbox refused tracing with `PTRACE_TRACEME: Operation not permitted`. The full gate therefore did not pass here; those failures do not demonstrate a T-11 mismatch.
+
+## Evidence hashes
+
+From `.breaker/work`, I ran `sha256sum .breaker/probe_readers.py .breaker/probe_overflow.py .breaker/cases/bad-yaw.scn .breaker/cases/bad-yaw-f6.scn .breaker/cases/launch65.txt .breaker/bin/runner-reader .breaker/bin/simd-reader .breaker/bin/launch-reader .breaker/bin/overflow-rc`:
+
+```text
+874d5628963de73ed5bb2306a2cf1126f0304e3f52eeb6376d9fdcd7d6c8f517  .breaker/probe_readers.py
+ed248880611bb65d26459d91d8a8ccf8d917fba9faca1725ed1b10fa2e84b14b  .breaker/probe_overflow.py
+c977c81f6fd5108c7226b7bd6f495b405624dd2d5a94beb877fa1d2f0976a691  .breaker/cases/bad-yaw.scn
+0de49c1f10551a28a89f64ac0fed35c3601371b1a5b45c544a2579ff508cf3ab  .breaker/cases/bad-yaw-f6.scn
+74d00133c2a0fdaa035adb064e553bf4f3727e53d08a18ecc8e85aea491fbf3e  .breaker/cases/launch65.txt
+6b5d397c278783c1b21beb5b50c424a6e2b962366a75bed8a0f45cd1d6db4f20  .breaker/bin/runner-reader
+3667fe9bdce1c922991e997b5fb324e3e87a2bb65be4338ebd6d223e6d83b3ca  .breaker/bin/simd-reader
+c0870261787cd26460c69b94fc1650e98c2ef549912238477f5e3755d1789224  .breaker/bin/launch-reader
+d2ad9c4835e1c73ff455acd9cb7728d7acf00c83010dbec44f14195e45aa9642  .breaker/bin/overflow-rc
+```
+
+## What I tried that found nothing
+
+- `python3 -I -B .breaker/compare_fault_keys.py` compared 380 `ticks_total`, contract-version, F6, F7 and F8 cases through both host readers: `fault-key differential: 380 cases, 0 mismatches`.
+- I ran `python3 -I -B -m unittest discover -s tests/host -p <file> -q` separately for `test_t11_motor.py`, `test_t11_snapshot.py`, `test_t11_spawn.py`, `test_t11_launch.py`, `test_t11_reader.py`, `test_t11_simd_source.py`, `test_t11_run_prefix.py`, `test_t11_probes.py`, and `test_t17_grammar.py`: 80 tests, all `OK`. These covered the tested motor order, status, events, scan, prefix, snapshot readback, spawn readback and overflow paths.

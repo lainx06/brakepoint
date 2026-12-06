@@ -1,0 +1,18 @@
+round=T-11-r1 commit=d101b6c639af8c61fc9765d636edf58afbe21790 reviewer=codex
+time_utc=2026-12-06T18:12:05Z
+prompt=/mnt/c/Users/Lain/crashlab-mirror/_lead/t11-r1-codex-prompt.md sha256=be5e78a35d120f7f6791c01be2f1159b1f036d33921f2b4bf71f1eb2dee9ee10
+clone=~/breaker/T-11-r1 (git clone --no-hardlinks; checkout --detach; remote origin removed)
+codex command: codex exec -C ~/breaker/T-11-r1 --sandbox workspace-write --cyber-access-program daybreak_blue --config model_reasoning_effort=\"xhigh\" --ephemeral --json --color never --output-last-message ~/breaker/T-11-r1/.review-codex-last-message.txt - < prompt
+quoted: codex -C: "-C, --cd <DIR>"
+quoted: codex --sandbox: "-s, --sandbox <SANDBOX_MODE>"
+quoted: codex --sandbox workspace-write: "[possible values: read-only, workspace-write, danger-full-access]"
+quoted: codex --cyber-access-program: "--cyber-access-program <PROGRAM>"
+quoted: codex --cyber-access-program daybreak_blue: "[possible values: standard, daybreak_blue, daybreak_red]"
+quoted: codex --config: "-c, --config <key=value>"
+quoted: codex --ephemeral: "--ephemeral"
+quoted: codex --json: "--json"
+quoted: codex --color: "--color <COLOR>"
+quoted: codex --color never: "[possible values: always, never, auto]"
+quoted: codex --output-last-message: "-o, --output-last-message <FILE>"
+quoted: codex -c model_reasoning_effort: the key is in ~/.codex/config.toml (its value there is not used here)
+codex exit=0
