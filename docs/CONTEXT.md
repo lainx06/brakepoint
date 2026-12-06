@@ -1,12 +1,14 @@
 # Project context: QNX Global Hackathon entry (working name: Crash-Test Lab)
 
-Source of truth for scope, rules and schedule. **Version 4.8, 2026-12-03 (R173-R210, R310, R317, R350; 4.1-4.6 add amendments
+Source of truth for scope, rules and schedule. **Version 4.9, 2026-12-06 (R173-R210, R310, R317, R350, R377; 4.1-4.6 add amendments
 R183-R197, R205 (the 2D plant), R207 (the cold-viewer test), R210 (the competitor watch) and R310 (the grand-prize push) at the end of §2b):** the entry is built as a finished
 v1.0 product, not a demo (owner's direction), after review rounds 2 and 3, fact-checked by the lead and approved by the
 owner (`docs/evidence/reviews/round2-triage.md`, `round3-triage.md`). **Section 2b states the v1.0 scope and wins
 wherever older text in this file disagrees with it.** Planning is not limited by team size or time (owner).
 Version 4.8 (2026-12-03): the F7 and F8 rows of the fault table (§2) state what T-07 and T-07b measured; R350 at the
 end of §5 keeps the 2D plant in v1.0 and sets the card order from here.
+Version 4.9 (2026-12-06): R377 at the end of §5 adds the claims review's approved items, robot profiles and a C++
+controller (T-19).
 Version 3, 2026-11-14 (R79; §4 checker-scope line amended 2026-11-16, R100): repositioned after three judge-audit
 reports (two ChatGPT, one Gemini), fact-checked by the lead against the official rules, the Devpost gallery and our
 repository, and approved by the owner (items 1-11 of the lead's triage). Version 2 (2026-11-12) widened scope after two
@@ -651,6 +653,36 @@ targets, not budgets; at each checkpoint the lead reports what is done and the o
 | Dec 10-11 | T-08, the legal-limits campaign, T-09, the sealed blind test, the codelab test | filming | measurements done |
 | Dec 11-12 | the surface card, with P2D-6 | the edit; cold-viewer test (R207); final competitor sweep; Devpost draft by Dec 11 | **Dec 12: everything a judge sees exists** |
 | Dec 13 | final checks | the owner submits (internal target 6:00 PM ET) | submitted |
+
+### Amendment R377 (2026-12-06, owner-approved): the claims review's additions and two new items
+- **Source.** The claims review's triage, R376 (`docs/evidence/reviews/claims-dec6/triage-claims-dec6.md`), and the
+  owner's choices in the lead chat on 2026-12-06.
+- **Approved from R376:**
+  1. `grade` writes a JUnit XML file and a Markdown summary beside its exit code (R180), so a team can block a merge on
+     FAIL or INCONCLUSIVE. In the commands card (Dec 10).
+  2. The submission card posts the frozen tag's commit hash and the evidence bundle's sha256 in the README and the
+     Devpost text.
+  3. T-14's `diff` shows each controller version's verdicts beside its device-use facts (log device opened, writes
+     accepted), as facts, never as verdicts.
+  4. The final name is chosen by Dec 9 from the lead's candidates (checked against GitHub, Devpost and trademarks);
+     the rename card still makes the change.
+- **New items:**
+  5. **Robot profiles (a measurement; no lab or checker change).** Two or more profiles written only with existing
+     scenario keys (`accel_mm_s2`, `brake_mm_s2`, `yaw_accel_mrad_s2`): the default and at least one that brakes more
+     weakly. The same controllers are graded on each by the frozen checker. Pre-registered by hash before the first
+     run (R179) and published whatever it shows. Wording: "a profile that brakes at X m/s²", never a named vehicle;
+     the robot's size and top speed are constants (`docs/scenario-format.md`, "Constants") and the text says so.
+     Whether any verdict changes between profiles is UNVERIFIED until the runs. With the Dec 10-11 measurements.
+  6. **A controller in a second language: C++ (card T-19).** Written by the builder from `docs/device-contract.md`
+     and `docs/controller-guide.md` only, with no sample or tutorial code copied (the hackathon rules, §1); built with
+     the SDP's C++ toolchain; graded by the frozen checker like every subject controller. It shows that the contract,
+     not the language, is the interface. After the freeze, before the measurements.
+  7. **"What's next."** The README's roadmap says the same parts could be applied to other machines QNX runs
+     (vehicles, drones), each needing its own physics model and rules: "could", never "works for". Drones, vehicles
+     and two robots on one floor are post-deadline work on their own branch, never merged into master before judging
+     ends.
+- **Paused by the owner:** outreach for external trials (R310 item 2). The human codelab test (R179) stands. Public
+  text says no outside team has run the lab until one has.
 
 ## 6. Rights and licensing (checked 2026-11-09; not legal advice)
 - **Ownership:** the rules say submissions stay the entrant's property. QNX gets a non-exclusive license to use the
