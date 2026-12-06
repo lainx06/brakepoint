@@ -1,0 +1,11 @@
+$ env -i PATH=/usr/bin:/bin HOME=$HOME TMPDIR=$TMPDIR bash --norc docs/evidence/T-11/close/gate.sh
+docs/evidence/T-11/close/record.py sha256 cfaf3bea6a2fefb42cce57ca063b2babe94f20da48565b3b4d07cd392daaf5d3
+docs/evidence/T-11/close/gate.sh sha256 97b092137cee7581156e7027a03af24444bf7834f53a9df089a7137a003ed8f2
+start=2026-12-06T16:53:14Z
+gate copy sha256 a165110aafe3644d1123a1e34b07e1d4598a094c85b75c5c86bad71b5ce70c1d, blob sha256 a165110aafe3644d1123a1e34b07e1d4598a094c85b75c5c86bad71b5ce70c1d
+baseline gate: the baseline of commit fbc7860d4ed33a72640e1a640c97d865e23f1854
+baseline gate: HEAD 00c4f6c9dd60ad21dabda75af0554d924cca1ac7, run in a snapshot
+baseline gate: PASS (every row equal, every guarded file unchanged before and after the checker ran)
+exit=0
+rc=0
+end=2026-12-06T16:53:26Z

@@ -1,0 +1,144 @@
+$ env -i PATH=/usr/bin:/bin HOME=$HOME TMPDIR=$TMPDIR python3 -I -B docs/evidence/T-11/readcheck.py
+docs/evidence/T-11/close/record.py sha256 cfaf3bea6a2fefb42cce57ca063b2babe94f20da48565b3b4d07cd392daaf5d3
+docs/evidence/T-11/readcheck.py sha256 eff1b186f9ceabd25f76db8fe58b76d975931b3c0875d12b6eb4e9ffd4a3bf4b
+start=2026-12-06T16:52:04Z
+# readcheck.py (T-11, NEXT 101 item 2) sha256=eff1b186f9ceabd25f76db8fe58b76d975931b3c0875d12b6eb4e9ffd4a3bf4b: the owner's builds and blocks, on the originals
+check build_record_sha256: ok (pinned 0d1b1ca718e5a471)
+check build_record_commit: ok (commit=00c4f6c9dd60)
+check build_record_last_line: ok (build_t11=OK)
+check build_record_steps_rc0: ok (30 rc lines, not 0: [])
+check build_record_trial: ok
+check build_record_policy_compiled: ok
+check build_record_policy_tail: ok
+check build_record_src_blob_m-reference: ok (m-reference_src_blob=5c510674e7bd1848a3c6fe53fa74ddca8f5a87ce committed_run=docs/evidence/T-04b/runs/matrix-reference-20)
+check build_record_src_blob_m-logblock: ok (m-logblock_src_blob=2a455d5140ea5b6a0495585b2939be29c2002cba committed_run=docs/evidence/T-04b/runs/matrix-logblock-2026)
+check build_record_src_blob_m-contract-only-1: ok (m-contract-only-1_src_blob=432f875f56ebf9dc896237010c31c1a7c1a6f54e committed_run=docs/evidence/T-04b/runs/matrix-contra)
+check build_record_src_blob_m-ai-patch-1: ok (m-ai-patch-1_src_blob=74e7fa04f9eaf9ac29b396ece7c65b97bcb78a4b committed_run=docs/evidence/T-04b/runs/matrix-ai-patch-1-)
+check build_record_src_blob_m-ai-patch-2: ok (m-ai-patch-2_src_blob=eaba194cbf79cbcaac729f522eac3aa280ec9cd5 committed_run=docs/evidence/T-04b/runs/matrix-ai-patch-2-)
+check manifest_ref: ok
+check manifest_m-reference: ok
+check manifest_m-logblock: ok
+check manifest_m-contract-only-1: ok
+check manifest_m-ai-patch-1: ok
+check manifest_m-ai-patch-2: ok
+data build record: host_os=Linux 6.18.58.1-microsoft-standard-WSL2 x86_64 | make=~/qnx800/host/linux/x86_64/usr/bin/make sha256=d22477d66ddbf53afb69a65f1a4fb3c02b34fa8d54ab170a1a2e3453a7f7f45e version=GNU Make 4.4.1 | gcc=~/qnx800/host/linux/x86_64/usr/bin/ntox86_64-gcc version=ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0
+check owner_qnx-target.txt: ok (last line 'exit=0', 'elf_check_failures=0' present)
+data owner qnx-target.txt sha256=654b8e8bb5625c302a02426c3447f18d69f1a80a9249f080ed7d459801c76aa3 bytes=6235
+check owner_qnx-image-lab.txt: ok (last line 'exit=0', 'Compiling policy' present)
+data owner qnx-image-lab.txt sha256=9c658f2fbe24237222521349cec47c8f764bc9fcff4bbbfb1f49c3255ae90f88 bytes=925
+check t11-2d-20261205T193121Z_files: ok (run.txt and serial.log present)
+check t11-2d-20261205T193121Z_image: ok (image=t11-2d)
+check t11-2d-20261205T193121Z_repo_head: ok
+check t11-2d-20261205T193121Z_t11_run_sh: ok
+check t11-2d-20261205T193121Z_build_record: ok
+check t11-2d-20261205T193121Z_qemu_binary: ok
+check t11-2d-20261205T193121Z_run_end: ok (accel=tcg qemu_rc=0 stop_how=guest done_lines=1)
+check t11-2d-20261205T193121Z_serial_sha256: ok
+check t11-2d-20261205T193121Z_image_files: ok (3 of 3 lines equal the build record's)
+check t11-2d-20261205T193121Z_qemu_line: ok (equal to the reference run's line, run folders set aside, timeout 3600)
+check t11-2d-20261205T193121Z_done_line: ok (=== CRASHLAB DONE rc=0)
+check t11-2d-20261205T193121Z_dumps_whole: ok (40 dumps; not whole: [])
+check t11-2d-20261205T193121Z_programs: ok (30 dumped, 30 staged, 30 equal)
+check t11-2d-20261205T193121Z_scenarios: ok (7 dumped, 7 equal to the committed file)
+data t11-2d-20261205T193121Z out/controller.p-1d5.txt sha256=282df80c4d2f57908a52e1e91a7219b897a56c9fafbf6ec026bb16f1c1914f78 bytes=2026
+data t11-2d-20261205T193121Z out/controller.p-2d.txt sha256=cfc3080dee2d07b66eb8d9c9f7ff9b0c30bf97bb6f743e40db7bfd025e4793a9 bytes=2266
+data t11-2d-20261205T193121Z out/controller.p-4.txt sha256=9ca88c2430bc40898153943bcddcdc25fdebc10c040d08a1883f31053799ce14 bytes=1068
+data t11-2d-20261205T193121Z done line '=== CRASHLAB DONE rc=0'; serial.log sha256=6b51267c0e61561f1f0f2fb4c3851824d2e017c60f124a7a466215eeb90f2fac bytes=34097857; start_utc=2026-12-05T19:31:21Z end_utc=2026-12-05T19:45:47Z
+check m-reference-20261205T212324Z_files: ok (run.txt and serial.log present)
+check m-reference-20261205T212324Z_image: ok (image=m-reference)
+check m-reference-20261205T212324Z_repo_head: ok
+check m-reference-20261205T212324Z_t11_run_sh: ok
+check m-reference-20261205T212324Z_build_record: ok
+check m-reference-20261205T212324Z_qemu_binary: ok
+check m-reference-20261205T212324Z_run_end: ok (accel=tcg qemu_rc=0 stop_how=guest done_lines=1)
+check m-reference-20261205T212324Z_serial_sha256: ok
+check m-reference-20261205T212324Z_image_files: ok (3 of 3 lines equal the build record's)
+check m-reference-20261205T212324Z_qemu_line: ok (equal to the reference run's line, run folders set aside)
+check m-reference-20261205T212324Z_done_line: ok (=== CRASHLAB DONE rc=1)
+check m-reference-20261205T212324Z_dumps_whole: ok (7 dumps; not whole: [])
+check m-reference-20261205T212324Z_programs: ok (7 dumped, 7 in the manifest lines, 7 equal)
+check m-reference-20261205T212324Z_ktrace_extract: ok
+check m-reference-20261205T212324Z_ktrace_decode_twice_same: ok
+data code_section reference vs matrix-reference-20261117T045233Z: new .text sha256=866a82167b27ca6b903762c5fe505f4a73069f8de020bf0854fd19f393f8f962 bytes=2805, committed .text sha256=866a82167b27ca6b903762c5fe505f4a73069f8de020bf0854fd19f393f8f962 bytes=2805, same=yes; whole program new sha256=13b2f09c7f3d0a6e447da14822559b27daf23982544455a899f6b43e298751c3 bytes=30576, committed sha256=58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2 bytes=30576
+data code_section reference vs matrix-reference-20261117T223046Z: new .text sha256=866a82167b27ca6b903762c5fe505f4a73069f8de020bf0854fd19f393f8f962 bytes=2805, committed .text sha256=866a82167b27ca6b903762c5fe505f4a73069f8de020bf0854fd19f393f8f962 bytes=2805, same=yes; whole program new sha256=13b2f09c7f3d0a6e447da14822559b27daf23982544455a899f6b43e298751c3 bytes=30576, committed sha256=58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2 bytes=30576
+data m-reference-20261205T212324Z done line '=== CRASHLAB DONE rc=1'; serial.log sha256=345c931f640d3e920a8dcc3d0131c19edc2c54aa0ae7b15fe6fb59fa9b35c0f4 bytes=21607501; start_utc=2026-12-05T21:23:24Z end_utc=2026-12-05T21:27:11Z
+check m-logblock-20261205T212713Z_files: ok (run.txt and serial.log present)
+check m-logblock-20261205T212713Z_image: ok (image=m-logblock)
+check m-logblock-20261205T212713Z_repo_head: ok
+check m-logblock-20261205T212713Z_t11_run_sh: ok
+check m-logblock-20261205T212713Z_build_record: ok
+check m-logblock-20261205T212713Z_qemu_binary: ok
+check m-logblock-20261205T212713Z_run_end: ok (accel=tcg qemu_rc=0 stop_how=guest done_lines=1)
+check m-logblock-20261205T212713Z_serial_sha256: ok
+check m-logblock-20261205T212713Z_image_files: ok (3 of 3 lines equal the build record's)
+check m-logblock-20261205T212713Z_qemu_line: ok (equal to the reference run's line, run folders set aside)
+check m-logblock-20261205T212713Z_done_line: ok (=== CRASHLAB DONE rc=1)
+check m-logblock-20261205T212713Z_dumps_whole: ok (7 dumps; not whole: [])
+check m-logblock-20261205T212713Z_programs: ok (7 dumped, 7 in the manifest lines, 7 equal)
+check m-logblock-20261205T212713Z_ktrace_extract: ok
+check m-logblock-20261205T212713Z_ktrace_decode_twice_same: ok
+data code_section logblock vs matrix-logblock-20261117T045803Z: new .text sha256=00ffb41c2851f40172026bcab2bb1fec7a6f48164dffd8483965f47de5f20f5c bytes=2677, committed .text sha256=00ffb41c2851f40172026bcab2bb1fec7a6f48164dffd8483965f47de5f20f5c bytes=2677, same=yes; whole program new sha256=b5bf9e5c9ae53249437d66df37dacf06fbeea6ab0f8efa4057c96e571bc99db0 bytes=29728, committed sha256=a8bba17f6e436d92f1d4ee4dc1c4312bbbd6193aeb5dab6f404abd1077565644 bytes=29728
+data code_section logblock vs matrix-logblock-20261117T223608Z: new .text sha256=00ffb41c2851f40172026bcab2bb1fec7a6f48164dffd8483965f47de5f20f5c bytes=2677, committed .text sha256=00ffb41c2851f40172026bcab2bb1fec7a6f48164dffd8483965f47de5f20f5c bytes=2677, same=yes; whole program new sha256=b5bf9e5c9ae53249437d66df37dacf06fbeea6ab0f8efa4057c96e571bc99db0 bytes=29728, committed sha256=a8bba17f6e436d92f1d4ee4dc1c4312bbbd6193aeb5dab6f404abd1077565644 bytes=29728
+data m-logblock-20261205T212713Z done line '=== CRASHLAB DONE rc=1'; serial.log sha256=d1cb8a703a85b8fa615d6ce1d9fcdcaccf509058949ef33301d2d73ce1c70d1e bytes=22132495; start_utc=2026-12-05T21:27:13Z end_utc=2026-12-05T21:31:00Z
+check m-contract-only-1-20261205T213101Z_files: ok (run.txt and serial.log present)
+check m-contract-only-1-20261205T213101Z_image: ok (image=m-contract-only-1)
+check m-contract-only-1-20261205T213101Z_repo_head: ok
+check m-contract-only-1-20261205T213101Z_t11_run_sh: ok
+check m-contract-only-1-20261205T213101Z_build_record: ok
+check m-contract-only-1-20261205T213101Z_qemu_binary: ok
+check m-contract-only-1-20261205T213101Z_run_end: ok (accel=tcg qemu_rc=0 stop_how=guest done_lines=1)
+check m-contract-only-1-20261205T213101Z_serial_sha256: ok
+check m-contract-only-1-20261205T213101Z_image_files: ok (3 of 3 lines equal the build record's)
+check m-contract-only-1-20261205T213101Z_qemu_line: ok (equal to the reference run's line, run folders set aside)
+check m-contract-only-1-20261205T213101Z_done_line: ok (=== CRASHLAB DONE rc=1)
+check m-contract-only-1-20261205T213101Z_dumps_whole: ok (7 dumps; not whole: [])
+check m-contract-only-1-20261205T213101Z_programs: ok (7 dumped, 7 in the manifest lines, 7 equal)
+check m-contract-only-1-20261205T213101Z_ktrace_extract: ok
+check m-contract-only-1-20261205T213101Z_ktrace_decode_twice_same: ok
+data code_section contract-only-1 vs matrix-contract-only-1-20261118T044640Z: new .text sha256=999d2df1174b92b9f9328c164db5b36fd390f86a083b4594be1563723ba1349b bytes=1599, committed .text sha256=999d2df1174b92b9f9328c164db5b36fd390f86a083b4594be1563723ba1349b bytes=1599, same=yes; whole program new sha256=f3c2497361a55a521d86943123247b933f34cc0937b66ad4f058cfd33218aeb4 bytes=24472, committed sha256=f1148a204f953592f0076d795e4ac1818477aa679616e93f3654976322646d79 bytes=24472
+data m-contract-only-1-20261205T213101Z done line '=== CRASHLAB DONE rc=1'; serial.log sha256=74496f989c66117248103c7ee377959acc234ed658d6cae100e77711b3f62c21 bytes=21334202; start_utc=2026-12-05T21:31:01Z end_utc=2026-12-05T21:34:43Z
+check m-ai-patch-1-20261205T213444Z_files: ok (run.txt and serial.log present)
+check m-ai-patch-1-20261205T213444Z_image: ok (image=m-ai-patch-1)
+check m-ai-patch-1-20261205T213444Z_repo_head: ok
+check m-ai-patch-1-20261205T213444Z_t11_run_sh: ok
+check m-ai-patch-1-20261205T213444Z_build_record: ok
+check m-ai-patch-1-20261205T213444Z_qemu_binary: ok
+check m-ai-patch-1-20261205T213444Z_run_end: ok (accel=tcg qemu_rc=0 stop_how=guest done_lines=1)
+check m-ai-patch-1-20261205T213444Z_serial_sha256: ok
+check m-ai-patch-1-20261205T213444Z_image_files: ok (3 of 3 lines equal the build record's)
+check m-ai-patch-1-20261205T213444Z_qemu_line: ok (equal to the reference run's line, run folders set aside)
+check m-ai-patch-1-20261205T213444Z_done_line: ok (=== CRASHLAB DONE rc=1)
+check m-ai-patch-1-20261205T213444Z_dumps_whole: ok (7 dumps; not whole: [])
+check m-ai-patch-1-20261205T213444Z_programs: ok (7 dumped, 7 in the manifest lines, 7 equal)
+check m-ai-patch-1-20261205T213444Z_ktrace_extract: ok
+check m-ai-patch-1-20261205T213444Z_ktrace_decode_twice_same: ok
+data code_section ai-patch-1 vs matrix-ai-patch-1-20261117T165358Z: new .text sha256=51fcfe43cf4137c4d7b717b38902b9ece041c9a0484d477dcde853dfbb8eb41e bytes=2095, committed .text sha256=51fcfe43cf4137c4d7b717b38902b9ece041c9a0484d477dcde853dfbb8eb41e bytes=2095, same=yes; whole program new sha256=663de949e2f5335a3132bbd453e2cc2bd55ac6ebf2de1393f6d1848f03ec4b65 bytes=23400, committed sha256=74c2465e968172aa50966a0237946b0923d560b49ecb708e657958445f36a123 bytes=23400
+data code_section ai-patch-1 vs matrix-ai-patch-1-20261117T224649Z: new .text sha256=51fcfe43cf4137c4d7b717b38902b9ece041c9a0484d477dcde853dfbb8eb41e bytes=2095, committed .text sha256=51fcfe43cf4137c4d7b717b38902b9ece041c9a0484d477dcde853dfbb8eb41e bytes=2095, same=yes; whole program new sha256=663de949e2f5335a3132bbd453e2cc2bd55ac6ebf2de1393f6d1848f03ec4b65 bytes=23400, committed sha256=74c2465e968172aa50966a0237946b0923d560b49ecb708e657958445f36a123 bytes=23400
+data m-ai-patch-1-20261205T213444Z done line '=== CRASHLAB DONE rc=1'; serial.log sha256=4e004b7339ac03890327c2467c2cb40c00431e8c6add475feef33b11235261b8 bytes=20243263; start_utc=2026-12-05T21:34:44Z end_utc=2026-12-05T21:38:16Z
+check m-ai-patch-2-20261205T213817Z_files: ok (run.txt and serial.log present)
+check m-ai-patch-2-20261205T213817Z_image: ok (image=m-ai-patch-2)
+check m-ai-patch-2-20261205T213817Z_repo_head: ok
+check m-ai-patch-2-20261205T213817Z_t11_run_sh: ok
+check m-ai-patch-2-20261205T213817Z_build_record: ok
+check m-ai-patch-2-20261205T213817Z_qemu_binary: ok
+check m-ai-patch-2-20261205T213817Z_run_end: ok (accel=tcg qemu_rc=0 stop_how=guest done_lines=1)
+check m-ai-patch-2-20261205T213817Z_serial_sha256: ok
+check m-ai-patch-2-20261205T213817Z_image_files: ok (3 of 3 lines equal the build record's)
+check m-ai-patch-2-20261205T213817Z_qemu_line: ok (equal to the reference run's line, run folders set aside)
+check m-ai-patch-2-20261205T213817Z_done_line: ok (=== CRASHLAB DONE rc=1)
+check m-ai-patch-2-20261205T213817Z_dumps_whole: ok (7 dumps; not whole: [])
+check m-ai-patch-2-20261205T213817Z_programs: ok (7 dumped, 7 in the manifest lines, 7 equal)
+check m-ai-patch-2-20261205T213817Z_ktrace_extract: ok
+check m-ai-patch-2-20261205T213817Z_ktrace_decode_twice_same: ok
+data code_section ai-patch-2 vs matrix-ai-patch-2-20261117T225154Z: new .text sha256=ff018ce71093ae137ddebaca1fff7af4703a4b59a05ef5ff9db11c33b75c965e bytes=2191, committed .text sha256=ff018ce71093ae137ddebaca1fff7af4703a4b59a05ef5ff9db11c33b75c965e bytes=2191, same=yes; whole program new sha256=bbf648f73618fb8d2e044e6a30c859144f6cfdba68e331c85aee114e25873ba8 bytes=25768, committed sha256=a38b339bb8d54fb6fd719ad2b30aca57ea8ef6d15628ff14468208161a9e7ca9 bytes=25768
+data m-ai-patch-2-20261205T213817Z done line '=== CRASHLAB DONE rc=1'; serial.log sha256=56d6021d0cb3bf7288387b24f9365c58e1671bbbecce13e49616bed6f732a2b3 bytes=20669449; start_utc=2026-12-05T21:38:17Z end_utc=2026-12-05T21:41:54Z
+check block_2d_summary: ok (== block-t11-2d summary: t11-run 1:t11-2d exit=0)
+check block_2d_exit0: ok
+check block_2d_guard_pass: ok (execguard: PASS (execs checked: 1928; pinned QEMU programs t)
+check block_6a_summary: ok (== block-t11-6a summary: t11-run 1:m-reference exit=0 2:m-logblock exit=0 3:m-contract-only-1 exit=0 4:m-ai-patch-1 exit=0 5:m-ai-patch-2 exit=0)
+check block_6a_exit0: ok
+check block_6a_guard_pass: ok (execguard: PASS (execs checked: 2875; pinned QEMU programs t)
+data the 6.A block's first start (19:45Z, ended by the owner's restart of the machine): 10 lines, last 't11-run: m-reference: running QEMU (timeout 1200 s); run folder ~/t11-scratch/runs/m-reference-20261', block exit line present=no
+readcheck=PASS (115 checks)
+rc=0
+end=2026-12-06T16:52:08Z

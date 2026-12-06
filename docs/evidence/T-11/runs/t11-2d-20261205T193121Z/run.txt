@@ -1,0 +1,20 @@
+t11-run: T-11 step 4 block run record
+run=t11-2d-20261205T193121Z
+image=t11-2d
+start_utc=2026-12-05T19:31:21Z
+repo_head=00c4f6c9dd60ad21dabda75af0554d924cca1ac7
+t11_run_sh_sha256=0a79a015e5b1ddce608d8d49a4f5ec3a076368da418ee5527536a8179414bc1d
+build_record_sha256=0d1b1ca718e5a4717fa76b197c4a2f8074c25978e530bd479b71520e441f98a3
+qemu=/usr/bin/qemu-system-x86_64 sha256=8a35ccba41582fc6c38b9df85fc9e35fa1d42f414d2d7d8090ee9b2f5e7c0854 version=QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+accel=tcg
+host_os=Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+file t11-2d_ifs ~/t11-scratch/runs/t11-2d-20261205T193121Z/image/output/ifs.bin sha256=883670f1676a75b9a375c68294ada05c67e8d8f2052d2563700988077dc45b28 bytes=11006980
+file t11-2d_vmdk ~/t11-scratch/runs/t11-2d-20261205T193121Z/image/output/disk-qemu.vmdk sha256=98e2f65985652ff1422abcdb80b21994fe1cb4f30aa609ca24fdb9101d063dcc bytes=169
+file t11-2d_disk ~/t11-scratch/runs/t11-2d-20261205T193121Z/image/output/disk-qemu sha256=016f5b989ed15e57fb9df63a4c7be380fff802add4936e45e979e94f01ab2320 bytes=156213760
+qemu_line=qemu: timeout --kill-after=10 3600 /usr/bin/qemu-system-x86_64 -smp 2 -m 1G -accel tcg -cpu max -drive file=~/t11-scratch/runs/t11-2d-20261205T193121Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on -kernel ~/t11-scratch/runs/t11-2d-20261205T193121Z/image/output/ifs.bin -nic none -no-reboot -pidfile ~/t11-scratch/runs/t11-2d-20261205T193121Z/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/t11-scratch/runs/t11-2d-20261205T193121Z/serial.log -monitor unix:~/t11-scratch/runs/t11-2d-20261205T193121Z/mon.sock\,server\,nowait
+end_utc=2026-12-05T19:45:47Z
+qemu_rc=0
+stop_how=guest
+serial_sha256=6b51267c0e61561f1f0f2fb4c3851824d2e017c60f124a7a466215eeb90f2fac
+serial_bytes=34097857
+done_lines=1

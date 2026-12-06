@@ -1,0 +1,10 @@
+block-t11-6a: HEAD 00c4f6c
+t11-run: m-reference: free disk under ~/t11-scratch/step4: 777 GiB; memory available: 18 GiB
+t11-run: m-reference: the reference matrix run's QEMU line (docs/evidence/T-04b/runs/matrix-reference-20261117T223046Z/commands.txt line 3) against this run's, word diff (R223):
+diff --git a/ref-qemu.txt b/qemu-line.txt
+index 26229bc..eb2912c 100644
+--- a/ref-qemu.txt
++++ b/qemu-line.txt
+@@ -1 +1 @@
+qemu: timeout --kill-after=10 1200 /usr/bin/qemu-system-x86_64 -smp 2 -m 1G -accel tcg -cpu max -drive [-file=build/run/matrix-reference-20261117T223046Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on-]{+file=~/t11-scratch/runs/m-reference-20261205T194547Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on+} -kernel [-build/run/matrix-reference-20261117T223046Z/image/output/ifs.bin-]{+~/t11-scratch/runs/m-reference-20261205T194547Z/image/output/ifs.bin+} -nic none -no-reboot -pidfile [-build/run/matrix-reference-20261117T223046Z/qemu.pid-]{+~/t11-scratch/runs/m-reference-20261205T194547Z/qemu.pid+} -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial [-file:build/run/matrix-reference-20261117T223046Z/serial.log-]{+file:~/t11-scratch/runs/m-reference-20261205T194547Z/serial.log+} -monitor [-unix:build/run/matrix-reference-20261117T223046Z/mon.sock\,server\,nowait-]{+unix:~/t11-scratch/runs/m-reference-20261205T194547Z/mon.sock\,server\,nowait+}
+t11-run: m-reference: running QEMU (timeout 1200 s); run folder ~/t11-scratch/runs/m-reference-20261205T194547Z

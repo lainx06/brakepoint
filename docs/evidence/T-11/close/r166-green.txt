@@ -1,0 +1,12 @@
+$ env -i PATH=/usr/bin:/bin HOME=$HOME python3 -I -B -W ignore::ResourceWarning tests/host/test_t04d_r166_decoder.py -v PreR166List
+docs/evidence/T-11/close/record.py sha256 cfaf3bea6a2fefb42cce57ca063b2babe94f20da48565b3b4d07cd392daaf5d3
+tests/host/test_t04d_r166_decoder.py sha256 b4e3b983ac81e899e915c5c5a9a549c0a91430691d1f09693e0d2494dbf0c43f
+start=2026-12-06T17:25:00Z
+test_the_list_is_the_committed_traced_runs_without_markers (__main__.PreR166List.test_the_list_is_the_committed_traced_runs_without_markers) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.370s
+
+OK
+rc=0
+end=2026-12-06T17:25:01Z

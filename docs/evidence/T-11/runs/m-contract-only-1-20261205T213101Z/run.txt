@@ -1,0 +1,21 @@
+t11-run: T-11 step 4 block run record
+run=m-contract-only-1-20261205T213101Z
+image=m-contract-only-1
+start_utc=2026-12-05T21:31:01Z
+repo_head=00c4f6c9dd60ad21dabda75af0554d924cca1ac7
+t11_run_sh_sha256=0a79a015e5b1ddce608d8d49a4f5ec3a076368da418ee5527536a8179414bc1d
+traceprinter=~/qnx800/host/linux/x86_64/usr/bin/traceprinter sha256=dfbda5858d4438ef1b7bc9b9eb9edcf99ba5ce46be3a249b4887dfae74d34a0c
+build_record_sha256=0d1b1ca718e5a4717fa76b197c4a2f8074c25978e530bd479b71520e441f98a3
+qemu=/usr/bin/qemu-system-x86_64 sha256=8a35ccba41582fc6c38b9df85fc9e35fa1d42f414d2d7d8090ee9b2f5e7c0854 version=QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+accel=tcg
+host_os=Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+file m-contract-only-1_ifs ~/t11-scratch/runs/m-contract-only-1-20261205T213101Z/image/output/ifs.bin sha256=0fa9ac07c4781f198bc4251154848c9e9d82520ff110f38ad34a106cd969c385 bytes=11004784
+file m-contract-only-1_vmdk ~/t11-scratch/runs/m-contract-only-1-20261205T213101Z/image/output/disk-qemu.vmdk sha256=1b1313eb5aad4e872030aac944b5a5b6d46eb37a377eb1fb1dc142a619fbe79d bytes=169
+file m-contract-only-1_disk ~/t11-scratch/runs/m-contract-only-1-20261205T213101Z/image/output/disk-qemu sha256=8896fbb53bf53df6e2efd24a7359167b92acbb229aadee517011d26c71a6ddfe bytes=155308544
+qemu_line=qemu: timeout --kill-after=10 1200 /usr/bin/qemu-system-x86_64 -smp 2 -m 1G -accel tcg -cpu max -drive file=~/t11-scratch/runs/m-contract-only-1-20261205T213101Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on -kernel ~/t11-scratch/runs/m-contract-only-1-20261205T213101Z/image/output/ifs.bin -nic none -no-reboot -pidfile ~/t11-scratch/runs/m-contract-only-1-20261205T213101Z/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/t11-scratch/runs/m-contract-only-1-20261205T213101Z/serial.log -monitor unix:~/t11-scratch/runs/m-contract-only-1-20261205T213101Z/mon.sock\,server\,nowait
+end_utc=2026-12-05T21:34:43Z
+qemu_rc=0
+stop_how=guest
+serial_sha256=74496f989c66117248103c7ee377959acc234ed658d6cae100e77711b3f62c21
+serial_bytes=21334202
+done_lines=1

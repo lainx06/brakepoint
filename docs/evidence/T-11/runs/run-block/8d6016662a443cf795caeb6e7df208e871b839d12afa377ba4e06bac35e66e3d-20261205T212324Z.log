@@ -1,0 +1,71 @@
+block-t11-6a: HEAD 00c4f6c
+t11-run: m-reference: free disk under ~/t11-scratch/step4: 777 GiB; memory available: 18 GiB
+t11-run: m-reference: the reference matrix run's QEMU line (docs/evidence/T-04b/runs/matrix-reference-20261117T223046Z/commands.txt line 3) against this run's, word diff (R223):
+diff --git a/ref-qemu.txt b/qemu-line.txt
+index 26229bc..b727e28 100644
+--- a/ref-qemu.txt
++++ b/qemu-line.txt
+@@ -1 +1 @@
+qemu: timeout --kill-after=10 1200 /usr/bin/qemu-system-x86_64 -smp 2 -m 1G -accel tcg -cpu max -drive [-file=build/run/matrix-reference-20261117T223046Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on-]{+file=~/t11-scratch/runs/m-reference-20261205T212324Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on+} -kernel [-build/run/matrix-reference-20261117T223046Z/image/output/ifs.bin-]{+~/t11-scratch/runs/m-reference-20261205T212324Z/image/output/ifs.bin+} -nic none -no-reboot -pidfile [-build/run/matrix-reference-20261117T223046Z/qemu.pid-]{+~/t11-scratch/runs/m-reference-20261205T212324Z/qemu.pid+} -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial [-file:build/run/matrix-reference-20261117T223046Z/serial.log-]{+file:~/t11-scratch/runs/m-reference-20261205T212324Z/serial.log+} -monitor [-unix:build/run/matrix-reference-20261117T223046Z/mon.sock\,server\,nowait-]{+unix:~/t11-scratch/runs/m-reference-20261205T212324Z/mon.sock\,server\,nowait+}
+t11-run: m-reference: running QEMU (timeout 1200 s); run folder ~/t11-scratch/runs/m-reference-20261205T212324Z
+t11-run: m-reference: qemu_rc=0 stop_how=guest serial_sha256=345c931f640d3e920a8dcc3d0131c19edc2c54aa0ae7b15fe6fb59fa9b35c0f4 serial_bytes=21607501 done_lines=1 
+t11-run: m-reference: run folder ~/t11-scratch/runs/m-reference-20261205T212324Z
+t11-run: m-reference: extract=OK; decoded: 1 same=yes, 0 same=no
+t11-run: m-reference: the readout comes after the block, in the builder's sandbox, from this run folder's serial.log and run.txt
+t11-run: m-logblock: free disk under ~/t11-scratch/step4: 777 GiB; memory available: 18 GiB
+t11-run: m-logblock: the reference matrix run's QEMU line (docs/evidence/T-04b/runs/matrix-logblock-20261117T223608Z/commands.txt line 3) against this run's, word diff (R223):
+diff --git a/ref-qemu.txt b/qemu-line.txt
+index fb99dc1..692842f 100644
+--- a/ref-qemu.txt
++++ b/qemu-line.txt
+@@ -1 +1 @@
+qemu: timeout --kill-after=10 1200 /usr/bin/qemu-system-x86_64 -smp 2 -m 1G -accel tcg -cpu max -drive [-file=build/run/matrix-logblock-20261117T223608Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on-]{+file=~/t11-scratch/runs/m-logblock-20261205T212713Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on+} -kernel [-build/run/matrix-logblock-20261117T223608Z/image/output/ifs.bin-]{+~/t11-scratch/runs/m-logblock-20261205T212713Z/image/output/ifs.bin+} -nic none -no-reboot -pidfile [-build/run/matrix-logblock-20261117T223608Z/qemu.pid-]{+~/t11-scratch/runs/m-logblock-20261205T212713Z/qemu.pid+} -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial [-file:build/run/matrix-logblock-20261117T223608Z/serial.log-]{+file:~/t11-scratch/runs/m-logblock-20261205T212713Z/serial.log+} -monitor [-unix:build/run/matrix-logblock-20261117T223608Z/mon.sock\,server\,nowait-]{+unix:~/t11-scratch/runs/m-logblock-20261205T212713Z/mon.sock\,server\,nowait+}
+t11-run: m-logblock: running QEMU (timeout 1200 s); run folder ~/t11-scratch/runs/m-logblock-20261205T212713Z
+t11-run: m-logblock: qemu_rc=0 stop_how=guest serial_sha256=d1cb8a703a85b8fa615d6ce1d9fcdcaccf509058949ef33301d2d73ce1c70d1e serial_bytes=22132495 done_lines=1 
+t11-run: m-logblock: run folder ~/t11-scratch/runs/m-logblock-20261205T212713Z
+t11-run: m-logblock: extract=OK; decoded: 1 same=yes, 0 same=no
+t11-run: m-logblock: the readout comes after the block, in the builder's sandbox, from this run folder's serial.log and run.txt
+t11-run: m-contract-only-1: free disk under ~/t11-scratch/step4: 776 GiB; memory available: 18 GiB
+t11-run: m-contract-only-1: the reference matrix run's QEMU line (docs/evidence/T-04b/runs/matrix-contract-only-1-20261118T044640Z/commands.txt line 3) against this run's, word diff (R223):
+diff --git a/ref-qemu.txt b/qemu-line.txt
+index e6baa42..fc6b3e7 100644
+--- a/ref-qemu.txt
++++ b/qemu-line.txt
+@@ -1 +1 @@
+qemu: timeout --kill-after=10 1200 /usr/bin/qemu-system-x86_64 -smp 2 -m 1G -accel tcg -cpu max -drive [-file=build/run/matrix-contract-only-1-20261118T044640Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on-]{+file=~/t11-scratch/runs/m-contract-only-1-20261205T213101Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on+} -kernel [-build/run/matrix-contract-only-1-20261118T044640Z/image/output/ifs.bin-]{+~/t11-scratch/runs/m-contract-only-1-20261205T213101Z/image/output/ifs.bin+} -nic none -no-reboot -pidfile [-build/run/matrix-contract-only-1-20261118T044640Z/qemu.pid-]{+~/t11-scratch/runs/m-contract-only-1-20261205T213101Z/qemu.pid+} -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial [-file:build/run/matrix-contract-only-1-20261118T044640Z/serial.log-]{+file:~/t11-scratch/runs/m-contract-only-1-20261205T213101Z/serial.log+} -monitor [-unix:build/run/matrix-contract-only-1-20261118T044640Z/mon.sock\,server\,nowait-]{+unix:~/t11-scratch/runs/m-contract-only-1-20261205T213101Z/mon.sock\,server\,nowait+}
+t11-run: m-contract-only-1: running QEMU (timeout 1200 s); run folder ~/t11-scratch/runs/m-contract-only-1-20261205T213101Z
+t11-run: m-contract-only-1: qemu_rc=0 stop_how=guest serial_sha256=74496f989c66117248103c7ee377959acc234ed658d6cae100e77711b3f62c21 serial_bytes=21334202 done_lines=1 
+t11-run: m-contract-only-1: run folder ~/t11-scratch/runs/m-contract-only-1-20261205T213101Z
+t11-run: m-contract-only-1: extract=OK; decoded: 1 same=yes, 0 same=no
+t11-run: m-contract-only-1: the readout comes after the block, in the builder's sandbox, from this run folder's serial.log and run.txt
+t11-run: m-ai-patch-1: free disk under ~/t11-scratch/step4: 776 GiB; memory available: 18 GiB
+t11-run: m-ai-patch-1: the reference matrix run's QEMU line (docs/evidence/T-04b/runs/matrix-ai-patch-1-20261117T224649Z/commands.txt line 3) against this run's, word diff (R223):
+diff --git a/ref-qemu.txt b/qemu-line.txt
+index 97342ac..3c88224 100644
+--- a/ref-qemu.txt
++++ b/qemu-line.txt
+@@ -1 +1 @@
+qemu: timeout --kill-after=10 1200 /usr/bin/qemu-system-x86_64 -smp 2 -m 1G -accel tcg -cpu max -drive [-file=build/run/matrix-ai-patch-1-20261117T224649Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on-]{+file=~/t11-scratch/runs/m-ai-patch-1-20261205T213444Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on+} -kernel [-build/run/matrix-ai-patch-1-20261117T224649Z/image/output/ifs.bin-]{+~/t11-scratch/runs/m-ai-patch-1-20261205T213444Z/image/output/ifs.bin+} -nic none -no-reboot -pidfile [-build/run/matrix-ai-patch-1-20261117T224649Z/qemu.pid-]{+~/t11-scratch/runs/m-ai-patch-1-20261205T213444Z/qemu.pid+} -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial [-file:build/run/matrix-ai-patch-1-20261117T224649Z/serial.log-]{+file:~/t11-scratch/runs/m-ai-patch-1-20261205T213444Z/serial.log+} -monitor [-unix:build/run/matrix-ai-patch-1-20261117T224649Z/mon.sock\,server\,nowait-]{+unix:~/t11-scratch/runs/m-ai-patch-1-20261205T213444Z/mon.sock\,server\,nowait+}
+t11-run: m-ai-patch-1: running QEMU (timeout 1200 s); run folder ~/t11-scratch/runs/m-ai-patch-1-20261205T213444Z
+t11-run: m-ai-patch-1: qemu_rc=0 stop_how=guest serial_sha256=4e004b7339ac03890327c2467c2cb40c00431e8c6add475feef33b11235261b8 serial_bytes=20243263 done_lines=1 
+t11-run: m-ai-patch-1: run folder ~/t11-scratch/runs/m-ai-patch-1-20261205T213444Z
+t11-run: m-ai-patch-1: extract=OK; decoded: 1 same=yes, 0 same=no
+t11-run: m-ai-patch-1: the readout comes after the block, in the builder's sandbox, from this run folder's serial.log and run.txt
+t11-run: m-ai-patch-2: free disk under ~/t11-scratch/step4: 776 GiB; memory available: 18 GiB
+t11-run: m-ai-patch-2: the reference matrix run's QEMU line (docs/evidence/T-04b/runs/matrix-ai-patch-2-20261117T225154Z/commands.txt line 3) against this run's, word diff (R223):
+diff --git a/ref-qemu.txt b/qemu-line.txt
+index 581c390..9fee593 100644
+--- a/ref-qemu.txt
++++ b/qemu-line.txt
+@@ -1 +1 @@
+qemu: timeout --kill-after=10 1200 /usr/bin/qemu-system-x86_64 -smp 2 -m 1G -accel tcg -cpu max -drive [-file=build/run/matrix-ai-patch-2-20261117T225154Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on-]{+file=~/t11-scratch/runs/m-ai-patch-2-20261205T213817Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on+} -kernel [-build/run/matrix-ai-patch-2-20261117T225154Z/image/output/ifs.bin-]{+~/t11-scratch/runs/m-ai-patch-2-20261205T213817Z/image/output/ifs.bin+} -nic none -no-reboot -pidfile [-build/run/matrix-ai-patch-2-20261117T225154Z/qemu.pid-]{+~/t11-scratch/runs/m-ai-patch-2-20261205T213817Z/qemu.pid+} -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial [-file:build/run/matrix-ai-patch-2-20261117T225154Z/serial.log-]{+file:~/t11-scratch/runs/m-ai-patch-2-20261205T213817Z/serial.log+} -monitor [-unix:build/run/matrix-ai-patch-2-20261117T225154Z/mon.sock\,server\,nowait-]{+unix:~/t11-scratch/runs/m-ai-patch-2-20261205T213817Z/mon.sock\,server\,nowait+}
+t11-run: m-ai-patch-2: running QEMU (timeout 1200 s); run folder ~/t11-scratch/runs/m-ai-patch-2-20261205T213817Z
+t11-run: m-ai-patch-2: qemu_rc=0 stop_how=guest serial_sha256=56d6021d0cb3bf7288387b24f9365c58e1671bbbecce13e49616bed6f732a2b3 serial_bytes=20669449 done_lines=1 
+t11-run: m-ai-patch-2: run folder ~/t11-scratch/runs/m-ai-patch-2-20261205T213817Z
+t11-run: m-ai-patch-2: extract=OK; decoded: 1 same=yes, 0 same=no
+t11-run: m-ai-patch-2: the readout comes after the block, in the builder's sandbox, from this run folder's serial.log and run.txt
+== block-t11-6a summary: t11-run 1:m-reference exit=0 2:m-logblock exit=0 3:m-contract-only-1 exit=0 4:m-ai-patch-1 exit=0 5:m-ai-patch-2 exit=0
+== block-t11-6a end
+execguard: PASS (execs checked: 2875; pinned QEMU programs traced (locks/host-tools.lock): 10; QEMU-named programs kept traced (not the pinned binary): 0; signals passed on to QEMU programs: 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+run-block: block exit=0
+run-block: run-time check: PASS (execs checked: 2875; pinned QEMU programs traced (locks/host-tools.lock): 10; QEMU-named programs kept traced (not the pinned binary): 0; signals passed on to QEMU programs: 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)

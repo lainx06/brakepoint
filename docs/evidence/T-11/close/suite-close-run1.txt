@@ -1,0 +1,20 @@
+suite run close: host_start=2026-12-06T17:08:58Z host_end=2026-12-06T17:21:21Z hero_end=2026-12-06T17:21:30Z
+  r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+  make on PATH first: /usr/bin/make
+  check rc=0
+  r305: kernel log lines 484, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0
+  hash list: 76 files OK, 0 not
+  host: Ran 1830 tests in 816.392s
+  host: FAILED (errors=1)
+  host: host-test: FAIL (0 failures, 1 errors)
+  host: host-test exit=2
+  host: result lines ending FAIL or ERROR: 1
+    test_the_list_is_the_committed_traced_runs_without_markers (test_t04d_r166_decoder.PreR166List.test_the_list_is_the_committed_traced_runs_without_markers) ... ERROR
+  hero: hero-test: nodejs v18.19.1
+  hero: hero-test: PASS (56 tests, 0 skipped)
+  hero: hero-test exit=0
+  79b81c595d30e950b10691ab024aa658136fc4cc6d314279daf5c303a71dd89d  suite-close-host.txt  absolute-path lines 2, login-name words 2
+  aa0960fc8aeccb8f130b8c14abc51e9df5f3f4bbe8ed634638f3d3fea31b69c3  suite-close-hero.txt  absolute-path lines 0, login-name words 0
+  a32ce18621408b8b5653eb9fea0ceb27da344426f9381f5b80bf25a736fb7152  suite-close-times.txt  absolute-path lines 0, login-name words 0
+  ca0f72a7f1b846a9093b0ca558e473a9e79818a4ab86caab18fb24a71b84821d  close-files.sha256  absolute-path lines 0, login-name words 0
+SUITE=FAIL

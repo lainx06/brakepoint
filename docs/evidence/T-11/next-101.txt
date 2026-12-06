@@ -1,0 +1,25 @@
+number: 101
+date: 2026-12-05
+Card T-11 (docs/tasks/T-11.md, with R365-R371), the readout and the close. Builder: Opus 5.5 / xhigh, the same session
+or a fresh one (compgen check first). HEAD is 00c4f6c (the owner's R371 commit), the commit both blocks ran at. The
+owner ran block-t11-2d.sh (run folder ~/t11-scratch/runs/t11-2d-20261205T193121Z, block exit 0) and block-t11-6a.sh
+(five run folders ~/t11-scratch/runs/m-<name>-<UTC>; the owner gives you its summary line). After a compaction,
+re-read this NEXT's copy, the card's rulings and the resume note before the next step (R339). R317 item 3: copy this
+NEXT verbatim into docs/evidence/T-11/next-101.txt in your next commit.
+1. Check `git branch --show-current` prints plant-2d, master is 2ac2596 and HEAD is 00c4f6c. If the 6A block did not
+   end with every t11-run exit 0, commit nothing, write the facts to docs/evidence/T-11/stop-6.md, hand it off, stop.
+2. The readout of both blocks as the plan's Q-P7 states it, with R366 items 7 and 12 and R371's reading of A6
+   (`contract_probe`'s lines against the contract's expected results; c-stp's heading change 0 with its reason; the
+   memory figure from pidin's real output or "not measured"; the dump time with its assumptions; each 6.A row's plant
+   lines beside the committed ones, as information). The readout's scripts get seed tries and mutants (R317 item 4).
+   Copy what the readout reads into docs/evidence/T-11/runs/, each copy checked for home or temporary paths and the
+   login name.
+3. If a contract_probe line differs from the contract's expected result, or a 2D row's records break the trace format,
+   commit the readout, write docs/evidence/T-11/stop-6.md and stop: no fix without a ruling.
+4. Otherwise the close: A7 (T-15's and T-16's identities), A8 (paths_check.py, the baseline gate at fbc7860),
+   report.md per the WORKFLOW template with every timing figure's assumption list and every deviation and mistake
+   (R366-R371 included); the suite; one commit by explicit path on plant-2d; then ask the owner to type
+   ! tools/loop/handoff.sh docs/evidence/T-11/report.md
+   and give the line for the lead, ending with the compaction count (R254). Stop and wait.
+If the context nears full or the 23:40 warning comes, stop at the next committed point and hand off the last committed
+file (R218, R336).
