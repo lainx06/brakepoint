@@ -255,3 +255,18 @@
 - When a NEXT describes a committed mutant in other words than its definition, keep the definition and run the
   described change once as information; report both (T-17 m-p4).
 - A record must never state a value that was not kept: print no line rather than a placeholder value (R363).
+
+## Lessons from T-11 (R365-R372)
+- Before planning a change to a printed line, a header, a folder or a file's tail, list by script every test and
+  ruling that pins it (exact texts, folder listings, tails, line counts, byte-for-byte rulings such as R346 Q-D3), and
+  plan around each (T-11 stops 3, 3c and 4; R358's lesson widened).
+- No block runs `make`: images are built in the owner's command before `run-block.sh`, outside the guard, and the block
+  only boots them (R370).
+- Two block commands pasted together run back to back: the second starts the moment the first ends, before anyone has
+  read its result. The owner is given one block command at a time (R372).
+- A copy of a run's serial log for the readout can keep what the readout reads and leave out what it does not (program
+  dumps), if each excerpt names its log's sha256 and a check remakes it from the original.
+- Before choosing the layout of copies under a card's `runs/`, list the tests and tools that walk every card's `runs/`
+  and the names they key on (`ktrace/`, `serial.log`, `deploy-manifest.txt`, `lab-` and `matrix-` folders) (T-11).
+- A device's error rules are checked on the target by a probe program in the block, not left to source tests (R366
+  item 7: contract_probe).
