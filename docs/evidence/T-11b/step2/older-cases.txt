@@ -1,0 +1,37 @@
+T-11b record docs/evidence/T-11b/step2/older-cases.txt, 2026-12-06T20:23:42Z
+HEAD 433baa2d474810ace1965a15a76fef20a396dc96 branch plant-2d
+$ git status --porcelain -- (the inputs)
+ M target/include/run_faults.h
+ M target/include/sim_scenario.h
+ M tests/host/sim_model.py
+?? docs/evidence/T-11b/step2/older_cases.py
+?? tests/host/test_t11b_grammar.py
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+c79e5b49abc536c4d596e8cc6800fb69d29c9d404d796ba37bde8daef0876519  docs/evidence/T-11b/step2/older_cases.py
+49a4c1b7c34f19c4d56c778d4364d0b28cea21ab814e5707da3769e419e95568  target/include/sim_scenario.h
+8b741386668396aba20c9b4660ebf885285fcca9a532b1b55c1ad235ba620eff  target/include/run_faults.h
+3a4da4bb8d710053f7f811ef5b470cac5bb51446676354c2e4add398cf97c48e  tests/host/sim_model.py
+6aefd383242a846645d10374e3fa3ac6d3cd36d06402ac0f31ec7b82b2fd7066  tests/host/test_t11b_grammar.py
+70fe851497b2590d38b54c49254f7bcf2efba97bf29836d6c0673b428a7fd362  tests/host/test_t07_grammar.py
+b6c7fa1d7e5d4bb2e0c126c4ec50b1c78b65fb5acc0f9bf8d564f6ee8a63a1f6  tests/host/test_t17_grammar.py
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ python3 -I -B docs/evidence/T-11b/step2/older_cases.py
+test_t07_grammar.py unknown-seed: lidar_latency_ticks at line [6]; the old test expects unknown key 'seed'
+  simd   ERR line 6: lidar_latency_ticks is v4-only; an allowance file gives lidar_age_min and lidar_age_max (v4_key_in_v5_file, OR3)
+  runner ERR line 6: lidar_latency_ticks is v4-only; an allowance file gives lidar_age_min and lidar_age_max (v4_key_in_v5_file, OR3)
+  model  (6, 'v4_key_in_v5_file')
+test_t07_grammar.py unknown-log-delay-min: lidar_latency_ticks at line [6]; the old test expects unknown key 'log_delay_min'
+  simd   ERR line 6: lidar_latency_ticks is v4-only; an allowance file gives lidar_age_min and lidar_age_max (v4_key_in_v5_file, OR3)
+  runner ERR line 6: lidar_latency_ticks is v4-only; an allowance file gives lidar_age_min and lidar_age_max (v4_key_in_v5_file, OR3)
+  model  (6, 'v4_key_in_v5_file')
+test_t07_grammar.py unknown-lidar-age-max: lidar_latency_ticks at line [6]; the old test expects unknown key 'lidar_age_max'
+  simd   ERR line 6: lidar_latency_ticks is v4-only; an allowance file gives lidar_age_min and lidar_age_max (v4_key_in_v5_file, OR3)
+  runner ERR line 6: lidar_latency_ticks is v4-only; an allowance file gives lidar_age_min and lidar_age_max (v4_key_in_v5_file, OR3)
+  model  (6, 'v4_key_in_v5_file')
+test_t17_grammar.py 2d-seed-unknown: lidar_latency_ticks at line [6]; the old test expects (11, 'unknown_key')
+  simd   ERR line 6: lidar_latency_ticks is v4-only; an allowance file gives lidar_age_min and lidar_age_max (v4_key_in_v5_file, OR3)
+  runner ERR line 6: lidar_latency_ticks is v4-only; an allowance file gives lidar_age_min and lidar_age_max (v4_key_in_v5_file, OR3)
+  model  (6, 'v4_key_in_v5_file')
+exit=0

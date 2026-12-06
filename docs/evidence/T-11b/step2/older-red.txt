@@ -1,0 +1,78 @@
+T-11b record docs/evidence/T-11b/step2/older-red.txt, 2026-12-06T20:07:26Z
+HEAD 433baa2d474810ace1965a15a76fef20a396dc96 branch plant-2d
+$ git status --porcelain -- (the inputs)
+ M target/include/run_faults.h
+ M target/include/sim_scenario.h
+ M tests/host/sim_model.py
+?? tests/host/test_t11b_grammar.py
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+2ea51395501131e2fff14522f628103adae83d686bbd2dd1d2c677fcd34ca356  target/include/sim_scenario.h
+f1eb34de5a209fe5336e5b0fe09c3b7501296bcd45e8f9e6aa235dc1bb4728ad  target/include/run_faults.h
+3a4da4bb8d710053f7f811ef5b470cac5bb51446676354c2e4add398cf97c48e  tests/host/sim_model.py
+6aefd383242a846645d10374e3fa3ac6d3cd36d06402ac0f31ec7b82b2fd7066  tests/host/test_t11b_grammar.py
+70fe851497b2590d38b54c49254f7bcf2efba97bf29836d6c0673b428a7fd362  tests/host/test_t07_grammar.py
+b6c7fa1d7e5d4bb2e0c126c4ec50b1c78b65fb5acc0f9bf8d564f6ee8a63a1f6  tests/host/test_t17_grammar.py
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t[01]7_grammar.py
+test_case_count (test_t07_grammar.TestGrammar.test_case_count) ... ok
+test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) ... 
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='unknown-seed') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='unknown-log-delay-min') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='unknown-lidar-age-max') ... FAIL
+test_simd_parses_before_it_creates_its_channel (test_t07_grammar.TestRefusedBeforeAttach.test_simd_parses_before_it_creates_its_channel) ... ok
+test_the_longest_line_is_not_cut (test_t07_grammar.TestScenarioLine.test_the_longest_line_is_not_cut) ... ok
+test_the_model_reads_and_writes_the_new_keys (test_t07_grammar.TestScenarioLine.test_the_model_reads_and_writes_the_new_keys) ... ok
+test_version_4 (test_t07_grammar.TestScenarioLine.test_version_4) ... ok
+test_version_5 (test_t07_grammar.TestScenarioLine.test_version_5) ... ok
+test_2000_seeds (test_t17_grammar.TestDrawnObstacles.test_2000_seeds) ... ok
+test_case_count (test_t17_grammar.TestTable.test_case_count) ... ok
+test_table (test_t17_grammar.TestTable.test_table) ... 
+  test_table (test_t17_grammar.TestTable.test_table) (case='2d-seed-unknown') ... FAIL
+test_the_documented_example (test_t17_grammar.TestTable.test_the_documented_example) ... ok
+test_the_fixtures (test_t17_grammar.TestTable.test_the_fixtures) ... ok
+test_the_longest_line_is_not_cut (test_t17_grammar.TestTable.test_the_longest_line_is_not_cut) ... ok
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='unknown-seed')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_grammar.py", line 146, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: "unknown key 'seed'" not found in 'ERR line 6: lidar_latency_ticks is v4-only; an allowance file gives lidar_age_min and lidar_age_max (v4_key_in_v5_file, OR3)\n' : A2-reason unknown-seed: ERR line 6: lidar_latency_ticks is v4-only; an allowance file gives lidar_age_min and lidar_age_max (v4_key_in_v5_file, OR3)
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='unknown-log-delay-min')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_grammar.py", line 146, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: "unknown key 'log_delay_min'" not found in 'ERR line 6: lidar_latency_ticks is v4-only; an allowance file gives lidar_age_min and lidar_age_max (v4_key_in_v5_file, OR3)\n' : A2-reason unknown-log-delay-min: ERR line 6: lidar_latency_ticks is v4-only; an allowance file gives lidar_age_min and lidar_age_max (v4_key_in_v5_file, OR3)
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='unknown-lidar-age-max')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_grammar.py", line 146, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: "unknown key 'lidar_age_max'" not found in 'ERR line 6: lidar_latency_ticks is v4-only; an allowance file gives lidar_age_min and lidar_age_max (v4_key_in_v5_file, OR3)\n' : A2-reason unknown-lidar-age-max: ERR line 6: lidar_latency_ticks is v4-only; an allowance file gives lidar_age_min and lidar_age_max (v4_key_in_v5_file, OR3)
+
+
+======================================================================
+FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='2d-seed-unknown')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t17_grammar.py", line 223, in test_table
+    self.check(tag, text, want)
+  File "<repo>/tests/host/test_t17_grammar.py", line 213, in check
+    self.assertEqual(got, want, "A3-c %s: C %r (%s), expected %r" % (tag, got, out, want))
+AssertionError: A3-c 2d-seed-unknown: C (6, 'v4_key_in_v5_file') (line 6: lidar_latency_ticks is v4-only; an allowance file gives lidar_age_min and lidar_age_max (v4_key_in_v5_file, OR3)), expected (11, 'unknown_key')
+
+----------------------------------------------------------------------
+Ran 13 tests in 3.064s
+
+FAILED (failures=4)
+exit=1

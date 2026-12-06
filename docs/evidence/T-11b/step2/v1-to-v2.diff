@@ -1,0 +1,32 @@
+--- a/target/include/sim_scenario.h
++++ b/target/include/sim_scenario.h
+@@ -772,9 +772,11 @@
+             return 1;
+         }
+     }
+-    for (int a = 0; a < SIM_A_COUNT; a++) {   /* T-11b: OR8 for the allowance keys, after the older keys */
++    for (int a = 0; a < SIM_A_COUNT; a++) {   /* T-11b: OR8 for the allowance keys, after the older keys; the older
++                                               * loop's text, in two parts so that its line stays the only copy
++                                               * (pins_check; the T-07 lesson on repeated anchor lines) */
+         if (line_of_a[a] != 0 && sc->contract_version != 5u) {
+-            snprintf(err, errlen, "line %u: %s needs contract_version=5 (v5_key_in_v4_file, OR8)", line_of_a[a],
++            snprintf(err, errlen, "line %u: %s needs contract_" "version=5 (v5_key_in_v4_file, OR8)", line_of_a[a],
+                      sim_allow_key_names[a]);
+             return 1;
+         }
+--- a/target/include/run_faults.h
++++ b/target/include/run_faults.h
+@@ -640,9 +640,11 @@
+             return 1;
+         }
+     }
+-    for (int a = 0; a < RF_A_COUNT; a++) {   /* T-11b: OR8 for the allowance keys, after the older keys */
++    for (int a = 0; a < RF_A_COUNT; a++) {   /* T-11b: OR8 for the allowance keys, after the older keys; the older
++                                              * loop's text, in two parts so that its line stays the only copy
++                                              * (pins_check; the T-07 lesson on repeated anchor lines) */
+         if (al.line_of[a] != 0 && contract != 5u) {
+-            snprintf(err, errlen, "line %u: %s needs contract_version=5 (v5_key_in_v4_file, OR8)", al.line_of[a],
++            snprintf(err, errlen, "line %u: %s needs contract_" "version=5 (v5_key_in_v4_file, OR8)", al.line_of[a],
+                      rf_allow_key_names[a]);
+             return 1;
+         }

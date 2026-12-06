@@ -1,0 +1,1036 @@
+--- a/target/include/sim_scenario.h
++++ b/target/include/sim_scenario.h
+@@ -30,6 +30,15 @@
+  * every 2D file. Each line is checked when it is read, with its reason word; OR8 covers the 2D keys after F8's key; a
+  * 2D file with no goal is refused last (missing_goal). A 1D file is read and printed as before, byte for byte; a 2D
+  * file's SCENARIO keys add the 2D part and two 2D constants (sim_scenario_format).
++ *
++ * T-11b (R373, R374; docs/scenario-format.md, "Allowance keys"; spec D7.3 (a), D7.4 (a), D7.7 (a), OR2, OR3, OR8-OR11):
++ * the seven allowance keys (seed, log_delay_min, log_delay_max, log_delay, lidar_age_min, lidar_age_max, lidar_age),
++ * read by their own table and functions (sim_allow_key_names, sim_allow_line, sim_allow_check) so that every line
++ * above that a test or a committed record quotes stays as it is (docs/evidence/T-11b/pins.txt). A file that holds any
++ * of them is an allowance file (sc->allow): its lidar_latency_ticks is not required, and after every older check
++ * sim_allow_check refuses its v4-only keys (OR2, OR3), a missing or lone bound, reversed bounds (OR9), a lidar_age tick
++ * after ticks_total (OR11) and differing bounds without a seed (missing_seed, R374 item 6). A file with no allowance
++ * key is read and printed as before, byte for byte (R373 item 4, R374 item 1).
+  */
+ #ifndef SIM_SCENARIO_H
+ #define SIM_SCENARIO_H
+@@ -70,6 +79,11 @@
+ #define SIM_PART2D_MAX 1800u               /* T-17: the SCENARIO keys' 2D part (1643 characters at most) */
+ #define SIM_SCENARIO_WMAX_MRAD_S 2000      /* T-17 (R362 item 2): wmax_mrad_s on a 2D SCENARIO line, SIM_MOTOR_WMAX */
+ #define SIM_NAME_MAX 32u
++#define SIM_SEED_MAX 999999999u            /* T-11b (D7.3 (a)): seed 0 .. 999999999 */
++#define SIM_LOG_DELAY_MAX 100u             /* T-11b (D6.2 (a), D7.4 (a)): a log reply's delay, 0 .. 100 ticks */
++#define SIM_LIDAR_AGE_MAX 50u              /* T-11b (D6.3 (a), D7.4 (a)): a tick's lidar age, 0 .. 50 ticks */
++#define SIM_OVERRIDES_MAX 256u             /* T-11b (D7.7 (a)): log_delay and lidar_age lines, each at most 256 */
++#define SIM_OVERRIDE_INDEX_MAX 999999999u  /* T-11b (OR11): the number syntax's maximum, for a write's n and a tick */
+ 
+ /* T-16: an obstacle, a convex polygon of 3 to 6 vertices in mm, counter-clockwise (docs/scenario-format.md,
+  * "Footprint and contact"). */
+@@ -113,6 +127,20 @@
+     uint32_t goal_y2_mm;
+     uint32_t n_obstacles;                  /* 0 .. SIM_OBSTACLES_MAX; obstacle[i] has id i + 1 */
+     struct sim_obstacle obstacle[SIM_OBSTACLES_MAX];
++    /* T-11b (docs/scenario-format.md, "Allowance keys"): 0 and SIM_KEY_ABSENT in a file with no allowance key. */
++    uint32_t allow;                        /* 1 in an allowance file: it holds any allowance key */
++    uint32_t seed;                         /* 0 .. SIM_SEED_MAX; SIM_KEY_ABSENT when absent */
++    uint32_t log_delay_min;                /* 0 .. SIM_LOG_DELAY_MAX; SIM_KEY_ABSENT when absent */
++    uint32_t log_delay_max;
++    uint32_t lidar_age_min;                /* 0 .. SIM_LIDAR_AGE_MAX; SIM_KEY_ABSENT when absent */
++    uint32_t lidar_age_max;
++    uint32_t n_log_over;                   /* log_delay lines, in file order: write n's delay */
++    uint32_t log_over_n[SIM_OVERRIDES_MAX];
++    uint32_t log_over_ticks[SIM_OVERRIDES_MAX];
++    uint32_t n_age_over;                   /* lidar_age lines, in file order: tick k's age before the monotone rule */
++    uint32_t age_over_tick[SIM_OVERRIDES_MAX];
++    uint32_t age_over_age[SIM_OVERRIDES_MAX];
++    uint32_t age_over_line[SIM_OVERRIDES_MAX];   /* each one's line in the file, for sim_allow_check's message */
+ };
+ 
+ /* Decimal "0" or [1-9][0-9]* in s[0 .. n), at most max. Returns 1 and sets *out, or 0. */
+@@ -257,6 +285,170 @@
+     return 0;
+ }
+ 
++/* T-11b (docs/scenario-format.md, "Allowance keys"): the allowance keys, in the table's order, apart from sim_key
++ * (whose list tests/host/test_t11_reader.py compares with the runner's; tests/host/test_t11b_grammar.py compares
++ * these two lists with the runner's rf_allow_key and rf_allow_key_names). */
++enum sim_allow_key {
++    SIM_A_SEED, SIM_A_LOG_MIN, SIM_A_LOG_MAX, SIM_A_LOG_DELAY, SIM_A_AGE_MIN, SIM_A_AGE_MAX, SIM_A_LIDAR_AGE,
++    SIM_A_COUNT
++};
++
++static const char *const sim_allow_key_names[SIM_A_COUNT] = {
++    "seed", "log_delay_min", "log_delay_max", "log_delay", "lidar_age_min", "lidar_age_max", "lidar_age"
++};
++
++/* T-11b: the allowance key named by l[0 .. klen), or -1. */
++static inline int sim_allow_key(const char *l, size_t klen)
++{
++    for (int a = 0; a < SIM_A_COUNT; a++) {
++        if (strlen(sim_allow_key_names[a]) == klen && memcmp(sim_allow_key_names[a], l, klen) == 0) {
++            return a;
++        }
++    }
++    return -1;
++}
++
++/* T-11b: one allowance key's line (line_of_a: the first line of each allowance key, 0 when none yet). A key other
++ * than log_delay and lidar_age is refused on a second line, as any key is; an override line is checked for the
++ * 257th first (too_many_overrides, D7.7), then its form and ranges, then a repeated n or tick (duplicate_override,
++ * OR10). 0, or 1 with the reason, in sim_scenario_parse's form, in err. */
++static inline int sim_allow_line(struct sim_scenario *sc, int a, const char *val, size_t vlen, unsigned line,
++                                 unsigned *line_of_a, char *err, size_t errlen)
++{
++    uint64_t v = 0;
++    int ok = 0;
++    const char *why = "";
++
++    if (line_of_a[a] != 0 && a != SIM_A_LOG_DELAY && a != SIM_A_LIDAR_AGE) {
++        snprintf(err, errlen, "line %u: duplicate key '%s' (first on line %u)", line, sim_allow_key_names[a],
++                 line_of_a[a]);
++        return 1;
++    }
++    if (line_of_a[a] == 0) {
++        line_of_a[a] = line;
++    }
++    switch (a) {
++    case SIM_A_SEED:
++        ok = sim_parse_uint(val, vlen, SIM_SEED_MAX, &v);
++        sc->seed = (uint32_t)v;
++        why = "is not a number 0 .. 999999999 (seed_out_of_range, D7.3)";
++        break;
++    case SIM_A_LOG_MIN:
++    case SIM_A_LOG_MAX:
++        ok = sim_parse_uint(val, vlen, SIM_LOG_DELAY_MAX, &v);
++        *(a == SIM_A_LOG_MIN ? &sc->log_delay_min : &sc->log_delay_max) = (uint32_t)v;
++        why = "is not a number 0 .. 100 (log_delay_out_of_range, D7.4)";
++        break;
++    case SIM_A_AGE_MIN:
++    case SIM_A_AGE_MAX:
++        ok = sim_parse_uint(val, vlen, SIM_LIDAR_AGE_MAX, &v);
++        *(a == SIM_A_AGE_MIN ? &sc->lidar_age_min : &sc->lidar_age_max) = (uint32_t)v;
++        why = "is not a number 0 .. 50 (lidar_age_out_of_range, D7.4)";
++        break;
++    default: {   /* SIM_A_LOG_DELAY, SIM_A_LIDAR_AGE: <index>:<value> */
++        int lg = a == SIM_A_LOG_DELAY;
++        uint32_t *cnt = lg ? &sc->n_log_over : &sc->n_age_over;
++        uint32_t *idx = lg ? sc->log_over_n : sc->age_over_tick;
++        const char *colon = (const char *)memchr(val, ':', vlen);
++        uint64_t i = 0;
++
++        if (*cnt == SIM_OVERRIDES_MAX) {
++            why = "is a 257th override line of its key; a file has at most 256 (too_many_overrides, D7.7)";
++            break;
++        }
++        ok = colon != NULL && sim_parse_uint(val, (size_t)(colon - val), SIM_OVERRIDE_INDEX_MAX, &i) &&
++             (!lg || i >= 1u) && sim_parse_uint(colon + 1, vlen - (size_t)(colon - val) - 1u,
++                                                lg ? SIM_LOG_DELAY_MAX : SIM_LIDAR_AGE_MAX, &v);
++        why = lg ? "is not <n>:<ticks>, n 1 .. 999999999, ticks 0 .. 100 (log_delay_out_of_range, D7.4, OR11)" :
++                   "is not <tick>:<age>, tick a number, age 0 .. 50 (lidar_age_out_of_range, D7.4, OR11)";
++        for (uint32_t j = 0; ok && j < *cnt; j++) {
++            if (idx[j] == (uint32_t)i) {
++                ok = 0;
++                why = lg ? "repeats an earlier line's n (duplicate_override, OR10)" :
++                           "repeats an earlier line's tick (duplicate_override, OR10)";
++            }
++        }
++        if (ok) {
++            idx[*cnt] = (uint32_t)i;
++            if (lg) {
++                sc->log_over_ticks[*cnt] = (uint32_t)v;
++            } else {
++                sc->age_over_age[*cnt] = (uint32_t)v;
++                sc->age_over_line[*cnt] = line;
++            }
++            (*cnt)++;
++        }
++        break;
++    }
++    }
++    if (!ok) {
++        snprintf(err, errlen, "line %u: %s='%.*s' %s", line, sim_allow_key_names[a], (int)(vlen < 40 ? vlen : 40), val,
++                 why);
++        return 1;
++    }
++    return 0;
++}
++
++/* T-11b: the allowance file's checks after the last line, after every older check, in the order of
++ * docs/scenario-format.md, "Allowance keys" (line_of: sim_key's first lines; line_of_a: the allowance keys'). 0, or
++ * 1 with the reason in err. A file with no allowance key passes. */
++static inline int sim_allow_check(const struct sim_scenario *sc, const unsigned *line_of, const unsigned *line_of_a,
++                                  char *err, size_t errlen)
++{
++    static const int pair[2][2] = { { SIM_A_LOG_MIN, SIM_A_LOG_MAX }, { SIM_A_AGE_MIN, SIM_A_AGE_MAX } };
++    const uint32_t lo[2] = { sc->log_delay_min, sc->lidar_age_min };
++    const uint32_t hi[2] = { sc->log_delay_max, sc->lidar_age_max };
++
++    if (!sc->allow) {
++        return 0;
++    }
++    if (line_of[SIM_K_LOG_LATENCY] != 0) {
++        snprintf(err, errlen, "line %u: log_latency_ticks is v4-only; an allowance file gives the log_delay keys "
++                 "(v4_key_in_v5_file, OR2)", line_of[SIM_K_LOG_LATENCY]);
++        return 1;
++    }
++    if (line_of[SIM_K_LATENCY] != 0) {
++        snprintf(err, errlen, "line %u: lidar_latency_ticks is v4-only; an allowance file gives lidar_age_min and "
++                 "lidar_age_max (v4_key_in_v5_file, OR3)", line_of[SIM_K_LATENCY]);
++        return 1;
++    }
++    if (line_of_a[SIM_A_AGE_MIN] == 0 && line_of_a[SIM_A_AGE_MAX] == 0) {
++        snprintf(err, errlen, "an allowance file has neither lidar_age_min nor lidar_age_max; it needs both "
++                 "(missing_lidar_age, OR3)");
++        return 1;
++    }
++    for (int p = 0; p < 2; p++) {
++        int has_lo = line_of_a[pair[p][0]] != 0, has_hi = line_of_a[pair[p][1]] != 0;
++
++        if (has_lo != has_hi) {
++            int with = has_lo ? pair[p][0] : pair[p][1];
++
++            snprintf(err, errlen, "line %u: %s without %s (unpaired_bound, OR9)", line_of_a[with],
++                     sim_allow_key_names[with], sim_allow_key_names[has_lo ? pair[p][1] : pair[p][0]]);
++            return 1;
++        }
++    }
++    for (int p = 0; p < 2; p++) {
++        if (line_of_a[pair[p][0]] != 0 && lo[p] > hi[p]) {
++            snprintf(err, errlen, "line %u: %s=%u is over %s=%u (bounds_reversed, OR9)", line_of_a[pair[p][0]],
++                     sim_allow_key_names[pair[p][0]], lo[p], sim_allow_key_names[pair[p][1]], hi[p]);
++            return 1;
++        }
++    }
++    for (uint32_t j = 0; j < sc->n_age_over; j++) {
++        if (sc->age_over_tick[j] > sc->ticks_total) {
++            snprintf(err, errlen, "line %u: lidar_age=%u:%u is a tick after ticks_total=%u (lidar_age_out_of_range, "
++                     "OR11)", sc->age_over_line[j], sc->age_over_tick[j], sc->age_over_age[j], sc->ticks_total);
++            return 1;
++        }
++    }
++    if (line_of_a[SIM_A_SEED] == 0 && ((line_of_a[SIM_A_LOG_MIN] != 0 && lo[0] != hi[0]) || lo[1] != hi[1])) {
++        snprintf(err, errlen, "a pair of bounds differs and the file has no seed line (missing_seed, D7.3)");
++        return 1;
++    }
++    return 0;
++}
++
+ /*
+  * Parse buf[0 .. len). Returns 0 and fills *sc; otherwise returns 1 and writes the reason (with the line number when
+  * there is one) to err.
+@@ -264,6 +456,7 @@
+ static inline int sim_scenario_parse(const char *buf, size_t len, struct sim_scenario *sc, char *err, size_t errlen)
+ {
+     unsigned line_of[SIM_K_COUNT] = { 0 };
++    unsigned line_of_a[SIM_A_COUNT] = { 0 };   /* T-11b: the allowance keys' first lines */
+     size_t pos = 0;
+     unsigned line = 0;
+ 
+@@ -273,6 +466,8 @@
+     sc->f6_at_tick = sc->f6_ticks = sc->f7_at_tick = sc->f7_ticks = SIM_KEY_ABSENT;
+     sc->f7_priority = sc->f7_threads = SIM_KEY_ABSENT;
+     sc->f8_at_tick = SIM_KEY_ABSENT;   /* T-07b: F8 not declared */
++    sc->seed = sc->log_delay_min = sc->log_delay_max = SIM_KEY_ABSENT;   /* T-11b: no allowance key yet */
++    sc->lidar_age_min = sc->lidar_age_max = SIM_KEY_ABSENT;
+     if (len == 0) {
+         snprintf(err, errlen, "the file is empty");
+         return 1;
+@@ -337,6 +532,12 @@
+                 k = i;
+             }
+         }
++        if (k < 0 && sim_allow_key(l, klen) >= 0) {   /* T-11b: an allowance key, by its own rules */
++            if (sim_allow_line(sc, sim_allow_key(l, klen), val, vlen, line, line_of_a, err, errlen) != 0) {
++                return 1;
++            }
++            continue;
++        }
+         if (k < 0) {
+             snprintf(err, errlen, "line %u: unknown key '%.*s'", line, (int)(klen < 40 ? klen : 40), l);
+             return 1;
+@@ -542,8 +743,12 @@
+             return 1;
+         }
+     }
++    for (int a = 0; a < SIM_A_COUNT; a++) {   /* T-11b (R374 item 1): any allowance key makes an allowance file */
++        sc->allow |= line_of_a[a] != 0;
++    }
+     for (int i = 0; i < SIM_K_COUNT; i++) {
+-        if (line_of[i] == 0 && i != SIM_K_LOG_LATENCY && i != SIM_K_F4 && i < SIM_K_CONTRACT) {   /* T-07: v5 keys optional (OR7) */
++        if (line_of[i] == 0 && i != SIM_K_LOG_LATENCY && i != SIM_K_F4 && i < SIM_K_CONTRACT &&
++            !(i == SIM_K_LATENCY && sc->allow)) {   /* T-07: v5 keys optional (OR7); T-11b: OR3 */
+             snprintf(err, errlen, "missing key '%s' (every key but log_latency_ticks and f4_at_tick is required)",
+                      sim_key_names[i]);
+             return 1;
+@@ -567,6 +772,15 @@
+             return 1;
+         }
+     }
++    for (int a = 0; a < SIM_A_COUNT; a++) {   /* T-11b: OR8 for the allowance keys, after the older keys; the older
++                                               * loop's text, in two parts so that its line stays the only copy
++                                               * (pins_check; the T-07 lesson on repeated anchor lines) */
++        if (line_of_a[a] != 0 && sc->contract_version != 5u) {
++            snprintf(err, errlen, "line %u: %s needs contract_" "version=5 (v5_key_in_v4_file, OR8)", line_of_a[a],
++                     sim_allow_key_names[a]);
++            return 1;
++        }
++    }
+     /* T-07, OR6: each fault's keys all or none */
+     for (int g = 0; g < 2; g++) {
+         int first = g == 0 ? SIM_K_F6_AT : SIM_K_F7_AT;
+@@ -612,6 +826,9 @@
+         snprintf(err, errlen, "a 2D file has no goal line; every 2D file needs one (missing_goal, D1.7)");
+         return 1;
+     }
++    if (sim_allow_check(sc, line_of, line_of_a, err, errlen) != 0) {   /* T-11b: after every older check */
++        return 1;
++    }
+     return 0;
+ }
+ 
+--- a/target/include/run_faults.h
++++ b/target/include/run_faults.h
+@@ -301,6 +301,172 @@
+     return 0;
+ }
+ 
++/* T-11b (R373 item 3, R374; docs/scenario-format.md, "Allowance keys"): the allowance keys, read as sim_scenario.h
++ * reads them (sim_allow_key_names, sim_allow_line, sim_allow_check) with the same reasons, and apart from rf_key so
++ * that every older line stays as it is. rf_allow_key_names is a copy of sim_allow_key_names
++ * (tests/host/test_t11b_grammar.py compares the two lists and the two enums). */
++#define RF_SEED_MAX 999999999u            /* SIM_SEED_MAX (D7.3 (a)) */
++#define RF_LOG_DELAY_MAX 100u             /* SIM_LOG_DELAY_MAX */
++#define RF_LIDAR_AGE_MAX 50u              /* SIM_LIDAR_AGE_MAX */
++#define RF_OVERRIDES_MAX 256u             /* SIM_OVERRIDES_MAX (D7.7 (a)) */
++#define RF_OVERRIDE_INDEX_MAX 999999999u  /* SIM_OVERRIDE_INDEX_MAX (OR11) */
++
++enum rf_allow_key {
++    RF_A_SEED, RF_A_LOG_MIN, RF_A_LOG_MAX, RF_A_LOG_DELAY, RF_A_AGE_MIN, RF_A_AGE_MAX, RF_A_LIDAR_AGE,
++    RF_A_COUNT
++};
++
++static const char *const rf_allow_key_names[RF_A_COUNT] = {
++    "seed", "log_delay_min", "log_delay_max", "log_delay", "lidar_age_min", "lidar_age_max", "lidar_age"
++};
++
++/* What the runner keeps of the allowance keys while it reads (the overrides' indexes, for OR10 and OR11). */
++struct rf_allow {
++    unsigned line_of[RF_A_COUNT];
++    unsigned val[RF_A_COUNT];             /* seed and the four bounds (the override keys' entries unused) */
++    unsigned n_log, log_n[RF_OVERRIDES_MAX];
++    unsigned n_age, age_tick[RF_OVERRIDES_MAX], age_age[RF_OVERRIDES_MAX], age_line[RF_OVERRIDES_MAX];
++};
++
++/* The allowance key named by l[0 .. klen), or -1. */
++static inline int rf_allow_key(const char *l, size_t klen)
++{
++    for (int a = 0; a < RF_A_COUNT; a++) {
++        if (strlen(rf_allow_key_names[a]) == klen && memcmp(rf_allow_key_names[a], l, klen) == 0) {
++            return a;
++        }
++    }
++    return -1;
++}
++
++/* sim_allow_line's rules and reasons for one allowance key's line. 0, or 1 with the reason in err. */
++static inline int rf_allow_line(struct rf_allow *al, int a, const char *val, size_t vlen, unsigned line, char *err,
++                                size_t errlen)
++{
++    unsigned v = 0;
++    int ok = 0;
++    const char *why = "";
++
++    if (al->line_of[a] != 0 && a != RF_A_LOG_DELAY && a != RF_A_LIDAR_AGE) {
++        snprintf(err, errlen, "line %u: duplicate key '%s' (first on line %u)", line, rf_allow_key_names[a],
++                 al->line_of[a]);
++        return 1;
++    }
++    if (al->line_of[a] == 0) {
++        al->line_of[a] = line;
++    }
++    if (a == RF_A_SEED) {
++        ok = rf_uint(val, vlen, RF_SEED_MAX, &al->val[a]);
++        why = "is not a number 0 .. 999999999 (seed_out_of_range, D7.3)";
++    } else if (a == RF_A_LOG_MIN || a == RF_A_LOG_MAX) {
++        ok = rf_uint(val, vlen, RF_LOG_DELAY_MAX, &al->val[a]);
++        why = "is not a number 0 .. 100 (log_delay_out_of_range, D7.4)";
++    } else if (a == RF_A_AGE_MIN || a == RF_A_AGE_MAX) {
++        ok = rf_uint(val, vlen, RF_LIDAR_AGE_MAX, &al->val[a]);
++        why = "is not a number 0 .. 50 (lidar_age_out_of_range, D7.4)";
++    } else {   /* RF_A_LOG_DELAY, RF_A_LIDAR_AGE: <index>:<value> */
++        int lg = a == RF_A_LOG_DELAY;
++        unsigned *cnt = lg ? &al->n_log : &al->n_age;
++        unsigned *idx = lg ? al->log_n : al->age_tick;
++        const char *colon = (const char *)memchr(val, ':', vlen);
++        unsigned i = 0;
++
++        if (*cnt == RF_OVERRIDES_MAX) {
++            why = "is a 257th override line of its key; a file has at most 256 (too_many_overrides, D7.7)";
++        } else {
++            ok = colon != NULL && rf_uint(val, (size_t)(colon - val), RF_OVERRIDE_INDEX_MAX, &i) && (!lg || i >= 1u) &&
++                 rf_uint(colon + 1, vlen - (size_t)(colon - val) - 1u, lg ? RF_LOG_DELAY_MAX : RF_LIDAR_AGE_MAX, &v);
++            why = lg ? "is not <n>:<ticks>, n 1 .. 999999999, ticks 0 .. 100 (log_delay_out_of_range, D7.4, OR11)" :
++                       "is not <tick>:<age>, tick a number, age 0 .. 50 (lidar_age_out_of_range, D7.4, OR11)";
++            for (unsigned j = 0; ok && j < *cnt; j++) {
++                if (idx[j] == i) {
++                    ok = 0;
++                    why = lg ? "repeats an earlier line's n (duplicate_override, OR10)" :
++                               "repeats an earlier line's tick (duplicate_override, OR10)";
++                }
++            }
++            if (ok) {
++                idx[*cnt] = i;
++                if (!lg) {
++                    al->age_age[*cnt] = v;
++                    al->age_line[*cnt] = line;
++                }
++                (*cnt)++;
++            }
++        }
++    }
++    if (!ok) {
++        snprintf(err, errlen, "line %u: %s='%.*s' %s", line, rf_allow_key_names[a], (int)(vlen < 40 ? vlen : 40), val,
++                 why);
++        return 1;
++    }
++    return 0;
++}
++
++/* sim_allow_check's rules and reasons, in its order (line_of: the older keys' first lines). 0, or 1 with the reason
++ * in err. A file with no allowance key passes. */
++static inline int rf_allow_check(const struct rf_allow *al, const unsigned *line_of, unsigned ticks_total, char *err,
++                                 size_t errlen)
++{
++    static const int pair[2][2] = { { RF_A_LOG_MIN, RF_A_LOG_MAX }, { RF_A_AGE_MIN, RF_A_AGE_MAX } };
++    int allow = 0;
++
++    for (int a = 0; a < RF_A_COUNT; a++) {
++        allow |= al->line_of[a] != 0;
++    }
++    if (!allow) {
++        return 0;
++    }
++    if (line_of[RF_K_LOG_LATENCY] != 0) {
++        snprintf(err, errlen, "line %u: log_latency_ticks is v4-only; an allowance file gives the log_delay keys "
++                 "(v4_key_in_v5_file, OR2)", line_of[RF_K_LOG_LATENCY]);
++        return 1;
++    }
++    if (line_of[RF_K_LATENCY] != 0) {
++        snprintf(err, errlen, "line %u: lidar_latency_ticks is v4-only; an allowance file gives lidar_age_min and "
++                 "lidar_age_max (v4_key_in_v5_file, OR3)", line_of[RF_K_LATENCY]);
++        return 1;
++    }
++    if (al->line_of[RF_A_AGE_MIN] == 0 && al->line_of[RF_A_AGE_MAX] == 0) {
++        snprintf(err, errlen, "an allowance file has neither lidar_age_min nor lidar_age_max; it needs both "
++                 "(missing_lidar_age, OR3)");
++        return 1;
++    }
++    for (int p = 0; p < 2; p++) {
++        int has_lo = al->line_of[pair[p][0]] != 0, has_hi = al->line_of[pair[p][1]] != 0;
++
++        if (has_lo != has_hi) {
++            int with = has_lo ? pair[p][0] : pair[p][1];
++
++            snprintf(err, errlen, "line %u: %s without %s (unpaired_bound, OR9)", al->line_of[with],
++                     rf_allow_key_names[with], rf_allow_key_names[has_lo ? pair[p][1] : pair[p][0]]);
++            return 1;
++        }
++    }
++    for (int p = 0; p < 2; p++) {
++        if (al->line_of[pair[p][0]] != 0 && al->val[pair[p][0]] > al->val[pair[p][1]]) {
++            snprintf(err, errlen, "line %u: %s=%u is over %s=%u (bounds_reversed, OR9)", al->line_of[pair[p][0]],
++                     rf_allow_key_names[pair[p][0]], al->val[pair[p][0]], rf_allow_key_names[pair[p][1]],
++                     al->val[pair[p][1]]);
++            return 1;
++        }
++    }
++    for (unsigned j = 0; j < al->n_age; j++) {
++        if (al->age_tick[j] > ticks_total) {
++            snprintf(err, errlen, "line %u: lidar_age=%u:%u is a tick after ticks_total=%u (lidar_age_out_of_range, "
++                     "OR11)", al->age_line[j], al->age_tick[j], al->age_age[j], ticks_total);
++            return 1;
++        }
++    }
++    if (al->line_of[RF_A_SEED] == 0 &&
++        ((al->line_of[RF_A_LOG_MIN] != 0 && al->val[RF_A_LOG_MIN] != al->val[RF_A_LOG_MAX]) ||
++         al->val[RF_A_AGE_MIN] != al->val[RF_A_AGE_MAX])) {
++        snprintf(err, errlen, "a pair of bounds differs and the file has no seed line (missing_seed, D7.3)");
++        return 1;
++    }
++    return 0;
++}
++
+ /* The check of buf[0 .. len) (the bytes the runner read; a NUL byte is a byte like any other). 0, or 1 with
+  * sim_scenario_parse's reason for the same file in err. */
+ static inline int rf_scenario_check(const char *buf, size_t len, char *err, size_t errlen)
+@@ -310,8 +476,11 @@
+     int plant_2d = 0;
+     size_t pos = 0;
+     unsigned line = 0;
++    struct rf_allow al;   /* T-11b */
++    int allow = 0;
+ 
+     memset(line_of, 0, sizeof line_of);
++    memset(&al, 0, sizeof al);
+     if (len == 0) {
+         snprintf(err, errlen, "the file is empty");
+         return 1;
+@@ -376,6 +545,12 @@
+                 k = i;
+             }
+         }
++        if (k < 0 && rf_allow_key(l, klen) >= 0) {   /* T-11b: an allowance key, by its own rules */
++            if (rf_allow_line(&al, rf_allow_key(l, klen), val, vlen, line, err, errlen) != 0) {
++                return 1;
++            }
++            continue;
++        }
+         if (k < 0) {
+             snprintf(err, errlen, "line %u: unknown key '%.*s'", line, (int)(klen < 40 ? klen : 40), l);
+             return 1;
+@@ -447,8 +622,12 @@
+             return 1;
+         }
+     }
++    for (int a = 0; a < RF_A_COUNT; a++) {   /* T-11b (R374 item 1): any allowance key makes an allowance file */
++        allow |= al.line_of[a] != 0;
++    }
+     for (int i = 0; i < RF_K_COUNT; i++) {
+-        if (line_of[i] == 0 && i != RF_K_LOG_LATENCY && i != RF_K_F4 && i < RF_K_CONTRACT) {
++        if (line_of[i] == 0 && i != RF_K_LOG_LATENCY && i != RF_K_F4 && i < RF_K_CONTRACT &&
++            !(i == RF_K_LATENCY && allow)) {   /* T-11b: OR3 */
+             snprintf(err, errlen, "missing key '%s' (every key but log_latency_ticks and f4_at_tick is required)",
+                      rf_key_names[i]);
+             return 1;
+@@ -461,6 +640,15 @@
+             return 1;
+         }
+     }
++    for (int a = 0; a < RF_A_COUNT; a++) {   /* T-11b: OR8 for the allowance keys, after the older keys; the older
++                                              * loop's text, in two parts so that its line stays the only copy
++                                              * (pins_check; the T-07 lesson on repeated anchor lines) */
++        if (al.line_of[a] != 0 && contract != 5u) {
++            snprintf(err, errlen, "line %u: %s needs contract_" "version=5 (v5_key_in_v4_file, OR8)", al.line_of[a],
++                     rf_allow_key_names[a]);
++            return 1;
++        }
++    }
+     for (int g = 0; g < 2; g++) {   /* OR6 */
+         int first = g == 0 ? RF_K_F6_AT : RF_K_F7_AT;
+         int last = g == 0 ? RF_K_F6_TICKS : RF_K_F7_THREADS;
+@@ -501,6 +689,9 @@
+         snprintf(err, errlen, "a 2D file has no goal line; every 2D file needs one (missing_goal, D1.7)");
+         return 1;
+     }
++    if (rf_allow_check(&al, line_of, ticks_total, err, errlen) != 0) {   /* T-11b: after every older check */
++        return 1;
++    }
+     return 0;
+ }
+ 
+--- a/tests/host/sim_model.py
++++ b/tests/host/sim_model.py
+@@ -756,7 +756,9 @@
+     not_printable, too_long, space, not_key_value, unknown_key, duplicate_key, missing_key. The checks before the
+     lines (an empty file, its size, the final newline) are left to C, as the 1D keys' values are."""
+     known = set(KEYS) | set(OPTIONAL) | set(KEYS2D)
++    known |= set(ALLOW_KEYS)   # T-11b
+     first, values, n_obstacles = {}, {}, 0
++    overrides = {"log_delay": [], "lidar_age": []}   # T-11b: (index, value, line) in file order
+     for no, l in enumerate(text.split("\n")[:-1], 1):
+         for ch in l:
+             if ch == "\r":
+@@ -774,6 +776,11 @@
+         k, v = l.split("=", 1)
+         if k not in known:
+             return (no, "unknown_key")
++        if k in ALLOW_KEYS:   # T-11b: "Allowance keys", read as its lines say
++            word = allow_line(k, v, no, first, values, overrides)
++            if word is not None:
++                return (no, word)
++            continue
+         if k in first and k != "obstacle":
+             return (no, "duplicate_key")
+         first.setdefault(k, no)
+@@ -783,15 +790,21 @@
+             if word is not None:
+                 return (no, word)
+             n_obstacles += k == "obstacle"
++    allow = any(k in first for k in ALLOW_KEYS)   # T-11b: an allowance file needs no lidar_latency_ticks
+     for k in KEYS:
+-        if k not in first:
++        if k not in first and not (allow and k == "lidar_latency_ticks"):
+             return (None, "missing_key")
+     if values.get("contract_version") != "5":
+         for k in OR8_KEYS:
+             if k in first:
+                 return (first[k], "v5_key_in_v4_file")
++        for k in ALLOW_KEYS:   # T-11b: OR8, after the older keys
++            if k in first:
++                return (first[k], "v5_key_in_v4_file")
+     if any(k in first for k in KEYS2D) and "goal" not in first:
+         return (None, "missing_goal")
++    if allow:   # T-11b: after every older check
++        return allow_check(first, values, overrides)
+     return None
+ 
+ 
+@@ -912,3 +925,70 @@
+     elif t[0] == "SUMMARY":
+         t = ["max_lateness_ns=" + MASK if x.startswith("max_lateness_ns=") else x for x in t]
+     return " ".join(t)
++
++
++# T-11b (R373, R374): the allowance keys of docs/scenario-format.md, "Allowance keys", as that section states their
++# grammar and its order; written from the document, not from C (R373 item 3). scenario_check calls allow_line for each
++# allowance key's line and allow_check after every older check.
++
++ALLOW_KEYS = ("seed", "log_delay_min", "log_delay_max", "log_delay", "lidar_age_min", "lidar_age_max", "lidar_age")
++SEED_MAX = 999999999               # the table: seed 0 .. 999999999
++LOG_DELAY_MAX = 100                # the table: log_delay_min, log_delay_max and an override's ticks, 0 .. 100
++LIDAR_AGE_MAX = 50                 # the table: lidar_age_min, lidar_age_max and an override's age, 0 .. 50
++INDEX_MAX = 999999999              # the table: n 1 .. 999999999; a tick is a number (its bound comes after)
++OVERRIDES_MAX = 256                # "Repeats": each override key at most 256 times
++
++
++def allow_line(k, v, no, first, values, overrides):
++    """The word an allowance key's line is refused for when it is read, or None (and the line is kept): a second line
++    of a key that does not repeat is any key's duplicate; an override line is checked for the 257th, then its form and
++    ranges, then a repeated n or tick."""
++    if k in first and k not in overrides:
++        return "duplicate_key"
++    first.setdefault(k, no)
++    if k == "seed":
++        values[k] = number(v, SEED_MAX)
++        return None if values[k] is not None else "seed_out_of_range"
++    if k in ("log_delay_min", "log_delay_max"):
++        values[k] = number(v, LOG_DELAY_MAX)
++        return None if values[k] is not None else "log_delay_out_of_range"
++    if k in ("lidar_age_min", "lidar_age_max"):
++        values[k] = number(v, LIDAR_AGE_MAX)
++        return None if values[k] is not None else "lidar_age_out_of_range"
++    if len(overrides[k]) == OVERRIDES_MAX:
++        return "too_many_overrides"
++    word = "log_delay_out_of_range" if k == "log_delay" else "lidar_age_out_of_range"
++    if ":" not in v:
++        return word
++    a, b = v.split(":", 1)
++    i = number(a, INDEX_MAX)
++    x = number(b, LOG_DELAY_MAX if k == "log_delay" else LIDAR_AGE_MAX)
++    if i is None or x is None or (k == "log_delay" and i < 1):
++        return word
++    if any(e[0] == i for e in overrides[k]):
++        return "duplicate_override"
++    overrides[k].append((i, x, no))
++    return None
++
++
++def allow_check(first, values, overrides):
++    """The allowance file's checks after the last line, in the section's order: None, or (line, word)."""
++    for k in ("log_latency_ticks", "lidar_latency_ticks"):
++        if k in first:
++            return (first[k], "v4_key_in_v5_file")
++    if "lidar_age_min" not in first and "lidar_age_max" not in first:
++        return (None, "missing_lidar_age")
++    pairs = (("log_delay_min", "log_delay_max"), ("lidar_age_min", "lidar_age_max"))
++    for lo, hi in pairs:
++        if (lo in first) != (hi in first):
++            return (first[lo if lo in first else hi], "unpaired_bound")
++    for lo, hi in pairs:
++        if lo in first and values[lo] > values[hi]:
++            return (first[lo], "bounds_reversed")
++    total = number(values["ticks_total"], 60000)
++    for tick, _, no in overrides["lidar_age"]:
++        if tick > total:
++            return (no, "lidar_age_out_of_range")
++    if "seed" not in first and any(lo in first and values[lo] != values[hi] for lo, hi in pairs):
++        return (None, "missing_seed")
++    return None
+--- a/tests/host/test_t11b_grammar.py
++++ b/tests/host/test_t11b_grammar.py
+@@ -0,0 +1,383 @@
++"""T-11b A3 (R373 items 1-3, R374 items 1, 6 and 7; docs/scenario-format.md, "Allowance keys"; docs/evidence/T-11b/
++plan.md section 6): the allowance keys' grammar, each rule at its edges and the order of the checks after the last
++line, in three readers: simd's parser (target/include/sim_scenario.h through tests/host/sim_host.c's `scenario`
++command: `OK <keys>`, or `ERR <reason>`), the runner's reader (target/include/run_faults.h through
++tests/host/run_reader_host.c: `OK` or `ERR <reason>`) and tests/host/sim_model.py's scenario_check, written from the
++document. For every row of TABLE: simd gives the expected (line, word) (the word in the reason's parentheses, or a
++class word for a refusal the documents give no word, REDUCE), the model gives the same, and the runner prints simd's
++reason byte for byte (R333 A1's parity, R373 item 3). Rows marked C_ONLY judge a rule the model leaves to C (a file's
++size; the F6, F7 and F8 rules) and compare simd and the runner only.
++G1 the table. G2 the key lists: rf_allow_key_names is sim_allow_key_names, the two allowance enums name the same keys
++in the same order, and the model's ALLOW_KEYS is the document's table's keys in its order. G3 every committed .scn
++file: simd and the runner print the same line as simd and the runner built from BEFORE's sources (no allowance key in
++any; the 19 contract-5 files accepted), and the model takes every file simd takes. Each failure message starts with
++its tag (CLAUDE.md, T-04c)."""
++
++import os
++import re
++import subprocess
++import sys
++import tempfile
++import unittest
++
++sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
++import sim_model as M  # noqa: E402
++
++REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
++INCLUDE = os.path.join(REPO, "target", "include")
++SIM_HOST = os.path.join(REPO, "tests", "host", "sim_host.c")
++RUN_HOST = os.path.join(REPO, "tests", "host", "run_reader_host.c")
++DOC = os.path.join(REPO, "docs", "scenario-format.md")
++BEFORE = "481be7ff81b5712f45710280608a606246419a49"   # the owner's R375 commit: T-11b's code starts from it
++TMP = None
++EXE = {}
++
++B5 = ("name=g\nticks_total=600\nrobot_start_mm=0\nperson_x_mm=9000\nperson_appear_tick=0\naccel_mm_s2=1000\n"
++      "brake_mm_s2=2000\ncontract_version=5\n")          # 8 lines, no lidar_latency_ticks
++B4 = B5.replace("contract_version=5\n", "lidar_latency_ticks=2\n")   # a v4 file, 8 lines
++AGE = "lidar_age_min=2\nlidar_age_max=2\n"               # lines 9-10: a fixed age, no seed needed
++A = B5 + AGE                                             # the smallest allowance file
++D2 = "robot_start_y_mm=0\nrobot_heading_mdeg=0\nperson_y_mm=0\ngoal=20000,0,21000,1000\n"
++F6 = "f6_at_tick=100\nf6_variant=a\nf6_ticks=50\n"
++F7 = "f7_at_tick=100\nf7_ticks=50\nf7_priority=20\nf7_threads=1\n"
++EXAMPLE = ("name=allow-example\nticks_total=600\nrobot_start_mm=0\nperson_x_mm=5000\nperson_appear_tick=none\n"
++           "accel_mm_s2=1000\nbrake_mm_s2=2000\ncontract_version=5\nseed=42\nlog_delay_min=0\nlog_delay_max=20\n"
++           "log_delay=3:100\nlidar_age_min=1\nlidar_age_max=8\nlidar_age=10:50\n")
++C_ONLY = "C-only"
++
++REDUCE = ((r"^line (\d+): carriage return \(\\r\)$", "carriage_return"),
++          (r"^line (\d+): byte 0x[0-9a-f]{2} is not printable ASCII$", "not_printable"),
++          (r"^line (\d+): longer than 120 characters$", "too_long"),
++          (r"^line (\d+): a space \(none allowed outside comments\)$", "space"),
++          (r"^line (\d+): not key=value$", "not_key_value"),
++          (r"^line (\d+): unknown key '[^']*'$", "unknown_key"),
++          (r"^line (\d+): duplicate key '[a-z0-9_]+' \(first on line \d+\)$", "duplicate_key"),
++          (r"^()missing key '[a-z0-9_]+' \(every key but log_latency_ticks and f4_at_tick is required\)$", "missing_key"),
++          (r"^()the file is over \d+ bytes$", "too_big"),
++          (r"^line (\d+): [a-z0-9_]+='[^']*' is malformed or out of range \(see docs/scenario-format.md\)$",
++           "malformed"))
++NAMED = r"^(?:line (\d+): )?.* \(([a-z0-9_]+), [^()]+\)$"
++
++
++def doc_keys():
++    """The keys of docs/scenario-format.md's "Allowance keys" table, in its order."""
++    with open(DOC, encoding="utf-8") as f:
++        doc = f.read()
++    return re.findall(r"^\| `([a-z_]+)` \|", doc[doc.index("## Allowance keys"):], re.M)
++
++
++def overrides(kind, n, start=1):
++    """n override lines of one kind: log_delay=<i>:<i mod 101>, or lidar_age=<i - 1>:<i mod 51> (ticks from 0)."""
++    if kind == "log_delay":
++        return "".join("log_delay=%d:%d\n" % (i, i % 101) for i in range(start, start + n))
++    return "".join("lidar_age=%d:%d\n" % (i - 1, i % 51) for i in range(start, start + n))
++
++
++def pad(text, size):
++    """text with comment lines added at its end until it is size bytes (each line at most 120 characters)."""
++    need, out = size - len(text), text
++    while need > 0:
++        n = min(need, 121)
++        out += "#" + "x" * (n - 2) + "\n" if n >= 2 else "\n"
++        need = size - len(out)
++    assert len(out) == size, (len(out), size)
++    return out
++
++
++BIG = B4.replace("ticks_total=600", "ticks_total=60000").replace("lidar_latency_ticks=2\n", "contract_version=5\n")
++BIG = BIG + "seed=999999999\nlog_delay_min=0\nlog_delay_max=100\nlidar_age_min=0\nlidar_age_max=50\n"
++BIG = BIG + overrides("log_delay", 256, 999999744) + overrides("lidar_age", 256, 59745)
++
++# (tag, what, file text, expected): expected None (taken), (line, word), or (C_ONLY, (line, word)) for a rule the
++# model leaves to C. Lines count from 1, comments included.
++TABLE = (
++    # the line rules (docs/scenario-format.md, "Refused at the line"), each at both sides of its edge
++    ("L-seed", "seed=0", A + "seed=0\n", None),
++    ("L-seed", "seed=999999999", A + "seed=999999999\n", None),
++    ("L-seed", "seed=1000000000", A + "seed=1000000000\n", (11, "seed_out_of_range")),
++    ("L-seed", "seed=x", A + "seed=x\n", (11, "seed_out_of_range")),
++    ("L-seed", "seed=01", A + "seed=01\n", (11, "seed_out_of_range")),
++    ("L-seed", "seed=-1", A + "seed=-1\n", (11, "seed_out_of_range")),
++    ("L-seed", "seed= (empty)", A + "seed=\n", (11, "seed_out_of_range")),
++    ("L-logb", "log bounds 100 and 100", A + "log_delay_min=100\nlog_delay_max=100\n", None),
++    ("L-logb", "log_delay_min=101", A + "log_delay_min=101\nlog_delay_max=100\n", (11, "log_delay_out_of_range")),
++    ("L-logb", "log_delay_max=101", A + "log_delay_min=0\nlog_delay_max=101\n", (12, "log_delay_out_of_range")),
++    ("L-logb", "log_delay_min=x", A + "log_delay_min=x\n", (11, "log_delay_out_of_range")),
++    ("L-ageb", "lidar bounds 50 and 50", B5 + "lidar_age_min=50\nlidar_age_max=50\n", None),
++    ("L-ageb", "lidar_age_min=51", B5 + "lidar_age_min=51\nlidar_age_max=50\n", (9, "lidar_age_out_of_range")),
++    ("L-ageb", "lidar_age_max=51", B5 + "lidar_age_min=0\nlidar_age_max=51\n", (10, "lidar_age_out_of_range")),
++    ("L-ageb", "lidar_age_max=1.5", B5 + "lidar_age_min=0\nlidar_age_max=1.5\n", (10, "lidar_age_out_of_range")),
++    ("L-logo", "log_delay=1:0", A + "log_delay=1:0\n", None),
++    ("L-logo", "log_delay=999999999:100", A + "log_delay=999999999:100\n", None),
++    ("L-logo", "log_delay=0:5 (n from 1)", A + "log_delay=0:5\n", (11, "log_delay_out_of_range")),
++    ("L-logo", "log_delay=1000000000:5", A + "log_delay=1000000000:5\n", (11, "log_delay_out_of_range")),
++    ("L-logo", "log_delay=1:101", A + "log_delay=1:101\n", (11, "log_delay_out_of_range")),
++    ("L-logo", "log_delay=5 (no colon)", A + "log_delay=5\n", (11, "log_delay_out_of_range")),
++    ("L-logo", "log_delay=1:", A + "log_delay=1:\n", (11, "log_delay_out_of_range")),
++    ("L-logo", "log_delay=:1", A + "log_delay=:1\n", (11, "log_delay_out_of_range")),
++    ("L-logo", "log_delay=1:2:3", A + "log_delay=1:2:3\n", (11, "log_delay_out_of_range")),
++    ("L-logo", "log_delay=01:2", A + "log_delay=01:2\n", (11, "log_delay_out_of_range")),
++    ("L-ageo", "lidar_age=0:0", A + "lidar_age=0:0\n", None),
++    ("L-ageo", "lidar_age=600:50 (tick ticks_total)", A + "lidar_age=600:50\n", None),
++    ("L-ageo", "lidar_age=5:51", A + "lidar_age=5:51\n", (11, "lidar_age_out_of_range")),
++    ("L-ageo", "lidar_age=1000000000:5", A + "lidar_age=1000000000:5\n", (11, "lidar_age_out_of_range")),
++    ("L-ageo", "lidar_age=5 (no colon)", A + "lidar_age=5\n", (11, "lidar_age_out_of_range")),
++    ("L-ageo", "lidar_age=a:5", A + "lidar_age=a:5\n", (11, "lidar_age_out_of_range")),
++    # repeats (docs/scenario-format.md, "Repeats"; D7.7 (a), OR10)
++    ("R-many", "256 log_delay lines", A + overrides("log_delay", 256), None),
++    ("R-many", "257 log_delay lines", A + overrides("log_delay", 257), (267, "too_many_overrides")),
++    ("R-many", "256 lidar_age lines", A.replace("ticks_total=600", "ticks_total=1000") + overrides("lidar_age", 256),
++     None),
++    ("R-many", "257 lidar_age lines", A.replace("ticks_total=600", "ticks_total=1000") + overrides("lidar_age", 257),
++     (267, "too_many_overrides")),
++    ("R-many", "a malformed 257th line is too_many_overrides (the count first)",
++     A + overrides("log_delay", 256) + "log_delay=x\n", (267, "too_many_overrides")),
++    ("R-dup", "a repeated n", A + "log_delay=7:1\nlog_delay=8:1\nlog_delay=7:2\n", (13, "duplicate_override")),
++    ("R-dup", "a repeated tick", A + "lidar_age=7:1\nlidar_age=7:1\n", (12, "duplicate_override")),
++    ("R-dup", "a malformed line after its n's first is log_delay_out_of_range (the form first)",
++     A + "log_delay=7:1\nlog_delay=7:101\n", (12, "log_delay_out_of_range")),
++    ("R-dup", "the same n in log_delay and the same tick in lidar_age", A + "log_delay=7:1\nlidar_age=7:1\n", None),
++    ("R-dup", "seed twice", A + "seed=1\nseed=2\n", (12, "duplicate_key")),
++    ("R-dup", "lidar_age_min twice", A + "lidar_age_min=2\n", (11, "duplicate_key")),
++    ("R-any", "overrides in any order, between comments",
++     A + "lidar_age=9:3\n# c\nlog_delay=9:1\nlidar_age=2:5\n\nlog_delay=2:1\n", None),
++    # OR8: each allowance key in a contract-4 file, after the older keys
++    ("OR8", "seed in v4", B4 + "seed=1\n", (9, "v5_key_in_v4_file")),
++    ("OR8", "log_delay_min in v4", B4 + "log_delay_min=1\n", (9, "v5_key_in_v4_file")),
++    ("OR8", "log_delay_max in v4", B4 + "log_delay_max=1\n", (9, "v5_key_in_v4_file")),
++    ("OR8", "log_delay in v4", B4 + "log_delay=1:1\n", (9, "v5_key_in_v4_file")),
++    ("OR8", "lidar_age_min in v4", B4 + "lidar_age_min=1\n", (9, "v5_key_in_v4_file")),
++    ("OR8", "lidar_age_max in v4", B4 + "lidar_age_max=1\n", (9, "v5_key_in_v4_file")),
++    ("OR8", "lidar_age in v4", B4 + "lidar_age=1:1\n", (9, "v5_key_in_v4_file")),
++    ("OR8", "a v4 allowance file without lidar_latency_ticks (no missing key)",
++     B4.replace("lidar_latency_ticks=2\n", "") + AGE, (8, "v5_key_in_v4_file")),
++    ("OR8", "a 2D key before an allowance key in v4: the 2D key", B4 + "seed=1\nrobot_start_y_mm=0\n",
++     (10, "v5_key_in_v4_file")),
++    ("OR8", "contract_version=4 and an allowance key", B4 + "contract_version=4\nlidar_age_min=1\n",
++     (10, "v5_key_in_v4_file")),
++    # after the last line, in the section's order
++    ("A-v4", "log_latency_ticks in an allowance file", A + "log_latency_ticks=3\n", (11, "v4_key_in_v5_file")),
++    ("A-v4", "lidar_latency_ticks in an allowance file", A + "lidar_latency_ticks=3\n", (11, "v4_key_in_v5_file")),
++    ("A-v4", "both: log_latency_ticks first", A + "lidar_latency_ticks=3\nlog_latency_ticks=3\n",
++     (12, "v4_key_in_v5_file")),
++    ("A-v4", "lidar_latency_ticks and no lidar bound: v4_key_in_v5_file first",
++     B5 + "lidar_latency_ticks=3\nseed=1\n", (9, "v4_key_in_v5_file")),
++    ("A-v4", "a contract-5 file with lidar_latency_ticks and no allowance key is taken (R374 item 1)",
++     B5 + "lidar_latency_ticks=3\nlog_latency_ticks=2\n", None),
++    ("A-miss", "seed alone", B5 + "seed=1\n", (None, "missing_lidar_age")),
++    ("A-miss", "log bounds only", B5 + "log_delay_min=1\nlog_delay_max=1\n", (None, "missing_lidar_age")),
++    ("A-miss", "a lidar_age override only", B5 + "lidar_age=3:3\n", (None, "missing_lidar_age")),
++    ("A-miss", "a contract-5 file with no lidar key and no allowance key: missing key", B5, (None, "missing_key")),
++    ("A-pair", "lidar_age_min alone", B5 + "lidar_age_min=1\n", (9, "unpaired_bound")),
++    ("A-pair", "lidar_age_max alone", B5 + "lidar_age_max=1\n", (9, "unpaired_bound")),
++    ("A-pair", "log_delay_min alone", A + "log_delay_min=1\n", (11, "unpaired_bound")),
++    ("A-pair", "log_delay_max alone", A + "log_delay_max=1\n", (11, "unpaired_bound")),
++    ("A-pair", "a lone log bound before reversed lidar bounds: the log pair first",
++     B5 + "lidar_age_min=9\nlidar_age_max=3\nlog_delay_max=4\n", (11, "unpaired_bound")),
++    ("A-rev", "log_delay_min over log_delay_max", A + "seed=1\nlog_delay_min=5\nlog_delay_max=4\n",
++     (12, "bounds_reversed")),
++    ("A-rev", "lidar_age_min over lidar_age_max", B5 + "seed=1\nlidar_age_min=5\nlidar_age_max=4\n",
++     (10, "bounds_reversed")),
++    ("A-rev", "both reversed: the log pair first",
++     B5 + "lidar_age_max=4\nlidar_age_min=5\nlog_delay_max=4\nlog_delay_min=5\n", (12, "bounds_reversed")),
++    ("A-rev", "reversed bounds and no seed: bounds_reversed first", B5 + "lidar_age_min=5\nlidar_age_max=4\n",
++     (9, "bounds_reversed")),
++    ("A-tick", "lidar_age=601:3 after ticks_total=600", A + "lidar_age=5:5\nlidar_age=601:3\n",
++     (12, "lidar_age_out_of_range")),
++    ("A-tick", "lidar_age=601:3 and reversed log bounds: bounds_reversed first",
++     A + "lidar_age=601:3\nseed=1\nlog_delay_min=5\nlog_delay_max=4\n", (13, "bounds_reversed")),
++    ("A-tick", "lidar_age=601:3 and differing bounds without a seed: the tick first",
++     B5 + "lidar_age_min=1\nlidar_age_max=3\nlidar_age=601:3\n", (11, "lidar_age_out_of_range")),
++    ("A-tick", "ticks_total after the override line", "lidar_age=600:3\n" + A.replace("ticks_total=600",
++                                                                                   "ticks_total=599"),
++     (1, "lidar_age_out_of_range")),
++    ("A-seed", "lidar bounds differ, no seed (R374 item 6)", B5 + "lidar_age_min=1\nlidar_age_max=3\n",
++     (None, "missing_seed")),
++    ("A-seed", "log bounds differ, no seed", A + "log_delay_min=0\nlog_delay_max=1\n", (None, "missing_seed")),
++    ("A-seed", "bounds differ with a seed", A + "seed=7\nlog_delay_min=0\nlog_delay_max=1\n", None),
++    ("A-seed", "equal bounds and overrides beyond them, no seed (R374 item 7)",
++     A + "log_delay_min=3\nlog_delay_max=3\nlog_delay=1:100\nlidar_age=0:50\n", None),
++    ("A-seed", "a seed with equal bounds", A + "seed=5\n", None),
++    # older checks come first
++    ("O-old", "a missing older key and a lone bound: missing key", B5.replace("brake_mm_s2=2000\n", "") +
++     "lidar_age_min=1\n", (None, "missing_key")),
++    ("O-old", "a 2D file without goal and a lone bound: missing_goal", B5 + "robot_start_y_mm=0\nlidar_age_max=1\n",
++     (None, "missing_goal")),
++    ("O-old", "an earlier bad line wins", A + "seed=x\nfoo=1\n", (11, "seed_out_of_range")),
++    ("O-old", "an earlier unknown key wins", A + "foo=1\nseed=x\n", (11, "unknown_key")),
++    ("O-old", "F6 past ticks_total and a lone bound: F6's rule first", B5 + F6.replace("f6_at_tick=100",
++                                                                                     "f6_at_tick=590") +
++     "lidar_age_min=1\n", (C_ONLY, (9, "f6_out_of_range"))),
++    # whole files
++    ("W-ok", "the documented example", EXAMPLE, None),
++    ("W-ok", "a 2D allowance file", A + "seed=3\nlog_delay_min=0\nlog_delay_max=9\n" + D2, None),
++    ("W-ok", "an allowance file with F6 and F7", A + F6 + F7, None),
++    ("W-ok", "256 overrides of each kind, every key, 16384 bytes", pad(BIG, 16384), None),
++    ("W-big", "the same at 16385 bytes", pad(BIG, 16385), (C_ONLY, (None, "too_big"))),
++)
++
++
++def setUpModule():
++    global TMP
++    TMP = tempfile.TemporaryDirectory()
++    for name, src in (("simd", SIM_HOST), ("runner", RUN_HOST)):
++        EXE[name] = build(name, src, INCLUDE)
++    old = os.path.join(TMP.name, "before")
++    os.makedirs(os.path.join(old, "include"))
++    os.makedirs(os.path.join(old, "host"))
++    names = subprocess.run(["git", "-C", REPO, "ls-tree", "--name-only", BEFORE, "target/include/"],
++                           capture_output=True, text=True, timeout=60).stdout.split()
++    for path in names + ["tests/host/sim_host.c", "tests/host/run_reader_host.c"]:
++        blob = subprocess.run(["git", "-C", REPO, "show", "%s:%s" % (BEFORE, path)], capture_output=True,
++                              timeout=60).stdout
++        sub = "include" if path.startswith("target/include/") else "host"
++        with open(os.path.join(old, sub, os.path.basename(path)), "wb") as f:
++            f.write(blob)
++    for name in ("simd", "runner"):
++        src = os.path.join(old, "host", "sim_host.c" if name == "simd" else "run_reader_host.c")
++        EXE["old-" + name] = build("old-" + name, src, os.path.join(old, "include"))
++
++
++def build(name, src, include):
++    out = os.path.join(TMP.name, name)
++    r = subprocess.run(["gcc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", "-I", include, "-o", out, src],
++                       capture_output=True, text=True, timeout=120)
++    if r.returncode != 0:
++        errs = [l for l in r.stderr.splitlines() if " error: " in l] or r.stderr.strip().splitlines() or ["?"]
++        return "BUILD FAILED: " + errs[0].replace(REPO + os.sep, "")
++    return out
++
++
++def tearDownModule():
++    TMP.cleanup()
++
++
++def run(name, data):
++    """The first line a driver prints for one file's bytes."""
++    if EXE[name].startswith("BUILD FAILED"):
++        raise AssertionError("G-build: the %s driver: %s" % (name, EXE[name]))
++    fd, path = tempfile.mkstemp(dir=TMP.name, suffix=".scn")
++    with os.fdopen(fd, "wb") as f:
++        f.write(data)
++    argv = [EXE[name], path] if name.endswith("runner") else [EXE[name], "scenario", path]
++    r = subprocess.run(argv, capture_output=True, timeout=60)
++    os.unlink(path)
++    lines = (r.stdout + r.stderr).decode("utf-8", "replace").splitlines()
++    return lines[0] if lines else "(no output, exit %d)" % r.returncode
++
++
++def reduce(line):
++    """simd's line as (line, word), or None for OK."""
++    if line.startswith("OK"):
++        return None
++    msg = line[4:] if line.startswith("ERR ") else line
++    for pat, word in REDUCE:
++        m = re.match(pat, msg)
++        if m:
++            return (int(m.group(1)) if m.group(1) else None, word)
++    m = re.match(NAMED, msg)
++    return (int(m.group(1)) if m.group(1) else None, m.group(2)) if m else ("?", msg)
++
++
++class TestTable(unittest.TestCase):
++    longMessage = False
++
++    def test_g1_table(self):
++        for tag, what, text, want in TABLE:
++            with self.subTest(case=tag + " " + what):
++                data = text.encode()
++                sim, runner = run("simd", data), run("runner", data)
++                c_only = want is not None and want[0] == C_ONLY
++                expect = want[1] if c_only else want
++                self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
++                self.assertEqual(runner, "OK" if sim.startswith("OK") else sim,
++                                 "G1-runner: %s %s: runner %r, simd %r" % (tag, what, runner, sim))
++                if not c_only:
++                    model = M.scenario_check(text)
++                    self.assertEqual(model, expect, "G1-model: %s %s: model %r, expected %r" % (tag, what, model,
++                                                                                               expect))
++
++    def test_g1_every_word_and_rule_in_the_table(self):
++        words = {w[1] for _, _, _, w in TABLE if w is not None and w[0] != C_ONLY}
++        need = {"seed_out_of_range", "log_delay_out_of_range", "lidar_age_out_of_range", "too_many_overrides",
++                "duplicate_override", "v4_key_in_v5_file", "missing_lidar_age", "unpaired_bound", "bounds_reversed",
++                "missing_seed", "v5_key_in_v4_file"}
++        self.assertEqual(need - words, set(), "G1-words: the table has no row for %s" % sorted(need - words))
++
++
++class TestKeyLists(unittest.TestCase):
++    longMessage = False
++
++    def test_g2_lists(self):
++        def read(name):
++            with open(os.path.join(INCLUDE, name), encoding="utf-8") as f:
++                return f.read()
++        sim, rf = read("sim_scenario.h"), read("run_faults.h")
++
++        def names(text, var):
++            m = re.search(r"%s\[[A-Z_]+\] = \{(.*?)\};" % var, text, re.S)
++            return re.findall(r'"([^"]+)"', m.group(1)) if m else None
++
++        def enum(text, name, prefix):
++            m = re.search(r"enum %s \{(.*?)\};" % name, text, re.S)
++            return re.findall(r"\b%s_A_(\w+)" % prefix, m.group(1)) if m else None
++        self.assertIsNotNone(names(sim, "sim_allow_key_names"), "G2-names: sim_scenario.h has no sim_allow_key_names")
++        self.assertEqual(names(rf, "rf_allow_key_names"), names(sim, "sim_allow_key_names"),
++                         "G2-names: the runner's allowance keys differ from simd's")
++        self.assertEqual(enum(rf, "rf_allow_key", "RF"), enum(sim, "sim_allow_key", "SIM"),
++                         "G2-enum: the two allowance enums differ")
++        table = doc_keys()
++        self.assertEqual(list(M.ALLOW_KEYS), table, "G2-model: the model's ALLOW_KEYS %r, the document's %r" % (
++            M.ALLOW_KEYS, table))
++        self.assertEqual(names(sim, "sim_allow_key_names"), table, "G2-doc: simd's list differs from the document's")
++
++
++class TestCommitted(unittest.TestCase):
++    longMessage = False
++
++    def test_g3_committed_files_as_before(self):
++        files = subprocess.run(["git", "-C", REPO, "ls-files", "*.scn"], capture_output=True, text=True,
++                               timeout=60).stdout.split()
++        self.assertGreater(len(files), 30, "G3-count: only %d committed .scn files" % len(files))
++        v5, allowance, keys = 0, [], doc_keys()
++        for path in files:
++            with open(os.path.join(REPO, path), "rb") as f:
++                data = f.read()
++            text = data.decode("utf-8", "replace")
++            with self.subTest(file=path):
++                if any(re.search(r"^%s=" % k, text, re.M) for k in keys):
++                    allowance.append(path)
++                    continue
++                for name in ("simd", "runner"):
++                    new, old = run(name, data), run("old-" + name, data)
++                    self.assertEqual(new, old, "G3-same: %s: %s prints %r, before %r" % (path, name, new, old))
++                sim = run("simd", data)
++                if sim.startswith("OK"):
++                    self.assertIsNone(M.scenario_check(text), "G3-model: %s: simd takes it, the model does not: %r"
++                                      % (path, M.scenario_check(text)))
++                    v5 += " contract_version=5 " in sim
++        # Plan section 0 counted 19 committed contract-5 files and said none holds an allowance key. Two of them,
++        # S-02's E6 grammar scratch files (commit d2e41d9), hold seed and allowance bounds beside lidar_latency_ticks:
++        # simd refused both before T-11b (an unknown key, seed, line 13) and refuses both now by R374 item 1 (an
++        # allowance file holding lidar_latency_ticks, line 10). No committed run, fixture or identity uses them.
++        self.assertEqual(allowance, ["docs/evidence/S-02/scratch/e6_hunt.scn", "docs/evidence/S-02/scratch/e6_min.scn"],
++                         "G3-allowance: committed files with an allowance key: %r" % allowance)
++        for path in allowance:
++            with open(os.path.join(REPO, path), "rb") as f:
++                data = f.read()
++            with self.subTest(file=path):
++                want = ("ERR line 10: lidar_latency_ticks is v4-only; an allowance file gives lidar_age_min and "
++                        "lidar_age_max (v4_key_in_v5_file, OR3)")
++                self.assertEqual(run("old-simd", data), "ERR line 13: unknown key 'seed'",
++                                 "G3-allowance: %s: before, simd printed %r" % (path, run("old-simd", data)))
++                self.assertEqual(run("simd", data), want, "G3-allowance: %s: simd %r" % (path, run("simd", data)))
++                self.assertEqual(run("runner", data), want, "G3-allowance: %s: runner %r" % (path,
++                                                                                         run("runner", data)))
++                self.assertEqual(M.scenario_check(data.decode()), (10, "v4_key_in_v5_file"),
++                                 "G3-allowance: %s: model %r" % (path, M.scenario_check(data.decode())))
++        self.assertEqual(v5, 17, "G3-v5: %d committed contract-5 files without an allowance key taken, 17 expected"
++                         % v5)
++
++
++if __name__ == "__main__":
++    unittest.main()

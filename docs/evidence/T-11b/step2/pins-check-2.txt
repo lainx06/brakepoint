@@ -1,0 +1,57 @@
+T-11b record docs/evidence/T-11b/step2/pins-check-2.txt, 2026-12-06T20:09:18Z
+HEAD 433baa2d474810ace1965a15a76fef20a396dc96 branch plant-2d
+$ git status --porcelain -- (the inputs)
+ M target/include/run_faults.h
+ M target/include/sim_scenario.h
+ M tests/host/sim_model.py
+?? docs/evidence/T-11b/pins_check.py
+?? tests/host/test_t11b_grammar.py
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+c4d529f59902f41dcba03ca86a032fbabc01c0c192f38c0dd7eca514693fab0c  docs/evidence/T-11b/pins_check.py
+5c5caa4c22b1df2f7afc4725cd6d65040f7dfb926ed98480a387837dbce02d21  docs/evidence/T-11b/pins.py
+49a4c1b7c34f19c4d56c778d4364d0b28cea21ab814e5707da3769e419e95568  target/include/sim_scenario.h
+8b741386668396aba20c9b4660ebf885285fcca9a532b1b55c1ad235ba620eff  target/include/run_faults.h
+3a4da4bb8d710053f7f811ef5b470cac5bb51446676354c2e4add398cf97c48e  tests/host/sim_model.py
+6aefd383242a846645d10374e3fa3ac6d3cd36d06402ac0f31ec7b82b2fd7066  tests/host/test_t11b_grammar.py
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ python3 -I -B docs/evidence/T-11b/pins_check.py
+pins_check: BEFORE 481be7ff81b5; L pairs 530; P hunks 49
+docs/device-contract.md: pairs 145, same 143, grew in the addition 2, changed 0 (the document only appended to)
+docs/scenario-format.md: pairs 31, same 29, grew in the addition 2, changed 0 (the document only appended to)
+docs/trace-format.md: pairs 83, same 82, grew in the addition 1, changed 0 (the document only appended to)
+target/include/sim_scenario.h: pairs 30, same 30, grew in the addition 0, changed 0
+target/include/sim_core.h: pairs 75, same 75, grew in the addition 0, changed 0
+target/sim/simd.c: pairs 107, same 107, grew in the addition 0, changed 0
+target/include/run_faults.h: pairs 23, same 23, grew in the addition 0, changed 0
+tests/host/sim_model.py: pairs 36, same 36, grew in the addition 0, changed 0
+patch contexts: 49 hunks, found before 23, not found before 26 (pre-existing), lost now 0
+  not found before: docs/evidence/T-03a/mutants/m17.patch -446,7 +446,7: NOT FOUND
+  not found before: docs/evidence/T-04f/proposed-c-d.diff -158,6 +158,11: NOT FOUND
+  not found before: docs/evidence/T-16/step1/diffs/sim_core.h.diff -26,5 +26,5: NOT FOUND
+  not found before: docs/evidence/T-16/step1/diffs/sim_core.h.diff -79 +79: NOT FOUND
+  not found before: docs/evidence/T-16/step1/diffs/sim_core.h.diff -220 +220: NOT FOUND
+  not found before: docs/evidence/T-16/step1/diffs/sim_core.h.diff -554,2 +554,2: NOT FOUND
+  not found before: docs/evidence/T-16/stop1b/wip.patch -19,6 +19,16: NOT FOUND
+  not found before: docs/evidence/T-16/stop1b/wip.patch -62,6 +72,14: NOT FOUND
+  not found before: docs/evidence/T-16/stop1b/wip.patch -77,6 +95,20: NOT FOUND
+  not found before: docs/evidence/T-16/stop1b/wip.patch -171,6 +203,21: NOT FOUND
+  not found before: docs/evidence/T-16/stop1b/wip.patch -269,6 +316,330: NOT FOUND
+  not found before: docs/evidence/T-16/stop1b/wip.patch -340,6 +711,7: NOT FOUND
+  not found before: docs/evidence/T-16/stop1b/wip.patch -351,6 +723,7: NOT FOUND
+  not found before: docs/evidence/T-16/stop1b/wip.patch -399,6 +772,26: NOT FOUND
+  not found before: docs/evidence/T-16/stop1b/wip.patch -407,6 +800,7: NOT FOUND
+  not found before: docs/evidence/T-16/stop1b/wip.patch -791,9 +1185,37: NOT FOUND
+  not found before: docs/evidence/T-16/stop1b/wip.patch -801,17 +1223,17: NOT FOUND
+  not found before: docs/evidence/T-16/stop1b/wip.patch -826,6 +1248,9: NOT FOUND
+  not found before: docs/evidence/T-16/stop1b/wip.patch -901,6 +1326,11: NOT FOUND
+  not found before: docs/evidence/T-16/stop1b/wip.patch -910,6 +1340,14: NOT FOUND
+  not found before: docs/evidence/T-16/stop1b/wip.patch -924,7 +1362,7: NOT FOUND
+  not found before: docs/evidence/T-16/stop1b/wip.patch -932,13 +1370,23: NOT FOUND
+  not found before: docs/evidence/T-16/stop1b/wip.patch -15,6 +15,12: NOT FOUND
+  not found before: docs/evidence/T-16/stop1b/wip.patch -29,6 +35,10: NOT FOUND
+  not found before: docs/evidence/T-16/stop1b/wip.patch -45,6 +55,14: NOT FOUND
+  not found before: docs/evidence/T-16/stop1b/wip.patch -65,6 +83,20: NOT FOUND
+PINS=PASS
+exit=0

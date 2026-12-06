@@ -1,0 +1,23 @@
+suite run trial3: host_start=2026-12-06T20:10:34Z host_end=2026-12-06T20:23:20Z hero_end=2026-12-06T20:23:29Z
+  r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+  make on PATH first: /usr/bin/make
+  check rc=0
+  r305: kernel log lines 497, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0
+  hash list: 4 files OK, 0 not
+  host: Ran 1834 tests in 830.017s
+  host: FAILED (failures=4)
+  host: host-test: FAIL (4 failures, 0 errors)
+  host: host-test exit=2
+  host: result lines ending FAIL or ERROR: 4
+      test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='unknown-seed') ... FAIL
+      test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='unknown-log-delay-min') ... FAIL
+      test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='unknown-lidar-age-max') ... FAIL
+      test_table (test_t17_grammar.TestTable.test_table) (case='2d-seed-unknown') ... FAIL
+  hero: hero-test: nodejs v18.19.1
+  hero: hero-test: PASS (56 tests, 0 skipped)
+  hero: hero-test exit=0
+  0a974834cbb10635a1700ac9bf6ba90b84b418e1af356075ad1ade46d76eac4f  suite-trial3-host.txt  absolute-path lines 5, login-name words 5
+  04c6551557f3d6af04baf87f41072ebf34756989c6b06b289c24e2c2878107c8  suite-trial3-hero.txt  absolute-path lines 0, login-name words 0
+  301d54e205ea599cb8e081d8057a6fa6375c51b89059661858482721707fbca1  suite-trial3-times.txt  absolute-path lines 0, login-name words 0
+  5819e3df3319fadf17c7fc0d53274813cfd71012a35b1dd82c60be826ee12274  trial3-files.sha256  absolute-path lines 0, login-name words 0
+SUITE=FAIL

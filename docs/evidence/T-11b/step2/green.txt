@@ -1,0 +1,28 @@
+T-11b record docs/evidence/T-11b/step2/green.txt, 2026-12-06T19:50:38Z
+HEAD 6f33813d33af9d8f08790a00782f9cd28282500b branch plant-2d
+$ git status --porcelain -- (the inputs)
+ M target/include/run_faults.h
+ M target/include/sim_scenario.h
+ M tests/host/sim_model.py
+?? tests/host/test_t11b_grammar.py
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+6aefd383242a846645d10374e3fa3ac6d3cd36d06402ac0f31ec7b82b2fd7066  tests/host/test_t11b_grammar.py
+2ea51395501131e2fff14522f628103adae83d686bbd2dd1d2c677fcd34ca356  target/include/sim_scenario.h
+f1eb34de5a209fe5336e5b0fe09c3b7501296bcd45e8f9e6aa235dc1bb4728ad  target/include/run_faults.h
+3a4da4bb8d710053f7f811ef5b470cac5bb51446676354c2e4add398cf97c48e  tests/host/sim_model.py
+6d634490094233df4a64fd5b61b439d520f1966ff720fc71cdfd2f6bd0a159ac  tests/host/sim_host.c
+3661531630bb5b5e4aa2b73be35d38971254757d91ec5551dcabdd71d3b2bc35  tests/host/run_reader_host.c
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_grammar.py
+test_g3_committed_files_as_before (test_t11b_grammar.TestCommitted.test_g3_committed_files_as_before) ... ok
+test_g2_lists (test_t11b_grammar.TestKeyLists.test_g2_lists) ... ok
+test_g1_every_word_and_rule_in_the_table (test_t11b_grammar.TestTable.test_g1_every_word_and_rule_in_the_table) ... ok
+test_g1_table (test_t11b_grammar.TestTable.test_g1_table) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.788s
+
+OK
+exit=0
