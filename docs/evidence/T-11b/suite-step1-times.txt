@@ -1,0 +1,17 @@
+host_start=2026-12-06T19:34:51Z host_end=2026-12-06T19:48:38Z hero_end=2026-12-06T19:48:47Z
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+docs/evidence/T-11b/next-103.txt: OK
+docs/evidence/T-11b/record.py: OK
+docs/evidence/T-11b/doc_check.py: OK
+docs/evidence/T-11b/step1/a2-apply.txt: OK
+docs/evidence/T-11b/step1/a2-green.txt: OK
+docs/evidence/T-11b/step1/a2-planted.txt: OK
+docs/evidence/T-11b/step1/a2-red.txt: OK
+docs/evidence/T-11b/step1/doc-numstat.txt: OK
+docs/evidence/T-11b/step1/notes.md: OK
+docs/device-contract.md: OK
+docs/scenario-format.md: OK
+docs/trace-format.md: OK
+check rc=0
+r305: kernel log lines 495, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0

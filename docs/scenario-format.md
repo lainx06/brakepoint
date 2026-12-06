@@ -479,3 +479,71 @@ At y = 0, heading 0, every yaw rate 0, a point person at (p, 0) and no obstacle 
 - beam 16 has `c = 2^30` and `s = 0`, so `q = 0` and its hit distance is `p − x` when `p >= x`: the range
   `min(ceil((p − x) / 1000), 10000)`, 0 inside the footprint, and 10000 for a person behind the footprint: the true
   range of "Lidar"; the latency, the invalid reading and F6 are applied as there.
+## Allowance keys (T-11b; spec D7.3 (a), D7.4 (a), D7.7 (a), OR2, OR3, OR8-OR11, OR14; new in v5)
+A contract-5 file may hold the keys below. A file that holds any of them is an **allowance file**, and its run an
+allowance run (`docs/device-contract.md`, "Allowances"). Each key is new in v5 and is refused in a contract-4 file
+(OR8, `v5_key_in_v4_file`). Numbers have the form of "File format". A contract-5 file that holds none of them is read
+and run as "Keys new in v5" says, its `lidar_latency_ticks` and `log_latency_ticks` included: the rules OR2 and OR3
+below apply to allowance files.
+
+| Key | Allowed values | Meaning |
+|---|---|---|
+| `seed` | 0 .. 999999999 | the generator's seed (below); required when a pair of bounds below differs |
+| `log_delay_min` | 0 .. 100, with `log_delay_max` | the smallest delay, in ticks, the generator gives a log write |
+| `log_delay_max` | 0 .. 100, with `log_delay_min` | the largest; a fixed delay n is both bounds n |
+| `log_delay` | `<n>:<ticks>`: n 1 .. 999999999, ticks 0 .. 100 | write n's delay; may repeat |
+| `lidar_age_min` | 0 .. 50; required in an allowance file | the smallest age, in ticks, the generator gives a tick |
+| `lidar_age_max` | 0 .. 50; required in an allowance file | the largest; a fixed age L is both bounds L |
+| `lidar_age` | `<tick>:<age>`: tick 0 .. `ticks_total`, age 0 .. 50 | tick k's age before the monotone rule; repeats |
+
+- **Repeats (spec D7.7 (a)).** `log_delay` and `lidar_age` may each appear up to 256 times (`too_many_overrides` on
+  the 257th); every other key at most once. A repeated n, or a repeated tick, is refused (`duplicate_override`,
+  OR10); the lines may come in any order.
+- **Refused at the line.** A `seed` not a number: `seed_out_of_range`. A `log_delay_min`, `log_delay_max` or
+  `log_delay` value not of its form or out of its range: `log_delay_out_of_range`. The same for the three lidar keys:
+  `lidar_age_out_of_range` (OR11).
+- **Refused after the last line**, after every check of the sections above, in this order: `log_latency_ticks` or
+  `lidar_latency_ticks` in an allowance file (`v4_key_in_v5_file`, OR2, OR3); no lidar bound in it
+  (`missing_lidar_age`, OR3); one bound of a pair without the other (`unpaired_bound`, OR9); a minimum over its
+  maximum (`bounds_reversed`, OR9); a `lidar_age` tick over `ticks_total` (`lidar_age_out_of_range`, OR11); a pair
+  of bounds that differ with no `seed` (`missing_seed`).
+- **The generator (spec D7.3 (a), OR14).** SplitMix64 in unsigned 64-bit arithmetic (every sum and product mod 2^64):
+  `mix(z)` is `z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9; z = (z ^ (z >> 27)) * 0x94D049BB133111EB; return
+  z ^ (z >> 31)`. Stream 1 is the log delays and stream 2 the lidar ages. A stream's i-th value (i from 1) is
+  x_i = mix(stream × 2^32 + seed + i × 0x9E3779B97F4A7C15): SplitMix64's i-th output from the state
+  stream × 2^32 + seed. A value in lo .. hi is lo + (x_i mod (hi − lo + 1)). Its bias is small: for 101 values, 79 of
+  them have one preimage more than the other 22, out of about 1.8 × 10^17 each.
+- **Write n's delay d_n** (n from 1: the n-th write the log accepts): t when a line `log_delay=n:t` exists; else
+  `log_delay_min` when the bounds are equal; else stream 1's x_n drawn into `log_delay_min` .. `log_delay_max`; 0 when
+  the file has no log bounds (OR2: a file with no `log_delay` key delays no write).
+- **Tick k's age L_k** (k from 0): the raw age is a when a line `lidar_age=k:a` exists; else `lidar_age_min` when the
+  bounds are equal; else stream 2's x_(k+1) drawn into `lidar_age_min` .. `lidar_age_max`. L_0 is tick 0's raw age
+  and L_k = min(the raw age, L_(k−1) + 1): the applied age (spec D6.3 (a)), computed for every tick, F6's included.
+  A value depends only on the seed, its stream and its own n or k, so an override changes no other value.
+- **F5 (OR2).** An allowance run declares F5 when a write's delay can be 1 or more: `log_delay_max` of 1 or more, or
+  a `log_delay` line of 1 or more ticks. Its FAULT line is in `docs/trace-format.md`, "REJECT and the allowance
+  records".
+- **The SCENARIO line (spec D7.3 (a), D7.7 (a)).** An allowance file's line leaves out `lidar_latency_ticks` and
+  `log_latency_ticks` (the file has neither) and adds, after the F6, F7 and F8 keys and before the 2D keys, the
+  allowance keys the file holds, in this order: `seed`, `log_delay_min`, `log_delay_max`, each `log_delay` line in
+  file order, `lidar_age_min`, `lidar_age_max`, each `lidar_age` line in file order.
+
+An allowance file (the example of the generator's sample values; 1D, 600 ticks):
+```
+name=allow-example
+ticks_total=600
+robot_start_mm=0
+person_x_mm=5000
+person_appear_tick=none
+accel_mm_s2=1000
+brake_mm_s2=2000
+contract_version=5
+seed=42
+log_delay_min=0
+log_delay_max=20
+log_delay=3:100
+lidar_age_min=1
+lidar_age_max=8
+lidar_age=10:50
+```
+Its first delays d_1 .. d_6 are 12 17 100 12 0 1, and its applied ages L_0 .. L_11 are 1 2 3 4 5 6 7 5 6 5 6 5.

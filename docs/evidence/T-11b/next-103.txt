@@ -1,0 +1,24 @@
+number: 103
+date: 2026-12-06
+Card T-11b (docs/tasks/T-11b.md, with R373 and the plan ruling R374), and R375's step 4b (the Codex T-11-r1 triage,
+docs/evidence/T-11/triage-T-11-r1.md). Builder: Opus 5.5 / xhigh, a fresh session (compgen check first). HEAD is the
+owner's commit of R375 on plant-2d. This is a long session: the owner may be away until the step-5 stop. After a
+compaction, re-read this NEXT's copy, the card's rulings, R375 and the resume note before the next step (R339). R317
+item 3: copy this NEXT verbatim into docs/evidence/T-11b/next-103.txt in your next commit.
+1. Check `git branch --show-current` prints plant-2d, master is 2ac2596 and HEAD is the owner's R375 commit. Read R374
+   and R375.
+2. Do the plan's steps 1 to 4 ("Steps after the ruling") as R374 rules them, one commit each, by explicit path on
+   plant-2d, each red then green from a clean build, after `make host-test` and `make hero-test` exit 0 (R305; R311).
+3. Step 4b, R375's two accepted items, one commit, red then green: the runner's reader refuses every 2D key value rule
+   (T-17's G2-G13) with simd's reason and in simd's order (`test_t11_reader.py`'s R3 expectation moved, with R375 as
+   its reason); the runner's exit code is the first failure's, 9 only when the overflow is the only one, pinned by a
+   host test of both paths and one sentence in T-11b's addition to `docs/trace-format.md`.
+4. Then step 5 up to its stop for the owner: write in your hand-off message the owner's commands (a separate Ubuntu
+   terminal at the repository root: `. ~/qnx800/qnxsdp-env.sh`, `unset MAKEFLAGS`, `make target` and the build
+   script, each recorded), the one block file and its sha256 for the lead to list; hand off the last committed file and
+   wait. Do not touch target/ after step 5's commit.
+5. If any result differs from the plan (a C-model disagreement, a pinned literal lost, an identity no longer passing, a
+   test that cannot be made green without changing a ruled rule), commit what is done, write the facts to
+   docs/evidence/T-11b/stop-<step>.md, hand it off and stop.
+If the context nears full or the 23:40 warning comes, stop at the next committed point and hand off the last committed
+file (R218, R336).

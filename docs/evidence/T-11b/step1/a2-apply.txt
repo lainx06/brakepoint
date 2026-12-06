@@ -1,0 +1,17 @@
+T-11b record docs/evidence/T-11b/step1/a2-apply.txt, 2026-12-06T19:34:23Z
+HEAD 481be7ff81b5712f45710280608a606246419a49 branch plant-2d
+$ git status --porcelain -- (the inputs)
+?? docs/evidence/T-11b/doc_check.py
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+b35d9f5a191596e680e9e2822fab4a5949f6b4ff2b887ead49a9f666bedb149e  docs/evidence/T-11b/doc_check.py
+03dd078d7979b335541fe37dd70bf43b7fe4cb8b491bc411f6c3f64dfbcab7b5  docs/device-contract.md
+154c0a51bf73596fdf475c71dccef579ce56df36d56c7e57bb3614e566ca78ec  docs/scenario-format.md
+cbcfe77d63d30bae9dd9037aabfc19fa40c2c6657d204c9e88494465c6a232c0  docs/trace-format.md
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ python3 -I -B docs/evidence/T-11b/doc_check.py --apply
+applied docs/device-contract.md: 598 lines, sha256 533828af1548455e9206e9cab08e4729fa45b3c049a60ceef40591770092c169
+applied docs/scenario-format.md: 549 lines, sha256 f4f9f50eaa25ebb3b458f5f2185ab0e208dc0a60596aff1e3b990dbec2c87bac
+applied docs/trace-format.md: 703 lines, sha256 9d8274609458ed85e236970a61248e519966e7c0892999b05cd4681c0911f552
+exit=0

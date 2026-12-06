@@ -1,0 +1,26 @@
+T-11b record docs/evidence/T-11b/step1/a2-red.txt, 2026-12-06T19:34:22Z
+HEAD 481be7ff81b5712f45710280608a606246419a49 branch plant-2d
+$ git status --porcelain -- (the inputs)
+?? docs/evidence/T-11b/doc_check.py
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+b35d9f5a191596e680e9e2822fab4a5949f6b4ff2b887ead49a9f666bedb149e  docs/evidence/T-11b/doc_check.py
+03dd078d7979b335541fe37dd70bf43b7fe4cb8b491bc411f6c3f64dfbcab7b5  docs/device-contract.md
+154c0a51bf73596fdf475c71dccef579ce56df36d56c7e57bb3614e566ca78ec  docs/scenario-format.md
+cbcfe77d63d30bae9dd9037aabfc19fa40c2c6657d204c9e88494465c6a232c0  docs/trace-format.md
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ python3 -I -B docs/evidence/T-11b/doc_check.py
+A2: ruled text from docs/evidence/T-11b/plan.md at 4005f9789dc5; old documents at 4005f97; new documents from working tree
+docs/device-contract.md: ruled block 51 lines, sha256 fff413542574990f0ae896a8a8f9be664379dd44f26819f3dcf6930bd0af00a2; old 547 lines (equal at 481be7f); new sha256 03dd078d7979b335541fe37dd70bf43b7fe4cb8b491bc411f6c3f64dfbcab7b5
+  docs/device-contract.md: DIFFERENT (547 lines, 598 expected); first difference at line 548: got None, expected '## Allowances: per-reply log delays and per-tick lidar ages (T-11b; spec D6.2 (a), D6.3 (a), D6.10 (a); new in v5)'
+  ruled lines over 120 characters: none
+docs/scenario-format.md: ruled block 68 lines, sha256 6f1060af88e36d5c1281b59e1117009d1d9052526a264bdd80cb4aeb23a7ad50; old 481 lines (equal at 481be7f); new sha256 154c0a51bf73596fdf475c71dccef579ce56df36d56c7e57bb3614e566ca78ec
+  docs/scenario-format.md: DIFFERENT (481 lines, 549 expected); first difference at line 482: got None, expected '## Allowance keys (T-11b; spec D7.3 (a), D7.4 (a), D7.7 (a), OR2, OR3, OR8-OR11, OR14; new in v5)'
+  ruled lines over 120 characters: none
+docs/trace-format.md: ruled block 36 lines, sha256 92d4030799dcdee69d8e7427553e6fd5a408db25023b2a2cf24cf62cb63e8625; old 667 lines (equal at 481be7f); new sha256 cbcfe77d63d30bae9dd9037aabfc19fa40c2c6657d204c9e88494465c6a232c0
+  docs/trace-format.md: DIFFERENT (667 lines, 703 expected); first difference at line 668: got None, expected '## REJECT and the allowance records (T-11b; spec D3.3, D3.4, D8.4 (a)-D8.7 (a); new in v5)'
+  ruled lines over 120 characters: none
+  map: heading '### The allowance map' missing
+A2=FAIL
+exit=0

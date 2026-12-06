@@ -545,3 +545,54 @@ trace. It is not guarded by the security policy, like the lidar.
 - simd records P on its LAUNCH line (`prefix=`), and the runner on its RUN line (`prefix=`).
 - The lab's security policy names the default prefix's paths only. Under the enforcing policy simd cannot attach
   under another prefix until the policy names it (a later card, with spec D9.1's `/dev/lab`).
+## Allowances: per-reply log delays and per-tick lidar ages (T-11b; spec D6.2 (a), D6.3 (a), D6.10 (a); new in v5)
+- **Allowance runs.** A contract-5 run whose scenario holds an allowance key (`seed`, `log_delay_min`,
+  `log_delay_max`, `log_delay`, `lidar_age_min`, `lidar_age_max` or `lidar_age`; `docs/scenario-format.md`,
+  "Allowance keys") is an allowance run. In it the two clauses below take the place of the one delay of "Log" and the
+  one latency of "Lidar"; every other rule of a contract-5 run is kept. A contract-5 run with no allowance key, and
+  every contract-4 run, keeps one delay and one latency per run. New in v5.
+- **Each log reply's delay (spec D6.2 (a)).** The n-th write the log accepts in the run (n from 1; every connection,
+  in the order simd accepts them) is replied at the start of tick a + d_n, where a is the tick it was accepted in and
+  d_n, 0 .. 100 ticks, is the scenario's delay for write n. A refused write (`EAGAIN`, `EINVAL`, `EMSGSIZE`) is not
+  accepted and takes no n. Replies to writes that wait at once may come in any order. Kept from "Log": at most 32
+  writes wait at once and the 33rd gets `EAGAIN`; `EINTR` on an unblock; `EBADF` on a close; `EIO` at the run's end;
+  a 0-byte write gets `EINVAL` or 0. New in v5.
+- **Each tick's lidar age (spec D6.3 (a)).** The reading reported during tick k is the measurement of tick k − L_k,
+  where L_k, 0 .. 50 ticks, is the scenario's age for tick k after the monotone rule: L_0 is tick 0's age, and
+  L_k = min(the age for tick k, L_(k−1) + 1). So `measured_tick` never goes backwards. While k < L_k there is no
+  measurement yet: `valid` 0, `measured_tick` 0 and `range_mm` 10000, as "Lidar" says before tick L; once valid, a
+  reading is never invalid again but under F6. Every read during one tick returns the same reading, and the scan
+  reports the scan of the same tick k − L_k. An age over 50 is not an allowance: only F6 makes one. New in v5.
+- **The version-3 status (spec D6.8 (d)).** In an allowance run `age_max_ticks` is the largest age the scenario can
+  give a tick: the larger of `lidar_age_max` and the largest `lidar_age` override. New in v5.
+- **Refused messages (spec D8.5 (a)).** simd records each message it refuses for its content or size on a REJECT
+  line (`docs/trace-format.md`, "REJECT and the allowance records"); the reply a client gets is the one this
+  document gives, unchanged. New in v5.
+
+### The allowance map (spec D6.10 (a); new in v5)
+Each row of `docs/evidence/S-01/allowances.md` and the clause of this document that states it in version 5. "Kept":
+version 4's clause, kept word for word (spec D6.1 (a)).
+
+| Row | Allowance | Version 5 |
+|---|---|---|
+| A1 | the lidar reading's age, 0 .. 50 ticks | per tick and monotone: "Allowances", "Each tick's lidar age" |
+| A2 | no measurement before tick L | kept while k < L_k: "Each tick's lidar age"; later only under F6 |
+| A3 | range rounded up; 0 inside the footprint; 10000 else | kept: "Lidar: `/dev/sim/lidar`"; per beam: "Scan" |
+| A4 | a read never blocks; one reading per tick | kept: "Each tick's lidar age"; only F6 variant b holds a read |
+| A5 | a log write waits 0 .. 100 ticks | per reply: "Allowances", "Each log reply's delay" |
+| A6 | the 33rd waiting write gets `EAGAIN` | kept: "Log: `/dev/sim/log`"; "Each log reply's delay" |
+| A7 | a waiting write may end `EINTR` | kept: "Log: `/dev/sim/log`"; "Each log reply's delay" |
+| A8 | a waiting write may end `EBADF` | kept: "Log: `/dev/sim/log`"; "Each log reply's delay" |
+| A9 | a write still waiting at the end gets `EIO` | kept: "Log: `/dev/sim/log`"; "Each log reply's delay" |
+| A10 | a 0-byte write gets `EINVAL` or 0 | kept: "Log: `/dev/sim/log`"; "Each log reply's delay" |
+| A11 | a late tick stretches simulation time | not an allowance (D6.10): the timing gate's; "Ticks" kept |
+| A12 | the lease's wall length varies inside one tick | kept: "Lease and command expiry" |
+| A13 | a second writer gets `EBUSY` | kept: "Single writer" |
+| A14 | a write open refused `EPERM` under the policy | kept: "Security policy (F4, version 4)" |
+| A15 | DISCONNECTED late with a shared fd | kept: "Known limitation: `dup()` and `fork()` (R3)" |
+| A16 | the events ring keeps the newest 64 | kept: "Events devctl (R4)"; "Events version 3" |
+| A17 | replay mode refuses write opens | not an allowance (D6.10): a replay has no controller |
+| A18 | the plant brakes at 10 .. 20000 mm/s² | range kept; the status tells it: "Status version 3" |
+| A19 | the plant speeds up at 10 .. 20000 mm/s² | as A18 |
+| A20 | where and when the person appears | not an allowance (D6.10): a world parameter of the scenario |
+| A21 | contact may overlap by one tick's travel | not an allowance (D6.10): a plant fact for the checker |

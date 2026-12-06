@@ -1,0 +1,20 @@
+T-11b record docs/evidence/T-11b/step1/doc-numstat.txt, 2026-12-06T19:34:23Z
+HEAD 481be7ff81b5712f45710280608a606246419a49 branch plant-2d
+$ git status --porcelain -- (the inputs)
+ M docs/device-contract.md
+ M docs/scenario-format.md
+ M docs/trace-format.md
+?? docs/evidence/T-11b/doc_check.py
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+b35d9f5a191596e680e9e2822fab4a5949f6b4ff2b887ead49a9f666bedb149e  docs/evidence/T-11b/doc_check.py
+533828af1548455e9206e9cab08e4729fa45b3c049a60ceef40591770092c169  docs/device-contract.md
+f4f9f50eaa25ebb3b458f5f2185ab0e208dc0a60596aff1e3b990dbec2c87bac  docs/scenario-format.md
+9d8274609458ed85e236970a61248e519966e7c0892999b05cd4681c0911f552  docs/trace-format.md
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ git diff --numstat 4005f97 -- docs/device-contract.md docs/scenario-format.md docs/trace-format.md
+51	0	docs/device-contract.md
+68	0	docs/scenario-format.md
+36	0	docs/trace-format.md
+exit=0

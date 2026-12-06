@@ -1,0 +1,21 @@
+T-11b record docs/evidence/T-11b/step1/a2-planted.txt, 2026-12-06T19:34:23Z
+HEAD 481be7ff81b5712f45710280608a606246419a49 branch plant-2d
+$ git status --porcelain -- (the inputs)
+?? docs/evidence/T-11b/doc_check.py
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+b35d9f5a191596e680e9e2822fab4a5949f6b4ff2b887ead49a9f666bedb149e  docs/evidence/T-11b/doc_check.py
+03dd078d7979b335541fe37dd70bf43b7fe4cb8b491bc411f6c3f64dfbcab7b5  docs/device-contract.md
+154c0a51bf73596fdf475c71dccef579ce56df36d56c7e57bb3614e566ca78ec  docs/scenario-format.md
+cbcfe77d63d30bae9dd9037aabfc19fa40c2c6657d204c9e88494465c6a232c0  docs/trace-format.md
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ python3 -I -B docs/evidence/T-11b/doc_check.py --planted
+planted word: A2=FAIL, its reason found: caught
+planted old-line: A2=FAIL, its reason found: caught
+planted row: A2=FAIL, its reason found: caught
+planted clause: A2=FAIL, its reason found: caught
+planted width: A2=FAIL, its reason found: caught
+unplanted expected documents: A2=PASS
+PLANTED=PASS
+exit=0

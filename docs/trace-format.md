@@ -665,3 +665,39 @@ measures them, T-11): a 2D run keeps 296 more bytes of record memory per tick (t
 for 60000 ticks) and prints a TRACE line of about 300 characters (330 at most with a 13-digit `wall_ns`). simd
 refuses a 2D run whose record memory it cannot allocate as it refuses a 1D one (`simd: out of memory for the trace`,
 exit 1, before any device is attached). A 1D run allocates and prints as before.
+## REJECT and the allowance records (T-11b; spec D3.3, D3.4, D8.4 (a)-D8.7 (a); new in v5)
+Lines new in a section of the T-07 form (and the 2D form), each new in v5:
+```
+REJECT <tick> pid=<n> device=<motor|log|lidar|scan> reason=<word> seq=<n> bytes=<n>
+FAULT 0 F5 delay_max=<n>
+```
+- **REJECT** (spec D8.5 (a), D3.4): one line for each message a device refuses for its content or size during ticks
+  0 .. `ticks_total`, printed among its tick's events in the order they happened. Recorded evidence only: it is not
+  accept-log input (the parser refuses it), no plant rule reads it, and a replay (which has no clients) has none.
+- `pid`: the kernel's client pid of the message, as on CLIENT. `seq`: for the motor, the `seq` its REJECT event
+  records ("Events devctl": 0 for `SIZE` and `EXPIRED`); 0 for the other devices. `bytes`: the write's size, or the
+  size the read asked for.
+- `reason`, by device: motor `SIZE`, `MAGIC`, `VERSION`, `VELOCITY`, `SEQ`, `EXPIRED` or `YAW` (the command's reason,
+  "Validation order and error codes"); log `SIZE` (over 256 bytes, `EMSGSIZE`) or `EMPTY` (0 bytes, `EINVAL`, when the
+  write reaches simd); lidar and scan `SHORT` (a read smaller than the reading, `EMSGSIZE`). No other refusal is a
+  REJECT: `EAGAIN`, `EBADF`, `EBUSY`, `EPERM` (DENIED records a policy's), `ENOTTY` and `ENOSYS` refuse no content,
+  and `/dev/sim/ctl`, the lab's own device, has no REJECT.
+- **Buffer** (spec D8.6 (a)): REJECT records have their own buffer of 4096; SUMMARY's `reject_total` counts every
+  refusal of ticks 0 .. `ticks_total`. Past the first 4096 a refusal is counted and not kept, and `lost` and
+  `complete` do not change.
+- **SUMMARY** in this form carries `reject_total=<n>` between `max_lateness_ns` and `lost` (0 in a replay).
+- **F5 in an allowance run** (`docs/scenario-format.md`, "Allowance keys"; OR2): `delay_max` is the largest delay the
+  scenario can give a write (the larger of `log_delay_max` and the largest `log_delay` override), at least 1. A run
+  that is not an allowance run keeps `FAULT 0 F5 log_latency_ticks=<n>`.
+- **The SCENARIO line** of an allowance file carries the allowance keys and leaves out `lidar_latency_ticks` and
+  `log_latency_ticks` (`docs/scenario-format.md`, "Allowance keys").
+- **Each value used, from the records** (spec D8.4 (a): simd writes no compliance verdict). The scenario file alone
+  gives every d_n and L_k. The section's LOG lines, in file order, are writes 1, 2, ...: for `replied` and `lost`,
+  `done_tick − tick` is d_n; for `unblocked` and `closed`, `tick <= done_tick < tick + d_n`; for `end`,
+  `tick + d_n > ticks_total`. TRACE k, outside F6: with `rep_valid` 1, `tick − rep_tick` is L_k; with `rep_valid` 0,
+  k < L_k; during F6 it holds F6's reading. A value no record shows (a write n after the last LOG line) is unused.
+  A section with `lost` above 0 shows only part of them.
+- **Determinism** (the addition to the claim above, spec D8.5 (a)): REJECT lines join DENIED and CLIENT, and SUMMARY's
+  `reject_total` joins the fields that may differ (a replay has no clients).
+- The readers learn these lines in T-12 and refuse them until then (spec D8.7 (a)).
+- **Cost:** 4096 records of 32 bytes (128 KiB) beside the other buffers; about 70 bytes of serial log per REJECT line.
