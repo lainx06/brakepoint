@@ -1,0 +1,20 @@
+T-11b record docs/evidence/T-11b/step4b/compile-try.txt, 2026-12-07T19:34:27Z
+HEAD d6abf830ab4156c400d26450d726fda26d825ead branch plant-2d
+$ git status --porcelain -- (the inputs)
+ M target/include/run_faults.h
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+7c5ebb67a22f4d361e494432203093898fbdf9a2838eb5bcc302b07b61383fed  docs/evidence/T-11b/step4/compile-try.sh
+34a9c8755b1d001bb053acf7104a5b59c945ec1d37cc5b39752d17e490c1ad7c  target/include/run_faults.h
+16b0da88e0783c72fa1099c24eb5ca965be56541b229e4b40a6f55b3aff7e538  target/runner/runner.c
+f586c0ef80480ba897c0214a3e5e7f2e5bb8260a52ff1d93e197a04376304b5e  target/runner/ham_setup.c
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ bash --norc docs/evidence/T-11b/step4/compile-try.sh target/runner/runner.c target/runner/ham_setup.c
+compile-try: ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0
+compile-try: target/runner/runner.c sha256 16b0da88e0783c72fa1099c24eb5ca965be56541b229e4b40a6f55b3aff7e538
+compile-try: target/runner/runner.c exit=0
+compile-try: target/runner/ham_setup.c sha256 f586c0ef80480ba897c0214a3e5e7f2e5bb8260a52ff1d93e197a04376304b5e
+compile-try: target/runner/ham_setup.c exit=0
+compile-try: overall=OK
+exit=0

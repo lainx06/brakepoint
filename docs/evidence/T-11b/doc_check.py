@@ -24,7 +24,13 @@ it. Last line A2=PASS when all three are SAME, no ruled line is over 120 and the
 --apply writes the expected documents, refusing unless each working file equals OLD_AT's.
 --planted checks planted copies under build/t11b/a2/planted/ (a word changed in an added line; an old line changed; a
 row of the map dropped from the ruled text and the document both; a quoted clause renamed in both; a ruled line of
-121 characters in both) and prints PLANTED=PASS when each gives A2=FAIL for its own reason (CLAUDE.md, T-01 M5).
+121 characters in both; T-11b step 4b: a word changed in R375's lines, and R375's lines dropped) and prints
+PLANTED=PASS when each gives A2=FAIL for its own reason (CLAUDE.md, T-01 M5).
+T-11b step 4b (R375 T11-02, "one sentence states the order in docs/trace-format.md's runner section's T-11b
+addition"; NEXT 105 item 3): R375_LINES holds that sentence's lines, which the builder wrote (the ruling gives the
+content, not the words). The expected docs/trace-format.md is the old one, the ruled block, then R375_LINES' lines,
+each once and unchanged; a document holding the ruled block alone (any commit before step 4b's) is now DIFFERENT.
+Step 1's records were made with the script before this change; their sha256 of it names that version.
 Exit 0 when it ran (the verdict is the last line), 2 on a usage or input fault."""
 
 import hashlib
@@ -43,6 +49,11 @@ DOCS = (("2.1", "docs/device-contract.md"), ("2.2", "docs/scenario-format.md"), 
 CONTRACT = "docs/device-contract.md"
 EXCLUDED = ("A11", "A17", "A20", "A21")
 OUT = os.path.join(REPO, "build", "t11b", "a2")
+R375_LINES = {"docs/trace-format.md": ("R375 T11-02, NEXT 105 item 3", (
+    "- **The runner's exit code** (R375, T11-02): it is the first failure's, and 9 only when the overflow is the only "
+    "one;",
+    "  a run whose HAM attach failed (8) or whose simd failed (4) keeps that code, and its EXIT line still shows",
+    "  `restarted_pid=overflow`."))}
 
 
 def git(*args):
@@ -128,20 +139,26 @@ def check(news, plan_text=None, label="working tree"):
             raise SystemExit("doc_check: %s differs between %s and %s" % (doc, OLD_AT, LATER))
         block = ruled_block(plan_text, num, doc)
         old = lines_of(old_text, "%s at %s" % (doc, OLD_AT))
-        want = old + block
+        later = list(R375_LINES[doc][1]) if doc in R375_LINES else []
+        want = old + block + later
         new = lines_of(news[doc], "%s (%s)" % (doc, label))
         print("%s: ruled block %d lines, sha256 %s; old %d lines (equal at %s); new sha256 %s" % (
             doc, len(block), hashlib.sha256("".join(l + "\n" for l in block).encode()).hexdigest(), len(old),
             LATER, hashlib.sha256(news[doc].encode()).hexdigest()))
+        if later:
+            print("  %s: then %d lines of %s, sha256 %s" % (doc, len(later), R375_LINES[doc][0], hashlib.sha256(
+                "".join(l + "\n" for l in later).encode()).hexdigest()))
         if new == want:
-            print("  %s: SAME (%d lines; the %d ruled lines after line %d)" % (doc, len(new), len(block), len(old)))
+            print("  %s: SAME (%d lines; the %d ruled lines after line %d%s)" % (
+                doc, len(new), len(block), len(old),
+                ", then %d of %s" % (len(later), R375_LINES[doc][0]) if later else ""))
         else:
             first = next((i for i in range(min(len(new), len(want))) if new[i] != want[i]), min(len(new), len(want)))
             print("  %s: DIFFERENT (%d lines, %d expected); first difference at line %d: got %r, expected %r" % (
                 doc, len(new), len(want), first + 1, new[first] if first < len(new) else None,
                 want[first] if first < len(want) else None))
             ok = False
-        over = [(i + 1, len(l)) for i, l in enumerate(block) if len(l) > WIDTH]
+        over = [(i + 1, len(l)) for i, l in enumerate(block + later) if len(l) > WIDTH]
         print("  ruled lines over %d characters: %s" % (WIDTH, over or "none"))
         ok = ok and not over
     mok, msgs = map_check(lines_of(news[CONTRACT], CONTRACT))
@@ -161,7 +178,8 @@ def expected_texts(plan_text):
     out = {}
     for num, doc in DOCS:
         old = lines_of(git("show", "%s:%s" % (OLD_AT, doc)), doc)
-        out[doc] = "".join(l + "\n" for l in old + ruled_block(plan_text, num, doc))
+        later = list(R375_LINES[doc][1]) if doc in R375_LINES else []
+        out[doc] = "".join(l + "\n" for l in old + ruled_block(plan_text, num, doc) + later)
     return out
 
 
@@ -192,6 +210,7 @@ def planted():
     assert good[c].count(word) == 1 and good[c].count(old_line) == 1 and good[c].count(row) == 1
     assert good[c].count(clause) == 1 and good[t].count(heading) == 1 and plan_text.count(row) == 1
     assert plan_text.count(clause) == 1 and plan_text.count(heading) == 1
+    assert good[t].count("keeps that code") == 1 and good[t].endswith("".join(l + "\n" for l in R375_LINES[t][1]))
 
     def with_doc(doc, text):
         d = dict(good)
@@ -207,6 +226,10 @@ def planted():
          plan_text.replace(clause, "kept: \"Single writers\" |", 1), "A13 quotes clause 'Single writers', not found"),
         ("width", with_doc(t, good[t].replace(heading, long_line + "\n" + heading, 1)),
          plan_text.replace(heading, long_line + "\n" + heading, 1), "ruled lines over 120 characters: [("),
+        ("r375-word", with_doc(t, good[t].replace("keeps that code", "keeps its code", 1)), None,
+         "docs/trace-format.md: DIFFERENT"),
+        ("r375-dropped", with_doc(t, good[t].replace("".join(l + "\n" for l in R375_LINES[t][1]), "", 1)), None,
+         "docs/trace-format.md: DIFFERENT"),
     )
     d = os.path.join(OUT, "planted")
     os.makedirs(d, exist_ok=True)

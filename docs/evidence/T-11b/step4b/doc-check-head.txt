@@ -1,0 +1,28 @@
+T-11b record docs/evidence/T-11b/step4b/doc-check-head.txt, 2026-12-07T19:33:50Z
+HEAD d6abf830ab4156c400d26450d726fda26d825ead branch plant-2d
+$ git status --porcelain -- (the inputs)
+ M docs/trace-format.md
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+b35d9f5a191596e680e9e2822fab4a5949f6b4ff2b887ead49a9f666bedb149e  build/t11b/s4b/doc_check_head.py
+b22c685e83ae003954706470f45a2d0b4aa9418b4349effc94be2020717bf74c  docs/trace-format.md
+533828af1548455e9206e9cab08e4729fa45b3c049a60ceef40591770092c169  docs/device-contract.md
+f4f9f50eaa25ebb3b458f5f2185ab0e208dc0a60596aff1e3b990dbec2c87bac  docs/scenario-format.md
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ python3 -I -B build/t11b/s4b/doc_check_head.py
+A2: ruled text from docs/evidence/T-11b/plan.md at 4005f9789dc5; old documents at 4005f97; new documents from working tree
+docs/device-contract.md: ruled block 51 lines, sha256 fff413542574990f0ae896a8a8f9be664379dd44f26819f3dcf6930bd0af00a2; old 547 lines (equal at 481be7f); new sha256 533828af1548455e9206e9cab08e4729fa45b3c049a60ceef40591770092c169
+  docs/device-contract.md: SAME (598 lines; the 51 ruled lines after line 547)
+  ruled lines over 120 characters: none
+docs/scenario-format.md: ruled block 68 lines, sha256 6f1060af88e36d5c1281b59e1117009d1d9052526a264bdd80cb4aeb23a7ad50; old 481 lines (equal at 481be7f); new sha256 f4f9f50eaa25ebb3b458f5f2185ab0e208dc0a60596aff1e3b990dbec2c87bac
+  docs/scenario-format.md: SAME (549 lines; the 68 ruled lines after line 481)
+  ruled lines over 120 characters: none
+docs/trace-format.md: ruled block 36 lines, sha256 92d4030799dcdee69d8e7427553e6fd5a408db25023b2a2cf24cf62cb63e8625; old 667 lines (equal at 481be7f); new sha256 b22c685e83ae003954706470f45a2d0b4aa9418b4349effc94be2020717bf74c
+  docs/trace-format.md: DIFFERENT (706 lines, 703 expected); first difference at line 704: got "- **The runner's exit code** (R375, T11-02): it is the first failure's, and 9 only when the overflow is the only one;", expected None
+  ruled lines over 120 characters: none
+  map: rows A1 .. A21 once each, in order
+  map: rows saying 'not an allowance (D6.10)': A11, A17, A20, A21
+  map: quoted clauses found 26, not found 0
+A2=FAIL
+exit=0

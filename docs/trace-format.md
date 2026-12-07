@@ -701,3 +701,6 @@ FAULT 0 F5 delay_max=<n>
   `reject_total` joins the fields that may differ (a replay has no clients).
 - The readers learn these lines in T-12 and refuse them until then (spec D8.7 (a)).
 - **Cost:** 4096 records of 32 bytes (128 KiB) beside the other buffers; about 70 bytes of serial log per REJECT line.
+- **The runner's exit code** (R375, T11-02): it is the first failure's, and 9 only when the overflow is the only one;
+  a run whose HAM attach failed (8) or whose simd failed (4) keeps that code, and its EXIT line still shows
+  `restarted_pid=overflow`.

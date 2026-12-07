@@ -1,0 +1,173 @@
+T-11b record docs/evidence/T-11b/step4b/mutants.txt, 2026-12-07T19:34:15Z
+HEAD d6abf830ab4156c400d26450d726fda26d825ead branch plant-2d
+$ git status --porcelain -- (the inputs)
+ M docs/trace-format.md
+ M target/include/run_faults.h
+ M tests/host/test_t11_reader.py
+?? docs/evidence/T-11b/step4b/mutants.py
+?? tests/host/test_t11b_exit_order.py
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+e816619ff9589abba0c93505013862f574183cc1f01fcf8b6635faaa7e360a94  docs/evidence/T-11b/step4b/mutants.py
+34a9c8755b1d001bb053acf7104a5b59c945ec1d37cc5b39752d17e490c1ad7c  target/include/run_faults.h
+16b0da88e0783c72fa1099c24eb5ca965be56541b229e4b40a6f55b3aff7e538  target/runner/runner.c
+b22c685e83ae003954706470f45a2d0b4aa9418b4349effc94be2020717bf74c  docs/trace-format.md
+9592af84ab18223809bf1c0e3b0426a30a98cf86fed8332d451d0396044d53b7  tests/host/test_t11_reader.py
+eeddc6c87537c73a830d1b2deaaf5595ea82ff3b4b3d4caaf054c7ab3d83eeb0  tests/host/test_t11b_exit_order.py
+c42dc477b4e0ff09305bc3d1432ecf79858a251ee465a2dddab815c546403b97  tests/host/test_t07b_runner_report.py
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ python3 -I -B docs/evidence/T-11b/step4b/mutants.py
+mutants: working tree target/include/run_faults.h sha256 34a9c8755b1d001bb053acf7104a5b59c945ec1d37cc5b39752d17e490c1ad7c
+mutants: working tree target/runner/runner.c sha256 16b0da88e0783c72fa1099c24eb5ca965be56541b229e4b40a6f55b3aff7e538
+mutants: working tree docs/trace-format.md sha256 b22c685e83ae003954706470f45a2d0b4aa9418b4349effc94be2020717bf74c
+control: the unmutated copy, every named test
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_reader.py -k TestSameReason.test_r2_valid_files_accepted
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_reader.py -k TestSameReason.test_r6_each_2d_value_rule_same_reason
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_reader.py -k TestSameReason.test_r7_two_faults_same_first_reason
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_reader.py -k TestSameReason.test_r8_seeded_2d_lines
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_exit_order.py -k TestExitOrder.test_x1_attach_failure_jumps_before_the_measure
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_exit_order.py -k TestExitOrder.test_x2_later_codes_only_when_rc_is_0
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_exit_order.py -k TestExitOrder.test_x3_both_paths_run
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_exit_order.py -k TestExitOrder.test_x4_the_document_states_the_order
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+control: ok
+m-g2-count (a 17th obstacle accepted (the count test > 16)): target/include/run_faults.h sha256 ee4383fa79b708e61403a240880bb91336c86bfc96b4cc09774e07fa396fb0df
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_reader.py -k TestSameReason.test_r6_each_2d_value_rule_same_reason
+    exit 1, ran 1, not ok, FAIL blocks 2, ERROR blocks 0
+    first FAIL message: R6: G2 a 17th obstacle: runner 'OK', simd "ERR line 30: obstacle='33000,50000,34000,50000,34000,51000,3300' is a 17th obstacle; a file has at most 16 (too_many_obstacles, D1.12)"
+    FAIL tags: ?; with the named tag 'R6: ': 2
+m-g2-count: CAUGHT by test_t11_reader TestSameReason.test_r6_each_2d_value_rule_same_reason R6
+m-g2-order (the obstacle count read after the numbers (a malformed 17th: obstacle_out_of_range)): target/include/run_faults.h sha256 09660b9a300c55f18fc5b1a7fb0f64326dbc567675e49285d1a164729926f11e
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_reader.py -k TestSameReason.test_r6_each_2d_value_rule_same_reason
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: R6: G2 a 17th obstacle, malformed: runner "ERR line 30: obstacle='1' is not 6 to 12 numbers 0 .. 100000, an even count (obstacle_out_of_range, D1.12)", simd "ERR line 30: obstacle='1' is a 17th obstac
+    FAIL tags: ?; with the named tag 'R6: ': 1
+m-g2-order: CAUGHT by test_t11_reader TestSameReason.test_r6_each_2d_value_rule_same_reason R6
+m-pos-max (positions up to 100001): target/include/run_faults.h sha256 672b5a7546f73f19039909f8db4e7832d11c3ce163a25fab1312ff1919d690aa
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_reader.py -k TestSameReason.test_r6_each_2d_value_rule_same_reason
+    exit 1, ran 1, not ok, FAIL blocks 3, ERROR blocks 0
+    first FAIL message: R6: G3 robot_start_y_mm=100001: runner 'OK', simd "ERR line 10: robot_start_y_mm='100001' is not a number 0 .. 100000 (position_out_of_range, D1.4)"
+    FAIL tags: ?; with the named tag 'R6: ': 3
+m-pos-max: CAUGHT by test_t11_reader TestSameReason.test_r6_each_2d_value_rule_same_reason R6
+m-heading (a heading up to 360000): target/include/run_faults.h sha256 5e3b45948c55c194b9a41a4d1be0a0c4b0be59497dda692f5d3c4df314c37d9d
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_reader.py -k TestSameReason.test_r6_each_2d_value_rule_same_reason
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: R6: G4 robot_heading_mdeg=360000: runner 'OK', simd "ERR line 11: robot_heading_mdeg='360000' is not a number 0 .. 359999 (heading_out_of_range, D7.1)"
+    FAIL tags: ?; with the named tag 'R6: ': 1
+m-heading: CAUGHT by test_t11_reader TestSameReason.test_r6_each_2d_value_rule_same_reason R6
+m-radius (the radius read against the position limit): target/include/run_faults.h sha256 6551f4eea8f2653325fc1ab8376738850cbbf83255e858770714a247f5e2fb9b
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_reader.py -k TestSameReason.test_r6_each_2d_value_rule_same_reason
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: R6: G5 person_radius_mm=1001: runner 'OK', simd "ERR line 14: person_radius_mm='1001' is not a number 0 .. 1000 (radius_out_of_range, D1.12)"
+    FAIL tags: ?; with the named tag 'R6: ': 1
+m-radius: CAUGHT by test_t11_reader TestSameReason.test_r6_each_2d_value_rule_same_reason R6
+m-yaw-step (yaw_accel_mrad_s2 without the multiple of 100): target/include/run_faults.h sha256 5c264f79e50ee140ac7241e7d808aa935483058d9956123e06268bd77c076ead
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_reader.py -k TestSameReason.test_r6_each_2d_value_rule_same_reason
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: R6: G6 yaw_accel_mrad_s2=150: runner 'OK', simd "ERR line 14: yaw_accel_mrad_s2='150' is not a multiple of 100 in 100 .. 20000 (yaw_accel_out_of_range, D1.11)"
+    FAIL tags: ?; with the named tag 'R6: ': 1
+m-yaw-step: CAUGHT by test_t11_reader TestSameReason.test_r6_each_2d_value_rule_same_reason R6
+m-yaw-min (yaw_accel_mrad_s2 from 0): target/include/run_faults.h sha256 f0d0c1a648566265f1b98de8ed555739544dde8594389d40b1a5d570925ec969
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_reader.py -k TestSameReason.test_r6_each_2d_value_rule_same_reason
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: R6: G6 yaw_accel_mrad_s2=0: runner 'OK', simd "ERR line 14: yaw_accel_mrad_s2='0' is not a multiple of 100 in 100 .. 20000 (yaw_accel_out_of_range, D1.11)"
+    FAIL tags: ?; with the named tag 'R6: ': 1
+m-yaw-min: CAUGHT by test_t11_reader TestSameReason.test_r6_each_2d_value_rule_same_reason R6
+m-g7-even (an odd count of obstacle numbers accepted): target/include/run_faults.h sha256 c47990b13891b57d7c9a7c543b78afea076456f3cb7c7feb63693071559f8ba0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_reader.py -k TestSameReason.test_r6_each_2d_value_rule_same_reason
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: R6: G7 four vertices and a half: runner 'OK', simd "ERR line 14: obstacle='0,0,10,0,10,10,0,10,5' is not 6 to 12 numbers 0 .. 100000, an even count (obstacle_out_of_range, D1.12)"
+    FAIL tags: ?; with the named tag 'R6: ': 1
+m-g7-even: CAUGHT by test_t11_reader TestSameReason.test_r6_each_2d_value_rule_same_reason R6
+m-g7-min (an obstacle of four numbers accepted): target/include/run_faults.h sha256 80ccabf00d7fe4198f7bf7d536bea81663ee8aaefceb38cf885b1fa3942a0c57
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_reader.py -k TestSameReason.test_r8_seeded_2d_lines
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: R8: seed case 52: runner "ERR line 14: obstacle='3000,3000,85311,0' is not strictly convex (obstacle_not_convex, D1.12)", simd "ERR line 14: obstacle='3000,3000,85311,0' is not 6 to 12 numbers 0 .. 10
+    FAIL tags: ?; with the named tag 'R8: ': 1
+m-g7-min: CAUGHT by test_t11_reader TestSameReason.test_r8_seeded_2d_lines R8
+m-trailing-comma (a trailing comma accepted): target/include/run_faults.h sha256 9f5fe042f56ced2f6daa990dc4fdffb76db1e16cc46c324ed9179708b4af1ea9
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_reader.py -k TestSameReason.test_r6_each_2d_value_rule_same_reason
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: R6: G7 a trailing comma: runner 'OK', simd "ERR line 14: obstacle='30000,30000,31000,30000,31000,31000,3000' is not 6 to 12 numbers 0 .. 100000, an even count (obstacle_out_of_range, D1.12)"
+    FAIL tags: ?; with the named tag 'R6: ': 1
+m-trailing-comma: CAUGHT by test_t11_reader TestSameReason.test_r6_each_2d_value_rule_same_reason R6
+m-numbers-limit (the list's numbers read against the heading limit): target/include/run_faults.h sha256 d6e3cae7dfbb83c8cc555b1a3b1fd10ae816f4ca9752754d1422ebdd75a98bbc
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_reader.py -k TestSameReason.test_r6_each_2d_value_rule_same_reason
+    exit 1, ran 1, not ok, FAIL blocks 2, ERROR blocks 0
+    first FAIL message: R6: G7 100001: runner 'OK', simd "ERR line 14: obstacle='0,0,100001,0,0,100' is not 6 to 12 numbers 0 .. 100000, an even count (obstacle_out_of_range, D1.12)"
+    FAIL tags: ?; with the named tag 'R6: ': 2
+m-numbers-limit: CAUGHT by test_t11_reader TestSameReason.test_r6_each_2d_value_rule_same_reason R6
+m-clockwise (a clockwise obstacle accepted): target/include/run_faults.h sha256 a6b4de1d2c3ff1ed478c0994a282663345859ec70cddf1373701f258e9b3e5cc
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_reader.py -k TestSameReason.test_r6_each_2d_value_rule_same_reason
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: R6: G8 clockwise: runner 'OK', simd "ERR line 14: obstacle='30000,30000,30000,31000,31000,31000,3100' is clockwise; list its vertices counter-clockwise (obstacle_clockwise, D1.12)"
+    FAIL tags: ?; with the named tag 'R6: ': 1
+m-clockwise: CAUGHT by test_t11_reader TestSameReason.test_r6_each_2d_value_rule_same_reason R6
+m-on-line (a vertex on an edge's line not counted): target/include/run_faults.h sha256 2d9af68b19f0c332a4e82c332af0b939517dbf20549ae940f3e3a929ee843a5d
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_reader.py -k TestSameReason.test_r6_each_2d_value_rule_same_reason
+    exit 1, ran 1, not ok, FAIL blocks 2, ERROR blocks 0
+    first FAIL message: R6: G9 a vertex on an edge's line: runner 'OK', simd "ERR line 14: obstacle='0,0,500,0,1000,0,1000,1000,0,1000' is not strictly convex (obstacle_not_convex, D1.12)"
+    FAIL tags: ?; with the named tag 'R6: ': 2
+m-on-line: CAUGHT by test_t11_reader TestSameReason.test_r6_each_2d_value_rule_same_reason R6
+m-goal-order (a goal with x1 = x2 accepted): target/include/run_faults.h sha256 8d4e1c2a0495ff589d6907078698641e484761523441b07d6e22886ab2ab59fc
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_reader.py -k TestSameReason.test_r6_each_2d_value_rule_same_reason
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: R6: G11 x1 = x2: runner 'OK', simd "ERR line 13: goal='20000,0,20000,1000' has x1 >= x2 or y1 >= y2 (goal_out_of_order, D1.7)"
+    FAIL tags: ?; with the named tag 'R6: ': 1
+m-goal-order: CAUGHT by test_t11_reader TestSameReason.test_r6_each_2d_value_rule_same_reason R6
+m-goal-y (a goal's y order unchecked): target/include/run_faults.h sha256 30db8a64508f8e36b554daf6b16291c7bfa5cc205c5591ea066bf113e9cba265
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_reader.py -k TestSameReason.test_r6_each_2d_value_rule_same_reason
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: R6: G11 y1 > y2: runner 'OK', simd "ERR line 13: goal='20000,2000,21000,1000' has x1 >= x2 or y1 >= y2 (goal_out_of_order, D1.7)"
+    FAIL tags: ?; with the named tag 'R6: ': 1
+m-goal-y: CAUGHT by test_t11_reader TestSameReason.test_r6_each_2d_value_rule_same_reason R6
+m-goal-count (a goal of three numbers read (the fourth 0)): target/include/run_faults.h sha256 81221e3c0b2a49356e3807076c140b15dfae0afceb2d843fdaeb6a45084a3bf9
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_reader.py -k TestSameReason.test_r8_seeded_2d_lines
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: R8: seed case 1: runner "ERR line 13: goal='100000,16535,1' has x1 >= x2 or y1 >= y2 (goal_out_of_order, D1.7)", simd "ERR line 13: goal='100000,16535,1' is not four numbers 0 .. 100000 (goal_out_of_r
+    FAIL tags: ?; with the named tag 'R8: ': 1
+m-goal-count: CAUGHT by test_t11_reader TestSameReason.test_r8_seeded_2d_lines R8
+m-v4-skip (the heading's value rule skipped outside a contract-5 file (OR8 refuses first)): target/include/run_faults.h sha256 078208be26f76caefbac490c2e0955ead45bd8d89101644a758512871cf60540
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_reader.py -k TestSameReason.test_r7_two_faults_same_first_reason
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: R7: a 2D value fault in a v4 file (the line before OR8): runner 'ERR line 9: robot_heading_mdeg needs contract_version=5 (v5_key_in_v4_file, OR8)', simd "ERR line 9: robot_heading_mdeg='x' is not a nu
+    FAIL tags: ?; with the named tag 'R7: ': 1
+m-v4-skip: CAUGHT by test_t11_reader TestSameReason.test_r7_two_faults_same_first_reason R7
+m-too-strict (a hexagon refused (at most five vertices)): target/include/run_faults.h sha256 ca097c43104eb684a6ac5df66aa8be1f8bab1bfa169c774df2397f2dd8d8e034
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11_reader.py -k TestSameReason.test_r2_valid_files_accepted
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: R2: a hexagon: runner "ERR line 14: obstacle='1000,0,2000,0,3000,1000,2000,2000,1000,2' is not 6 to 12 numbers 0 .. 100000, an even count (obstacle_out_of_range, D1.12)", simd 'OK'
+    FAIL tags: ?; with the named tag 'R2: ': 1
+m-too-strict: CAUGHT by test_t11_reader TestSameReason.test_r2_valid_files_accepted R2
+m-x-nine (the 9 set whatever the earlier code): target/runner/runner.c sha256 98ec050bea982552785bdc3048e4aa6647003d511e33bc83b278bb4a393654ff
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_exit_order.py -k TestExitOrder.test_x2_later_codes_only_when_rc_is_0
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: X2: ["X2: rc is set after stop: outside an `if (rc == 0 && ...)`: 'rc = 9;'"]
+    FAIL tags: ?; with the named tag 'X2: ': 1
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_exit_order.py -k TestExitOrder.test_x3_both_paths_run
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: X3: ['X3: the HAM attach failure with an overflow (T11-02): exit 9, not 8', "X3: simd's failure with an overflow: exit 9, not 4"]
+    FAIL tags: ?; with the named tag 'X3: ': 1
+m-x-nine: CAUGHT by test_t11b_exit_order TestExitOrder.test_x2_later_codes_only_when_rc_is_0 X2, test_t11b_exit_order TestExitOrder.test_x3_both_paths_run X3
+m-x-attach (the attach failure jumping past the overflow's measure): target/runner/runner.c sha256 e04a0b23e0c03ae550b7ab3a074f87a1ec66dd9bfa8cd6aec6f5c8aec27d8cd8
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_exit_order.py -k TestExitOrder.test_x1_attach_failure_jumps_before_the_measure
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: X1: ['X1: the HAM attach failure does not set 8 and jump to stop: once, before stop:']
+    FAIL tags: ?; with the named tag 'X1: ': 1
+m-x-attach: CAUGHT by test_t11b_exit_order TestExitOrder.test_x1_attach_failure_jumps_before_the_measure X1
+m-x-doc (the document's sentence changed): docs/trace-format.md sha256 d04f104537511e1917486d17a030e6ce52611a29f1bd864197767d0ac7b88bce
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_exit_order.py -k TestExitOrder.test_x4_the_document_states_the_order
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: X4: docs/trace-format.md does not hold the sentence once
+    FAIL tags: ?; with the named tag 'X4: ': 1
+m-x-doc: CAUGHT by test_t11b_exit_order TestExitOrder.test_x4_the_document_states_the_order X4
+MUTANTS=PASS caught=21/21 control=ok
+exit=0

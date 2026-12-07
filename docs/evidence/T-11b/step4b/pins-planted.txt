@@ -1,0 +1,18 @@
+T-11b record docs/evidence/T-11b/step4b/pins-planted.txt, 2026-12-07T19:34:02Z
+HEAD d6abf830ab4156c400d26450d726fda26d825ead branch plant-2d
+$ git status --porcelain -- (the inputs)
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+b0d3dc60ea8166812c84d52f48092543e3688f39c92fef71dae1dd76222fe9f0  docs/evidence/T-11b/pins_check.py
+5c5caa4c22b1df2f7afc4725cd6d65040f7dfb926ed98480a387837dbce02d21  docs/evidence/T-11b/pins.py
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ python3 -I -B docs/evidence/T-11b/pins_check.py --planted
+pins_check: BEFORE 481be7ff81b5; L pairs 530; P hunks 49
+planted code literal (target/include/sim_scenario.h): PINS=FAIL, its reason found: caught
+planted document line (docs/scenario-format.md): PINS=FAIL, its reason found: caught
+planted patch context (target/include/sim_core.h): PINS=FAIL, its reason found: caught
+planted third change, a ruled literal past its ruled count (R379 item 2) (target/include/sim_core.h): PINS=FAIL, its reason found: caught
+unplanted: BEFORE's own targets: PINS=PASS
+PLANTED=PASS
+exit=0

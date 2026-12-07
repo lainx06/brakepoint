@@ -1,0 +1,20 @@
+T-11b record docs/evidence/T-11b/step4b/doc-check-planted.txt, 2026-12-07T19:33:50Z
+HEAD d6abf830ab4156c400d26450d726fda26d825ead branch plant-2d
+$ git status --porcelain -- (the inputs)
+ M docs/evidence/T-11b/doc_check.py
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+6d7303071a20c33f4a3ea2195f3d3d46fc169a1319477a88f90140fbbcddb4a1  docs/evidence/T-11b/doc_check.py
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ python3 -I -B docs/evidence/T-11b/doc_check.py --planted
+planted word: A2=FAIL, its reason found: caught
+planted old-line: A2=FAIL, its reason found: caught
+planted row: A2=FAIL, its reason found: caught
+planted clause: A2=FAIL, its reason found: caught
+planted width: A2=FAIL, its reason found: caught
+planted r375-word: A2=FAIL, its reason found: caught
+planted r375-dropped: A2=FAIL, its reason found: caught
+unplanted expected documents: A2=PASS
+PLANTED=PASS
+exit=0

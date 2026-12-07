@@ -18,6 +18,7 @@
  *   - rf_f8_alone (T-07b, R328 item 3): F8 cannot share a row with F2 or F3, all three acting on the controller.
  *   - rf_scenario_check (T-11, R333 A1, R352 B1-B4): every file-level rule and every F6, F7 and F8 key rule of
  *     simd's parser, with its reason text, on the bytes the runner read; the runner runs it before rf_read_f7.
+ *     T-11b step 4b (R375 T11-01): also every 2D key value rule (T-17's G2-G11), in simd's order.
  *   - rf_dev_folder (T-11 step 3c, R367, R368): a device path's folder, which the runner prints as RUN's prefix on a
  *     contract-5 run (the folder of SIM_CTL_PATH, the paths it opens; tests/host/test_t11_run_prefix.py).
  * tests/host/run_faults_host.c drives them on the host (tests/host/test_run_faults.py).
@@ -216,7 +217,8 @@ static inline const char *rf_f8_alone(int argc, char *const argv[], int f8_decla
  * the two lists). Every other key is read by name only: a file whose only fault is in such a key's value (or in
  * person_appear_tick or f4_at_tick against ticks_total) is left to simd, which refuses it before it attaches a
  * device. RF_SCENARIO_CHECK names the check for tests/host/run_reader_host.c, which builds against the header before
- * and after T-11. */
+ * and after T-11. T-11b step 4b (R375 T11-01): the 2D keys are no longer among the keys read by name only; their
+ * value rules (T-17's G2-G11) are rf_scenario_check's cases below. */
 #define RF_SCENARIO_CHECK 1
 #define RF_SCENARIO_MAX_BYTES 4096u       /* sim_scenario.h's SIM_SCENARIO_MAX_BYTES */
 #define RF_SCENARIO_V5_MAX_BYTES 16384u   /* SIM_SCENARIO_V5_MAX_BYTES (D7.4 (a)) */
@@ -467,6 +469,70 @@ static inline int rf_allow_check(const struct rf_allow *al, const unsigned *line
     return 0;
 }
 
+/* T-11b step 4b (R375 T11-01): the 2D keys' value rules, as sim_scenario.h states them (T-17's G2-G11), written here
+ * (the runner never includes simd's rules); the limits are sim_scenario.h's. */
+#define RF_POS_MAX_MM 100000u           /* SIM_POS_MAX_MM (D1.4) */
+#define RF_HEADING_MAX_MDEG 359999u     /* SIM_HEADING_MAX_MDEG (D7.1) */
+#define RF_RADIUS_MAX_MM 1000u          /* SIM_PERSON_RADIUS_MAX_MM (D1.12) */
+#define RF_YAW_ACCEL_MIN 100u           /* SIM_YAW_ACCEL_MIN (D1.11) */
+#define RF_YAW_ACCEL_MAX 20000u         /* SIM_YAW_ACCEL_MAX */
+#define RF_OBSTACLES_MAX 16u            /* SIM_OBSTACLES_MAX (D1.12, D7.7) */
+#define RF_POLY_VERTICES_MAX 6u         /* SIM_POLY_VERTICES_MAX */
+
+/* sim_parse_numbers' grammar: numbers 0 .. RF_POS_MAX_MM separated by commas, at most cap of them, into out. 1 with
+ * their count in *count, or 0 (an empty field, a trailing comma or one number too many). */
+static inline int rf_numbers(const char *s, size_t n, unsigned *out, unsigned cap, unsigned *count)
+{
+    size_t at = 0;
+
+    *count = 0;
+    for (;;) {
+        size_t from = at;
+
+        while (at < n && s[at] != ',') {
+            at++;
+        }
+        if (*count == cap || !rf_uint(s + from, at - from, RF_POS_MAX_MM, &out[*count])) {
+            return 0;
+        }
+        (*count)++;
+        if (at == n) {
+            return 1;
+        }
+        at++;   /* past the comma */
+    }
+}
+
+/* sim_turn_test's rule (docs/scenario-format.md, "Keys new in v5", the turn test) on nv vertices xy[2i], xy[2i + 1]:
+ * for each edge j and each vertex i off it, cross(j, i) in long long. 0 when every one is above 0 (convex and
+ * counter-clockwise), 1 when every one is below 0 (clockwise), else 2 (not strictly convex). */
+static inline int rf_turn(const unsigned *xy, unsigned nv)
+{
+    int above = 0, below = 0, on = 0;
+
+    for (unsigned j = 0; j < nv; j++) {
+        unsigned k = (j + 1u) % nv;
+        long long ex = (long long)xy[2u * k] - (long long)xy[2u * j];
+        long long ey = (long long)xy[2u * k + 1u] - (long long)xy[2u * j + 1u];
+
+        for (unsigned i = 0; i < nv; i++) {
+            if (i == j || i == k) {
+                continue;
+            }
+            long long cross = ex * ((long long)xy[2u * i + 1u] - (long long)xy[2u * j + 1u]) -
+                              ey * ((long long)xy[2u * i] - (long long)xy[2u * j]);
+
+            above |= cross > 0;
+            below |= cross < 0;
+            on |= cross == 0;
+        }
+    }
+    if (above && !below && !on) {
+        return 0;
+    }
+    return below && !above && !on ? 1 : 2;
+}
+
 /* The check of buf[0 .. len) (the bytes the runner read; a NUL byte is a byte like any other). 0, or 1 with
  * sim_scenario_parse's reason for the same file in err. */
 static inline int rf_scenario_check(const char *buf, size_t len, char *err, size_t errlen)
@@ -478,6 +544,7 @@ static inline int rf_scenario_check(const char *buf, size_t len, char *err, size
     unsigned line = 0;
     struct rf_allow al;   /* T-11b */
     int allow = 0;
+    unsigned n_obstacles = 0;   /* T-11b step 4b: G2 */
 
     memset(line_of, 0, sizeof line_of);
     memset(&al, 0, sizeof al);
@@ -608,6 +675,61 @@ static inline int rf_scenario_check(const char *buf, size_t len, char *err, size
             ok = rf_uint(val, vlen, RF_TICKS_MAX, &f8_at) && f8_at >= 1u;
             why = "is not a tick of 1 or more (f8_out_of_range, R328 item 3)";
             break;
+        case RF_K_START_Y:   /* T-11b step 4b (R375 T11-01): T-17's G3 */
+        case RF_K_PERSON_Y:
+            ok = rf_uint(val, vlen, RF_POS_MAX_MM, &v);
+            why = "is not a number 0 .. 100000 (position_out_of_range, D1.4)";
+            break;
+        case RF_K_HEADING:   /* G4 */
+            ok = rf_uint(val, vlen, RF_HEADING_MAX_MDEG, &v);
+            why = "is not a number 0 .. 359999 (heading_out_of_range, D7.1)";
+            break;
+        case RF_K_RADIUS:   /* G5 */
+            ok = rf_uint(val, vlen, RF_RADIUS_MAX_MM, &v);
+            why = "is not a number 0 .. 1000 (radius_out_of_range, D1.12)";
+            break;
+        case RF_K_YAW_ACCEL:   /* G6 */
+            ok = rf_uint(val, vlen, RF_YAW_ACCEL_MAX, &v) && v >= RF_YAW_ACCEL_MIN && v % 100u == 0;
+            why = "is not a multiple of 100 in 100 .. 20000 (yaw_accel_out_of_range, D1.11)";
+            break;
+        case RF_K_OBSTACLE: {   /* G2 first, then G7, then G8 and G9 (simd's order) */
+            unsigned xy[2u * RF_POLY_VERTICES_MAX];
+            unsigned cnt = 0;
+
+            if (n_obstacles == RF_OBSTACLES_MAX) {
+                ok = 0;
+                why = "is a 17th obstacle; a file has at most 16 (too_many_obstacles, D1.12)";
+                break;
+            }
+            ok = rf_numbers(val, vlen, xy, 2u * RF_POLY_VERTICES_MAX, &cnt) && cnt >= 6u && cnt % 2u == 0;
+            why = "is not 6 to 12 numbers 0 .. 100000, an even count (obstacle_out_of_range, D1.12)";
+            if (ok) {
+                int turn = rf_turn(xy, cnt / 2u);
+
+                if (turn == 1) {
+                    ok = 0;
+                    why = "is clockwise; list its vertices counter-clockwise (obstacle_clockwise, D1.12)";
+                } else if (turn == 2) {
+                    ok = 0;
+                    why = "is not strictly convex (obstacle_not_convex, D1.12)";
+                } else {
+                    n_obstacles++;
+                }
+            }
+            break;
+        }
+        case RF_K_GOAL: {   /* G10, then G11 */
+            unsigned box[4];
+            unsigned cnt = 0;
+
+            ok = rf_numbers(val, vlen, box, 4u, &cnt) && cnt == 4u;
+            why = "is not four numbers 0 .. 100000 (goal_out_of_range, D1.7)";
+            if (ok && (box[0] >= box[2] || box[1] >= box[3])) {
+                ok = 0;
+                why = "has x1 >= x2 or y1 >= y2 (goal_out_of_order, D1.7)";
+            }
+            break;
+        }
         default:   /* read by name only: simd's parser judges the value */
             break;
         }

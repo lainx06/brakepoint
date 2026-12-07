@@ -1,0 +1,17 @@
+T-11b record docs/evidence/T-11b/step4b/includes.txt, 2026-12-07T19:35:29Z
+HEAD d6abf830ab4156c400d26450d726fda26d825ead branch plant-2d
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ grep -rn run_faults\.h target/
+target/include/run_launch.h:7: * run_faults.h (rf_number); no simulator code. Step 3b adds launch_overflowed (R352 E1).
+target/include/run_launch.h:17:#include "run_faults.h"
+target/include/run_faults.h:2: * run_faults.h (T-07, card scope 6; R326 item 5; R329 on Q-L6): the runner's own checks of a row's faults, before it
+target/include/run_snapshot.h:3: * the scenario once, checks those bytes (run_faults.h's rf_scenario_check) and writes them to
+target/runner/runner.c:42: * D7.2 (run_faults.h's rf_argv_faults) and reads the scenario's F7 keys itself (rf_read_f7; a repeated F7 key is F7
+target/runner/runner.c:105:#include "run_faults.h"
+target/runner/runner.c:797:    struct rf_f7 f7;             /* T-07: the scenario's F7 keys, as the runner reads them (run_faults.h) */
+target/runner/runner.c:799:    struct rf_f8 f8 = { 0, 4u, 0u };   /* T-07b: the scenario's F8 key (run_faults.h) */
+target/runner/ham_setup.c:49:#include "run_faults.h"
+exit=0

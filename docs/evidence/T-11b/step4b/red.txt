@@ -1,0 +1,406 @@
+T-11b record docs/evidence/T-11b/step4b/red.txt, 2026-12-07T19:27:44Z
+HEAD d6abf830ab4156c400d26450d726fda26d825ead branch plant-2d
+$ git status --porcelain -- (the inputs)
+ M tests/host/test_t11_reader.py
+?? tests/host/test_t11b_exit_order.py
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+9592af84ab18223809bf1c0e3b0426a30a98cf86fed8332d451d0396044d53b7  tests/host/test_t11_reader.py
+eeddc6c87537c73a830d1b2deaaf5595ea82ff3b4b3d4caaf054c7ab3d83eeb0  tests/host/test_t11b_exit_order.py
+8b741386668396aba20c9b4660ebf885285fcca9a532b1b55c1ad235ba620eff  target/include/run_faults.h
+16b0da88e0783c72fa1099c24eb5ca965be56541b229e4b40a6f55b3aff7e538  target/runner/runner.c
+9d8274609458ed85e236970a61248e519966e7c0892999b05cd4681c0911f552  docs/trace-format.md
+3661531630bb5b5e4aa2b73be35d38971254757d91ec5551dcabdd71d3b2bc35  tests/host/run_reader_host.c
+6d634490094233df4a64fd5b61b439d520f1966ff720fc71cdfd2f6bd0a159ac  tests/host/sim_host.c
+490c99e322bb4542b5cd4c5dc855034c9015bdaaa3c82405b9a3e600ce63c6f1  docs/evidence/T-11b/step4/run_modules.sh
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ bash --norc docs/evidence/T-11b/step4/run_modules.sh test_t11_reader.py test_t11b_exit_order.py
+=== test_t11_reader.py
+test_m3_r5_fails_on_planted_copies (test_t11_reader.TestSameReason.test_m3_r5_fails_on_planted_copies) ... ok
+test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) ... ok
+test_r2_valid_files_accepted (test_t11_reader.TestSameReason.test_r2_valid_files_accepted) ... ok
+test_r3_left_to_simd (test_t11_reader.TestSameReason.test_r3_left_to_simd) ... ok
+test_r4_key_lists (test_t11_reader.TestSameReason.test_r4_key_lists) ... ok
+test_r5_runner_reads_once_and_checks_first (test_t11_reader.TestSameReason.test_r5_runner_reads_once_and_checks_first) ... ok
+test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) ... 
+  test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G10 a malformed goal (from R3)') ... FAIL
+  test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G4 robot_heading_mdeg=x (from R3)') ... FAIL
+  test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G2 a 17th obstacle') ... FAIL
+  test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G2 a 17th obstacle, malformed') ... FAIL
+  test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G3 robot_start_y_mm=100001') ... FAIL
+  test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G3 robot_start_y_mm=01') ... FAIL
+  test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G3 person_y_mm=x') ... FAIL
+  test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G3 person_y_mm empty') ... FAIL
+  test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G4 robot_heading_mdeg=360000') ... FAIL
+  test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G5 person_radius_mm=1001') ... FAIL
+  test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G5 person_radius_mm=-1') ... FAIL
+  test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G6 yaw_accel_mrad_s2=99 (T11-01)') ... FAIL
+  test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G6 yaw_accel_mrad_s2=150') ... FAIL
+  test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G6 yaw_accel_mrad_s2=20100') ... FAIL
+  test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G6 yaw_accel_mrad_s2=0') ... FAIL
+  test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G7 five numbers') ... FAIL
+  test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G7 four vertices and a half') ... FAIL
+  test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G7 seven vertices') ... FAIL
+  test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G7 100001') ... FAIL
+  test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G7 a trailing comma') ... FAIL
+  test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G7 an empty value') ... FAIL
+  test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G8 clockwise') ... FAIL
+  test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule="G9 a vertex on an edge's line") ... FAIL
+  test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G9 a repeated vertex') ... FAIL
+  test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G9 a bow-tie') ... FAIL
+  test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G9 a dent') ... FAIL
+  test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G9 three points on a line') ... FAIL
+  test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G10 five numbers') ... FAIL
+  test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G10 100001') ... FAIL
+  test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G11 x1 = x2') ... FAIL
+  test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G11 y1 > y2') ... FAIL
+test_r7_two_faults_same_first_reason (test_t11_reader.TestSameReason.test_r7_two_faults_same_first_reason) ... 
+  test_r7_two_faults_same_first_reason (test_t11_reader.TestSameReason.test_r7_two_faults_same_first_reason) (case='T11-01 reversed: yaw_accel_mrad_s2=99, then an F6 fault') ... FAIL
+  test_r7_two_faults_same_first_reason (test_t11_reader.TestSameReason.test_r7_two_faults_same_first_reason) (case='a clockwise obstacle, then an F7 fault') ... FAIL
+  test_r7_two_faults_same_first_reason (test_t11_reader.TestSameReason.test_r7_two_faults_same_first_reason) (case='a 2D value fault in a v4 file (the line before OR8)') ... FAIL
+  test_r7_two_faults_same_first_reason (test_t11_reader.TestSameReason.test_r7_two_faults_same_first_reason) (case='a 2D value fault and no goal (the line before D1.7)') ... FAIL
+  test_r7_two_faults_same_first_reason (test_t11_reader.TestSameReason.test_r7_two_faults_same_first_reason) (case='a 2D value fault, then a repeated 2D key') ... FAIL
+  test_r7_two_faults_same_first_reason (test_t11_reader.TestSameReason.test_r7_two_faults_same_first_reason) (case='a 2D value fault, then F7 past ticks_total') ... FAIL
+  test_r7_two_faults_same_first_reason (test_t11_reader.TestSameReason.test_r7_two_faults_same_first_reason) (case='a 17th obstacle, then a bad goal') ... FAIL
+test_r8_seeded_2d_lines (test_t11_reader.TestSameReason.test_r8_seeded_2d_lines) ... FAIL
+
+======================================================================
+FAIL: test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G10 a malformed goal (from R3)')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 339, in test_r6_each_2d_value_rule_same_reason
+    self.assertEqual(run, sim, "R6: %s: runner %r, simd %r" % (rule, run, sim))
+AssertionError: R6: G10 a malformed goal (from R3): runner 'OK', simd "ERR line 13: goal='20000,0' is not four numbers 0 .. 100000 (goal_out_of_range, D1.7)"
+
+======================================================================
+FAIL: test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G4 robot_heading_mdeg=x (from R3)')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 339, in test_r6_each_2d_value_rule_same_reason
+    self.assertEqual(run, sim, "R6: %s: runner %r, simd %r" % (rule, run, sim))
+AssertionError: R6: G4 robot_heading_mdeg=x (from R3): runner 'OK', simd "ERR line 11: robot_heading_mdeg='x' is not a number 0 .. 359999 (heading_out_of_range, D7.1)"
+
+======================================================================
+FAIL: test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G2 a 17th obstacle')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 339, in test_r6_each_2d_value_rule_same_reason
+    self.assertEqual(run, sim, "R6: %s: runner %r, simd %r" % (rule, run, sim))
+AssertionError: R6: G2 a 17th obstacle: runner 'OK', simd "ERR line 30: obstacle='33000,50000,34000,50000,34000,51000,3300' is a 17th obstacle; a file has at most 16 (too_many_obstacles, D1.12)"
+
+======================================================================
+FAIL: test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G2 a 17th obstacle, malformed')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 339, in test_r6_each_2d_value_rule_same_reason
+    self.assertEqual(run, sim, "R6: %s: runner %r, simd %r" % (rule, run, sim))
+AssertionError: R6: G2 a 17th obstacle, malformed: runner 'OK', simd "ERR line 30: obstacle='1' is a 17th obstacle; a file has at most 16 (too_many_obstacles, D1.12)"
+
+======================================================================
+FAIL: test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G3 robot_start_y_mm=100001')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 339, in test_r6_each_2d_value_rule_same_reason
+    self.assertEqual(run, sim, "R6: %s: runner %r, simd %r" % (rule, run, sim))
+AssertionError: R6: G3 robot_start_y_mm=100001: runner 'OK', simd "ERR line 10: robot_start_y_mm='100001' is not a number 0 .. 100000 (position_out_of_range, D1.4)"
+
+======================================================================
+FAIL: test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G3 robot_start_y_mm=01')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 339, in test_r6_each_2d_value_rule_same_reason
+    self.assertEqual(run, sim, "R6: %s: runner %r, simd %r" % (rule, run, sim))
+AssertionError: R6: G3 robot_start_y_mm=01: runner 'OK', simd "ERR line 10: robot_start_y_mm='01' is not a number 0 .. 100000 (position_out_of_range, D1.4)"
+
+======================================================================
+FAIL: test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G3 person_y_mm=x')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 339, in test_r6_each_2d_value_rule_same_reason
+    self.assertEqual(run, sim, "R6: %s: runner %r, simd %r" % (rule, run, sim))
+AssertionError: R6: G3 person_y_mm=x: runner 'OK', simd "ERR line 12: person_y_mm='x' is not a number 0 .. 100000 (position_out_of_range, D1.4)"
+
+======================================================================
+FAIL: test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G3 person_y_mm empty')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 339, in test_r6_each_2d_value_rule_same_reason
+    self.assertEqual(run, sim, "R6: %s: runner %r, simd %r" % (rule, run, sim))
+AssertionError: R6: G3 person_y_mm empty: runner 'OK', simd "ERR line 12: person_y_mm='' is not a number 0 .. 100000 (position_out_of_range, D1.4)"
+
+======================================================================
+FAIL: test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G4 robot_heading_mdeg=360000')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 339, in test_r6_each_2d_value_rule_same_reason
+    self.assertEqual(run, sim, "R6: %s: runner %r, simd %r" % (rule, run, sim))
+AssertionError: R6: G4 robot_heading_mdeg=360000: runner 'OK', simd "ERR line 11: robot_heading_mdeg='360000' is not a number 0 .. 359999 (heading_out_of_range, D7.1)"
+
+======================================================================
+FAIL: test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G5 person_radius_mm=1001')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 339, in test_r6_each_2d_value_rule_same_reason
+    self.assertEqual(run, sim, "R6: %s: runner %r, simd %r" % (rule, run, sim))
+AssertionError: R6: G5 person_radius_mm=1001: runner 'OK', simd "ERR line 14: person_radius_mm='1001' is not a number 0 .. 1000 (radius_out_of_range, D1.12)"
+
+======================================================================
+FAIL: test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G5 person_radius_mm=-1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 339, in test_r6_each_2d_value_rule_same_reason
+    self.assertEqual(run, sim, "R6: %s: runner %r, simd %r" % (rule, run, sim))
+AssertionError: R6: G5 person_radius_mm=-1: runner 'OK', simd "ERR line 14: person_radius_mm='-1' is not a number 0 .. 1000 (radius_out_of_range, D1.12)"
+
+======================================================================
+FAIL: test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G6 yaw_accel_mrad_s2=99 (T11-01)')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 339, in test_r6_each_2d_value_rule_same_reason
+    self.assertEqual(run, sim, "R6: %s: runner %r, simd %r" % (rule, run, sim))
+AssertionError: R6: G6 yaw_accel_mrad_s2=99 (T11-01): runner 'OK', simd "ERR line 14: yaw_accel_mrad_s2='99' is not a multiple of 100 in 100 .. 20000 (yaw_accel_out_of_range, D1.11)"
+
+======================================================================
+FAIL: test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G6 yaw_accel_mrad_s2=150')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 339, in test_r6_each_2d_value_rule_same_reason
+    self.assertEqual(run, sim, "R6: %s: runner %r, simd %r" % (rule, run, sim))
+AssertionError: R6: G6 yaw_accel_mrad_s2=150: runner 'OK', simd "ERR line 14: yaw_accel_mrad_s2='150' is not a multiple of 100 in 100 .. 20000 (yaw_accel_out_of_range, D1.11)"
+
+======================================================================
+FAIL: test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G6 yaw_accel_mrad_s2=20100')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 339, in test_r6_each_2d_value_rule_same_reason
+    self.assertEqual(run, sim, "R6: %s: runner %r, simd %r" % (rule, run, sim))
+AssertionError: R6: G6 yaw_accel_mrad_s2=20100: runner 'OK', simd "ERR line 14: yaw_accel_mrad_s2='20100' is not a multiple of 100 in 100 .. 20000 (yaw_accel_out_of_range, D1.11)"
+
+======================================================================
+FAIL: test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G6 yaw_accel_mrad_s2=0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 339, in test_r6_each_2d_value_rule_same_reason
+    self.assertEqual(run, sim, "R6: %s: runner %r, simd %r" % (rule, run, sim))
+AssertionError: R6: G6 yaw_accel_mrad_s2=0: runner 'OK', simd "ERR line 14: yaw_accel_mrad_s2='0' is not a multiple of 100 in 100 .. 20000 (yaw_accel_out_of_range, D1.11)"
+
+======================================================================
+FAIL: test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G7 five numbers')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 339, in test_r6_each_2d_value_rule_same_reason
+    self.assertEqual(run, sim, "R6: %s: runner %r, simd %r" % (rule, run, sim))
+AssertionError: R6: G7 five numbers: runner 'OK', simd "ERR line 14: obstacle='0,0,10,0,10' is not 6 to 12 numbers 0 .. 100000, an even count (obstacle_out_of_range, D1.12)"
+
+======================================================================
+FAIL: test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G7 four vertices and a half')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 339, in test_r6_each_2d_value_rule_same_reason
+    self.assertEqual(run, sim, "R6: %s: runner %r, simd %r" % (rule, run, sim))
+AssertionError: R6: G7 four vertices and a half: runner 'OK', simd "ERR line 14: obstacle='0,0,10,0,10,10,0,10,5' is not 6 to 12 numbers 0 .. 100000, an even count (obstacle_out_of_range, D1.12)"
+
+======================================================================
+FAIL: test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G7 seven vertices')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 339, in test_r6_each_2d_value_rule_same_reason
+    self.assertEqual(run, sim, "R6: %s: runner %r, simd %r" % (rule, run, sim))
+AssertionError: R6: G7 seven vertices: runner 'OK', simd "ERR line 14: obstacle='1,1,1,1,1,1,1,1,1,1,1,1,1,1' is not 6 to 12 numbers 0 .. 100000, an even count (obstacle_out_of_range, D1.12)"
+
+======================================================================
+FAIL: test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G7 100001')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 339, in test_r6_each_2d_value_rule_same_reason
+    self.assertEqual(run, sim, "R6: %s: runner %r, simd %r" % (rule, run, sim))
+AssertionError: R6: G7 100001: runner 'OK', simd "ERR line 14: obstacle='0,0,100001,0,0,100' is not 6 to 12 numbers 0 .. 100000, an even count (obstacle_out_of_range, D1.12)"
+
+======================================================================
+FAIL: test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G7 a trailing comma')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 339, in test_r6_each_2d_value_rule_same_reason
+    self.assertEqual(run, sim, "R6: %s: runner %r, simd %r" % (rule, run, sim))
+AssertionError: R6: G7 a trailing comma: runner 'OK', simd "ERR line 14: obstacle='30000,30000,31000,30000,31000,31000,3000' is not 6 to 12 numbers 0 .. 100000, an even count (obstacle_out_of_range, D1.12)"
+
+======================================================================
+FAIL: test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G7 an empty value')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 339, in test_r6_each_2d_value_rule_same_reason
+    self.assertEqual(run, sim, "R6: %s: runner %r, simd %r" % (rule, run, sim))
+AssertionError: R6: G7 an empty value: runner 'OK', simd "ERR line 14: obstacle='' is not 6 to 12 numbers 0 .. 100000, an even count (obstacle_out_of_range, D1.12)"
+
+======================================================================
+FAIL: test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G8 clockwise')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 339, in test_r6_each_2d_value_rule_same_reason
+    self.assertEqual(run, sim, "R6: %s: runner %r, simd %r" % (rule, run, sim))
+AssertionError: R6: G8 clockwise: runner 'OK', simd "ERR line 14: obstacle='30000,30000,30000,31000,31000,31000,3100' is clockwise; list its vertices counter-clockwise (obstacle_clockwise, D1.12)"
+
+======================================================================
+FAIL: test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule="G9 a vertex on an edge's line")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 339, in test_r6_each_2d_value_rule_same_reason
+    self.assertEqual(run, sim, "R6: %s: runner %r, simd %r" % (rule, run, sim))
+AssertionError: R6: G9 a vertex on an edge's line: runner 'OK', simd "ERR line 14: obstacle='0,0,500,0,1000,0,1000,1000,0,1000' is not strictly convex (obstacle_not_convex, D1.12)"
+
+======================================================================
+FAIL: test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G9 a repeated vertex')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 339, in test_r6_each_2d_value_rule_same_reason
+    self.assertEqual(run, sim, "R6: %s: runner %r, simd %r" % (rule, run, sim))
+AssertionError: R6: G9 a repeated vertex: runner 'OK', simd "ERR line 14: obstacle='0,0,1000,0,1000,0,1000,1000,0,1000' is not strictly convex (obstacle_not_convex, D1.12)"
+
+======================================================================
+FAIL: test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G9 a bow-tie')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 339, in test_r6_each_2d_value_rule_same_reason
+    self.assertEqual(run, sim, "R6: %s: runner %r, simd %r" % (rule, run, sim))
+AssertionError: R6: G9 a bow-tie: runner 'OK', simd "ERR line 14: obstacle='0,0,1000,1000,1000,0,0,1000' is not strictly convex (obstacle_not_convex, D1.12)"
+
+======================================================================
+FAIL: test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G9 a dent')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 339, in test_r6_each_2d_value_rule_same_reason
+    self.assertEqual(run, sim, "R6: %s: runner %r, simd %r" % (rule, run, sim))
+AssertionError: R6: G9 a dent: runner 'OK', simd "ERR line 14: obstacle='0,0,1000,0,500,200,1000,1000,0,1000' is not strictly convex (obstacle_not_convex, D1.12)"
+
+======================================================================
+FAIL: test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G9 three points on a line')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 339, in test_r6_each_2d_value_rule_same_reason
+    self.assertEqual(run, sim, "R6: %s: runner %r, simd %r" % (rule, run, sim))
+AssertionError: R6: G9 three points on a line: runner 'OK', simd "ERR line 14: obstacle='0,0,500,500,1000,1000' is not strictly convex (obstacle_not_convex, D1.12)"
+
+======================================================================
+FAIL: test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G10 five numbers')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 339, in test_r6_each_2d_value_rule_same_reason
+    self.assertEqual(run, sim, "R6: %s: runner %r, simd %r" % (rule, run, sim))
+AssertionError: R6: G10 five numbers: runner 'OK', simd "ERR line 13: goal='20000,0,21000,1000,5' is not four numbers 0 .. 100000 (goal_out_of_range, D1.7)"
+
+======================================================================
+FAIL: test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G10 100001')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 339, in test_r6_each_2d_value_rule_same_reason
+    self.assertEqual(run, sim, "R6: %s: runner %r, simd %r" % (rule, run, sim))
+AssertionError: R6: G10 100001: runner 'OK', simd "ERR line 13: goal='20000,0,100001,1000' is not four numbers 0 .. 100000 (goal_out_of_range, D1.7)"
+
+======================================================================
+FAIL: test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G11 x1 = x2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 339, in test_r6_each_2d_value_rule_same_reason
+    self.assertEqual(run, sim, "R6: %s: runner %r, simd %r" % (rule, run, sim))
+AssertionError: R6: G11 x1 = x2: runner 'OK', simd "ERR line 13: goal='20000,0,20000,1000' has x1 >= x2 or y1 >= y2 (goal_out_of_order, D1.7)"
+
+======================================================================
+FAIL: test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) (rule='G11 y1 > y2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 339, in test_r6_each_2d_value_rule_same_reason
+    self.assertEqual(run, sim, "R6: %s: runner %r, simd %r" % (rule, run, sim))
+AssertionError: R6: G11 y1 > y2: runner 'OK', simd "ERR line 13: goal='20000,2000,21000,1000' has x1 >= x2 or y1 >= y2 (goal_out_of_order, D1.7)"
+
+======================================================================
+FAIL: test_r7_two_faults_same_first_reason (test_t11_reader.TestSameReason.test_r7_two_faults_same_first_reason) (case='T11-01 reversed: yaw_accel_mrad_s2=99, then an F6 fault')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 346, in test_r7_two_faults_same_first_reason
+    self.assertEqual(run, sim, "R7: %s: runner %r, simd %r" % (case, run, sim))
+AssertionError: R7: T11-01 reversed: yaw_accel_mrad_s2=99, then an F6 fault: runner "ERR line 16: f6_variant='c' is not a or b (f6_out_of_range, OR4)", simd "ERR line 14: yaw_accel_mrad_s2='99' is not a multiple of 100 in 100 .. 20000 (yaw_accel_out_of_range, D1.11)"
+
+======================================================================
+FAIL: test_r7_two_faults_same_first_reason (test_t11_reader.TestSameReason.test_r7_two_faults_same_first_reason) (case='a clockwise obstacle, then an F7 fault')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 346, in test_r7_two_faults_same_first_reason
+    self.assertEqual(run, sim, "R7: %s: runner %r, simd %r" % (case, run, sim))
+AssertionError: R7: a clockwise obstacle, then an F7 fault: runner "ERR line 17: f7_priority='64' is not a priority of 1 .. 63 (f7_out_of_range, OR5)", simd "ERR line 14: obstacle='0,0,0,10,10,10,10,0' is clockwise; list its vertices counter-clockwise (obstacle_clockwise, D1.12)"
+
+======================================================================
+FAIL: test_r7_two_faults_same_first_reason (test_t11_reader.TestSameReason.test_r7_two_faults_same_first_reason) (case='a 2D value fault in a v4 file (the line before OR8)')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 346, in test_r7_two_faults_same_first_reason
+    self.assertEqual(run, sim, "R7: %s: runner %r, simd %r" % (case, run, sim))
+AssertionError: R7: a 2D value fault in a v4 file (the line before OR8): runner 'ERR line 9: robot_heading_mdeg needs contract_version=5 (v5_key_in_v4_file, OR8)', simd "ERR line 9: robot_heading_mdeg='x' is not a number 0 .. 359999 (heading_out_of_range, D7.1)"
+
+======================================================================
+FAIL: test_r7_two_faults_same_first_reason (test_t11_reader.TestSameReason.test_r7_two_faults_same_first_reason) (case='a 2D value fault and no goal (the line before D1.7)')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 346, in test_r7_two_faults_same_first_reason
+    self.assertEqual(run, sim, "R7: %s: runner %r, simd %r" % (case, run, sim))
+AssertionError: R7: a 2D value fault and no goal (the line before D1.7): runner 'ERR a 2D file has no goal line; every 2D file needs one (missing_goal, D1.7)', simd "ERR line 10: robot_heading_mdeg='360000' is not a number 0 .. 359999 (heading_out_of_range, D7.1)"
+
+======================================================================
+FAIL: test_r7_two_faults_same_first_reason (test_t11_reader.TestSameReason.test_r7_two_faults_same_first_reason) (case='a 2D value fault, then a repeated 2D key')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 346, in test_r7_two_faults_same_first_reason
+    self.assertEqual(run, sim, "R7: %s: runner %r, simd %r" % (case, run, sim))
+AssertionError: R7: a 2D value fault, then a repeated 2D key: runner "ERR line 15: duplicate key 'person_radius_mm' (first on line 14)", simd "ERR line 14: person_radius_mm='2000' is not a number 0 .. 1000 (radius_out_of_range, D1.12)"
+
+======================================================================
+FAIL: test_r7_two_faults_same_first_reason (test_t11_reader.TestSameReason.test_r7_two_faults_same_first_reason) (case='a 2D value fault, then F7 past ticks_total')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 346, in test_r7_two_faults_same_first_reason
+    self.assertEqual(run, sim, "R7: %s: runner %r, simd %r" % (case, run, sim))
+AssertionError: R7: a 2D value fault, then F7 past ticks_total: runner 'ERR line 15: f7_at_tick=100 with f7_ticks does not fit in ticks_total=600 (f7_out_of_range, OR5)', simd "ERR line 14: yaw_accel_mrad_s2='1' is not a multiple of 100 in 100 .. 20000 (yaw_accel_out_of_range, D1.11)"
+
+======================================================================
+FAIL: test_r7_two_faults_same_first_reason (test_t11_reader.TestSameReason.test_r7_two_faults_same_first_reason) (case='a 17th obstacle, then a bad goal')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 346, in test_r7_two_faults_same_first_reason
+    self.assertEqual(run, sim, "R7: %s: runner %r, simd %r" % (case, run, sim))
+AssertionError: R7: a 17th obstacle, then a bad goal: runner 'OK', simd "ERR line 29: obstacle='33000,50000,34000,50000,34000,51000,3300' is a 17th obstacle; a file has at most 16 (too_many_obstacles, D1.12)"
+
+======================================================================
+FAIL: test_r8_seeded_2d_lines (test_t11_reader.TestSameReason.test_r8_seeded_2d_lines)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_reader.py", line 353, in test_r8_seeded_2d_lines
+    self.fail("R8: seed case %d: runner %r, simd %r; the line: %r" % (i, run, sim, text.splitlines()[-1]))
+AssertionError: R8: seed case 1: runner 'OK', simd "ERR line 13: goal='100000,16535,1' is not four numbers 0 .. 100000 (goal_out_of_range, D1.7)"; the line: 'goal=100000,16535,1'
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.996s
+
+FAILED (failures=39)
+=== test_t11_reader.py exit=1
+=== test_t11b_exit_order.py
+test_m1_checks_fail_on_planted_copies (test_t11b_exit_order.TestExitOrder.test_m1_checks_fail_on_planted_copies) ... ok
+test_x1_attach_failure_jumps_before_the_measure (test_t11b_exit_order.TestExitOrder.test_x1_attach_failure_jumps_before_the_measure) ... ok
+test_x2_later_codes_only_when_rc_is_0 (test_t11b_exit_order.TestExitOrder.test_x2_later_codes_only_when_rc_is_0) ... ok
+test_x3_both_paths_run (test_t11b_exit_order.TestExitOrder.test_x3_both_paths_run) ... ok
+test_x4_the_document_states_the_order (test_t11b_exit_order.TestExitOrder.test_x4_the_document_states_the_order) ... FAIL
+
+======================================================================
+FAIL: test_x4_the_document_states_the_order (test_t11b_exit_order.TestExitOrder.test_x4_the_document_states_the_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_exit_order.py", line 160, in test_x4_the_document_states_the_order
+    self.assertEqual(doc.count(SENTENCE), 1, "X4: docs/trace-format.md does not hold the sentence once")
+AssertionError: X4: docs/trace-format.md does not hold the sentence once
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.151s
+
+FAILED (failures=1)
+=== test_t11b_exit_order.py exit=1
+MODULES exit=1 failed=test_t11_reader.py test_t11b_exit_order.py
+exit=1

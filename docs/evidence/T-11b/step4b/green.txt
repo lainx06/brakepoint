@@ -1,0 +1,143 @@
+T-11b record docs/evidence/T-11b/step4b/green.txt, 2026-12-07T19:33:37Z
+HEAD d6abf830ab4156c400d26450d726fda26d825ead branch plant-2d
+$ git status --porcelain -- (the inputs)
+ M docs/trace-format.md
+ M target/include/run_faults.h
+ M tests/host/test_t11_reader.py
+?? tests/host/test_t11b_exit_order.py
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+9592af84ab18223809bf1c0e3b0426a30a98cf86fed8332d451d0396044d53b7  tests/host/test_t11_reader.py
+eeddc6c87537c73a830d1b2deaaf5595ea82ff3b4b3d4caaf054c7ab3d83eeb0  tests/host/test_t11b_exit_order.py
+34a9c8755b1d001bb053acf7104a5b59c945ec1d37cc5b39752d17e490c1ad7c  target/include/run_faults.h
+16b0da88e0783c72fa1099c24eb5ca965be56541b229e4b40a6f55b3aff7e538  target/runner/runner.c
+b22c685e83ae003954706470f45a2d0b4aa9418b4349effc94be2020717bf74c  docs/trace-format.md
+3661531630bb5b5e4aa2b73be35d38971254757d91ec5551dcabdd71d3b2bc35  tests/host/run_reader_host.c
+6d634490094233df4a64fd5b61b439d520f1966ff720fc71cdfd2f6bd0a159ac  tests/host/sim_host.c
+c42dc477b4e0ff09305bc3d1432ecf79858a251ee465a2dddab815c546403b97  tests/host/test_t07b_runner_report.py
+490c99e322bb4542b5cd4c5dc855034c9015bdaaa3c82405b9a3e600ce63c6f1  docs/evidence/T-11b/step4/run_modules.sh
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ bash --norc docs/evidence/T-11b/step4/run_modules.sh test_t11_reader.py test_t11b_exit_order.py test_run_faults.py test_runner_source.py test_t11b_grammar.py test_t11_launch.py test_t11_run_prefix.py test_t07b_runner_report.py
+=== test_t11_reader.py
+test_m3_r5_fails_on_planted_copies (test_t11_reader.TestSameReason.test_m3_r5_fails_on_planted_copies) ... ok
+test_r1_each_rule_same_reason (test_t11_reader.TestSameReason.test_r1_each_rule_same_reason) ... ok
+test_r2_valid_files_accepted (test_t11_reader.TestSameReason.test_r2_valid_files_accepted) ... ok
+test_r3_left_to_simd (test_t11_reader.TestSameReason.test_r3_left_to_simd) ... ok
+test_r4_key_lists (test_t11_reader.TestSameReason.test_r4_key_lists) ... ok
+test_r5_runner_reads_once_and_checks_first (test_t11_reader.TestSameReason.test_r5_runner_reads_once_and_checks_first) ... ok
+test_r6_each_2d_value_rule_same_reason (test_t11_reader.TestSameReason.test_r6_each_2d_value_rule_same_reason) ... ok
+test_r7_two_faults_same_first_reason (test_t11_reader.TestSameReason.test_r7_two_faults_same_first_reason) ... ok
+test_r8_seeded_2d_lines (test_t11_reader.TestSameReason.test_r8_seeded_2d_lines) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 1.842s
+
+OK
+=== test_t11_reader.py exit=0
+=== test_t11b_exit_order.py
+test_m1_checks_fail_on_planted_copies (test_t11b_exit_order.TestExitOrder.test_m1_checks_fail_on_planted_copies) ... ok
+test_x1_attach_failure_jumps_before_the_measure (test_t11b_exit_order.TestExitOrder.test_x1_attach_failure_jumps_before_the_measure) ... ok
+test_x2_later_codes_only_when_rc_is_0 (test_t11b_exit_order.TestExitOrder.test_x2_later_codes_only_when_rc_is_0) ... ok
+test_x3_both_paths_run (test_t11b_exit_order.TestExitOrder.test_x3_both_paths_run) ... ok
+test_x4_the_document_states_the_order (test_t11b_exit_order.TestExitOrder.test_x4_the_document_states_the_order) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.152s
+
+OK
+=== test_t11b_exit_order.py exit=0
+=== test_run_faults.py
+test_cases (test_run_faults.TestArgv.test_cases) ... ok
+test_read (test_run_faults.TestF7Keys.test_read) ... ok
+test_refused (test_run_faults.TestF7Keys.test_refused) ... ok
+test_cases (test_run_faults.TestF8Alone.test_cases) ... ok
+test_a_longer_key_is_not_f8s (test_run_faults.TestF8Key.test_a_longer_key_is_not_f8s) ... ok
+test_read (test_run_faults.TestF8Key.test_read) ... ok
+test_refused (test_run_faults.TestF8Key.test_refused) ... ok
+test_header_holds_no_simulator_code (test_run_faults.TestRunnerSource.test_header_holds_no_simulator_code) ... ok
+test_order (test_run_faults.TestRunnerSource.test_order) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.113s
+
+OK
+=== test_run_faults.py exit=0
+=== test_runner_source.py
+test_card_command_line_in_usage (test_runner_source.TestRunnerSource.test_card_command_line_in_usage) ... ok
+test_each_condition_fails_once (test_runner_source.TestRunnerSource.test_each_condition_fails_once) ... ok
+test_real_source (test_runner_source.TestRunnerSource.test_real_source) ... ok
+test_t03b_f4_launch_isolation_and_user_containment (test_runner_source.TestRunnerSource.test_t03b_f4_launch_isolation_and_user_containment)
+T-03b: the F4 two-launch (R85, Q6), the controller's restricted spawn (R86) and the user-wide cleanup ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.056s
+
+OK
+=== test_runner_source.py exit=0
+=== test_t11b_grammar.py
+test_g3_committed_files_as_before (test_t11b_grammar.TestCommitted.test_g3_committed_files_as_before) ... ok
+test_g2_lists (test_t11b_grammar.TestKeyLists.test_g2_lists) ... ok
+test_g1_as_an_older_key (test_t11b_grammar.TestTable.test_g1_as_an_older_key) ... ok
+test_g1_every_word_and_rule_in_the_table (test_t11b_grammar.TestTable.test_g1_every_word_and_rule_in_the_table) ... ok
+test_g1_table (test_t11b_grammar.TestTable.test_g1_table) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.912s
+
+OK
+=== test_t11b_grammar.py exit=0
+=== test_t11_launch.py
+test_e1_63_earlier_new_last (test_t11_launch.TestBehaviour.test_e1_63_earlier_new_last) ... ok
+test_e1_64_earlier_new_last (test_t11_launch.TestBehaviour.test_e1_64_earlier_new_last) ... ok
+test_e1_65_earlier_new_first (test_t11_launch.TestBehaviour.test_e1_65_earlier_new_first) ... ok
+test_e1_65_earlier_new_last (test_t11_launch.TestBehaviour.test_e1_65_earlier_new_last) ... ok
+test_e1_65_earlier_reordered_none_new (test_t11_launch.TestBehaviour.test_e1_65_earlier_reordered_none_new) ... ok
+test_l4_count_over_the_cap (test_t11_launch.TestBehaviour.test_l4_count_over_the_cap) ... ok
+test_l4_names_that_are_not_records (test_t11_launch.TestBehaviour.test_l4_names_that_are_not_records) ... ok
+test_l4_none_new (test_t11_launch.TestBehaviour.test_l4_none_new) ... ok
+test_l4_one_new_record (test_t11_launch.TestBehaviour.test_l4_one_new_record) ... ok
+test_l4_record_names_another_pid (test_t11_launch.TestBehaviour.test_l4_record_names_another_pid) ... ok
+test_l4_record_without_file (test_t11_launch.TestBehaviour.test_l4_record_without_file) ... ok
+test_l1_moved_byte_for_byte (test_t11_launch.TestMove.test_l1_moved_byte_for_byte) ... ok
+test_l2_header_includes (test_t11_launch.TestMove.test_l2_header_includes) ... ok
+test_l3_runner_calls_the_header (test_t11_launch.TestMove.test_l3_runner_calls_the_header) ... ok
+test_m1_checks_fail_on_planted_copies (test_t11_launch.TestMove.test_m1_checks_fail_on_planted_copies) ... ok
+test_e2_runner_prints_overflow_and_exits_9 (test_t11_launch.TestOverflowSource.test_e2_runner_prints_overflow_and_exits_9) ... ok
+test_m2_e2_fails_on_planted_copies (test_t11_launch.TestOverflowSource.test_m2_e2_fails_on_planted_copies) ... ok
+test_e3_runner_signals_launch_signalled (test_t11_launch.TestSignalledSource.test_e3_runner_signals_launch_signalled) ... ok
+test_m3_e3_fails_on_planted_copies (test_t11_launch.TestSignalledSource.test_m3_e3_fails_on_planted_copies) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.099s
+
+OK
+=== test_t11_launch.py exit=0
+=== test_t11_run_prefix.py
+test_m6_p3_fails_on_planted_copies (test_t11_run_prefix.TestRunPrefix.test_m6_p3_fails_on_planted_copies) ... ok
+test_p1_folder (test_t11_run_prefix.TestRunPrefix.test_p1_folder) ... ok
+test_p2_report_adds_only_the_field (test_t11_run_prefix.TestRunPrefix.test_p2_report_adds_only_the_field) ... ok
+test_p3_runner_source (test_t11_run_prefix.TestRunPrefix.test_p3_runner_source) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.099s
+
+OK
+=== test_t11_run_prefix.py exit=0
+=== test_t07b_runner_report.py
+test_f8_row (test_t07b_runner_report.TestF8Rows.test_f8_row) ... ok
+test_f8_row_attach_failed (test_t07b_runner_report.TestF8Rows.test_f8_row_attach_failed) ... ok
+test_f8_row_ham_not_running (test_t07b_runner_report.TestF8Rows.test_f8_row_ham_not_running) ... ok
+test_f8_row_many (test_t07b_runner_report.TestF8Rows.test_f8_row_many) ... ok
+test_the_f8_row_differs_from_the_plain_row_only_where_it_should (test_t07b_runner_report.TestF8Rows.test_the_f8_row_differs_from_the_plain_row_only_where_it_should) ... ok
+test_each_case_byte_for_byte (test_t07b_runner_report.TestNonF8RowsUnchanged.test_each_case_byte_for_byte) ... ok
+test_the_record_holds_the_rows_it_names (test_t07b_runner_report.TestNonF8RowsUnchanged.test_the_record_holds_the_rows_it_names) ... ok
+test_seeds_are_seen (test_t07b_runner_report.TestSeeds.test_seeds_are_seen) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.223s
+
+OK
+=== test_t07b_runner_report.py exit=0
+MODULES exit=0 failed=
+exit=0
