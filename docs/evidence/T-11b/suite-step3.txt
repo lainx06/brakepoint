@@ -1,0 +1,21 @@
+suite run step3: host_start=2026-12-07T16:51:14Z host_end=2026-12-07T17:04:41Z hero_end=2026-12-07T17:04:49Z
+  r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+  make on PATH first: /usr/bin/make
+  check rc=0
+  r305: kernel log lines 462, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0
+  hash list: 22 files OK, 0 not
+  host: Ran 1853 tests in 854.129s
+  host: FAILED (failures=2)
+  host: host-test: FAIL (2 failures, 0 errors)
+  host: host-test exit=2
+  host: result lines ending FAIL or ERROR: 2
+    test_a7_each_planted_kind_is_found (test_t15_float_check.FloatCheck.test_a7_each_planted_kind_is_found) ... FAIL
+    test_a7_the_model_passes (test_t15_float_check.FloatCheck.test_a7_the_model_passes) ... FAIL
+  hero: hero-test: nodejs v18.19.1
+  hero: hero-test: PASS (56 tests, 0 skipped)
+  hero: hero-test exit=0
+  56041e00cc04ef4cb5f5309ade1774a566dc453cb243c38a75bc795af2a5a42d  suite-step3-host.txt  absolute-path lines 2, login-name words 2
+  709bd1ddf18cb4d769c92175d80e83dd8b57f281a7ae7e1a1cf5a4bac0b77884  suite-step3-hero.txt  absolute-path lines 0, login-name words 0
+  aef1ae1472712d0bb51ac1d97da4efbaf5d03f6326c4c367aad2da4a25e9efed  suite-step3-times.txt  absolute-path lines 0, login-name words 0
+  dd025e84548b4ad1019399da04dc15841210442b8bbe92b2db6e04ae50ece78e  step3-files.sha256  absolute-path lines 0, login-name words 0
+SUITE=FAIL

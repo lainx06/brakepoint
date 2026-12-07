@@ -1,0 +1,31 @@
+T-11b record docs/evidence/T-11b/step3/measure.txt, 2026-12-07T17:08:09Z
+HEAD bf8c27781c479746f34627e0d8a15de38ab2172e branch plant-2d
+$ git status --porcelain -- (the inputs)
+ M target/include/sim_core.h
+ M target/include/sim_scenario.h
+ M tests/host/sim_model.py
+?? docs/evidence/T-11b/step3/measure.py
+?? target/include/sim_allow.h
+?? tests/host/t11b_host.c
+?? tests/host/test_t11b_allow.py
+?? tests/host/test_t11b_gen.py
+?? tests/host/test_t11b_unchanged.py
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+94101a9b2ee5592cd5eca1a79726efd4dfa4d8bafc3eb7b3c4f7f4f362138c73  target/include/sim_allow.h
+4306d22b96aa667def38b0db2d6750c1f7c95ee5b4277065d6a2c8c4e8ec3404  target/include/sim_core.h
+c971a05eadb97487c045b25a3a3acac86fc42e6c97f60d45515bcaf4c19cee4b  target/include/sim_scenario.h
+8f629c8a1ae59992cc581fce86835778b6dd492de6b1abca8ba8213152515db3  tests/host/sim_model.py
+4987581e665e1b9c85c7e65c1f8bed93f48c8851fdbe2a8f2879032f2241dc97  tests/host/t11b_host.c
+aa5b6c5304bc4028b9afa2416be49dd2d6e20b67da071a59a9278e4cad0d59c3  tests/host/test_t11b_gen.py
+64fa4724252b14468d903d14579ff6a450ea8842af45e8ea1c4d4ac9042f872a  tests/host/test_t11b_allow.py
+97deb452eb2b267ee23665aff3d7efe3226cc94a2e1d5415f2ce36aece48e327  tests/host/test_t11b_unchanged.py
+71e0cabfb111a9189a3603a93380c2f9861c1c028790d05209cf7d2c1d8446f0  docs/evidence/T-11b/step3/measure.py
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ python3 -I -B docs/evidence/T-11b/step3/measure.py
+widest allowance file: 12907 bytes (a contract-5 file's limit 16384)
+SCENARIO line: C 13145 characters, model 13145, equal yes
+its keys part: 13037 characters (the line without its 98-character head and its 10-character tail)
+SIM_SCENARIO_ALLOW_LINE_MAX: 16384
+exit=0

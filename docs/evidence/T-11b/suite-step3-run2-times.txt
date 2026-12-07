@@ -1,0 +1,29 @@
+host_start=2026-12-07T17:09:53Z host_end=2026-12-07T17:24:15Z hero_end=2026-12-07T17:24:23Z
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+target/include/sim_allow.h: OK
+target/include/sim_core.h: OK
+target/include/sim_scenario.h: OK
+tests/host/sim_model.py: OK
+tests/host/t11b_host.c: OK
+tests/host/test_t11b_gen.py: OK
+tests/host/test_t11b_allow.py: OK
+tests/host/test_t11b_unchanged.py: OK
+docs/evidence/T-11b/step3/core-same.txt: OK
+docs/evidence/T-11b/step3/float-check.txt: OK
+docs/evidence/T-11b/step3/green.txt: OK
+docs/evidence/T-11b/step3/identity-t15.txt: OK
+docs/evidence/T-11b/step3/identity-t16.txt: OK
+docs/evidence/T-11b/step3/measure.txt: OK
+docs/evidence/T-11b/step3/mutants.txt: OK
+docs/evidence/T-11b/step3/pins-check.txt: OK
+docs/evidence/T-11b/step3/red-1.txt: OK
+docs/evidence/T-11b/step3/red-2.txt: OK
+docs/evidence/T-11b/step3/red-3.txt: OK
+docs/evidence/T-11b/step3/measure.py: OK
+docs/evidence/T-11b/step3/mutants.py: OK
+docs/evidence/T-11b/step3/red_copy.py: OK
+docs/evidence/T-11b/step3/notes.md: OK
+docs/evidence/T-11b/suite-step3.txt: OK
+check rc=0
+r305: kernel log lines 462, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0

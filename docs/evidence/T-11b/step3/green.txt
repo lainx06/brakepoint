@@ -1,0 +1,53 @@
+T-11b record docs/evidence/T-11b/step3/green.txt, 2026-12-07T17:06:20Z
+HEAD bf8c27781c479746f34627e0d8a15de38ab2172e branch plant-2d
+$ git status --porcelain -- (the inputs)
+ M target/include/sim_core.h
+ M target/include/sim_scenario.h
+ M tests/host/sim_model.py
+?? target/include/sim_allow.h
+?? tests/host/t11b_host.c
+?? tests/host/test_t11b_allow.py
+?? tests/host/test_t11b_gen.py
+?? tests/host/test_t11b_unchanged.py
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+94101a9b2ee5592cd5eca1a79726efd4dfa4d8bafc3eb7b3c4f7f4f362138c73  target/include/sim_allow.h
+4306d22b96aa667def38b0db2d6750c1f7c95ee5b4277065d6a2c8c4e8ec3404  target/include/sim_core.h
+c971a05eadb97487c045b25a3a3acac86fc42e6c97f60d45515bcaf4c19cee4b  target/include/sim_scenario.h
+8f629c8a1ae59992cc581fce86835778b6dd492de6b1abca8ba8213152515db3  tests/host/sim_model.py
+4987581e665e1b9c85c7e65c1f8bed93f48c8851fdbe2a8f2879032f2241dc97  tests/host/t11b_host.c
+aa5b6c5304bc4028b9afa2416be49dd2d6e20b67da071a59a9278e4cad0d59c3  tests/host/test_t11b_gen.py
+64fa4724252b14468d903d14579ff6a450ea8842af45e8ea1c4d4ac9042f872a  tests/host/test_t11b_allow.py
+97deb452eb2b267ee23665aff3d7efe3226cc94a2e1d5415f2ce36aece48e327  tests/host/test_t11b_unchanged.py
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_*.py
+test_age_drop (test_t11b_allow.TestNamed.test_age_drop) ... ok
+test_beyond (test_t11b_allow.TestNamed.test_beyond) ... ok
+test_delay_100 (test_t11b_allow.TestNamed.test_delay_100) ... ok
+test_delay_zero (test_t11b_allow.TestNamed.test_delay_zero) ... ok
+test_f5 (test_t11b_allow.TestNamed.test_f5) ... ok
+test_f6 (test_t11b_allow.TestNamed.test_f6) ... ok
+test_longest_line (test_t11b_allow.TestNamed.test_longest_line) ... ok
+test_lost_records (test_t11b_allow.TestNamed.test_lost_records) ... ok
+test_monotone_cut (test_t11b_allow.TestNamed.test_monotone_cut) ... ok
+test_status (test_t11b_allow.TestNamed.test_status) ... ok
+test_unused (test_t11b_allow.TestNamed.test_unused) ... ok
+test_seeded_runs (test_t11b_allow.TestRuns.test_seeded_runs) ... ok
+test_document_example (test_t11b_gen.TestGenerator.test_document_example) ... ok
+test_known_vectors (test_t11b_gen.TestGenerator.test_known_vectors) ... ok
+test_seed_set (test_t11b_gen.TestGenerator.test_seed_set) ... ok
+test_g3_committed_files_as_before (test_t11b_grammar.TestCommitted.test_g3_committed_files_as_before) ... ok
+test_g2_lists (test_t11b_grammar.TestKeyLists.test_g2_lists) ... ok
+test_g1_as_an_older_key (test_t11b_grammar.TestTable.test_g1_as_an_older_key) ... ok
+test_g1_every_word_and_rule_in_the_table (test_t11b_grammar.TestTable.test_g1_every_word_and_rule_in_the_table) ... ok
+test_g1_table (test_t11b_grammar.TestTable.test_g1_table) ... ok
+test_committed_files (test_t11b_unchanged.TestUnchanged.test_committed_files) ... ok
+test_log_cases (test_t11b_unchanged.TestUnchanged.test_log_cases) ... ok
+test_random_cases (test_t11b_unchanged.TestUnchanged.test_random_cases) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 35.095s
+
+OK
+exit=0

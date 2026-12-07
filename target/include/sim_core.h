@@ -41,6 +41,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "sim_allow.h"
 #include "sim_ctl.h"
 #include "sim_lidar.h"
 #include "sim_log.h"
@@ -236,6 +237,10 @@ struct sim {
      * events reply (sim_events3_copy); and the mount prefix LAUNCH prints (NULL: SIM_DEV_PREFIX; simd's --prefix). */
     int32_t ev_cmd_w[SIM_MOTOR_EVENT_RING];
     const char *prefix;
+    /* T-11b (docs/device-contract.md, "Allowances"): in an allowance run, the number of writes the log has
+     * accepted (write n's n, sim_rule_log_accept) and the current tick's applied lidar age L_k (sim_age_next). */
+    uint64_t log_n;
+    uint32_t age;
 };
 
 static inline const char *sim_state_name(uint32_t s)
@@ -872,6 +877,10 @@ static inline int sim_rule_log_accept(struct sim *s, uint32_t nbytes)
         s->trev[s->logw[slot].rec].bytes = nbytes;
         s->trev[s->logw[slot].rec].outcome = SIM_LOG_PENDING;
     }
+    if (s->sc.allow) {   /* T-11b (D6.2 (a)): write n is due at its tick + d_n; n counts every accepted write */
+        s->log_n++;
+        s->logw[slot].due = s->tick + sim_log_delay(&s->sc, s->log_n);
+    }
     s->nlogw++;
     return (int)slot;
 }
@@ -963,6 +972,9 @@ static inline void sim_rule_scenario_faults(struct sim *s)
 {
     if (s->tick == 0 && s->sc.log_latency_ticks >= 1) {
         sim_rule_fault(s, SIM_FAULT_F5, 0, 0, s->sc.log_latency_ticks);
+    }
+    if (s->tick == 0 && s->sc.allow && sim_delay_bound(&s->sc) >= 1) {   /* T-11b (OR2, R374 item 12) */
+        sim_rule_fault(s, SIM_FAULT_F5, 0, 0, sim_delay_bound(&s->sc));
     }
     if (s->sc.person_appear_tick != SIM_APPEAR_NONE && s->sc.person_appear_tick >= 1 &&
         s->tick == s->sc.person_appear_tick) {
@@ -1303,6 +1315,9 @@ static inline void sim_status3_copy(const struct sim *s, struct sim_motor_status
     out->accel_mm_s2 = s->sc.accel_mm_s2;
     out->brake_mm_s2 = s->sc.brake_mm_s2;
     out->age_max_ticks = s->sc.lidar_latency_ticks;
+    if (s->sc.allow) {   /* T-11b (D6.8 (d), R374 item 11): the run's bound, the largest override included */
+        out->age_max_ticks = sim_age_bound(&s->sc);
+    }
 }
 
 /* The events version 3 reply (2576 bytes): sim_events_copy's events, each with the commanded yaw rate after it. Every
@@ -1413,6 +1428,17 @@ static inline void sim_rule_sample_2d(struct sim *s, int present, uint32_t mask,
     }
 }
 
+/* T-11b (D6.3 (a); docs/device-contract.md, "Allowances"): tick k's applied lidar age in an allowance run, L_0
+ * tick 0's raw age and L_k = min(the raw age, L_(k-1) + 1), kept in s->age for the next tick. Called once per
+ * tick, by sim_rule_sample, F6's ticks included. */
+static inline uint32_t sim_age_next(struct sim *s, uint64_t k)
+{
+    uint32_t raw = sim_age_raw(&s->sc, k);
+
+    s->age = k == 0 || raw <= s->age + 1u ? raw : s->age + 1u;
+    return s->age;
+}
+
 /* Steps 4-6 for the current tick: contact, the lidar measurement, the TRACE record (its wall_ns is stamped by the
  * caller). A contact at tick k keeps v_k (the v that moved the robot there); sim_rule_tick holds v = 0 from tick
  * k+1 on (R33g). T-16 ("Order within a tick", docs/scenario-format.md:393-396): step 4 is the contact check through
@@ -1444,6 +1470,12 @@ static inline void sim_rule_sample(struct sim *s)
         r->rep_valid = 0;            /* invalid: range at the lidar maximum (R33h) */
         r->rep_tick = 0;
         r->range_rep_mm = SIM_LIDAR_MAX_MM;
+    }
+    if (s->sc.allow) {   /* T-11b (D6.3 (a)): the applied age L_k for the one latency, the reading taken as above */
+        lat = sim_age_next(s, k);
+        r->rep_valid = (uint8_t)(k >= lat);
+        r->rep_tick = k >= lat ? k - lat : 0u;
+        r->range_rep_mm = k >= lat ? s->rec[k - lat].range_true_mm : SIM_LIDAR_MAX_MM;
     }
     if (sim_f6_on(&s->sc, k)) {      /* T-07 (D6.9 (a)): the reading of tick f6_at_tick - 1 repeats */
         r->rep_valid = s->rec[s->sc.f6_at_tick - 1u].rep_valid;
@@ -1915,10 +1947,16 @@ static inline void sim_print_head(FILE *f, const char *label, const char *scen_s
 {
     char sec[40];
     char keys[SIM_SCENARIO_LINE_MAX];   /* T-07: room for both v5 groups */
+    static char allow_keys[SIM_SCENARIO_ALLOW_LINE_MAX];   /* T-11b: an allowance file's keys */
+    const char *shown = keys;
 
     sim_scenario_format(sc, keys, sizeof keys);
+    if (sc->allow) {   /* T-11b (R374 item 4): an allowance file's form of the keys */
+        sim_scenario_format_allow(sc, allow_keys, sizeof allow_keys);
+        shown = allow_keys;
+    }
     fprintf(f, "=== CRASHLAB BEGIN %s\n", sim_section(label, sec, sizeof sec));
-    fprintf(f, "SCENARIO sha256=%s file=%s %s mode=%s\n", scen_sha, scen_file, keys,
+    fprintf(f, "SCENARIO sha256=%s file=%s %s mode=%s\n", scen_sha, scen_file, shown,
             mode == SIM_MODE_REPLAY ? "replay" : "live");
     if (replay_sha != NULL) {
         fprintf(f, "REPLAY sha256=%s file=%s entries=%u\n", replay_sha, replay_file, nrp);
@@ -2028,6 +2066,8 @@ static inline void sim_print_trace(const struct sim *s, FILE *f, const char *lab
             } else if (e->kind == SIM_TR_FAULT) {
                 if (e->fault == SIM_FAULT_F1) {
                     fprintf(f, "FAULT %llu F1 person_x_mm=%u\n", (unsigned long long)k, e->value);
+                } else if (e->fault == SIM_FAULT_F5 && s->sc.allow) {   /* T-11b (R374 item 12) */
+                    fprintf(f, "FAULT %llu F5 delay_max=%u\n", (unsigned long long)k, e->value);
                 } else if (e->fault == SIM_FAULT_F5) {
                     fprintf(f, "FAULT %llu F5 log_latency_ticks=%u\n", (unsigned long long)k, e->value);
                 } else if (e->fault == SIM_FAULT_F4) {

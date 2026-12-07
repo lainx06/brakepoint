@@ -1,0 +1,212 @@
+T-11b record docs/evidence/T-11b/step3/red-2.txt, 2026-12-07T16:37:14Z
+HEAD bf8c27781c479746f34627e0d8a15de38ab2172e branch plant-2d
+$ git status --porcelain -- (the inputs)
+ M tests/host/sim_model.py
+?? tests/host/t11b_host.c
+?? tests/host/test_t11b_allow.py
+?? tests/host/test_t11b_gen.py
+?? tests/host/test_t11b_unchanged.py
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+aa5b6c5304bc4028b9afa2416be49dd2d6e20b67da071a59a9278e4cad0d59c3  tests/host/test_t11b_gen.py
+13d06e06d677d613e2f0c03da42a50410152d36ea99d5d0ecc328f3e3963c371  tests/host/test_t11b_allow.py
+97deb452eb2b267ee23665aff3d7efe3226cc94a2e1d5415f2ce36aece48e327  tests/host/test_t11b_unchanged.py
+4987581e665e1b9c85c7e65c1f8bed93f48c8851fdbe2a8f2879032f2241dc97  tests/host/t11b_host.c
+4a2601cdcf3d1726bfe3274df46533fde2dfd42bdc427e2f714a0fa9b72a8a62  target/include/sim_core.h
+49a4c1b7c34f19c4d56c778d4364d0b28cea21ab814e5707da3769e419e95568  target/include/sim_scenario.h
+35e2375ad9876c08f5424119478ad1f66f40dd122a24103807bbad204c4f8323  tests/host/sim_model.py
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_[agu][eln]*.py
+test_age_drop (test_t11b_allow.TestNamed.test_age_drop) ... FAIL
+test_beyond (test_t11b_allow.TestNamed.test_beyond) ... FAIL
+test_delay_100 (test_t11b_allow.TestNamed.test_delay_100) ... FAIL
+test_delay_zero (test_t11b_allow.TestNamed.test_delay_zero) ... FAIL
+test_f5 (test_t11b_allow.TestNamed.test_f5) ... FAIL
+test_f6 (test_t11b_allow.TestNamed.test_f6) ... FAIL
+test_longest_line (test_t11b_allow.TestNamed.test_longest_line) ... FAIL
+test_lost_records (test_t11b_allow.TestNamed.test_lost_records) ... FAIL
+test_monotone_cut (test_t11b_allow.TestNamed.test_monotone_cut) ... FAIL
+test_status (test_t11b_allow.TestNamed.test_status) ... FAIL
+test_unused (test_t11b_allow.TestNamed.test_unused) ... FAIL
+test_seeded_runs (test_t11b_allow.TestRuns.test_seeded_runs) ... FAIL
+test_document_example (test_t11b_gen.TestGenerator.test_document_example) ... FAIL
+test_known_vectors (test_t11b_gen.TestGenerator.test_known_vectors) ... FAIL
+test_seed_set (test_t11b_gen.TestGenerator.test_seed_set) ... FAIL
+test_committed_files (test_t11b_unchanged.TestUnchanged.test_committed_files) ... ok
+test_log_cases (test_t11b_unchanged.TestUnchanged.test_log_cases) ... ok
+test_random_cases (test_t11b_unchanged.TestUnchanged.test_random_cases) ... ok
+
+======================================================================
+FAIL: test_age_drop (test_t11b_allow.TestNamed.test_age_drop)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_allow.py", line 346, in test_age_drop
+    got, s = named("A4-drop", sc)
+             ^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11b_allow.py", line 281, in named
+    raise AssertionError("%s: %s" % (tag, d))
+AssertionError: A4-drop: rc 0, 168 lines (model 168); first difference at line 2: C 'SCENARIO sha256=708870d945932759267cb038d5b5ce34d50593a0db8ba107ec3a9e2c6b592078 file=A4-drop.scn name=a4-named ticks_total=80 robot_start_mm=0 person_x_mm=5000 person_appear_tick=none lidar_latency_ticks=0 accel_mm_s2=1000 brake_mm_s2=2000 log_latency_ticks=0 f4_at_tick=none contract_version=5 robo', model 'SCENARIO sha256=708870d945932759267cb038d5b5ce34d50593a0db8ba107ec3a9e2c6b592078 file=A4-drop.scn name=a4-named ticks_total=80 robot_start_mm=0 person_x_mm=5000 person_appear_tick=none accel_mm_s2=1000 brake_mm_s2=2000 f4_at_tick=none contract_version=5 lidar_age_min=30 lidar_age_max=30 lidar_age=40' ()
+
+======================================================================
+FAIL: test_beyond (test_t11b_allow.TestNamed.test_beyond)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_allow.py", line 376, in test_beyond
+    got, s = named("A4-beyond", sc, [(1, 3, "replied", 1 + M.log_delay(sc, 1)), (2, 4, "replied", 92)])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11b_allow.py", line 281, in named
+    raise AssertionError("%s: %s" % (tag, d))
+AssertionError: A4-beyond: rc 4, 11 lines (model 411); first difference at line 2: C 'SCENARIO sha256=27ba05b7679e4e596e9b541630f9794eb05ebdcfeabe2439acb22f69795e6d1c file=A4-beyond.scn name=a4-named ticks_total=200 robot_start_mm=0 person_x_mm=5000 person_appear_tick=none lidar_latency_ticks=0 accel_mm_s2=1000 brake_mm_s2=2000 log_latency_ticks=0 f4_at_tick=none contract_version=5 r', model 'SCENARIO sha256=27ba05b7679e4e596e9b541630f9794eb05ebdcfeabe2439acb22f69795e6d1c file=A4-beyond.scn name=a4-named ticks_total=200 robot_start_mm=0 person_x_mm=5000 person_appear_tick=none accel_mm_s2=1000 brake_mm_s2=2000 f4_at_tick=none contract_version=5 seed=3 log_delay_min=0 log_delay_max=5 log_' (sim_replay2d: replay entry on line 1 at tick 1 refused (LOG not replied at its due tick))
+
+======================================================================
+FAIL: test_delay_100 (test_t11b_allow.TestNamed.test_delay_100)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_allow.py", line 332, in test_delay_100
+    got, s = named("A4-d100", sc, [(3, 10, "replied", 103), (60, 10, "end", None)])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11b_allow.py", line 281, in named
+    raise AssertionError("%s: %s" % (tag, d))
+AssertionError: A4-d100: rc 4, 15 lines (model 311); first difference at line 2: C 'SCENARIO sha256=a508be4a1615160d3cb32bfb32a861dced3807a25c613249a63e30c3460558df file=A4-d100.scn name=a4-named ticks_total=150 robot_start_mm=0 person_x_mm=5000 person_appear_tick=none lidar_latency_ticks=0 accel_mm_s2=1000 brake_mm_s2=2000 log_latency_ticks=0 f4_at_tick=none contract_version=5 rob', model 'SCENARIO sha256=a508be4a1615160d3cb32bfb32a861dced3807a25c613249a63e30c3460558df file=A4-d100.scn name=a4-named ticks_total=150 robot_start_mm=0 person_x_mm=5000 person_appear_tick=none accel_mm_s2=1000 brake_mm_s2=2000 f4_at_tick=none contract_version=5 log_delay_min=0 log_delay_max=0 log_delay=1:1' (sim_replay2d: replay entry on line 1 at tick 3 refused (LOG not replied at its due tick))
+
+======================================================================
+FAIL: test_delay_zero (test_t11b_allow.TestNamed.test_delay_zero)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_allow.py", line 325, in test_delay_zero
+    got, _ = named("A4-d0", sc, [(5, 10, "replied", 5), (5, 256, "lost", 5), (199, 1, "replied", 199)])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11b_allow.py", line 281, in named
+    raise AssertionError("%s: %s" % (tag, d))
+AssertionError: A4-d0: rc 0, 411 lines (model 411); first difference at line 2: C 'SCENARIO sha256=2ce85b7d70074dd3ee056b87f4b05db5c7f15b414207943a0775e2e7677e50bc file=A4-d0.scn name=a4-named ticks_total=200 robot_start_mm=0 person_x_mm=5000 person_appear_tick=none lidar_latency_ticks=0 accel_mm_s2=1000 brake_mm_s2=2000 log_latency_ticks=0 f4_at_tick=none contract_version=5 robot', model 'SCENARIO sha256=2ce85b7d70074dd3ee056b87f4b05db5c7f15b414207943a0775e2e7677e50bc file=A4-d0.scn name=a4-named ticks_total=200 robot_start_mm=0 person_x_mm=5000 person_appear_tick=none accel_mm_s2=1000 brake_mm_s2=2000 f4_at_tick=none contract_version=5 log_delay_min=0 log_delay_max=0 lidar_age_min=0' ()
+
+======================================================================
+FAIL: test_f5 (test_t11b_allow.TestNamed.test_f5)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_allow.py", line 401, in test_f5
+    got, _ = named("A4-f5", sc)
+             ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11b_allow.py", line 281, in named
+    raise AssertionError("%s: %s" % (tag, d))
+AssertionError: A4-f5: rc 0, 408 lines (model 409); first difference at line 2: C 'SCENARIO sha256=e7faa800a9e2e42d47a4f62ef109b31afa6c03f6e686a41bf7f88b75fa5ecbaf file=A4-f5.scn name=a4-named ticks_total=200 robot_start_mm=0 person_x_mm=5000 person_appear_tick=none lidar_latency_ticks=0 accel_mm_s2=1000 brake_mm_s2=2000 log_latency_ticks=0 f4_at_tick=none contract_version=5 robot', model 'SCENARIO sha256=e7faa800a9e2e42d47a4f62ef109b31afa6c03f6e686a41bf7f88b75fa5ecbaf file=A4-f5.scn name=a4-named ticks_total=200 robot_start_mm=0 person_x_mm=5000 person_appear_tick=none accel_mm_s2=1000 brake_mm_s2=2000 f4_at_tick=none contract_version=5 log_delay=4:3 lidar_age_min=0 lidar_age_max=0 r' ()
+
+======================================================================
+FAIL: test_f6 (test_t11b_allow.TestNamed.test_f6)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_allow.py", line 354, in test_f6
+    got, _ = named("A4-f6", sc)
+             ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11b_allow.py", line 281, in named
+    raise AssertionError("%s: %s" % (tag, d))
+AssertionError: A4-f6: rc 0, 90 lines (model 90); first difference at line 2: C 'SCENARIO sha256=703adfd0a9179885b55bf63e4737d81b0e8f8c71806a6cd4f048a7225b7782e1 file=A4-f6.scn name=a4-named ticks_total=40 robot_start_mm=0 person_x_mm=5000 person_appear_tick=none lidar_latency_ticks=0 accel_mm_s2=1000 brake_mm_s2=2000 log_latency_ticks=0 f4_at_tick=none contract_version=5 f6_at_', model 'SCENARIO sha256=703adfd0a9179885b55bf63e4737d81b0e8f8c71806a6cd4f048a7225b7782e1 file=A4-f6.scn name=a4-named ticks_total=40 robot_start_mm=0 person_x_mm=5000 person_appear_tick=none accel_mm_s2=1000 brake_mm_s2=2000 f4_at_tick=none contract_version=5 f6_at_tick=5 f6_variant=a f6_ticks=10 lidar_age_' ()
+
+======================================================================
+FAIL: test_longest_line (test_t11b_allow.TestNamed.test_longest_line)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_allow.py", line 423, in test_longest_line
+    rc, lines, err = run([EXE["t11b_host"], "head", write("a4-long.scn", text)])
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11b_allow.py", line 83, in run
+    raise AssertionError("A4-build: " + args[0])
+AssertionError: A4-build: BUILD FAILED: t11b_host: tests/host/t11b_host.c:28:10: fatal error: sim_allow.h: No such file or directory
+
+======================================================================
+FAIL: test_lost_records (test_t11b_allow.TestNamed.test_lost_records)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_allow.py", line 408, in test_lost_records
+    got = sched("A4-lostrec", sc, n)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11b_allow.py", line 200, in sched
+    rc, lines, err = run([EXE["t11b_host"], "sched", write(tag + ".scn", M.allow_text(sc)), "%d" % n])
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11b_allow.py", line 83, in run
+    raise AssertionError("A4-build: " + args[0])
+AssertionError: A4-build: BUILD FAILED: t11b_host: tests/host/t11b_host.c:28:10: fatal error: sim_allow.h: No such file or directory
+
+======================================================================
+FAIL: test_monotone_cut (test_t11b_allow.TestNamed.test_monotone_cut)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_allow.py", line 339, in test_monotone_cut
+    got, s = named("A4-cut", EXAMPLE, [(0, 5, "replied", 12)])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11b_allow.py", line 281, in named
+    raise AssertionError("%s: %s" % (tag, d))
+AssertionError: A4-cut: rc 4, 9 lines (model 1210); first difference at line 2: C 'SCENARIO sha256=bdc6c04f60ef6255223d4b535dff0a038413eddfa754e0ad60ffb28f0783ed75 file=A4-cut.scn name=allow-example ticks_total=600 robot_start_mm=0 person_x_mm=5000 person_appear_tick=none lidar_latency_ticks=0 accel_mm_s2=1000 brake_mm_s2=2000 log_latency_ticks=0 f4_at_tick=none contract_version=5', model 'SCENARIO sha256=bdc6c04f60ef6255223d4b535dff0a038413eddfa754e0ad60ffb28f0783ed75 file=A4-cut.scn name=allow-example ticks_total=600 robot_start_mm=0 person_x_mm=5000 person_appear_tick=none accel_mm_s2=1000 brake_mm_s2=2000 f4_at_tick=none contract_version=5 seed=42 log_delay_min=0 log_delay_max=20 ' (sim_replay2d: replay entry on line 1 at tick 0 refused (LOG not replied at its due tick))
+
+======================================================================
+FAIL: test_status (test_t11b_allow.TestNamed.test_status)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_allow.py", line 369, in test_status
+    _, s = named("A4-status", sc)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11b_allow.py", line 281, in named
+    raise AssertionError("%s: %s" % (tag, d))
+AssertionError: A4-status: rc 0, 408 lines (model 408); first difference at line 2: C 'SCENARIO sha256=d774cb87f68fdc359e712aa687a04da917df995900487bf1c431b5a97c0ee1c5 file=A4-status.scn name=a4-named ticks_total=200 robot_start_mm=0 person_x_mm=5000 person_appear_tick=none lidar_latency_ticks=0 accel_mm_s2=1000 brake_mm_s2=2000 log_latency_ticks=0 f4_at_tick=none contract_version=5 r', model 'SCENARIO sha256=d774cb87f68fdc359e712aa687a04da917df995900487bf1c431b5a97c0ee1c5 file=A4-status.scn name=a4-named ticks_total=200 robot_start_mm=0 person_x_mm=5000 person_appear_tick=none accel_mm_s2=1000 brake_mm_s2=2000 f4_at_tick=none contract_version=5 seed=7 lidar_age_min=1 lidar_age_max=8 robo' ()
+
+======================================================================
+FAIL: test_unused (test_t11b_allow.TestNamed.test_unused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_allow.py", line 385, in test_unused
+    plain, _ = named("A4-unused", sc, writes)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11b_allow.py", line 281, in named
+    raise AssertionError("%s: %s" % (tag, d))
+AssertionError: A4-unused: rc 4, 11 lines (model 412); first difference at line 2: C 'SCENARIO sha256=ce826bcc6103047e3938c5a53c52336a87a1b1491b4336a25ec640a820e74f42 file=A4-unused.scn name=a4-named ticks_total=200 robot_start_mm=0 person_x_mm=5000 person_appear_tick=none lidar_latency_ticks=0 accel_mm_s2=1000 brake_mm_s2=2000 log_latency_ticks=0 f4_at_tick=none contract_version=5 r', model 'SCENARIO sha256=ce826bcc6103047e3938c5a53c52336a87a1b1491b4336a25ec640a820e74f42 file=A4-unused.scn name=a4-named ticks_total=200 robot_start_mm=0 person_x_mm=5000 person_appear_tick=none accel_mm_s2=1000 brake_mm_s2=2000 f4_at_tick=none contract_version=5 seed=11 log_delay_min=0 log_delay_max=10 li' (sim_replay2d: replay entry on line 1 at tick 1 refused (LOG not replied at its due tick))
+
+======================================================================
+FAIL: test_seeded_runs (test_t11b_allow.TestRuns.test_seeded_runs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_allow.py", line 304, in test_seeded_runs
+    self.assertIsNone(d, "A4-runs: seed %d: %s" % (seed, d))
+AssertionError: A4-runs: seed 0: rc 4, 12 lines (model 370); first difference at line 2: C 'SCENARIO sha256=ab343738597ef8ee387ce0b4a99b7fe6e5ef5bd530b2759d38d47bd563621048 file=a4-0.scn name=a4-0 ticks_total=127 robot_start_mm=70013 person_x_mm=63691 person_appear_tick=none lidar_latency_ticks=0 accel_mm_s2=20000 brake_mm_s2=2000 log_latency_ticks=0 f4_at_tick=none contract_version=5 f6_a', model 'SCENARIO sha256=ab343738597ef8ee387ce0b4a99b7fe6e5ef5bd530b2759d38d47bd563621048 file=a4-0.scn name=a4-0 ticks_total=127 robot_start_mm=70013 person_x_mm=63691 person_appear_tick=none accel_mm_s2=20000 brake_mm_s2=2000 f4_at_tick=none contract_version=5 f6_at_tick=5 f6_variant=b f6_ticks=none seed=7' (sim_replay2d: replay entry on line 2 at tick 1 refused (LOG not replied at its due tick))
+
+======================================================================
+FAIL: test_document_example (test_t11b_gen.TestGenerator.test_document_example)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_gen.py", line 147, in test_document_example
+    got = sched(EXAMPLE, 12)
+          ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11b_gen.py", line 94, in sched
+    rc, lines, err = host("sched", write("sched.scn", text), "%d" % n)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11b_gen.py", line 80, in host
+    raise AssertionError("GEN-build: " + EXE)
+AssertionError: GEN-build: BUILD FAILED: t11b_host: tests/host/t11b_host.c:28:10: fatal error: sim_allow.h: No such file or directory
+
+======================================================================
+FAIL: test_known_vectors (test_t11b_gen.TestGenerator.test_known_vectors)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_gen.py", line 124, in test_known_vectors
+    rc, lines, err = host("splitmix", "%d" % state, "%d" % i)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11b_gen.py", line 80, in host
+    raise AssertionError("GEN-build: " + EXE)
+AssertionError: GEN-build: BUILD FAILED: t11b_host: tests/host/t11b_host.c:28:10: fatal error: sim_allow.h: No such file or directory
+
+======================================================================
+FAIL: test_seed_set (test_t11b_gen.TestGenerator.test_seed_set)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_gen.py", line 161, in test_seed_set
+    rc, got, err = host("draws", write("draws.txt", "".join(l + "\n" for l in lines)))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11b_gen.py", line 80, in host
+    raise AssertionError("GEN-build: " + EXE)
+AssertionError: GEN-build: BUILD FAILED: t11b_host: tests/host/t11b_host.c:28:10: fatal error: sim_allow.h: No such file or directory
+
+----------------------------------------------------------------------
+Ran 18 tests in 7.622s
+
+FAILED (failures=15)
+exit=1

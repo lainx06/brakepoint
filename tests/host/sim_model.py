@@ -58,9 +58,12 @@ def parse_scenario(text):
                 sc.setdefault(k, []).append([(ns[i], ns[i + 1]) for i in range(0, len(ns), 2)])
             elif k == "goal":     # T-17: (x1, y1, x2, y2) in mm
                 sc[k] = tuple(int(t) for t in v.split(","))
+            elif k in ("log_delay", "lidar_age"):   # T-11b: the override keys repeat; each (n or tick, value)
+                sc.setdefault(k, []).append(tuple(int(t) for t in v.split(":")))
             else:
                 sc[k] = v if k in STRINGS else (None if v == "none" else int(v))
-    assert set(KEYS) <= set(sc) <= set(KEYS) | set(OPTIONAL) | set(KEYS2D), sorted(sc)
+    need = set(KEYS) - ({"lidar_latency_ticks"} if is_allow(sc) else set())   # T-11b: an allowance file, OR3
+    assert need <= set(sc) <= set(KEYS) | set(OPTIONAL) | set(KEYS2D) | set(ALLOW_KEYS), sorted(sc)
     return sc
 
 
@@ -544,8 +547,17 @@ class Run:
         x1, y1, x2, y2 = self.goal
         return x1 * 1000 <= self.x <= x2 * 1000 and y1 * 1000 <= self.y <= y2 * 1000
 
+    def lidar_lat(self, k):
+        """T-11b: tick k's lidar latency: lidar_latency_ticks, or in an allowance run the applied age L_k (the
+        ages so far kept in age_chain, one per tick)."""
+        if not is_allow(self.sc):
+            return self.sc["lidar_latency_ticks"]
+        chain = self.__dict__.setdefault("age_chain", [])
+        chain.append(applied_age(self.sc, k, chain[-1] if chain else None))
+        return chain[-1]
+
     def sample(self):
-        k, pres, lat = self.tick, self.present(self.tick), self.sc["lidar_latency_ticks"]
+        k, pres, lat = self.tick, self.present(self.tick), self.lidar_lat(self.tick)
         person = (self.p, self.py, self.pr) if pres else None
         met = footprint_meets(self.x, self.y, self.theta, person, self.polys)
         for o in met:
@@ -992,3 +1004,181 @@ def allow_check(first, values, overrides):
     if "seed" not in first and any(lo in first and values[lo] != values[hi] for lo, hi in pairs):
         return (None, "missing_seed")
     return None
+
+
+# ---- T-11b (R373, R374): the allowance schedule, an allowance file's records, random allowance cases --------------
+# Written from docs/scenario-format.md, "Allowance keys", docs/device-contract.md, "Allowances", and
+# docs/trace-format.md, "REJECT and the allowance records", as R374 rules them; not from C (R373 item 3). An
+# allowance scenario dict holds the allowance keys its file holds: seed and the four bounds as numbers, log_delay and
+# lidar_age as lists of (index, value) in file order (parse_scenario); it has no lidar_latency_ticks and no
+# log_latency_ticks (OR2, OR3). Run.lidar_lat gives an allowance run's applied ages to Run.sample, for the reading
+# and the scan alike.
+
+GEN_GAMMA = 0x9E3779B97F4A7C15     # "The generator": SplitMix64's step
+MASK64 = (1 << 64) - 1             # every sum and product mod 2^64
+V4_ONLY = ("lidar_latency_ticks=0", "log_latency_ticks=0")   # keys_text's v4-only keys, for an allowance dict
+
+
+def is_allow(sc):
+    """An allowance file: it holds any allowance key."""
+    return any(k in sc for k in ALLOW_KEYS)
+
+
+def mix(z):
+    z = ((z ^ (z >> 30)) * 0xBF58476D1CE4E5B9) & MASK64
+    z = ((z ^ (z >> 27)) * 0x94D049BB133111EB) & MASK64
+    return z ^ (z >> 31)
+
+
+def splitmix(state, i):
+    """SplitMix64's i-th output (i from 1) from state."""
+    return mix((state + i * GEN_GAMMA) & MASK64)
+
+
+def draw(seed, stream, i, lo, hi):
+    """A stream's i-th value drawn into lo .. hi: stream 1 the log delays, stream 2 the lidar ages."""
+    return lo + splitmix((stream << 32) + seed, i) % (hi - lo + 1)
+
+
+def log_delay(sc, n):
+    """Write n's delay d_n (n from 1: the n-th write the log accepts)."""
+    for i, t in sc.get("log_delay", []):
+        if i == n:
+            return t
+    if "log_delay_min" not in sc:
+        return 0
+    lo, hi = sc["log_delay_min"], sc["log_delay_max"]
+    return lo if lo == hi else draw(sc["seed"], 1, n, lo, hi)
+
+
+def age_raw(sc, k):
+    """Tick k's age before the monotone rule (k from 0)."""
+    for t, a in sc.get("lidar_age", []):
+        if t == k:
+            return a
+    lo, hi = sc["lidar_age_min"], sc["lidar_age_max"]
+    return lo if lo == hi else draw(sc["seed"], 2, k + 1, lo, hi)
+
+
+def applied_age(sc, k, prev):
+    """L_k from tick k's raw age and L_(k-1) (prev, None at tick 0): L_0 is the raw age, L_k = min(raw, L_(k-1) + 1)."""
+    a = age_raw(sc, k)
+    return a if prev is None else min(a, prev + 1)
+
+
+def ages(sc, last):
+    """The applied ages L_0 .. L_last."""
+    out = []
+    for k in range(last + 1):
+        out.append(applied_age(sc, k, out[-1] if out else None))
+    return out
+
+
+def delay_max(sc):
+    """The largest delay the file can give a write (F5's delay_max; F5 is declared when it is 1 or more)."""
+    return max([sc.get("log_delay_max", 0)] + [t for _, t in sc.get("log_delay", [])])
+
+
+def age_max(sc):
+    """The largest age the file can give a tick: the version-3 status's age_max_ticks in an allowance run."""
+    return max([sc["lidar_age_max"]] + [a for _, a in sc.get("lidar_age", [])])
+
+
+def allow_faults(sc):
+    """An allowance run's scenario FAULT lines: scenario_faults' (it has no log_latency_ticks, so no F5 of that form)
+    with F5's allowance form first when a delay can be 1 or more."""
+    out = scenario_faults(sc)
+    if delay_max(sc) >= 1:
+        out.insert(0, (0, "FAULT 0 F5 delay_max=%d" % delay_max(sc)))
+    return out
+
+
+def allow_part(sc):
+    """The allowance keys sc holds, as the SCENARIO line gives them, in their order."""
+    out = ["seed=%d" % sc["seed"]] if "seed" in sc else []
+    if "log_delay_min" in sc:
+        out += ["log_delay_min=%d" % sc["log_delay_min"], "log_delay_max=%d" % sc["log_delay_max"]]
+    out += ["log_delay=%d:%d" % e for e in sc.get("log_delay", [])]
+    out += ["lidar_age_min=%d" % sc["lidar_age_min"], "lidar_age_max=%d" % sc["lidar_age_max"]]
+    return out + ["lidar_age=%d:%d" % e for e in sc.get("lidar_age", [])]
+
+
+def allow_keys_text(sc):
+    """An allowance file's SCENARIO keys: keys_text's without the two v4-only keys, with the allowance keys after the
+    F6, F7 and F8 keys and before the 2D part (in a 1D file, before the constants)."""
+    toks = [t for t in keys_text(dict(sc, lidar_latency_ticks=0)).split(" ") if t not in V4_ONLY]
+    i = toks.index("plant=2d" if is_2d(sc) else CONSTANTS.split(" ")[0])
+    return " ".join(toks[:i] + allow_part(sc) + toks[i:])
+
+
+def allow_text(sc):
+    """An allowance dict as a file: scenario_text_2d's lines but lidar_latency_ticks, then the allowance keys (each
+    override list in its order)."""
+    lines = [l for l in scenario_text_2d(dict(sc, lidar_latency_ticks=0)).split("\n")[:-1] if l != V4_ONLY[0]]
+    return "".join(l + "\n" for l in lines + allow_part(sc))
+
+
+def allow_log_done_ok(sc, n, tick, outcome, done):
+    """The LOG line's rule for write n of an allowance run (docs/trace-format.md, "Each value used, from the
+    records")."""
+    due = tick + log_delay(sc, n)
+    if outcome in ("replied", "lost"):
+        return done == due and due <= sc["ticks_total"]
+    if outcome in ("unblocked", "closed"):
+        return done is not None and tick <= done < due
+    return outcome == "end" and done is None and due > sc["ticks_total"]
+
+
+def random_allow(rng, sc):
+    """sc made an allowance file: contract 5, no lidar_latency_ticks or log_latency_ticks, both lidar bounds, log
+    bounds in most cases, a seed whenever a pair differs (and in some other cases), a few overrides of each kind in a
+    random order, F6 in some cases (a 1D file's F6 key is kept or replaced)."""
+    sc = {k: v for k, v in sc.items() if k not in ("lidar_latency_ticks", "log_latency_ticks")}
+    sc["contract_version"] = 5
+    total = sc["ticks_total"]
+    lo = rng.choice([0, 0, 1, 2, rng.randint(0, 50)])
+    sc["lidar_age_min"], sc["lidar_age_max"] = lo, rng.choice([lo, rng.randint(lo, 50), min(50, lo + 3), 50])
+    if rng.randrange(4) < 3:   # integers only (T-15's A7): 3 cases in 4
+        lo = rng.choice([0, 0, 1, rng.randint(0, 100)])
+        sc["log_delay_min"], sc["log_delay_max"] = lo, rng.choice([lo, rng.randint(lo, 100), min(100, lo + 5), 100])
+    pairs = [("log_delay_min", "log_delay_max"), ("lidar_age_min", "lidar_age_max")]
+    if any(a in sc and sc[a] != sc[b] for a, b in pairs) or rng.randrange(10) < 3:
+        sc["seed"] = rng.choice([0, 999999999, rng.randint(0, 999999999)])
+    for key, first, hi_index, hi_value in (("log_delay", 1, rng.choice([5, 40, 300]), 100),
+                                           ("lidar_age", 0, total, 50)):
+        idx = rng.sample(range(first, max(first, hi_index) + 1), min(rng.choice([0, 0, 1, 2, 6]),
+                                                                    max(first, hi_index) + 1 - first))
+        if idx:
+            sc[key] = [(i, rng.choice([0, hi_value, rng.randint(0, hi_value)])) for i in idx]
+    if total >= 3 and rng.randrange(4) == 0:
+        at = rng.randint(1, total - 1)
+        sc.update(f6_at_tick=at, f6_variant=rng.choice("ab"), f6_ticks=rng.choice([None, rng.randint(1, total - at)]))
+    return sc
+
+
+def random_allow_log_writes(rng, sc):
+    """Random log writes valid by an allowance run's log rule (write n due at its tick + d_n), at most LOG_PENDING_MAX
+    waiting at once, no write during the last tick: [(tick, bytes, outcome, done)] in write order."""
+    total, writes, waiting, n = sc["ticks_total"], [], [], 0
+    for k in range(total):
+        waiting = [w for w in waiting if w > k]
+        for _ in range(rng.choice([0, 0, 0, 0, 1, 1, 2, 5])):
+            if len(waiting) >= LOG_PENDING_MAX:
+                break
+            n += 1
+            due = k + log_delay(sc, n)
+            kinds = ["replied", "replied", "lost"] if due <= total else ["end"]
+            if due > k:
+                kinds += ["unblocked", "closed"]
+            o = rng.choice(kinds)
+            if o in ("replied", "lost"):
+                done, free_at = due, due
+            elif o == "end":
+                done, free_at = None, total + 1
+            else:
+                done = rng.randint(k, min(due - 1, total - 1))
+                free_at = done + 1   # the replay frees it after that tick's own entries
+            writes.append((k, rng.choice([1, LOG_MAX_BYTES, rng.randint(1, LOG_MAX_BYTES)]), o, done))
+            if free_at > k:
+                waiting.append(free_at)
+    return writes

@@ -1,0 +1,50 @@
+T-11b record docs/evidence/T-11b/step3/red-1.txt, 2026-12-07T16:34:50Z
+HEAD bf8c27781c479746f34627e0d8a15de38ab2172e branch plant-2d
+$ git status --porcelain -- (the inputs)
+?? tests/host/t11b_host.c
+?? tests/host/test_t11b_allow.py
+?? tests/host/test_t11b_gen.py
+?? tests/host/test_t11b_unchanged.py
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+0168991210fa62fffb200f61eceed76279fd08eb20c8328d0d1803d275b7f11e  tests/host/test_t11b_gen.py
+b5c86f96b400e47233821bbcbc9986a9dd7ca49b0ce10ad105953b53a173d49b  tests/host/test_t11b_allow.py
+97deb452eb2b267ee23665aff3d7efe3226cc94a2e1d5415f2ce36aece48e327  tests/host/test_t11b_unchanged.py
+4987581e665e1b9c85c7e65c1f8bed93f48c8851fdbe2a8f2879032f2241dc97  tests/host/t11b_host.c
+4a2601cdcf3d1726bfe3274df46533fde2dfd42bdc427e2f714a0fa9b72a8a62  target/include/sim_core.h
+49a4c1b7c34f19c4d56c778d4364d0b28cea21ab814e5707da3769e419e95568  target/include/sim_scenario.h
+3a4da4bb8d710053f7f811ef5b470cac5bb51446676354c2e4add398cf97c48e  tests/host/sim_model.py
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_[agu][eln]*.py
+setUpModule (test_t11b_allow) ... ERROR
+setUpModule (test_t11b_gen) ... ERROR
+test_committed_files (test_t11b_unchanged.TestUnchanged.test_committed_files) ... ok
+test_log_cases (test_t11b_unchanged.TestUnchanged.test_log_cases) ... ok
+test_random_cases (test_t11b_unchanged.TestUnchanged.test_random_cases) ... ok
+
+======================================================================
+ERROR: setUpModule (test_t11b_allow)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_allow.py", line 57, in setUpModule
+    subprocess.run(["gcc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", "-I", INCLUDE, "-o", EXE[name],
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['gcc', '-std=c11', '-O2', '-Wall', '-Wextra', '-Werror', '-I', '<repo>/target/include', '-o', '<repo>/tmpcbw6a952/t11b_host', '<repo>/tests/host/t11b_host.c']' returned non-zero exit status 1.
+
+======================================================================
+ERROR: setUpModule (test_t11b_gen)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_gen.py", line 61, in setUpModule
+    subprocess.run(["gcc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", "-I", INCLUDE, "-o", EXE, DRIVER],
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['gcc', '-std=c11', '-O2', '-Wall', '-Wextra', '-Werror', '-I', '<repo>/target/include', '-o', '<repo>/tmplqlg7au5/t11b_host', '<repo>/tests/host/t11b_host.c']' returned non-zero exit status 1.
+
+----------------------------------------------------------------------
+Ran 3 tests in 6.989s
+
+FAILED (errors=2)
+exit=1

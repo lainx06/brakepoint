@@ -1,0 +1,182 @@
+T-11b record docs/evidence/T-11b/step3/mutants.txt, 2026-12-07T17:08:19Z
+HEAD bf8c27781c479746f34627e0d8a15de38ab2172e branch plant-2d
+$ git status --porcelain -- (the inputs)
+ M target/include/sim_core.h
+ M target/include/sim_scenario.h
+ M tests/host/sim_model.py
+?? docs/evidence/T-11b/step3/mutants.py
+?? target/include/sim_allow.h
+?? tests/host/t11b_host.c
+?? tests/host/test_t11b_allow.py
+?? tests/host/test_t11b_gen.py
+?? tests/host/test_t11b_unchanged.py
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+94101a9b2ee5592cd5eca1a79726efd4dfa4d8bafc3eb7b3c4f7f4f362138c73  target/include/sim_allow.h
+4306d22b96aa667def38b0db2d6750c1f7c95ee5b4277065d6a2c8c4e8ec3404  target/include/sim_core.h
+c971a05eadb97487c045b25a3a3acac86fc42e6c97f60d45515bcaf4c19cee4b  target/include/sim_scenario.h
+8f629c8a1ae59992cc581fce86835778b6dd492de6b1abca8ba8213152515db3  tests/host/sim_model.py
+4987581e665e1b9c85c7e65c1f8bed93f48c8851fdbe2a8f2879032f2241dc97  tests/host/t11b_host.c
+aa5b6c5304bc4028b9afa2416be49dd2d6e20b67da071a59a9278e4cad0d59c3  tests/host/test_t11b_gen.py
+64fa4724252b14468d903d14579ff6a450ea8842af45e8ea1c4d4ac9042f872a  tests/host/test_t11b_allow.py
+97deb452eb2b267ee23665aff3d7efe3226cc94a2e1d5415f2ce36aece48e327  tests/host/test_t11b_unchanged.py
+1ddf8fe4389de74e690d2dd498291f658949e3667562b4bb29fd712401ea1e9a  docs/evidence/T-11b/step3/mutants.py
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ python3 -I -B docs/evidence/T-11b/step3/mutants.py
+mutants: working tree target/include/sim_allow.h sha256 94101a9b2ee5592cd5eca1a79726efd4dfa4d8bafc3eb7b3c4f7f4f362138c73
+mutants: working tree target/include/sim_core.h sha256 4306d22b96aa667def38b0db2d6750c1f7c95ee5b4277065d6a2c8c4e8ec3404
+mutants: working tree target/include/sim_scenario.h sha256 c971a05eadb97487c045b25a3a3acac86fc42e6c97f60d45515bcaf4c19cee4b
+mutants: working tree tests/host/sim_model.py sha256 8f629c8a1ae59992cc581fce86835778b6dd492de6b1abca8ba8213152515db3
+control: the unmutated copy, every named test
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_allow.py -k TestNamed.test_age_drop
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_allow.py -k TestNamed.test_f5
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_allow.py -k TestNamed.test_f6
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_allow.py -k TestNamed.test_longest_line
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_allow.py -k TestNamed.test_lost_records
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_allow.py -k TestNamed.test_status
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_allow.py -k TestRuns.test_seeded_runs
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_gen.py -k TestGenerator.test_document_example
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_gen.py -k TestGenerator.test_known_vectors
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_gen.py -k TestGenerator.test_seed_set
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  copy: a shared clone at bf8c27781c479746f34627e0d8a15de38ab2172e, then the working tree's files
+control (clone): the unmutated copy, every named test
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_unchanged.py -k TestUnchanged.test_log_cases
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_unchanged.py -k TestUnchanged.test_random_cases
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+control: ok
+m-streams (the generator's two streams exchanged): target/include/sim_allow.h sha256 d3338d056719a1a035780f53f08a7bc85d604b9e6b207962af15973d58d4778c
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_gen.py -k TestGenerator.test_document_example
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: GEN-doc: C delays: {'d': [15, 7, 100, 16, 0, 15, 1, 7, 19, 11, 14, 9], 'eagain': [6], 'L': [4, 5, 1, 1, 1, 2, 3, 2, 2, 3, 4, 2, 1, 2, 3, 4, 5, 3, 4, 5, 3, 4, 5, 6, 5, 3, 2, 3, 4, 1, 1, 1, 2, 3, 3, 4, 
+    FAIL tags: GEN-doc; with the named tag 'GEN-doc: ': 1
+m-streams: CAUGHT by test_t11b_gen TestGenerator.test_document_example GEN-doc
+m-shift (a stream's start without the 2^32 shift (stream + seed)): target/include/sim_allow.h sha256 2f378c3bca650e052ff30df0917d0739c058fa1391afc963b13fb6b24b2a2f93
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_gen.py -k TestGenerator.test_seed_set
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: GEN-draws: 604000 values (model 604000); first difference at '1 1 1 0 100': C ['43'], model ['59']
+    FAIL tags: GEN-draws; with the named tag 'GEN-draws: ': 1
+m-shift: CAUGHT by test_t11b_gen TestGenerator.test_seed_set GEN-draws
+m-range (a value drawn into lo .. hi with hi - lo for hi - lo + 1): target/include/sim_allow.h sha256 447dad271b1995e0ec13baeafbf7e899947ceb2019e8182ef11f8eb6bc769f84
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_gen.py -k TestGenerator.test_document_example
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: GEN-doc: C delays: {'d': [7, 1, 100, 12, 12, 1, 8, 1, 1, 14, 18, 9], 'eagain': [1], 'L': [2, 1, 2, 3, 1, 2, 2, 1, 2, 3, 4, 3, 1, 2, 3, 4, 5, 6, 4, 4, 2, 3, 2, 2, 3, 3, 4, 5, 5, 6, 7, 2, 3, 2, 1, 2, 3,
+    FAIL tags: GEN-doc; with the named tag 'GEN-doc: ': 1
+m-range: CAUGHT by test_t11b_gen TestGenerator.test_document_example GEN-doc
+m-mix (one bit of mix's first constant): target/include/sim_allow.h sha256 3834af81154e4236f81b97ca54995d1742f54908eba0b1dad548c6bb6b94002f
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_gen.py -k TestGenerator.test_known_vectors
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: GEN-known: C, state 0 output 1: 0 ['0xCBE680EA900D2978 14692572579270306168'] 
+    FAIL tags: GEN-known; with the named tag 'GEN-known: ': 1
+m-mix: CAUGHT by test_t11b_gen TestGenerator.test_known_vectors GEN-known
+m-logover (a log_delay override not winning): target/include/sim_allow.h sha256 a4f5035922fec6fe5c27732414bd85be7c689ec0e239a2824c143593977ff0d3
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_gen.py -k TestGenerator.test_document_example
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: GEN-doc: C delays: {'d': [12, 17, 5, 12, 0, 1, 12, 17, 13, 19, 20, 19], 'eagain': [17], 'L': [1, 2, 3, 4, 5, 6, 7, 5, 6, 5, 6, 5, 1, 2, 3, 4, 4, 4, 3, 4, 4, 5, 5, 6, 7, 7, 7, 2, 3, 4, 1, 2, 3, 4, 5, 5
+    FAIL tags: GEN-doc; with the named tag 'GEN-doc: ': 1
+m-logover: CAUGHT by test_t11b_gen TestGenerator.test_document_example GEN-doc
+m-ageover (a lidar_age override not winning): target/include/sim_allow.h sha256 2162e0f23c355625b55f346c0b11c3c1d5cbbd5a2e25e5d18048186a8eac1747
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_allow.py -k TestNamed.test_age_drop
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: A4-drop: rc 0, 168 lines (model 168); first difference at line 85: C 'TRACE 40 0 0 0 IDLE 10000 10000 10 1 0 0 *', model 'TRACE 40 0 0 0 IDLE 10000 10000 40 1 0 0 *' ()
+    FAIL tags: A4-drop; with the named tag 'A4-drop: ': 1
+m-ageover: CAUGHT by test_t11b_allow TestNamed.test_age_drop A4-drop
+m-min (the monotone min dropped (L_k the raw age)): target/include/sim_core.h sha256 a7c8f35b1f4fb900337364810871da527a1ce6fafe7dccdcf5562d708f045f91
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_gen.py -k TestGenerator.test_document_example
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: GEN-doc: C ages: [1, 2, 8, 4, 8, 8, 7, 5, 8, 5, 50, 5, 1, 7, 7, 5]
+    FAIL tags: GEN-doc; with the named tag 'GEN-doc: ': 1
+m-min: CAUGHT by test_t11b_gen TestGenerator.test_document_example GEN-doc
+m-plus0 (the monotone rule with + 0 for + 1): target/include/sim_core.h sha256 e483b282b28463770454be55d8f9a01be4bdb0ba041380442600dd6b17bb98fb
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_gen.py -k TestGenerator.test_document_example
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: GEN-doc: C ages: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    FAIL tags: GEN-doc; with the named tag 'GEN-doc: ': 1
+m-plus0: CAUGHT by test_t11b_gen TestGenerator.test_document_example GEN-doc
+m-l0 (L_0 from the rule with a previous age 0): target/include/sim_core.h sha256 aface3c24daec5d5903075a367e564a5857d38e021f2089380a38b6d0f34bb11
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_allow.py -k TestNamed.test_age_drop
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: A4-drop: sched: L differs at 0: C [1], model [30] (None)
+    FAIL tags: A4-drop; with the named tag 'A4-drop: ': 1
+m-l0: CAUGHT by test_t11b_allow TestNamed.test_age_drop A4-drop
+m-eagain (n counting a write refused with EAGAIN): target/include/sim_core.h sha256 3b475f19f57ab779637cdcdc9fceb105b910ef48fcb2743c1b7e5c219aa0a834
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_gen.py -k TestGenerator.test_document_example
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: GEN-doc: C, the write after an EAGAIN
+    FAIL tags: GEN-doc; with the named tag 'GEN-doc: ': 1
+m-eagain: CAUGHT by test_t11b_gen TestGenerator.test_document_example GEN-doc
+m-record (n counted at the record (a lost LOG record skips n)): target/include/sim_core.h sha256 2e067224746fa2266fbca9977fea94fbaf43e139ae291803fbbda3e88691d2a3
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_allow.py -k TestNamed.test_lost_records
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: A4-lostrec: write 65536's delay: C 36, model 11
+    FAIL tags: A4-lostrec; with the named tag 'A4-lostrec: ': 1
+m-record: CAUGHT by test_t11b_allow TestNamed.test_lost_records A4-lostrec
+m-f5 (F5 not declared for a file with log_delay overrides only): target/include/sim_core.h sha256 40da658ead7b4258dd7de0100e0f185b53e594e06159ea49d93157129266f900
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_allow.py -k TestNamed.test_f5
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: A4-f5: rc 0, 408 lines (model 409); first difference at line 7: C 'TRACE 1 0 0 0 IDLE 10000 10000 1 1 0 0 *', model 'FAULT 0 F5 delay_max=3' ()
+    FAIL tags: A4-f5; with the named tag 'A4-f5: ': 1
+m-f5: CAUGHT by test_t11b_allow TestNamed.test_f5 A4-f5
+m-agemax (age_max_ticks without the overrides): target/include/sim_core.h sha256 e512afc23d0b0b63b88911e01b9662a1996831a63ccbd7c2f02ea40d7db77b9b
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_allow.py -k TestNamed.test_status
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: A4-status: sched: age_max differs at 0: C [8], model [50] (None)
+    FAIL tags: A4-status; with the named tag 'A4-status: ': 1
+m-agemax: CAUGHT by test_t11b_allow TestNamed.test_status A4-status
+m-f6order (the allowance block after the F6 block (the age wins over F6)): target/include/sim_core.h sha256 69c1e193e16bf5860b632e79cb428a6b44136d092fc780ccacfe7e0481384863
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_allow.py -k TestNamed.test_f6
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: A4-f6: rc 0, 90 lines (model 90); first difference at line 15: C 'TRACE 5 0 0 0 IDLE 10000 10000 3 1 0 0 *', model 'TRACE 5 0 0 0 IDLE 10000 10000 2 1 0 0 *' ()
+    FAIL tags: A4-f6; with the named tag 'A4-f6: ': 1
+m-f6order: CAUGHT by test_t11b_allow TestNamed.test_f6 A4-f6
+m-scan (the scan keeping the one latency (not sharing L_k)): target/include/sim_core.h sha256 b5818cc54a24a5e12633d88f7856f11a93b90ec6bec06e4da7823a8f23551d2d
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_allow.py -k TestRuns.test_seeded_runs
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: A4-runs: seed 2: rc 0, 149 lines (model 149); first difference at line 5: C 'TRACE 0 25162000 0 0 IDLE 10000 10000 0 0 0 0 56448000 0 0 0 0 10000 10000 10000 10000 10000 10000 10000 10000 10000 10000 
+    FAIL tags: A4-runs; with the named tag 'A4-runs: ': 1
+m-scan: CAUGHT by test_t11b_allow TestRuns.test_seeded_runs A4-runs
+m-v4key (the allowance SCENARIO line keeping lidar_latency_ticks): target/include/sim_scenario.h sha256 337c82e427c55c52da551e490c280d520b7ebe0a4d5713252771d9445a391c06
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_allow.py -k TestNamed.test_longest_line
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: A4-long: C's line has 13167 characters, the model's 13145; first difference at 220
+    FAIL tags: A4-long; with the named tag 'A4-long: ': 1
+m-v4key: CAUGHT by test_t11b_allow TestNamed.test_longest_line A4-long
+m-model-stream (the model: write n's delay from stream 2): tests/host/sim_model.py sha256 763db49a7a05cd231458effed929a3baa0467a7f2056399d6f5e956e5eb6898f
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_gen.py -k TestGenerator.test_document_example
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: GEN-doc: model delays
+    FAIL tags: GEN-doc; with the named tag 'GEN-doc: ': 1
+m-model-stream: CAUGHT by test_t11b_gen TestGenerator.test_document_example GEN-doc
+m-model-min (the model: the monotone min dropped): tests/host/sim_model.py sha256 4c029ab7cf98f6100d4acee863bce4bc261951cfeb5fdf58727dbf4b58753e33
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_gen.py -k TestGenerator.test_document_example
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: GEN-doc: model ages
+    FAIL tags: GEN-doc; with the named tag 'GEN-doc: ': 1
+m-model-min: CAUGHT by test_t11b_gen TestGenerator.test_document_example GEN-doc
+  copy: a shared clone at bf8c27781c479746f34627e0d8a15de38ab2172e, then the working tree's files
+m-allow-all (the age block in every run, not only an allowance run (A7)): target/include/sim_core.h sha256 50865d353fc92e34e94c27551bf05137b34ea640fb37d24c8b11ac18036fd83b
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_unchanged.py -k TestUnchanged.test_random_cases
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: A7-random: seed 200000: sim_section2d_host section a7-200000.scn a7-200000.ent: before rc 0 14046 bytes 982ec745fe56, now rc 0 13748 bytes 429cb538569b
+    FAIL tags: A7-random; with the named tag 'A7-random: ': 1
+m-allow-all: CAUGHT by test_t11b_unchanged TestUnchanged.test_random_cases A7-random
+  copy: a shared clone at bf8c27781c479746f34627e0d8a15de38ab2172e, then the working tree's files
+m-f5-all (F5's allowance form printed in every run (A7)): target/include/sim_core.h sha256 e342740a59eaf7f492e4a36785e858768866ec5c4f4bf4a31d6c88fa8246c409
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_unchanged.py -k TestUnchanged.test_log_cases
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: A7-log: seed 400000: sim_host replay-new a7-log-400000.scn a7-log-400000.log: before rc 0 15071 bytes 03ab9d7e5ca6, now rc 0 15063 bytes 3bee8c51ed69
+    FAIL tags: A7-log; with the named tag 'A7-log: ': 1
+m-f5-all: CAUGHT by test_t11b_unchanged TestUnchanged.test_log_cases A7-log
+MUTANTS=PASS caught=20/20 control=ok
+exit=0

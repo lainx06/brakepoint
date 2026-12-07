@@ -84,6 +84,7 @@
 #define SIM_LIDAR_AGE_MAX 50u              /* T-11b (D6.3 (a), D7.4 (a)): a tick's lidar age, 0 .. 50 ticks */
 #define SIM_OVERRIDES_MAX 256u             /* T-11b (D7.7 (a)): log_delay and lidar_age lines, each at most 256 */
 #define SIM_OVERRIDE_INDEX_MAX 999999999u  /* T-11b (OR11): the number syntax's maximum, for a write's n and a tick */
+#define SIM_SCENARIO_ALLOW_LINE_MAX 16384u /* T-11b: an allowance file's SCENARIO keys (about 13 300 at most) */
 
 /* T-16: an obstacle, a convex polygon of 3 to 6 vertices in mm, counter-clockwise (docs/scenario-format.md,
  * "Footprint and contact"). */
@@ -938,6 +939,79 @@ static inline void sim_scenario_format(const struct sim_scenario *sc, char *out,
              sc->name, sc->ticks_total, sc->robot_start_mm, sc->person_x_mm, appear, sc->lidar_latency_ticks,
              sc->accel_mm_s2, sc->brake_mm_s2, sc->log_latency_ticks, f4, v5, SIM_ROBOT_LENGTH_MM, SIM_MOTOR_VMAX_MM_S,
              SIM_LIDAR_MAX_MM, (unsigned long long)SIM_TICK_NS, SIM_MOTOR_LEASE_TICKS);
+}
+
+/* T-11b: append sep and t[0 .. w) to out at m (n bytes in all, kept NUL-terminated); the new length, or n when out is
+ * full (sim_scenario_format_allow). */
+static inline size_t sim_allow_put(char *out, size_t n, size_t m, const char *sep, const char *t, size_t w)
+{
+    int r;
+
+    if (m >= n) {
+        return n;
+    }
+    r = snprintf(out + m, n - m, "%s%.*s", sep, (int)w, t);
+    return r < 0 || (size_t)r >= n - m ? n : m + (size_t)r;
+}
+
+/* T-11b (R374 item 4; docs/scenario-format.md, "Allowance keys", "The SCENARIO line"): an allowance file's SCENARIO
+ * keys. sim_scenario_format's keys without the two v4-only keys (both 0 in an allowance file: OR2 and OR3 refuse
+ * them), with the allowance keys the file holds after the F6, F7 and F8 keys and before the 2D part (in a 1D file,
+ * before the constants), in this order: seed, log_delay_min, log_delay_max, each log_delay line, lidar_age_min,
+ * lidar_age_max, each lidar_age line, the overrides in file order. Every key name comes from sim_key_names and
+ * sim_allow_key_names. out needs SIM_SCENARIO_ALLOW_LINE_MAX bytes for the longest file; a shorter out is cut. */
+static inline void sim_scenario_format_allow(const struct sim_scenario *sc, char *out, size_t n)
+{
+    char base[SIM_SCENARIO_LINE_MAX];
+    char v4only[2][40];
+    char tok[64];
+    const char *at;
+    size_t m = 0;
+
+    if (n == 0) {
+        return;
+    }
+    out[0] = '\0';
+    sim_scenario_format(sc, base, sizeof base);
+    snprintf(v4only[0], sizeof v4only[0], "%s=0", sim_key_names[SIM_K_LATENCY]);
+    snprintf(v4only[1], sizeof v4only[1], "%s=0", sim_key_names[SIM_K_LOG_LATENCY]);
+    at = strstr(base, sc->plant_2d ? " plant=2d" : " robot_length_mm=");
+    if (at == NULL) {
+        at = base + strlen(base);
+    }
+    for (const char *t = base; t < at;) {   /* the keys before the insertion point, but the two v4-only ones */
+        const char *e = memchr(t, ' ', (size_t)(at - t));
+        size_t w = e != NULL ? (size_t)(e - t) : (size_t)(at - t);
+
+        if (!(w == strlen(v4only[0]) && memcmp(t, v4only[0], w) == 0) &&
+            !(w == strlen(v4only[1]) && memcmp(t, v4only[1], w) == 0)) {
+            m = sim_allow_put(out, n, m, m == 0 ? "" : " ", t, w);
+        }
+        t += w + (e != NULL);
+    }
+    if (sc->seed != SIM_KEY_ABSENT) {
+        snprintf(tok, sizeof tok, "%s=%u", sim_allow_key_names[SIM_A_SEED], sc->seed);
+        m = sim_allow_put(out, n, m, " ", tok, strlen(tok));
+    }
+    if (sc->log_delay_min != SIM_KEY_ABSENT) {
+        snprintf(tok, sizeof tok, "%s=%u %s=%u", sim_allow_key_names[SIM_A_LOG_MIN], sc->log_delay_min,
+                 sim_allow_key_names[SIM_A_LOG_MAX], sc->log_delay_max);
+        m = sim_allow_put(out, n, m, " ", tok, strlen(tok));
+    }
+    for (uint32_t j = 0; j < sc->n_log_over; j++) {
+        snprintf(tok, sizeof tok, "%s=%u:%u", sim_allow_key_names[SIM_A_LOG_DELAY], sc->log_over_n[j],
+                 sc->log_over_ticks[j]);
+        m = sim_allow_put(out, n, m, " ", tok, strlen(tok));
+    }
+    snprintf(tok, sizeof tok, "%s=%u %s=%u", sim_allow_key_names[SIM_A_AGE_MIN], sc->lidar_age_min,
+             sim_allow_key_names[SIM_A_AGE_MAX], sc->lidar_age_max);
+    m = sim_allow_put(out, n, m, " ", tok, strlen(tok));
+    for (uint32_t j = 0; j < sc->n_age_over; j++) {
+        snprintf(tok, sizeof tok, "%s=%u:%u", sim_allow_key_names[SIM_A_LIDAR_AGE], sc->age_over_tick[j],
+                 sc->age_over_age[j]);
+        m = sim_allow_put(out, n, m, " ", tok, strlen(tok));
+    }
+    (void)sim_allow_put(out, n, m, "", at, strlen(at));
 }
 
 #endif /* SIM_SCENARIO_H */
