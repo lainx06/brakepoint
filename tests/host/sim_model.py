@@ -756,7 +756,9 @@ def scenario_check(text):
     not_printable, too_long, space, not_key_value, unknown_key, duplicate_key, missing_key. The checks before the
     lines (an empty file, its size, the final newline) are left to C, as the 1D keys' values are."""
     known = set(KEYS) | set(OPTIONAL) | set(KEYS2D)
+    known |= set(ALLOW_KEYS)   # T-11b
     first, values, n_obstacles = {}, {}, 0
+    overrides = {"log_delay": [], "lidar_age": []}   # T-11b: (index, value, line) in file order
     for no, l in enumerate(text.split("\n")[:-1], 1):
         for ch in l:
             if ch == "\r":
@@ -774,6 +776,11 @@ def scenario_check(text):
         k, v = l.split("=", 1)
         if k not in known:
             return (no, "unknown_key")
+        if k in ALLOW_KEYS:   # T-11b: "Allowance keys", read as its lines say
+            word = allow_line(k, v, no, first, values, overrides)
+            if word is not None:
+                return (no, word)
+            continue
         if k in first and k != "obstacle":
             return (no, "duplicate_key")
         first.setdefault(k, no)
@@ -783,15 +790,21 @@ def scenario_check(text):
             if word is not None:
                 return (no, word)
             n_obstacles += k == "obstacle"
+    allow = any(k in first for k in ALLOW_KEYS)   # T-11b: an allowance file needs no lidar_latency_ticks
     for k in KEYS:
-        if k not in first:
+        if k not in first and not (allow and k == "lidar_latency_ticks"):
             return (None, "missing_key")
     if values.get("contract_version") != "5":
         for k in OR8_KEYS:
             if k in first:
                 return (first[k], "v5_key_in_v4_file")
+        for k in ALLOW_KEYS:   # T-11b: OR8, after the older keys
+            if k in first:
+                return (first[k], "v5_key_in_v4_file")
     if any(k in first for k in KEYS2D) and "goal" not in first:
         return (None, "missing_goal")
+    if allow:   # T-11b: after every older check
+        return allow_check(first, values, overrides)
     return None
 
 
@@ -912,3 +925,70 @@ def mask_line(line):
     elif t[0] == "SUMMARY":
         t = ["max_lateness_ns=" + MASK if x.startswith("max_lateness_ns=") else x for x in t]
     return " ".join(t)
+
+
+# T-11b (R373, R374): the allowance keys of docs/scenario-format.md, "Allowance keys", as that section states their
+# grammar and its order; written from the document, not from C (R373 item 3). scenario_check calls allow_line for each
+# allowance key's line and allow_check after every older check.
+
+ALLOW_KEYS = ("seed", "log_delay_min", "log_delay_max", "log_delay", "lidar_age_min", "lidar_age_max", "lidar_age")
+SEED_MAX = 999999999               # the table: seed 0 .. 999999999
+LOG_DELAY_MAX = 100                # the table: log_delay_min, log_delay_max and an override's ticks, 0 .. 100
+LIDAR_AGE_MAX = 50                 # the table: lidar_age_min, lidar_age_max and an override's age, 0 .. 50
+INDEX_MAX = 999999999              # the table: n 1 .. 999999999; a tick is a number (its bound comes after)
+OVERRIDES_MAX = 256                # "Repeats": each override key at most 256 times
+
+
+def allow_line(k, v, no, first, values, overrides):
+    """The word an allowance key's line is refused for when it is read, or None (and the line is kept): a second line
+    of a key that does not repeat is any key's duplicate; an override line is checked for the 257th, then its form and
+    ranges, then a repeated n or tick."""
+    if k in first and k not in overrides:
+        return "duplicate_key"
+    first.setdefault(k, no)
+    if k == "seed":
+        values[k] = number(v, SEED_MAX)
+        return None if values[k] is not None else "seed_out_of_range"
+    if k in ("log_delay_min", "log_delay_max"):
+        values[k] = number(v, LOG_DELAY_MAX)
+        return None if values[k] is not None else "log_delay_out_of_range"
+    if k in ("lidar_age_min", "lidar_age_max"):
+        values[k] = number(v, LIDAR_AGE_MAX)
+        return None if values[k] is not None else "lidar_age_out_of_range"
+    if len(overrides[k]) == OVERRIDES_MAX:
+        return "too_many_overrides"
+    word = "log_delay_out_of_range" if k == "log_delay" else "lidar_age_out_of_range"
+    if ":" not in v:
+        return word
+    a, b = v.split(":", 1)
+    i = number(a, INDEX_MAX)
+    x = number(b, LOG_DELAY_MAX if k == "log_delay" else LIDAR_AGE_MAX)
+    if i is None or x is None or (k == "log_delay" and i < 1):
+        return word
+    if any(e[0] == i for e in overrides[k]):
+        return "duplicate_override"
+    overrides[k].append((i, x, no))
+    return None
+
+
+def allow_check(first, values, overrides):
+    """The allowance file's checks after the last line, in the section's order: None, or (line, word)."""
+    for k in ("log_latency_ticks", "lidar_latency_ticks"):
+        if k in first:
+            return (first[k], "v4_key_in_v5_file")
+    if "lidar_age_min" not in first and "lidar_age_max" not in first:
+        return (None, "missing_lidar_age")
+    pairs = (("log_delay_min", "log_delay_max"), ("lidar_age_min", "lidar_age_max"))
+    for lo, hi in pairs:
+        if (lo in first) != (hi in first):
+            return (first[lo if lo in first else hi], "unpaired_bound")
+    for lo, hi in pairs:
+        if lo in first and values[lo] > values[hi]:
+            return (first[lo], "bounds_reversed")
+    total = number(values["ticks_total"], 60000)
+    for tick, _, no in overrides["lidar_age"]:
+        if tick > total:
+            return (no, "lidar_age_out_of_range")
+    if "seed" not in first and any(lo in first and values[lo] != values[hi] for lo, hi in pairs):
+        return (None, "missing_seed")
+    return None

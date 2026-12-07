@@ -1,0 +1,28 @@
+number: 104
+date: 2026-12-07
+Card T-11b (docs/tasks/T-11b.md, with R373, R374 and the stop-2 ruling R378), and R375's step 4b
+(docs/evidence/T-11/triage-T-11-r1.md). Builder: Opus 5.5 / xhigh, a fresh session (compgen check first). HEAD is the
+owner's commit of R378 on plant-2d. This is a long session: the owner may be away until the step-5 stop. After a
+compaction, re-read this NEXT's copy, the card's rulings, R375 and the resume note before the next step (R339). R317
+item 3: copy this NEXT verbatim into docs/evidence/T-11b/next-104.txt in your next commit. First, add "handoff DONE"
+for stop 2 to the resume note.
+1. Check `git branch --show-current` prints plant-2d, master is 2ac2596 and HEAD is the owner's R378 commit. Read R378.
+2. Step 2 from `docs/evidence/T-11b/step2/wip.patch`, as R378 rules it: the four older cases moved and `unknown-other`
+   added (item 1), G1's three rows checked or added (item 3), each change red then green; then step 2's mutants, the
+   suite (`make host-test` and `make hero-test` exit 0; R305, R311) and one commit by explicit path.
+3. Steps 3 and 4 of the plan as R374 rules them, one commit each, each red then green from a clean build after the
+   suite passes.
+4. Step 4b, R375's two accepted items, one commit, red then green: the runner's reader refuses every 2D key value rule
+   (T-17's G2-G13) with simd's reason and in simd's order (`test_t11_reader.py`'s R3 expectation moved, with R375 as
+   its reason); the runner's exit code is the first failure's, 9 only when the overflow is the only one, pinned by a
+   host test of both paths and one sentence in T-11b's addition to `docs/trace-format.md`.
+5. Then step 5 up to its stop for the owner: write in your hand-off message the owner's commands (a separate Ubuntu
+   terminal at the repository root: `. ~/qnx800/qnxsdp-env.sh`, `unset MAKEFLAGS`, `make target` and the build
+   script, each recorded), the one block file and its sha256 for the lead to list; hand off the last committed file and
+   wait. Do not touch target/ after step 5's commit.
+6. If any result differs from the plan or a ruling (a C-model disagreement, a pinned literal lost, an identity no
+   longer passing, a test that cannot be made green without changing a ruled rule), commit what is done, write the
+   facts to docs/evidence/T-11b/stop-<step>.md, hand it off and stop. Before changing any printed line, search the tests
+   for the line's words and the keys' names (R378 item 4).
+If the context nears full or the 23:40 warning comes, stop at the next committed point and hand off the last committed
+file (R218, R336).

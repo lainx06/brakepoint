@@ -30,6 +30,9 @@ V5 = BASE + "contract_version=5\n"
 F6 = "f6_at_tick=200\nf6_variant=a\nf6_ticks=100\n"
 F7 = "f7_at_tick=200\nf7_ticks=150\nf7_priority=33\nf7_threads=2\n"
 F8 = "f8_at_tick=300\n"   # T-07b M1 (R328 item 3)
+# T-11b (R378 item 1): OR3's refusal of V5's own line 6 in an allowance file, as simd prints it
+OR3_LINE6 = ("line 6: lidar_latency_ticks is v4-only; an allowance file gives lidar_age_min and lidar_age_max "
+             "(v4_key_in_v5_file, OR3)")
 TODAY = ("name=g ticks_total=600 robot_start_mm=0 person_x_mm=9000 person_appear_tick=0 lidar_latency_ticks=2 "
          "accel_mm_s2=1000 brake_mm_s2=2000 log_latency_ticks=0 f4_at_tick=none")
 CONSTANTS = "robot_length_mm=600 vmax_mm_s=2000 lidar_max_mm=10000 tick_ns=10000000 lease_ticks=10"
@@ -90,9 +93,13 @@ CASES = [
     ("or8-f8-explicit4", BASE + "contract_version=4\n" + F8, "v5_key_in_v4_file"),
     # every other v5 key stays unknown (R326 item 2). T-07b M1 (R328 item 3, R344, R346 Q-D8): F8's key is a v5 key
     # now, so the two cases that pinned it unknown ("unknown-f8", "unknown-f8-v4") became "v5-f8" and "or8-f8-absent"
-    ("unknown-seed", V5 + "seed=1\n", "unknown key 'seed'"),
-    ("unknown-log-delay-min", V5 + "log_delay_min=0\n", "unknown key 'log_delay_min'"),
-    ("unknown-lidar-age-max", V5 + "lidar_age_max=5\n", "unknown key 'lidar_age_max'"),
+    ("unknown-other", V5 + "colour=1\n", "unknown key 'colour'"),   # R378 item 1: R326 item 2's kept guard
+    # T-11b (R373 item 1, R374 item 1, R378 item 1): the allowance keys are v5 keys now, and a file that holds one is an
+    # allowance file, where V5's lidar_latency_ticks (line 6) is v4-only: still refused, now by OR3 at line 6 (they were
+    # "unknown-seed", "unknown-log-delay-min" and "unknown-lidar-age-max", "unknown key '<key>'", before T-11b)
+    ("or3-seed", V5 + "seed=1\n", OR3_LINE6),
+    ("or3-log-delay-min", V5 + "log_delay_min=0\n", OR3_LINE6),
+    ("or3-lidar-age-max", V5 + "lidar_age_max=5\n", OR3_LINE6),
     # T-17 (R362 item 10): R361 item 1 makes the 2D keys known, so this file is a 2D file with no goal: still refused,
     # now as missing_goal (it was "unknown key 'robot_start_y_mm'" before T-17)
     ("unknown-2d", V5 + "robot_start_y_mm=0\n", "missing_goal"),

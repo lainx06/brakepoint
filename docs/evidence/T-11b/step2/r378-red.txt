@@ -1,0 +1,1154 @@
+T-11b record docs/evidence/T-11b/step2/r378-red.txt, 2026-12-07T16:02:44Z
+HEAD 7b738eeecb8d7d284c9f590966e5cfc510854799 branch plant-2d
+$ git status --porcelain -- (the inputs)
+ M tests/host/test_t07_grammar.py
+ M tests/host/test_t17_grammar.py
+?? tests/host/test_t11b_grammar.py
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+1ae360e9a98ddd643c27e2031b1512250b1ebeaaed82fc11b72fcf008bd7df88  tests/host/test_t07_grammar.py
+03f6cf925dd9af2a0f5e7faf8b125f232da07b636a2c32054e6660c4f1c2a41f  tests/host/test_t17_grammar.py
+2baa2c99dea786a31491449280c1380b7ec0be263f61cebd18f98a48d01fb980  tests/host/test_t11b_grammar.py
+47669344512957017c315462bb31805beb3be35da43a2a46b2d35a77c0e53c54  target/include/sim_scenario.h
+9bfc5662df67b70e9606b6a3058179716dfe7950a7006578ac6605e0c7ff4b54  target/include/run_faults.h
+694d4c4ea793214d61f9e576afed34e0aee646c6ca851d06ad4fef25946b148d  tests/host/sim_model.py
+6d634490094233df4a64fd5b61b439d520f1966ff720fc71cdfd2f6bd0a159ac  tests/host/sim_host.c
+3661531630bb5b5e4aa2b73be35d38971254757d91ec5551dcabdd71d3b2bc35  tests/host/run_reader_host.c
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t*_grammar.py
+test_case_count (test_t07_grammar.TestGrammar.test_case_count) ... ok
+test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) ... 
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or3-seed') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or3-log-delay-min') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or3-lidar-age-max') ... FAIL
+test_simd_parses_before_it_creates_its_channel (test_t07_grammar.TestRefusedBeforeAttach.test_simd_parses_before_it_creates_its_channel) ... ok
+test_the_longest_line_is_not_cut (test_t07_grammar.TestScenarioLine.test_the_longest_line_is_not_cut) ... ok
+test_the_model_reads_and_writes_the_new_keys (test_t07_grammar.TestScenarioLine.test_the_model_reads_and_writes_the_new_keys) ... ok
+test_version_4 (test_t07_grammar.TestScenarioLine.test_version_4) ... ok
+test_version_5 (test_t07_grammar.TestScenarioLine.test_version_5) ... ok
+test_g3_committed_files_as_before (test_t11b_grammar.TestCommitted.test_g3_committed_files_as_before) ... 
+  test_g3_committed_files_as_before (test_t11b_grammar.TestCommitted.test_g3_committed_files_as_before) (file='docs/evidence/S-02/scratch/e6_hunt.scn') ... FAIL
+  test_g3_committed_files_as_before (test_t11b_grammar.TestCommitted.test_g3_committed_files_as_before) (file='docs/evidence/S-02/scratch/e6_min.scn') ... FAIL
+test_g2_lists (test_t11b_grammar.TestKeyLists.test_g2_lists) ... FAIL
+test_g1_as_an_older_key (test_t11b_grammar.TestTable.test_g1_as_an_older_key) ... 
+  test_g1_as_an_older_key (test_t11b_grammar.TestTable.test_g1_as_an_older_key) (case='R378-dup seed') ... FAIL
+  test_g1_as_an_older_key (test_t11b_grammar.TestTable.test_g1_as_an_older_key) (case='R378-dup log_delay_min') ... FAIL
+  test_g1_as_an_older_key (test_t11b_grammar.TestTable.test_g1_as_an_older_key) (case='R378-dup log_delay_max') ... FAIL
+  test_g1_as_an_older_key (test_t11b_grammar.TestTable.test_g1_as_an_older_key) (case='R378-dup lidar_age_min') ... FAIL
+  test_g1_as_an_older_key (test_t11b_grammar.TestTable.test_g1_as_an_older_key) (case='R378-dup lidar_age_max') ... FAIL
+  test_g1_as_an_older_key (test_t11b_grammar.TestTable.test_g1_as_an_older_key) (case='R378-v4 seed') ... FAIL
+  test_g1_as_an_older_key (test_t11b_grammar.TestTable.test_g1_as_an_older_key) (case='R378-v4 log_delay_min') ... FAIL
+  test_g1_as_an_older_key (test_t11b_grammar.TestTable.test_g1_as_an_older_key) (case='R378-v4 log_delay_max') ... FAIL
+  test_g1_as_an_older_key (test_t11b_grammar.TestTable.test_g1_as_an_older_key) (case='R378-v4 log_delay') ... FAIL
+  test_g1_as_an_older_key (test_t11b_grammar.TestTable.test_g1_as_an_older_key) (case='R378-v4 lidar_age_min') ... FAIL
+  test_g1_as_an_older_key (test_t11b_grammar.TestTable.test_g1_as_an_older_key) (case='R378-v4 lidar_age_max') ... FAIL
+  test_g1_as_an_older_key (test_t11b_grammar.TestTable.test_g1_as_an_older_key) (case='R378-v4 lidar_age') ... FAIL
+  test_g1_as_an_older_key (test_t11b_grammar.TestTable.test_g1_as_an_older_key) (case='R378-none seed') ... FAIL
+  test_g1_as_an_older_key (test_t11b_grammar.TestTable.test_g1_as_an_older_key) (case='R378-none log_delay_min') ... FAIL
+  test_g1_as_an_older_key (test_t11b_grammar.TestTable.test_g1_as_an_older_key) (case='R378-none log_delay_max') ... FAIL
+  test_g1_as_an_older_key (test_t11b_grammar.TestTable.test_g1_as_an_older_key) (case='R378-none log_delay') ... FAIL
+  test_g1_as_an_older_key (test_t11b_grammar.TestTable.test_g1_as_an_older_key) (case='R378-none lidar_age_min') ... FAIL
+  test_g1_as_an_older_key (test_t11b_grammar.TestTable.test_g1_as_an_older_key) (case='R378-none lidar_age_max') ... FAIL
+  test_g1_as_an_older_key (test_t11b_grammar.TestTable.test_g1_as_an_older_key) (case='R378-none lidar_age') ... FAIL
+test_g1_every_word_and_rule_in_the_table (test_t11b_grammar.TestTable.test_g1_every_word_and_rule_in_the_table) ... ok
+test_g1_table (test_t11b_grammar.TestTable.test_g1_table) ... 
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-seed seed=0') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-seed seed=999999999') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-seed seed=1000000000') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-seed seed=x') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-seed seed=01') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-seed seed=-1') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-seed seed= (empty)') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-logb log bounds 100 and 100') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-logb log_delay_min=101') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-logb log_delay_max=101') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-logb log_delay_min=x') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-ageb lidar bounds 50 and 50') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-ageb lidar_age_min=51') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-ageb lidar_age_max=51') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-ageb lidar_age_max=1.5') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-logo log_delay=1:0') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-logo log_delay=999999999:100') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-logo log_delay=0:5 (n from 1)') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-logo log_delay=1000000000:5') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-logo log_delay=1:101') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-logo log_delay=5 (no colon)') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-logo log_delay=1:') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-logo log_delay=:1') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-logo log_delay=1:2:3') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-logo log_delay=01:2') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-ageo lidar_age=0:0') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-ageo lidar_age=600:50 (tick ticks_total)') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-ageo lidar_age=5:51') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-ageo lidar_age=1000000000:5') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-ageo lidar_age=5 (no colon)') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-ageo lidar_age=a:5') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='R-many 256 log_delay lines') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='R-many 257 log_delay lines') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='R-many 256 lidar_age lines') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='R-many 257 lidar_age lines') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='R-many a malformed 257th line is too_many_overrides (the count first)') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='R-dup a repeated n') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='R-dup a repeated tick') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case="R-dup a malformed line after its n's first is log_delay_out_of_range (the form first)") ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='R-dup the same n in log_delay and the same tick in lidar_age') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='R-dup seed twice') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='R-dup lidar_age_min twice') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='R-dup lidar_age_max twice') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='R-dup log_delay_min twice') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='R-dup log_delay_max twice') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='R-any overrides in any order, between comments') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='OR8 seed in v4') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='OR8 log_delay_min in v4') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='OR8 log_delay_max in v4') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='OR8 log_delay in v4') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='OR8 lidar_age_min in v4') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='OR8 lidar_age_max in v4') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='OR8 lidar_age in v4') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='OR8 a v4 allowance file without lidar_latency_ticks (no missing key)') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='OR8 a 2D key before an allowance key in v4: the 2D key') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='OR8 contract_version=4 and an allowance key') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-v4 log_latency_ticks in an allowance file') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-v4 lidar_latency_ticks in an allowance file') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-v4 both: log_latency_ticks first') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-v4 lidar_latency_ticks and no lidar bound: v4_key_in_v5_file first') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-miss seed alone') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-miss log bounds only') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-miss a lidar_age override only') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-pair lidar_age_min alone') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-pair lidar_age_max alone') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-pair log_delay_min alone') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-pair log_delay_max alone') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-pair a lone log bound before reversed lidar bounds: the log pair first') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-rev log_delay_min over log_delay_max') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-rev lidar_age_min over lidar_age_max') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-rev both reversed: the log pair first') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-rev reversed bounds and no seed: bounds_reversed first') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-tick lidar_age=601:3 after ticks_total=600') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-tick lidar_age=601:3 and reversed log bounds: bounds_reversed first') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-tick lidar_age=601:3 and differing bounds without a seed: the tick first') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-tick ticks_total after the override line') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-seed lidar bounds differ, no seed (R374 item 6)') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-seed log bounds differ, no seed') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-seed bounds differ with a seed') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-seed equal bounds and overrides beyond them, no seed (R374 item 7)') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-seed a seed with equal bounds') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='O-old a missing older key and a lone bound: missing key') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='O-old a 2D file without goal and a lone bound: missing_goal') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='O-old an earlier bad line wins') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='O-old an earlier unknown key wins') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case="O-old F6 past ticks_total and a lone bound: F6's rule first") ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='W-ok the documented example') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='W-ok a 2D allowance file') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='W-ok an allowance file with F6 and F7') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='W-ok 256 overrides of each kind, every key, 16384 bytes') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='OR8 seed with contract_version=4') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='OR8 log_delay_min with contract_version=4') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='OR8 log_delay_max with contract_version=4') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='OR8 log_delay with contract_version=4') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='OR8 lidar_age_min with contract_version=4') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='OR8 lidar_age_max with contract_version=4') ... FAIL
+  test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='OR8 lidar_age with contract_version=4') ... FAIL
+test_2000_seeds (test_t17_grammar.TestDrawnObstacles.test_2000_seeds) ... ok
+test_case_count (test_t17_grammar.TestTable.test_case_count) ... ok
+test_table (test_t17_grammar.TestTable.test_table) ... 
+  test_table (test_t17_grammar.TestTable.test_table) (case='2d-seed-or3') ... FAIL
+test_the_documented_example (test_t17_grammar.TestTable.test_the_documented_example) ... ok
+test_the_fixtures (test_t17_grammar.TestTable.test_the_fixtures) ... ok
+test_the_longest_line_is_not_cut (test_t17_grammar.TestTable.test_the_longest_line_is_not_cut) ... ok
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or3-seed')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_grammar.py", line 153, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'line 6: lidar_latency_ticks is v4-only; an allowance file gives lidar_age_min and lidar_age_max (v4_key_in_v5_file, OR3)' not found in "ERR line 10: unknown key 'seed'\n" : A2-reason or3-seed: ERR line 10: unknown key 'seed'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or3-log-delay-min')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_grammar.py", line 153, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'line 6: lidar_latency_ticks is v4-only; an allowance file gives lidar_age_min and lidar_age_max (v4_key_in_v5_file, OR3)' not found in "ERR line 10: unknown key 'log_delay_min'\n" : A2-reason or3-log-delay-min: ERR line 10: unknown key 'log_delay_min'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or3-lidar-age-max')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_grammar.py", line 153, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'line 6: lidar_latency_ticks is v4-only; an allowance file gives lidar_age_min and lidar_age_max (v4_key_in_v5_file, OR3)' not found in "ERR line 10: unknown key 'lidar_age_max'\n" : A2-reason or3-lidar-age-max: ERR line 10: unknown key 'lidar_age_max'
+
+
+======================================================================
+FAIL: test_g3_committed_files_as_before (test_t11b_grammar.TestCommitted.test_g3_committed_files_as_before) (file='docs/evidence/S-02/scratch/e6_hunt.scn')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 414, in test_g3_committed_files_as_before
+    self.assertEqual(run("simd", data), want, "G3-allowance: %s: simd %r" % (path, run("simd", data)))
+AssertionError: G3-allowance: docs/evidence/S-02/scratch/e6_hunt.scn: simd "ERR line 13: unknown key 'seed'"
+
+======================================================================
+FAIL: test_g3_committed_files_as_before (test_t11b_grammar.TestCommitted.test_g3_committed_files_as_before) (file='docs/evidence/S-02/scratch/e6_min.scn')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 414, in test_g3_committed_files_as_before
+    self.assertEqual(run("simd", data), want, "G3-allowance: %s: simd %r" % (path, run("simd", data)))
+AssertionError: G3-allowance: docs/evidence/S-02/scratch/e6_min.scn: simd "ERR line 13: unknown key 'seed'"
+
+======================================================================
+FAIL: test_g2_lists (test_t11b_grammar.TestKeyLists.test_g2_lists)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 365, in test_g2_lists
+    self.assertIsNotNone(names(sim, "sim_allow_key_names"), "G2-names: sim_scenario.h has no sim_allow_key_names")
+AssertionError: G2-names: sim_scenario.h has no sim_allow_key_names
+
+======================================================================
+FAIL: test_g1_as_an_older_key (test_t11b_grammar.TestTable.test_g1_as_an_older_key) (case='R378-dup seed')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 335, in test_g1_as_an_older_key
+    self.assertEqual(new, old[name].replace(OLDER[0], k), "G1-older: %s %s %s: %s %r, for "
+AssertionError: G1-older: R378-dup seed a repeated key: simd "ERR line 9: unknown key 'seed'", for f8_at_tick "ERR line 10: duplicate key 'f8_at_tick' (first on line 9)"
+
+======================================================================
+FAIL: test_g1_as_an_older_key (test_t11b_grammar.TestTable.test_g1_as_an_older_key) (case='R378-dup log_delay_min')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 335, in test_g1_as_an_older_key
+    self.assertEqual(new, old[name].replace(OLDER[0], k), "G1-older: %s %s %s: %s %r, for "
+AssertionError: G1-older: R378-dup log_delay_min a repeated key: simd "ERR line 9: unknown key 'log_delay_min'", for f8_at_tick "ERR line 10: duplicate key 'f8_at_tick' (first on line 9)"
+
+======================================================================
+FAIL: test_g1_as_an_older_key (test_t11b_grammar.TestTable.test_g1_as_an_older_key) (case='R378-dup log_delay_max')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 335, in test_g1_as_an_older_key
+    self.assertEqual(new, old[name].replace(OLDER[0], k), "G1-older: %s %s %s: %s %r, for "
+AssertionError: G1-older: R378-dup log_delay_max a repeated key: simd "ERR line 9: unknown key 'log_delay_max'", for f8_at_tick "ERR line 10: duplicate key 'f8_at_tick' (first on line 9)"
+
+======================================================================
+FAIL: test_g1_as_an_older_key (test_t11b_grammar.TestTable.test_g1_as_an_older_key) (case='R378-dup lidar_age_min')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 335, in test_g1_as_an_older_key
+    self.assertEqual(new, old[name].replace(OLDER[0], k), "G1-older: %s %s %s: %s %r, for "
+AssertionError: G1-older: R378-dup lidar_age_min a repeated key: simd "ERR line 9: unknown key 'lidar_age_min'", for f8_at_tick "ERR line 10: duplicate key 'f8_at_tick' (first on line 9)"
+
+======================================================================
+FAIL: test_g1_as_an_older_key (test_t11b_grammar.TestTable.test_g1_as_an_older_key) (case='R378-dup lidar_age_max')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 335, in test_g1_as_an_older_key
+    self.assertEqual(new, old[name].replace(OLDER[0], k), "G1-older: %s %s %s: %s %r, for "
+AssertionError: G1-older: R378-dup lidar_age_max a repeated key: simd "ERR line 9: unknown key 'lidar_age_max'", for f8_at_tick "ERR line 10: duplicate key 'f8_at_tick' (first on line 9)"
+
+======================================================================
+FAIL: test_g1_as_an_older_key (test_t11b_grammar.TestTable.test_g1_as_an_older_key) (case='R378-v4 seed')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 335, in test_g1_as_an_older_key
+    self.assertEqual(new, old[name].replace(OLDER[0], k), "G1-older: %s %s %s: %s %r, for "
+AssertionError: G1-older: R378-v4 seed in a file that says contract_version=4: simd "ERR line 10: unknown key 'seed'", for f8_at_tick 'ERR line 10: f8_at_tick needs contract_version=5 (v5_key_in_v4_file, OR8)'
+
+======================================================================
+FAIL: test_g1_as_an_older_key (test_t11b_grammar.TestTable.test_g1_as_an_older_key) (case='R378-v4 log_delay_min')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 335, in test_g1_as_an_older_key
+    self.assertEqual(new, old[name].replace(OLDER[0], k), "G1-older: %s %s %s: %s %r, for "
+AssertionError: G1-older: R378-v4 log_delay_min in a file that says contract_version=4: simd "ERR line 10: unknown key 'log_delay_min'", for f8_at_tick 'ERR line 10: f8_at_tick needs contract_version=5 (v5_key_in_v4_file, OR8)'
+
+======================================================================
+FAIL: test_g1_as_an_older_key (test_t11b_grammar.TestTable.test_g1_as_an_older_key) (case='R378-v4 log_delay_max')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 335, in test_g1_as_an_older_key
+    self.assertEqual(new, old[name].replace(OLDER[0], k), "G1-older: %s %s %s: %s %r, for "
+AssertionError: G1-older: R378-v4 log_delay_max in a file that says contract_version=4: simd "ERR line 10: unknown key 'log_delay_max'", for f8_at_tick 'ERR line 10: f8_at_tick needs contract_version=5 (v5_key_in_v4_file, OR8)'
+
+======================================================================
+FAIL: test_g1_as_an_older_key (test_t11b_grammar.TestTable.test_g1_as_an_older_key) (case='R378-v4 log_delay')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 335, in test_g1_as_an_older_key
+    self.assertEqual(new, old[name].replace(OLDER[0], k), "G1-older: %s %s %s: %s %r, for "
+AssertionError: G1-older: R378-v4 log_delay in a file that says contract_version=4: simd "ERR line 10: unknown key 'log_delay'", for f8_at_tick 'ERR line 10: f8_at_tick needs contract_version=5 (v5_key_in_v4_file, OR8)'
+
+======================================================================
+FAIL: test_g1_as_an_older_key (test_t11b_grammar.TestTable.test_g1_as_an_older_key) (case='R378-v4 lidar_age_min')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 335, in test_g1_as_an_older_key
+    self.assertEqual(new, old[name].replace(OLDER[0], k), "G1-older: %s %s %s: %s %r, for "
+AssertionError: G1-older: R378-v4 lidar_age_min in a file that says contract_version=4: simd "ERR line 10: unknown key 'lidar_age_min'", for f8_at_tick 'ERR line 10: f8_at_tick needs contract_version=5 (v5_key_in_v4_file, OR8)'
+
+======================================================================
+FAIL: test_g1_as_an_older_key (test_t11b_grammar.TestTable.test_g1_as_an_older_key) (case='R378-v4 lidar_age_max')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 335, in test_g1_as_an_older_key
+    self.assertEqual(new, old[name].replace(OLDER[0], k), "G1-older: %s %s %s: %s %r, for "
+AssertionError: G1-older: R378-v4 lidar_age_max in a file that says contract_version=4: simd "ERR line 10: unknown key 'lidar_age_max'", for f8_at_tick 'ERR line 10: f8_at_tick needs contract_version=5 (v5_key_in_v4_file, OR8)'
+
+======================================================================
+FAIL: test_g1_as_an_older_key (test_t11b_grammar.TestTable.test_g1_as_an_older_key) (case='R378-v4 lidar_age')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 335, in test_g1_as_an_older_key
+    self.assertEqual(new, old[name].replace(OLDER[0], k), "G1-older: %s %s %s: %s %r, for "
+AssertionError: G1-older: R378-v4 lidar_age in a file that says contract_version=4: simd "ERR line 10: unknown key 'lidar_age'", for f8_at_tick 'ERR line 10: f8_at_tick needs contract_version=5 (v5_key_in_v4_file, OR8)'
+
+======================================================================
+FAIL: test_g1_as_an_older_key (test_t11b_grammar.TestTable.test_g1_as_an_older_key) (case='R378-none seed')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 335, in test_g1_as_an_older_key
+    self.assertEqual(new, old[name].replace(OLDER[0], k), "G1-older: %s %s %s: %s %r, for "
+AssertionError: G1-older: R378-none seed in a file with no contract_version line: simd "ERR line 9: unknown key 'seed'", for f8_at_tick 'ERR line 9: f8_at_tick needs contract_version=5 (v5_key_in_v4_file, OR8)'
+
+======================================================================
+FAIL: test_g1_as_an_older_key (test_t11b_grammar.TestTable.test_g1_as_an_older_key) (case='R378-none log_delay_min')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 335, in test_g1_as_an_older_key
+    self.assertEqual(new, old[name].replace(OLDER[0], k), "G1-older: %s %s %s: %s %r, for "
+AssertionError: G1-older: R378-none log_delay_min in a file with no contract_version line: simd "ERR line 9: unknown key 'log_delay_min'", for f8_at_tick 'ERR line 9: f8_at_tick needs contract_version=5 (v5_key_in_v4_file, OR8)'
+
+======================================================================
+FAIL: test_g1_as_an_older_key (test_t11b_grammar.TestTable.test_g1_as_an_older_key) (case='R378-none log_delay_max')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 335, in test_g1_as_an_older_key
+    self.assertEqual(new, old[name].replace(OLDER[0], k), "G1-older: %s %s %s: %s %r, for "
+AssertionError: G1-older: R378-none log_delay_max in a file with no contract_version line: simd "ERR line 9: unknown key 'log_delay_max'", for f8_at_tick 'ERR line 9: f8_at_tick needs contract_version=5 (v5_key_in_v4_file, OR8)'
+
+======================================================================
+FAIL: test_g1_as_an_older_key (test_t11b_grammar.TestTable.test_g1_as_an_older_key) (case='R378-none log_delay')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 335, in test_g1_as_an_older_key
+    self.assertEqual(new, old[name].replace(OLDER[0], k), "G1-older: %s %s %s: %s %r, for "
+AssertionError: G1-older: R378-none log_delay in a file with no contract_version line: simd "ERR line 9: unknown key 'log_delay'", for f8_at_tick 'ERR line 9: f8_at_tick needs contract_version=5 (v5_key_in_v4_file, OR8)'
+
+======================================================================
+FAIL: test_g1_as_an_older_key (test_t11b_grammar.TestTable.test_g1_as_an_older_key) (case='R378-none lidar_age_min')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 335, in test_g1_as_an_older_key
+    self.assertEqual(new, old[name].replace(OLDER[0], k), "G1-older: %s %s %s: %s %r, for "
+AssertionError: G1-older: R378-none lidar_age_min in a file with no contract_version line: simd "ERR line 9: unknown key 'lidar_age_min'", for f8_at_tick 'ERR line 9: f8_at_tick needs contract_version=5 (v5_key_in_v4_file, OR8)'
+
+======================================================================
+FAIL: test_g1_as_an_older_key (test_t11b_grammar.TestTable.test_g1_as_an_older_key) (case='R378-none lidar_age_max')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 335, in test_g1_as_an_older_key
+    self.assertEqual(new, old[name].replace(OLDER[0], k), "G1-older: %s %s %s: %s %r, for "
+AssertionError: G1-older: R378-none lidar_age_max in a file with no contract_version line: simd "ERR line 9: unknown key 'lidar_age_max'", for f8_at_tick 'ERR line 9: f8_at_tick needs contract_version=5 (v5_key_in_v4_file, OR8)'
+
+======================================================================
+FAIL: test_g1_as_an_older_key (test_t11b_grammar.TestTable.test_g1_as_an_older_key) (case='R378-none lidar_age')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 335, in test_g1_as_an_older_key
+    self.assertEqual(new, old[name].replace(OLDER[0], k), "G1-older: %s %s %s: %s %r, for "
+AssertionError: G1-older: R378-none lidar_age in a file with no contract_version line: simd "ERR line 9: unknown key 'lidar_age'", for f8_at_tick 'ERR line 9: f8_at_tick needs contract_version=5 (v5_key_in_v4_file, OR8)'
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-seed seed=0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: L-seed seed=0: simd "ERR line 9: unknown key 'lidar_age_min'", expected None
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-seed seed=999999999')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: L-seed seed=999999999: simd "ERR line 9: unknown key 'lidar_age_min'", expected None
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-seed seed=1000000000')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: L-seed seed=1000000000: simd "ERR line 9: unknown key 'lidar_age_min'", expected (11, 'seed_out_of_range')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-seed seed=x')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: L-seed seed=x: simd "ERR line 9: unknown key 'lidar_age_min'", expected (11, 'seed_out_of_range')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-seed seed=01')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: L-seed seed=01: simd "ERR line 9: unknown key 'lidar_age_min'", expected (11, 'seed_out_of_range')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-seed seed=-1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: L-seed seed=-1: simd "ERR line 9: unknown key 'lidar_age_min'", expected (11, 'seed_out_of_range')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-seed seed= (empty)')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: L-seed seed= (empty): simd "ERR line 9: unknown key 'lidar_age_min'", expected (11, 'seed_out_of_range')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-logb log bounds 100 and 100')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: L-logb log bounds 100 and 100: simd "ERR line 9: unknown key 'lidar_age_min'", expected None
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-logb log_delay_min=101')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: L-logb log_delay_min=101: simd "ERR line 9: unknown key 'lidar_age_min'", expected (11, 'log_delay_out_of_range')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-logb log_delay_max=101')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: L-logb log_delay_max=101: simd "ERR line 9: unknown key 'lidar_age_min'", expected (12, 'log_delay_out_of_range')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-logb log_delay_min=x')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: L-logb log_delay_min=x: simd "ERR line 9: unknown key 'lidar_age_min'", expected (11, 'log_delay_out_of_range')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-ageb lidar bounds 50 and 50')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: L-ageb lidar bounds 50 and 50: simd "ERR line 9: unknown key 'lidar_age_min'", expected None
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-ageb lidar_age_min=51')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: L-ageb lidar_age_min=51: simd "ERR line 9: unknown key 'lidar_age_min'", expected (9, 'lidar_age_out_of_range')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-ageb lidar_age_max=51')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: L-ageb lidar_age_max=51: simd "ERR line 9: unknown key 'lidar_age_min'", expected (10, 'lidar_age_out_of_range')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-ageb lidar_age_max=1.5')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: L-ageb lidar_age_max=1.5: simd "ERR line 9: unknown key 'lidar_age_min'", expected (10, 'lidar_age_out_of_range')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-logo log_delay=1:0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: L-logo log_delay=1:0: simd "ERR line 9: unknown key 'lidar_age_min'", expected None
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-logo log_delay=999999999:100')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: L-logo log_delay=999999999:100: simd "ERR line 9: unknown key 'lidar_age_min'", expected None
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-logo log_delay=0:5 (n from 1)')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: L-logo log_delay=0:5 (n from 1): simd "ERR line 9: unknown key 'lidar_age_min'", expected (11, 'log_delay_out_of_range')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-logo log_delay=1000000000:5')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: L-logo log_delay=1000000000:5: simd "ERR line 9: unknown key 'lidar_age_min'", expected (11, 'log_delay_out_of_range')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-logo log_delay=1:101')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: L-logo log_delay=1:101: simd "ERR line 9: unknown key 'lidar_age_min'", expected (11, 'log_delay_out_of_range')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-logo log_delay=5 (no colon)')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: L-logo log_delay=5 (no colon): simd "ERR line 9: unknown key 'lidar_age_min'", expected (11, 'log_delay_out_of_range')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-logo log_delay=1:')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: L-logo log_delay=1:: simd "ERR line 9: unknown key 'lidar_age_min'", expected (11, 'log_delay_out_of_range')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-logo log_delay=:1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: L-logo log_delay=:1: simd "ERR line 9: unknown key 'lidar_age_min'", expected (11, 'log_delay_out_of_range')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-logo log_delay=1:2:3')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: L-logo log_delay=1:2:3: simd "ERR line 9: unknown key 'lidar_age_min'", expected (11, 'log_delay_out_of_range')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-logo log_delay=01:2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: L-logo log_delay=01:2: simd "ERR line 9: unknown key 'lidar_age_min'", expected (11, 'log_delay_out_of_range')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-ageo lidar_age=0:0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: L-ageo lidar_age=0:0: simd "ERR line 9: unknown key 'lidar_age_min'", expected None
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-ageo lidar_age=600:50 (tick ticks_total)')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: L-ageo lidar_age=600:50 (tick ticks_total): simd "ERR line 9: unknown key 'lidar_age_min'", expected None
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-ageo lidar_age=5:51')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: L-ageo lidar_age=5:51: simd "ERR line 9: unknown key 'lidar_age_min'", expected (11, 'lidar_age_out_of_range')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-ageo lidar_age=1000000000:5')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: L-ageo lidar_age=1000000000:5: simd "ERR line 9: unknown key 'lidar_age_min'", expected (11, 'lidar_age_out_of_range')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-ageo lidar_age=5 (no colon)')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: L-ageo lidar_age=5 (no colon): simd "ERR line 9: unknown key 'lidar_age_min'", expected (11, 'lidar_age_out_of_range')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='L-ageo lidar_age=a:5')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: L-ageo lidar_age=a:5: simd "ERR line 9: unknown key 'lidar_age_min'", expected (11, 'lidar_age_out_of_range')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='R-many 256 log_delay lines')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: R-many 256 log_delay lines: simd "ERR line 9: unknown key 'lidar_age_min'", expected None
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='R-many 257 log_delay lines')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: R-many 257 log_delay lines: simd "ERR line 9: unknown key 'lidar_age_min'", expected (267, 'too_many_overrides')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='R-many 256 lidar_age lines')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: R-many 256 lidar_age lines: simd "ERR line 9: unknown key 'lidar_age_min'", expected None
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='R-many 257 lidar_age lines')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: R-many 257 lidar_age lines: simd "ERR line 9: unknown key 'lidar_age_min'", expected (267, 'too_many_overrides')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='R-many a malformed 257th line is too_many_overrides (the count first)')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: R-many a malformed 257th line is too_many_overrides (the count first): simd "ERR line 9: unknown key 'lidar_age_min'", expected (267, 'too_many_overrides')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='R-dup a repeated n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: R-dup a repeated n: simd "ERR line 9: unknown key 'lidar_age_min'", expected (13, 'duplicate_override')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='R-dup a repeated tick')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: R-dup a repeated tick: simd "ERR line 9: unknown key 'lidar_age_min'", expected (12, 'duplicate_override')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case="R-dup a malformed line after its n's first is log_delay_out_of_range (the form first)")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: R-dup a malformed line after its n's first is log_delay_out_of_range (the form first): simd "ERR line 9: unknown key 'lidar_age_min'", expected (12, 'log_delay_out_of_range')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='R-dup the same n in log_delay and the same tick in lidar_age')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: R-dup the same n in log_delay and the same tick in lidar_age: simd "ERR line 9: unknown key 'lidar_age_min'", expected None
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='R-dup seed twice')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: R-dup seed twice: simd "ERR line 9: unknown key 'lidar_age_min'", expected (12, 'duplicate_key')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='R-dup lidar_age_min twice')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: R-dup lidar_age_min twice: simd "ERR line 9: unknown key 'lidar_age_min'", expected (11, 'duplicate_key')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='R-dup lidar_age_max twice')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: R-dup lidar_age_max twice: simd "ERR line 9: unknown key 'lidar_age_min'", expected (11, 'duplicate_key')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='R-dup log_delay_min twice')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: R-dup log_delay_min twice: simd "ERR line 9: unknown key 'lidar_age_min'", expected (13, 'duplicate_key')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='R-dup log_delay_max twice')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: R-dup log_delay_max twice: simd "ERR line 9: unknown key 'lidar_age_min'", expected (13, 'duplicate_key')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='R-any overrides in any order, between comments')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: R-any overrides in any order, between comments: simd "ERR line 9: unknown key 'lidar_age_min'", expected None
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='OR8 seed in v4')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: OR8 seed in v4: simd "ERR line 9: unknown key 'seed'", expected (9, 'v5_key_in_v4_file')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='OR8 log_delay_min in v4')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: OR8 log_delay_min in v4: simd "ERR line 9: unknown key 'log_delay_min'", expected (9, 'v5_key_in_v4_file')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='OR8 log_delay_max in v4')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: OR8 log_delay_max in v4: simd "ERR line 9: unknown key 'log_delay_max'", expected (9, 'v5_key_in_v4_file')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='OR8 log_delay in v4')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: OR8 log_delay in v4: simd "ERR line 9: unknown key 'log_delay'", expected (9, 'v5_key_in_v4_file')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='OR8 lidar_age_min in v4')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: OR8 lidar_age_min in v4: simd "ERR line 9: unknown key 'lidar_age_min'", expected (9, 'v5_key_in_v4_file')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='OR8 lidar_age_max in v4')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: OR8 lidar_age_max in v4: simd "ERR line 9: unknown key 'lidar_age_max'", expected (9, 'v5_key_in_v4_file')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='OR8 lidar_age in v4')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: OR8 lidar_age in v4: simd "ERR line 9: unknown key 'lidar_age'", expected (9, 'v5_key_in_v4_file')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='OR8 a v4 allowance file without lidar_latency_ticks (no missing key)')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: OR8 a v4 allowance file without lidar_latency_ticks (no missing key): simd "ERR line 8: unknown key 'lidar_age_min'", expected (8, 'v5_key_in_v4_file')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='OR8 a 2D key before an allowance key in v4: the 2D key')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: OR8 a 2D key before an allowance key in v4: the 2D key: simd "ERR line 9: unknown key 'seed'", expected (10, 'v5_key_in_v4_file')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='OR8 contract_version=4 and an allowance key')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: OR8 contract_version=4 and an allowance key: simd "ERR line 10: unknown key 'lidar_age_min'", expected (10, 'v5_key_in_v4_file')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-v4 log_latency_ticks in an allowance file')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: A-v4 log_latency_ticks in an allowance file: simd "ERR line 9: unknown key 'lidar_age_min'", expected (11, 'v4_key_in_v5_file')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-v4 lidar_latency_ticks in an allowance file')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: A-v4 lidar_latency_ticks in an allowance file: simd "ERR line 9: unknown key 'lidar_age_min'", expected (11, 'v4_key_in_v5_file')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-v4 both: log_latency_ticks first')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: A-v4 both: log_latency_ticks first: simd "ERR line 9: unknown key 'lidar_age_min'", expected (12, 'v4_key_in_v5_file')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-v4 lidar_latency_ticks and no lidar bound: v4_key_in_v5_file first')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: A-v4 lidar_latency_ticks and no lidar bound: v4_key_in_v5_file first: simd "ERR line 10: unknown key 'seed'", expected (9, 'v4_key_in_v5_file')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-miss seed alone')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: A-miss seed alone: simd "ERR line 9: unknown key 'seed'", expected (None, 'missing_lidar_age')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-miss log bounds only')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: A-miss log bounds only: simd "ERR line 9: unknown key 'log_delay_min'", expected (None, 'missing_lidar_age')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-miss a lidar_age override only')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: A-miss a lidar_age override only: simd "ERR line 9: unknown key 'lidar_age'", expected (None, 'missing_lidar_age')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-pair lidar_age_min alone')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: A-pair lidar_age_min alone: simd "ERR line 9: unknown key 'lidar_age_min'", expected (9, 'unpaired_bound')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-pair lidar_age_max alone')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: A-pair lidar_age_max alone: simd "ERR line 9: unknown key 'lidar_age_max'", expected (9, 'unpaired_bound')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-pair log_delay_min alone')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: A-pair log_delay_min alone: simd "ERR line 9: unknown key 'lidar_age_min'", expected (11, 'unpaired_bound')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-pair log_delay_max alone')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: A-pair log_delay_max alone: simd "ERR line 9: unknown key 'lidar_age_min'", expected (11, 'unpaired_bound')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-pair a lone log bound before reversed lidar bounds: the log pair first')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: A-pair a lone log bound before reversed lidar bounds: the log pair first: simd "ERR line 9: unknown key 'lidar_age_min'", expected (11, 'unpaired_bound')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-rev log_delay_min over log_delay_max')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: A-rev log_delay_min over log_delay_max: simd "ERR line 9: unknown key 'lidar_age_min'", expected (12, 'bounds_reversed')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-rev lidar_age_min over lidar_age_max')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: A-rev lidar_age_min over lidar_age_max: simd "ERR line 9: unknown key 'seed'", expected (10, 'bounds_reversed')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-rev both reversed: the log pair first')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: A-rev both reversed: the log pair first: simd "ERR line 9: unknown key 'lidar_age_max'", expected (12, 'bounds_reversed')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-rev reversed bounds and no seed: bounds_reversed first')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: A-rev reversed bounds and no seed: bounds_reversed first: simd "ERR line 9: unknown key 'lidar_age_min'", expected (9, 'bounds_reversed')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-tick lidar_age=601:3 after ticks_total=600')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: A-tick lidar_age=601:3 after ticks_total=600: simd "ERR line 9: unknown key 'lidar_age_min'", expected (12, 'lidar_age_out_of_range')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-tick lidar_age=601:3 and reversed log bounds: bounds_reversed first')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: A-tick lidar_age=601:3 and reversed log bounds: bounds_reversed first: simd "ERR line 9: unknown key 'lidar_age_min'", expected (13, 'bounds_reversed')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-tick lidar_age=601:3 and differing bounds without a seed: the tick first')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: A-tick lidar_age=601:3 and differing bounds without a seed: the tick first: simd "ERR line 9: unknown key 'lidar_age_min'", expected (11, 'lidar_age_out_of_range')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-tick ticks_total after the override line')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: A-tick ticks_total after the override line: simd "ERR line 1: unknown key 'lidar_age'", expected (1, 'lidar_age_out_of_range')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-seed lidar bounds differ, no seed (R374 item 6)')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: A-seed lidar bounds differ, no seed (R374 item 6): simd "ERR line 9: unknown key 'lidar_age_min'", expected (None, 'missing_seed')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-seed log bounds differ, no seed')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: A-seed log bounds differ, no seed: simd "ERR line 9: unknown key 'lidar_age_min'", expected (None, 'missing_seed')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-seed bounds differ with a seed')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: A-seed bounds differ with a seed: simd "ERR line 9: unknown key 'lidar_age_min'", expected None
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-seed equal bounds and overrides beyond them, no seed (R374 item 7)')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: A-seed equal bounds and overrides beyond them, no seed (R374 item 7): simd "ERR line 9: unknown key 'lidar_age_min'", expected None
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='A-seed a seed with equal bounds')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: A-seed a seed with equal bounds: simd "ERR line 9: unknown key 'lidar_age_min'", expected None
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='O-old a missing older key and a lone bound: missing key')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: O-old a missing older key and a lone bound: missing key: simd "ERR line 8: unknown key 'lidar_age_min'", expected (None, 'missing_key')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='O-old a 2D file without goal and a lone bound: missing_goal')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: O-old a 2D file without goal and a lone bound: missing_goal: simd "ERR line 10: unknown key 'lidar_age_max'", expected (None, 'missing_goal')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='O-old an earlier bad line wins')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: O-old an earlier bad line wins: simd "ERR line 9: unknown key 'lidar_age_min'", expected (11, 'seed_out_of_range')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='O-old an earlier unknown key wins')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: O-old an earlier unknown key wins: simd "ERR line 9: unknown key 'lidar_age_min'", expected (11, 'unknown_key')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case="O-old F6 past ticks_total and a lone bound: F6's rule first")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: O-old F6 past ticks_total and a lone bound: F6's rule first: simd "ERR line 12: unknown key 'lidar_age_min'", expected (9, 'f6_out_of_range')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='W-ok the documented example')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: W-ok the documented example: simd "ERR line 9: unknown key 'seed'", expected None
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='W-ok a 2D allowance file')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: W-ok a 2D allowance file: simd "ERR line 9: unknown key 'lidar_age_min'", expected None
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='W-ok an allowance file with F6 and F7')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: W-ok an allowance file with F6 and F7: simd "ERR line 9: unknown key 'lidar_age_min'", expected None
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='W-ok 256 overrides of each kind, every key, 16384 bytes')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: W-ok 256 overrides of each kind, every key, 16384 bytes: simd "ERR line 9: unknown key 'seed'", expected None
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='OR8 seed with contract_version=4')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: OR8 seed with contract_version=4: simd "ERR line 10: unknown key 'seed'", expected (10, 'v5_key_in_v4_file')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='OR8 log_delay_min with contract_version=4')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: OR8 log_delay_min with contract_version=4: simd "ERR line 10: unknown key 'log_delay_min'", expected (10, 'v5_key_in_v4_file')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='OR8 log_delay_max with contract_version=4')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: OR8 log_delay_max with contract_version=4: simd "ERR line 10: unknown key 'log_delay_max'", expected (10, 'v5_key_in_v4_file')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='OR8 log_delay with contract_version=4')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: OR8 log_delay with contract_version=4: simd "ERR line 10: unknown key 'log_delay'", expected (10, 'v5_key_in_v4_file')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='OR8 lidar_age_min with contract_version=4')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: OR8 lidar_age_min with contract_version=4: simd "ERR line 10: unknown key 'lidar_age_min'", expected (10, 'v5_key_in_v4_file')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='OR8 lidar_age_max with contract_version=4')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: OR8 lidar_age_max with contract_version=4: simd "ERR line 10: unknown key 'lidar_age_max'", expected (10, 'v5_key_in_v4_file')
+
+======================================================================
+FAIL: test_g1_table (test_t11b_grammar.TestTable.test_g1_table) (case='OR8 lidar_age with contract_version=4')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_grammar.py", line 316, in test_g1_table
+    self.assertEqual(reduce(sim), expect, "G1-c: %s %s: simd %r, expected %r" % (tag, what, sim, expect))
+AssertionError: G1-c: OR8 lidar_age with contract_version=4: simd "ERR line 10: unknown key 'lidar_age'", expected (10, 'v5_key_in_v4_file')
+
+======================================================================
+FAIL: test_table (test_t17_grammar.TestTable.test_table) (case='2d-seed-or3')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t17_grammar.py", line 226, in test_table
+    self.check(tag, text, want)
+  File "<repo>/tests/host/test_t17_grammar.py", line 216, in check
+    self.assertEqual(got, want, "A3-c %s: C %r (%s), expected %r" % (tag, got, out, want))
+AssertionError: A3-c 2d-seed-or3: C (11, 'unknown_key') (line 11: unknown key 'seed'), expected (6, 'v4_key_in_v5_file')
+
+----------------------------------------------------------------------
+Ran 18 tests in 4.488s
+
+FAILED (failures=123)
+exit=1

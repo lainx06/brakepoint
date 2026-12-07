@@ -1,0 +1,139 @@
+T-11b record docs/evidence/T-11b/step2/mutants.txt, 2026-12-07T16:06:18Z
+HEAD 7b738eeecb8d7d284c9f590966e5cfc510854799 branch plant-2d
+$ git status --porcelain -- (the inputs)
+ M target/include/run_faults.h
+ M target/include/sim_scenario.h
+ M tests/host/sim_model.py
+?? docs/evidence/T-11b/step2/mutants.py
+?? tests/host/test_t11b_grammar.py
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+3c1556704f4d627bfce60d8cba6662439c721d16b18c8903571ac2b94db1c72e  docs/evidence/T-11b/step2/mutants.py
+49a4c1b7c34f19c4d56c778d4364d0b28cea21ab814e5707da3769e419e95568  target/include/sim_scenario.h
+8b741386668396aba20c9b4660ebf885285fcca9a532b1b55c1ad235ba620eff  target/include/run_faults.h
+3a4da4bb8d710053f7f811ef5b470cac5bb51446676354c2e4add398cf97c48e  tests/host/sim_model.py
+2baa2c99dea786a31491449280c1380b7ec0be263f61cebd18f98a48d01fb980  tests/host/test_t11b_grammar.py
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ python3 -I -B docs/evidence/T-11b/step2/mutants.py
+mutants: working tree target/include/sim_scenario.h sha256 49a4c1b7c34f19c4d56c778d4364d0b28cea21ab814e5707da3769e419e95568
+mutants: working tree target/include/run_faults.h sha256 8b741386668396aba20c9b4660ebf885285fcca9a532b1b55c1ad235ba620eff
+mutants: working tree tests/host/sim_model.py sha256 3a4da4bb8d710053f7f811ef5b470cac5bb51446676354c2e4add398cf97c48e
+control: the unmutated copy, every named test
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_grammar.py -k TestKeyLists.test_g2_lists
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_grammar.py -k TestTable.test_g1_as_an_older_key
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_grammar.py -k TestTable.test_g1_table
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+control: ok
+m-or2-sim (simd: OR2 not refused (log_latency_ticks taken in an allowance file)): target/include/sim_scenario.h sha256 911bcfe89c346f435d2f981d221d8b2885ae3073eeee7c3d20a5139717230f2f
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_grammar.py -k TestTable.test_g1_table
+    exit 1, ran 1, not ok, FAIL blocks 2, ERROR blocks 0
+    first FAIL message: G1-c: A-v4 log_latency_ticks in an allowance file: simd 'OK name=g ticks_total=600 robot_start_mm=0 person_x_mm=9000 person_appear_tick=0 lidar_latency_ticks=0 accel_mm_s2=1000 brake_mm_s2=2000 log_la
+    FAIL tags: G1-c; with the named tag 'G1-c: ': 2
+m-or2-sim: CAUGHT by test_t11b_grammar TestTable.test_g1_table G1-c
+m-or2-rf (the runner: OR2 not refused): target/include/run_faults.h sha256 bd8a43e51199a69f14e4c62e3d7be8b31f71f06f1a4ab5896dd7e7c7e88a3e85
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_grammar.py -k TestTable.test_g1_table
+    exit 1, ran 1, not ok, FAIL blocks 2, ERROR blocks 0
+    first FAIL message: G1-runner: A-v4 log_latency_ticks in an allowance file: runner 'OK', simd 'ERR line 11: log_latency_ticks is v4-only; an allowance file gives the log_delay keys (v4_key_in_v5_file, OR2)'
+    FAIL tags: G1-runner; with the named tag 'G1-runner: ': 2
+m-or2-rf: CAUGHT by test_t11b_grammar TestTable.test_g1_table G1-runner
+m-or2-model (the model: OR2 not refused): tests/host/sim_model.py sha256 5c50ccb56013219075c6213d321703a568e116e1c7cd6bb2e33a00ff0bff67cd
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_grammar.py -k TestTable.test_g1_table
+    exit 1, ran 1, not ok, FAIL blocks 2, ERROR blocks 0
+    first FAIL message: G1-model: A-v4 log_latency_ticks in an allowance file: model None, expected (11, 'v4_key_in_v5_file')
+    FAIL tags: G1-model; with the named tag 'G1-model: ': 2
+m-or2-model: CAUGHT by test_t11b_grammar TestTable.test_g1_table G1-model
+m-dupo-sim (simd: duplicate_override not refused): target/include/sim_scenario.h sha256 2a2375e7f30cda283d37e27dfffd30f3f6a24cf9b4bfb7b08e3f13ba5ae89768
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_grammar.py -k TestTable.test_g1_table
+    exit 1, ran 1, not ok, FAIL blocks 2, ERROR blocks 0
+    first FAIL message: G1-c: R-dup a repeated n: simd 'OK name=g ticks_total=600 robot_start_mm=0 person_x_mm=9000 person_appear_tick=0 lidar_latency_ticks=0 accel_mm_s2=1000 brake_mm_s2=2000 log_latency_ticks=0 f4_at_tick=
+    FAIL tags: G1-c; with the named tag 'G1-c: ': 2
+m-dupo-sim: CAUGHT by test_t11b_grammar TestTable.test_g1_table G1-c
+m-dupo-rf (the runner: duplicate_override not refused): target/include/run_faults.h sha256 3b1599aec4007e71fa09f602978f27a2c68f1d0763d2b41b88c3596aaa6e004a
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_grammar.py -k TestTable.test_g1_table
+    exit 1, ran 1, not ok, FAIL blocks 2, ERROR blocks 0
+    first FAIL message: G1-runner: R-dup a repeated n: runner 'OK', simd "ERR line 13: log_delay='7:2' repeats an earlier line's n (duplicate_override, OR10)"
+    FAIL tags: G1-runner; with the named tag 'G1-runner: ': 2
+m-dupo-rf: CAUGHT by test_t11b_grammar TestTable.test_g1_table G1-runner
+m-tick-sim (simd: the lidar tick bound ticks_total - 1): target/include/sim_scenario.h sha256 3050e86ecadb3d00d210a4ba07e0c10dfb060fcefd8106d6dae892563517ac3e
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_grammar.py -k TestTable.test_g1_table
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: G1-c: L-ageo lidar_age=600:50 (tick ticks_total): simd 'ERR line 11: lidar_age=600:50 is a tick after ticks_total=600 (lidar_age_out_of_range, OR11)', expected None
+    FAIL tags: G1-c; with the named tag 'G1-c: ': 1
+m-tick-sim: CAUGHT by test_t11b_grammar TestTable.test_g1_table G1-c
+m-tick-rf (the runner: the lidar tick bound ticks_total - 1): target/include/run_faults.h sha256 5754841e296214e176326e18039558bb20bb5cee934e1de3e0f889b1a5e128d9
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_grammar.py -k TestTable.test_g1_table
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: G1-runner: L-ageo lidar_age=600:50 (tick ticks_total): runner 'ERR line 11: lidar_age=600:50 is a tick after ticks_total=600 (lidar_age_out_of_range, OR11)', simd 'OK name=g ticks_total=600 robot_star
+    FAIL tags: G1-runner; with the named tag 'G1-runner: ': 1
+m-tick-rf: CAUGHT by test_t11b_grammar TestTable.test_g1_table G1-runner
+m-or8-sim (simd: OR8 not applied to the allowance keys): target/include/sim_scenario.h sha256 7007bc54ef961bbba50cae82e39605edff34ae4ba5dc46fb161f567c4c684854
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_grammar.py -k TestTable.test_g1_table
+    exit 1, ran 1, not ok, FAIL blocks 16, ERROR blocks 0
+    first FAIL message: G1-c: OR8 seed in v4: simd 'ERR line 8: lidar_latency_ticks is v4-only; an allowance file gives lidar_age_min and lidar_age_max (v4_key_in_v5_file, OR3)', expected (9, 'v5_key_in_v4_file')
+    FAIL tags: G1-c; with the named tag 'G1-c: ': 16
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_grammar.py -k TestTable.test_g1_as_an_older_key
+    exit 1, ran 1, not ok, FAIL blocks 14, ERROR blocks 0
+    first FAIL message: G1-older: R378-v4 seed in a file that says contract_version=4: simd 'ERR line 8: lidar_latency_ticks is v4-only; an allowance file gives lidar_age_min and lidar_age_max (v4_key_in_v5_file, OR3)', for 
+    FAIL tags: G1-older; with the named tag 'G1-older: ': 14
+m-or8-sim: CAUGHT by test_t11b_grammar TestTable.test_g1_table G1-c, test_t11b_grammar TestTable.test_g1_as_an_older_key G1-older
+m-or8-rf (the runner: OR8 not applied to the allowance keys): target/include/run_faults.h sha256 1bb7d68c160d5349022278a390eeb9aabc1b3fb576d0367442033557d0b7aaef
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_grammar.py -k TestTable.test_g1_table
+    exit 1, ran 1, not ok, FAIL blocks 16, ERROR blocks 0
+    first FAIL message: G1-runner: OR8 seed in v4: runner 'ERR line 8: lidar_latency_ticks is v4-only; an allowance file gives lidar_age_min and lidar_age_max (v4_key_in_v5_file, OR3)', simd 'ERR line 9: seed needs contract_
+    FAIL tags: G1-runner; with the named tag 'G1-runner: ': 16
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_grammar.py -k TestTable.test_g1_as_an_older_key
+    exit 1, ran 1, not ok, FAIL blocks 14, ERROR blocks 0
+    first FAIL message: G1-older: R378-v4 seed in a file that says contract_version=4: runner 'ERR line 8: lidar_latency_ticks is v4-only; an allowance file gives lidar_age_min and lidar_age_max (v4_key_in_v5_file, OR3)', fo
+    FAIL tags: G1-older; with the named tag 'G1-older: ': 14
+m-or8-rf: CAUGHT by test_t11b_grammar TestTable.test_g1_table G1-runner, test_t11b_grammar TestTable.test_g1_as_an_older_key G1-older
+m-dupkey-sim (simd: a repeated allowance key taken): target/include/sim_scenario.h sha256 e34127a1cc1e617dfa5b9ccd546b7ae4474751a54b59998e16e747095e90b4a4
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_grammar.py -k TestTable.test_g1_table
+    exit 1, ran 1, not ok, FAIL blocks 5, ERROR blocks 0
+    first FAIL message: G1-c: R-dup seed twice: simd 'OK name=g ticks_total=600 robot_start_mm=0 person_x_mm=9000 person_appear_tick=0 lidar_latency_ticks=0 accel_mm_s2=1000 brake_mm_s2=2000 log_latency_ticks=0 f4_at_tick=no
+    FAIL tags: G1-c; with the named tag 'G1-c: ': 5
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_grammar.py -k TestTable.test_g1_as_an_older_key
+    exit 1, ran 1, not ok, FAIL blocks 5, ERROR blocks 0
+    first FAIL message: G1-older: R378-dup seed a repeated key: simd 'ERR an allowance file has neither lidar_age_min nor lidar_age_max; it needs both (missing_lidar_age, OR3)', for f8_at_tick "ERR line 10: duplicate key 'f8
+    FAIL tags: G1-older; with the named tag 'G1-older: ': 5
+m-dupkey-sim: CAUGHT by test_t11b_grammar TestTable.test_g1_table G1-c, test_t11b_grammar TestTable.test_g1_as_an_older_key G1-older
+m-miss-sim (simd: lidar_latency_ticks still required in an allowance file): target/include/sim_scenario.h sha256 e15c7caa1bcaf02d466983909f82dcd85ffb40e9cc175fd9f80fba99466cbf49
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_grammar.py -k TestTable.test_g1_table
+    exit 1, ran 1, not ok, FAIL blocks 42, ERROR blocks 0
+    first FAIL message: G1-c: L-seed seed=0: simd "ERR missing key 'lidar_latency_ticks' (every key but log_latency_ticks and f4_at_tick is required)", expected None
+    FAIL tags: G1-c G1-runner; with the named tag 'G1-c: ': 41
+m-miss-sim: CAUGHT by test_t11b_grammar TestTable.test_g1_table G1-c
+m-allow-sim (simd: the allowance checks run on every file (OR2 and OR3 beyond allowance files)): target/include/sim_scenario.h sha256 03e689fc1a8308d78c622d456271152a92c7d636fd1a54dfd7214388aecf4917
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_grammar.py -k TestTable.test_g1_table
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: G1-c: A-v4 a contract-5 file with lidar_latency_ticks and no allowance key is taken (R374 item 1): simd 'ERR line 10: log_latency_ticks is v4-only; an allowance file gives the log_delay keys (v4_key_i
+    FAIL tags: G1-c; with the named tag 'G1-c: ': 1
+m-allow-sim: CAUGHT by test_t11b_grammar TestTable.test_g1_table G1-c
+m-pair-sim (simd: a lone lidar bound refused as missing_lidar_age): target/include/sim_scenario.h sha256 f2acfff4959f3f0efe1d8216013e0976a6aae4af28b23a5b16123b36805a27f6
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_grammar.py -k TestTable.test_g1_table
+    exit 1, ran 1, not ok, FAIL blocks 2, ERROR blocks 0
+    first FAIL message: G1-c: A-pair lidar_age_min alone: simd 'ERR an allowance file has neither lidar_age_min nor lidar_age_max; it needs both (missing_lidar_age, OR3)', expected (9, 'unpaired_bound')
+    FAIL tags: G1-c; with the named tag 'G1-c: ': 2
+m-pair-sim: CAUGHT by test_t11b_grammar TestTable.test_g1_table G1-c
+m-many-rf (the runner: the 256th override line refused): target/include/run_faults.h sha256 584691eacdf55169f1e093dbeca5a932e1b117ebae53e7f9977c5bf5eab461cc
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_grammar.py -k TestTable.test_g1_table
+    exit 1, ran 1, not ok, FAIL blocks 6, ERROR blocks 0
+    first FAIL message: G1-runner: R-many 256 log_delay lines: runner "ERR line 266: log_delay='256:54' is a 257th override line of its key; a file has at most 256 (too_many_overrides, D7.7)", simd 'OK name=g ticks_total=600
+    FAIL tags: G1-runner; with the named tag 'G1-runner: ': 6
+m-many-rf: CAUGHT by test_t11b_grammar TestTable.test_g1_table G1-runner
+m-names-rf (the runner's allowance key list with two keys exchanged): target/include/run_faults.h sha256 9d07fae269bee41bbf259e27bb179315338d5a0ea90b8f526c4ca7be68d08b38
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_grammar.py -k TestKeyLists.test_g2_lists
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: G2-names: the runner's allowance keys differ from simd's
+    FAIL tags: G2-names; with the named tag 'G2-names: ': 1
+m-names-rf: CAUGHT by test_t11b_grammar TestKeyLists.test_g2_lists G2-names
+m-seed-model (the model: missing_seed not refused): tests/host/sim_model.py sha256 82c3db96aa67ec1183d6c9f889ea6474ad4de256a5791e4110518365ea08fa6e
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_grammar.py -k TestTable.test_g1_table
+    exit 1, ran 1, not ok, FAIL blocks 2, ERROR blocks 0
+    first FAIL message: G1-model: A-seed lidar bounds differ, no seed (R374 item 6): model None, expected (None, 'missing_seed')
+    FAIL tags: G1-model; with the named tag 'G1-model: ': 2
+m-seed-model: CAUGHT by test_t11b_grammar TestTable.test_g1_table G1-model
+MUTANTS=PASS caught=16/16 control=ok
+exit=0

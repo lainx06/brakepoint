@@ -1,0 +1,46 @@
+T-11b record docs/evidence/T-11b/step2/r378-green.txt, 2026-12-07T16:03:21Z
+HEAD 7b738eeecb8d7d284c9f590966e5cfc510854799 branch plant-2d
+$ git status --porcelain -- (the inputs)
+ M target/include/run_faults.h
+ M target/include/sim_scenario.h
+ M tests/host/sim_model.py
+ M tests/host/test_t07_grammar.py
+ M tests/host/test_t17_grammar.py
+?? tests/host/test_t11b_grammar.py
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+1ae360e9a98ddd643c27e2031b1512250b1ebeaaed82fc11b72fcf008bd7df88  tests/host/test_t07_grammar.py
+03f6cf925dd9af2a0f5e7faf8b125f232da07b636a2c32054e6660c4f1c2a41f  tests/host/test_t17_grammar.py
+2baa2c99dea786a31491449280c1380b7ec0be263f61cebd18f98a48d01fb980  tests/host/test_t11b_grammar.py
+49a4c1b7c34f19c4d56c778d4364d0b28cea21ab814e5707da3769e419e95568  target/include/sim_scenario.h
+8b741386668396aba20c9b4660ebf885285fcca9a532b1b55c1ad235ba620eff  target/include/run_faults.h
+3a4da4bb8d710053f7f811ef5b470cac5bb51446676354c2e4add398cf97c48e  tests/host/sim_model.py
+6d634490094233df4a64fd5b61b439d520f1966ff720fc71cdfd2f6bd0a159ac  tests/host/sim_host.c
+3661531630bb5b5e4aa2b73be35d38971254757d91ec5551dcabdd71d3b2bc35  tests/host/run_reader_host.c
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t*_grammar.py
+test_case_count (test_t07_grammar.TestGrammar.test_case_count) ... ok
+test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) ... ok
+test_simd_parses_before_it_creates_its_channel (test_t07_grammar.TestRefusedBeforeAttach.test_simd_parses_before_it_creates_its_channel) ... ok
+test_the_longest_line_is_not_cut (test_t07_grammar.TestScenarioLine.test_the_longest_line_is_not_cut) ... ok
+test_the_model_reads_and_writes_the_new_keys (test_t07_grammar.TestScenarioLine.test_the_model_reads_and_writes_the_new_keys) ... ok
+test_version_4 (test_t07_grammar.TestScenarioLine.test_version_4) ... ok
+test_version_5 (test_t07_grammar.TestScenarioLine.test_version_5) ... ok
+test_g3_committed_files_as_before (test_t11b_grammar.TestCommitted.test_g3_committed_files_as_before) ... ok
+test_g2_lists (test_t11b_grammar.TestKeyLists.test_g2_lists) ... ok
+test_g1_as_an_older_key (test_t11b_grammar.TestTable.test_g1_as_an_older_key) ... ok
+test_g1_every_word_and_rule_in_the_table (test_t11b_grammar.TestTable.test_g1_every_word_and_rule_in_the_table) ... ok
+test_g1_table (test_t11b_grammar.TestTable.test_g1_table) ... ok
+test_2000_seeds (test_t17_grammar.TestDrawnObstacles.test_2000_seeds) ... ok
+test_case_count (test_t17_grammar.TestTable.test_case_count) ... ok
+test_table (test_t17_grammar.TestTable.test_table) ... ok
+test_the_documented_example (test_t17_grammar.TestTable.test_the_documented_example) ... ok
+test_the_fixtures (test_t17_grammar.TestTable.test_the_fixtures) ... ok
+test_the_longest_line_is_not_cut (test_t17_grammar.TestTable.test_the_longest_line_is_not_cut) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 4.847s
+
+OK
+exit=0

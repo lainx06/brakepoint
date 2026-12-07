@@ -176,7 +176,10 @@ CASES += [
     ("no-goal-missing-1d-key", V5.replace("brake_mm_s2=2000\n", "") + "person_y_mm=1\n", (None, "missing_key")),
     ("no-goal-in-v4", BASE + "person_y_mm=1\n", (9, "v5_key_in_v4_file")),
     # other v5 keys stay unknown in a 2D file
-    ("2d-seed-unknown", D2 + "seed=1\n", (11, "unknown_key")),
+    # T-11b (R373 item 1, R374 item 1, R378 item 1): seed is an allowance key now, so this file is an allowance file
+    # holding the v4-only lidar_latency_ticks (line 6): still refused, now by OR3 at line 6 (it was "2d-seed-unknown",
+    # (11, "unknown_key"), before T-11b)
+    ("2d-seed-or3", D2 + "seed=1\n", (6, "v4_key_in_v5_file")),
     ("2d-plant-unknown", D2 + "plant=2d\n", (11, "unknown_key")),
     ("2d-space", D2 + "person_y_mm= 1\n", (11, "space")),
     ("2d-no-equals", D2 + "obstacle\n", (11, "not_key_value")),

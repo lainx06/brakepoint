@@ -30,6 +30,15 @@
  * every 2D file. Each line is checked when it is read, with its reason word; OR8 covers the 2D keys after F8's key; a
  * 2D file with no goal is refused last (missing_goal). A 1D file is read and printed as before, byte for byte; a 2D
  * file's SCENARIO keys add the 2D part and two 2D constants (sim_scenario_format).
+ *
+ * T-11b (R373, R374; docs/scenario-format.md, "Allowance keys"; spec D7.3 (a), D7.4 (a), D7.7 (a), OR2, OR3, OR8-OR11):
+ * the seven allowance keys (seed, log_delay_min, log_delay_max, log_delay, lidar_age_min, lidar_age_max, lidar_age),
+ * read by their own table and functions (sim_allow_key_names, sim_allow_line, sim_allow_check) so that every line
+ * above that a test or a committed record quotes stays as it is (docs/evidence/T-11b/pins.txt). A file that holds any
+ * of them is an allowance file (sc->allow): its lidar_latency_ticks is not required, and after every older check
+ * sim_allow_check refuses its v4-only keys (OR2, OR3), a missing or lone bound, reversed bounds (OR9), a lidar_age tick
+ * after ticks_total (OR11) and differing bounds without a seed (missing_seed, R374 item 6). A file with no allowance
+ * key is read and printed as before, byte for byte (R373 item 4, R374 item 1).
  */
 #ifndef SIM_SCENARIO_H
 #define SIM_SCENARIO_H
@@ -70,6 +79,11 @@
 #define SIM_PART2D_MAX 1800u               /* T-17: the SCENARIO keys' 2D part (1643 characters at most) */
 #define SIM_SCENARIO_WMAX_MRAD_S 2000      /* T-17 (R362 item 2): wmax_mrad_s on a 2D SCENARIO line, SIM_MOTOR_WMAX */
 #define SIM_NAME_MAX 32u
+#define SIM_SEED_MAX 999999999u            /* T-11b (D7.3 (a)): seed 0 .. 999999999 */
+#define SIM_LOG_DELAY_MAX 100u             /* T-11b (D6.2 (a), D7.4 (a)): a log reply's delay, 0 .. 100 ticks */
+#define SIM_LIDAR_AGE_MAX 50u              /* T-11b (D6.3 (a), D7.4 (a)): a tick's lidar age, 0 .. 50 ticks */
+#define SIM_OVERRIDES_MAX 256u             /* T-11b (D7.7 (a)): log_delay and lidar_age lines, each at most 256 */
+#define SIM_OVERRIDE_INDEX_MAX 999999999u  /* T-11b (OR11): the number syntax's maximum, for a write's n and a tick */
 
 /* T-16: an obstacle, a convex polygon of 3 to 6 vertices in mm, counter-clockwise (docs/scenario-format.md,
  * "Footprint and contact"). */
@@ -113,6 +127,20 @@ struct sim_scenario {
     uint32_t goal_y2_mm;
     uint32_t n_obstacles;                  /* 0 .. SIM_OBSTACLES_MAX; obstacle[i] has id i + 1 */
     struct sim_obstacle obstacle[SIM_OBSTACLES_MAX];
+    /* T-11b (docs/scenario-format.md, "Allowance keys"): 0 and SIM_KEY_ABSENT in a file with no allowance key. */
+    uint32_t allow;                        /* 1 in an allowance file: it holds any allowance key */
+    uint32_t seed;                         /* 0 .. SIM_SEED_MAX; SIM_KEY_ABSENT when absent */
+    uint32_t log_delay_min;                /* 0 .. SIM_LOG_DELAY_MAX; SIM_KEY_ABSENT when absent */
+    uint32_t log_delay_max;
+    uint32_t lidar_age_min;                /* 0 .. SIM_LIDAR_AGE_MAX; SIM_KEY_ABSENT when absent */
+    uint32_t lidar_age_max;
+    uint32_t n_log_over;                   /* log_delay lines, in file order: write n's delay */
+    uint32_t log_over_n[SIM_OVERRIDES_MAX];
+    uint32_t log_over_ticks[SIM_OVERRIDES_MAX];
+    uint32_t n_age_over;                   /* lidar_age lines, in file order: tick k's age before the monotone rule */
+    uint32_t age_over_tick[SIM_OVERRIDES_MAX];
+    uint32_t age_over_age[SIM_OVERRIDES_MAX];
+    uint32_t age_over_line[SIM_OVERRIDES_MAX];   /* each one's line in the file, for sim_allow_check's message */
 };
 
 /* Decimal "0" or [1-9][0-9]* in s[0 .. n), at most max. Returns 1 and sets *out, or 0. */
@@ -257,6 +285,170 @@ static inline int sim_scenario_has_line(const char *buf, size_t len, const char 
     return 0;
 }
 
+/* T-11b (docs/scenario-format.md, "Allowance keys"): the allowance keys, in the table's order, apart from sim_key
+ * (whose list tests/host/test_t11_reader.py compares with the runner's; tests/host/test_t11b_grammar.py compares
+ * these two lists with the runner's rf_allow_key and rf_allow_key_names). */
+enum sim_allow_key {
+    SIM_A_SEED, SIM_A_LOG_MIN, SIM_A_LOG_MAX, SIM_A_LOG_DELAY, SIM_A_AGE_MIN, SIM_A_AGE_MAX, SIM_A_LIDAR_AGE,
+    SIM_A_COUNT
+};
+
+static const char *const sim_allow_key_names[SIM_A_COUNT] = {
+    "seed", "log_delay_min", "log_delay_max", "log_delay", "lidar_age_min", "lidar_age_max", "lidar_age"
+};
+
+/* T-11b: the allowance key named by l[0 .. klen), or -1. */
+static inline int sim_allow_key(const char *l, size_t klen)
+{
+    for (int a = 0; a < SIM_A_COUNT; a++) {
+        if (strlen(sim_allow_key_names[a]) == klen && memcmp(sim_allow_key_names[a], l, klen) == 0) {
+            return a;
+        }
+    }
+    return -1;
+}
+
+/* T-11b: one allowance key's line (line_of_a: the first line of each allowance key, 0 when none yet). A key other
+ * than log_delay and lidar_age is refused on a second line, as any key is; an override line is checked for the
+ * 257th first (too_many_overrides, D7.7), then its form and ranges, then a repeated n or tick (duplicate_override,
+ * OR10). 0, or 1 with the reason, in sim_scenario_parse's form, in err. */
+static inline int sim_allow_line(struct sim_scenario *sc, int a, const char *val, size_t vlen, unsigned line,
+                                 unsigned *line_of_a, char *err, size_t errlen)
+{
+    uint64_t v = 0;
+    int ok = 0;
+    const char *why = "";
+
+    if (line_of_a[a] != 0 && a != SIM_A_LOG_DELAY && a != SIM_A_LIDAR_AGE) {
+        snprintf(err, errlen, "line %u: duplicate key '%s' (first on line %u)", line, sim_allow_key_names[a],
+                 line_of_a[a]);
+        return 1;
+    }
+    if (line_of_a[a] == 0) {
+        line_of_a[a] = line;
+    }
+    switch (a) {
+    case SIM_A_SEED:
+        ok = sim_parse_uint(val, vlen, SIM_SEED_MAX, &v);
+        sc->seed = (uint32_t)v;
+        why = "is not a number 0 .. 999999999 (seed_out_of_range, D7.3)";
+        break;
+    case SIM_A_LOG_MIN:
+    case SIM_A_LOG_MAX:
+        ok = sim_parse_uint(val, vlen, SIM_LOG_DELAY_MAX, &v);
+        *(a == SIM_A_LOG_MIN ? &sc->log_delay_min : &sc->log_delay_max) = (uint32_t)v;
+        why = "is not a number 0 .. 100 (log_delay_out_of_range, D7.4)";
+        break;
+    case SIM_A_AGE_MIN:
+    case SIM_A_AGE_MAX:
+        ok = sim_parse_uint(val, vlen, SIM_LIDAR_AGE_MAX, &v);
+        *(a == SIM_A_AGE_MIN ? &sc->lidar_age_min : &sc->lidar_age_max) = (uint32_t)v;
+        why = "is not a number 0 .. 50 (lidar_age_out_of_range, D7.4)";
+        break;
+    default: {   /* SIM_A_LOG_DELAY, SIM_A_LIDAR_AGE: <index>:<value> */
+        int lg = a == SIM_A_LOG_DELAY;
+        uint32_t *cnt = lg ? &sc->n_log_over : &sc->n_age_over;
+        uint32_t *idx = lg ? sc->log_over_n : sc->age_over_tick;
+        const char *colon = (const char *)memchr(val, ':', vlen);
+        uint64_t i = 0;
+
+        if (*cnt == SIM_OVERRIDES_MAX) {
+            why = "is a 257th override line of its key; a file has at most 256 (too_many_overrides, D7.7)";
+            break;
+        }
+        ok = colon != NULL && sim_parse_uint(val, (size_t)(colon - val), SIM_OVERRIDE_INDEX_MAX, &i) &&
+             (!lg || i >= 1u) && sim_parse_uint(colon + 1, vlen - (size_t)(colon - val) - 1u,
+                                                lg ? SIM_LOG_DELAY_MAX : SIM_LIDAR_AGE_MAX, &v);
+        why = lg ? "is not <n>:<ticks>, n 1 .. 999999999, ticks 0 .. 100 (log_delay_out_of_range, D7.4, OR11)" :
+                   "is not <tick>:<age>, tick a number, age 0 .. 50 (lidar_age_out_of_range, D7.4, OR11)";
+        for (uint32_t j = 0; ok && j < *cnt; j++) {
+            if (idx[j] == (uint32_t)i) {
+                ok = 0;
+                why = lg ? "repeats an earlier line's n (duplicate_override, OR10)" :
+                           "repeats an earlier line's tick (duplicate_override, OR10)";
+            }
+        }
+        if (ok) {
+            idx[*cnt] = (uint32_t)i;
+            if (lg) {
+                sc->log_over_ticks[*cnt] = (uint32_t)v;
+            } else {
+                sc->age_over_age[*cnt] = (uint32_t)v;
+                sc->age_over_line[*cnt] = line;
+            }
+            (*cnt)++;
+        }
+        break;
+    }
+    }
+    if (!ok) {
+        snprintf(err, errlen, "line %u: %s='%.*s' %s", line, sim_allow_key_names[a], (int)(vlen < 40 ? vlen : 40), val,
+                 why);
+        return 1;
+    }
+    return 0;
+}
+
+/* T-11b: the allowance file's checks after the last line, after every older check, in the order of
+ * docs/scenario-format.md, "Allowance keys" (line_of: sim_key's first lines; line_of_a: the allowance keys'). 0, or
+ * 1 with the reason in err. A file with no allowance key passes. */
+static inline int sim_allow_check(const struct sim_scenario *sc, const unsigned *line_of, const unsigned *line_of_a,
+                                  char *err, size_t errlen)
+{
+    static const int pair[2][2] = { { SIM_A_LOG_MIN, SIM_A_LOG_MAX }, { SIM_A_AGE_MIN, SIM_A_AGE_MAX } };
+    const uint32_t lo[2] = { sc->log_delay_min, sc->lidar_age_min };
+    const uint32_t hi[2] = { sc->log_delay_max, sc->lidar_age_max };
+
+    if (!sc->allow) {
+        return 0;
+    }
+    if (line_of[SIM_K_LOG_LATENCY] != 0) {
+        snprintf(err, errlen, "line %u: log_latency_ticks is v4-only; an allowance file gives the log_delay keys "
+                 "(v4_key_in_v5_file, OR2)", line_of[SIM_K_LOG_LATENCY]);
+        return 1;
+    }
+    if (line_of[SIM_K_LATENCY] != 0) {
+        snprintf(err, errlen, "line %u: lidar_latency_ticks is v4-only; an allowance file gives lidar_age_min and "
+                 "lidar_age_max (v4_key_in_v5_file, OR3)", line_of[SIM_K_LATENCY]);
+        return 1;
+    }
+    if (line_of_a[SIM_A_AGE_MIN] == 0 && line_of_a[SIM_A_AGE_MAX] == 0) {
+        snprintf(err, errlen, "an allowance file has neither lidar_age_min nor lidar_age_max; it needs both "
+                 "(missing_lidar_age, OR3)");
+        return 1;
+    }
+    for (int p = 0; p < 2; p++) {
+        int has_lo = line_of_a[pair[p][0]] != 0, has_hi = line_of_a[pair[p][1]] != 0;
+
+        if (has_lo != has_hi) {
+            int with = has_lo ? pair[p][0] : pair[p][1];
+
+            snprintf(err, errlen, "line %u: %s without %s (unpaired_bound, OR9)", line_of_a[with],
+                     sim_allow_key_names[with], sim_allow_key_names[has_lo ? pair[p][1] : pair[p][0]]);
+            return 1;
+        }
+    }
+    for (int p = 0; p < 2; p++) {
+        if (line_of_a[pair[p][0]] != 0 && lo[p] > hi[p]) {
+            snprintf(err, errlen, "line %u: %s=%u is over %s=%u (bounds_reversed, OR9)", line_of_a[pair[p][0]],
+                     sim_allow_key_names[pair[p][0]], lo[p], sim_allow_key_names[pair[p][1]], hi[p]);
+            return 1;
+        }
+    }
+    for (uint32_t j = 0; j < sc->n_age_over; j++) {
+        if (sc->age_over_tick[j] > sc->ticks_total) {
+            snprintf(err, errlen, "line %u: lidar_age=%u:%u is a tick after ticks_total=%u (lidar_age_out_of_range, "
+                     "OR11)", sc->age_over_line[j], sc->age_over_tick[j], sc->age_over_age[j], sc->ticks_total);
+            return 1;
+        }
+    }
+    if (line_of_a[SIM_A_SEED] == 0 && ((line_of_a[SIM_A_LOG_MIN] != 0 && lo[0] != hi[0]) || lo[1] != hi[1])) {
+        snprintf(err, errlen, "a pair of bounds differs and the file has no seed line (missing_seed, D7.3)");
+        return 1;
+    }
+    return 0;
+}
+
 /*
  * Parse buf[0 .. len). Returns 0 and fills *sc; otherwise returns 1 and writes the reason (with the line number when
  * there is one) to err.
@@ -264,6 +456,7 @@ static inline int sim_scenario_has_line(const char *buf, size_t len, const char 
 static inline int sim_scenario_parse(const char *buf, size_t len, struct sim_scenario *sc, char *err, size_t errlen)
 {
     unsigned line_of[SIM_K_COUNT] = { 0 };
+    unsigned line_of_a[SIM_A_COUNT] = { 0 };   /* T-11b: the allowance keys' first lines */
     size_t pos = 0;
     unsigned line = 0;
 
@@ -273,6 +466,8 @@ static inline int sim_scenario_parse(const char *buf, size_t len, struct sim_sce
     sc->f6_at_tick = sc->f6_ticks = sc->f7_at_tick = sc->f7_ticks = SIM_KEY_ABSENT;
     sc->f7_priority = sc->f7_threads = SIM_KEY_ABSENT;
     sc->f8_at_tick = SIM_KEY_ABSENT;   /* T-07b: F8 not declared */
+    sc->seed = sc->log_delay_min = sc->log_delay_max = SIM_KEY_ABSENT;   /* T-11b: no allowance key yet */
+    sc->lidar_age_min = sc->lidar_age_max = SIM_KEY_ABSENT;
     if (len == 0) {
         snprintf(err, errlen, "the file is empty");
         return 1;
@@ -336,6 +531,12 @@ static inline int sim_scenario_parse(const char *buf, size_t len, struct sim_sce
             if (strlen(sim_key_names[i]) == klen && memcmp(sim_key_names[i], l, klen) == 0) {
                 k = i;
             }
+        }
+        if (k < 0 && sim_allow_key(l, klen) >= 0) {   /* T-11b: an allowance key, by its own rules */
+            if (sim_allow_line(sc, sim_allow_key(l, klen), val, vlen, line, line_of_a, err, errlen) != 0) {
+                return 1;
+            }
+            continue;
         }
         if (k < 0) {
             snprintf(err, errlen, "line %u: unknown key '%.*s'", line, (int)(klen < 40 ? klen : 40), l);
@@ -542,8 +743,12 @@ static inline int sim_scenario_parse(const char *buf, size_t len, struct sim_sce
             return 1;
         }
     }
+    for (int a = 0; a < SIM_A_COUNT; a++) {   /* T-11b (R374 item 1): any allowance key makes an allowance file */
+        sc->allow |= line_of_a[a] != 0;
+    }
     for (int i = 0; i < SIM_K_COUNT; i++) {
-        if (line_of[i] == 0 && i != SIM_K_LOG_LATENCY && i != SIM_K_F4 && i < SIM_K_CONTRACT) {   /* T-07: v5 keys optional (OR7) */
+        if (line_of[i] == 0 && i != SIM_K_LOG_LATENCY && i != SIM_K_F4 && i < SIM_K_CONTRACT &&
+            !(i == SIM_K_LATENCY && sc->allow)) {   /* T-07: v5 keys optional (OR7); T-11b: OR3 */
             snprintf(err, errlen, "missing key '%s' (every key but log_latency_ticks and f4_at_tick is required)",
                      sim_key_names[i]);
             return 1;
@@ -564,6 +769,15 @@ static inline int sim_scenario_parse(const char *buf, size_t len, struct sim_sce
         if (line_of[i] != 0 && sc->contract_version != 5u) {
             snprintf(err, errlen, "line %u: %s needs contract_version=5 (v5_key_in_v4_file, OR8)", line_of[i],
                      sim_key_names[i]);
+            return 1;
+        }
+    }
+    for (int a = 0; a < SIM_A_COUNT; a++) {   /* T-11b: OR8 for the allowance keys, after the older keys; the older
+                                               * loop's text, in two parts so that its line stays the only copy
+                                               * (pins_check; the T-07 lesson on repeated anchor lines) */
+        if (line_of_a[a] != 0 && sc->contract_version != 5u) {
+            snprintf(err, errlen, "line %u: %s needs contract_" "version=5 (v5_key_in_v4_file, OR8)", line_of_a[a],
+                     sim_allow_key_names[a]);
             return 1;
         }
     }
@@ -610,6 +824,9 @@ static inline int sim_scenario_parse(const char *buf, size_t len, struct sim_sce
     }
     if (sc->plant_2d && line_of[SIM_K_GOAL] == 0) {   /* T-17 (D1.7): the last check */
         snprintf(err, errlen, "a 2D file has no goal line; every 2D file needs one (missing_goal, D1.7)");
+        return 1;
+    }
+    if (sim_allow_check(sc, line_of, line_of_a, err, errlen) != 0) {   /* T-11b: after every older check */
         return 1;
     }
     return 0;
