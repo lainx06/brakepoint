@@ -199,8 +199,11 @@ def cycle_ticks(sc):
 
 
 def to_committed_form(lines):
-    """T-07: a new-form section's lines without its LAUNCH and CYCLE lines (each line's first word decides)."""
-    return [l for l in lines if l.split(" ", 1)[0] not in ("LAUNCH", "CYCLE")]
+    """T-07: a new-form section's lines without its LAUNCH and CYCLE lines (each line's first word decides); T-11b
+    (docs/trace-format.md, "REJECT and the allowance records"; spec D8.5 (a), D8.6 (a)): and without its REJECT lines
+    and SUMMARY's reject_total field."""
+    return [" ".join(t for t in l.split(" ") if not t.startswith("reject_total=")) if l.startswith("SUMMARY ") else l
+            for l in lines if l.split(" ", 1)[0] not in ("LAUNCH", "CYCLE", "REJECT")]
 
 
 def next_velocity(v, t, dv_acc, dv_brk):
@@ -918,8 +921,9 @@ def section_lines(sc, entries, sha, name, label=None):
             lines.append(l)
             count[l.split(" ", 1)[0]] += 1
     lines.append("SUMMARY ticks=%d trace=%d accept=%d writer=%d stall=0 log=0 fault=%d contact=%s max_lateness_ns=%s "
-                 "lost=0 complete=1" % (sc["ticks_total"], sc["ticks_total"] + 1, count["ACCEPT"], count["WRITER"],
-                                        count["FAULT"], "none" if r.contact is None else r.contact, MASK))
+                 "reject_total=0 lost=0 complete=1" % (sc["ticks_total"], sc["ticks_total"] + 1, count["ACCEPT"],
+                                                       count["WRITER"], count["FAULT"],
+                                                       "none" if r.contact is None else r.contact, MASK))
     lines.append("=== CRASHLAB END %s rc=0" % sec)
     return lines, r
 

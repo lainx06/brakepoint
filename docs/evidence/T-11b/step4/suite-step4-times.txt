@@ -1,0 +1,35 @@
+host_start=2026-12-07T18:59:56Z host_end=2026-12-07T19:14:27Z hero_end=2026-12-07T19:14:35Z
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+docs/evidence/T-11b/next-105.txt: OK
+docs/evidence/T-11b/pins_check.py: OK
+docs/evidence/T-11b/step4/compile-try.sh: OK
+docs/evidence/T-11b/step4/compile-try.txt: OK
+docs/evidence/T-11b/step4/final-core-same.txt: OK
+docs/evidence/T-11b/step4/final-identity-t15.txt: OK
+docs/evidence/T-11b/step4/final-identity-t16.txt: OK
+docs/evidence/T-11b/step4/final-vs-wip.diff: OK
+docs/evidence/T-11b/step4/green.txt: OK
+docs/evidence/T-11b/step4/mutants-run1-to-run2.diff: OK
+docs/evidence/T-11b/step4/mutants-run1.txt: OK
+docs/evidence/T-11b/step4/mutants.py: OK
+docs/evidence/T-11b/step4/mutants.txt: OK
+docs/evidence/T-11b/step4/notes.md: OK
+docs/evidence/T-11b/step4/pins-check-ruled.txt: OK
+docs/evidence/T-11b/step4/pins-planted.txt: OK
+docs/evidence/T-11b/step4/red-new.txt: OK
+docs/evidence/T-11b/step4/red-older.txt: OK
+docs/evidence/T-11b/step4/red_copy.py: OK
+docs/evidence/T-11b/step4/run_modules.sh: OK
+target/include/sim_core.h: OK
+target/sim/simd.c: OK
+tests/host/sim_model.py: OK
+tests/host/t11b_host.c: OK
+tests/host/test_t07_form.py: OK
+tests/host/test_t11_simd_source.py: OK
+tests/host/test_t11b_allow.py: OK
+tests/host/test_t11b_reject.py: OK
+tests/host/test_t11b_simd_source.py: OK
+tests/host/test_t11b_unchanged.py: OK
+check rc=0
+r305: kernel log lines 467, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0

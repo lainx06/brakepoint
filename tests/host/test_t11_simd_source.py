@@ -9,7 +9,8 @@ tests); each failure message starts with its tag.
 - V2: motor_devctl's two new cases (status 3, events 3) each answer ENOTTY first unless contract 5; with them and their
   two reply buffers taken out, motor_devctl is ebb52d2's.
 - V3: /dev/sim/scan is attached once, at scan_path, only inside `if (sim_scan_attached(&S.sc))`, with its own six
-  handlers and mode 0444, and detached when attached.
+  handlers and mode 0444, and detached when attached (from T-11b step 4, the read through its REJECT wrapper
+  scan_read_rec: plan section 4 and R379 item 1).
 - V4: the scan's handlers: an open for writing gets EPERM before the default open, a granted open is witnessed as
   SIM_DEV_SCAN; a full-size read is held under sim_f6_hold exactly as the lidar's, a short one gets EMSGSIZE, a read
   answers sim_scan_read's reading; unblock answers EINTR, close_dup EBADF; release_held_reads answers the held scan
@@ -125,7 +126,7 @@ def attach_problems(code):
     _, block = cut_block(main, r"\bif\s*\(\s*sim_scan_attached\s*\(\s*&S\.sc\s*\)\s*\)\s*\{")
     if block is None or not re.search(rx("scan_id = resmgr_attach ( dpp , &rattr , scan_path ,"), block):
         p.append("V3: the scan's attach is not inside if (sim_scan_attached(&S.sc))")
-    for field, fn in (("connect_funcs.open", "scan_open"), ("io_funcs.read", "scan_read"),
+    for field, fn in (("connect_funcs.open", "scan_open"), ("io_funcs.read", "scan_read_rec"),
                       ("io_funcs.write", "scan_write"), ("io_funcs.devctl", "scan_devctl"),
                       ("io_funcs.unblock", "scan_unblock"), ("io_funcs.close_dup", "scan_close_dup")):
         if len(re.findall(r"\bscan_%s\s*=\s*%s\s*;" % (re.escape(field), fn), block or "")) != 1:

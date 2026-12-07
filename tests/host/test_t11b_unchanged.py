@@ -7,7 +7,8 @@ included. A7-files: every committed .scn file with no allowance key, live with n
 compared as well), and the five committed accept logs replayed. A7-random: 300 seeded cases of T-17's case maker
 (tests/host/t17_cases.py; 150 2D, 150 1D, contract 4 and 5), live with their entries. A7-log: 100 seeded 1D cases with
 LOG writes (sim_model.random_log_writes under one log latency) and armed F2/F3 faults, replayed. No field is left out
-of the comparison. Each failure message starts with its tag."""
+of the comparison but SUMMARY's reject_total (T-11b step 4: without_reject_total). Each failure message starts with
+its tag."""
 
 import hashlib
 import os
@@ -64,12 +65,25 @@ def write(name, text):
     return path
 
 
+def without_reject_total(stdout):
+    """T-11b step 4 (spec D8.6 (a), R374 item 2): every SUMMARY these new-form drivers print now carries
+    " reject_total=0" before " lost=" (no client refuses a message here). It is taken out of the new side's output, and
+    must be there once on each SUMMARY line: a line without it is left as it is, so the comparison fails."""
+    lines = stdout.split(b"\n")
+    for i, l in enumerate(lines):
+        if l.startswith(b"SUMMARY ") and l.count(b" reject_total=0 lost=") == 1:
+            lines[i] = l.replace(b" reject_total=0 lost=", b" lost=")
+    return b"\n".join(lines)
+
+
 def both(name, args):
-    """(old, new): each (exit code, stdout's sha256, stdout's size, stderr) of one driver's run on args."""
+    """(old, new): each (exit code, stdout's sha256, stdout's size, stderr) of one driver's run on args; the new side's
+    stdout without SUMMARY's reject_total (without_reject_total)."""
     out = []
     for side in ("old", "new"):
         p = subprocess.run([EXE[side, name]] + list(args), capture_output=True, timeout=600)
-        out.append((p.returncode, hashlib.sha256(p.stdout).hexdigest(), len(p.stdout), p.stderr))
+        stdout = without_reject_total(p.stdout) if side == "new" else p.stdout
+        out.append((p.returncode, hashlib.sha256(stdout).hexdigest(), len(stdout), p.stderr))
     return out
 
 

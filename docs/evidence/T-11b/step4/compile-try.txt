@@ -1,0 +1,28 @@
+T-11b record docs/evidence/T-11b/step4/compile-try.txt, 2026-12-07T18:58:07Z
+HEAD 2cfbae18baee4278dbcf69e50692f8405ff5c5b6 branch plant-2d
+$ git status --porcelain -- (the inputs)
+ M target/include/sim_core.h
+ M target/sim/simd.c
+?? docs/evidence/T-11b/step4/compile-try.sh
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+7c5ebb67a22f4d361e494432203093898fbdf9a2838eb5bcc302b07b61383fed  docs/evidence/T-11b/step4/compile-try.sh
+059501ad18530c5ab6309cf97ea6749eab8ec75bd1ff5d90794b3fb55d8d4069  target/sim/simd.c
+16b0da88e0783c72fa1099c24eb5ca965be56541b229e4b40a6f55b3aff7e538  target/runner/runner.c
+f586c0ef80480ba897c0214a3e5e7f2e5bb8260a52ff1d93e197a04376304b5e  target/runner/ham_setup.c
+9385607e235916f2b31a296f77d5b95a2d506a544f21eff1f387b747ec1b7073  target/include/sim_core.h
+c971a05eadb97487c045b25a3a3acac86fc42e6c97f60d45515bcaf4c19cee4b  target/include/sim_scenario.h
+8b741386668396aba20c9b4660ebf885285fcca9a532b1b55c1ad235ba620eff  target/include/run_faults.h
+94101a9b2ee5592cd5eca1a79726efd4dfa4d8bafc3eb7b3c4f7f4f362138c73  target/include/sim_allow.h
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ bash --norc docs/evidence/T-11b/step4/compile-try.sh target/sim/simd.c target/runner/runner.c target/runner/ham_setup.c
+compile-try: ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0
+compile-try: target/sim/simd.c sha256 059501ad18530c5ab6309cf97ea6749eab8ec75bd1ff5d90794b3fb55d8d4069
+compile-try: target/sim/simd.c exit=0
+compile-try: target/runner/runner.c sha256 16b0da88e0783c72fa1099c24eb5ca965be56541b229e4b40a6f55b3aff7e538
+compile-try: target/runner/runner.c exit=0
+compile-try: target/runner/ham_setup.c sha256 f586c0ef80480ba897c0214a3e5e7f2e5bb8260a52ff1d93e197a04376304b5e
+compile-try: target/runner/ham_setup.c exit=0
+compile-try: overall=OK
+exit=0

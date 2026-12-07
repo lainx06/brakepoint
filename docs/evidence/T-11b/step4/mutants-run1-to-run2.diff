@@ -1,0 +1,24 @@
+--- run1/mutants.py
++++ step4/mutants.py
+@@ -26,2 +26,4 @@
+-           line starts with the named tag (lesson T-04c); an ERROR (a driver that does not build, a crash) is not a
+-           catch. The tags of every FAIL block are printed.
++           line starts with the named tag (lesson T-04c), or, in a class that leaves unittest's longMessage on, whose
++           message holds " : " and the named tag (lesson T-01d; test_t07_form.py); an ERROR (a driver that does not
++           build, a crash) is not a catch, nor is a FAIL whose message is a build failure's (its tag is <tag>-build).
++           The tags of every FAIL block's first line are printed.
+@@ -73 +75,2 @@
+-     (("if (s->st.rejected == rejected_before || s->evlog.total == 0u) {", "if (s->evlog.total == 0u) {"),),
++     (("if (s->st.rejected == rejected_before || s->evlog.total == 0u) {",
++       "if (s->st.rejected < rejected_before || s->evlog.total == 0u) {"),),
+@@ -150,2 +153,5 @@
+-    fails = re.findall(r"^FAIL: %s \(\S+\)[^\n]*\n-+\n(?:.*\n)*?AssertionError: ([^\n]*)" % re.escape(short), text,
+-                       re.M)
++    # each FAIL block's message, to the block's end (lesson T-01d: unittest puts its own text first unless the class
++    # sets longMessage = False, and then the message follows " : "; test_t07_form.py's classes do not set it)
++    blocks = re.findall(r"^FAIL: %s \(\S+\)[^\n]*\n-+\n((?:.*\n)*?)(?=^(?:=+|-+)$)" % re.escape(short), text, re.M)
++    msgs = [b.split("AssertionError: ", 1)[1] if "AssertionError: " in b else "" for b in blocks]
++    fails = [m.split("\n", 1)[0] for m in msgs]
+@@ -155 +161 @@
+-    tagged = [f for f in fails if f.startswith(tag)]
++    tagged = [m for m in msgs if m.startswith(tag) or " : " + tag in m]

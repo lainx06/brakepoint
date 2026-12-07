@@ -1,0 +1,895 @@
+T-11b record docs/evidence/T-11b/step4/red-older.txt, 2026-12-07T18:50:20Z
+HEAD 2cfbae18baee4278dbcf69e50692f8405ff5c5b6 branch plant-2d
+$ git status --porcelain -- (the inputs)
+ M target/include/sim_core.h
+ M target/sim/simd.c
+ M tests/host/t11b_host.c
+?? docs/evidence/T-11b/step4/run_modules.sh
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+9385607e235916f2b31a296f77d5b95a2d506a544f21eff1f387b747ec1b7073  target/include/sim_core.h
+059501ad18530c5ab6309cf97ea6749eab8ec75bd1ff5d90794b3fb55d8d4069  target/sim/simd.c
+de8423b2f963f9afc4b839614129ee00ceb6bcce9af82ccc59a881fb98bb5d42  tests/host/t11b_host.c
+8f629c8a1ae59992cc581fce86835778b6dd492de6b1abca8ba8213152515db3  tests/host/sim_model.py
+af0e55fb08bb5b8394cbbc53a571f88e3ff93e7ca1dc1c81ee30cd3ac75622b2  tests/host/test_t07_form.py
+cff0d04cc216159a19d59d763baccfa6753bb5eee96a388a5c286236862e013f  tests/host/test_t11_simd_source.py
+64fa4724252b14468d903d14579ff6a450ea8842af45e8ea1c4d4ac9042f872a  tests/host/test_t11b_allow.py
+97deb452eb2b267ee23665aff3d7efe3226cc94a2e1d5415f2ce36aece48e327  tests/host/test_t11b_unchanged.py
+6a8f6aac1eac2ae61c7f00854a5fffbc2c820fd75ad5d68ee93ec7ea2faca5cc  tests/host/test_t17_sections.py
+490c99e322bb4542b5cd4c5dc855034c9015bdaaa3c82405b9a3e600ce63c6f1  docs/evidence/T-11b/step4/run_modules.sh
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ bash --norc docs/evidence/T-11b/step4/run_modules.sh test_t07_form.py test_t11_simd_source.py test_t11b_allow.py test_t11b_unchanged.py test_t17_sections.py
+=== test_t07_form.py
+test_each_seed_is_seen (test_t07_form.TestFormProblemsSeeds.test_each_seed_is_seen) ... ok
+test_good_passes (test_t07_form.TestFormProblemsSeeds.test_good_passes) ... ok
+test_launch_line_and_cycle_ticks (test_t07_form.TestModelForm.test_launch_line_and_cycle_ticks) ... ok
+test_to_committed_form_drops_only_the_new_lines (test_t07_form.TestModelForm.test_to_committed_form_drops_only_the_new_lines) ... ok
+test_every_case_is_in_the_new_form (test_t07_form.TestReplayNew.test_every_case_is_in_the_new_form) ... ok
+test_host_cycle_values_are_the_fake_clock (test_t07_form.TestReplayNew.test_host_cycle_values_are_the_fake_clock) ... ok
+test_the_model_makes_the_same_launch_line_and_cycle_ticks (test_t07_form.TestReplayNew.test_the_model_makes_the_same_launch_line_and_cycle_ticks) ... ok
+test_the_old_commands_print_no_new_line (test_t07_form.TestReplayNew.test_the_old_commands_print_no_new_line) ... ok
+test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) ... 
+  test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='f0.scn') ... FAIL
+  test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='f1.scn') ... FAIL
+  test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='f2.scn') ... FAIL
+  test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='f3.scn') ... FAIL
+  test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='f4.scn') ... FAIL
+  test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='f5.scn') ... FAIL
+  test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='l1.scn') ... FAIL
+  test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='l2.scn') ... FAIL
+  test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='l3.scn') ... FAIL
+  test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='s1.scn') ... FAIL
+  test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='s2-early.scn') ... FAIL
+  test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='s2.scn') ... FAIL
+  test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='s3.scn') ... FAIL
+  test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='s4.scn') ... FAIL
+  test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='s5.scn') ... FAIL
+  test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='s6.scn') ... FAIL
+  test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='t-motor.scn') ... FAIL
+  test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand0') ... FAIL
+  test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand1') ... FAIL
+  test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand2') ... FAIL
+  test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand3') ... FAIL
+  test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand4') ... FAIL
+  test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand5') ... FAIL
+  test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand6') ... FAIL
+  test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand7') ... FAIL
+  test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand8') ... FAIL
+  test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand9') ... FAIL
+  test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand10') ... FAIL
+  test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand11') ... FAIL
+  test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand12') ... FAIL
+  test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand13') ... FAIL
+  test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand14') ... FAIL
+  test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand15') ... FAIL
+  test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand16') ... FAIL
+  test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand17') ... FAIL
+  test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand18') ... FAIL
+  test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand19') ... FAIL
+  test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand20') ... FAIL
+  test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand21') ... FAIL
+  test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand22') ... FAIL
+  test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand23') ... FAIL
+  test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand24') ... FAIL
+test_a_cycle_after_the_last_tick_records_nothing_more (test_t07_form.TestScriptCycle.test_a_cycle_after_the_last_tick_records_nothing_more) ... ok
+test_cycle_records_the_given_values (test_t07_form.TestScriptCycle.test_cycle_records_the_given_values) ... ok
+test_without_newform_cycle_is_refused_and_nothing_new_is_printed (test_t07_form.TestScriptCycle.test_without_newform_cycle_is_refused_and_nothing_new_is_printed) ... ok
+
+======================================================================
+FAIL: test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='f0.scn')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_form.py", line 135, in test_without_the_new_lines_it_is_the_committed_form
+    self.assertEqual(sim_model.to_committed_form(new.stdout.splitlines()), old.stdout.splitlines(),
+AssertionError: Lists differ: ['===[23227 chars]ns=0 reject_total=0 lost=0 complete=1', '=== C[20 chars]c=0'] != ['===[23227 chars]ns=0 lost=0 complete=1', '=== CRASHLAB END simd.N rc=0']
+
+First differing element 404:
+'SUMM[65 chars]ontact=none max_lateness_ns=0 reject_total=0 lost=0 complete=1'
+'SUMM[65 chars]ontact=none max_lateness_ns=0 lost=0 complete=1'
+
+Diff is 24682 characters long. Set self.maxDiff to None to see it. : M1-old-form: f0.scn
+
+======================================================================
+FAIL: test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='f1.scn')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_form.py", line 135, in test_without_the_new_lines_it_is_the_committed_form
+    self.assertEqual(sim_model.to_committed_form(new.stdout.splitlines()), old.stdout.splitlines(),
+AssertionError: Lists differ: ['===[39562 chars]ns=0 reject_total=0 lost=0 complete=1', '=== C[20 chars]c=0'] != ['===[39562 chars]ns=0 lost=0 complete=1', '=== CRASHLAB END simd.N rc=0']
+
+First differing element 705:
+'SUMM[65 chars]ontact=none max_lateness_ns=0 reject_total=0 lost=0 complete=1'
+'SUMM[65 chars]ontact=none max_lateness_ns=0 lost=0 complete=1'
+
+Diff is 41920 characters long. Set self.maxDiff to None to see it. : M1-old-form: f1.scn
+
+======================================================================
+FAIL: test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='f2.scn')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_form.py", line 135, in test_without_the_new_lines_it_is_the_committed_form
+    self.assertEqual(sim_model.to_committed_form(new.stdout.splitlines()), old.stdout.splitlines(),
+AssertionError: Lists differ: ['===[38926 chars]ns=0 reject_total=0 lost=0 complete=1', '=== C[20 chars]c=0'] != ['===[38926 chars]ns=0 lost=0 complete=1', '=== CRASHLAB END simd.N rc=0']
+
+First differing element 704:
+'SUMM[65 chars]ontact=none max_lateness_ns=0 reject_total=0 lost=0 complete=1'
+'SUMM[65 chars]ontact=none max_lateness_ns=0 lost=0 complete=1'
+
+Diff is 41275 characters long. Set self.maxDiff to None to see it. : M1-old-form: f2.scn
+
+======================================================================
+FAIL: test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='f3.scn')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_form.py", line 135, in test_without_the_new_lines_it_is_the_committed_form
+    self.assertEqual(sim_model.to_committed_form(new.stdout.splitlines()), old.stdout.splitlines(),
+AssertionError: Lists differ: ['===[38927 chars]ns=0 reject_total=0 lost=0 complete=1', '=== C[20 chars]c=0'] != ['===[38927 chars]ns=0 lost=0 complete=1', '=== CRASHLAB END simd.N rc=0']
+
+First differing element 704:
+'SUMM[65 chars]ontact=none max_lateness_ns=0 reject_total=0 lost=0 complete=1'
+'SUMM[65 chars]ontact=none max_lateness_ns=0 lost=0 complete=1'
+
+Diff is 41276 characters long. Set self.maxDiff to None to see it. : M1-old-form: f3.scn
+
+======================================================================
+FAIL: test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='f4.scn')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_form.py", line 135, in test_without_the_new_lines_it_is_the_committed_form
+    self.assertEqual(sim_model.to_committed_form(new.stdout.splitlines()), old.stdout.splitlines(),
+AssertionError: Lists differ: ['===[23250 chars]ns=0 reject_total=0 lost=0 complete=1', '=== C[20 chars]c=0'] != ['===[23250 chars]ns=0 lost=0 complete=1', '=== CRASHLAB END simd.N rc=0']
+
+First differing element 405:
+'SUMM[65 chars]ontact=none max_lateness_ns=0 reject_total=0 lost=0 complete=1'
+'SUMM[65 chars]ontact=none max_lateness_ns=0 lost=0 complete=1'
+
+Diff is 24708 characters long. Set self.maxDiff to None to see it. : M1-old-form: f4.scn
+
+======================================================================
+FAIL: test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='f5.scn')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_form.py", line 135, in test_without_the_new_lines_it_is_the_committed_form
+    self.assertEqual(sim_model.to_committed_form(new.stdout.splitlines()), old.stdout.splitlines(),
+AssertionError: Lists differ: ['===[39597 chars]ns=0 reject_total=0 lost=0 complete=1', '=== C[20 chars]c=0'] != ['===[39597 chars]ns=0 lost=0 complete=1', '=== CRASHLAB END simd.N rc=0']
+
+First differing element 706:
+'SUMM[65 chars]ontact=none max_lateness_ns=0 reject_total=0 lost=0 complete=1'
+'SUMM[65 chars]ontact=none max_lateness_ns=0 lost=0 complete=1'
+
+Diff is 41958 characters long. Set self.maxDiff to None to see it. : M1-old-form: f5.scn
+
+======================================================================
+FAIL: test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='l1.scn')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_form.py", line 135, in test_without_the_new_lines_it_is_the_committed_form
+    self.assertEqual(sim_model.to_committed_form(new.stdout.splitlines()), old.stdout.splitlines(),
+AssertionError: Lists differ: ['===[23265 chars]ns=0 reject_total=0 lost=0 complete=1', '=== C[20 chars]c=0'] != ['===[23265 chars]ns=0 lost=0 complete=1', '=== CRASHLAB END simd.N rc=0']
+
+First differing element 405:
+'SUMM[65 chars]ontact=none max_lateness_ns=0 reject_total=0 lost=0 complete=1'
+'SUMM[65 chars]ontact=none max_lateness_ns=0 lost=0 complete=1'
+
+Diff is 24723 characters long. Set self.maxDiff to None to see it. : M1-old-form: l1.scn
+
+======================================================================
+FAIL: test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='l2.scn')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_form.py", line 135, in test_without_the_new_lines_it_is_the_committed_form
+    self.assertEqual(sim_model.to_committed_form(new.stdout.splitlines()), old.stdout.splitlines(),
+AssertionError: Lists differ: ['===[23262 chars]ns=0 reject_total=0 lost=0 complete=1', '=== C[20 chars]c=0'] != ['===[23262 chars]ns=0 lost=0 complete=1', '=== CRASHLAB END simd.N rc=0']
+
+First differing element 405:
+'SUMM[65 chars]ontact=none max_lateness_ns=0 reject_total=0 lost=0 complete=1'
+'SUMM[65 chars]ontact=none max_lateness_ns=0 lost=0 complete=1'
+
+Diff is 24720 characters long. Set self.maxDiff to None to see it. : M1-old-form: l2.scn
+
+======================================================================
+FAIL: test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='l3.scn')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_form.py", line 135, in test_without_the_new_lines_it_is_the_committed_form
+    self.assertEqual(sim_model.to_committed_form(new.stdout.splitlines()), old.stdout.splitlines(),
+AssertionError: Lists differ: ['===[17563 chars]ns=0 reject_total=0 lost=0 complete=1', '=== C[20 chars]c=0'] != ['===[17563 chars]ns=0 lost=0 complete=1', '=== CRASHLAB END simd.N rc=0']
+
+First differing element 305:
+'SUMM[65 chars]ontact=none max_lateness_ns=0 reject_total=0 lost=0 complete=1'
+'SUMM[65 chars]ontact=none max_lateness_ns=0 lost=0 complete=1'
+
+Diff is 18721 characters long. Set self.maxDiff to None to see it. : M1-old-form: l3.scn
+
+======================================================================
+FAIL: test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='s1.scn')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_form.py", line 135, in test_without_the_new_lines_it_is_the_committed_form
+    self.assertEqual(sim_model.to_committed_form(new.stdout.splitlines()), old.stdout.splitlines(),
+AssertionError: Lists differ: ['===[36385 chars]ns=0 reject_total=0 lost=0 complete=1', '=== C[20 chars]c=0'] != ['===[36385 chars]ns=0 lost=0 complete=1', '=== CRASHLAB END simd.N rc=0']
+
+First differing element 592:
+'SUMM[66 chars]ontact=none max_lateness_ns=0 reject_total=0 lost=0 complete=1'
+'SUMM[66 chars]ontact=none max_lateness_ns=0 lost=0 complete=1'
+
+Diff is 38404 characters long. Set self.maxDiff to None to see it. : M1-old-form: s1.scn
+
+======================================================================
+FAIL: test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='s2-early.scn')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_form.py", line 135, in test_without_the_new_lines_it_is_the_committed_form
+    self.assertEqual(sim_model.to_committed_form(new.stdout.splitlines()), old.stdout.splitlines(),
+AssertionError: Lists differ: ['===[7206 chars]ns=0 reject_total=0 lost=0 complete=1', '=== C[20 chars]c=0'] != ['===[7206 chars]ns=0 lost=0 complete=1', '=== CRASHLAB END simd.N rc=0']
+
+First differing element 124:
+'SUMM[65 chars]ontact=none max_lateness_ns=0 reject_total=0 lost=0 complete=1'
+'SUMM[65 chars]ontact=none max_lateness_ns=0 lost=0 complete=1'
+
+Diff is 7821 characters long. Set self.maxDiff to None to see it. : M1-old-form: s2-early.scn
+
+======================================================================
+FAIL: test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='s2.scn')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_form.py", line 135, in test_without_the_new_lines_it_is_the_committed_form
+    self.assertEqual(sim_model.to_committed_form(new.stdout.splitlines()), old.stdout.splitlines(),
+AssertionError: Lists differ: ['===[8806 chars]ns=0 reject_total=0 lost=0 complete=1', '=== C[20 chars]c=0'] != ['===[8806 chars]ns=0 lost=0 complete=1', '=== CRASHLAB END simd.N rc=0']
+
+First differing element 150:
+'SUMM[66 chars]ontact=none max_lateness_ns=0 reject_total=0 lost=0 complete=1'
+'SUMM[66 chars]ontact=none max_lateness_ns=0 lost=0 complete=1'
+
+Diff is 9499 characters long. Set self.maxDiff to None to see it. : M1-old-form: s2.scn
+
+======================================================================
+FAIL: test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='s3.scn')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_form.py", line 135, in test_without_the_new_lines_it_is_the_committed_form
+    self.assertEqual(sim_model.to_committed_form(new.stdout.splitlines()), old.stdout.splitlines(),
+AssertionError: Lists differ: ['===[18016 chars]ns=0 reject_total=0 lost=0 complete=1', '=== C[20 chars]c=0'] != ['===[18016 chars]ns=0 lost=0 complete=1', '=== CRASHLAB END simd.N rc=0']
+
+First differing element 318:
+'SUMM[65 chars]contact=200 max_lateness_ns=0 reject_total=0 lost=0 complete=1'
+'SUMM[65 chars]contact=200 max_lateness_ns=0 lost=0 complete=1'
+
+Diff is 19211 characters long. Set self.maxDiff to None to see it. : M1-old-form: s3.scn
+
+======================================================================
+FAIL: test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='s4.scn')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_form.py", line 135, in test_without_the_new_lines_it_is_the_committed_form
+    self.assertEqual(sim_model.to_committed_form(new.stdout.splitlines()), old.stdout.splitlines(),
+AssertionError: Lists differ: ['===[21328 chars]ns=0 reject_total=0 lost=0 complete=1', '=== C[20 chars]c=0'] != ['===[21328 chars]ns=0 lost=0 complete=1', '=== CRASHLAB END simd.N rc=0']
+
+First differing element 364:
+'SUMM[66 chars]ontact=none max_lateness_ns=0 reject_total=0 lost=0 complete=1'
+'SUMM[66 chars]ontact=none max_lateness_ns=0 lost=0 complete=1'
+
+Diff is 22663 characters long. Set self.maxDiff to None to see it. : M1-old-form: s4.scn
+
+======================================================================
+FAIL: test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='s5.scn')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_form.py", line 135, in test_without_the_new_lines_it_is_the_committed_form
+    self.assertEqual(sim_model.to_committed_form(new.stdout.splitlines()), old.stdout.splitlines(),
+AssertionError: Lists differ: ['===[51726 chars]ns=0 reject_total=0 lost=0 complete=1', '=== C[20 chars]c=0'] != ['===[51726 chars]ns=0 lost=0 complete=1', '=== CRASHLAB END simd.N rc=0']
+
+First differing element 904:
+'SUMM[65 chars]ontact=none max_lateness_ns=0 reject_total=0 lost=0 complete=1'
+'SUMM[65 chars]ontact=none max_lateness_ns=0 lost=0 complete=1'
+
+Diff is 54681 characters long. Set self.maxDiff to None to see it. : M1-old-form: s5.scn
+
+======================================================================
+FAIL: test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='s6.scn')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_form.py", line 135, in test_without_the_new_lines_it_is_the_committed_form
+    self.assertEqual(sim_model.to_committed_form(new.stdout.splitlines()), old.stdout.splitlines(),
+AssertionError: Lists differ: ['===[11826 chars]ns=0 reject_total=0 lost=0 complete=1', '=== C[20 chars]c=0'] != ['===[11826 chars]ns=0 lost=0 complete=1', '=== CRASHLAB END simd.N rc=0']
+
+First differing element 204:
+'SUMM[65 chars]ontact=none max_lateness_ns=0 reject_total=0 lost=0 complete=1'
+'SUMM[65 chars]ontact=none max_lateness_ns=0 lost=0 complete=1'
+
+Diff is 12681 characters long. Set self.maxDiff to None to see it. : M1-old-form: s6.scn
+
+======================================================================
+FAIL: test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='t-motor.scn')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_form.py", line 135, in test_without_the_new_lines_it_is_the_committed_form
+    self.assertEqual(sim_model.to_committed_form(new.stdout.splitlines()), old.stdout.splitlines(),
+AssertionError: Lists differ: ['===[357534 chars]ns=0 reject_total=0 lost=0 complete=1', '=== C[20 chars]c=0'] != ['===[357534 chars]ns=0 lost=0 complete=1', '=== CRASHLAB END simd.N rc=0']
+
+First differing element 6004:
+'SUMM[67 chars]ontact=none max_lateness_ns=0 reject_total=0 lost=0 complete=1'
+'SUMM[67 chars]ontact=none max_lateness_ns=0 lost=0 complete=1'
+
+Diff is 375789 characters long. Set self.maxDiff to None to see it. : M1-old-form: t-motor.scn
+
+======================================================================
+FAIL: test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_form.py", line 135, in test_without_the_new_lines_it_is_the_committed_form
+    self.assertEqual(sim_model.to_committed_form(new.stdout.splitlines()), old.stdout.splitlines(),
+AssertionError: Lists differ: ['===[12708 chars]ns=0 reject_total=0 lost=0 complete=1', '=== C[20 chars]c=0'] != ['===[12708 chars]ns=0 lost=0 complete=1', '=== CRASHLAB END simd.N rc=0']
+
+First differing element 205:
+'SUMM[67 chars]ontact=none max_lateness_ns=0 reject_total=0 lost=0 complete=1'
+'SUMM[67 chars]ontact=none max_lateness_ns=0 lost=0 complete=1'
+
+Diff is 13566 characters long. Set self.maxDiff to None to see it. : M1-old-form: rand0
+
+======================================================================
+FAIL: test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_form.py", line 135, in test_without_the_new_lines_it_is_the_committed_form
+    self.assertEqual(sim_model.to_committed_form(new.stdout.splitlines()), old.stdout.splitlines(),
+AssertionError: Lists differ: ['===[5710 chars]ns=0 reject_total=0 lost=0 complete=1', '=== C[20 chars]c=0'] != ['===[5710 chars]ns=0 lost=0 complete=1', '=== CRASHLAB END simd.N rc=0']
+
+First differing element 104:
+'SUMM[64 chars]ontact=none max_lateness_ns=0 reject_total=0 lost=0 complete=1'
+'SUMM[64 chars]ontact=none max_lateness_ns=0 lost=0 complete=1'
+
+Diff is 6265 characters long. Set self.maxDiff to None to see it. : M1-old-form: rand1
+
+======================================================================
+FAIL: test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_form.py", line 135, in test_without_the_new_lines_it_is_the_committed_form
+    self.assertEqual(sim_model.to_committed_form(new.stdout.splitlines()), old.stdout.splitlines(),
+AssertionError: Lists differ: ['===[23043 chars]ns=0 reject_total=0 lost=0 complete=1', '=== C[20 chars]c=0'] != ['===[23043 chars]ns=0 lost=0 complete=1', '=== CRASHLAB END simd.N rc=0']
+
+First differing element 424:
+'SUMM[68 chars]ontact=none max_lateness_ns=0 reject_total=0 lost=0 complete=1'
+'SUMM[68 chars]ontact=none max_lateness_ns=0 lost=0 complete=1'
+
+Diff is 24558 characters long. Set self.maxDiff to None to see it. : M1-old-form: rand2
+
+======================================================================
+FAIL: test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand3')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_form.py", line 135, in test_without_the_new_lines_it_is_the_committed_form
+    self.assertEqual(sim_model.to_committed_form(new.stdout.splitlines()), old.stdout.splitlines(),
+AssertionError: Lists differ: ['===[28827 chars]ns=0 reject_total=0 lost=0 complete=1', '=== C[20 chars]c=0'] != ['===[28827 chars]ns=0 lost=0 complete=1', '=== CRASHLAB END simd.N rc=0']
+
+First differing element 541:
+'SUMM[68 chars]ontact=none max_lateness_ns=0 reject_total=0 lost=0 complete=1'
+'SUMM[68 chars]ontact=none max_lateness_ns=0 lost=0 complete=1'
+
+Diff is 30693 characters long. Set self.maxDiff to None to see it. : M1-old-form: rand3
+
+======================================================================
+FAIL: test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand4')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_form.py", line 135, in test_without_the_new_lines_it_is_the_committed_form
+    self.assertEqual(sim_model.to_committed_form(new.stdout.splitlines()), old.stdout.splitlines(),
+AssertionError: Lists differ: ['===[6560 chars]ns=0 reject_total=0 lost=0 complete=1', '=== C[20 chars]c=0'] != ['===[6560 chars]ns=0 lost=0 complete=1', '=== CRASHLAB END simd.N rc=0']
+
+First differing element 113:
+'SUMM[64 chars]ontact=none max_lateness_ns=0 reject_total=0 lost=0 complete=1'
+'SUMM[64 chars]ontact=none max_lateness_ns=0 lost=0 complete=1'
+
+Diff is 7142 characters long. Set self.maxDiff to None to see it. : M1-old-form: rand4
+
+======================================================================
+FAIL: test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand5')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_form.py", line 135, in test_without_the_new_lines_it_is_the_committed_form
+    self.assertEqual(sim_model.to_committed_form(new.stdout.splitlines()), old.stdout.splitlines(),
+AssertionError: Lists differ: ['===[16994 chars]ns=0 reject_total=0 lost=0 complete=1', '=== C[20 chars]c=0'] != ['===[16994 chars]ns=0 lost=0 complete=1', '=== CRASHLAB END simd.N rc=0']
+
+First differing element 307:
+'SUMM[67 chars]ontact=none max_lateness_ns=0 reject_total=0 lost=0 complete=1'
+'SUMM[67 chars]ontact=none max_lateness_ns=0 lost=0 complete=1'
+
+Diff is 18158 characters long. Set self.maxDiff to None to see it. : M1-old-form: rand5
+
+======================================================================
+FAIL: test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand6')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_form.py", line 135, in test_without_the_new_lines_it_is_the_committed_form
+    self.assertEqual(sim_model.to_committed_form(new.stdout.splitlines()), old.stdout.splitlines(),
+AssertionError: Lists differ: ['===[14086 chars]ns=0 reject_total=0 lost=0 complete=1', '=== C[20 chars]c=0'] != ['===[14086 chars]ns=0 lost=0 complete=1', '=== CRASHLAB END simd.N rc=0']
+
+First differing element 266:
+'SUMM[67 chars]ontact=none max_lateness_ns=0 reject_total=0 lost=0 complete=1'
+'SUMM[67 chars]ontact=none max_lateness_ns=0 lost=0 complete=1'
+
+Diff is 15121 characters long. Set self.maxDiff to None to see it. : M1-old-form: rand6
+
+======================================================================
+FAIL: test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand7')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_form.py", line 135, in test_without_the_new_lines_it_is_the_committed_form
+    self.assertEqual(sim_model.to_committed_form(new.stdout.splitlines()), old.stdout.splitlines(),
+AssertionError: Lists differ: ['===[24360 chars]ns=0 reject_total=0 lost=0 complete=1', '=== C[20 chars]c=0'] != ['===[24360 chars]ns=0 lost=0 complete=1', '=== CRASHLAB END simd.N rc=0']
+
+First differing element 446:
+'SUMM[68 chars]ontact=none max_lateness_ns=0 reject_total=0 lost=0 complete=1'
+'SUMM[68 chars]ontact=none max_lateness_ns=0 lost=0 complete=1'
+
+Diff is 25941 characters long. Set self.maxDiff to None to see it. : M1-old-form: rand7
+
+======================================================================
+FAIL: test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand8')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_form.py", line 135, in test_without_the_new_lines_it_is_the_committed_form
+    self.assertEqual(sim_model.to_committed_form(new.stdout.splitlines()), old.stdout.splitlines(),
+AssertionError: Lists differ: ['===[29810 chars]ns=0 reject_total=0 lost=0 complete=1', '=== C[20 chars]c=0'] != ['===[29810 chars]ns=0 lost=0 complete=1', '=== CRASHLAB END simd.N rc=0']
+
+First differing element 566:
+'SUMM[68 chars]ontact=none max_lateness_ns=0 reject_total=0 lost=0 complete=1'
+'SUMM[68 chars]ontact=none max_lateness_ns=0 lost=0 complete=1'
+
+Diff is 31745 characters long. Set self.maxDiff to None to see it. : M1-old-form: rand8
+
+======================================================================
+FAIL: test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand9')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_form.py", line 135, in test_without_the_new_lines_it_is_the_committed_form
+    self.assertEqual(sim_model.to_committed_form(new.stdout.splitlines()), old.stdout.splitlines(),
+AssertionError: Lists differ: ['===[12416 chars]ns=0 reject_total=0 lost=0 complete=1', '=== C[20 chars]c=0'] != ['===[12416 chars]ns=0 lost=0 complete=1', '=== CRASHLAB END simd.N rc=0']
+
+First differing element 219:
+'SUMM[66 chars]ontact=none max_lateness_ns=0 reject_total=0 lost=0 complete=1'
+'SUMM[66 chars]ontact=none max_lateness_ns=0 lost=0 complete=1'
+
+Diff is 13316 characters long. Set self.maxDiff to None to see it. : M1-old-form: rand9
+
+======================================================================
+FAIL: test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand10')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_form.py", line 135, in test_without_the_new_lines_it_is_the_committed_form
+    self.assertEqual(sim_model.to_committed_form(new.stdout.splitlines()), old.stdout.splitlines(),
+AssertionError: Lists differ: ['===[4383 chars]ns=0 reject_total=0 lost=0 complete=1', '=== C[20 chars]c=0'] != ['===[4383 chars]ns=0 lost=0 complete=1', '=== CRASHLAB END simd.N rc=0']
+
+First differing element 83:
+'SUMM[62 chars] contact=28 max_lateness_ns=0 reject_total=0 lost=0 complete=1'
+'SUMM[62 chars] contact=28 max_lateness_ns=0 lost=0 complete=1'
+
+Diff is 4871 characters long. Set self.maxDiff to None to see it. : M1-old-form: rand10
+
+======================================================================
+FAIL: test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand11')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_form.py", line 135, in test_without_the_new_lines_it_is_the_committed_form
+    self.assertEqual(sim_model.to_committed_form(new.stdout.splitlines()), old.stdout.splitlines(),
+AssertionError: Lists differ: ['===[14856 chars]ns=0 reject_total=0 lost=0 complete=1', '=== C[20 chars]c=0'] != ['===[14856 chars]ns=0 lost=0 complete=1', '=== CRASHLAB END simd.N rc=0']
+
+First differing element 287:
+'SUMM[67 chars]ontact=none max_lateness_ns=0 reject_total=0 lost=0 complete=1'
+'SUMM[67 chars]ontact=none max_lateness_ns=0 lost=0 complete=1'
+
+Diff is 15960 characters long. Set self.maxDiff to None to see it. : M1-old-form: rand11
+
+======================================================================
+FAIL: test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand12')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_form.py", line 135, in test_without_the_new_lines_it_is_the_committed_form
+    self.assertEqual(sim_model.to_committed_form(new.stdout.splitlines()), old.stdout.splitlines(),
+AssertionError: Lists differ: ['===[19300 chars]ns=0 reject_total=0 lost=0 complete=1', '=== C[20 chars]c=0'] != ['===[19300 chars]ns=0 lost=0 complete=1', '=== CRASHLAB END simd.N rc=0']
+
+First differing element 345:
+'SUMM[67 chars]ontact=none max_lateness_ns=0 reject_total=0 lost=0 complete=1'
+'SUMM[67 chars]ontact=none max_lateness_ns=0 lost=0 complete=1'
+
+Diff is 20578 characters long. Set self.maxDiff to None to see it. : M1-old-form: rand12
+
+======================================================================
+FAIL: test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand13')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_form.py", line 135, in test_without_the_new_lines_it_is_the_committed_form
+    self.assertEqual(sim_model.to_committed_form(new.stdout.splitlines()), old.stdout.splitlines(),
+AssertionError: Lists differ: ['===[2251 chars]ns=0 reject_total=0 lost=0 complete=1', '=== C[20 chars]c=0'] != ['===[2251 chars]ns=0 lost=0 complete=1', '=== CRASHLAB END simd.N rc=0']
+
+First differing element 40:
+'SUMM[64 chars]ontact=none max_lateness_ns=0 reject_total=0 lost=0 complete=1'
+'SUMM[64 chars]ontact=none max_lateness_ns=0 lost=0 complete=1'
+
+Diff is 2614 characters long. Set self.maxDiff to None to see it. : M1-old-form: rand13
+
+======================================================================
+FAIL: test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand14')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_form.py", line 135, in test_without_the_new_lines_it_is_the_committed_form
+    self.assertEqual(sim_model.to_committed_form(new.stdout.splitlines()), old.stdout.splitlines(),
+AssertionError: Lists differ: ['===[2816 chars]ns=0 reject_total=0 lost=0 complete=1', '=== C[20 chars]c=0'] != ['===[2816 chars]ns=0 lost=0 complete=1', '=== CRASHLAB END simd.N rc=0']
+
+First differing element 45:
+'SUMM[63 chars]ontact=none max_lateness_ns=0 reject_total=0 lost=0 complete=1'
+'SUMM[63 chars]ontact=none max_lateness_ns=0 lost=0 complete=1'
+
+Diff is 3194 characters long. Set self.maxDiff to None to see it. : M1-old-form: rand14
+
+======================================================================
+FAIL: test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand15')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_form.py", line 135, in test_without_the_new_lines_it_is_the_committed_form
+    self.assertEqual(sim_model.to_committed_form(new.stdout.splitlines()), old.stdout.splitlines(),
+AssertionError: Lists differ: ['===[9389 chars]ns=0 reject_total=0 lost=0 complete=1', '=== C[20 chars]c=0'] != ['===[9389 chars]ns=0 lost=0 complete=1', '=== CRASHLAB END simd.N rc=0']
+
+First differing element 175:
+'SUMM[65 chars] contact=67 max_lateness_ns=0 reject_total=0 lost=0 complete=1'
+'SUMM[65 chars] contact=67 max_lateness_ns=0 lost=0 complete=1'
+
+Diff is 10153 characters long. Set self.maxDiff to None to see it. : M1-old-form: rand15
+
+======================================================================
+FAIL: test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand16')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_form.py", line 135, in test_without_the_new_lines_it_is_the_committed_form
+    self.assertEqual(sim_model.to_committed_form(new.stdout.splitlines()), old.stdout.splitlines(),
+AssertionError: Lists differ: ['===[5381 chars]ns=0 reject_total=0 lost=0 complete=1', '=== C[20 chars]c=0'] != ['===[5381 chars]ns=0 lost=0 complete=1', '=== CRASHLAB END simd.N rc=0']
+
+First differing element 98:
+'SUMM[64 chars]ontact=none max_lateness_ns=0 reject_total=0 lost=0 complete=1'
+'SUMM[64 chars]ontact=none max_lateness_ns=0 lost=0 complete=1'
+
+Diff is 5918 characters long. Set self.maxDiff to None to see it. : M1-old-form: rand16
+
+======================================================================
+FAIL: test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand17')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_form.py", line 135, in test_without_the_new_lines_it_is_the_committed_form
+    self.assertEqual(sim_model.to_committed_form(new.stdout.splitlines()), old.stdout.splitlines(),
+AssertionError: Lists differ: ['===[29127 chars]ns=0 reject_total=0 lost=0 complete=1', '=== C[20 chars]c=0'] != ['===[29127 chars]ns=0 lost=0 complete=1', '=== CRASHLAB END simd.N rc=0']
+
+First differing element 520:
+'SUMM[68 chars]ontact=none max_lateness_ns=0 reject_total=0 lost=0 complete=1'
+'SUMM[68 chars]ontact=none max_lateness_ns=0 lost=0 complete=1'
+
+Diff is 30924 characters long. Set self.maxDiff to None to see it. : M1-old-form: rand17
+
+======================================================================
+FAIL: test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand18')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_form.py", line 135, in test_without_the_new_lines_it_is_the_committed_form
+    self.assertEqual(sim_model.to_committed_form(new.stdout.splitlines()), old.stdout.splitlines(),
+AssertionError: Lists differ: ['===[14257 chars]ns=0 reject_total=0 lost=0 complete=1', '=== C[20 chars]c=0'] != ['===[14257 chars]ns=0 lost=0 complete=1', '=== CRASHLAB END simd.N rc=0']
+
+First differing element 267:
+'SUMM[67 chars]ontact=none max_lateness_ns=0 reject_total=0 lost=0 complete=1'
+'SUMM[67 chars]ontact=none max_lateness_ns=0 lost=0 complete=1'
+
+Diff is 15301 characters long. Set self.maxDiff to None to see it. : M1-old-form: rand18
+
+======================================================================
+FAIL: test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand19')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_form.py", line 135, in test_without_the_new_lines_it_is_the_committed_form
+    self.assertEqual(sim_model.to_committed_form(new.stdout.splitlines()), old.stdout.splitlines(),
+AssertionError: Lists differ: ['===[5279 chars]ns=0 reject_total=0 lost=0 complete=1', '=== C[20 chars]c=0'] != ['===[5279 chars]ns=0 lost=0 complete=1', '=== CRASHLAB END simd.N rc=0']
+
+First differing element 101:
+'SUMM[64 chars]ontact=none max_lateness_ns=0 reject_total=0 lost=0 complete=1'
+'SUMM[64 chars]ontact=none max_lateness_ns=0 lost=0 complete=1'
+
+Diff is 5825 characters long. Set self.maxDiff to None to see it. : M1-old-form: rand19
+
+======================================================================
+FAIL: test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand20')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_form.py", line 135, in test_without_the_new_lines_it_is_the_committed_form
+    self.assertEqual(sim_model.to_committed_form(new.stdout.splitlines()), old.stdout.splitlines(),
+AssertionError: Lists differ: ['===[3082 chars]ns=0 reject_total=0 lost=0 complete=1', '=== C[20 chars]c=0'] != ['===[3082 chars]ns=0 lost=0 complete=1', '=== CRASHLAB END simd.N rc=0']
+
+First differing element 54:
+'SUMM[64 chars]ontact=none max_lateness_ns=0 reject_total=0 lost=0 complete=1'
+'SUMM[64 chars]ontact=none max_lateness_ns=0 lost=0 complete=1'
+
+Diff is 3487 characters long. Set self.maxDiff to None to see it. : M1-old-form: rand20
+
+======================================================================
+FAIL: test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand21')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_form.py", line 135, in test_without_the_new_lines_it_is_the_committed_form
+    self.assertEqual(sim_model.to_committed_form(new.stdout.splitlines()), old.stdout.splitlines(),
+AssertionError: Lists differ: ['===[18036 chars]ns=0 reject_total=0 lost=0 complete=1', '=== C[20 chars]c=0'] != ['===[18036 chars]ns=0 lost=0 complete=1', '=== CRASHLAB END simd.N rc=0']
+
+First differing element 296:
+'SUMM[67 chars]ontact=none max_lateness_ns=0 reject_total=0 lost=0 complete=1'
+'SUMM[67 chars]ontact=none max_lateness_ns=0 lost=0 complete=1'
+
+Diff is 19161 characters long. Set self.maxDiff to None to see it. : M1-old-form: rand21
+
+======================================================================
+FAIL: test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand22')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_form.py", line 135, in test_without_the_new_lines_it_is_the_committed_form
+    self.assertEqual(sim_model.to_committed_form(new.stdout.splitlines()), old.stdout.splitlines(),
+AssertionError: Lists differ: ['===[3092 chars]ns=0 reject_total=0 lost=0 complete=1', '=== C[20 chars]c=0'] != ['===[3092 chars]ns=0 lost=0 complete=1', '=== CRASHLAB END simd.N rc=0']
+
+First differing element 55:
+'SUMM[64 chars]ontact=none max_lateness_ns=0 reject_total=0 lost=0 complete=1'
+'SUMM[64 chars]ontact=none max_lateness_ns=0 lost=0 complete=1'
+
+Diff is 3500 characters long. Set self.maxDiff to None to see it. : M1-old-form: rand22
+
+======================================================================
+FAIL: test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand23')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_form.py", line 135, in test_without_the_new_lines_it_is_the_committed_form
+    self.assertEqual(sim_model.to_committed_form(new.stdout.splitlines()), old.stdout.splitlines(),
+AssertionError: Lists differ: ['===[11793 chars]ns=0 reject_total=0 lost=0 complete=1', '=== C[20 chars]c=0'] != ['===[11793 chars]ns=0 lost=0 complete=1', '=== CRASHLAB END simd.N rc=0']
+
+First differing element 217:
+'SUMM[67 chars]ontact=none max_lateness_ns=0 reject_total=0 lost=0 complete=1'
+'SUMM[67 chars]ontact=none max_lateness_ns=0 lost=0 complete=1'
+
+Diff is 12687 characters long. Set self.maxDiff to None to see it. : M1-old-form: rand23
+
+======================================================================
+FAIL: test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand24')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t07_form.py", line 135, in test_without_the_new_lines_it_is_the_committed_form
+    self.assertEqual(sim_model.to_committed_form(new.stdout.splitlines()), old.stdout.splitlines(),
+AssertionError: Lists differ: ['===[22853 chars]ns=0 reject_total=0 lost=0 complete=1', '=== C[20 chars]c=0'] != ['===[22853 chars]ns=0 lost=0 complete=1', '=== CRASHLAB END simd.N rc=0']
+
+First differing element 449:
+'SUMM[68 chars]ontact=none max_lateness_ns=0 reject_total=0 lost=0 complete=1'
+'SUMM[68 chars]ontact=none max_lateness_ns=0 lost=0 complete=1'
+
+Diff is 24443 characters long. Set self.maxDiff to None to see it. : M1-old-form: rand24
+
+----------------------------------------------------------------------
+Ran 12 tests in 1.161s
+
+FAILED (failures=42)
+=== test_t07_form.py exit=1
+=== test_t11_simd_source.py
+test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) ... ok
+test_m2_the_wrapper_rules_fail_on_a_planted_core (test_t11_simd_source.TestT11SimdSource.test_m2_the_wrapper_rules_fail_on_a_planted_core) ... ok
+test_v1_write_path (test_t11_simd_source.TestT11SimdSource.test_v1_write_path) ... ok
+test_v2_devctl (test_t11_simd_source.TestT11SimdSource.test_v2_devctl) ... ok
+test_v3_scan_attach (test_t11_simd_source.TestT11SimdSource.test_v3_scan_attach) ... FAIL
+test_v4_scan_handlers (test_t11_simd_source.TestT11SimdSource.test_v4_scan_handlers) ... ok
+test_v5_no_io_and_wrappers (test_t11_simd_source.TestT11SimdSource.test_v5_no_io_and_wrappers) ... ok
+test_v6_prefix (test_t11_simd_source.TestT11SimdSource.test_v6_prefix) ... ok
+test_v7_scenario_read (test_t11_simd_source.TestT11SimdSource.test_v7_scenario_read) ... ok
+
+======================================================================
+FAIL: test_v3_scan_attach (test_t11_simd_source.TestT11SimdSource.test_v3_scan_attach)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11_simd_source.py", line 304, in test_v3_scan_attach
+    self.check("V3")
+  File "<repo>/tests/host/test_t11_simd_source.py", line 295, in check
+    self.assertEqual(got, [], "%s: %r" % (tag, got))
+AssertionError: V3: ["V3: scan_io_funcs.read is not set to scan_read once, inside the attach's block"]
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.410s
+
+FAILED (failures=1)
+=== test_t11_simd_source.py exit=1
+=== test_t11b_allow.py
+test_age_drop (test_t11b_allow.TestNamed.test_age_drop) ... FAIL
+test_beyond (test_t11b_allow.TestNamed.test_beyond) ... FAIL
+test_delay_100 (test_t11b_allow.TestNamed.test_delay_100) ... FAIL
+test_delay_zero (test_t11b_allow.TestNamed.test_delay_zero) ... FAIL
+test_f5 (test_t11b_allow.TestNamed.test_f5) ... FAIL
+test_f6 (test_t11b_allow.TestNamed.test_f6) ... FAIL
+test_longest_line (test_t11b_allow.TestNamed.test_longest_line) ... ok
+test_lost_records (test_t11b_allow.TestNamed.test_lost_records) ... ok
+test_monotone_cut (test_t11b_allow.TestNamed.test_monotone_cut) ... FAIL
+test_status (test_t11b_allow.TestNamed.test_status) ... FAIL
+test_unused (test_t11b_allow.TestNamed.test_unused) ... FAIL
+test_seeded_runs (test_t11b_allow.TestRuns.test_seeded_runs) ... FAIL
+
+======================================================================
+FAIL: test_age_drop (test_t11b_allow.TestNamed.test_age_drop)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_allow.py", line 346, in test_age_drop
+    got, s = named("A4-drop", sc)
+             ^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11b_allow.py", line 281, in named
+    raise AssertionError("%s: %s" % (tag, d))
+AssertionError: A4-drop: rc 0, 168 lines (model 168); first difference at line 167: C 'SUMMARY ticks=80 trace=81 accept=0 writer=0 stall=0 log=0 fault=0 contact=none max_lateness_ns=* reject_total=0 lost=0 complete=1', model 'SUMMARY ticks=80 trace=81 accept=0 writer=0 stall=0 log=0 fault=0 contact=none max_lateness_ns=* lost=0 complete=1' ()
+
+======================================================================
+FAIL: test_beyond (test_t11b_allow.TestNamed.test_beyond)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_allow.py", line 376, in test_beyond
+    got, s = named("A4-beyond", sc, [(1, 3, "replied", 1 + M.log_delay(sc, 1)), (2, 4, "replied", 92)])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11b_allow.py", line 281, in named
+    raise AssertionError("%s: %s" % (tag, d))
+AssertionError: A4-beyond: rc 0, 411 lines (model 411); first difference at line 410: C 'SUMMARY ticks=200 trace=201 accept=0 writer=0 stall=0 log=2 fault=1 contact=none max_lateness_ns=* reject_total=0 lost=0 complete=1', model 'SUMMARY ticks=200 trace=201 accept=0 writer=0 stall=0 log=2 fault=1 contact=none max_lateness_ns=* lost=0 complete=1' ()
+
+======================================================================
+FAIL: test_delay_100 (test_t11b_allow.TestNamed.test_delay_100)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_allow.py", line 332, in test_delay_100
+    got, s = named("A4-d100", sc, [(3, 10, "replied", 103), (60, 10, "end", None)])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11b_allow.py", line 281, in named
+    raise AssertionError("%s: %s" % (tag, d))
+AssertionError: A4-d100: rc 0, 311 lines (model 311); first difference at line 310: C 'SUMMARY ticks=150 trace=151 accept=0 writer=0 stall=0 log=2 fault=1 contact=none max_lateness_ns=* reject_total=0 lost=0 complete=1', model 'SUMMARY ticks=150 trace=151 accept=0 writer=0 stall=0 log=2 fault=1 contact=none max_lateness_ns=* lost=0 complete=1' ()
+
+======================================================================
+FAIL: test_delay_zero (test_t11b_allow.TestNamed.test_delay_zero)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_allow.py", line 325, in test_delay_zero
+    got, _ = named("A4-d0", sc, [(5, 10, "replied", 5), (5, 256, "lost", 5), (199, 1, "replied", 199)])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11b_allow.py", line 281, in named
+    raise AssertionError("%s: %s" % (tag, d))
+AssertionError: A4-d0: rc 0, 411 lines (model 411); first difference at line 410: C 'SUMMARY ticks=200 trace=201 accept=0 writer=0 stall=0 log=3 fault=0 contact=none max_lateness_ns=* reject_total=0 lost=0 complete=1', model 'SUMMARY ticks=200 trace=201 accept=0 writer=0 stall=0 log=3 fault=0 contact=none max_lateness_ns=* lost=0 complete=1' ()
+
+======================================================================
+FAIL: test_f5 (test_t11b_allow.TestNamed.test_f5)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_allow.py", line 401, in test_f5
+    got, _ = named("A4-f5", sc)
+             ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11b_allow.py", line 281, in named
+    raise AssertionError("%s: %s" % (tag, d))
+AssertionError: A4-f5: rc 0, 409 lines (model 409); first difference at line 408: C 'SUMMARY ticks=200 trace=201 accept=0 writer=0 stall=0 log=0 fault=1 contact=none max_lateness_ns=* reject_total=0 lost=0 complete=1', model 'SUMMARY ticks=200 trace=201 accept=0 writer=0 stall=0 log=0 fault=1 contact=none max_lateness_ns=* lost=0 complete=1' ()
+
+======================================================================
+FAIL: test_f6 (test_t11b_allow.TestNamed.test_f6)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_allow.py", line 354, in test_f6
+    got, _ = named("A4-f6", sc)
+             ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11b_allow.py", line 281, in named
+    raise AssertionError("%s: %s" % (tag, d))
+AssertionError: A4-f6: rc 0, 90 lines (model 90); first difference at line 89: C 'SUMMARY ticks=40 trace=41 accept=0 writer=0 stall=0 log=0 fault=2 contact=none max_lateness_ns=* reject_total=0 lost=0 complete=1', model 'SUMMARY ticks=40 trace=41 accept=0 writer=0 stall=0 log=0 fault=2 contact=none max_lateness_ns=* lost=0 complete=1' ()
+
+======================================================================
+FAIL: test_monotone_cut (test_t11b_allow.TestNamed.test_monotone_cut)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_allow.py", line 339, in test_monotone_cut
+    got, s = named("A4-cut", EXAMPLE, [(0, 5, "replied", 12)])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11b_allow.py", line 281, in named
+    raise AssertionError("%s: %s" % (tag, d))
+AssertionError: A4-cut: rc 0, 1210 lines (model 1210); first difference at line 1209: C 'SUMMARY ticks=600 trace=601 accept=0 writer=0 stall=0 log=1 fault=1 contact=none max_lateness_ns=* reject_total=0 lost=0 complete=1', model 'SUMMARY ticks=600 trace=601 accept=0 writer=0 stall=0 log=1 fault=1 contact=none max_lateness_ns=* lost=0 complete=1' ()
+
+======================================================================
+FAIL: test_status (test_t11b_allow.TestNamed.test_status)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_allow.py", line 369, in test_status
+    _, s = named("A4-status", sc)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11b_allow.py", line 281, in named
+    raise AssertionError("%s: %s" % (tag, d))
+AssertionError: A4-status: rc 0, 408 lines (model 408); first difference at line 407: C 'SUMMARY ticks=200 trace=201 accept=0 writer=0 stall=0 log=0 fault=0 contact=none max_lateness_ns=* reject_total=0 lost=0 complete=1', model 'SUMMARY ticks=200 trace=201 accept=0 writer=0 stall=0 log=0 fault=0 contact=none max_lateness_ns=* lost=0 complete=1' ()
+
+======================================================================
+FAIL: test_unused (test_t11b_allow.TestNamed.test_unused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_allow.py", line 385, in test_unused
+    plain, _ = named("A4-unused", sc, writes)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t11b_allow.py", line 281, in named
+    raise AssertionError("%s: %s" % (tag, d))
+AssertionError: A4-unused: rc 0, 412 lines (model 412); first difference at line 411: C 'SUMMARY ticks=200 trace=201 accept=0 writer=0 stall=0 log=3 fault=1 contact=none max_lateness_ns=* reject_total=0 lost=0 complete=1', model 'SUMMARY ticks=200 trace=201 accept=0 writer=0 stall=0 log=3 fault=1 contact=none max_lateness_ns=* lost=0 complete=1' ()
+
+======================================================================
+FAIL: test_seeded_runs (test_t11b_allow.TestRuns.test_seeded_runs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_allow.py", line 304, in test_seeded_runs
+    self.assertIsNone(d, "A4-runs: seed %d: %s" % (seed, d))
+AssertionError: A4-runs: seed 0: rc 0, 398 lines (model 398); first difference at line 397: C 'SUMMARY ticks=127 trace=128 accept=9 writer=1 stall=0 log=124 fault=2 contact=none max_lateness_ns=* reject_total=0 lost=0 complete=1', model 'SUMMARY ticks=127 trace=128 accept=9 writer=1 stall=0 log=124 fault=2 contact=none max_lateness_ns=* lost=0 complete=1' ()
+
+----------------------------------------------------------------------
+Ran 12 tests in 1.296s
+
+FAILED (failures=10)
+=== test_t11b_allow.py exit=1
+=== test_t11b_unchanged.py
+test_committed_files (test_t11b_unchanged.TestUnchanged.test_committed_files) ... FAIL
+test_log_cases (test_t11b_unchanged.TestUnchanged.test_log_cases) ... FAIL
+test_random_cases (test_t11b_unchanged.TestUnchanged.test_random_cases) ... FAIL
+
+======================================================================
+FAIL: test_committed_files (test_t11b_unchanged.TestUnchanged.test_committed_files)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_unchanged.py", line 103, in test_committed_files
+    self.assertIsNone(d, "A7-files: %s: %s" % (path, d))
+AssertionError: A7-files: docs/evidence/T-07/scn/f6a-100.scn: sim_section2d_host section f6a-100.scn empty.ent: before rc 0 78521 bytes a38243b19aa1, now rc 0 78536 bytes b0cc494cf663
+
+======================================================================
+FAIL: test_log_cases (test_t11b_unchanged.TestUnchanged.test_log_cases)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_unchanged.py", line 144, in test_log_cases
+    self.assertIsNone(d, "A7-log: seed %d: %s" % (seed, d))
+AssertionError: A7-log: seed 400000: sim_host replay-new a7-log-400000.scn a7-log-400000.log: before rc 0 15071 bytes 03ab9d7e5ca6, now rc 0 15086 bytes 22e1840a1413
+
+======================================================================
+FAIL: test_random_cases (test_t11b_unchanged.TestUnchanged.test_random_cases)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t11b_unchanged.py", line 120, in test_random_cases
+    self.assertIsNone(d, "A7-random: seed %d: %s" % (seed, d))
+AssertionError: A7-random: seed 200000: sim_section2d_host section a7-200000.scn a7-200000.ent: before rc 0 14046 bytes 982ec745fe56, now rc 0 14061 bytes 05064c145394
+
+----------------------------------------------------------------------
+Ran 3 tests in 3.332s
+
+FAILED (failures=3)
+=== test_t11b_unchanged.py exit=1
+=== test_t17_sections.py
+test_fault_and_denied_pgid_unchanged (test_t17_sections.TestPgid.test_fault_and_denied_pgid_unchanged) ... ok
+test_1d_seeds (test_t17_sections.TestSections.test_1d_seeds) ... FAIL
+test_2d_seeds (test_t17_sections.TestSections.test_2d_seeds) ... FAIL
+test_fixtures (test_t17_sections.TestSections.test_fixtures) ... FAIL
+test_the_2d_forms_are_printed (test_t17_sections.TestSections.test_the_2d_forms_are_printed) ... ok
+
+======================================================================
+FAIL: test_1d_seeds (test_t17_sections.TestSections.test_1d_seeds)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t17_sections.py", line 110, in test_1d_seeds
+    self.assertIsNone(d, "A4-1d seed %d: %s" % (seed, d))
+AssertionError: A4-1d seed 100000: rc 0, 65 lines (model 65); first difference at line 64: C 'SUMMARY ticks=28 trace=29 accept=1 writer=1 stall=0 log=0 fault=0 contact=none max_lateness_ns=* reject_total=0 lost=0 complete=1', model 'SUMMARY ticks=28 trace=29 accept=1 writer=1 stall=0 log=0 fault=0 contact=none max_lateness_ns=* lost=0 complete=1'
+
+======================================================================
+FAIL: test_2d_seeds (test_t17_sections.TestSections.test_2d_seeds)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t17_sections.py", line 97, in test_2d_seeds
+    self.assertIsNone(d, "A4-2d seed %d: %s" % (seed, d))
+AssertionError: A4-2d seed 0: rc 0, 271 lines (model 271); first difference at line 270: C 'SUMMARY ticks=127 trace=128 accept=9 writer=1 stall=0 log=0 fault=0 contact=none max_lateness_ns=* reject_total=0 lost=0 complete=1', model 'SUMMARY ticks=127 trace=128 accept=9 writer=1 stall=0 log=0 fault=0 contact=none max_lateness_ns=* lost=0 complete=1'
+
+======================================================================
+FAIL: test_fixtures (test_t17_sections.TestSections.test_fixtures)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t17_sections.py", line 116, in test_fixtures
+    self.assertIsNone(d, "A4-fixture %s: %s" % (name, d))
+AssertionError: A4-fixture d-aisle: rc 0, 6008 lines (model 6008); first difference at line 6007: C 'SUMMARY ticks=3000 trace=3001 accept=0 writer=0 stall=0 log=0 fault=1 contact=none max_lateness_ns=* reject_total=0 lost=0 complete=1', model 'SUMMARY ticks=3000 trace=3001 accept=0 writer=0 stall=0 log=0 fault=1 contact=none max_lateness_ns=* lost=0 complete=1'
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.065s
+
+FAILED (failures=3)
+=== test_t17_sections.py exit=1
+MODULES exit=1 failed=test_t07_form.py test_t11_simd_source.py test_t11b_allow.py test_t11b_unchanged.py test_t17_sections.py
+exit=1

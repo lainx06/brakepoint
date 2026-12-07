@@ -241,6 +241,12 @@ struct sim {
      * accepted (write n's n, sim_rule_log_accept) and the current tick's applied lidar age L_k (sim_age_next). */
     uint64_t log_n;
     uint32_t age;
+    /* T-11b (D8.6 (a)): the REJECT records the caller's buffer holds (sim_reject_buffer; none: NULL), how many are
+     * kept, and every refusal of the run counted (SUMMARY's reject_total in the new form). */
+    struct sim_reject_rec *rej;
+    uint32_t rej_cap;
+    uint32_t nrej;
+    uint64_t reject_total;
 };
 
 static inline const char *sim_state_name(uint32_t s)
@@ -1695,6 +1701,137 @@ static inline void sim_new_form(struct sim *s, struct sim_cycle_rec *cyc)
     s->cyc = cyc;
 }
 
+/* ---- T-11b: REJECT records (spec D8.5 (a), D8.6 (a), D3.4; docs/trace-format.md, "REJECT and the allowance
+ * records") ------------------------------------------------------------------------------------------------------ */
+
+#define SIM_REJECT_CAP 4096u        /* D8.6 (a): the REJECT records' own buffer */
+#define SIM_REJ_LOG_SIZE 8u         /* reasons after enum sim_motor_reason's 1 .. 7: the log's over 256 bytes, */
+#define SIM_REJ_LOG_EMPTY 9u        /* the log's 0 bytes, */
+#define SIM_REJ_SHORT 10u           /* and a lidar or scan read smaller than the reading */
+
+/* One message a device refused for its content or size: 32 bytes. at is ntrev when it was made, so the print loop puts
+ * it after the event records made before it (the order they happened). */
+struct sim_reject_rec {
+    uint64_t tick;
+    uint32_t at;
+    int32_t pid;
+    uint32_t seq;
+    uint32_t bytes;
+    uint8_t device;                 /* SIM_DEV_MOTOR, SIM_DEV_LOG, SIM_DEV_LIDAR or SIM_DEV_SCAN */
+    uint8_t reason;                 /* enum sim_motor_reason, SIM_REJ_LOG_SIZE, SIM_REJ_LOG_EMPTY or SIM_REJ_SHORT */
+    uint8_t pad[6];
+};
+
+/* The caller's buffer of cap records (simd: SIM_REJECT_CAP); without one a refusal is counted and none is kept. */
+static inline void sim_reject_buffer(struct sim *s, struct sim_reject_rec *buf, uint32_t cap)
+{
+    s->rej = buf;
+    s->rej_cap = buf != NULL ? cap : 0u;
+}
+
+/* The rule: a refusal during the run is counted in reject_total and kept while fewer than rej_cap are kept; nothing
+ * after the run's end (as sim_rec_new); lost and complete do not change. */
+static inline void sim_rule_reject_note(struct sim *s, uint32_t device, int32_t pid, uint32_t reason, uint32_t seq,
+                                        uint32_t bytes)
+{
+    struct sim_reject_rec *r;
+
+    if (s->done) {
+        return;
+    }
+    s->reject_total++;
+    if (s->nrej >= s->rej_cap) {
+        return;
+    }
+    r = &s->rej[s->nrej++];
+    memset(r, 0, sizeof *r);
+    r->tick = s->tick;
+    r->at = s->ntrev;
+    r->pid = pid;
+    r->seq = seq;
+    r->bytes = bytes;
+    r->device = (uint8_t)device;
+    r->reason = (uint8_t)reason;
+}
+
+static inline uint32_t sim_reject_bytes(size_t nbytes)
+{
+    return nbytes > UINT32_MAX ? UINT32_MAX : (uint32_t)nbytes;
+}
+
+/* simd's motor wrapper, after the motor's write handler: a REJECT when the handler refused the command through
+ * sim_reject (the rejected count grew; EBADF, EIO and ENOSYS never reach it), with the reason and seq of the REJECT
+ * event sim_reject has just recorded. */
+static inline void sim_reject_note_motor(struct sim *s, uint64_t rejected_before, int32_t pid, size_t nbytes)
+{
+    const struct sim_motor_event *e;
+
+    if (s->st.rejected == rejected_before || s->evlog.total == 0u) {
+        return;
+    }
+    e = &s->evlog.ev[(s->evlog.total - 1u) % SIM_MOTOR_EVENT_RING];
+    if (e->type == SIM_MOTOR_EV_REJECT) {
+        sim_rule_reject_note(s, SIM_DEV_MOTOR, pid, e->reason, e->seq, sim_reject_bytes(nbytes));
+    }
+}
+
+/* simd's log wrapper, after the log's write handler returned rc: EINVAL for 0 bytes is EMPTY, EMSGSIZE for more than
+ * SIM_LOG_MAX_BYTES is SIZE; nothing else (EAGAIN, EBADF, ENOSYS) is a REJECT. */
+static inline void sim_reject_note_log(struct sim *s, int rc, int32_t pid, size_t nbytes)
+{
+    if (rc == EINVAL && nbytes == 0u) {
+        sim_rule_reject_note(s, SIM_DEV_LOG, pid, SIM_REJ_LOG_EMPTY, 0u, 0u);
+    } else if (rc == EMSGSIZE && nbytes > SIM_LOG_MAX_BYTES) {
+        sim_rule_reject_note(s, SIM_DEV_LOG, pid, SIM_REJ_LOG_SIZE, 0u, sim_reject_bytes(nbytes));
+    }
+}
+
+/* simd's lidar and scan wrappers, after the read handler returned rc: EMSGSIZE (a read smaller than the reading) is
+ * SHORT, with the size the read asked for. */
+static inline void sim_reject_note_read(struct sim *s, uint32_t device, int rc, int32_t pid, size_t nbytes)
+{
+    if (rc == EMSGSIZE) {
+        sim_rule_reject_note(s, device, pid, SIM_REJ_SHORT, 0u, sim_reject_bytes(nbytes));
+    }
+}
+
+static inline const char *sim_reject_device_name(uint32_t device)
+{
+    switch (device) {
+    case SIM_DEV_MOTOR:
+        return "motor";
+    case SIM_DEV_LOG:
+        return "log";
+    case SIM_DEV_LIDAR:
+        return "lidar";
+    case SIM_DEV_SCAN:
+        return "scan";
+    default:
+        return "?";
+    }
+}
+
+static inline const char *sim_reject_reason_name(uint32_t reason)
+{
+    static const char *const names[] = {"?", "SIZE", "MAGIC", "VERSION", "VELOCITY", "SEQ", "EXPIRED", "YAW", "SIZE",
+                                        "EMPTY", "SHORT"};
+
+    return reason < sizeof names / sizeof names[0] ? names[reason] : "?";
+}
+
+/* Prints the REJECT records of tick k from ri on that were made before event record upto (UINT32_MAX: all of tick
+ * k's); returns the next record's index. */
+static inline uint32_t sim_print_rejects(const struct sim *s, FILE *f, uint64_t k, uint32_t upto, uint32_t ri)
+{
+    for (; ri < s->nrej && s->rej[ri].tick == k && s->rej[ri].at <= upto; ri++) {
+        const struct sim_reject_rec *r = &s->rej[ri];
+
+        fprintf(f, "REJECT %llu pid=%d device=%s reason=%s seq=%u bytes=%u\n", (unsigned long long)r->tick, (int)r->pid,
+                sim_reject_device_name(r->device), sim_reject_reason_name(r->reason), r->seq, r->bytes);
+    }
+    return ri;
+}
+
 /* T-07 (D8.3 (a)), the wall side: the current tick's CYCLE record, after its step 10. wall_ns is the tick's own TRACE
  * wall time. A later call for the same tick replaces it. Nothing happens in the committed forms. */
 static inline void sim_cycle_done(struct sim *s, uint64_t deadline_ns, uint64_t done_ns, uint32_t msgs)
@@ -2001,6 +2138,7 @@ static inline void sim_print_trace(const struct sim *s, FILE *f, const char *lab
     uint32_t nwriter = 0;
     uint32_t nlog = 0;
     uint32_t nfault = 0;
+    uint32_t ri = 0;   /* T-11b: the next REJECT record to print */
     char sec[40];
 
     for (uint64_t k = 0; k <= s->tick; k++) {
@@ -2048,6 +2186,7 @@ static inline void sim_print_trace(const struct sim *s, FILE *f, const char *lab
         while (ei < s->ntrev && s->trev[ei].tick == k) {
             const struct sim_trev *e = &s->trev[ei];
 
+            ri = sim_print_rejects(s, f, k, ei, ri);   /* T-11b: the REJECTs made before this record */
             if (e->kind == SIM_TR_ACCEPT && s->sc.plant_2d) {   /* T-17: the 2D form, the yaw rate last */
                 fprintf(f, "ACCEPT %llu %u %d %d\n", (unsigned long long)k, e->seq, (int)e->v_mm_s,
                         (int)SIM_TREV_ACCEPT_W(e));
@@ -2120,8 +2259,23 @@ static inline void sim_print_trace(const struct sim *s, FILE *f, const char *lab
             }
             ei++;
         }
+        ri = sim_print_rejects(s, f, k, UINT32_MAX, ri);   /* T-11b: tick k's REJECTs after its last record */
     }
     /* The T-03a form (docs/trace-format.md): log= and fault= after stall=. */
+    if (s->cyc != NULL) {   /* T-11b (D8.6 (a), R374 item 2): the new form's SUMMARY, reject_total before lost= */
+        char contact[24];
+
+        if (s->contact) {
+            snprintf(contact, sizeof contact, "%llu", (unsigned long long)s->contact_tick);
+        } else {
+            snprintf(contact, sizeof contact, "none");
+        }
+        fprintf(f, "SUMMARY ticks=%llu trace=%llu accept=%u writer=%u stall=%u log=%u fault=%u contact=%s "
+                "max_lateness_ns=%lld reject_total=%llu lost=%llu complete=%d\n", (unsigned long long)s->tick,
+                (unsigned long long)(s->tick + 1), naccept, nwriter, si, nlog, nfault, contact,
+                (long long)s->max_lateness_ns, (unsigned long long)s->reject_total, (unsigned long long)s->lost,
+                sim_complete(s));
+    } else   /* R379 item 3: the committed form's chain below keeps its first line byte for byte */
     if (s->contact) {
         fprintf(f, "SUMMARY ticks=%llu trace=%llu accept=%u writer=%u stall=%u log=%u fault=%u contact=%llu "
                 "max_lateness_ns=%lld lost=%llu complete=%d\n", (unsigned long long)s->tick,

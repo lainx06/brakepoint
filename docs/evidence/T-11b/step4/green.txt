@@ -1,0 +1,138 @@
+T-11b record docs/evidence/T-11b/step4/green.txt, 2026-12-07T18:51:20Z
+HEAD 2cfbae18baee4278dbcf69e50692f8405ff5c5b6 branch plant-2d
+$ git status --porcelain -- (the inputs)
+ M target/include/sim_core.h
+ M target/sim/simd.c
+ M tests/host/sim_model.py
+ M tests/host/t11b_host.c
+ M tests/host/test_t07_form.py
+ M tests/host/test_t11_simd_source.py
+ M tests/host/test_t11b_allow.py
+ M tests/host/test_t11b_unchanged.py
+?? docs/evidence/T-11b/step4/run_modules.sh
+?? tests/host/test_t11b_reject.py
+?? tests/host/test_t11b_simd_source.py
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+9385607e235916f2b31a296f77d5b95a2d506a544f21eff1f387b747ec1b7073  target/include/sim_core.h
+059501ad18530c5ab6309cf97ea6749eab8ec75bd1ff5d90794b3fb55d8d4069  target/sim/simd.c
+de8423b2f963f9afc4b839614129ee00ceb6bcce9af82ccc59a881fb98bb5d42  tests/host/t11b_host.c
+6bd57479c9021c1eefffa89f6ad0cd3e1ad16e1ff29b77b87d61278cd236f668  tests/host/sim_model.py
+1c8494c4633722a64dd3ceabcdfd6fd7d2778332d0ac214a2a8f71cbe83f10e7  tests/host/test_t07_form.py
+0295392e511fdcbbcf1d2cc7d604d2adbec2fc8eed3899804d122208d299cdbc  tests/host/test_t11_simd_source.py
+217fd75a21fcfbdecf8f9fe5b88f5b51e69d5ff4210f2dfa580df2406b972dec  tests/host/test_t11b_allow.py
+ff02a98b42b788f620112947223ca7ac44e4ec4a16bca374b7da219a8bf6f5d5  tests/host/test_t11b_unchanged.py
+6a8f6aac1eac2ae61c7f00854a5fffbc2c820fd75ad5d68ee93ec7ea2faca5cc  tests/host/test_t17_sections.py
+fd8528054eea08d8ce926f0f6acb04fe97a1be6550e95a1e61f054d076968015  tests/host/test_t11b_reject.py
+e3a86e1de833d8736c2aacc9eeb2cff6c9984300a9d78edb6a4af52275373f1a  tests/host/test_t11b_simd_source.py
+490c99e322bb4542b5cd4c5dc855034c9015bdaaa3c82405b9a3e600ce63c6f1  docs/evidence/T-11b/step4/run_modules.sh
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ bash --norc docs/evidence/T-11b/step4/run_modules.sh test_t07_form.py test_t11_simd_source.py test_t11b_allow.py test_t11b_unchanged.py test_t17_sections.py test_t11b_reject.py test_t11b_simd_source.py
+=== test_t07_form.py
+test_each_seed_is_seen (test_t07_form.TestFormProblemsSeeds.test_each_seed_is_seen) ... ok
+test_good_passes (test_t07_form.TestFormProblemsSeeds.test_good_passes) ... ok
+test_launch_line_and_cycle_ticks (test_t07_form.TestModelForm.test_launch_line_and_cycle_ticks) ... ok
+test_to_committed_form_drops_only_the_new_lines (test_t07_form.TestModelForm.test_to_committed_form_drops_only_the_new_lines) ... ok
+test_every_case_is_in_the_new_form (test_t07_form.TestReplayNew.test_every_case_is_in_the_new_form) ... ok
+test_host_cycle_values_are_the_fake_clock (test_t07_form.TestReplayNew.test_host_cycle_values_are_the_fake_clock) ... ok
+test_the_model_makes_the_same_launch_line_and_cycle_ticks (test_t07_form.TestReplayNew.test_the_model_makes_the_same_launch_line_and_cycle_ticks) ... ok
+test_the_old_commands_print_no_new_line (test_t07_form.TestReplayNew.test_the_old_commands_print_no_new_line) ... ok
+test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) ... ok
+test_a_cycle_after_the_last_tick_records_nothing_more (test_t07_form.TestScriptCycle.test_a_cycle_after_the_last_tick_records_nothing_more) ... ok
+test_cycle_records_the_given_values (test_t07_form.TestScriptCycle.test_cycle_records_the_given_values) ... ok
+test_without_newform_cycle_is_refused_and_nothing_new_is_printed (test_t07_form.TestScriptCycle.test_without_newform_cycle_is_refused_and_nothing_new_is_printed) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 1.061s
+
+OK
+=== test_t07_form.py exit=0
+=== test_t11_simd_source.py
+test_m1_each_check_fails_on_its_mutant (test_t11_simd_source.TestT11SimdSource.test_m1_each_check_fails_on_its_mutant) ... ok
+test_m2_the_wrapper_rules_fail_on_a_planted_core (test_t11_simd_source.TestT11SimdSource.test_m2_the_wrapper_rules_fail_on_a_planted_core) ... ok
+test_v1_write_path (test_t11_simd_source.TestT11SimdSource.test_v1_write_path) ... ok
+test_v2_devctl (test_t11_simd_source.TestT11SimdSource.test_v2_devctl) ... ok
+test_v3_scan_attach (test_t11_simd_source.TestT11SimdSource.test_v3_scan_attach) ... ok
+test_v4_scan_handlers (test_t11_simd_source.TestT11SimdSource.test_v4_scan_handlers) ... ok
+test_v5_no_io_and_wrappers (test_t11_simd_source.TestT11SimdSource.test_v5_no_io_and_wrappers) ... ok
+test_v6_prefix (test_t11_simd_source.TestT11SimdSource.test_v6_prefix) ... ok
+test_v7_scenario_read (test_t11_simd_source.TestT11SimdSource.test_v7_scenario_read) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.407s
+
+OK
+=== test_t11_simd_source.py exit=0
+=== test_t11b_allow.py
+test_age_drop (test_t11b_allow.TestNamed.test_age_drop) ... ok
+test_beyond (test_t11b_allow.TestNamed.test_beyond) ... ok
+test_delay_100 (test_t11b_allow.TestNamed.test_delay_100) ... ok
+test_delay_zero (test_t11b_allow.TestNamed.test_delay_zero) ... ok
+test_f5 (test_t11b_allow.TestNamed.test_f5) ... ok
+test_f6 (test_t11b_allow.TestNamed.test_f6) ... ok
+test_longest_line (test_t11b_allow.TestNamed.test_longest_line) ... ok
+test_lost_records (test_t11b_allow.TestNamed.test_lost_records) ... ok
+test_monotone_cut (test_t11b_allow.TestNamed.test_monotone_cut) ... ok
+test_status (test_t11b_allow.TestNamed.test_status) ... ok
+test_unused (test_t11b_allow.TestNamed.test_unused) ... ok
+test_seeded_runs (test_t11b_allow.TestRuns.test_seeded_runs) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 25.924s
+
+OK
+=== test_t11b_allow.py exit=0
+=== test_t11b_unchanged.py
+test_committed_files (test_t11b_unchanged.TestUnchanged.test_committed_files) ... ok
+test_log_cases (test_t11b_unchanged.TestUnchanged.test_log_cases) ... ok
+test_random_cases (test_t11b_unchanged.TestUnchanged.test_random_cases) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 6.870s
+
+OK
+=== test_t11b_unchanged.py exit=0
+=== test_t17_sections.py
+test_fault_and_denied_pgid_unchanged (test_t17_sections.TestPgid.test_fault_and_denied_pgid_unchanged) ... ok
+test_1d_seeds (test_t17_sections.TestSections.test_1d_seeds) ... ok
+test_2d_seeds (test_t17_sections.TestSections.test_2d_seeds) ... ok
+test_fixtures (test_t17_sections.TestSections.test_fixtures) ... ok
+test_the_2d_forms_are_printed (test_t17_sections.TestSections.test_the_2d_forms_are_printed) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 26.948s
+
+OK
+=== test_t17_sections.py exit=0
+=== test_t11b_reject.py
+test_end (test_t11b_reject.TestReject.test_end) ... ok
+test_flood (test_t11b_reject.TestReject.test_flood) ... ok
+test_log (test_t11b_reject.TestReject.test_log) ... ok
+test_motor_v4 (test_t11b_reject.TestReject.test_motor_v4) ... ok
+test_motor_v5 (test_t11b_reject.TestReject.test_motor_v5) ... ok
+test_none (test_t11b_reject.TestReject.test_none) ... ok
+test_order (test_t11b_reject.TestReject.test_order) ... ok
+test_reads (test_t11b_reject.TestReject.test_reads) ... ok
+test_replays (test_t11b_reject.TestReject.test_replays) ... ok
+test_summary (test_t11b_reject.TestReject.test_summary) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 1.321s
+
+OK
+=== test_t11b_reject.py exit=0
+=== test_t11b_simd_source.py
+test_buffer (test_t11b_simd_source.TestRejectSource.test_buffer) ... ok
+test_handlers (test_t11b_simd_source.TestRejectSource.test_handlers) ... ok
+test_tables (test_t11b_simd_source.TestRejectSource.test_tables) ... ok
+test_wall_free (test_t11b_simd_source.TestRejectSource.test_wall_free) ... ok
+test_wrappers (test_t11b_simd_source.TestRejectSource.test_wrappers) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.012s
+
+OK
+=== test_t11b_simd_source.py exit=0
+MODULES exit=0 failed=
+exit=0

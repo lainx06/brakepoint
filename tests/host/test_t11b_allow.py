@@ -156,9 +156,9 @@ def expected(sc, per_tick, r, sha, name, rsha, rname, n_entries):
             lines.append(l)
             count[l.split(" ", 1)[0]] += 1
     lines.append("SUMMARY ticks=%d trace=%d accept=%d writer=%d stall=0 log=%d fault=%d contact=%s max_lateness_ns=%s "
-                 "lost=0 complete=1" % (sc["ticks_total"], sc["ticks_total"] + 1, count["ACCEPT"], count["WRITER"],
-                                        count["LOG"], count["FAULT"], "none" if r.contact is None else r.contact,
-                                        M.MASK))
+                 "reject_total=0 lost=0 complete=1" % (sc["ticks_total"], sc["ticks_total"] + 1, count["ACCEPT"],
+                                                       count["WRITER"], count["LOG"], count["FAULT"],
+                                                       "none" if r.contact is None else r.contact, M.MASK))
     lines.append("=== CRASHLAB END %s rc=0" % sec)
     return lines
 

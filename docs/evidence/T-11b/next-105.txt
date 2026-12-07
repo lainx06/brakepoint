@@ -1,0 +1,28 @@
+number: 105
+date: 2026-12-07
+Card T-11b (docs/tasks/T-11b.md, with R373, R374, R378 and the stop-4 ruling R379), and R375's step 4b
+(docs/evidence/T-11/triage-T-11-r1.md). Builder: Opus 5.5 / xhigh. If this session is the one that stopped at stop 4,
+continue it; otherwise a fresh session (compgen check first). HEAD is the owner's commit of R379 on plant-2d. A long
+session: the owner may be away until the step-5 stop. After a compaction, re-read this NEXT's copy, the card's rulings,
+R375 and the resume note before the next step (R339). R317 item 3: copy this NEXT verbatim into
+docs/evidence/T-11b/next-105.txt in your next commit. First, add the stop-4 ruling to the resume note.
+1. Check `git branch --show-current` prints plant-2d, master is 2ac2596 and HEAD is the owner's R379 commit. Read R379.
+2. Step 4 from `docs/evidence/T-11b/step4/wip.patch`, as R379 rules it: V3 expects `scan_read_rec` (item 1); the two
+   listed count changes in `pins_check.py` with a planted third shown failing (item 2); the `if` line kept with
+   `} else` on a new line (item 3). Then stop-4.md's "Not done": A5 and the source test red on bf83b45's code in a copy,
+   then green from a clean build; each changed older test red on step 4's code before its change; step 4's mutants;
+   the compile try with the SDP's headers; `pins_check` as ruled; the suite (`make host-test` and `make hero-test` exit
+   0; R305, R311); one commit by explicit path.
+3. Step 4b, R375's two accepted items, one commit, red then green: the runner's reader refuses every 2D key value rule
+   (T-17's G2-G13) with simd's reason and in simd's order (`test_t11_reader.py`'s R3 expectation moved, with R375 as
+   its reason); the runner's exit code is the first failure's, 9 only when the overflow is the only one, pinned by a
+   host test of both paths and one sentence in T-11b's addition to `docs/trace-format.md`.
+4. Then step 5 up to its stop for the owner: write in your hand-off message the owner's commands (a separate Ubuntu
+   terminal at the repository root: `. ~/qnx800/qnxsdp-env.sh`, `unset MAKEFLAGS`, `make target` and the build
+   script, each recorded), the one block file and its sha256 for the lead to list; hand off the last committed file and
+   wait. Do not touch target/ after step 5's commit.
+5. If any result differs from the plan or a ruling, commit what is done, write the facts to
+   docs/evidence/T-11b/stop-<step>.md, hand it off and stop. Before changing any printed line or any line a test reads,
+   search the tests for its words, including patterns built at run time (R378 item 4; R379 item 1).
+If the context nears full or the 23:40 warning comes, stop at the next committed point and hand off the last committed
+file (R218, R336).

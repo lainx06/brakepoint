@@ -1,0 +1,219 @@
+T-11b record docs/evidence/T-11b/step4/red-new.txt, 2026-12-07T18:50:52Z
+HEAD 2cfbae18baee4278dbcf69e50692f8405ff5c5b6 branch plant-2d
+$ git status --porcelain -- (the inputs)
+ M tests/host/t11b_host.c
+?? docs/evidence/T-11b/step4/red_copy.py
+?? tests/host/test_t11b_reject.py
+?? tests/host/test_t11b_simd_source.py
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+6fccd09d1891302ba0c638498415baca2d1d710453d24e46523fce6840064f9a  docs/evidence/T-11b/step4/red_copy.py
+de8423b2f963f9afc4b839614129ee00ceb6bcce9af82ccc59a881fb98bb5d42  tests/host/t11b_host.c
+fd8528054eea08d8ce926f0f6acb04fe97a1be6550e95a1e61f054d076968015  tests/host/test_t11b_reject.py
+e3a86e1de833d8736c2aacc9eeb2cff6c9984300a9d78edb6a4af52275373f1a  tests/host/test_t11b_simd_source.py
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ python3 -I -B docs/evidence/T-11b/step4/red_copy.py
+red_copy: REV bf83b45 = bf83b45353f67f9da666889db57ded499d36d9e9
+red_copy: clone target/include/sim_core.h sha256 4306d22b96aa667def38b0db2d6750c1f7c95ee5b4277065d6a2c8c4e8ec3404 (REV's blob 4306d22b96aa: same)
+red_copy: clone target/sim/simd.c sha256 0f02028d7596a71ea77114678a2be365599b1715fd71acb2797a4e2308d07fc4 (REV's blob 0f02028d7596: same)
+red_copy: tests/host/t11b_host.c sha256 de8423b2f963f9afc4b839614129ee00ceb6bcce9af82ccc59a881fb98bb5d42
+red_copy: tests/host/test_t11b_reject.py sha256 fd8528054eea08d8ce926f0f6acb04fe97a1be6550e95a1e61f054d076968015
+red_copy: tests/host/test_t11b_simd_source.py sha256 e3a86e1de833d8736c2aacc9eeb2cff6c9984300a9d78edb6a4af52275373f1a
+$ (in the clone) python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_reject.py
+test_end (test_t11b_reject.TestReject.test_end) ... FAIL
+test_flood (test_t11b_reject.TestReject.test_flood) ... FAIL
+test_log (test_t11b_reject.TestReject.test_log) ... FAIL
+test_motor_v4 (test_t11b_reject.TestReject.test_motor_v4) ... FAIL
+test_motor_v5 (test_t11b_reject.TestReject.test_motor_v5) ... FAIL
+test_none (test_t11b_reject.TestReject.test_none) ... FAIL
+test_order (test_t11b_reject.TestReject.test_order) ... FAIL
+test_reads (test_t11b_reject.TestReject.test_reads) ... FAIL
+test_replays (test_t11b_reject.TestReject.test_replays) ... FAIL
+test_summary (test_t11b_reject.TestReject.test_summary) ... FAIL
+
+======================================================================
+FAIL: test_end (test_t11b_reject.TestReject.test_end)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<clone>/tests/host/test_t11b_reject.py", line 181, in test_end
+    rc, lines = live("A5-end", scn(V4), ["59 lidar 81 1", "60 lidar 81 3", "end lidar 81 2", "end log 81 0"])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<clone>/tests/host/test_t11b_reject.py", line 77, in live
+    r = subprocess.run([exe(tag, "t11b_host"), "live", scn, write(tag + ".script", "".join(l + "\n" for l in script)),
+                        ^^^^^^^^^^^^^^^^^^^^^
+  File "<clone>/tests/host/test_t11b_reject.py", line 71, in exe
+    raise AssertionError("%s-build: %s" % (tag, EXE[name]))
+AssertionError: A5-end-build: BUILD FAILED: t11b_host: tests/host/t11b_host.c:276:9: error: implicit declaration of function ‘sim_reject_note_motor’ [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_flood (test_t11b_reject.TestReject.test_flood)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<clone>/tests/host/test_t11b_reject.py", line 177, in test_flood
+    rc, lines = live("A5-flood", scn(V4), ["5 flood 71 5000 1"], cap="simd")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<clone>/tests/host/test_t11b_reject.py", line 77, in live
+    r = subprocess.run([exe(tag, "t11b_host"), "live", scn, write(tag + ".script", "".join(l + "\n" for l in script)),
+                        ^^^^^^^^^^^^^^^^^^^^^
+  File "<clone>/tests/host/test_t11b_reject.py", line 71, in exe
+    raise AssertionError("%s-build: %s" % (tag, EXE[name]))
+AssertionError: A5-flood-build: BUILD FAILED: t11b_host: tests/host/t11b_host.c:276:9: error: implicit declaration of function ‘sim_reject_note_motor’ [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_log (test_t11b_reject.TestReject.test_log)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<clone>/tests/host/test_t11b_reject.py", line 143, in test_log
+    rc, lines = live("A5-log", scn(V4), script)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<clone>/tests/host/test_t11b_reject.py", line 77, in live
+    r = subprocess.run([exe(tag, "t11b_host"), "live", scn, write(tag + ".script", "".join(l + "\n" for l in script)),
+                        ^^^^^^^^^^^^^^^^^^^^^
+  File "<clone>/tests/host/test_t11b_reject.py", line 71, in exe
+    raise AssertionError("%s-build: %s" % (tag, EXE[name]))
+AssertionError: A5-log-build: BUILD FAILED: t11b_host: tests/host/t11b_host.c:276:9: error: implicit declaration of function ‘sim_reject_note_motor’ [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_motor_v4 (test_t11b_reject.TestReject.test_motor_v4)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<clone>/tests/host/test_t11b_reject.py", line 121, in test_motor_v4
+    rc, lines = live("A5-motor4", scn(V4), script)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<clone>/tests/host/test_t11b_reject.py", line 77, in live
+    r = subprocess.run([exe(tag, "t11b_host"), "live", scn, write(tag + ".script", "".join(l + "\n" for l in script)),
+                        ^^^^^^^^^^^^^^^^^^^^^
+  File "<clone>/tests/host/test_t11b_reject.py", line 71, in exe
+    raise AssertionError("%s-build: %s" % (tag, EXE[name]))
+AssertionError: A5-motor4-build: BUILD FAILED: t11b_host: tests/host/t11b_host.c:276:9: error: implicit declaration of function ‘sim_reject_note_motor’ [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_motor_v5 (test_t11b_reject.TestReject.test_motor_v5)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<clone>/tests/host/test_t11b_reject.py", line 133, in test_motor_v5
+    rc, lines = live("A5-motor5", scn(V5), script)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<clone>/tests/host/test_t11b_reject.py", line 77, in live
+    r = subprocess.run([exe(tag, "t11b_host"), "live", scn, write(tag + ".script", "".join(l + "\n" for l in script)),
+                        ^^^^^^^^^^^^^^^^^^^^^
+  File "<clone>/tests/host/test_t11b_reject.py", line 71, in exe
+    raise AssertionError("%s-build: %s" % (tag, EXE[name]))
+AssertionError: A5-motor5-build: BUILD FAILED: t11b_host: tests/host/t11b_host.c:276:9: error: implicit declaration of function ‘sim_reject_note_motor’ [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_none (test_t11b_reject.TestReject.test_none)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<clone>/tests/host/test_t11b_reject.py", line 159, in test_none
+    rc, lines = live("A5-none", scn(V4), script)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<clone>/tests/host/test_t11b_reject.py", line 77, in live
+    r = subprocess.run([exe(tag, "t11b_host"), "live", scn, write(tag + ".script", "".join(l + "\n" for l in script)),
+                        ^^^^^^^^^^^^^^^^^^^^^
+  File "<clone>/tests/host/test_t11b_reject.py", line 71, in exe
+    raise AssertionError("%s-build: %s" % (tag, EXE[name]))
+AssertionError: A5-none-build: BUILD FAILED: t11b_host: tests/host/t11b_host.c:276:9: error: implicit declaration of function ‘sim_reject_note_motor’ [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_order (test_t11b_reject.TestReject.test_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<clone>/tests/host/test_t11b_reject.py", line 167, in test_order
+    rc, lines = live("A5-order", scn(V4), script)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<clone>/tests/host/test_t11b_reject.py", line 77, in live
+    r = subprocess.run([exe(tag, "t11b_host"), "live", scn, write(tag + ".script", "".join(l + "\n" for l in script)),
+                        ^^^^^^^^^^^^^^^^^^^^^
+  File "<clone>/tests/host/test_t11b_reject.py", line 71, in exe
+    raise AssertionError("%s-build: %s" % (tag, EXE[name]))
+AssertionError: A5-order-build: BUILD FAILED: t11b_host: tests/host/t11b_host.c:276:9: error: implicit declaration of function ‘sim_reject_note_motor’ [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_reads (test_t11b_reject.TestReject.test_reads)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<clone>/tests/host/test_t11b_reject.py", line 151, in test_reads
+    rc, lines = live("A5-reads", TWO_D, script)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<clone>/tests/host/test_t11b_reject.py", line 77, in live
+    r = subprocess.run([exe(tag, "t11b_host"), "live", scn, write(tag + ".script", "".join(l + "\n" for l in script)),
+                        ^^^^^^^^^^^^^^^^^^^^^
+  File "<clone>/tests/host/test_t11b_reject.py", line 71, in exe
+    raise AssertionError("%s-build: %s" % (tag, EXE[name]))
+AssertionError: A5-reads-build: BUILD FAILED: t11b_host: tests/host/t11b_host.c:276:9: error: implicit declaration of function ‘sim_reject_note_motor’ [-Werror=implicit-function-declaration]
+
+======================================================================
+FAIL: test_replays (test_t11b_reject.TestReject.test_replays)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<clone>/tests/host/test_t11b_reject.py", line 208, in test_replays
+    self.assertTrue(r.returncode == 0 and not rejects(lines) and len(s) == 1
+AssertionError: A5-replay: sim_host replay-new rc 0, ['SUMMARY ticks=60 trace=61 accept=0 writer=0 stall=0 log=0 fault=1 contact=none max_lateness_ns=0 lost=0 complete=1']
+
+======================================================================
+FAIL: test_summary (test_t11b_reject.TestReject.test_summary)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<clone>/tests/host/test_t11b_reject.py", line 185, in test_summary
+    rc, lines = live("A5-summary", scn(V4), ["0 lidar 91 1"], cap=0)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<clone>/tests/host/test_t11b_reject.py", line 77, in live
+    r = subprocess.run([exe(tag, "t11b_host"), "live", scn, write(tag + ".script", "".join(l + "\n" for l in script)),
+                        ^^^^^^^^^^^^^^^^^^^^^
+  File "<clone>/tests/host/test_t11b_reject.py", line 71, in exe
+    raise AssertionError("%s-build: %s" % (tag, EXE[name]))
+AssertionError: A5-summary-build: BUILD FAILED: t11b_host: tests/host/t11b_host.c:276:9: error: implicit declaration of function ‘sim_reject_note_motor’ [-Werror=implicit-function-declaration]
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.695s
+
+FAILED (failures=10)
+=== test_t11b_reject.py exit=1
+$ (in the clone) python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_simd_source.py
+test_buffer (test_t11b_simd_source.TestRejectSource.test_buffer) ... FAIL
+test_handlers (test_t11b_simd_source.TestRejectSource.test_handlers) ... ok
+test_tables (test_t11b_simd_source.TestRejectSource.test_tables) ... FAIL
+test_wall_free (test_t11b_simd_source.TestRejectSource.test_wall_free) ... FAIL
+test_wrappers (test_t11b_simd_source.TestRejectSource.test_wrappers) ... FAIL
+
+======================================================================
+FAIL: test_buffer (test_t11b_simd_source.TestRejectSource.test_buffer)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<clone>/tests/host/test_t11b_simd_source.py", line 151, in test_buffer
+    self.assertEqual(p, [], "; ".join(p))
+AssertionError: S-buffer: main does not allocate SIM_REJECT_CAP records and hand them in after sim_new_form
+
+======================================================================
+FAIL: test_tables (test_t11b_simd_source.TestRejectSource.test_tables)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<clone>/tests/host/test_t11b_simd_source.py", line 139, in test_tables
+    self.assertEqual(p, [], "; ".join(p))
+AssertionError: S-tables: lidar_io_funcs.read = lidar_read, expected lidar_read_rec; S-tables: log_io_funcs.write = log_write, expected log_write_rec; S-tables: motor_io_funcs.write = motor_write, expected motor_write_rec; S-tables: scan_io_funcs.read = scan_read, expected scan_read_rec
+
+======================================================================
+FAIL: test_wall_free (test_t11b_simd_source.TestRejectSource.test_wall_free)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<clone>/tests/host/test_t11b_simd_source.py", line 155, in test_wall_free
+    self.assertEqual(p, [], "; ".join(p))
+AssertionError: S-wallfree: no sim_reject_buffer; S-wallfree: no sim_rule_reject_note; S-wallfree: no sim_reject_bytes; S-wallfree: no sim_reject_note_motor; S-wallfree: no sim_reject_note_log; S-wallfree: no sim_reject_note_read; S-wallfree: no sim_reject_device_name; S-wallfree: no sim_reject_reason_name; S-wallfree: no sim_print_rejects
+
+======================================================================
+FAIL: test_wrappers (test_t11b_simd_source.TestRejectSource.test_wrappers)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<clone>/tests/host/test_t11b_simd_source.py", line 143, in test_wrappers
+    self.assertEqual(p, [], "; ".join(p))
+AssertionError: S-wrappers: no lidar_read_rec; S-wrappers: no log_write_rec; S-wrappers: no motor_write_rec; S-wrappers: no scan_read_rec
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.012s
+
+FAILED (failures=4)
+=== test_t11b_simd_source.py exit=1
+RED exit=1 modules=2
+exit=1

@@ -126,12 +126,17 @@ class TestReplayNew(unittest.TestCase):
                         self.assertEqual(m.groups()[1:], (want, want, want, "0"), "M1-host-values: %s %r" % (name, l))
 
     def test_without_the_new_lines_it_is_the_committed_form(self):
-        # the new form adds exactly LAUNCH and CYCLE; every other line is byte for byte the old form's
+        # the new form adds exactly LAUNCH and CYCLE, and from T-11b REJECT lines and SUMMARY's reject_total (D8.6 (a),
+        # R374 item 2; a replay has no REJECT line and reject_total=0); every other line is byte for byte the old form's
         for name, sp, lp in cases():
             with self.subTest(case=name):
                 new = host("replay-new", sp, lp, "N")
                 old = host("replay", sp, lp, "N")
                 self.assertEqual(new.returncode, old.returncode, "M1-same-rc: %s" % name)
+                summ = [l for l in new.stdout.splitlines() if l.startswith("SUMMARY ")]
+                self.assertTrue(len(summ) == 1 and "REJECT " not in new.stdout
+                                and re.search(r" max_lateness_ns=-?\d+ reject_total=0 lost=\d+ ", summ[0]),
+                                "M1-reject: %s %r" % (name, summ))
                 self.assertEqual(sim_model.to_committed_form(new.stdout.splitlines()), old.stdout.splitlines(),
                                  "M1-old-form: %s" % name)
 

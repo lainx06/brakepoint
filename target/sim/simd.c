@@ -853,6 +853,48 @@ static void fire_f8(void)
     (void)sim_marks_faults(&S, &marked_rec, mark);   /* its fault mark (8), if it was recorded */
 }
 
+/* ---- T-11b: REJECT records (spec D8.5 (a), D3.4; docs/trace-format.md, "REJECT and the allowance records") ------ */
+
+/* The four handlers that can refuse a message for its content or size are set in their tables through these wrappers.
+ * Each calls its handler unchanged and gives the core what it returned, and the message's pid and size, for the core's
+ * rule (sim_reject_note_*). No I/O here. */
+static int motor_write_rec(resmgr_context_t *ctp, io_write_t *msg, RESMGR_OCB_T *ocb)
+{
+    uint64_t rejected_before = S.st.rejected;
+    size_t nbytes = _IO_WRITE_GET_NBYTES(msg);
+    int status = motor_write(ctp, msg, ocb);
+
+    sim_reject_note_motor(&S, rejected_before, (int32_t)ctp->info.pid, nbytes);
+    return status;
+}
+
+static int log_write_rec(resmgr_context_t *ctp, io_write_t *msg, RESMGR_OCB_T *ocb)
+{
+    size_t nbytes = _IO_WRITE_GET_NBYTES(msg);
+    int status = log_write(ctp, msg, ocb);
+
+    sim_reject_note_log(&S, status, (int32_t)ctp->info.pid, nbytes);
+    return status;
+}
+
+static int lidar_read_rec(resmgr_context_t *ctp, io_read_t *msg, RESMGR_OCB_T *ocb)
+{
+    size_t nbytes = _IO_READ_GET_NBYTES(msg);
+    int status = lidar_read(ctp, msg, ocb);
+
+    sim_reject_note_read(&S, SIM_DEV_LIDAR, status, (int32_t)ctp->info.pid, nbytes);
+    return status;
+}
+
+static int scan_read_rec(resmgr_context_t *ctp, io_read_t *msg, RESMGR_OCB_T *ocb)
+{
+    size_t nbytes = _IO_READ_GET_NBYTES(msg);
+    int status = scan_read(ctp, msg, ocb);
+
+    sim_reject_note_read(&S, SIM_DEV_SCAN, status, (int32_t)ctp->info.pid, nbytes);
+    return status;
+}
+
 /* ---- ticks -------------------------------------------------------------------------------------------------- */
 
 /* Arm the one-shot timer for the next tick's absolute deadline (R33b). A kernel call, no I/O. */
@@ -1012,6 +1054,7 @@ int main(int argc, char **argv)
     struct sim_stall *stalls;
     struct sim_cycle_rec *cyc;
     struct sim_tick2d_rec *rec2d;   /* T-17 (R361 item 4, R362 item 6): the full scan's records, a 2D run only */
+    struct sim_reject_rec *rej;     /* T-11b (D8.6 (a)): the REJECT records' own buffer */
     struct sched_param sp = { .sched_priority = SIMD_PRIO };
     resmgr_attr_t rattr;
     dispatch_t *dpp;
@@ -1098,10 +1141,16 @@ int main(int argc, char **argv)
         fprintf(stderr, "simd: out of memory for the trace (%u ticks)\n", sc.ticks_total);
         return 1;
     }
+    rej = calloc(SIM_REJECT_CAP, sizeof *rej);
+    if (rej == NULL) {
+        fprintf(stderr, "simd: out of memory for the REJECT records\n");
+        return 1;
+    }
     sim_init(&S, &sc, replay_path != NULL ? SIM_MODE_REPLAY : SIM_MODE_LIVE, rec, trev, SIM_TREV_CAP, stalls,
              SIM_STALL_CAP, rp, nrp);
     sim_new_form(&S, cyc);   /* T-07 (D8.7 (a)): every run simd makes, live or replay, is in the new form */
     S.prefix = prefix;       /* T-11 (D6.6 (a)): LAUNCH prints it */
+    sim_reject_buffer(&S, rej, SIM_REJECT_CAP);   /* T-11b (D8.6 (a)): every simd run, live or replay */
     if (sc.plant_2d) {
         sim_full_scan(&S, rec2d);   /* T-17: before tick 0, so tick 0 fills rec2d[0] */
     }
@@ -1128,7 +1177,7 @@ int main(int argc, char **argv)
     rattr.msg_max_size = 2048;
     iofunc_func_init(_RESMGR_CONNECT_NFUNCS, &motor_connect_funcs, _RESMGR_IO_NFUNCS, &motor_io_funcs);
     motor_connect_funcs.open = motor_open;
-    motor_io_funcs.write = motor_write;
+    motor_io_funcs.write = motor_write_rec;   /* T-11b: REJECT records */
     motor_io_funcs.read = motor_read;
     motor_io_funcs.devctl = motor_devctl;
     motor_io_funcs.close_ocb = motor_close_ocb;
@@ -1149,7 +1198,7 @@ int main(int argc, char **argv)
     }
     iofunc_func_init(_RESMGR_CONNECT_NFUNCS, &lidar_connect_funcs, _RESMGR_IO_NFUNCS, &lidar_io_funcs);
     lidar_connect_funcs.open = lidar_open;
-    lidar_io_funcs.read = lidar_read;
+    lidar_io_funcs.read = lidar_read_rec;     /* T-11b */
     lidar_io_funcs.write = lidar_write;
     lidar_io_funcs.devctl = lidar_devctl;
     lidar_io_funcs.unblock = lidar_unblock;       /* T-07 F6 variant b */
@@ -1163,7 +1212,7 @@ int main(int argc, char **argv)
     }
     iofunc_func_init(_RESMGR_CONNECT_NFUNCS, &log_connect_funcs, _RESMGR_IO_NFUNCS, &log_io_funcs);
     log_connect_funcs.open = log_open;
-    log_io_funcs.write = log_write;
+    log_io_funcs.write = log_write_rec;       /* T-11b */
     log_io_funcs.read = log_read;
     log_io_funcs.devctl = log_devctl;
     log_io_funcs.unblock = log_unblock;
@@ -1188,7 +1237,7 @@ int main(int argc, char **argv)
     if (sim_scan_attached(&S.sc)) {   /* T-11 (D6.5 (a), R366 item 2): a contract-5 run of the 2D form only */
         iofunc_func_init(_RESMGR_CONNECT_NFUNCS, &scan_connect_funcs, _RESMGR_IO_NFUNCS, &scan_io_funcs);
         scan_connect_funcs.open = scan_open;
-        scan_io_funcs.read = scan_read;
+        scan_io_funcs.read = scan_read_rec;   /* T-11b */
         scan_io_funcs.write = scan_write;
         scan_io_funcs.devctl = scan_devctl;
         scan_io_funcs.unblock = scan_unblock;

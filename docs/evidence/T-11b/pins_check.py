@@ -10,7 +10,8 @@ with git archive into build/t11b/pins/before/ (a fixed folder, emptied first): p
 a Python test or evidence script, docs/evidence/T-11b/ and runs/ folders left out, that occurs in a target by pins.py's
 rule) and P list (every hunk of a tracked .patch or .diff on a target, located by its old text). Then, for the working
 tree: each L pair's count in the working target; each P hunk located again.
-  code target  every pair: the same count (any class: S, C, H or E).
+  code target  every pair: the same count (any class: S, C, H or E), or a ruled change: exactly a (target, literal,
+               count at BEFORE, count now) row of RULED (R379 item 2), listed as "ruled" with its ruling.
   document     every pair: the same count, or (the old document is a prefix of the new one: lines only appended,
                docs/evidence/T-11b/doc_check.py's A2) a larger count whose extra occurrences all lie in the appended
                part, listed as "grew in the addition".
@@ -18,7 +19,8 @@ tree: each L pair's count in the working target; each P hunk located again.
 Prints per target the pairs checked, same, grew and changed (each changed pair with its holders), the P result, and
 last PINS=PASS or PINS=FAIL. --planted runs the same check with one planted miss per kind (a code literal changed in a
 copy of target/include/sim_scenario.h's text; a document's old line changed; a patch context's line changed in a copy
-of sim_core.h's text) and prints PLANTED=PASS when each gives PINS=FAIL for its own reason. Exit 0 when it ran."""
+of sim_core.h's text; R379 item 2's third change: a ruled literal one count past its ruled count in a copy of
+sim_core.h's text) and prints PLANTED=PASS when each gives PINS=FAIL for its own reason. Exit 0 when it ran."""
 
 import ast
 import contextlib
@@ -35,6 +37,10 @@ import pins as P  # noqa: E402
 REPO = P.REPO
 BEFORE = "481be7ff81b5712f45710280608a606246419a49"
 OUT = os.path.join(REPO, "build", "t11b", "pins", "before")
+# R379 item 2: the ruled count changes, each exactly (target, literal) -> (count at BEFORE, count now, ruling).
+# Any other count, of these pairs or of any other, is a change and fails.
+RULED = {("target/include/sim_core.h", "max_lateness_ns="): (2, 3, "R379"),
+         ("tests/host/sim_model.py", ".startswith("): (9, 11, "R379")}
 
 
 def extract():
@@ -89,17 +95,22 @@ def check(old_texts, lits, old_hunks, files, new_texts):
         pairs = [(s, w) for (m, s), w in lits.items() if m == t]
         same = grew = 0
         changed = []
+        ruled = []
         for s, w in pairs:
             a, b = old.count(s), new.count(s)
             if a == b:
                 same += 1
             elif t.endswith(".md") and new.startswith(old) and b > a:
                 grew += 1
+            elif RULED.get((t, s), (None, None, None))[:2] == (a, b):
+                ruled.append((s, a, b, w))
             else:
                 changed.append((s, a, b, w))
-        print("%s: pairs %d, same %d, grew in the addition %d, changed %d%s" % (
-            t, len(pairs), same, grew, len(changed), " (the document only appended to)" if t.endswith(".md") and
-            new.startswith(old) and new != old else ""))
+        print("%s: pairs %d, same %d, grew in the addition %d, ruled %d, changed %d%s" % (
+            t, len(pairs), same, grew, len(ruled), len(changed), " (the document only appended to)" if
+            t.endswith(".md") and new.startswith(old) and new != old else ""))
+        for s, a, b, w in ruled:
+            print("  RULED count %d -> %d %r (%s) <- %s" % (a, b, s[:110], RULED[(t, s)][2], ", ".join(sorted(w))))
         for s, a, b, w in changed:
             print("  CHANGED count %d -> %d %r <- %s" % (a, b, s[:110], ", ".join(sorted(w))))
         ok = ok and not changed
@@ -154,10 +165,14 @@ def main(argv):
     ctx = "    uint64_t lat = s->sc.lidar_latency_ticks;\n"
     old_line = "## File format\n"
     assert new_texts[scn].count(lit) == 1 and new_texts[core].count(ctx) == 1 and new_texts[doc].count(old_line) == 1
+    ruled_lit = "max_lateness_ns="
+    assert new_texts[core].count(ruled_lit) == RULED[(core, ruled_lit)][1]
     cases = (("code literal", scn, new_texts[scn].replace(lit, "missing key \"%s\"", 1), "CHANGED count 1 -> 0"),
              ("document line", doc, new_texts[doc].replace(old_line, "## File form\n", 1), "CHANGED count"),
              ("patch context", core, new_texts[core].replace(ctx, "    uint64_t lat = s->sc.lidar_latency_ticks; \n", 1),
-              "LOST before"))
+              "LOST before"),
+             ("third change, a ruled literal past its ruled count (R379 item 2)", core,
+              new_texts[core] + "/* max_lateness_ns= */\n", "CHANGED count 2 -> 4 'max_lateness_ns='"))
     all_ok = True
     for name, t, text, reason in cases:
         planted = dict(new_texts)

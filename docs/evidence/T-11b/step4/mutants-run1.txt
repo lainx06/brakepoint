@@ -1,0 +1,130 @@
+T-11b record docs/evidence/T-11b/step4/mutants.txt, 2026-12-07T18:55:55Z
+HEAD 2cfbae18baee4278dbcf69e50692f8405ff5c5b6 branch plant-2d
+$ git status --porcelain -- (the inputs)
+ M target/include/sim_core.h
+ M target/sim/simd.c
+ M tests/host/sim_model.py
+ M tests/host/test_t07_form.py
+?? docs/evidence/T-11b/step4/mutants.py
+?? tests/host/test_t11b_reject.py
+?? tests/host/test_t11b_simd_source.py
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+b25d7ccfef1be0b2b004b25e3dcdd9c043be2c8afae3aa1e649499c61bad4051  docs/evidence/T-11b/step4/mutants.py
+9385607e235916f2b31a296f77d5b95a2d506a544f21eff1f387b747ec1b7073  target/include/sim_core.h
+059501ad18530c5ab6309cf97ea6749eab8ec75bd1ff5d90794b3fb55d8d4069  target/sim/simd.c
+6bd57479c9021c1eefffa89f6ad0cd3e1ad16e1ff29b77b87d61278cd236f668  tests/host/sim_model.py
+fd8528054eea08d8ce926f0f6acb04fe97a1be6550e95a1e61f054d076968015  tests/host/test_t11b_reject.py
+e3a86e1de833d8736c2aacc9eeb2cff6c9984300a9d78edb6a4af52275373f1a  tests/host/test_t11b_simd_source.py
+1c8494c4633722a64dd3ceabcdfd6fd7d2778332d0ac214a2a8f71cbe83f10e7  tests/host/test_t07_form.py
+6a8f6aac1eac2ae61c7f00854a5fffbc2c820fd75ad5d68ee93ec7ea2faca5cc  tests/host/test_t17_sections.py
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ python3 -I -B docs/evidence/T-11b/step4/mutants.py
+mutants: working tree target/include/sim_core.h sha256 9385607e235916f2b31a296f77d5b95a2d506a544f21eff1f387b747ec1b7073
+mutants: working tree target/sim/simd.c sha256 059501ad18530c5ab6309cf97ea6749eab8ec75bd1ff5d90794b3fb55d8d4069
+mutants: working tree tests/host/sim_model.py sha256 6bd57479c9021c1eefffa89f6ad0cd3e1ad16e1ff29b77b87d61278cd236f668
+control: the unmutated copy, every named test
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t07_form.py -k TestReplayNew.test_without_the_new_lines_it_is_the_committed_form
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_reject.py -k TestReject.test_end
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_reject.py -k TestReject.test_flood
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_reject.py -k TestReject.test_log
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_reject.py -k TestReject.test_motor_v4
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_reject.py -k TestReject.test_order
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t17_sections.py -k TestSections.test_fixtures
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  copy: a shared clone at 2cfbae18baee4278dbcf69e50692f8405ff5c5b6, then the working tree's files
+control (clone): the unmutated copy, every named test
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_simd_source.py -k TestRejectSource.test_tables
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_simd_source.py -k TestRejectSource.test_wrappers
+    exit 0, ran 1, ok, FAIL blocks 0, ERROR blocks 0
+control: ok
+m-cap-4095 (the buffer 4095 records): target/include/sim_core.h sha256 0ee82999621a3e78c47e832bd3c112e6a346e77de78e2acc8f80eecddb99f230
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_reject.py -k TestReject.test_flood
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: A5-flood: REJECT lines ['REJECT 5 pid=71 device=lidar reason=SHORT seq=0 bytes=1', 'REJECT 5 pid=71 device=lidar reason=SHORT seq=0 bytes=1', 'REJECT 5 pid=71 device=lidar reason=SHORT seq=0 bytes=1',
+    FAIL tags: A5-flood; with the named tag 'A5-flood: ': 1
+m-cap-4095: CAUGHT by test_t11b_reject TestReject.test_flood A5-flood
+m-cap-4097 (the buffer 4097 records): target/include/sim_core.h sha256 538bbb694486924e0b80312a41058aed05d8c90804db65d8af6a09eb33211065
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_reject.py -k TestReject.test_flood
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: A5-flood: REJECT lines ['REJECT 5 pid=71 device=lidar reason=SHORT seq=0 bytes=1', 'REJECT 5 pid=71 device=lidar reason=SHORT seq=0 bytes=1', 'REJECT 5 pid=71 device=lidar reason=SHORT seq=0 bytes=1',
+    FAIL tags: A5-flood; with the named tag 'A5-flood: ': 1
+m-cap-4097: CAUGHT by test_t11b_reject TestReject.test_flood A5-flood
+m-lost (an overflow setting lost): target/include/sim_core.h sha256 e8dd243635ac4f348ed2ba3585be3ffdafef2a26f65290544783b23d34149940
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_reject.py -k TestReject.test_flood
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: A5-flood: SUMMARY {'ticks': '60', 'trace': '61', 'accept': '0', 'writer': '0', 'stall': '0', 'log': '0', 'fault': '1', 'contact': 'none', 'max_lateness_ns': '0', 'reject_total': '5000', 'lost': '904',
+    FAIL tags: A5-flood; with the named tag 'A5-flood: ': 1
+m-lost: CAUGHT by test_t11b_reject TestReject.test_flood A5-flood
+m-total (reject_total not counting a dropped record): target/include/sim_core.h sha256 e884b37879a8957f62b3547cc254c3a5329856ee25ef1ee88aedf7280e8b6fd2
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_reject.py -k TestReject.test_flood
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: A5-flood: SUMMARY {'ticks': '60', 'trace': '61', 'accept': '0', 'writer': '0', 'stall': '0', 'log': '0', 'fault': '1', 'contact': 'none', 'max_lateness_ns': '0', 'reject_total': '4096', 'lost': '0', '
+    FAIL tags: A5-flood; with the named tag 'A5-flood: ': 1
+m-total: CAUGHT by test_t11b_reject TestReject.test_flood A5-flood
+m-end (a refusal after the run's end kept and counted): target/include/sim_core.h sha256 2889ba5cb6b9c15d03c63163aadf707584ebdcc0b67fa92e761a797701d6b8b3
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_reject.py -k TestReject.test_end
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: A5-end: REJECT lines ['REJECT 59 pid=81 device=lidar reason=SHORT seq=0 bytes=1', 'REJECT 60 pid=81 device=lidar reason=SHORT seq=0 bytes=3', 'REJECT 60 pid=81 device=lidar reason=SHORT seq=0 bytes=2'
+    FAIL tags: A5-end; with the named tag 'A5-end: ': 1
+m-end: CAUGHT by test_t11b_reject TestReject.test_end A5-end
+m-eio (the motor note without the rejected count's growth (an EIO noted)): target/include/sim_core.h sha256 ffdd8c31a0b25eb713c35d9e799168e90b1f6b88fedc5acfc422ccb678e51660
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_reject.py -k TestReject.test_motor_v4
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: A5-motor4-build: BUILD FAILED: t11b_host: target/include/sim_core.h:1765:66: error: unused parameter ‘rejected_before’ [-Werror=unused-parameter]
+    FAIL tags: A5-motor4-build; with the named tag 'A5-motor4: ': 0
+m-eio: NOT CAUGHT by test_t11b_reject TestReject.test_motor_v4 A5-motor4
+m-order (a tick's REJECT lines printed after its other lines): target/include/sim_core.h sha256 34bba4f095ee2a0e7d93f5319da600e71c515f5fe16bc1dedfadf0b98615aa7f
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_reject.py -k TestReject.test_order
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: A5-order: tick 3's lines ['CLIENT 3 device=lidar access=r pid=61 uid=0 gid=0 type=t11b_t', 'WRITER 3 open', 'ACCEPT 3 1 100', 'LOG 3 5 replied 8', 'DENIED 3 device=motor pid=62 type=t11b_t result=EPER
+    FAIL tags: A5-order; with the named tag 'A5-order: ': 1
+m-order: CAUGHT by test_t11b_reject TestReject.test_order A5-order
+m-names (the log's SIZE and EMPTY names exchanged): target/include/sim_core.h sha256 668d057b2d7221f36d7194e43ebf2d3bccd9dd0e37de19dd621bd87ae3f69345
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_reject.py -k TestReject.test_log
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: A5-log: REJECT lines ['REJECT 1 pid=31 device=log reason=SIZE seq=0 bytes=0', 'REJECT 1 pid=31 device=log reason=EMPTY seq=0 bytes=257'], expected ['REJECT 1 pid=31 device=log reason=EMPTY seq=0 bytes
+    FAIL tags: A5-log; with the named tag 'A5-log: ': 1
+m-names: CAUGHT by test_t11b_reject TestReject.test_log A5-log
+m-kept (SUMMARY's reject_total from the kept records): target/include/sim_core.h sha256 0a89cdc75e3ed13aea060860e7eb5471704a25fd9e8019d173c49788ecbff422
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_reject.py -k TestReject.test_flood
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: A5-flood: SUMMARY {'ticks': '60', 'trace': '61', 'accept': '0', 'writer': '0', 'stall': '0', 'log': '0', 'fault': '1', 'contact': 'none', 'max_lateness_ns': '0', 'reject_total': '4096', 'lost': '0', '
+    FAIL tags: A5-flood; with the named tag 'A5-flood: ': 1
+m-kept: CAUGHT by test_t11b_reject TestReject.test_flood A5-flood
+  copy: a shared clone at 2cfbae18baee4278dbcf69e50692f8405ff5c5b6, then the working tree's files
+m-scan-wrapper (the scan wrapper missing (the scan's read set to scan_read)): target/sim/simd.c sha256 0413db8879f3b7f166e05eac6ad38b06c3b4cb5879572b0790e22fc34cb28b8e
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_simd_source.py -k TestRejectSource.test_tables
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: S-tables: scan_io_funcs.read = scan_read, expected scan_read_rec
+    FAIL tags: S-tables; with the named tag 'S-tables: ': 1
+m-scan-wrapper: CAUGHT by test_t11b_simd_source TestRejectSource.test_tables S-tables
+  copy: a shared clone at 2cfbae18baee4278dbcf69e50692f8405ff5c5b6, then the working tree's files
+m-motor-after (the motor wrapper taking the rejected count after its handler): target/sim/simd.c sha256 5d331c57a9d3cc919a4d99fec38d47850119b3badf40c714a2edfe8cd3850420
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t11b_simd_source.py -k TestRejectSource.test_wrappers
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: S-wrappers: motor_write_rec's note has the arguments ['&S', 'rejected_before', '(int32_t)ctp->info.pid', 'nbytes']
+    FAIL tags: S-wrappers; with the named tag 'S-wrappers: ': 1
+m-motor-after: CAUGHT by test_t11b_simd_source TestRejectSource.test_wrappers S-wrappers
+m-model-form (the model: to_committed_form keeping reject_total (P1)): tests/host/sim_model.py sha256 2006a4b5cc4f44d705bc2274f079b0a8c63f099dfa446d2c61560d575d8caae3
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t07_form.py -k TestReplayNew.test_without_the_new_lines_it_is_the_committed_form
+    exit 1, ran 1, not ok, FAIL blocks 42, ERROR blocks 0
+    first FAIL message: Lists differ: ['===[23225 chars]ns=0 reject_total=0 lost=0 complete=1', '=== C[20 chars]c=0'] != ['===[23225 chars]ns=0 lost=0 complete=1', '=== CRASHLAB END simd.N rc=0']
+    FAIL tags: ?; with the named tag 'M1-old-form: ': 0
+m-model-form: NOT CAUGHT by test_t07_form TestReplayNew.test_without_the_new_lines_it_is_the_committed_form M1-old-form
+m-model-summary (the model: section_lines' SUMMARY without reject_total (P2)): tests/host/sim_model.py sha256 e3afcfeaa870089367d504d7fbff8f840f5adc51047a48b617c542f54a92ba2d
+  $ python3 -I -B -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_t17_sections.py -k TestSections.test_fixtures
+    exit 1, ran 1, not ok, FAIL blocks 1, ERROR blocks 0
+    first FAIL message: A4-fixture d-aisle: rc 0, 6008 lines (model 6008); first difference at line 6007: C 'SUMMARY ticks=3000 trace=3001 accept=0 writer=0 stall=0 log=0 fault=1 contact=none max_lateness_ns=* reject_total=0
+    FAIL tags: A4-fixture; with the named tag 'A4-fixture ': 1
+m-model-summary: CAUGHT by test_t17_sections TestSections.test_fixtures A4-fixture
+MUTANTS=FAIL caught=11/13 control=ok
+exit=1

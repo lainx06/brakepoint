@@ -1,0 +1,11 @@
+--- wip.patch/target/include/sim_core.h
++++ step4/target/include/sim_core.h
+@@ -2278 +2278,2 @@
+-    } else if (s->contact) {
++    } else   /* R379 item 3: the committed form's chain below keeps its first line byte for byte */
++    if (s->contact) {
+--- wip.patch/tests/host/test_t11_simd_source.py
++++ step4/tests/host/test_t11_simd_source.py
+@@ -13 +13 @@
+-  scan_read_rec: plan section 4, R374, docs/evidence/T-11b/stop-4.md).
++  scan_read_rec: plan section 4 and R379 item 1).
