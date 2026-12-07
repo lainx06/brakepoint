@@ -1,0 +1,18 @@
+T-11b record docs/evidence/T-11b/step4/core-same-reject-seed.txt, 2026-12-07T18:17:53Z
+HEAD bf83b45353f67f9da666889db57ded499d36d9e9 branch plant-2d
+$ git status --porcelain -- (the inputs)
+?? docs/evidence/T-11b/step4/core_same_reject.py
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+68c676ba42152cd437583d16b82214615d59c5d71b86f09d4911befeec788e5b  docs/evidence/T-11b/step4/core_same_reject.py
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ python3 -I -B docs/evidence/T-11b/step4/core_same_reject.py --seed
+seed equal                            expected None  got None
+seed reject_total=0 only              expected True  got True
+seed reject_total=0 and a=2           expected False got False
+seed reject_total=1                   expected False got False
+seed reject_total=0 twice             expected False got False
+seed reject_total=0 on a TRACE line   expected False got False
+SEED=PASS cases=6 wrong=0
+exit=0

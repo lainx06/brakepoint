@@ -1,0 +1,1078 @@
+diff --git a/target/include/sim_core.h b/target/include/sim_core.h
+index 380dfef..30d9641 100644
+--- a/target/include/sim_core.h
++++ b/target/include/sim_core.h
+@@ -241,6 +241,12 @@ struct sim {
+      * accepted (write n's n, sim_rule_log_accept) and the current tick's applied lidar age L_k (sim_age_next). */
+     uint64_t log_n;
+     uint32_t age;
++    /* T-11b (D8.6 (a)): the REJECT records the caller's buffer holds (sim_reject_buffer; none: NULL), how many are
++     * kept, and every refusal of the run counted (SUMMARY's reject_total in the new form). */
++    struct sim_reject_rec *rej;
++    uint32_t rej_cap;
++    uint32_t nrej;
++    uint64_t reject_total;
+ };
+ 
+ static inline const char *sim_state_name(uint32_t s)
+@@ -1695,6 +1701,137 @@ static inline void sim_new_form(struct sim *s, struct sim_cycle_rec *cyc)
+     s->cyc = cyc;
+ }
+ 
++/* ---- T-11b: REJECT records (spec D8.5 (a), D8.6 (a), D3.4; docs/trace-format.md, "REJECT and the allowance
++ * records") ------------------------------------------------------------------------------------------------------ */
++
++#define SIM_REJECT_CAP 4096u        /* D8.6 (a): the REJECT records' own buffer */
++#define SIM_REJ_LOG_SIZE 8u         /* reasons after enum sim_motor_reason's 1 .. 7: the log's over 256 bytes, */
++#define SIM_REJ_LOG_EMPTY 9u        /* the log's 0 bytes, */
++#define SIM_REJ_SHORT 10u           /* and a lidar or scan read smaller than the reading */
++
++/* One message a device refused for its content or size: 32 bytes. at is ntrev when it was made, so the print loop puts
++ * it after the event records made before it (the order they happened). */
++struct sim_reject_rec {
++    uint64_t tick;
++    uint32_t at;
++    int32_t pid;
++    uint32_t seq;
++    uint32_t bytes;
++    uint8_t device;                 /* SIM_DEV_MOTOR, SIM_DEV_LOG, SIM_DEV_LIDAR or SIM_DEV_SCAN */
++    uint8_t reason;                 /* enum sim_motor_reason, SIM_REJ_LOG_SIZE, SIM_REJ_LOG_EMPTY or SIM_REJ_SHORT */
++    uint8_t pad[6];
++};
++
++/* The caller's buffer of cap records (simd: SIM_REJECT_CAP); without one a refusal is counted and none is kept. */
++static inline void sim_reject_buffer(struct sim *s, struct sim_reject_rec *buf, uint32_t cap)
++{
++    s->rej = buf;
++    s->rej_cap = buf != NULL ? cap : 0u;
++}
++
++/* The rule: a refusal during the run is counted in reject_total and kept while fewer than rej_cap are kept; nothing
++ * after the run's end (as sim_rec_new); lost and complete do not change. */
++static inline void sim_rule_reject_note(struct sim *s, uint32_t device, int32_t pid, uint32_t reason, uint32_t seq,
++                                        uint32_t bytes)
++{
++    struct sim_reject_rec *r;
++
++    if (s->done) {
++        return;
++    }
++    s->reject_total++;
++    if (s->nrej >= s->rej_cap) {
++        return;
++    }
++    r = &s->rej[s->nrej++];
++    memset(r, 0, sizeof *r);
++    r->tick = s->tick;
++    r->at = s->ntrev;
++    r->pid = pid;
++    r->seq = seq;
++    r->bytes = bytes;
++    r->device = (uint8_t)device;
++    r->reason = (uint8_t)reason;
++}
++
++static inline uint32_t sim_reject_bytes(size_t nbytes)
++{
++    return nbytes > UINT32_MAX ? UINT32_MAX : (uint32_t)nbytes;
++}
++
++/* simd's motor wrapper, after the motor's write handler: a REJECT when the handler refused the command through
++ * sim_reject (the rejected count grew; EBADF, EIO and ENOSYS never reach it), with the reason and seq of the REJECT
++ * event sim_reject has just recorded. */
++static inline void sim_reject_note_motor(struct sim *s, uint64_t rejected_before, int32_t pid, size_t nbytes)
++{
++    const struct sim_motor_event *e;
++
++    if (s->st.rejected == rejected_before || s->evlog.total == 0u) {
++        return;
++    }
++    e = &s->evlog.ev[(s->evlog.total - 1u) % SIM_MOTOR_EVENT_RING];
++    if (e->type == SIM_MOTOR_EV_REJECT) {
++        sim_rule_reject_note(s, SIM_DEV_MOTOR, pid, e->reason, e->seq, sim_reject_bytes(nbytes));
++    }
++}
++
++/* simd's log wrapper, after the log's write handler returned rc: EINVAL for 0 bytes is EMPTY, EMSGSIZE for more than
++ * SIM_LOG_MAX_BYTES is SIZE; nothing else (EAGAIN, EBADF, ENOSYS) is a REJECT. */
++static inline void sim_reject_note_log(struct sim *s, int rc, int32_t pid, size_t nbytes)
++{
++    if (rc == EINVAL && nbytes == 0u) {
++        sim_rule_reject_note(s, SIM_DEV_LOG, pid, SIM_REJ_LOG_EMPTY, 0u, 0u);
++    } else if (rc == EMSGSIZE && nbytes > SIM_LOG_MAX_BYTES) {
++        sim_rule_reject_note(s, SIM_DEV_LOG, pid, SIM_REJ_LOG_SIZE, 0u, sim_reject_bytes(nbytes));
++    }
++}
++
++/* simd's lidar and scan wrappers, after the read handler returned rc: EMSGSIZE (a read smaller than the reading) is
++ * SHORT, with the size the read asked for. */
++static inline void sim_reject_note_read(struct sim *s, uint32_t device, int rc, int32_t pid, size_t nbytes)
++{
++    if (rc == EMSGSIZE) {
++        sim_rule_reject_note(s, device, pid, SIM_REJ_SHORT, 0u, sim_reject_bytes(nbytes));
++    }
++}
++
++static inline const char *sim_reject_device_name(uint32_t device)
++{
++    switch (device) {
++    case SIM_DEV_MOTOR:
++        return "motor";
++    case SIM_DEV_LOG:
++        return "log";
++    case SIM_DEV_LIDAR:
++        return "lidar";
++    case SIM_DEV_SCAN:
++        return "scan";
++    default:
++        return "?";
++    }
++}
++
++static inline const char *sim_reject_reason_name(uint32_t reason)
++{
++    static const char *const names[] = {"?", "SIZE", "MAGIC", "VERSION", "VELOCITY", "SEQ", "EXPIRED", "YAW", "SIZE",
++                                        "EMPTY", "SHORT"};
++
++    return reason < sizeof names / sizeof names[0] ? names[reason] : "?";
++}
++
++/* Prints the REJECT records of tick k from ri on that were made before event record upto (UINT32_MAX: all of tick
++ * k's); returns the next record's index. */
++static inline uint32_t sim_print_rejects(const struct sim *s, FILE *f, uint64_t k, uint32_t upto, uint32_t ri)
++{
++    for (; ri < s->nrej && s->rej[ri].tick == k && s->rej[ri].at <= upto; ri++) {
++        const struct sim_reject_rec *r = &s->rej[ri];
++
++        fprintf(f, "REJECT %llu pid=%d device=%s reason=%s seq=%u bytes=%u\n", (unsigned long long)r->tick, (int)r->pid,
++                sim_reject_device_name(r->device), sim_reject_reason_name(r->reason), r->seq, r->bytes);
++    }
++    return ri;
++}
++
+ /* T-07 (D8.3 (a)), the wall side: the current tick's CYCLE record, after its step 10. wall_ns is the tick's own TRACE
+  * wall time. A later call for the same tick replaces it. Nothing happens in the committed forms. */
+ static inline void sim_cycle_done(struct sim *s, uint64_t deadline_ns, uint64_t done_ns, uint32_t msgs)
+@@ -2001,6 +2138,7 @@ static inline void sim_print_trace(const struct sim *s, FILE *f, const char *lab
+     uint32_t nwriter = 0;
+     uint32_t nlog = 0;
+     uint32_t nfault = 0;
++    uint32_t ri = 0;   /* T-11b: the next REJECT record to print */
+     char sec[40];
+ 
+     for (uint64_t k = 0; k <= s->tick; k++) {
+@@ -2048,6 +2186,7 @@ static inline void sim_print_trace(const struct sim *s, FILE *f, const char *lab
+         while (ei < s->ntrev && s->trev[ei].tick == k) {
+             const struct sim_trev *e = &s->trev[ei];
+ 
++            ri = sim_print_rejects(s, f, k, ei, ri);   /* T-11b: the REJECTs made before this record */
+             if (e->kind == SIM_TR_ACCEPT && s->sc.plant_2d) {   /* T-17: the 2D form, the yaw rate last */
+                 fprintf(f, "ACCEPT %llu %u %d %d\n", (unsigned long long)k, e->seq, (int)e->v_mm_s,
+                         (int)SIM_TREV_ACCEPT_W(e));
+@@ -2120,9 +2259,23 @@ static inline void sim_print_trace(const struct sim *s, FILE *f, const char *lab
+             }
+             ei++;
+         }
++        ri = sim_print_rejects(s, f, k, UINT32_MAX, ri);   /* T-11b: tick k's REJECTs after its last record */
+     }
+     /* The T-03a form (docs/trace-format.md): log= and fault= after stall=. */
+-    if (s->contact) {
++    if (s->cyc != NULL) {   /* T-11b (D8.6 (a), R374 item 2): the new form's SUMMARY, reject_total before lost= */
++        char contact[24];
++
++        if (s->contact) {
++            snprintf(contact, sizeof contact, "%llu", (unsigned long long)s->contact_tick);
++        } else {
++            snprintf(contact, sizeof contact, "none");
++        }
++        fprintf(f, "SUMMARY ticks=%llu trace=%llu accept=%u writer=%u stall=%u log=%u fault=%u contact=%s "
++                "max_lateness_ns=%lld reject_total=%llu lost=%llu complete=%d\n", (unsigned long long)s->tick,
++                (unsigned long long)(s->tick + 1), naccept, nwriter, si, nlog, nfault, contact,
++                (long long)s->max_lateness_ns, (unsigned long long)s->reject_total, (unsigned long long)s->lost,
++                sim_complete(s));
++    } else if (s->contact) {
+         fprintf(f, "SUMMARY ticks=%llu trace=%llu accept=%u writer=%u stall=%u log=%u fault=%u contact=%llu "
+                 "max_lateness_ns=%lld lost=%llu complete=%d\n", (unsigned long long)s->tick,
+                 (unsigned long long)(s->tick + 1), naccept, nwriter, si, nlog, nfault,
+diff --git a/target/sim/simd.c b/target/sim/simd.c
+index 397cd4d..2feba53 100644
+--- a/target/sim/simd.c
++++ b/target/sim/simd.c
+@@ -853,6 +853,48 @@ static void fire_f8(void)
+     (void)sim_marks_faults(&S, &marked_rec, mark);   /* its fault mark (8), if it was recorded */
+ }
+ 
++/* ---- T-11b: REJECT records (spec D8.5 (a), D3.4; docs/trace-format.md, "REJECT and the allowance records") ------ */
++
++/* The four handlers that can refuse a message for its content or size are set in their tables through these wrappers.
++ * Each calls its handler unchanged and gives the core what it returned, and the message's pid and size, for the core's
++ * rule (sim_reject_note_*). No I/O here. */
++static int motor_write_rec(resmgr_context_t *ctp, io_write_t *msg, RESMGR_OCB_T *ocb)
++{
++    uint64_t rejected_before = S.st.rejected;
++    size_t nbytes = _IO_WRITE_GET_NBYTES(msg);
++    int status = motor_write(ctp, msg, ocb);
++
++    sim_reject_note_motor(&S, rejected_before, (int32_t)ctp->info.pid, nbytes);
++    return status;
++}
++
++static int log_write_rec(resmgr_context_t *ctp, io_write_t *msg, RESMGR_OCB_T *ocb)
++{
++    size_t nbytes = _IO_WRITE_GET_NBYTES(msg);
++    int status = log_write(ctp, msg, ocb);
++
++    sim_reject_note_log(&S, status, (int32_t)ctp->info.pid, nbytes);
++    return status;
++}
++
++static int lidar_read_rec(resmgr_context_t *ctp, io_read_t *msg, RESMGR_OCB_T *ocb)
++{
++    size_t nbytes = _IO_READ_GET_NBYTES(msg);
++    int status = lidar_read(ctp, msg, ocb);
++
++    sim_reject_note_read(&S, SIM_DEV_LIDAR, status, (int32_t)ctp->info.pid, nbytes);
++    return status;
++}
++
++static int scan_read_rec(resmgr_context_t *ctp, io_read_t *msg, RESMGR_OCB_T *ocb)
++{
++    size_t nbytes = _IO_READ_GET_NBYTES(msg);
++    int status = scan_read(ctp, msg, ocb);
++
++    sim_reject_note_read(&S, SIM_DEV_SCAN, status, (int32_t)ctp->info.pid, nbytes);
++    return status;
++}
++
+ /* ---- ticks -------------------------------------------------------------------------------------------------- */
+ 
+ /* Arm the one-shot timer for the next tick's absolute deadline (R33b). A kernel call, no I/O. */
+@@ -1012,6 +1054,7 @@ int main(int argc, char **argv)
+     struct sim_stall *stalls;
+     struct sim_cycle_rec *cyc;
+     struct sim_tick2d_rec *rec2d;   /* T-17 (R361 item 4, R362 item 6): the full scan's records, a 2D run only */
++    struct sim_reject_rec *rej;     /* T-11b (D8.6 (a)): the REJECT records' own buffer */
+     struct sched_param sp = { .sched_priority = SIMD_PRIO };
+     resmgr_attr_t rattr;
+     dispatch_t *dpp;
+@@ -1098,10 +1141,16 @@ int main(int argc, char **argv)
+         fprintf(stderr, "simd: out of memory for the trace (%u ticks)\n", sc.ticks_total);
+         return 1;
+     }
++    rej = calloc(SIM_REJECT_CAP, sizeof *rej);
++    if (rej == NULL) {
++        fprintf(stderr, "simd: out of memory for the REJECT records\n");
++        return 1;
++    }
+     sim_init(&S, &sc, replay_path != NULL ? SIM_MODE_REPLAY : SIM_MODE_LIVE, rec, trev, SIM_TREV_CAP, stalls,
+              SIM_STALL_CAP, rp, nrp);
+     sim_new_form(&S, cyc);   /* T-07 (D8.7 (a)): every run simd makes, live or replay, is in the new form */
+     S.prefix = prefix;       /* T-11 (D6.6 (a)): LAUNCH prints it */
++    sim_reject_buffer(&S, rej, SIM_REJECT_CAP);   /* T-11b (D8.6 (a)): every simd run, live or replay */
+     if (sc.plant_2d) {
+         sim_full_scan(&S, rec2d);   /* T-17: before tick 0, so tick 0 fills rec2d[0] */
+     }
+@@ -1128,7 +1177,7 @@ int main(int argc, char **argv)
+     rattr.msg_max_size = 2048;
+     iofunc_func_init(_RESMGR_CONNECT_NFUNCS, &motor_connect_funcs, _RESMGR_IO_NFUNCS, &motor_io_funcs);
+     motor_connect_funcs.open = motor_open;
+-    motor_io_funcs.write = motor_write;
++    motor_io_funcs.write = motor_write_rec;   /* T-11b: REJECT records */
+     motor_io_funcs.read = motor_read;
+     motor_io_funcs.devctl = motor_devctl;
+     motor_io_funcs.close_ocb = motor_close_ocb;
+@@ -1149,7 +1198,7 @@ int main(int argc, char **argv)
+     }
+     iofunc_func_init(_RESMGR_CONNECT_NFUNCS, &lidar_connect_funcs, _RESMGR_IO_NFUNCS, &lidar_io_funcs);
+     lidar_connect_funcs.open = lidar_open;
+-    lidar_io_funcs.read = lidar_read;
++    lidar_io_funcs.read = lidar_read_rec;     /* T-11b */
+     lidar_io_funcs.write = lidar_write;
+     lidar_io_funcs.devctl = lidar_devctl;
+     lidar_io_funcs.unblock = lidar_unblock;       /* T-07 F6 variant b */
+@@ -1163,7 +1212,7 @@ int main(int argc, char **argv)
+     }
+     iofunc_func_init(_RESMGR_CONNECT_NFUNCS, &log_connect_funcs, _RESMGR_IO_NFUNCS, &log_io_funcs);
+     log_connect_funcs.open = log_open;
+-    log_io_funcs.write = log_write;
++    log_io_funcs.write = log_write_rec;       /* T-11b */
+     log_io_funcs.read = log_read;
+     log_io_funcs.devctl = log_devctl;
+     log_io_funcs.unblock = log_unblock;
+@@ -1188,7 +1237,7 @@ int main(int argc, char **argv)
+     if (sim_scan_attached(&S.sc)) {   /* T-11 (D6.5 (a), R366 item 2): a contract-5 run of the 2D form only */
+         iofunc_func_init(_RESMGR_CONNECT_NFUNCS, &scan_connect_funcs, _RESMGR_IO_NFUNCS, &scan_io_funcs);
+         scan_connect_funcs.open = scan_open;
+-        scan_io_funcs.read = scan_read;
++        scan_io_funcs.read = scan_read_rec;   /* T-11b */
+         scan_io_funcs.write = scan_write;
+         scan_io_funcs.devctl = scan_devctl;
+         scan_io_funcs.unblock = scan_unblock;
+diff --git a/tests/host/sim_model.py b/tests/host/sim_model.py
+index 3b66cbf..fb308d0 100644
+--- a/tests/host/sim_model.py
++++ b/tests/host/sim_model.py
+@@ -199,8 +199,11 @@ def cycle_ticks(sc):
+ 
+ 
+ def to_committed_form(lines):
+-    """T-07: a new-form section's lines without its LAUNCH and CYCLE lines (each line's first word decides)."""
+-    return [l for l in lines if l.split(" ", 1)[0] not in ("LAUNCH", "CYCLE")]
++    """T-07: a new-form section's lines without its LAUNCH and CYCLE lines (each line's first word decides); T-11b
++    (docs/trace-format.md, "REJECT and the allowance records"; spec D8.5 (a), D8.6 (a)): and without its REJECT lines
++    and SUMMARY's reject_total field."""
++    return [" ".join(t for t in l.split(" ") if not t.startswith("reject_total=")) if l.startswith("SUMMARY ") else l
++            for l in lines if l.split(" ", 1)[0] not in ("LAUNCH", "CYCLE", "REJECT")]
+ 
+ 
+ def next_velocity(v, t, dv_acc, dv_brk):
+@@ -918,8 +921,9 @@ def section_lines(sc, entries, sha, name, label=None):
+             lines.append(l)
+             count[l.split(" ", 1)[0]] += 1
+     lines.append("SUMMARY ticks=%d trace=%d accept=%d writer=%d stall=0 log=0 fault=%d contact=%s max_lateness_ns=%s "
+-                 "lost=0 complete=1" % (sc["ticks_total"], sc["ticks_total"] + 1, count["ACCEPT"], count["WRITER"],
+-                                        count["FAULT"], "none" if r.contact is None else r.contact, MASK))
++                 "reject_total=0 lost=0 complete=1" % (sc["ticks_total"], sc["ticks_total"] + 1, count["ACCEPT"],
++                                                       count["WRITER"], count["FAULT"],
++                                                       "none" if r.contact is None else r.contact, MASK))
+     lines.append("=== CRASHLAB END %s rc=0" % sec)
+     return lines, r
+ 
+diff --git a/tests/host/t11b_host.c b/tests/host/t11b_host.c
+index 2c82a2c..cb60064 100644
+--- a/tests/host/t11b_host.c
++++ b/tests/host/t11b_host.c
+@@ -16,6 +16,27 @@
+  *       "age_max A"                   the version-3 status's age_max_ticks at the run's end
+  *       "rep k valid rep_tick range"  per tick, the TRACE record's reported reading (for the edge cases)
+  *   t11b_host head SCENARIO           the section's first lines for SCENARIO as simd prints them (sim_print_head, live)
++ *   t11b_host live SCENARIO SCRIPT CAP
++ *       A live run in the new form (as tests/host/sim_section2d_host.c: the fake clock, CYCLE, a 2D file's full scan)
++ *       with a REJECT buffer of CAP records handed in (0: none; simd: SIM_REJECT_CAP, simd's own), printed as simd
++ *       prints it (T-11b step 4, A5). SCRIPT's
++ *       lines, "K OP ARGS" with K nondecreasing (or "end": after the last tick), are applied during tick K after the
++ *       tick's rules (and the log replies due, as simd's on_tick), each as simd's handler does it with the core's own
++ *       calls in simd's order, then its wrapper's note (sim_reject_note_*); only the resource manager's parts are
++ *       stood in for (the ocb check, resmgr_msgget, the reply):
++ *         open                          a writer open (sim_writer_can_open, sim_writer_opened)
++ *         close                         the writer's close (sim_writer_closed)
++ *         motor PID N MAGIC VER SEQ V W a write of N bytes on the writer (motor_write: the precheck, the command, the
++ *                                       apply; contract 5's path in a contract-5 run); without a writer EBADF
++ *         motoreio PID N                a write whose precheck passes and whose resmgr_msgget comes up short: EIO
++ *         log PID N                     a log write of N bytes (log_write: EINVAL, EMSGSIZE, EAGAIN, or accepted and
++ *                                       replied at its due tick)
++ *         logbadf PID N                 a log write refused EBADF (iofunc_write_verify: not open for writing)
++ *         lidar PID N | scan PID N      a read of N bytes (lidar_read, scan_read: EMSGSIZE when short; a full-size
++ *                                       read during F6 is held, as simd holds it, and never replied here)
++ *         flood PID COUNT N             COUNT lidar reads of N bytes
++ *         denied PID | client PID       a refused motor open (sim_rule_denied) | a lidar open (sim_client_open)
++ *       Exit: the run's rc (sim_exit_code), or 2 on bad input.
+  */
+ #define _POSIX_C_SOURCE 200809L
+ 
+@@ -30,6 +51,7 @@
+ #include "sim_sha256.h"
+ 
+ #define WALL0 1000000000ULL
++#define LIVE_LINES_MAX 20000u
+ 
+ static void die(const char *what)
+ {
+@@ -210,6 +232,193 @@ static int cmd_head(const char *path)
+     return 0;
+ }
+ 
++/* One SCRIPT line during the current tick, as simd's handler and its wrapper (T-11b) do it. */
++static void live_op(struct sim *s, char **f, int nf)
++{
++    uint64_t now = s->last_wall_ns;
++    int32_t pid = nf > 2 ? (int32_t)num(f[2], INT32_MAX) : 0;
++    size_t n = nf > 3 ? (size_t)num(f[3], 1000000) : 0;
++    int status;
++
++    if (strcmp(f[1], "open") == 0 && nf == 2) {
++        if (sim_writer_can_open(s, 0) == 0) {
++            sim_writer_opened(s, now);
++        }
++    } else if (strcmp(f[1], "close") == 0 && nf == 2) {
++        if (s->st.writer_connected) {
++            sim_writer_closed(s, now);
++        }
++    } else if (strcmp(f[1], "motor") == 0 && nf == 9) {
++        uint64_t before = s->st.rejected;
++        struct sim_motor_cmd2 c2 = { (uint16_t)num(f[4], UINT16_MAX), (uint16_t)num(f[5], UINT16_MAX),
++                                     (uint32_t)num(f[6], UINT32_MAX), 0, 0 };
++        unsigned char buf[sizeof c2];
++
++        c2.velocity_mm_s = (int32_t)strtol(f[7], NULL, 10);
++        c2.yaw_rate_mrad_s = (int32_t)strtol(f[8], NULL, 10);
++        memcpy(buf, &c2, sizeof c2);   /* a 12-byte command is the first 12 bytes: magic, version, seq, velocity */
++        if (!s->st.writer_connected) {
++            status = EBADF;
++        } else if (sim_contract_version(&s->sc) == 5u) {
++            status = sim_cmd_precheck5(s, n, now);
++            if (status == 0) {
++                status = sim_cmd_apply5(s, buf, n, now);
++            }
++        } else {
++            struct sim_motor_cmd c;
++
++            status = sim_cmd_precheck(s, n, now);
++            if (status == 0) {
++                memcpy(&c, buf, sizeof c);
++                status = sim_cmd_apply(s, &c, now);
++            }
++        }
++        sim_reject_note_motor(s, before, pid, n);
++    } else if (strcmp(f[1], "motoreio") == 0 && nf == 4) {
++        uint64_t before = s->st.rejected;
++
++        status = sim_contract_version(&s->sc) == 5u ? sim_cmd_precheck5(s, n, now) : sim_cmd_precheck(s, n, now);
++        if (status == 0) {
++            status = EIO;
++        }
++        sim_reject_note_motor(s, before, pid, n);
++    } else if (strcmp(f[1], "log") == 0 && nf == 4) {
++        if (n == 0) {
++            status = EINVAL;
++        } else if (n > SIM_LOG_MAX_BYTES) {
++            status = EMSGSIZE;
++        } else {
++            int slot = sim_rule_log_accept(s, (uint32_t)n);
++
++            status = slot < 0 ? EAGAIN : 0;
++            if (slot >= 0 && sim_log_due(s, slot)) {
++                sim_rule_log_resolve(s, slot, SIM_LOG_REPLIED);
++            }
++        }
++        sim_reject_note_log(s, status, pid, n);
++    } else if (strcmp(f[1], "logbadf") == 0 && nf == 4) {
++        sim_reject_note_log(s, EBADF, pid, n);
++    } else if ((strcmp(f[1], "lidar") == 0 || strcmp(f[1], "scan") == 0) && nf == 4) {
++        int scan = f[1][0] == 's';
++        size_t full = scan ? sizeof(struct sim_scan_reading) : sizeof(struct sim_lidar_reading);
++
++        status = n >= full && sim_f6_hold(s) ? EAGAIN : n < full ? EMSGSIZE : 0;
++        sim_reject_note_read(s, scan ? SIM_DEV_SCAN : SIM_DEV_LIDAR, status, pid, n);
++    } else if (strcmp(f[1], "flood") == 0 && nf == 5) {
++        uint32_t count = (uint32_t)num(f[3], 1000000);
++        size_t bytes = (size_t)num(f[4], 1000000);
++
++        for (uint32_t i = 0; i < count; i++) {
++            sim_reject_note_read(s, SIM_DEV_LIDAR, bytes < sizeof(struct sim_lidar_reading) ? EMSGSIZE : 0, pid,
++                                 bytes);
++        }
++    } else if (strcmp(f[1], "denied") == 0 && nf == 3) {
++        sim_rule_denied(s, pid, "t11b_t", EPERM, s->st.writer_connected, SIM_DEV_MOTOR);
++    } else if (strcmp(f[1], "client") == 0 && nf == 3) {
++        sim_client_open(s, SIM_DEV_LIDAR, SIM_ACC_R, pid, 0, 0, "t11b_t");
++    } else {
++        die("a script line is not one of the ops");
++    }
++}
++
++static void live_reply_due(struct sim *s)
++{
++    for (int i = 0; i < (int)SIM_LOG_PENDING_MAX; i++) {
++        if (sim_log_due(s, i)) {
++            sim_rule_log_resolve(s, i, SIM_LOG_REPLIED);
++        }
++    }
++}
++
++static int cmd_live(const char *path, const char *script, uint32_t cap)
++{
++    static struct sim s;
++    static struct sim_scenario sc;
++    char sha[65];
++    char err[300];
++    size_t len;
++    char *buf = slurp(path, &len);
++    const char *name = strrchr(path, '/');
++    struct sim_tick_rec *rec;
++    struct sim_tick2d_rec *rec2d = NULL;
++    struct sim_trev *trev;
++    struct sim_stall *stalls;
++    struct sim_cycle_rec *cyc;
++    struct sim_reject_rec *rej = NULL;
++    static char *fields[LIVE_LINES_MAX][10];
++    static int nfields[LIVE_LINES_MAX];
++    static uint64_t ticks[LIVE_LINES_MAX];   /* UINT64_MAX: "end" */
++    char *sbuf, *save = NULL;
++    uint32_t nl = 0, i = 0;
++
++    sim_sha256_hex(buf, len, sha);
++    if (sim_scenario_parse(buf, len, &sc, err, sizeof err) != 0) {
++        printf("ERR %s\n", err);
++        return 2;
++    }
++    free(buf);
++    rec = calloc((size_t)sc.ticks_total + 1, sizeof *rec);
++    trev = calloc(SIM_TREV_CAP, sizeof *trev);
++    stalls = calloc(SIM_STALL_CAP, sizeof *stalls);
++    cyc = calloc((size_t)sc.ticks_total + 1, sizeof *cyc);
++    rec2d = sc.plant_2d ? calloc((size_t)sc.ticks_total + 1, sizeof *rec2d) : NULL;
++    rej = cap > 0 ? calloc(cap, sizeof *rej) : NULL;
++    if (rec == NULL || trev == NULL || stalls == NULL || cyc == NULL || (sc.plant_2d && rec2d == NULL) ||
++        (cap > 0 && rej == NULL)) {
++        die("out of memory");
++    }
++    sim_init(&s, &sc, SIM_MODE_LIVE, rec, trev, SIM_TREV_CAP, stalls, SIM_STALL_CAP, NULL, 0);
++    sim_new_form(&s, cyc);
++    sim_reject_buffer(&s, rej, cap);
++    if (sc.plant_2d) {
++        sim_full_scan(&s, rec2d);
++    }
++    sim_start(&s, WALL0);
++    sim_cycle_done(&s, s.last_wall_ns, s.last_wall_ns, 0);
++    sbuf = slurp(script, &len);
++    for (char *l = strtok_r(sbuf, "\n", &save); l != NULL; l = strtok_r(NULL, "\n", &save)) {
++        char *fs = NULL;
++        int nf = 0;
++
++        if (nl == LIVE_LINES_MAX) {
++            die("too many script lines");
++        }
++        for (char *t = strtok_r(l, " ", &fs); t != NULL && nf < 10; t = strtok_r(NULL, " ", &fs)) {
++            fields[nl][nf++] = t;
++        }
++        if (nf < 2) {
++            die("a script line has no op");
++        }
++        ticks[nl] = strcmp(fields[nl][0], "end") == 0 ? UINT64_MAX : num(fields[nl][0], sc.ticks_total);
++        if (nl > 0 && ticks[nl] < ticks[nl - 1]) {
++            die("a script line is out of tick order");
++        }
++        nfields[nl++] = nf;
++    }
++    for (;;) {
++        while (i < nl && ticks[i] == s.tick) {
++            live_op(&s, fields[i], nfields[i]);
++            i++;
++        }
++        if (s.tick >= sc.ticks_total) {
++            break;
++        }
++        sim_tick(&s, s.last_wall_ns + SIM_TICK_NS);
++        live_reply_due(&s);
++        sim_cycle_done(&s, s.last_wall_ns, s.last_wall_ns, 0);
++    }
++    for (; i < nl && ticks[i] == UINT64_MAX; i++) {   /* after the run's end */
++        live_op(&s, fields[i], nfields[i]);
++    }
++    if (i != nl) {
++        die("a script line was not applied");
++    }
++    sim_print_head(stdout, NULL, sha, name != NULL ? name + 1 : path, &sc, SIM_MODE_LIVE, NULL, NULL, 0);
++    sim_print_launch(stdout, &s);
++    sim_print_trace(&s, stdout, NULL, sim_exit_code(&s));
++    return sim_exit_code(&s);
++}
++
+ int main(int argc, char **argv)
+ {
+     if (argc == 4 && strcmp(argv[1], "splitmix") == 0) {
+@@ -227,6 +436,11 @@ int main(int argc, char **argv)
+     if (argc == 3 && strcmp(argv[1], "head") == 0) {
+         return cmd_head(argv[2]);
+     }
+-    fprintf(stderr, "usage: t11b_host splitmix STATE I | draws FILE | sched SCENARIO N | head SCENARIO\n");
++    if (argc == 5 && strcmp(argv[1], "live") == 0) {
++        return cmd_live(argv[2], argv[3],
++                        strcmp(argv[4], "simd") == 0 ? SIM_REJECT_CAP : (uint32_t)num(argv[4], 1000000));
++    }
++    fprintf(stderr, "usage: t11b_host splitmix STATE I | draws FILE | sched SCENARIO N | head SCENARIO | "
++            "live SCENARIO SCRIPT CAP\n");
+     return 2;
+ }
+diff --git a/tests/host/test_t07_form.py b/tests/host/test_t07_form.py
+index ada81a6..cf2deaa 100644
+--- a/tests/host/test_t07_form.py
++++ b/tests/host/test_t07_form.py
+@@ -126,12 +126,17 @@ class TestReplayNew(unittest.TestCase):
+                         self.assertEqual(m.groups()[1:], (want, want, want, "0"), "M1-host-values: %s %r" % (name, l))
+ 
+     def test_without_the_new_lines_it_is_the_committed_form(self):
+-        # the new form adds exactly LAUNCH and CYCLE; every other line is byte for byte the old form's
++        # the new form adds exactly LAUNCH and CYCLE, and from T-11b REJECT lines and SUMMARY's reject_total (D8.6 (a),
++        # R374 item 2; a replay has no REJECT line and reject_total=0); every other line is byte for byte the old form's
+         for name, sp, lp in cases():
+             with self.subTest(case=name):
+                 new = host("replay-new", sp, lp, "N")
+                 old = host("replay", sp, lp, "N")
+                 self.assertEqual(new.returncode, old.returncode, "M1-same-rc: %s" % name)
++                summ = [l for l in new.stdout.splitlines() if l.startswith("SUMMARY ")]
++                self.assertTrue(len(summ) == 1 and "REJECT " not in new.stdout
++                                and re.search(r" max_lateness_ns=-?\d+ reject_total=0 lost=\d+ ", summ[0]),
++                                "M1-reject: %s %r" % (name, summ))
+                 self.assertEqual(sim_model.to_committed_form(new.stdout.splitlines()), old.stdout.splitlines(),
+                                  "M1-old-form: %s" % name)
+ 
+diff --git a/tests/host/test_t11_simd_source.py b/tests/host/test_t11_simd_source.py
+index 5c7096c..9a63c3b 100644
+--- a/tests/host/test_t11_simd_source.py
++++ b/tests/host/test_t11_simd_source.py
+@@ -9,7 +9,8 @@ tests); each failure message starts with its tag.
+ - V2: motor_devctl's two new cases (status 3, events 3) each answer ENOTTY first unless contract 5; with them and their
+   two reply buffers taken out, motor_devctl is ebb52d2's.
+ - V3: /dev/sim/scan is attached once, at scan_path, only inside `if (sim_scan_attached(&S.sc))`, with its own six
+-  handlers and mode 0444, and detached when attached.
++  handlers and mode 0444, and detached when attached (from T-11b step 4, the read through its REJECT wrapper
++  scan_read_rec: plan section 4, R374, docs/evidence/T-11b/stop-4.md).
+ - V4: the scan's handlers: an open for writing gets EPERM before the default open, a granted open is witnessed as
+   SIM_DEV_SCAN; a full-size read is held under sim_f6_hold exactly as the lidar's, a short one gets EMSGSIZE, a read
+   answers sim_scan_read's reading; unblock answers EINTR, close_dup EBADF; release_held_reads answers the held scan
+@@ -125,7 +126,7 @@ def attach_problems(code):
+     _, block = cut_block(main, r"\bif\s*\(\s*sim_scan_attached\s*\(\s*&S\.sc\s*\)\s*\)\s*\{")
+     if block is None or not re.search(rx("scan_id = resmgr_attach ( dpp , &rattr , scan_path ,"), block):
+         p.append("V3: the scan's attach is not inside if (sim_scan_attached(&S.sc))")
+-    for field, fn in (("connect_funcs.open", "scan_open"), ("io_funcs.read", "scan_read"),
++    for field, fn in (("connect_funcs.open", "scan_open"), ("io_funcs.read", "scan_read_rec"),
+                       ("io_funcs.write", "scan_write"), ("io_funcs.devctl", "scan_devctl"),
+                       ("io_funcs.unblock", "scan_unblock"), ("io_funcs.close_dup", "scan_close_dup")):
+         if len(re.findall(r"\bscan_%s\s*=\s*%s\s*;" % (re.escape(field), fn), block or "")) != 1:
+diff --git a/tests/host/test_t11b_allow.py b/tests/host/test_t11b_allow.py
+index fd893eb..ff27860 100644
+--- a/tests/host/test_t11b_allow.py
++++ b/tests/host/test_t11b_allow.py
+@@ -156,9 +156,9 @@ def expected(sc, per_tick, r, sha, name, rsha, rname, n_entries):
+             lines.append(l)
+             count[l.split(" ", 1)[0]] += 1
+     lines.append("SUMMARY ticks=%d trace=%d accept=%d writer=%d stall=0 log=%d fault=%d contact=%s max_lateness_ns=%s "
+-                 "lost=0 complete=1" % (sc["ticks_total"], sc["ticks_total"] + 1, count["ACCEPT"], count["WRITER"],
+-                                        count["LOG"], count["FAULT"], "none" if r.contact is None else r.contact,
+-                                        M.MASK))
++                 "reject_total=0 lost=0 complete=1" % (sc["ticks_total"], sc["ticks_total"] + 1, count["ACCEPT"],
++                                                       count["WRITER"], count["LOG"], count["FAULT"],
++                                                       "none" if r.contact is None else r.contact, M.MASK))
+     lines.append("=== CRASHLAB END %s rc=0" % sec)
+     return lines
+ 
+diff --git a/tests/host/test_t11b_unchanged.py b/tests/host/test_t11b_unchanged.py
+index 97579ef..64aaaa4 100644
+--- a/tests/host/test_t11b_unchanged.py
++++ b/tests/host/test_t11b_unchanged.py
+@@ -7,7 +7,8 @@ included. A7-files: every committed .scn file with no allowance key, live with n
+ compared as well), and the five committed accept logs replayed. A7-random: 300 seeded cases of T-17's case maker
+ (tests/host/t17_cases.py; 150 2D, 150 1D, contract 4 and 5), live with their entries. A7-log: 100 seeded 1D cases with
+ LOG writes (sim_model.random_log_writes under one log latency) and armed F2/F3 faults, replayed. No field is left out
+-of the comparison. Each failure message starts with its tag."""
++of the comparison but SUMMARY's reject_total (T-11b step 4: without_reject_total). Each failure message starts with
++its tag."""
+ 
+ import hashlib
+ import os
+@@ -64,12 +65,25 @@ def write(name, text):
+     return path
+ 
+ 
++def without_reject_total(stdout):
++    """T-11b step 4 (spec D8.6 (a), R374 item 2): every SUMMARY these new-form drivers print now carries
++    " reject_total=0" before " lost=" (no client refuses a message here). It is taken out of the new side's output, and
++    must be there once on each SUMMARY line: a line without it is left as it is, so the comparison fails."""
++    lines = stdout.split(b"\n")
++    for i, l in enumerate(lines):
++        if l.startswith(b"SUMMARY ") and l.count(b" reject_total=0 lost=") == 1:
++            lines[i] = l.replace(b" reject_total=0 lost=", b" lost=")
++    return b"\n".join(lines)
++
++
+ def both(name, args):
+-    """(old, new): each (exit code, stdout's sha256, stdout's size, stderr) of one driver's run on args."""
++    """(old, new): each (exit code, stdout's sha256, stdout's size, stderr) of one driver's run on args; the new side's
++    stdout without SUMMARY's reject_total (without_reject_total)."""
+     out = []
+     for side in ("old", "new"):
+         p = subprocess.run([EXE[side, name]] + list(args), capture_output=True, timeout=600)
+-        out.append((p.returncode, hashlib.sha256(p.stdout).hexdigest(), len(p.stdout), p.stderr))
++        stdout = without_reject_total(p.stdout) if side == "new" else p.stdout
++        out.append((p.returncode, hashlib.sha256(stdout).hexdigest(), len(stdout), p.stderr))
+     return out
+ 
+ 
+diff --git a/tests/host/test_t11b_reject.py b/tests/host/test_t11b_reject.py
+new file mode 100644
+index 0000000..622fc65
+--- /dev/null
++++ b/tests/host/test_t11b_reject.py
+@@ -0,0 +1,215 @@
++"""T-11b A5 (R373 item 3, R374 items 2 and 5; docs/evidence/T-11b/plan.md section 6, "A5"; docs/trace-format.md,
++"REJECT and the allowance records"): the REJECT records of simd's core, through tests/host/t11b_host.c's live mode,
++which drives the core as simd's handlers and their T-11b wrappers do (each refusal through the core's own rule calls,
++then the wrapper's note). The expectations are the document's, written here line by line.
++A5-motor4: a contract-4 run's write path: SIZE (a 10-byte and a 16-byte write), MAGIC, VERSION, VELOCITY, SEQ and
++EXPIRED, each with its seq (the command's; 0 for SIZE and EXPIRED) and the write's size (version 1 has no yaw rate, so
++its path has no YAW). A5-motor5: a contract-5 run's write path (12 and 16 bytes): all seven reasons, YAW from a 1D
++file's limit 0. A5-log: SIZE (257 bytes) and EMPTY (0 bytes); the 256-byte write accepted. A5-reads: lidar and scan
++SHORT with the size asked for, full-size reads not refused, and YAW above a 2D file's limit. A5-none: EBADF on the
++motor and the log, EIO on the motor, EAGAIN on the log and full-size reads give no line and no count. A5-order: one
++tick's CLIENT, WRITER, ACCEPT, LOG and DENIED lines with REJECT lines among them in the order they happened. A5-flood:
++5000 refusals in one tick, 4096 kept, reject_total=5000, lost=0, complete=1. A5-end: a refusal at tick
++ticks_total - 1 kept; one at ticks_total (the run ends after that tick's rules, as sim_rec_new) and one after
++the run's end neither kept nor counted. A5-summary: the new form's SUMMARY with reject_total between
++max_lateness_ns and lost, with and without a buffer and with contact; a replay in the new form (sim_host replay-new)
++has no REJECT line and reject_total=0; the committed form (sim_host replay) has no reject_total. Each failure message
++starts with its tag."""
++import os
++import re
++import subprocess
++import sys
++import tempfile
++import unittest
++
++sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
++import sim_model as M  # noqa: E402
++
++REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
++INCLUDE = os.path.join(REPO, "target", "include")
++HOST = os.path.join(REPO, "tests", "host")
++TWO_D = os.path.join(REPO, "target", "tests", "fixtures2d", "d-contact.scn")   # 2D, contract 5, 50 ticks
++MAGIC = 19795   # SIM_MOTOR_MAGIC, 0x4D53 ("SM" read as a little-endian uint16; docs/device-contract.md)
++TMP = None
++EXE = {}
++V4 = {"name": "a5-v4", "ticks_total": 60, "robot_start_mm": 0, "person_x_mm": 50000, "person_appear_tick": None,
++      "lidar_latency_ticks": 2, "accel_mm_s2": 1000, "brake_mm_s2": 2000, "log_latency_ticks": 5}
++V5 = dict(V4, name="a5-v5", contract_version=5)
++
++
++def setUpModule():
++    global TMP
++    TMP = tempfile.TemporaryDirectory()
++    for name in ("t11b_host", "sim_host"):
++        EXE[name] = build(name, os.path.join(HOST, name + ".c"))
++
++
++def build(name, src):
++    """The driver's path, or "BUILD FAILED: <name>: <its first error line>"."""
++    out = os.path.join(TMP.name, name)
++    r = subprocess.run(["gcc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", "-I", INCLUDE, "-o", out, src],
++                       capture_output=True, text=True, timeout=120)
++    if r.returncode != 0:
++        errs = [l for l in r.stderr.splitlines() if " error: " in l] or r.stderr.strip().splitlines() or ["?"]
++        return "BUILD FAILED: %s: %s" % (name, errs[0].replace(REPO + os.sep, ""))
++    return out
++
++
++def tearDownModule():
++    TMP.cleanup()
++
++
++def write(name, text):
++    path = os.path.join(TMP.name, name)
++    with open(path, "w", encoding="ascii", newline="") as f:
++        f.write(text)
++    return path
++
++
++def exe(tag, name):
++    if EXE[name].startswith("BUILD FAILED"):
++        raise AssertionError("%s-build: %s" % (tag, EXE[name]))
++    return EXE[name]
++
++
++def live(tag, scn, script, cap=4096):
++    """t11b_host live: (rc, the section's lines)."""
++    r = subprocess.run([exe(tag, "t11b_host"), "live", scn, write(tag + ".script", "".join(l + "\n" for l in script)),
++                        str(cap)], capture_output=True, text=True, timeout=120)
++    if r.returncode not in (0, 1, 3, 4):
++        raise AssertionError("%s: t11b_host live exit %d: %s" % (tag, r.returncode, r.stderr.strip()[:300]))
++    return r.returncode, r.stdout.splitlines()
++
++
++def scn(sc):
++    return write(sc["name"] + ".scn", M.scenario_text(sc))
++
++
++def rejects(lines):
++    return [l for l in lines if l.startswith("REJECT ")]
++
++
++def summary(lines):
++    s = [l for l in lines if l.startswith("SUMMARY ")]
++    return dict(t.split("=", 1) for t in s[0].split(" ")[1:]) if len(s) == 1 else {}
++
++
++def cmd(pid, n, seq, v=100, w=0, magic=MAGIC, version=None):
++    """A motor write: n bytes; version 1 for 12 bytes, 2 for 16 unless given."""
++    return "motor %d %d %d %d %d %d %d" % (pid, n, magic, version if version is not None else (2 if n == 16 else 1),
++                                           seq, v, w)
++
++
++def rej(k, pid, device, reason, seq, nbytes):
++    return "REJECT %d pid=%d device=%s reason=%s seq=%d bytes=%d" % (k, pid, device, reason, seq, nbytes)
++
++
++class TestReject(unittest.TestCase):
++    longMessage = False
++
++    def check(self, tag, lines, want, total):
++        got = rejects(lines)
++        self.assertEqual(got, want, "%s: REJECT lines %r, expected %r" % (tag, got, want))
++        s = summary(lines)
++        self.assertEqual((s.get("reject_total"), s.get("lost"), s.get("complete")), (str(total), "0", "1"),
++                         "%s: SUMMARY %r" % (tag, s))
++
++    def test_motor_v4(self):
++        script = ["0 open", "0 " + cmd(11, 10, 1), "0 " + cmd(11, 16, 1, version=1), "0 " + cmd(11, 12, 1, magic=9),
++                  "0 " + cmd(11, 12, 1, version=2), "0 " + cmd(11, 12, 1, v=2001), "0 " + cmd(11, 12, 5),
++                  "0 " + cmd(11, 12, 5), "0 motoreio 11 12", "15 " + cmd(11, 12, 6)]
++        rc, lines = live("A5-motor4", scn(V4), script)
++        want = [rej(0, 11, "motor", "SIZE", 0, 10), rej(0, 11, "motor", "SIZE", 0, 16),
++                rej(0, 11, "motor", "MAGIC", 1, 12), rej(0, 11, "motor", "VERSION", 1, 12),
++                rej(0, 11, "motor", "VELOCITY", 1, 12), rej(0, 11, "motor", "SEQ", 5, 12),
++                rej(15, 11, "motor", "EXPIRED", 0, 12)]
++        self.check("A5-motor4", lines, want, 7)
++        self.assertIn("ACCEPT 0 5 100", lines, "A5-motor4: the one valid command's ACCEPT line is missing")
++
++    def test_motor_v5(self):
++        script = ["0 open", "0 " + cmd(21, 14, 1), "0 " + cmd(21, 16, 1, magic=9), "0 " + cmd(21, 16, 1, version=1),
++                  "0 " + cmd(21, 12, 1, version=2), "0 " + cmd(21, 16, 1, v=-2001), "0 " + cmd(21, 16, 1, w=5),
++                  "0 " + cmd(21, 16, 4), "0 " + cmd(21, 12, 4), "15 " + cmd(21, 16, 5)]
++        rc, lines = live("A5-motor5", scn(V5), script)
++        want = [rej(0, 21, "motor", "SIZE", 0, 14), rej(0, 21, "motor", "MAGIC", 1, 16),
++                rej(0, 21, "motor", "VERSION", 1, 16), rej(0, 21, "motor", "VERSION", 1, 12),
++                rej(0, 21, "motor", "VELOCITY", 1, 16), rej(0, 21, "motor", "YAW", 1, 16),
++                rej(0, 21, "motor", "SEQ", 4, 12), rej(15, 21, "motor", "EXPIRED", 0, 16)]
++        self.check("A5-motor5", lines, want, 8)
++        self.assertIn("LAUNCH prefix=/dev/sim contract=5 plant=1d", lines, "A5-motor5: not a contract-5 run")
++
++    def test_log(self):
++        script = ["1 log 31 0", "1 log 31 257", "1 log 31 256", "2 log 31 1"]
++        rc, lines = live("A5-log", scn(V4), script)
++        self.check("A5-log", lines, [rej(1, 31, "log", "EMPTY", 0, 0), rej(1, 31, "log", "SIZE", 0, 257)], 2)
++        self.assertEqual([l for l in lines if l.startswith("LOG ")], ["LOG 1 256 replied 6", "LOG 2 1 replied 7"],
++                         "A5-log: the accepted writes' LOG lines")
++
++    def test_reads(self):
++        script = ["0 lidar 41 1", "0 lidar 41 65536", "0 scan 41 3", "0 scan 41 65536", "0 open",
++                  "0 " + cmd(41, 16, 1, w=2001), "0 " + cmd(41, 16, 2, w=2000)]
++        rc, lines = live("A5-reads", TWO_D, script)
++        want = [rej(0, 41, "lidar", "SHORT", 0, 1), rej(0, 41, "scan", "SHORT", 0, 3),
++                rej(0, 41, "motor", "YAW", 1, 16)]
++        self.check("A5-reads", lines, want, 3)
++
++    def test_none(self):
++        script = ["0 " + cmd(51, 12, 1), "0 logbadf 51 0", "0 logbadf 51 300", "0 open", "0 motoreio 51 12",
++                  "1 lidar 51 65536"] + ["2 log 51 1"] * 33
++        rc, lines = live("A5-none", scn(V4), script)
++        self.check("A5-none", lines, [], 0)
++        self.assertEqual(sum(1 for l in lines if l.startswith("LOG ")), 32, "A5-none: 32 writes waiting, the 33rd "
++                         "refused EAGAIN")
++
++    def test_order(self):
++        script = ["3 client 61", "3 lidar 61 1", "3 open", "3 " + cmd(61, 12, 1, magic=9), "3 " + cmd(61, 12, 1),
++                  "3 log 61 0", "3 log 61 5", "3 denied 62", "3 lidar 61 2"]
++        rc, lines = live("A5-order", scn(V4), script)
++        got = [l for l in lines if re.match(r"(CLIENT|REJECT|WRITER|ACCEPT|LOG|DENIED) 3 ", l)]
++        want = ["CLIENT 3 device=lidar access=r pid=61 uid=0 gid=0 type=t11b_t", rej(3, 61, "lidar", "SHORT", 0, 1),
++                "WRITER 3 open", rej(3, 61, "motor", "MAGIC", 1, 12), "ACCEPT 3 1 100",
++                rej(3, 61, "log", "EMPTY", 0, 0),
++                "LOG 3 5 replied 8", "DENIED 3 device=motor pid=62 type=t11b_t result=EPERM writer_held=1",
++                rej(3, 61, "lidar", "SHORT", 0, 2)]
++        self.assertEqual(got, want, "A5-order: tick 3's lines %r, expected %r" % (got, want))
++
++    def test_flood(self):
++        rc, lines = live("A5-flood", scn(V4), ["5 flood 71 5000 1"], cap="simd")
++        self.check("A5-flood", lines, [rej(5, 71, "lidar", "SHORT", 0, 1)] * 4096, 5000)
++
++    def test_end(self):
++        rc, lines = live("A5-end", scn(V4), ["59 lidar 81 1", "60 lidar 81 3", "end lidar 81 2", "end log 81 0"])
++        self.check("A5-end", lines, [rej(59, 81, "lidar", "SHORT", 0, 1)], 1)
++
++    def test_summary(self):
++        rc, lines = live("A5-summary", scn(V4), ["0 lidar 91 1"], cap=0)
++        self.check("A5-summary no buffer", lines, [], 1)
++        s = [l for l in lines if l.startswith("SUMMARY ")]
++        want = ("SUMMARY ticks=60 trace=61 accept=0 writer=0 stall=0 log=0 fault=1 contact=none max_lateness_ns=0 "
++                "reject_total=1 lost=0 complete=1")
++        self.assertEqual(s, [want], "A5-summary: %r, expected %r" % (s, want))
++        near = dict(V4, name="a5-contact", person_x_mm=1500, person_appear_tick=0, ticks_total=200)
++        script = ["0 open"] + ["%d %s" % (k, cmd(92, 12, k + 1, v=2000)) for k in range(0, 200, 5)]
++        rc, lines = live("A5-summary contact", scn(near), script)
++        c = [l for l in lines if l.startswith("CONTACT ")]
++        s = [l for l in lines if l.startswith("SUMMARY ")]
++        self.assertTrue(len(c) == 1 and len(s) == 1 and re.fullmatch(
++            r"SUMMARY ticks=\d+ trace=\d+ accept=\d+ writer=1 stall=0 log=0 fault=1 contact=%s max_lateness_ns=0 "
++            r"reject_total=0 lost=0 complete=1" % c[0].split(" ")[1], s[0]),
++            "A5-summary contact: %r %r" % (c, s))
++
++    def test_replays(self):
++        f = scn(V4)
++        log = write("a5-empty.log", "")
++        for mode, has in (("replay-new", True), ("replay", False)):
++            r = subprocess.run([exe("A5-replay", "sim_host"), mode, f, log], capture_output=True, text=True, timeout=60)
++            lines = r.stdout.splitlines()
++            s = [l for l in lines if l.startswith("SUMMARY ")]
++            self.assertTrue(r.returncode == 0 and not rejects(lines) and len(s) == 1
++                            and (" max_lateness_ns=0 reject_total=0 lost=0 " in s[0]) == has
++                            and ("reject_total" in s[0]) == has,
++                            "A5-replay: sim_host %s rc %d, %r" % (mode, r.returncode, s))
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/tests/host/test_t11b_simd_source.py b/tests/host/test_t11b_simd_source.py
+new file mode 100644
+index 0000000..edbf337
+--- /dev/null
++++ b/tests/host/test_t11b_simd_source.py
+@@ -0,0 +1,159 @@
++"""T-11b step 4's source checks (docs/evidence/T-11b/plan.md sections 4 and 6, "Source"; R374 item 2): simd's REJECT
++wrappers and the core's REJECT functions, read as text (target/sim/simd.c cannot be built on the host).
++S-tables: every resource-manager table assignment in simd.c equals its text at BEFORE (git show), but the four that now
++set the wrappers (the motor's and the log's write, the lidar's and the scan's read). S-wrappers: each wrapper calls its
++handler once and then its note (sim_reject_note_motor with the rejected count taken before the call; sim_reject_note_log
++and sim_reject_note_read with the handler's status, the read's device SIM_DEV_LIDAR or SIM_DEV_SCAN), and nothing else
++but the size macro. S-noio: the wrappers do no I/O (tests/host/test_simd_source.py's IO_CALL, the HANDLERS rule).
++S-handlers: every function simd.c had at BEFORE but main has the same text now (stricter than test_simd_source.py), and
++main's lines are BEFORE's with the four table lines replaced and lines added only. S-buffer: main allocates
++SIM_REJECT_CAP records and hands them in with sim_reject_buffer after sim_new_form. S-wallfree: the core's REJECT
++functions have no wall-time token (test_simd_source.py's WALL_TOKEN). Each failure message starts with its tag."""
++import difflib
++import os
++import re
++import subprocess
++import sys
++import unittest
++
++sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
++import test_simd_source as T  # noqa: E402
++
++REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
++SIMD = os.path.join(REPO, "target", "sim", "simd.c")
++CORE = os.path.join(REPO, "target", "include", "sim_core.h")
++BEFORE = "481be7ff81b5712f45710280608a606246419a49"   # the commit T-11b's card started from (R375's triage)
++WRAPPED = {("motor", "write"): "motor_write_rec", ("lidar", "read"): "lidar_read_rec",
++           ("log", "write"): "log_write_rec", ("scan", "read"): "scan_read_rec"}
++NOTES = {"motor_write_rec": ("motor_write", "sim_reject_note_motor"),
++         "log_write_rec": ("log_write", "sim_reject_note_log"),
++         "lidar_read_rec": ("lidar_read", "sim_reject_note_read"),
++         "scan_read_rec": ("scan_read", "sim_reject_note_read")}
++CORE_FUNCS = ("sim_reject_buffer", "sim_rule_reject_note", "sim_reject_bytes", "sim_reject_note_motor",
++              "sim_reject_note_log", "sim_reject_note_read", "sim_reject_device_name", "sim_reject_reason_name",
++              "sim_print_rejects")
++TABLE = re.compile(r"(?m)^\s*(\w+)_io_funcs\.(\w+) = (\w+);")
++
++
++def old_simd():
++    env = {"PATH": "/usr/bin:/bin", "HOME": os.environ.get("HOME", "/")}
++    r = subprocess.run(["git", "-C", REPO, "show", BEFORE + ":target/sim/simd.c"], capture_output=True, text=True,
++                       env=env, timeout=60, stdin=subprocess.DEVNULL)
++    if r.returncode != 0:
++        raise AssertionError("S-git: git show %s:target/sim/simd.c exit %d" % (BEFORE[:7], r.returncode))
++    return r.stdout
++
++
++def table_problems(old, new):
++    o = {(a, b): c for a, b, c in TABLE.findall(T.strip(old))}
++    n = {(a, b): c for a, b, c in TABLE.findall(T.strip(new))}
++    want = dict(o)
++    want.update(WRAPPED)
++    return ["S-tables: %s_io_funcs.%s = %s, expected %s" % (k[0], k[1], n.get(k), want.get(k))
++            for k in sorted(set(o) | set(n)) if n.get(k) != want.get(k)]
++
++
++def wrapper_problems(new):
++    fns, p = T.functions(T.strip(new)), []
++    for w, (handler, note) in sorted(NOTES.items()):
++        body = fns.get(w)
++        if body is None:
++            p.append("S-wrappers: no %s" % w)
++            continue
++        calls = [c for c in re.findall(r"\b(\w+)\s*\(", body) if c not in T.C_KEYWORDS]
++        size = "_IO_WRITE_GET_NBYTES" if w.endswith("write_rec") else "_IO_READ_GET_NBYTES"
++        if sorted(calls) != sorted([size, handler, note]):
++            p.append("S-wrappers: %s calls %s, expected %s" % (w, calls, [size, handler, note]))
++        h = re.search(r"\b%s\s*\(" % handler, body)
++        n = re.search(r"\b%s\s*\(([^;]*)\);" % note, body)
++        if h is None or n is None or n.start() < h.start():
++            p.append("S-wrappers: %s does not call %s and then %s" % (w, handler, note))
++            continue
++        args = [a.strip() for a in n.group(1).split(",")]
++        if w == "motor_write_rec":
++            before = re.search(r"uint64_t (\w+) = S\.st\.rejected;", body)
++            ok = before is not None and before.start() < h.start() and args[:2] == ["&S", before.group(1)]
++        elif w == "log_write_rec":
++            ok = args[:2] == ["&S", "status"]
++        else:
++            ok = args[:3] == ["&S", "SIM_DEV_LIDAR" if w == "lidar_read_rec" else "SIM_DEV_SCAN", "status"]
++        if not ok or "(int32_t)ctp->info.pid" not in args or not re.search(r"\bstatus = %s\(ctp, msg, ocb\);" % handler,
++                                                                            body):
++            p.append("S-wrappers: %s's note has the arguments %s" % (w, args))
++        if T.IO_CALL.search(body):
++            p.append("S-noio: I/O in %s" % w)
++    return p
++
++
++def handler_problems(old, new):
++    o, n, p = T.functions(old), T.functions(new), []
++    for name in sorted(o):
++        if name != "main" and n.get(name) != o[name]:
++            p.append("S-handlers: %s differs from its text at %s" % (name, BEFORE[:7]))
++    old_main = [l for l in o.get("main", "").split("\n") if not TABLE.match(l) or tuple(TABLE.match(l).groups()[:2])
++                not in WRAPPED]
++    new_main = [l for l in n.get("main", "").split("\n") if not TABLE.match(l) or tuple(TABLE.match(l).groups()[:2])
++                not in WRAPPED]
++    for op in difflib.SequenceMatcher(None, old_main, new_main, autojunk=False).get_opcodes():
++        if op[0] in ("replace", "delete"):
++            p.append("S-handlers: main's line %r changed" % old_main[op[1]])
++    return p
++
++
++def buffer_problems(new):
++    main = T.functions(T.strip(new)).get("main", "")
++    p = []
++    a = re.search(r"\b(\w+) = calloc\(SIM_REJECT_CAP, sizeof \*\1\);", main)
++    nf = main.find("sim_new_form(&S, cyc);")
++    h = re.search(r"sim_reject_buffer\(&S, (\w+), SIM_REJECT_CAP\);", main)
++    if a is None or h is None or h.group(1) != a.group(1) or not (a.start() < nf < h.start()):
++        p.append("S-buffer: main does not allocate SIM_REJECT_CAP records and hand them in after sim_new_form")
++    return p
++
++
++def wall_problems(core):
++    defs, p = T.definitions(T.strip(core)), []
++    for name in CORE_FUNCS:
++        if name not in defs:
++            p.append("S-wallfree: no %s" % name)
++            continue
++        for where, text in (("parameters", defs[name][0]), ("body", defs[name][1])):
++            m = T.WALL_TOKEN.search(text)
++            if m:
++                p.append("S-wallfree: %s has wall time in its %s: %r" % (name, where, m.group(0)))
++    return p
++
++
++class TestRejectSource(unittest.TestCase):
++    longMessage = False
++
++    @classmethod
++    def setUpClass(cls):
++        with open(SIMD, encoding="utf-8") as f:
++            cls.new = f.read()
++        with open(CORE, encoding="utf-8") as f:
++            cls.core = f.read()
++
++    def test_tables(self):
++        p = table_problems(old_simd(), self.new)
++        self.assertEqual(p, [], "; ".join(p))
++
++    def test_wrappers(self):
++        p = wrapper_problems(self.new)
++        self.assertEqual(p, [], "; ".join(p))
++
++    def test_handlers(self):
++        p = handler_problems(old_simd(), self.new)
++        self.assertEqual(p, [], "; ".join(p))
++
++    def test_buffer(self):
++        p = buffer_problems(self.new)
++        self.assertEqual(p, [], "; ".join(p))
++
++    def test_wall_free(self):
++        p = wall_problems(self.core)
++        self.assertEqual(p, [], "; ".join(p))
++
++
++if __name__ == "__main__":
++    unittest.main()

@@ -1,0 +1,15 @@
+host_start=2026-12-07T17:57:05Z host_end=2026-12-07T18:11:34Z hero_end=2026-12-07T18:11:42Z
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+target/include/sim_core.h: OK
+target/sim/simd.c: OK
+tests/host/sim_model.py: OK
+tests/host/t11b_host.c: OK
+tests/host/test_t07_form.py: OK
+tests/host/test_t11_simd_source.py: OK
+tests/host/test_t11b_allow.py: OK
+tests/host/test_t11b_unchanged.py: OK
+tests/host/test_t11b_reject.py: OK
+tests/host/test_t11b_simd_source.py: OK
+check rc=0
+r305: kernel log lines 464, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0

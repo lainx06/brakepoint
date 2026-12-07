@@ -1,0 +1,46 @@
+suite run ql2-trial2: host_start=2026-12-07T17:57:05Z host_end=2026-12-07T18:11:34Z hero_end=2026-12-07T18:11:42Z
+  r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+  make on PATH first: /usr/bin/make
+  check rc=0
+  r305: kernel log lines 464, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0
+  hash list: 10 files OK, 0 not
+  host: Ran 1868 tests in 862.910s
+  host: OK
+  host: host-test: PASS (1868 tests, 0 skipped)
+  host: Ran 74 tests in 21.818s
+  host: OK
+  host: host-test (docs/evidence/P-01/tools): PASS (74 tests, 0 skipped)
+  host: Ran 35 tests in 13.032s
+  host: OK
+  host: host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+  host: Ran 31 tests in 16.147s
+  host: OK
+  host: host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+  host: Ran 39 tests in 0.006s
+  host: OK
+  host: host-test (docs/evidence/S-02/tools): PASS (39 tests, 0 skipped)
+  host: Ran 62 tests in 3.675s
+  host: OK
+  host: host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+  host: Ran 3 tests in 0.233s
+  host: OK
+  host: host-test (docs/evidence/T-01f/tools): PASS (3 tests, 0 skipped)
+  host: Ran 42 tests in 3.564s
+  host: OK
+  host: host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+  host: Ran 7 tests in 1.821s
+  host: OK
+  host: host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+  host: Ran 4 tests in 0.436s
+  host: OK
+  host: host-test (docs/evidence/T-04f/tools): PASS (4 tests, 0 skipped)
+  host: host-test exit=0
+  host: result lines ending FAIL or ERROR: 0
+  hero: hero-test: nodejs v18.19.1
+  hero: hero-test: PASS (56 tests, 0 skipped)
+  hero: hero-test exit=0
+  65f5860b62c1346acb9791d03d3e4dcca105310d9df92dfa47224e6cfe781413  suite-ql2-trial2-host.txt  absolute-path lines 0, login-name words 0
+  dfc4c3bba6f0114e518f21b1e0947725c1bb06a5b5dbfa83ce306002dbe9bae9  suite-ql2-trial2-hero.txt  absolute-path lines 0, login-name words 0
+  7f0332634a81281eb20637b8cb5ebbc44953ab12f2bc2e7cb856aeccf1509f09  suite-ql2-trial2-times.txt  absolute-path lines 0, login-name words 0
+  e62cca0c24268e7cbb7cb7ec1435c8cd2cc9bf59f262f2e25bd1066f53bcaca5  ql2-trial2-files.sha256  absolute-path lines 0, login-name words 0
+SUITE=PASS

@@ -1,0 +1,23 @@
+T-11b record docs/evidence/T-11b/step4/make-wip.txt, 2026-12-07T18:14:07Z
+HEAD bf83b45353f67f9da666889db57ded499d36d9e9 branch plant-2d
+$ git status --porcelain -- (the inputs)
+?? docs/evidence/T-11b/step4/make_wip.sh
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+6102f7455d4bde1ac35164ffa45db3063c9a0657e794102081fd878cae4e0fc4  docs/evidence/T-11b/step4/make_wip.sh
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ bash --norc docs/evidence/T-11b/step4/make_wip.sh
+same  target/include/sim_core.h
+same  target/sim/simd.c
+same  tests/host/sim_model.py
+same  tests/host/t11b_host.c
+same  tests/host/test_t07_form.py
+same  tests/host/test_t11_simd_source.py
+same  tests/host/test_t11b_allow.py
+same  tests/host/test_t11b_unchanged.py
+same  tests/host/test_t11b_reject.py
+same  tests/host/test_t11b_simd_source.py
+wip.patch sha256 6e10137138a73ff3af8ac85341448be3ebcc257d92341a9db912b1d999f34e82, 1078 lines
+WIP=SAME
+exit=0

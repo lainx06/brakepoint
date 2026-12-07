@@ -1,0 +1,78 @@
+suite run ql2-trial: host_start=2026-12-07T17:37:06Z host_end=2026-12-07T17:49:51Z hero_end=2026-12-07T17:49:59Z
+  r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+  make on PATH first: /usr/bin/make
+  check rc=0
+  r305: kernel log lines 462, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0
+  hash list: 3 files OK, 0 not
+  host: Ran 1853 tests in 813.021s
+  host: FAILED (failures=59)
+  host: host-test: FAIL (59 failures, 0 errors)
+  host: host-test exit=2
+  host: result lines ending FAIL or ERROR: 59
+      test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='f0.scn') ... FAIL
+      test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='f1.scn') ... FAIL
+      test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='f2.scn') ... FAIL
+      test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='f3.scn') ... FAIL
+      test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='f4.scn') ... FAIL
+      test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='f5.scn') ... FAIL
+      test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='l1.scn') ... FAIL
+      test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='l2.scn') ... FAIL
+      test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='l3.scn') ... FAIL
+      test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='s1.scn') ... FAIL
+      test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='s2-early.scn') ... FAIL
+      test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='s2.scn') ... FAIL
+      test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='s3.scn') ... FAIL
+      test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='s4.scn') ... FAIL
+      test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='s5.scn') ... FAIL
+      test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='s6.scn') ... FAIL
+      test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='t-motor.scn') ... FAIL
+      test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand0') ... FAIL
+      test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand1') ... FAIL
+      test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand2') ... FAIL
+      test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand3') ... FAIL
+      test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand4') ... FAIL
+      test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand5') ... FAIL
+      test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand6') ... FAIL
+      test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand7') ... FAIL
+      test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand8') ... FAIL
+      test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand9') ... FAIL
+      test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand10') ... FAIL
+      test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand11') ... FAIL
+      test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand12') ... FAIL
+      test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand13') ... FAIL
+      test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand14') ... FAIL
+      test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand15') ... FAIL
+      test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand16') ... FAIL
+      test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand17') ... FAIL
+      test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand18') ... FAIL
+      test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand19') ... FAIL
+      test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand20') ... FAIL
+      test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand21') ... FAIL
+      test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand22') ... FAIL
+      test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand23') ... FAIL
+      test_without_the_new_lines_it_is_the_committed_form (test_t07_form.TestReplayNew.test_without_the_new_lines_it_is_the_committed_form) (case='rand24') ... FAIL
+    test_v3_scan_attach (test_t11_simd_source.TestT11SimdSource.test_v3_scan_attach) ... FAIL
+    test_age_drop (test_t11b_allow.TestNamed.test_age_drop) ... FAIL
+    test_beyond (test_t11b_allow.TestNamed.test_beyond) ... FAIL
+    test_delay_100 (test_t11b_allow.TestNamed.test_delay_100) ... FAIL
+    test_delay_zero (test_t11b_allow.TestNamed.test_delay_zero) ... FAIL
+    test_f5 (test_t11b_allow.TestNamed.test_f5) ... FAIL
+    test_f6 (test_t11b_allow.TestNamed.test_f6) ... FAIL
+    test_monotone_cut (test_t11b_allow.TestNamed.test_monotone_cut) ... FAIL
+    test_status (test_t11b_allow.TestNamed.test_status) ... FAIL
+    test_unused (test_t11b_allow.TestNamed.test_unused) ... FAIL
+    test_seeded_runs (test_t11b_allow.TestRuns.test_seeded_runs) ... FAIL
+    test_committed_files (test_t11b_unchanged.TestUnchanged.test_committed_files) ... FAIL
+    test_log_cases (test_t11b_unchanged.TestUnchanged.test_log_cases) ... FAIL
+    test_random_cases (test_t11b_unchanged.TestUnchanged.test_random_cases) ... FAIL
+    test_1d_seeds (test_t17_sections.TestSections.test_1d_seeds) ... FAIL
+    test_2d_seeds (test_t17_sections.TestSections.test_2d_seeds) ... FAIL
+    test_fixtures (test_t17_sections.TestSections.test_fixtures) ... FAIL
+  hero: hero-test: nodejs v18.19.1
+  hero: hero-test: PASS (56 tests, 0 skipped)
+  hero: hero-test exit=0
+  fae3eb72b05cb74b448c2bba6529bb0bddcd98b2878bb1843c298190ab2da382  suite-ql2-trial-host.txt  absolute-path lines 69, login-name words 69
+  9dad146d6af59c063edae442f28eed173d4b0830c75baaf8e9728e889e944c21  suite-ql2-trial-hero.txt  absolute-path lines 0, login-name words 0
+  bb882c14125594a4d941e4a5dbf5e0bfca141a9e5cb707490c1c001e61ca3218  suite-ql2-trial-times.txt  absolute-path lines 0, login-name words 0
+  5a270c0b32742a1ad01de1261480662d00e32c1b58b18cffdf1be6a775e55ccc  ql2-trial-files.sha256  absolute-path lines 0, login-name words 0
+SUITE=FAIL

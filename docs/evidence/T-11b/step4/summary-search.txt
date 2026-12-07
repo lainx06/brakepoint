@@ -1,0 +1,35 @@
+T-11b record docs/evidence/T-11b/step4/summary-search.txt, 2026-12-07T18:20:42Z
+HEAD bf83b45353f67f9da666889db57ded499d36d9e9 branch plant-2d
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ git grep -c -e max_lateness_ns -e reject_total -- *.py *.c *.h *.sh *.js *.mjs
+checker/check.py:1
+checker/report.py:1
+docs/evidence/S-01/scratch-copies/s01-1b.py:4
+docs/evidence/S-01/scripts/timing_records.py:5
+docs/evidence/S-02/q2/trial_gen.py:1
+docs/evidence/T-07/readout.py:2
+docs/evidence/T-07b/e3/readout.py:1
+docs/evidence/T-07b/e3/readout_tries.py:1
+docs/evidence/T-07b/e3/run/rowlines.py:1
+docs/evidence/T-07b/stop3/readout.py:1
+docs/evidence/T-07b/stop3/readout_tries.py:2
+docs/evidence/T-11/readout.py:3
+docs/evidence/T-11/readout_tries.py:2
+docs/evidence/T-15/identity.py:1
+docs/evidence/T-15/listing.py:2
+docs/evidence/T-16/c_trial.py:2
+docs/evidence/T-16/identity.py:6
+host/a6_check.py:7
+target/include/lab_judge.h:1
+target/include/sim_core.h:8
+target/include/sim_trace_read.h:1
+tests/host/sim_model.py:3
+tests/host/test_a6_sim.py:8
+tests/host/test_sim_core.py:2
+tests/host/test_t11b_allow.py:2
+tests/host/test_t17_replay.py:1
+tests/host/test_t17_sections.py:1
+exit=0
