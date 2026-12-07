@@ -1,0 +1,9 @@
+build-t11b: 1. clone-ref at 9e61a3c92cbf
+build-t11b: 2. make target, make image PROFILE=lab (clone-ref)
+build-t11b: 2b. the staged policy is target/secpol/lab-policy.txt at the commit, ending with T-11's part
+build-t11b: 3. the unchanged-image trial
+build-t11b: trial=SAME (listing same, image lines ok, files same, build.date ok, build files same, shadow ok)
+build-t11b: trial=SAME
+build-t11b: 4. image t11b
+build-t11b: done: trial=SAME; record ~/t11b-scratch/step5/records/build-t11b.txt sha256 f61e8a2b9569100e3dcc1d8e8fcb127694ae11f90b6797cb07d6b708cfee1f17
+exit=0

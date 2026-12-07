@@ -1,0 +1,18 @@
+block-t11b: HEAD 9e61a3c
+t11b-run: t11b: free disk under ~/t11b-scratch/step5: 767 GiB; memory available: 18 GiB
+t11b-run: t11b: the reference matrix run's QEMU line (docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z/commands.txt line 3) against this run's, word diff (R223):
+diff --git a/ref-qemu.txt b/qemu-line.txt
+index 99365c4..0d15853 100644
+--- a/ref-qemu.txt
++++ b/qemu-line.txt
+@@ -1 +1 @@
+qemu: timeout --kill-after=10 [-1200-]{+3600+} /usr/bin/qemu-system-x86_64 -smp 2 -m 1G -accel tcg -cpu max -drive [-file=build/run/matrix-reference-20261119T175128Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on-]{+file=~/t11b-scratch/runs/t11b-20261207T205333Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on+} -kernel [-build/run/matrix-reference-20261119T175128Z/image/output/ifs.bin-]{+~/t11b-scratch/runs/t11b-20261207T205333Z/image/output/ifs.bin+} -nic none -no-reboot -pidfile [-build/run/matrix-reference-20261119T175128Z/qemu.pid-]{+~/t11b-scratch/runs/t11b-20261207T205333Z/qemu.pid+} -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial [-file:build/run/matrix-reference-20261119T175128Z/serial.log-]{+file:~/t11b-scratch/runs/t11b-20261207T205333Z/serial.log+} -monitor [-unix:build/run/matrix-reference-20261119T175128Z/mon.sock\,server\,nowait-]{+unix:~/t11b-scratch/runs/t11b-20261207T205333Z/mon.sock\,server\,nowait+}
+t11b-run: t11b: running QEMU (timeout 3600 s); run folder ~/t11b-scratch/runs/t11b-20261207T205333Z
+t11b-run: t11b: qemu_rc=0 stop_how=guest serial_sha256=c42fcabfce0822ef4f8fc9b0b98b0bf28e25876c4801d609051eec40168a3c65 serial_bytes=9346962 done_lines=1 
+t11b-run: t11b: run folder ~/t11b-scratch/runs/t11b-20261207T205333Z
+t11b-run: t11b: the readout comes after the block, in the builder's sandbox, from this run folder's serial.log and run.txt
+== block-t11b summary: t11b-run 1:t11b exit=0
+== block-t11b end
+execguard: PASS (execs checked: 508; pinned QEMU programs traced (locks/host-tools.lock): 2; QEMU-named programs kept traced (not the pinned binary): 0; signals passed on to QEMU programs: 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+run-block: block exit=0
+run-block: run-time check: PASS (execs checked: 508; pinned QEMU programs traced (locks/host-tools.lock): 2; QEMU-named programs kept traced (not the pinned binary): 0; signals passed on to QEMU programs: 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)

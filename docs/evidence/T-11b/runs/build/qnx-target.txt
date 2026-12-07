@@ -1,0 +1,116 @@
+git_env_removed=none
+QCC target/hello/hello.c -> build/target/x86_64/hello
+QCC target/features/fc_disconnect.c -> build/target/x86_64/fc_disconnect
+QCC target/features/fc_msgpass.c -> build/target/x86_64/fc_msgpass
+QCC target/features/fc_prio.c -> build/target/x86_64/fc_prio
+QCC target/features/fc_procdeath.c -> build/target/x86_64/fc_procdeath
+QCC target/features/fc_resmgr.c -> build/target/x86_64/fc_resmgr
+QCC target/features/fc_secpol.c -> build/target/x86_64/fc_secpol
+QCC target/features/fc_sigstop.c -> build/target/x86_64/fc_sigstop
+QCC target/features/fc_timer.c -> build/target/x86_64/fc_timer
+QCC target/features/fc_trace.c -> build/target/x86_64/fc_trace
+QCC target/sim/simd.c -> build/target/x86_64/simd
+QCC target/tests/contract_probe.c -> build/target/x86_64/contract_probe
+QCC target/tests/lab_test.c -> build/target/x86_64/lab_test
+QCC target/tests/log_client.c -> build/target/x86_64/log_client
+QCC target/tests/mono_ns.c -> build/target/x86_64/mono_ns
+QCC target/tests/prio_break.c -> build/target/x86_64/prio_break
+QCC target/tests/reject_probe.c -> build/target/x86_64/reject_probe
+QCC target/tests/sim_client.c -> build/target/x86_64/sim_client
+QCC target/tests/sim_test.c -> build/target/x86_64/sim_test
+QCC target/tests/steer_probe.c -> build/target/x86_64/steer_probe
+QCC target/runner/ham_launch.c -> build/target/x86_64/ham_launch
+QCC target/runner/ham_setup.c -> build/target/x86_64/ham_setup
+QCC target/runner/hog.c -> build/target/x86_64/hog
+QCC target/runner/runner.c -> build/target/x86_64/runner
+QCC target/controllers/boundary_probe.c -> build/target/x86_64/boundary_probe
+QCC target/controllers/buggy-fast.c -> build/target/x86_64/buggy-fast
+QCC target/controllers/forking_controller.c -> build/target/x86_64/forking_controller
+QCC target/controllers/logblock.c -> build/target/x86_64/logblock
+QCC target/controllers/plain.c -> build/target/x86_64/plain
+QCC target/controllers/reference.c -> build/target/x86_64/reference
+QCC target/controllers/unapproved_client.c -> build/target/x86_64/unapproved_client
+built 31 program(s) from target; stamp:
+mutant=none
+git_commit=9e61a3c92cbf2cd74656e04a694332341571aeb8
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=none
+src_blob_files=92
+src_blob_mismatches=0
+make_path=<QNX_HOST>/usr/bin/make
+make_sha256=d22477d66ddbf53afb69a65f1a4fb3c02b34fa8d54ab170a1a2e3453a7f7f45e
+make_version=4.4.1
+make_source=sdp com.qnx.qnx800.host.linux.x86_64.build.thirdparty 0.0.1.00282T202404151301L
+git_path=/usr/bin/git
+git_sha256=2aec6b5c6b431d8d8dee3ef02158dc01547392f57c6255a27c6d77ecacd2308a
+git_version=git version 2.43.0
+qnx_host=~/qnx800/host/linux/x86_64
+qcc_path=<QNX_HOST>/usr/bin/qcc
+qcc_sha256=97beb779f03034da4f829111569cfb5e1953942896690a5f9174798967d9fc33
+qcc_package=com.qnx.qnx800.host.linux.x86_64.qcc 8.0.0.00121T202510081309L
+elf_check boundary_probe ok
+elf_check buggy-fast ok
+elf_check contract_probe ok
+elf_check fc_disconnect ok
+elf_check fc_msgpass ok
+elf_check fc_prio ok
+elf_check fc_procdeath ok
+elf_check fc_resmgr ok
+elf_check fc_secpol ok
+elf_check fc_sigstop ok
+elf_check fc_timer ok
+elf_check fc_trace ok
+elf_check forking_controller ok
+elf_check ham_launch ok
+elf_check ham_setup ok
+elf_check hello ok
+elf_check hog ok
+elf_check lab_test ok
+elf_check log_client ok
+elf_check logblock ok
+elf_check mono_ns ok
+elf_check plain ok
+elf_check prio_break ok
+elf_check reference ok
+elf_check reject_probe ok
+elf_check runner ok
+elf_check sim_client ok
+elf_check sim_test ok
+elf_check simd ok
+elf_check steer_probe ok
+elf_check unapproved_client ok
+program_sha256 480319bea8cbdc6e09f3bf2523881085003d030a50a37e688c5654d7e7b0c319 boundary_probe
+program_sha256 c884bf06e4e95a456857bcc8ea3709e722de36dcf1d562ce711c83a540833e95 buggy-fast
+program_sha256 cf414ae345b6671948a4b1f11811fd3d0d14d33ea1417a2fee7a08d517a5f7b5 contract_probe
+program_sha256 6767f28fcd9c64f1ae1697f7d039198990c1f318bb629b6907f1c367fe204da4 fc_disconnect
+program_sha256 6f85190dbda0e0aa9f9732904a5732f6d979e60bdd471867e2efced3fc3747c9 fc_msgpass
+program_sha256 3fc7cbddc0a37ee3e6dc67e3bc01b312dba9db3415e36dc4dba39a38b17545e1 fc_prio
+program_sha256 e49a7fff5ccea24c6d90a7b09fa8556a8da61ed6d0eb0b84f99e085dc4672d69 fc_procdeath
+program_sha256 340a63a300219aaa0b881bc47e1ecda04b4797706bba88814aa7af7451c4d8e1 fc_resmgr
+program_sha256 ed35086edc5fd60d4c4e8e81c00bb0caccc35bc835e3fa184d6a2c20536b5b96 fc_secpol
+program_sha256 80473421c43e9517f77635c4ede06eaa8efa86faed86a94a3671e8678e36aa4f fc_sigstop
+program_sha256 e2eb695c59c8ad4acfa2b00dcc0517b84b79b4c2c7544879fc84d552015217a3 fc_timer
+program_sha256 aeb3701dace71eab31803b301b7e83ad8be354df85afae19041908cf86a1debc fc_trace
+program_sha256 cb43adedf6c4d5bc093a8e91634df281e0d191a2e8122427c2ef1fd72bf836da forking_controller
+program_sha256 b0372c57a97014534704f8898ad5afb120ec40dca16f7d5ee0f727e7b25b96da ham_launch
+program_sha256 240f720d03d35affdb967ea44f589cf2b9147d6de2aebe56182ea88c025e48dc ham_setup
+program_sha256 69acb4522b21c0feb6baeae0ca1729393a0177667d4edc27d12bcbd7271a5450 hello
+program_sha256 3469fa6fcaeefbdfa053662b060536c00e6c82e9b1f9fd9699ff6017f794707b hog
+program_sha256 32e5fa27e7a15a09b27353d8d0fb27f788664153358a7c2aac6d738bf36ee076 lab_test
+program_sha256 a9fcfb6199236aebfaaade310fedf9f8460745bd8ed45b271b266ca7b227884b log_client
+program_sha256 b5bf9e5c9ae53249437d66df37dacf06fbeea6ab0f8efa4057c96e571bc99db0 logblock
+program_sha256 4a480b82d63d2ae575bf8dc4d6359e815f5891e5cc6cd932abfdccafa4923d73 mono_ns
+program_sha256 75f1767601bdb821c25fcd120ac10e76da4610874b4cb60beca545952fded5bb plain
+program_sha256 20c8dba813ea8dbf59c09acf58ca67ca46d6df1d82479c2e446090f4a8fa2fb7 prio_break
+program_sha256 13b2f09c7f3d0a6e447da14822559b27daf23982544455a899f6b43e298751c3 reference
+program_sha256 7f65f7fa1fe4e86b7446481359d83d2951975553f6a196aa0719b9511e057d5b reject_probe
+program_sha256 3065f01ef38a4624e44ee0b1dd2a411bceebd9bbb2e1993b1dffadc71a197981 runner
+program_sha256 65167fe228dc1846d1390a14ea41c1577429504651089253615d6f0f7e2913a4 sim_client
+program_sha256 ef36aa18dc162d457010cab5798271936c8813b6bc8264f39801ed08419010c3 sim_test
+program_sha256 743881ea23dca48b66660678c8527f7820b364d026308cc35240b4fe7d9c85d9 simd
+program_sha256 b9614c768ffd39898767d7a16c81108d9b48062e96e71ea3802494706b5639c9 steer_probe
+program_sha256 9edcd60b1501a04456ff41f621a99f3312b2063af17478e82b6cb86d8cda2d23 unapproved_client
+elf_check_programs=31
+elf_check_failures=0
+exit=0

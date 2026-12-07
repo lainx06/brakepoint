@@ -1,0 +1,21 @@
+suite run s6stop: host_start=2026-12-07T21:53:11Z host_end=2026-12-07T22:06:56Z hero_end=2026-12-07T22:07:04Z
+  r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+  make on PATH first: /usr/bin/make
+  check rc=0
+  r305: kernel log lines 475, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0
+  hash list: 26 files OK, 0 not
+  host: Ran 1876 tests in 824.436s
+  host: FAILED (failures=2)
+  host: host-test: FAIL (2 failures, 0 errors)
+  host: host-test exit=2
+  host: result lines ending FAIL or ERROR: 2
+    test_g3_committed_files_as_before (test_t11b_grammar.TestCommitted.test_g3_committed_files_as_before) ... FAIL
+    test_committed_files (test_t11b_unchanged.TestUnchanged.test_committed_files) ... FAIL
+  hero: hero-test: nodejs v18.19.1
+  hero: hero-test: PASS (56 tests, 0 skipped)
+  hero: hero-test exit=0
+  e3299386343e50953d9a7fca8efc733fb1f5c532b95dd6369c3277d6729a8af5  suite-s6stop-host.txt  absolute-path lines 2, login-name words 2
+  f3131ee6ae7ef15ba9fb33c4a120bd9cc7f22caec989c57a50e6e0771e792a55  suite-s6stop-hero.txt  absolute-path lines 0, login-name words 0
+  862b94cb03c9287196847decb33743fbac7fe8541064f41bcec59b1a858678b6  suite-s6stop-times.txt  absolute-path lines 0, login-name words 0
+  b4f343f624a91d4bcb135f2e7f0da09b70132d41e702d27a3bb943724e9a3cf0  s6stop-files.sha256  absolute-path lines 0, login-name words 0
+SUITE=FAIL

@@ -1,0 +1,23 @@
+T-11b record docs/evidence/T-11b/readout/copy-check.txt, 2026-12-07T21:35:26Z
+HEAD 9e61a3c92cbf2cd74656e04a694332341571aeb8 branch plant-2d
+$ git status --porcelain -- (the inputs)
+?? docs/evidence/T-11b/copy_runs.py
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+bb1929e39306090f6a8486c8f7038291a1a04536d2eb4746a795e8a0c955ef56  docs/evidence/T-11b/copy_runs.py
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ python3 -I -B docs/evidence/T-11b/copy_runs.py --check
+ok runs/t11b-20261207T205333Z/run.txt sha256 70af00b9a70081ba6bc5f8ee6020bfd89c6a39fe37341e4bc74ad87840822e7f: the copy on disk is the one made again
+ok runs/t11b-20261207T205333Z/qemu-line.txt sha256 dd2715d8a5f4224cb7ac1f1b118063ba2aec1902409e5936b6c6357d8dbe4512: the copy on disk is the one made again
+ok runs/t11b-20261207T205333Z/ref-qemu.txt sha256 ff9156df9670ab14b18f4f15e7431d9def7f91d40e1c44b872603d2d2a633877: the copy on disk is the one made again
+ok runs/t11b-20261207T205333Z/qemu-word-diff.txt sha256 69f565b3a13af16ffabe1e504594b097337a35d1cf3c0901f7207f1ec1b1bf4c: the copy on disk is the one made again
+ok runs/t11b-20261207T205333Z/serial-excerpt.txt sha256 174a86cfd8223da75a02459866bbdb8e4230878cb51debd0b12f3063670cfa6b: the copy on disk is the one made again
+ok runs/build/build-t11b.txt sha256 f61e8a2b9569100e3dcc1d8e8fcb127694ae11f90b6797cb07d6b708cfee1f17: the copy on disk is the one made again
+ok runs/build/clone-ref-deploy-manifest.txt sha256 d40522369b131cd106ec01e1380f8f0431b02ac75ffd94c108484e827dc40a8f: the copy on disk is the one made again
+ok runs/build/qnx-target.txt sha256 197d0e6c3e8948b389572f7de78a23b2aafff37281f84fcdb53cff42dc90bc78: the copy on disk is the one made again
+ok runs/build/build-t11b-console.txt sha256 dd7910d440636a138f5c395dc2a6fe0e7eacfefff8e7c596cf7654c260680fec: the copy on disk is the one made again
+ok runs/run-block/24d2dcb3b5467547b7210dd6336b31439c66a2889223195b191a59f88b87cd75-20261207T205333Z.log sha256 b4205d6c7225a63b23c73e7a074435fedf27622377993948b4e11347c1b24df2: the copy on disk is the one made again
+ok runs/run-block/24d2dcb3b5467547b7210dd6336b31439c66a2889223195b191a59f88b87cd75-20261207T205333Z-guard.txt sha256 7a41f51ba6bf0d69a4c4ecc32aa45dc7646dac5b952440de51cc1f3910df7e0f: the copy on disk is the one made again
+copy_check=PASS (11 files)
+exit=0

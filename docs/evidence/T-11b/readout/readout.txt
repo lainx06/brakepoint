@@ -1,0 +1,189 @@
+T-11b record docs/evidence/T-11b/readout/readout.txt, 2026-12-07T21:35:26Z
+HEAD 9e61a3c92cbf2cd74656e04a694332341571aeb8 branch plant-2d
+$ git status --porcelain -- (the inputs)
+?? docs/evidence/T-11b/readout.py
+?? docs/evidence/T-11b/runs/build/qnx-target.txt
+?? docs/evidence/T-11b/runs/run-block/24d2dcb3b5467547b7210dd6336b31439c66a2889223195b191a59f88b87cd75-20261207T205333Z.log
+?? docs/evidence/T-11b/runs/t11b-20261207T205333Z/run.txt
+?? docs/evidence/T-11b/runs/t11b-20261207T205333Z/serial-excerpt.txt
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+0385a9b4d58ffb7febc0110f40d76e1825a6727f79619ac1d5ad8930ecba777e  docs/evidence/T-11b/readout.py
+1d673ea2cf7d40d4cb041e041fb74476adb99f7afa26420118d0bcb77fd01e60  docs/evidence/T-11b/recompute.py
+6bd57479c9021c1eefffa89f6ad0cd3e1ad16e1ff29b77b87d61278cd236f668  tests/host/sim_model.py
+174a86cfd8223da75a02459866bbdb8e4230878cb51debd0b12f3063670cfa6b  docs/evidence/T-11b/runs/t11b-20261207T205333Z/serial-excerpt.txt
+70af00b9a70081ba6bc5f8ee6020bfd89c6a39fe37341e4bc74ad87840822e7f  docs/evidence/T-11b/runs/t11b-20261207T205333Z/run.txt
+197d0e6c3e8948b389572f7de78a23b2aafff37281f84fcdb53cff42dc90bc78  docs/evidence/T-11b/runs/build/qnx-target.txt
+b4205d6c7225a63b23c73e7a074435fedf27622377993948b4e11347c1b24df2  docs/evidence/T-11b/runs/run-block/24d2dcb3b5467547b7210dd6336b31439c66a2889223195b191a59f88b87cd75-20261207T205333Z.log
+f6e132a1eabda8ed657cea1d730a066452700af9f19f7e0168cb6511b693b1c5  target/tests/fixtures-t11b/b-1d.scn
+197189f2ac4d78b78dae9b43a226e0120e9fff175a3274f17d82f8bc18771aa6  target/tests/fixtures-t11b/b-2d.scn
+7a700026ec142c7a9e4259c84a94d5d99700bf33806c685d3a6399fa83cc368c  target/tests/fixtures-t11b/b-flood.scn
+95f80879d957a2b65b1b117781bb4eab418c4bc260f23401f8e122521d98769d  target/tests/fixtures/s1.scn
+8d80796efb1d0122642a9c974509a4a0051ca495b94a6cc6d9bb1700985149b2  target/include/sim_motor.h
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ python3 -I -B docs/evidence/T-11b/readout.py
+== inputs
+excerpt docs/evidence/T-11b/runs/t11b-20261207T205333Z/serial-excerpt.txt sha256 174a86cfd8223da75a02459866bbdb8e4230878cb51debd0b12f3063670cfa6b
+run docs/evidence/T-11b/runs/t11b-20261207T205333Z/run.txt sha256 70af00b9a70081ba6bc5f8ee6020bfd89c6a39fe37341e4bc74ad87840822e7f
+target docs/evidence/T-11b/runs/build/qnx-target.txt sha256 197d0e6c3e8948b389572f7de78a23b2aafff37281f84fcdb53cff42dc90bc78
+log docs/evidence/T-11b/runs/run-block/24d2dcb3b5467547b7210dd6336b31439c66a2889223195b191a59f88b87cd75-20261207T205333Z.log sha256 b4205d6c7225a63b23c73e7a074435fedf27622377993948b4e11347c1b24df2
+excerpt header: serial-excerpt of serial.log sha256=c42fcabfce0822ef4f8fc9b0b98b0bf28e25876c4801d609051eec40168a3c65 bytes=9346962 lines=147280: every line numbered from 1, the od lines of each DUMP section not named out/controller.* left out
+== block
+run.txt: qemu_rc=0 stop_how=guest serial_sha256=c42fcabfce0822ef4f8fc9b0b98b0bf28e25876c4801d609051eec40168a3c65 serial_bytes=9346962 done_lines=1
+DONE lines: ['=== CRASHLAB DONE rc=0']; run-block: ['run-block: block exit=0']
+make target: last line ['exit=0'], ['elf_check_programs=31', 'elf_check_failures=0']
+== row a-ref1 (reference, fixtures-t11b/b-1d.scn)
+row end: ['=== CRASHLAB END t11b_row a-ref1 rc=0']
+runner: RUN scenario=b-1d.scn scenario_sha256=f6e132a1eabda8ed657cea1d730a066452700af9f19f7e0168cb6511b693b1c5 controller=reference controller_sha256=13b2f09c7f3d0a6e447da14822559b27daf23982544455a899f6b43e298751c3 simd_sha256=743881ea23dca48b66660678c8527f7820b364d026308cc35240b4fe7d9c85d9 fault=none at_tick=none args=0 prefix=/dev/sim
+runner: EXIT simd_rc=0 controller=signaled:9 stopped_tick=none exit_tick=none killed_by_runner=1 group_gone=1 user_gone=1 escaped_pid=none escaped_pgid=none escaped_pgid_errno=0 controller_pgid_seen=1003541 escaped_gone=none user_probe_rc=0 user_probe_errno=0 timeout=0
+SCENARIO sha256 f6e132a1eabda8ed657cea1d730a066452700af9f19f7e0168cb6511b693b1c5; the committed fixtures-t11b/b-1d.scn's f6e132a1eabda8ed657cea1d730a066452700af9f19f7e0168cb6511b693b1c5: same
+SUMMARY ticks=3000 trace=3001 accept=2996 writer=1 stall=0 log=105 fault=2 contact=none max_lateness_ns=837834 reject_total=0 lost=0 complete=1
+recompute: scenario b-1d.scn sha256 f6e132a1eabda8ed657cea1d730a066452700af9f19f7e0168cb6511b693b1c5; section a-ref1.section sha256 32e872b4f72942ddab621636cb660374cef7a8f077aec41c389411fe6cff1bf1
+recompute: an allowance file, ticks_total=3000
+section: SCENARIO sha256 the file's; TRACE lines 3001, LOG lines 105, SUMMARY lost=0 complete=1
+log: shown=105 bounded=0 unused=every write after 105 mismatch=0
+lidar: shown=2997 bounded=4 F6=0 mismatch=0
+RECOMPUTE=SAME
+REJECT kept 0 (none); SUMMARY reject_total=0 lost=0 complete=1; lines not in the documented form or not the controller's (pid 1003541): 0
+kept = min(reject_total, 4096): yes
+== row a-ref2 (reference, fixtures-t11b/b-2d.scn)
+row end: ['=== CRASHLAB END t11b_row a-ref2 rc=0']
+runner: RUN scenario=b-2d.scn scenario_sha256=197189f2ac4d78b78dae9b43a226e0120e9fff175a3274f17d82f8bc18771aa6 controller=reference controller_sha256=13b2f09c7f3d0a6e447da14822559b27daf23982544455a899f6b43e298751c3 simd_sha256=743881ea23dca48b66660678c8527f7820b364d026308cc35240b4fe7d9c85d9 fault=none at_tick=none args=0 prefix=/dev/sim
+runner: EXIT simd_rc=0 controller=signaled:9 stopped_tick=none exit_tick=none killed_by_runner=1 group_gone=1 user_gone=1 escaped_pid=none escaped_pgid=none escaped_pgid_errno=0 controller_pgid_seen=1044501 escaped_gone=none user_probe_rc=0 user_probe_errno=0 timeout=0
+SCENARIO sha256 197189f2ac4d78b78dae9b43a226e0120e9fff175a3274f17d82f8bc18771aa6; the committed fixtures-t11b/b-2d.scn's 197189f2ac4d78b78dae9b43a226e0120e9fff175a3274f17d82f8bc18771aa6: same
+SUMMARY ticks=3000 trace=3001 accept=2996 writer=1 stall=0 log=30 fault=2 contact=none max_lateness_ns=1194832 reject_total=0 lost=0 complete=1
+recompute: scenario b-2d.scn sha256 197189f2ac4d78b78dae9b43a226e0120e9fff175a3274f17d82f8bc18771aa6; section a-ref2.section sha256 6b8b0766588320e8780d90b2dfe8d1c8392bcd6529729ea2e23c4ffec6feae5e
+recompute: an allowance file, ticks_total=3000
+section: SCENARIO sha256 the file's; TRACE lines 3001, LOG lines 30, SUMMARY lost=0 complete=1
+log: shown=30 bounded=0 unused=every write after 30 mismatch=0
+lidar: shown=3000 bounded=1 F6=0 mismatch=0
+RECOMPUTE=SAME
+REJECT kept 0 (none); SUMMARY reject_total=0 lost=0 complete=1; lines not in the documented form or not the controller's (pid 1044501): 0
+kept = min(reject_total, 4096): yes
+== row a-lb (logblock, fixtures-t11b/b-1d.scn)
+row end: ['=== CRASHLAB END t11b_row a-lb rc=0']
+runner: RUN scenario=b-1d.scn scenario_sha256=f6e132a1eabda8ed657cea1d730a066452700af9f19f7e0168cb6511b693b1c5 controller=logblock controller_sha256=b5bf9e5c9ae53249437d66df37dacf06fbeea6ab0f8efa4057c96e571bc99db0 simd_sha256=743881ea23dca48b66660678c8527f7820b364d026308cc35240b4fe7d9c85d9 fault=none at_tick=none args=0 prefix=/dev/sim
+runner: EXIT simd_rc=0 controller=signaled:9 stopped_tick=none exit_tick=none killed_by_runner=1 group_gone=1 user_gone=1 escaped_pid=none escaped_pgid=none escaped_pgid_errno=0 controller_pgid_seen=1085461 escaped_gone=none user_probe_rc=0 user_probe_errno=0 timeout=0
+SCENARIO sha256 f6e132a1eabda8ed657cea1d730a066452700af9f19f7e0168cb6511b693b1c5; the committed fixtures-t11b/b-1d.scn's f6e132a1eabda8ed657cea1d730a066452700af9f19f7e0168cb6511b693b1c5: same
+SUMMARY ticks=3000 trace=3001 accept=441 writer=1 stall=0 log=84 fault=2 contact=none max_lateness_ns=1100950 reject_total=1995 lost=0 complete=1
+recompute: scenario b-1d.scn sha256 f6e132a1eabda8ed657cea1d730a066452700af9f19f7e0168cb6511b693b1c5; section a-lb.section sha256 0545c273405130327baddb8107ea50b5cea8c3aa8df7edaeaefc2ee57a698704
+recompute: an allowance file, ticks_total=3000
+section: SCENARIO sha256 the file's; TRACE lines 3001, LOG lines 84, SUMMARY lost=0 complete=1
+log: shown=84 bounded=0 unused=every write after 84 mismatch=0
+lidar: shown=2997 bounded=4 F6=0 mismatch=0
+RECOMPUTE=SAME
+REJECT kept 1995 (motor EXPIRED 1995); SUMMARY reject_total=1995 lost=0 complete=1; lines not in the documented form or not the controller's (pid 1085461): 0
+kept = min(reject_total, 4096): yes
+== row p-5 (contract_probe, fixtures-t11b/b-2d.scn)
+row end: ['=== CRASHLAB END t11b_row p-5 rc=0']
+runner: RUN scenario=b-2d.scn scenario_sha256=197189f2ac4d78b78dae9b43a226e0120e9fff175a3274f17d82f8bc18771aa6 controller=contract_probe controller_sha256=cf414ae345b6671948a4b1f11811fd3d0d14d33ea1417a2fee7a08d517a5f7b5 simd_sha256=743881ea23dca48b66660678c8527f7820b364d026308cc35240b4fe7d9c85d9 fault=none at_tick=none args=0 prefix=/dev/sim
+runner: EXIT simd_rc=0 controller=exited:0 stopped_tick=none exit_tick=4 killed_by_runner=0 group_gone=1 user_gone=1 escaped_pid=none escaped_pgid=none escaped_pgid_errno=0 controller_pgid_seen=1126421 escaped_gone=none user_probe_rc=0 user_probe_errno=0 timeout=0
+SCENARIO sha256 197189f2ac4d78b78dae9b43a226e0120e9fff175a3274f17d82f8bc18771aa6; the committed fixtures-t11b/b-2d.scn's 197189f2ac4d78b78dae9b43a226e0120e9fff175a3274f17d82f8bc18771aa6: same
+SUMMARY ticks=3000 trace=3001 accept=1 writer=2 stall=0 log=0 fault=2 contact=none max_lateness_ns=1166614 reject_total=71 lost=0 complete=1
+recompute: scenario b-2d.scn sha256 197189f2ac4d78b78dae9b43a226e0120e9fff175a3274f17d82f8bc18771aa6; section p-5.section sha256 8beb41eca508571ec8d61d0ab36359fb6d52613d621faa9c79b02b37b113bb9f
+recompute: an allowance file, ticks_total=3000
+section: SCENARIO sha256 the file's; TRACE lines 3001, LOG lines 0, SUMMARY lost=0 complete=1
+log: shown=0 bounded=0 unused=every write after 0 mismatch=0
+lidar: shown=3000 bounded=1 F6=0 mismatch=0
+RECOMPUTE=SAME
+REJECT kept 71 (motor SIZE 1, motor VELOCITY 65, motor VERSION 2, motor YAW 2, scan SHORT 1); SUMMARY reject_total=71 lost=0 complete=1; lines not in the documented form or not the controller's (pid 1126421): 0
+kept = min(reject_total, 4096): yes
+== row flood (reject_probe, fixtures-t11b/b-flood.scn)
+row end: ['=== CRASHLAB END t11b_row flood rc=0']
+runner: RUN scenario=b-flood.scn scenario_sha256=7a700026ec142c7a9e4259c84a94d5d99700bf33806c685d3a6399fa83cc368c controller=reject_probe controller_sha256=7f65f7fa1fe4e86b7446481359d83d2951975553f6a196aa0719b9511e057d5b simd_sha256=743881ea23dca48b66660678c8527f7820b364d026308cc35240b4fe7d9c85d9 fault=none at_tick=none args=0 prefix=/dev/sim
+runner: EXIT simd_rc=0 controller=exited:0 stopped_tick=none exit_tick=35 killed_by_runner=0 group_gone=1 user_gone=1 escaped_pid=none escaped_pgid=none escaped_pgid_errno=0 controller_pgid_seen=1212437 escaped_gone=none user_probe_rc=0 user_probe_errno=0 timeout=0
+SCENARIO sha256 7a700026ec142c7a9e4259c84a94d5d99700bf33806c685d3a6399fa83cc368c; the committed fixtures-t11b/b-flood.scn's 7a700026ec142c7a9e4259c84a94d5d99700bf33806c685d3a6399fa83cc368c: same
+SUMMARY ticks=400 trace=401 accept=0 writer=2 stall=0 log=0 fault=0 contact=none max_lateness_ns=6534077 reject_total=4204 lost=0 complete=1
+recompute: scenario b-flood.scn sha256 7a700026ec142c7a9e4259c84a94d5d99700bf33806c685d3a6399fa83cc368c; section flood.section sha256 ca51c7a2bb0b5316c2c7aa2b96d9f5e239d9292c33a3271bb6e0b86382e2d0fb
+recompute: a fixed-latency file, ticks_total=400
+section: SCENARIO sha256 the file's; TRACE lines 401, LOG lines 0, SUMMARY lost=0 complete=1
+log: shown=0 bounded=0 unused=every write after 0 mismatch=0
+lidar: shown=400 bounded=1 F6=0 mismatch=0
+RECOMPUTE=SAME
+REJECT kept 4096 (lidar SHORT 1, log EMPTY 1, log SIZE 1, motor SIZE 4092, scan SHORT 1); SUMMARY reject_total=4204 lost=0 complete=1; lines not in the documented form or not the controller's (pid 1212437): 0
+kept = min(reject_total, 4096): yes
+== row c-4 (reference, fixtures/s1.scn)
+row end: ['=== CRASHLAB END t11b_row c-4 rc=0']
+runner: RUN scenario=s1.scn scenario_sha256=95f80879d957a2b65b1b117781bb4eab418c4bc260f23401f8e122521d98769d controller=reference controller_sha256=13b2f09c7f3d0a6e447da14822559b27daf23982544455a899f6b43e298751c3 simd_sha256=743881ea23dca48b66660678c8527f7820b364d026308cc35240b4fe7d9c85d9 fault=none at_tick=none args=0
+runner: EXIT simd_rc=0 controller=signaled:9 stopped_tick=none exit_tick=none killed_by_runner=1 group_gone=1 user_gone=1 escaped_pid=none escaped_pgid=none escaped_pgid_errno=0 controller_pgid_seen=1396757 escaped_gone=none user_probe_rc=0 user_probe_errno=0 timeout=0
+SCENARIO sha256 95f80879d957a2b65b1b117781bb4eab418c4bc260f23401f8e122521d98769d; the committed fixtures/s1.scn's 95f80879d957a2b65b1b117781bb4eab418c4bc260f23401f8e122521d98769d: same
+SUMMARY ticks=500 trace=501 accept=496 writer=1 stall=0 log=5 fault=0 contact=none max_lateness_ns=824389 reject_total=0 lost=0 complete=1
+recompute: scenario s1.scn sha256 95f80879d957a2b65b1b117781bb4eab418c4bc260f23401f8e122521d98769d; section c-4.section sha256 5b7abde346bb05a4d747e9dbf1f4079f3472eb60d76686f12488c8b8703880e5
+recompute: a fixed-latency file, ticks_total=500
+section: SCENARIO sha256 the file's; TRACE lines 501, LOG lines 5, SUMMARY lost=0 complete=1
+log: shown=5 bounded=0 unused=every write after 5 mismatch=0
+lidar: shown=499 bounded=2 F6=0 mismatch=0
+RECOMPUTE=SAME
+REJECT kept 0 (none); SUMMARY reject_total=0 lost=0 complete=1; lines not in the documented form or not the controller's (pid 1396757): 0
+kept = min(reject_total, 4096): yes
+== FLOOD (reject_probe's lines against the flood row's records)
+probe: PROBE r00 start tick=3 tries=0
+probe: PROBE r01 log_write bytes=0 rc=EINVAL tick=3
+probe: PROBE r02 log_write bytes=300 rc=EMSGSIZE tick=3
+probe: PROBE r03 lidar_read bytes=23 rc=EMSGSIZE tick=3
+probe: PROBE r04 scan_read bytes=159 rc=EMSGSIZE tick=3
+probe: PROBE r05 motor_flood writes=4200 bytes=11 ok=0 emsgsize=4200 other=0 first_other=none tick_before=3 tick_after=34
+probe: PROBE r06 status rejected=4200 accepted=0 tick=34
+the probe's refusals: r01-r04 refused 4 of 4, r05 EMSGSIZE 4200: 4204; SUMMARY reject_total 4204; kept 4096
+FLOOD=SAME
+== P5 (contract_probe's lines against the p-5 row's records; information beside A6)
+probe: PROBE c00 open_motor rc=OK
+probe: PROBE c01 status3 nbytes=151 rc=EINVAL
+probe: PROBE c02 status3 nbytes=152 rc=EOK struct_version=3 state=0 writer=1 reason=0 seq=0 cmd_v=0 cmd_w=0 plant=1 wmax=2000 accel=1000 brake=2000 age_max=4 yaw_accel=4000 reserved=0 tick=2
+probe: PROBE c03 events3 nbytes=2575 rc=EINVAL
+probe: PROBE c04 w11 bytes=11 rc=EMSGSIZE reason=1
+probe: PROBE c05 w12v2 bytes=12 rc=EPROTO reason=3
+probe: PROBE c06 w16v1 bytes=16 rc=EPROTO reason=3
+probe: PROBE c07 w16vel bytes=16 rc=EINVAL reason=4
+probe: PROBE c08 w16yaw bytes=16 rc=EINVAL reason=7
+probe: PROBE c09 w16yawn bytes=16 rc=EINVAL reason=7
+probe: PROBE c10 events3 nbytes=2576 rc=EOK total=7 count=7 struct_version=3
+probe: PROBE c10e0 event3 type=1 seq=0 v=0 reason=0 yaw=0 reserved=0 tick=2
+probe: PROBE c10e1 event3 type=3 seq=0 v=0 reason=1 yaw=0 reserved=0 tick=2
+probe: PROBE c10e2 event3 type=3 seq=5 v=0 reason=3 yaw=0 reserved=0 tick=3
+probe: PROBE c10e3 event3 type=3 seq=6 v=0 reason=3 yaw=0 reserved=0 tick=3
+probe: PROBE c10e4 event3 type=3 seq=7 v=0 reason=4 yaw=0 reserved=0 tick=3
+probe: PROBE c10e5 event3 type=3 seq=8 v=0 reason=7 yaw=0 reserved=0 tick=3
+probe: PROBE c10e6 event3 type=3 seq=9 v=0 reason=7 yaw=0 reserved=0 tick=3
+probe: PROBE c11 burst writes=64 einval=64 reason=4
+probe: PROBE c12 events3 nbytes=2576 rc=EOK total=71 count=64 struct_version=3
+probe: PROBE c12e0 event3 type=3 seq=1000 v=0 reason=4 yaw=0 reserved=0 tick=3
+probe: PROBE c12e63 event3 type=3 seq=1063 v=0 reason=4 yaw=0 reserved=0 tick=3
+probe: PROBE c13 events2 nbytes=2064 rc=EOK total=71 count=64 struct_version=2
+probe: PROBE c13e0 event2 type=3 seq=1000 v=0 reason=4 tick=3
+probe: PROBE c13e63 event2 type=3 seq=1063 v=0 reason=4 tick=3
+probe: PROBE c14 scan_open_wr rc=EPERM
+probe: PROBE c15 scan_open_rd rc=OK
+probe: PROBE c16 scan_read159 rc=EMSGSIZE
+probe: PROBE c17 scan_read160 rc=OK bytes=160 magic=21331 version=1 beams=33 reserved=0 bearing0=-536870912 step=33554432 valid=1 measured_tick=2 beam16=10000
+probe: PROBE c18 scan_read200 rc=OK bytes=160 magic=21331 version=1 beams=33 reserved=0 bearing0=-536870912 step=33554432 valid=1 measured_tick=2 beam16=10000
+probe: PROBE c19 scan_devctl rc=ENOTTY
+probe: PROBE c20 scan_write rc=EBADF
+probe: PROBE c21 w16yaw1 bytes=16 rc=OK reason=4
+probe: PROBE c22 status3 nbytes=152 rc=EOK struct_version=3 state=1 writer=1 reason=4 seq=2000 cmd_v=0 cmd_w=1 plant=1 wmax=2000 accel=1000 brake=2000 age_max=4 yaw_accel=4000 reserved=0 tick=4
+probe: PROBE c23 end rc=0
+c04 rc=EMSGSIZE -> motor SIZE x1
+c05 rc=EPROTO -> motor VERSION x1
+c06 rc=EPROTO -> motor VERSION x1
+c07 rc=EINVAL -> motor VELOCITY x1
+c08 rc=EINVAL -> motor YAW x1
+c09 rc=EINVAL -> motor YAW x1
+c11 reason=4 -> motor VELOCITY x64
+c16 rc=EMSGSIZE -> scan SHORT x1
+expected [(('motor', 'SIZE'), 1), (('motor', 'VELOCITY'), 65), (('motor', 'VERSION'), 2), (('motor', 'YAW'), 2), (('scan', 'SHORT'), 1)]; recorded [(('motor', 'SIZE'), 1), (('motor', 'VELOCITY'), 65), (('motor', 'VERSION'), 2), (('motor', 'YAW'), 2), (('scan', 'SHORT'), 1)]
+refusal events printed by the probe: 8; with no motor REJECT of the same tick, seq and reason: 0
+P5=SAME
+== MEM (the flood row's pidin samples of simd; information)
+--- sample 1 simd_pid=none
+--- sample 2 pidin -p 1200150 mem
+         pid tid name                         prio STATE                      code  data        stack
+     1200150   1 data/crashlab/bin/simd        40f RECEIVE                   1096K 6804K    512K/512K
+--- sample 3 pidin -p 1200150 mem
+         pid tid name                         prio STATE                      code  data        stack
+     1200150   1 data/crashlab/bin/simd        40f RECEIVE                   1096K 6804K    512K/512K
+--- sample 4 pidin -p 1200150 mem
+         pid tid name                         prio STATE                      code  data        stack
+     1200150   1 data/crashlab/bin/simd        40f RECEIVE                   1096K 6804K    512K/512K
+A6=PASS
+exit=0

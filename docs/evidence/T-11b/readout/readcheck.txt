@@ -1,0 +1,20 @@
+T-11b record docs/evidence/T-11b/readout/readcheck.txt, 2026-12-07T21:35:26Z
+HEAD 9e61a3c92cbf2cd74656e04a694332341571aeb8 branch plant-2d
+$ git status --porcelain -- (the inputs)
+?? docs/evidence/T-11b/readcheck.py
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+b097e92fec40f19069229828bc56a2d97357409cb57c5e878a8e1cdac4567a05  docs/evidence/T-11b/readcheck.py
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ python3 -I -B docs/evidence/T-11b/readcheck.py
+check serial: ok
+check run_txt: ok
+check record: ok
+check bin_dumps: ok
+check scn_dumps: ok
+check probe_dumps: ok
+check owner: ok
+check run_block: ok
+readcheck=PASS
+exit=0

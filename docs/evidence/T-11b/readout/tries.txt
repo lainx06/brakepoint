@@ -1,0 +1,69 @@
+T-11b record docs/evidence/T-11b/readout/tries.txt, 2026-12-07T21:35:26Z
+HEAD 9e61a3c92cbf2cd74656e04a694332341571aeb8 branch plant-2d
+$ git status --porcelain -- (the inputs)
+?? docs/evidence/T-11b/copy_runs.py
+?? docs/evidence/T-11b/readcheck.py
+?? docs/evidence/T-11b/readout.py
+?? docs/evidence/T-11b/readout_tries.py
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+292351ac21ca8310747e0fc0e578f7ac71115c522a878a59fa4018b257395753  docs/evidence/T-11b/readout_tries.py
+0385a9b4d58ffb7febc0110f40d76e1825a6727f79619ac1d5ad8930ecba777e  docs/evidence/T-11b/readout.py
+b097e92fec40f19069229828bc56a2d97357409cb57c5e878a8e1cdac4567a05  docs/evidence/T-11b/readcheck.py
+bb1929e39306090f6a8486c8f7038291a1a04536d2eb4746a795e8a0c955ef56  docs/evidence/T-11b/copy_runs.py
+1d673ea2cf7d40d4cb041e041fb74476adb99f7afa26420118d0bcb77fd01e60  docs/evidence/T-11b/recompute.py
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ python3 -I -B docs/evidence/T-11b/readout_tries.py
+== readout.py --root <try>
+try readout base: ok (last line A6=PASS; its own rule's text printed)
+try readout missing_excerpt: ok (last line A6=INCONCLUSIVE "missing input(s): excerpt"; its own rule's text printed)
+try readout missing_log: ok (last line A6=INCONCLUSIVE "missing input(s): log"; its own rule's text printed)
+try readout make_exit: ok (last line A6=INCONCLUSIVE "make target did not end exit=0 with no ELF failure"; its own rule's text printed)
+try readout make_elf: ok (last line A6=INCONCLUSIVE "make target did not end exit=0 with no ELF failure"; its own rule's text printed)
+try readout done_rc: ok (last line A6=INCONCLUSIVE "the block did not end as a whole run"; its own rule's text printed)
+try readout block_exit: ok (last line A6=INCONCLUSIVE "the block did not end as a whole run"; its own rule's text printed)
+try readout done_lines: ok (last line A6=INCONCLUSIVE "the block did not end as a whole run"; its own rule's text printed)
+try readout qemu_rc: ok (last line A6=INCONCLUSIVE "the block did not end as a whole run"; its own rule's text printed)
+try readout log_done: ok (last line A6=FAIL (row a-ref1 RECOMPUTE=MISMATCH); its own rule's text printed)
+try readout lost: ok (last line A6=INCONCLUSIVE "row c-4 RECOMPUTE=INCOMPLETE"; its own rule's text printed)
+try readout row_end: ok (last line A6=INCONCLUSIVE "row c-4 incomplete"; its own rule's text printed)
+try readout scenario: ok (last line A6=FAIL (row flood RECOMPUTE=MISMATCH; also: row flood: SCENARIO is not the committed file); its own rule's text printed)
+try readout reject_reason: ok (last line A6=INCONCLUSIVE "row a-lb: REJECT lines out of form"; its own rule's text printed)
+try readout reject_pid: ok (last line A6=INCONCLUSIVE "row flood: REJECT lines out of form"; its own rule's text printed)
+try readout reject_tick: ok (last line A6=INCONCLUSIVE "row flood: REJECT lines out of form"; its own rule's text printed)
+try readout reject_seq: ok (last line A6=INCONCLUSIVE "row p-5: REJECT lines out of form"; its own rule's text printed)
+try readout kept: ok (last line A6=INCONCLUSIVE "row a-lb: kept is not min(reject_total, 4096)"; its own rule's text printed)
+try readout flood_total: ok (last line A6=FAIL (FLOOD=DIFFERS); its own rule's text printed)
+try readout flood_first: ok (last line A6=FAIL (FLOOD=DIFFERS); its own rule's text printed)
+try readout flood_rest: ok (last line A6=FAIL (FLOOD=DIFFERS); its own rule's text printed)
+try readout probe_r06: ok (last line A6=FAIL (FLOOD=DIFFERS); its own rule's text printed)
+try readout probe_r01: ok (last line A6=FAIL (FLOOD=DIFFERS); its own rule's text printed)
+try readout p5_seq: ok (last line A6=PASS; its own rule's text printed)
+== readcheck.py --root <try>
+try readcheck base: ok (readcheck=PASS; every check ok)
+try readcheck serial_byte: ok (readcheck=FAIL; check serial: FAIL sha256 30cc64ed141c332e43cf0fefb8992c51f3a96888c146e3245663600de8bf697b, 9346962 bytes; pinned c42fca; check run_txt: FAIL serial_sha256=['c42fcabfce0822ef4f8fc9b0b98b0bf28e25876c4801d609051eec40168a3c65'] (wanted 30cc64ed1)
+try readcheck run_head: ok (readcheck=FAIL; check run_txt: FAIL repo_head=['8e61a3c92cbf2cd74656e04a694332341571aeb8'] (wanted 9e61a3c92cbf2cd74656e04a694332341571a)
+try readcheck run_stop: ok (readcheck=FAIL; check run_txt: FAIL stop_how=['timeout'] (wanted guest))
+try readcheck record_ok: ok (readcheck=FAIL; check run_txt: FAIL build_record_sha256=['f61e8a2b9569100e3dcc1d8e8fcb127694ae11f90b6797cb07d6b708cfee1f17'] (wanted 8c0; check record: FAIL last line ['build_t11b=FAIL'])
+try readcheck record_trial: ok (readcheck=FAIL; check run_txt: FAIL build_record_sha256=['f61e8a2b9569100e3dcc1d8e8fcb127694ae11f90b6797cb07d6b708cfee1f17'] (wanted b1b; check record: FAIL trial= lines ['trial=DIFFERENT'])
+try readcheck bin_byte: ok (readcheck=FAIL; check serial: FAIL sha256 050543827d234e46c39f3733df97de425acfed058b441790c1fdfbb53d4e88a9, 9346962 bytes; pinned c42fca; check run_txt: FAIL serial_sha256=['c42fcabfce0822ef4f8fc9b0b98b0bf28e25876c4801d609051eec40168a3c65'] (wanted 050543827; check bin_dumps: FAIL bin/simd: 314776 bytes of 314776, END bin/simd, sha256 d95412351ebfbe17907302c744a3a59a3ce28f588fd)
+try readcheck scn_byte: ok (readcheck=FAIL; check serial: FAIL sha256 285fc7f64838359be59da04ef2a8ced8346ad0cb426d3be5890273878d2fa1a9, 9346962 bytes; pinned c42fca; check run_txt: FAIL serial_sha256=['c42fcabfce0822ef4f8fc9b0b98b0bf28e25876c4801d609051eec40168a3c65'] (wanted 285fc7f64; check scn_dumps: FAIL fixtures-t11b/b-1d.scn: not the file at 9e61a3c or the staged one)
+try readcheck probe_size: ok (readcheck=FAIL; check serial: FAIL sha256 e17484fcf1aad7051c6e9ee6106c747589aa64b8ee5d71211bfca5ca376dfb84, 9346962 bytes; pinned c42fca; check run_txt: FAIL serial_sha256=['c42fcabfce0822ef4f8fc9b0b98b0bf28e25876c4801d609051eec40168a3c65'] (wanted e17484fcf; check probe_dumps: FAIL out/controller.flood.txt: its END line or size)
+try readcheck owner_exit: ok (readcheck=FAIL; check owner: FAIL qnx-target.txt does not end exit=0 with elf_check_failures=0)
+try readcheck console_exit: ok (readcheck=FAIL; check owner: FAIL build-t11b-console.txt does not end exit=0)
+try readcheck block_exit: ok (readcheck=FAIL; check run_block: FAIL run-block's log has no line 'run-block: block exit=0')
+try readcheck guard: ok (readcheck=FAIL; check run_block: FAIL the guard file does not start 'execguard: PASS')
+try readcheck missing: ok (readcheck=FAIL; check inputs: FAIL guard is missing)
+== copy_runs.py --check --dir <try>, copy_runs.leaks()
+try copy base: ok (copy_check=PASS (11 files))
+try copy one_byte: ok (copy_check=FAIL (11 files))
+try leaks clean: ok (found: nothing)
+try leaks home: ok (found: home folder path, root folder home, login name)
+try leaks root_home: ok (found: root folder home)
+try leaks root_tmp: ok (found: root folder tmp)
+try leaks login: ok (found: login name)
+try leaks login_inside: ok (found: nothing)
+try leaks tmpdir: ok (found: home folder path, root folder home, TMPDIR's value, login name)
+TRIES=PASS (47 of 47)
+exit=0

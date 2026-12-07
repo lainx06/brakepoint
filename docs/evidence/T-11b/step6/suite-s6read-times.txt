@@ -1,0 +1,25 @@
+host_start=2026-12-07T21:36:08Z host_end=2026-12-07T21:50:02Z hero_end=2026-12-07T21:50:10Z
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+docs/evidence/T-11b/copy_runs.py: OK
+docs/evidence/T-11b/readcheck.py: OK
+docs/evidence/T-11b/readout.py: OK
+docs/evidence/T-11b/readout/copy-check.txt: OK
+docs/evidence/T-11b/readout/copy.txt: OK
+docs/evidence/T-11b/readout/readcheck.txt: OK
+docs/evidence/T-11b/readout/readout.txt: OK
+docs/evidence/T-11b/readout/tries.txt: OK
+docs/evidence/T-11b/readout_tries.py: OK
+docs/evidence/T-11b/runs/build/build-t11b-console.txt: OK
+docs/evidence/T-11b/runs/build/build-t11b.txt: OK
+docs/evidence/T-11b/runs/build/clone-ref-deploy-manifest.txt: OK
+docs/evidence/T-11b/runs/build/qnx-target.txt: OK
+docs/evidence/T-11b/runs/run-block/24d2dcb3b5467547b7210dd6336b31439c66a2889223195b191a59f88b87cd75-20261207T205333Z-guard.txt: OK
+docs/evidence/T-11b/runs/run-block/24d2dcb3b5467547b7210dd6336b31439c66a2889223195b191a59f88b87cd75-20261207T205333Z.log: OK
+docs/evidence/T-11b/runs/t11b-20261207T205333Z/qemu-line.txt: OK
+docs/evidence/T-11b/runs/t11b-20261207T205333Z/qemu-word-diff.txt: OK
+docs/evidence/T-11b/runs/t11b-20261207T205333Z/ref-qemu.txt: OK
+docs/evidence/T-11b/runs/t11b-20261207T205333Z/run.txt: OK
+docs/evidence/T-11b/runs/t11b-20261207T205333Z/serial-excerpt.txt: OK
+check rc=0
+r305: kernel log lines 475, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0

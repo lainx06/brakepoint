@@ -1,0 +1,18 @@
+T-11b record docs/evidence/T-11b/step6/compactions.txt, 2026-12-07T21:52:57Z
+HEAD 9e61a3c92cbf2cd74656e04a694332341571aeb8 branch plant-2d
+$ git status --porcelain -- (the inputs)
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+0a5d050cb9ee3ac7c5abebc8dbe2030cc625c35150a661bbe38bfd7d1be96efe  docs/evidence/T-16/compactions.py
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ python3 -I -B docs/evidence/T-16/compactions.py 13e32ea2-ed3a-4d5f-8123-a4703995148f
+compactions: transcript 13e32ea2-ed3a-4d5f-8123-a4703995148f.jsonl
+compaction 2026-12-07T16:19:11.920Z trigger=auto (transcript line 1000)
+compaction 2026-12-07T17:05:11.680Z trigger=auto (transcript line 2491)
+compaction 2026-12-07T18:14:17.163Z trigger=auto (transcript line 4093)
+compaction 2026-12-07T19:19:45.055Z trigger=auto (transcript line 5956)
+compaction 2026-12-07T20:00:22.237Z trigger=auto (transcript line 7510)
+compaction 2026-12-07T21:29:30.214Z trigger=auto (transcript line 8970)
+compactions=6 (auto 6, manual 0, other 0)
+exit=0
