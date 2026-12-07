@@ -1,0 +1,23 @@
+T-11b record docs/evidence/T-11b/close/index-close.txt, 2026-12-07T22:39:10Z
+HEAD 49aeeb88729c0c3f0022a0fd9ee31e0ee64f463a branch plant-2d
+$ git status --porcelain -- (the inputs)
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+6ee7fd99477b6e1b7b7d6859ea137dd9f0961354b3235b5c35d6b962c7d5cc09  docs/evidence/T-11b/r381/index_check.py
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ python3 -I -B docs/evidence/T-11b/r381/index_check.py close
+A docs/evidence/T-11b/CLAUDE-lessons-T-11b.md
+A docs/evidence/T-11b/close/baseline-gate.txt
+A docs/evidence/T-11b/close/compactions.txt
+A docs/evidence/T-11b/close/identity-t15.txt
+A docs/evidence/T-11b/close/identity-t16.txt
+A docs/evidence/T-11b/close/paths-check.txt
+A docs/evidence/T-11b/close/paths-planted.txt
+A docs/evidence/T-11b/close/paths-seeds.txt
+A docs/evidence/T-11b/close/paths-staged.txt
+A docs/evidence/T-11b/gate.sh
+A docs/evidence/T-11b/paths_check.py
+A docs/evidence/T-11b/report.md
+index_matches_tree=YES (12 files: 12 added, 0 changed, 0 unchanged against HEAD)
+exit=0

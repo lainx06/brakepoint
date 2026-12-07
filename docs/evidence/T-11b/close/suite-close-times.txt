@@ -1,0 +1,17 @@
+host_start=2026-12-07T22:39:15Z host_end=2026-12-07T22:54:00Z hero_end=2026-12-07T22:54:08Z
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+docs/evidence/T-11b/CLAUDE-lessons-T-11b.md: OK
+docs/evidence/T-11b/close/baseline-gate.txt: OK
+docs/evidence/T-11b/close/compactions.txt: OK
+docs/evidence/T-11b/close/identity-t15.txt: OK
+docs/evidence/T-11b/close/identity-t16.txt: OK
+docs/evidence/T-11b/close/paths-check.txt: OK
+docs/evidence/T-11b/close/paths-planted.txt: OK
+docs/evidence/T-11b/close/paths-seeds.txt: OK
+docs/evidence/T-11b/close/paths-staged.txt: OK
+docs/evidence/T-11b/gate.sh: OK
+docs/evidence/T-11b/paths_check.py: OK
+docs/evidence/T-11b/report.md: OK
+check rc=0
+r305: kernel log lines 475, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0

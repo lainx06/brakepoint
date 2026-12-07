@@ -1,0 +1,26 @@
+T-11b record docs/evidence/T-11b/close/paths-staged.txt, 2026-12-07T22:39:05Z
+HEAD 49aeeb88729c0c3f0022a0fd9ee31e0ee64f463a branch plant-2d
+$ git status --porcelain -- (the inputs)
+A  docs/evidence/T-11b/paths_check.py
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+7cfaa58f39b0ce99be4071f5e84ca456a70f5c1ccbb0c6291ccfccdfef1e6bdd  docs/evidence/T-11b/paths_check.py
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ python3 -I -B docs/evidence/T-11b/paths_check.py --staged
+A1: current branch plant-2d; master 2ac2596612b6e98448ea8f9ab1818f3e82420b40; base 2ac2596612b6e98448ea8f9ab1818f3e82420b40; from 3db8b7574984ac3078f2876e3de07d5b7e9fddb3
+S2: step 5's commit 9e61a3c92cbf2cd74656e04a694332341571aeb8; a T-11b commit after it that touches target/ is refused
+CHECKER_PATHS (host/freeze_check.py at 2ac2596): checker docs/checker-rules.md host/evidence.py host/a6_check.py
+  A docs/evidence/T-11b/CLAUDE-lessons-T-11b.md
+  A docs/evidence/T-11b/close/baseline-gate.txt
+  A docs/evidence/T-11b/close/compactions.txt
+  A docs/evidence/T-11b/close/identity-t15.txt
+  A docs/evidence/T-11b/close/identity-t16.txt
+  A docs/evidence/T-11b/close/paths-check.txt
+  A docs/evidence/T-11b/close/paths-planted.txt
+  A docs/evidence/T-11b/close/paths-seeds.txt
+  A docs/evidence/T-11b/gate.sh
+  A docs/evidence/T-11b/paths_check.py
+  A docs/evidence/T-11b/report.md
+paths_check_staged=PASS (11 staged paths)
+exit=0

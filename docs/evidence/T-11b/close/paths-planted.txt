@@ -1,0 +1,44 @@
+T-11b record docs/evidence/T-11b/close/paths-planted.txt, 2026-12-07T22:35:17Z
+HEAD 49aeeb88729c0c3f0022a0fd9ee31e0ee64f463a branch plant-2d
+$ git status --porcelain -- (the inputs)
+?? docs/evidence/T-11b/paths_check.py
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+7cfaa58f39b0ce99be4071f5e84ca456a70f5c1ccbb0c6291ccfccdfef1e6bdd  docs/evidence/T-11b/paths_check.py
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ python3 -I -B docs/evidence/T-11b/paths_check.py --planted
+seed A checker/check.py: refused (checker (CHECKER_PATHS)), want refused with 'checker (CHECKER_PATHS)'
+seed A docs/checker-rules.md: refused (docs/checker-rules.md (CHECKER_PATHS)), want refused with 'docs/checker-rules.md (CHECKER_PATHS)'
+seed A host/evidence.py: refused (host/evidence.py (CHECKER_PATHS)), want refused with 'host/evidence.py (CHECKER_PATHS)'
+seed A host/a6_check.py: refused (host/a6_check.py (CHECKER_PATHS)), want refused with 'host/a6_check.py (CHECKER_PATHS)'
+seed M host/freeze_check.py: refused (host/freeze_check.py), want refused with 'host/freeze_check.py'
+seed A tests/baseline/verdicts.json: refused (tests/baseline/), want refused with 'tests/baseline/'
+seed A checker/thresholds.json: refused (the thresholds; checker (CHECKER_PATHS)), want refused with 'the thresholds'
+seed A target/include/lab_judge.h: refused (target/include/lab_judge.h), want refused with 'target/include/lab_judge.h'
+seed A target/include/sim_trace_read.h: refused (target/include/sim_trace_read.h), want refused with 'target/include/sim_trace_read.h'
+seed A tests/host/sim_replay.c: refused (tests/host/sim_replay.c), want refused with 'tests/host/sim_replay.c'
+seed M target/tests/fixtures/s1.scn: refused (a committed fixture (M)), want refused with 'a committed fixture (M)'
+seed D target/tests/fixtures2d/d-aisle.scn: refused (a committed fixture (D)), want refused with 'a committed fixture (D)'
+seed A target/tests/fixtures-t11/new.scn: accepted, want accepted
+seed M docs/evidence/T-11b/runs/y/run.txt: refused (a committed run (M)), want refused with 'a committed run (M)'
+seed A docs/evidence/T-11b/runs/x/serial-excerpt.txt: accepted, want accepted
+seed A docs/evidence/T-11/runs/t11-2d/serial-excerpt.txt: refused (another card's evidence; a committed run (A)), want refused with 'a committed run (A)'
+seed A docs/evidence/T-04b/note.md: refused (another card's evidence), want refused with "another card's evidence"
+seed M docs/spec-v1.md: accepted, want refused with 'docs/spec-v1.md'  NOT AS WANTED
+seed A docs/CONTEXT.md: refused (docs/CONTEXT.md), want refused with 'docs/CONTEXT.md'
+seed A docs/WORKFLOW.md: refused (docs/WORKFLOW.md), want refused with 'docs/WORKFLOW.md'
+seed A CLAUDE.md: refused (CLAUDE.md), want refused with 'CLAUDE.md'
+seed A .claude/settings.json: refused (.claude/), want refused with '.claude/'
+seed A docs/evidence/T-11b/report.md: accepted, want accepted
+seed A docs/evidence/T-11/report.md: refused (another card's evidence), want refused with "another card's evidence"
+seed A target/sim/simd.c: accepted, want accepted
+seed A docs/device-contract.md: accepted, want accepted
+seed master moved: refused (A1: master is 814c32f7f5308e10eadc58f49ad7eb0c0ffd9996, not 17ed936c318f), want a line starting 'A1: master is'
+seed another branch: refused (A1: the current branch is 'other', not plant-2d), want a line starting 'A1: the current branch'
+seed a merge commit: refused (S1: ef2d463 has 2 parents (stricter)), want a line starting 'S1: '
+seed an other commit on T-11b's evidence: refused (other d2817fd touches docs/evidence/T-11b/a.txt), want a line starting 'other '
+seed a T-11b commit after step 5 that touches target/: refused (S2: 38db8ad target/sim/x.c), want a line starting 'S2: '
+seed the step-5 commit itself touches target/: accepted, want accepted
+planted=PASS (1 seeds NOT AS WANTED; want exactly the docs/spec-v1.md seed)
+exit=0

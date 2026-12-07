@@ -1,0 +1,292 @@
+T-11b record docs/evidence/T-11b/close/paths-check.txt, 2026-12-07T22:35:16Z
+HEAD 49aeeb88729c0c3f0022a0fd9ee31e0ee64f463a branch plant-2d
+$ git status --porcelain -- (the inputs)
+?? docs/evidence/T-11b/paths_check.py
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+7cfaa58f39b0ce99be4071f5e84ca456a70f5c1ccbb0c6291ccfccdfef1e6bdd  docs/evidence/T-11b/paths_check.py
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ python3 -I -B docs/evidence/T-11b/paths_check.py
+A1: current branch plant-2d; master 2ac2596612b6e98448ea8f9ab1818f3e82420b40; base 2ac2596612b6e98448ea8f9ab1818f3e82420b40; from 3db8b7574984ac3078f2876e3de07d5b7e9fddb3
+S2: step 5's commit 9e61a3c92cbf2cd74656e04a694332341571aeb8; a T-11b commit after it that touches target/ is refused
+CHECKER_PATHS (host/freeze_check.py at 2ac2596): checker docs/checker-rules.md host/evidence.py host/a6_check.py
+builder 4005f97 T-11b plan (NEXT 102 steps 3-4; R373): locks/card T-11b, nex: 14 paths, 0 refused
+  A docs/evidence/T-11b/gen-vectors.txt
+  A docs/evidence/T-11b/gen_vectors.py
+  A docs/evidence/T-11b/next-102.txt
+  A docs/evidence/T-11b/pins.py
+  A docs/evidence/T-11b/pins.txt
+  A docs/evidence/T-11b/plan-files.sha256
+  A docs/evidence/T-11b/plan.md
+  A docs/evidence/T-11b/suite-plan-hero.txt
+  A docs/evidence/T-11b/suite-plan-host.txt
+  A docs/evidence/T-11b/suite-plan-times.txt
+  A docs/evidence/T-11b/suite-plan.txt
+  A docs/evidence/T-11b/suite.sh
+  A docs/evidence/T-11b/suite_summary.py
+  M locks/card
+owner b2db0c3 lead: T-11b plan ruling (R374) (1 paths, listed apart, not checked)
+owner 481be7f lead: Codex T-11-r1 triage (R375); owner: the round's raw ou (8 paths, listed apart, not checked)
+builder 6f33813 T-11b step 1 (NEXT 103 item 2; plan section 10 step 1; R374): 17 paths, 0 refused
+  M docs/device-contract.md
+  A docs/evidence/T-11b/doc_check.py
+  A docs/evidence/T-11b/next-103.txt
+  A docs/evidence/T-11b/record.py
+  A docs/evidence/T-11b/step1-files.sha256
+  A docs/evidence/T-11b/step1/a2-apply.txt
+  A docs/evidence/T-11b/step1/a2-green.txt
+  A docs/evidence/T-11b/step1/a2-planted.txt
+  A docs/evidence/T-11b/step1/a2-red.txt
+  A docs/evidence/T-11b/step1/doc-numstat.txt
+  A docs/evidence/T-11b/step1/notes.md
+  A docs/evidence/T-11b/suite-step1-hero.txt
+  A docs/evidence/T-11b/suite-step1-host.txt
+  A docs/evidence/T-11b/suite-step1-times.txt
+  A docs/evidence/T-11b/suite-step1.txt
+  M docs/scenario-format.md
+  M docs/trace-format.md
+owner c2e8e47 lead: claims review Dec 6 triage (R376); owner: the four rev (1 paths, listed apart, not checked)
+owner 433baa2 lead: claims review Dec 6 (R376) and CONTEXT v4.9 (R377); ow (1 paths, listed apart, not checked)
+builder 105e875 T-11b stop 2 (NEXT 103 item 5): older tests pin the allowanc: 24 paths, 0 refused
+  A docs/evidence/T-11b/pins_check.py
+  A docs/evidence/T-11b/step2/green-2.txt
+  A docs/evidence/T-11b/step2/green.txt
+  A docs/evidence/T-11b/step2/later-folders-2.txt
+  A docs/evidence/T-11b/step2/later-folders.txt
+  A docs/evidence/T-11b/step2/older-cases.txt
+  A docs/evidence/T-11b/step2/older-red-2.txt
+  A docs/evidence/T-11b/step2/older-red.txt
+  A docs/evidence/T-11b/step2/older_cases.py
+  A docs/evidence/T-11b/step2/pins-check-2.txt
+  A docs/evidence/T-11b/step2/pins-check.txt
+  A docs/evidence/T-11b/step2/pins-planted.txt
+  A docs/evidence/T-11b/step2/red.txt
+  A docs/evidence/T-11b/step2/trial2.txt
+  A docs/evidence/T-11b/step2/trial3.txt
+  A docs/evidence/T-11b/step2/v1-to-v2.diff
+  A docs/evidence/T-11b/step2/wip-files.sha256
+  A docs/evidence/T-11b/step2/wip.patch
+  A docs/evidence/T-11b/stop-2.md
+  A docs/evidence/T-11b/stop2-files.sha256
+  A docs/evidence/T-11b/suite-stop2-hero.txt
+  A docs/evidence/T-11b/suite-stop2-host.txt
+  A docs/evidence/T-11b/suite-stop2-times.txt
+  A docs/evidence/T-11b/suite-stop2.txt
+owner 7b738ee lead: T-11b stop-2 ruling (R378); owner: the four claims-rev (5 paths, listed apart, not checked)
+builder bf8c277 T-11b step 2 (NEXT 104 item 2; R378 items 1-3; plan section : 18 paths, 0 refused
+  A docs/evidence/T-11b/next-104.txt
+  A docs/evidence/T-11b/step2-files.sha256
+  A docs/evidence/T-11b/step2/mutants.py
+  A docs/evidence/T-11b/step2/mutants.txt
+  A docs/evidence/T-11b/step2/notes.md
+  A docs/evidence/T-11b/step2/pins-check-3.txt
+  A docs/evidence/T-11b/step2/r378-green.txt
+  A docs/evidence/T-11b/step2/r378-red.txt
+  A docs/evidence/T-11b/suite-step2-hero.txt
+  A docs/evidence/T-11b/suite-step2-host.txt
+  A docs/evidence/T-11b/suite-step2-times.txt
+  A docs/evidence/T-11b/suite-step2.txt
+  M target/include/run_faults.h
+  M target/include/sim_scenario.h
+  M tests/host/sim_model.py
+  M tests/host/test_t07_grammar.py
+  A tests/host/test_t11b_grammar.py
+  M tests/host/test_t17_grammar.py
+builder bf83b45 T-11b step 3 (NEXT 104 item 3; R374 items 4, 8, 11, 12; plan: 29 paths, 0 refused
+  A docs/evidence/T-11b/step3-run2-files.sha256
+  A docs/evidence/T-11b/step3/core-same.txt
+  A docs/evidence/T-11b/step3/float-check.txt
+  A docs/evidence/T-11b/step3/green.txt
+  A docs/evidence/T-11b/step3/identity-t15.txt
+  A docs/evidence/T-11b/step3/identity-t16.txt
+  A docs/evidence/T-11b/step3/measure.py
+  A docs/evidence/T-11b/step3/measure.txt
+  A docs/evidence/T-11b/step3/mutants.py
+  A docs/evidence/T-11b/step3/mutants.txt
+  A docs/evidence/T-11b/step3/notes.md
+  A docs/evidence/T-11b/step3/pins-check.txt
+  A docs/evidence/T-11b/step3/red-1.txt
+  A docs/evidence/T-11b/step3/red-2.txt
+  A docs/evidence/T-11b/step3/red-3.txt
+  A docs/evidence/T-11b/step3/red_copy.py
+  A docs/evidence/T-11b/suite-step3-run2-hero.txt
+  A docs/evidence/T-11b/suite-step3-run2-host.txt
+  A docs/evidence/T-11b/suite-step3-run2-times.txt
+  A docs/evidence/T-11b/suite-step3-run2.txt
+  A docs/evidence/T-11b/suite-step3.txt
+  A target/include/sim_allow.h
+  M target/include/sim_core.h
+  M target/include/sim_scenario.h
+  M tests/host/sim_model.py
+  A tests/host/t11b_host.c
+  A tests/host/test_t11b_allow.py
+  A tests/host/test_t11b_gen.py
+  A tests/host/test_t11b_unchanged.py
+builder 24645ae T-11b stop 4 (NEXT 104 item 6; plan section 10 step 4; R374 : 27 paths, 0 refused
+  A docs/evidence/T-11b/step4/compactions.txt
+  A docs/evidence/T-11b/step4/core-same-reject-seed.txt
+  A docs/evidence/T-11b/step4/core-same-reject.txt
+  A docs/evidence/T-11b/step4/core-same.txt
+  A docs/evidence/T-11b/step4/core_same_reject.py
+  A docs/evidence/T-11b/step4/identity-t15.txt
+  A docs/evidence/T-11b/step4/identity-t16.txt
+  A docs/evidence/T-11b/step4/make-wip.txt
+  A docs/evidence/T-11b/step4/make_wip.sh
+  A docs/evidence/T-11b/step4/pins-check.txt
+  A docs/evidence/T-11b/step4/stop4-files.sha256
+  A docs/evidence/T-11b/step4/suite-ql2-trial-hero.txt
+  A docs/evidence/T-11b/step4/suite-ql2-trial-times.txt
+  A docs/evidence/T-11b/step4/suite-ql2-trial2-hero.txt
+  A docs/evidence/T-11b/step4/suite-ql2-trial2-host.txt
+  A docs/evidence/T-11b/step4/suite-ql2-trial2-times.txt
+  A docs/evidence/T-11b/step4/suite-stop4-hero.txt
+  A docs/evidence/T-11b/step4/suite-stop4-host.txt
+  A docs/evidence/T-11b/step4/suite-stop4-times.txt
+  A docs/evidence/T-11b/step4/suite-stop4.txt
+  A docs/evidence/T-11b/step4/summary-search.txt
+  A docs/evidence/T-11b/step4/trial1-files.sha256
+  A docs/evidence/T-11b/step4/trial1-suite.txt
+  A docs/evidence/T-11b/step4/trial2-files.sha256
+  A docs/evidence/T-11b/step4/trial2-suite.txt
+  A docs/evidence/T-11b/step4/wip.patch
+  A docs/evidence/T-11b/stop-4.md
+owner 2cfbae1 lead: T-11b stop-4 ruling (R379) (1 paths, listed apart, not checked)
+builder d6abf83 T-11b step 4 (NEXT 105 item 2; R379 items 1-5; plan section : 35 paths, 0 refused
+  A docs/evidence/T-11b/next-105.txt
+  M docs/evidence/T-11b/pins_check.py
+  A docs/evidence/T-11b/step4/compile-try.sh
+  A docs/evidence/T-11b/step4/compile-try.txt
+  A docs/evidence/T-11b/step4/final-core-same.txt
+  A docs/evidence/T-11b/step4/final-identity-t15.txt
+  A docs/evidence/T-11b/step4/final-identity-t16.txt
+  A docs/evidence/T-11b/step4/final-vs-wip.diff
+  A docs/evidence/T-11b/step4/green.txt
+  A docs/evidence/T-11b/step4/mutants-run1-to-run2.diff
+  A docs/evidence/T-11b/step4/mutants-run1.txt
+  A docs/evidence/T-11b/step4/mutants.py
+  A docs/evidence/T-11b/step4/mutants.txt
+  A docs/evidence/T-11b/step4/notes.md
+  A docs/evidence/T-11b/step4/pins-check-ruled.txt
+  A docs/evidence/T-11b/step4/pins-planted.txt
+  A docs/evidence/T-11b/step4/red-new.txt
+  A docs/evidence/T-11b/step4/red-older.txt
+  A docs/evidence/T-11b/step4/red_copy.py
+  A docs/evidence/T-11b/step4/run_modules.sh
+  A docs/evidence/T-11b/step4/step4-files.sha256
+  A docs/evidence/T-11b/step4/suite-step4-hero.txt
+  A docs/evidence/T-11b/step4/suite-step4-host.txt
+  A docs/evidence/T-11b/step4/suite-step4-times.txt
+  A docs/evidence/T-11b/step4/suite-step4.txt
+  M target/include/sim_core.h
+  M target/sim/simd.c
+  M tests/host/sim_model.py
+  M tests/host/t11b_host.c
+  M tests/host/test_t07_form.py
+  M tests/host/test_t11_simd_source.py
+  M tests/host/test_t11b_allow.py
+  A tests/host/test_t11b_reject.py
+  A tests/host/test_t11b_simd_source.py
+  M tests/host/test_t11b_unchanged.py
+builder 6ce6646 T-11b step 4b (NEXT 105 item 3; R375 T11-01 and T11-02): the: 23 paths, 0 refused
+  M docs/evidence/T-11b/doc_check.py
+  A docs/evidence/T-11b/step4b/compile-try.txt
+  A docs/evidence/T-11b/step4b/doc-check-head.txt
+  A docs/evidence/T-11b/step4b/doc-check-planted.txt
+  A docs/evidence/T-11b/step4b/doc-check.txt
+  A docs/evidence/T-11b/step4b/green.txt
+  A docs/evidence/T-11b/step4b/includes-launch.txt
+  A docs/evidence/T-11b/step4b/includes.txt
+  A docs/evidence/T-11b/step4b/mutants.py
+  A docs/evidence/T-11b/step4b/mutants.txt
+  A docs/evidence/T-11b/step4b/notes.md
+  A docs/evidence/T-11b/step4b/pins-check.txt
+  A docs/evidence/T-11b/step4b/pins-planted.txt
+  A docs/evidence/T-11b/step4b/red.txt
+  A docs/evidence/T-11b/step4b/step4b-files.sha256
+  A docs/evidence/T-11b/step4b/suite-step4b-hero.txt
+  A docs/evidence/T-11b/step4b/suite-step4b-host.txt
+  A docs/evidence/T-11b/step4b/suite-step4b-times.txt
+  A docs/evidence/T-11b/step4b/suite-step4b.txt
+  M docs/trace-format.md
+  M target/include/run_faults.h
+  M tests/host/test_t11_reader.py
+  A tests/host/test_t11b_exit_order.py
+builder 9e61a3c T-11b step 5 (NEXT 105 item 4; plan section 10 step 5; R370,: 27 paths, 0 refused
+  A docs/evidence/T-11b/block-t11b.sh
+  A docs/evidence/T-11b/build-t11b.sh
+  A docs/evidence/T-11b/recompute.py
+  A docs/evidence/T-11b/step5/compactions.txt
+  A docs/evidence/T-11b/step5/compile-try.txt
+  A docs/evidence/T-11b/step5/fixtures-check.txt
+  A docs/evidence/T-11b/step5/fixtures_check.py
+  A docs/evidence/T-11b/step5/guest_stand_in.py
+  A docs/evidence/T-11b/step5/notes.md
+  A docs/evidence/T-11b/step5/recompute-host.txt
+  A docs/evidence/T-11b/step5/recompute-try.txt
+  A docs/evidence/T-11b/step5/recompute_host.py
+  A docs/evidence/T-11b/step5/step5-files.sha256
+  A docs/evidence/T-11b/step5/suite-step5-hero.txt
+  A docs/evidence/T-11b/step5/suite-step5-host.txt
+  A docs/evidence/T-11b/step5/suite-step5-times.txt
+  A docs/evidence/T-11b/step5/suite-step5.txt
+  A docs/evidence/T-11b/step5/try-build-t11b.txt
+  A docs/evidence/T-11b/step5/try-t11b.txt
+  A docs/evidence/T-11b/stop-5.md
+  A docs/evidence/T-11b/t11b-run.sh
+  A docs/evidence/T-11b/t11b_autorun.sh
+  A docs/evidence/T-11b/try-t11b.sh
+  A target/tests/fixtures-t11b/b-1d.scn
+  A target/tests/fixtures-t11b/b-2d.scn
+  A target/tests/fixtures-t11b/b-flood.scn
+  A target/tests/reject_probe.c
+builder b4d9731 T-11b stop 6 (NEXT 105 item 5; plan section 10 step 6, the r: 30 paths, 0 refused
+  A docs/evidence/T-11b/copy_runs.py
+  A docs/evidence/T-11b/readcheck.py
+  A docs/evidence/T-11b/readout.py
+  A docs/evidence/T-11b/readout/copy-check.txt
+  A docs/evidence/T-11b/readout/copy.txt
+  A docs/evidence/T-11b/readout/readcheck.txt
+  A docs/evidence/T-11b/readout/readout.txt
+  A docs/evidence/T-11b/readout/tries.txt
+  A docs/evidence/T-11b/readout_tries.py
+  A docs/evidence/T-11b/runs/build/build-t11b-console.txt
+  A docs/evidence/T-11b/runs/build/build-t11b.txt
+  A docs/evidence/T-11b/runs/build/clone-ref-deploy-manifest.txt
+  A docs/evidence/T-11b/runs/build/qnx-target.txt
+  A docs/evidence/T-11b/runs/run-block/24d2dcb3b5467547b7210dd6336b31439c66a2889223195b191a59f88b87cd75-20261207T205333Z-guard.txt
+  A docs/evidence/T-11b/runs/run-block/24d2dcb3b5467547b7210dd6336b31439c66a2889223195b191a59f88b87cd75-20261207T205333Z.log
+  A docs/evidence/T-11b/runs/t11b-20261207T205333Z/qemu-line.txt
+  A docs/evidence/T-11b/runs/t11b-20261207T205333Z/qemu-word-diff.txt
+  A docs/evidence/T-11b/runs/t11b-20261207T205333Z/ref-qemu.txt
+  A docs/evidence/T-11b/runs/t11b-20261207T205333Z/run.txt
+  A docs/evidence/T-11b/runs/t11b-20261207T205333Z/serial-excerpt.txt
+  A docs/evidence/T-11b/step6/compactions.txt
+  A docs/evidence/T-11b/step6/s6read-files.sha256
+  A docs/evidence/T-11b/step6/s6stop-files.sha256
+  A docs/evidence/T-11b/step6/suite-s6read-hero.txt
+  A docs/evidence/T-11b/step6/suite-s6read-times.txt
+  A docs/evidence/T-11b/step6/suite-s6read.txt
+  A docs/evidence/T-11b/step6/suite-s6stop-hero.txt
+  A docs/evidence/T-11b/step6/suite-s6stop-times.txt
+  A docs/evidence/T-11b/step6/suite-s6stop.txt
+  A docs/evidence/T-11b/stop-6.md
+owner 5faa4db lead: T-11b block listing (R380) and stop-6 ruling (R381) (1 paths, listed apart, not checked)
+builder 49aeeb8 T-11b R381 item 1 (NEXT 106 item 2; the stop-6 ruling): G3 a: 15 paths, 0 refused
+  A docs/evidence/T-11b/next-106.txt
+  A docs/evidence/T-11b/r381/index-r381fix.txt
+  A docs/evidence/T-11b/r381/index_check.py
+  A docs/evidence/T-11b/r381/notes.md
+  A docs/evidence/T-11b/r381/plants.py
+  A docs/evidence/T-11b/r381/plants.txt
+  A docs/evidence/T-11b/r381/probe.py
+  A docs/evidence/T-11b/r381/probe.txt
+  A docs/evidence/T-11b/r381/r381fix-files.sha256
+  A docs/evidence/T-11b/r381/suite-r381fix-hero.txt
+  A docs/evidence/T-11b/r381/suite-r381fix-host.txt
+  A docs/evidence/T-11b/r381/suite-r381fix-times.txt
+  A docs/evidence/T-11b/r381/suite-r381fix.txt
+  M tests/host/test_t11b_grammar.py
+  M tests/host/test_t11b_unchanged.py
+paths_check=PASS (11 builder commits, 259 paths; 7 owner commits and 0 other commits listed apart; base 2ac2596, from 3db8b75)
+exit=0
