@@ -1,0 +1,46 @@
+suite run r381fix: host_start=2026-12-07T22:18:30Z host_end=2026-12-07T22:33:20Z hero_end=2026-12-07T22:33:28Z
+  r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+  make on PATH first: /usr/bin/make
+  check rc=0
+  r305: kernel log lines 475, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0
+  hash list: 9 files OK, 0 not
+  host: Ran 1876 tests in 831.655s
+  host: OK
+  host: host-test: PASS (1876 tests, 0 skipped)
+  host: Ran 74 tests in 21.114s
+  host: OK
+  host: host-test (docs/evidence/P-01/tools): PASS (74 tests, 0 skipped)
+  host: Ran 35 tests in 12.580s
+  host: OK
+  host: host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+  host: Ran 31 tests in 15.032s
+  host: OK
+  host: host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+  host: Ran 39 tests in 0.007s
+  host: OK
+  host: host-test (docs/evidence/S-02/tools): PASS (39 tests, 0 skipped)
+  host: Ran 62 tests in 3.446s
+  host: OK
+  host: host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+  host: Ran 3 tests in 0.220s
+  host: OK
+  host: host-test (docs/evidence/T-01f/tools): PASS (3 tests, 0 skipped)
+  host: Ran 42 tests in 3.352s
+  host: OK
+  host: host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+  host: Ran 7 tests in 1.710s
+  host: OK
+  host: host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+  host: Ran 4 tests in 0.409s
+  host: OK
+  host: host-test (docs/evidence/T-04f/tools): PASS (4 tests, 0 skipped)
+  host: host-test exit=0
+  host: result lines ending FAIL or ERROR: 0
+  hero: hero-test: nodejs v18.19.1
+  hero: hero-test: PASS (56 tests, 0 skipped)
+  hero: hero-test exit=0
+  4c9be7268c750ea863d4a2f8e29b41e0638b7803de032768272e9fcbd3b5ab59  suite-r381fix-host.txt  absolute-path lines 0, login-name words 0
+  1d8fed4fea4d221ca5b247446c2c017c91502ea3adfb96cf4cd14bbd6006b389  suite-r381fix-hero.txt  absolute-path lines 0, login-name words 0
+  26a7edfef580f41e2dd570760604131e6704878fed473fd8d3108e12c3d42c27  suite-r381fix-times.txt  absolute-path lines 0, login-name words 0
+  ab00c0c45782ad03e06b7dbcd663ac9c8e994dd76757c5cfc5af85b501916302  r381fix-files.sha256  absolute-path lines 0, login-name words 0
+SUITE=PASS

@@ -1,0 +1,21 @@
+T-11b record docs/evidence/T-11b/r381/index-r381fix.txt, 2026-12-07T22:18:25Z
+HEAD 5faa4dbf29bcd8efdf13f935429beea72a2c4038 branch plant-2d
+$ git status --porcelain -- (the inputs)
+A  docs/evidence/T-11b/r381/index_check.py
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+6ee7fd99477b6e1b7b7d6859ea137dd9f0961354b3235b5c35d6b962c7d5cc09  docs/evidence/T-11b/r381/index_check.py
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ python3 -I -B docs/evidence/T-11b/r381/index_check.py r381fix
+M tests/host/test_t11b_grammar.py
+M tests/host/test_t11b_unchanged.py
+A docs/evidence/T-11b/next-106.txt
+A docs/evidence/T-11b/r381/probe.py
+A docs/evidence/T-11b/r381/probe.txt
+A docs/evidence/T-11b/r381/plants.py
+A docs/evidence/T-11b/r381/plants.txt
+A docs/evidence/T-11b/r381/index_check.py
+A docs/evidence/T-11b/r381/notes.md
+index_matches_tree=YES (9 files: 7 added, 2 changed, 0 unchanged against HEAD)
+exit=0

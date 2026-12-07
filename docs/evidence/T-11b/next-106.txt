@@ -1,0 +1,18 @@
+number: 106
+date: 2026-12-07
+Card T-11b (docs/tasks/T-11b.md, with R373, R374, R378, R379 and the stop-6 ruling R381; R380 the block's listing).
+Builder: Opus 5.5 / xhigh. If this session is the one that stopped at stop 6, continue it; otherwise a fresh session
+(compgen check first). HEAD is the owner's commit of R380-R381 on plant-2d. After a compaction, re-read this NEXT's
+copy, the card's rulings and the resume note before the next step (R339). R317 item 3: copy this NEXT verbatim into
+docs/evidence/T-11b/next-106.txt in your next commit. First, add the stop-6 ruling to the resume note.
+1. Check `git branch --show-current` prints plant-2d, master is 2ac2596 and HEAD is the owner's R381 commit. Read R381.
+2. R381 item 1: G3 and A7 name the four allowance files; each new expectation shown failing once on a planted copy;
+   stage the commit's files by path before the suite (R381 item 4); the suite (`make host-test` and `make hero-test`
+   exit 0; R305, R311); one commit by explicit path. Nothing under target/ changes.
+3. R381 item 2: the rest of step 6 (`paths_check.py`, the baseline gate at fbc7860, both identities, `report.md` with
+   plan section 5's list and R381 item 2's section), `CLAUDE-lessons-T-11b.md` with R381 item 4's lesson, the suite
+   with the files staged first, one commit, and hand off `report.md` as the close report.
+4. If any result differs from the plan or a ruling, commit what is done, write the facts to
+   docs/evidence/T-11b/stop-<step>.md, hand it off and stop.
+If the context nears full or the 23:40 warning comes, stop at the next committed point and hand off the last committed
+file (R218, R336).

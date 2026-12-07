@@ -4,7 +4,8 @@ by git into a scratch folder, as test_t11b_grammar.py's G3) and from the working
 drivers (tests/host/sim_section2d_host.c: a live run with the full scan; tests/host/sim_replay2d.c: a replay;
 tests/host/sim_host.c: the T-07 replay of a log with LOG writes). Each output must be the same bytes, exit codes
 included. A7-files: every committed .scn file with no allowance key, live with no client (a refused file's ERR line
-compared as well), and the five committed accept logs replayed. A7-random: 300 seeded cases of T-17's case maker
+compared as well), and the five committed accept logs replayed; the files left out for an allowance key are the four
+LEFT_OUT names (R381 item 1). A7-random: 300 seeded cases of T-17's case maker
 (tests/host/t17_cases.py; 150 2D, 150 1D, contract 4 and 5), live with their entries. A7-log: 100 seeded 1D cases with
 LOG writes (sim_model.random_log_writes under one log latency) and armed F2/F3 faults, replayed. No field is left out
 of the comparison but SUMMARY's reject_total (T-11b step 4: without_reject_total). Each failure message starts with
@@ -27,6 +28,11 @@ INCLUDE = os.path.join(REPO, "target", "include")
 HOST = os.path.join(REPO, "tests", "host")
 BEFORE = "481be7ff81b5712f45710280608a606246419a49"   # the owner's R375 commit: T-11b's code starts from it
 DRIVERS = ("sim_section2d_host", "sim_replay2d", "sim_host")
+# R381 item 1 (the stop-6 ruling): the committed .scn files A7 leaves out because they hold an allowance key, by name,
+# so a fifth fails by name: S-02's two E6 scratch files (refused before and after, test_t11b_grammar.py's G3) and step
+# 5's two block fixtures (9e61a3c), allowance files by design.
+LEFT_OUT = ("docs/evidence/S-02/scratch/e6_hunt.scn", "docs/evidence/S-02/scratch/e6_min.scn",
+            "target/tests/fixtures-t11b/b-1d.scn", "target/tests/fixtures-t11b/b-2d.scn")
 SEEDS_2D = range(200000, 200150)
 SEEDS_1D = range(300000, 300150)
 SEEDS_LOG = range(400000, 400100)
@@ -107,16 +113,20 @@ class TestUnchanged(unittest.TestCase):
                                timeout=60).stdout.split()
         keys = [k for k in M.ALLOW_KEYS]
         empty = write("empty.ent", "")
-        n = 0
+        n, left = 0, []
         for path in files:
             with open(os.path.join(REPO, path), encoding="utf-8", errors="replace") as f:
                 text = f.read()
             if any(re.search(r"^%s=" % k, text, re.M) for k in keys):
-                continue   # S-02's two scratch files (G3): refused before and after
+                left.append(path)   # LEFT_OUT (R381): S-02's two scratch files and step 5's two block fixtures
+                continue
             d = differs("sim_section2d_host", ["section", os.path.join(REPO, path), empty])
             self.assertIsNone(d, "A7-files: %s: %s" % (path, d))
             n += 1
-        self.assertEqual(n, len(files) - 2, "A7-count: %d committed .scn files compared of %d" % (n, len(files)))
+        self.assertEqual(left, list(LEFT_OUT), "A7-left-out: the committed .scn files left out for an allowance key: "
+                         "%r, R381 names %r" % (left, list(LEFT_OUT)))
+        self.assertEqual(n, len(files) - len(LEFT_OUT), "A7-count: %d committed .scn files compared of %d" % (
+            n, len(files)))
         logs = subprocess.run(["git", "-C", REPO, "ls-files", "*.accept"], capture_output=True, text=True,
                               timeout=60).stdout.split()
         self.assertEqual(len(logs), 5, "A7-count: %d committed accept logs" % len(logs))

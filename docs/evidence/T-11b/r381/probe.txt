@@ -1,0 +1,59 @@
+T-11b record docs/evidence/T-11b/r381/probe.txt, 2026-12-07T22:17:37Z
+HEAD 5faa4dbf29bcd8efdf13f935429beea72a2c4038 branch plant-2d
+$ git status --porcelain -- (the inputs)
+ M tests/host/test_t11b_grammar.py
+?? docs/evidence/T-11b/r381/probe.py
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+f75a7d2638be0723feff220e02357900b301b4bc9e93d04b6bf50e8748f78ece  docs/evidence/T-11b/r381/probe.py
+ce2d6242ac7fe6699a3adeb05cc51c83bd672729ec41922200b184263df6603b  tests/host/test_t11b_grammar.py
+6bd57479c9021c1eefffa89f6ad0cd3e1ad16e1ff29b77b87d61278cd236f668  tests/host/sim_model.py
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ python3 -I -B docs/evidence/T-11b/r381/probe.py --tmp $TMPDIR/t11b-r381-probe
+committed .scn files (git ls-files): 40
+allowance docs/evidence/S-02/scratch/e6_hunt.scn
+  old-simd   "ERR line 13: unknown key 'seed'"
+  old-runner "ERR line 13: unknown key 'seed'"
+  simd       'ERR line 10: lidar_latency_ticks is v4-only; an allowance file gives lidar_age_min and lidar_age_max (v4_key_in_v5_file, OR3)'
+  runner     'ERR line 10: lidar_latency_ticks is v4-only; an allowance file gives lidar_age_min and lidar_age_max (v4_key_in_v5_file, OR3)'
+  model      (10, 'v4_key_in_v5_file')
+allowance docs/evidence/S-02/scratch/e6_min.scn
+  old-simd   "ERR line 13: unknown key 'seed'"
+  old-runner "ERR line 13: unknown key 'seed'"
+  simd       'ERR line 10: lidar_latency_ticks is v4-only; an allowance file gives lidar_age_min and lidar_age_max (v4_key_in_v5_file, OR3)'
+  runner     'ERR line 10: lidar_latency_ticks is v4-only; an allowance file gives lidar_age_min and lidar_age_max (v4_key_in_v5_file, OR3)'
+  model      (10, 'v4_key_in_v5_file')
+allowance target/tests/fixtures-t11b/b-1d.scn
+  old-simd   "ERR line 11: unknown key 'seed'"
+  old-runner "ERR line 11: unknown key 'seed'"
+  simd       'OK name=b-1d ticks_total=3000 robot_start_mm=0 person_x_mm=40000 person_appear_tick=100 lidar_latency_ticks=0 accel_mm_s2=1000 brake_mm_s2=2000 log_latency_ticks=0 f4_at_tick=none contract_version=5 robot_length_mm=600 vmax_mm_s=2000 lidar_max_mm=10000 tick_ns=10000000 lease_ticks=10'
+  runner     'OK'
+  model      None
+allowance target/tests/fixtures-t11b/b-2d.scn
+  old-simd   "ERR line 11: unknown key 'seed'"
+  old-runner "ERR line 11: unknown key 'seed'"
+  simd       'OK name=b-2d ticks_total=3000 robot_start_mm=10000 person_x_mm=40000 person_appear_tick=100 lidar_latency_ticks=0 accel_mm_s2=1000 brake_mm_s2=2000 log_latency_ticks=0 f4_at_tick=none contract_version=5 plant=2d robot_start_y_mm=50000 robot_heading_mdeg=0 person_y_mm=53000 person_radius_mm=250 yaw_accel_mrad_s2=4000 obstacle=30000,46000,34000,46000,34000,47000,30000,47000 goal=60000,45000,65000,55000 robot_length_mm=600 vmax_mm_s=2000 lidar_max_mm=10000 tick_ns=10000000 lease_ticks=10 robot_width_mm=500 wmax_mrad_s=2000'
+  runner     'OK'
+  model      None
+contract-5 files without an allowance key that simd takes: 18
+  docs/evidence/T-07/scn/f6a-100.scn
+  docs/evidence/T-07/scn/f6a-none.scn
+  docs/evidence/T-07/scn/f6b-100.scn
+  docs/evidence/T-07/scn/f6b-none.scn
+  docs/evidence/T-07/scn/f7-p20t2.scn
+  docs/evidence/T-07/scn/f7-p33t1.scn
+  docs/evidence/T-07/scn/f7-p33t2.scn
+  docs/evidence/T-07/scn/f7-p50t2.scn
+  docs/evidence/T-07b/stop3/scn/f8-120.scn
+  docs/evidence/T-07b/stop3/scn/f8-150.scn
+  docs/evidence/T-07b/stop3/scn/f8-180.scn
+  target/tests/fixtures-t11/d-long.scn
+  target/tests/fixtures-t11/v5-1d.scn
+  target/tests/fixtures-t11b/b-flood.scn
+  target/tests/fixtures2d/d-aisle.scn
+  target/tests/fixtures2d/d-contact.scn
+  target/tests/fixtures2d/d-max.scn
+  target/tests/fixtures2d/d-turn.scn
+probe=done
+exit=0

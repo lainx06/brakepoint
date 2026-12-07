@@ -11,9 +11,11 @@ G1 the table; G1-older (R378 item 3) a repeated allowance key, one in a file tha
 file with no contract_version line, each refused as the older v5 key f8_at_tick is. G2 the key lists:
 rf_allow_key_names is sim_allow_key_names, the two allowance enums name the same keys in the same order, and the
 model's ALLOW_KEYS is the document's table's keys in its order. G3 every committed .scn file: simd and the runner print
-the same line as simd and the runner built from BEFORE's sources, and the model takes every file simd takes; the two
-S-02 scratch files that hold allowance keys are refused before and after, each reason named (R378 item 2), and the
-other 17 contract-5 files are taken. Each failure message starts with its tag (CLAUDE.md, T-04c)."""
+the same line as simd and the runner built from BEFORE's sources, and the model takes every file simd takes; the
+committed files that hold allowance keys are the four ALLOWANCE_FILES names, each reader's line named (R381 item 1):
+S-02's two scratch files refused before and after, each reason named (R378 item 2), and step 5's two block fixtures
+refused by the build before T-11b and taken now; the contract-5 files without one that simd takes are the 18
+V5_FILES names (R381 item 1). Each failure message starts with its tag (CLAUDE.md, T-04c)."""
 
 import os
 import re
@@ -373,6 +375,49 @@ class TestKeyLists(unittest.TestCase):
         self.assertEqual(names(sim, "sim_allow_key_names"), table, "G2-doc: simd's list differs from the document's")
 
 
+S02_NOW = ("ERR line 10: lidar_latency_ticks is v4-only; an allowance file gives lidar_age_min and lidar_age_max "
+           "(v4_key_in_v5_file, OR3)")
+S02_LINES = (("old-simd", "ERR line 13: unknown key 'seed'"), ("simd", S02_NOW), ("runner", S02_NOW),
+             ("model", (10, "v4_key_in_v5_file")))
+# R381 item 1 (the stop-6 ruling): the committed files with an allowance key, by name, each reader's line named. S-02's
+# two E6 grammar scratch files (commit d2e41d9) as R378 item 2 ruled them; step 5's two block fixtures (9e61a3c, plan
+# section 6 "The block"), allowance files by design: the build before T-11b refused each at its first allowance key
+# (line 11, seed), and today's simd and runner take each, and the model too. The lines are the ones R381's fix run
+# printed (docs/evidence/T-11b/r381/).
+ALLOWANCE_FILES = {
+    "docs/evidence/S-02/scratch/e6_hunt.scn": S02_LINES,
+    "docs/evidence/S-02/scratch/e6_min.scn": S02_LINES,
+    "target/tests/fixtures-t11b/b-1d.scn": (
+        ("old-simd", "ERR line 11: unknown key 'seed'"), ("old-runner", "ERR line 11: unknown key 'seed'"),
+        ("simd", "OK name=b-1d ticks_total=3000 robot_start_mm=0 person_x_mm=40000 person_appear_tick=100 "
+                 "lidar_latency_ticks=0 accel_mm_s2=1000 brake_mm_s2=2000 log_latency_ticks=0 f4_at_tick=none "
+                 "contract_version=5 robot_length_mm=600 vmax_mm_s=2000 lidar_max_mm=10000 tick_ns=10000000 "
+                 "lease_ticks=10"),
+        ("runner", "OK"), ("model", None)),
+    "target/tests/fixtures-t11b/b-2d.scn": (
+        ("old-simd", "ERR line 11: unknown key 'seed'"), ("old-runner", "ERR line 11: unknown key 'seed'"),
+        ("simd", "OK name=b-2d ticks_total=3000 robot_start_mm=10000 person_x_mm=40000 person_appear_tick=100 "
+                 "lidar_latency_ticks=0 accel_mm_s2=1000 brake_mm_s2=2000 log_latency_ticks=0 f4_at_tick=none "
+                 "contract_version=5 plant=2d robot_start_y_mm=50000 robot_heading_mdeg=0 person_y_mm=53000 "
+                 "person_radius_mm=250 yaw_accel_mrad_s2=4000 "
+                 "obstacle=30000,46000,34000,46000,34000,47000,30000,47000 goal=60000,45000,65000,55000 "
+                 "robot_length_mm=600 vmax_mm_s=2000 lidar_max_mm=10000 tick_ns=10000000 lease_ticks=10 "
+                 "robot_width_mm=500 wmax_mrad_s=2000"),
+        ("runner", "OK"), ("model", None)),
+}
+# R381 item 1: the committed contract-5 files without an allowance key that simd takes, by name (plan section 0 counted
+# 17; step 5 added b-flood.scn, a fixed-latency contract-5 file).
+V5_FILES = (
+    "docs/evidence/T-07/scn/f6a-100.scn", "docs/evidence/T-07/scn/f6a-none.scn", "docs/evidence/T-07/scn/f6b-100.scn",
+    "docs/evidence/T-07/scn/f6b-none.scn", "docs/evidence/T-07/scn/f7-p20t2.scn", "docs/evidence/T-07/scn/f7-p33t1.scn",
+    "docs/evidence/T-07/scn/f7-p33t2.scn", "docs/evidence/T-07/scn/f7-p50t2.scn",
+    "docs/evidence/T-07b/stop3/scn/f8-120.scn", "docs/evidence/T-07b/stop3/scn/f8-150.scn",
+    "docs/evidence/T-07b/stop3/scn/f8-180.scn", "target/tests/fixtures-t11/d-long.scn",
+    "target/tests/fixtures-t11/v5-1d.scn", "target/tests/fixtures-t11b/b-flood.scn",
+    "target/tests/fixtures2d/d-aisle.scn", "target/tests/fixtures2d/d-contact.scn", "target/tests/fixtures2d/d-max.scn",
+    "target/tests/fixtures2d/d-turn.scn")
+
+
 class TestCommitted(unittest.TestCase):
     longMessage = False
 
@@ -380,7 +425,7 @@ class TestCommitted(unittest.TestCase):
         files = subprocess.run(["git", "-C", REPO, "ls-files", "*.scn"], capture_output=True, text=True,
                                timeout=60).stdout.split()
         self.assertGreater(len(files), 30, "G3-count: only %d committed .scn files" % len(files))
-        v5, allowance, keys = 0, [], doc_keys()
+        v5, allowance, keys = [], [], doc_keys()
         for path in files:
             with open(os.path.join(REPO, path), "rb") as f:
                 data = f.read()
@@ -396,28 +441,26 @@ class TestCommitted(unittest.TestCase):
                 if sim.startswith("OK"):
                     self.assertIsNone(M.scenario_check(text), "G3-model: %s: simd takes it, the model does not: %r"
                                       % (path, M.scenario_check(text)))
-                    v5 += " contract_version=5 " in sim
+                    if " contract_version=5 " in sim:
+                        v5.append(path)
         # Plan section 0 counted 19 committed contract-5 files and said none holds an allowance key. Two of them,
         # S-02's E6 grammar scratch files (commit d2e41d9), hold seed and allowance bounds beside lidar_latency_ticks:
         # simd refused both before T-11b (an unknown key, seed, line 13) and refuses both now by R374 item 1 (an
         # allowance file holding lidar_latency_ticks, line 10). No committed run, fixture or identity uses them.
-        self.assertEqual(allowance, ["docs/evidence/S-02/scratch/e6_hunt.scn", "docs/evidence/S-02/scratch/e6_min.scn"],
-                         "G3-allowance: committed files with an allowance key: %r" % allowance)
+        # R381 item 1: the files are named (ALLOWANCE_FILES, with step 5's two block fixtures), so a fifth fails by
+        # name; each reader's line is its own subTest.
+        self.assertEqual(allowance, sorted(ALLOWANCE_FILES),
+                         "G3-allowance: committed files with an allowance key: %r, R381 names %r" % (
+                             allowance, sorted(ALLOWANCE_FILES)))
         for path in allowance:
             with open(os.path.join(REPO, path), "rb") as f:
                 data = f.read()
-            with self.subTest(file=path):
-                want = ("ERR line 10: lidar_latency_ticks is v4-only; an allowance file gives lidar_age_min and "
-                        "lidar_age_max (v4_key_in_v5_file, OR3)")
-                self.assertEqual(run("old-simd", data), "ERR line 13: unknown key 'seed'",
-                                 "G3-allowance: %s: before, simd printed %r" % (path, run("old-simd", data)))
-                self.assertEqual(run("simd", data), want, "G3-allowance: %s: simd %r" % (path, run("simd", data)))
-                self.assertEqual(run("runner", data), want, "G3-allowance: %s: runner %r" % (path,
-                                                                                         run("runner", data)))
-                self.assertEqual(M.scenario_check(data.decode()), (10, "v4_key_in_v5_file"),
-                                 "G3-allowance: %s: model %r" % (path, M.scenario_check(data.decode())))
-        self.assertEqual(v5, 17, "G3-v5: %d committed contract-5 files without an allowance key taken, 17 expected"
-                         % v5)
+            for who, want in ALLOWANCE_FILES.get(path, ()):
+                with self.subTest(file=path, reader=who):
+                    got = M.scenario_check(data.decode()) if who == "model" else run(who, data)
+                    self.assertEqual(got, want, "G3-allowance: %s: %s %r, R381 names %r" % (path, who, got, want))
+        self.assertEqual(v5, list(V5_FILES), "G3-v5: the committed contract-5 files without an allowance key taken: "
+                         "%d %r, R381 names %d %r" % (len(v5), v5, len(V5_FILES), list(V5_FILES)))
 
 
 if __name__ == "__main__":
