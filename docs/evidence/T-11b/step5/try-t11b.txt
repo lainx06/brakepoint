@@ -1,0 +1,216 @@
+try-t11b: HEAD=6ce664626853bfaa2398f149a3472b6fbeb1a48c; script sha256 b725b0d8845bf7e4d2b39e80fa92c895a6e41e5adcc0526b9f2ee31fe839e5fa
+   a5a961872362140488301124afcffa54bb01748a369dc7fc362911521eb66924  docs/evidence/T-11b/build-t11b.sh
+   7d244e2732dbef90104eb5d0b1918eb298b59a2bbe84bf187a53ca8f5aa3d4d2  docs/evidence/T-11b/t11b_autorun.sh
+   87d741bab643a07e2d1086142b238e20ff005e4ff259ae0597de3fa697eb359f  target/tests/reject_probe.c
+   f6e132a1eabda8ed657cea1d730a066452700af9f19f7e0168cb6511b693b1c5  target/tests/fixtures-t11b/b-1d.scn
+   197189f2ac4d78b78dae9b43a226e0120e9fff175a3274f17d82f8bc18771aa6  target/tests/fixtures-t11b/b-2d.scn
+   7a700026ec142c7a9e4259c84a94d5d99700bf33806c685d3a6399fa83cc368c  target/tests/fixtures-t11b/b-flood.scn
+   3f1d70e05d42fabf77d674d45c175da314e8e1c26205d221fd418e08810e9ce3  target/secpol/lab-policy.txt
+   5ef33a2514db2b663cf403bd6c4b9f0c9758f5cb0016d5e90e551214c64d07b2  docs/evidence/T-11b/t11b-run.sh
+   24d2dcb3b5467547b7210dd6336b31439c66a2889223195b191a59f88b87cd75  docs/evidence/T-11b/block-t11b.sh
+   93b09395f24d7f30c69c419fb7e387ed601f0774543fad0ce5522e1291ca70f4  docs/evidence/T-11/step4/sdp_stand_in.py
+   3be7b160c6315f22be5335bceb56186af941d8ee2efc30e5acf3d4ff0bdc04e6  docs/evidence/T-11b/step5/guest_stand_in.py
+   b1d65ddf904aa66671f67d5ca60978402ef450e2e9e03af74cfacfdf5e393603  docs/evidence/T-11/step4/try-build-t11.txt
+   a16dd1140b526545a63433d91c8a0c9ab0cabda8c358b4379663e6b47b07d637  docs/evidence/T-11/build-t11.sh
+   0a79a015e5b1ddce608d8d49a4f5ec3a076368da418ee5527536a8179414bc1d  docs/evidence/T-11/t11-run.sh
+   the owner's ~/t11b-scratch at the start: absent
+== part 1: the record, from build-t11b.sh's own run with stand-ins for the SDP's programs
+   <trial-home>/repo at a commit of this clone only (HEAD + 6 step 5 files), status lines: 0
+   build-t11b.sh HEAD (in <trial-home>/repo, env -i, the stand-ins): rc=0; its output:
+      build-t11b: 1. clone-ref at 21ce2584c49a
+      build-t11b: 2. make target, make image PROFILE=lab (clone-ref)
+      build-t11b: 2b. the staged policy is target/secpol/lab-policy.txt at the commit, ending with T-11's part
+      build-t11b: 3. the unchanged-image trial
+      build-t11b: trial=SAME (listing same, image lines ok, files same, build.date ok, build files same, shadow ok)
+      build-t11b: trial=SAME
+      build-t11b: 4. image t11b
+      build-t11b: done: trial=SAME; record ~/t11b-scratch/step5/records/build-t11b.txt sha256 3a1ff38bafe109d23f40228a7dd3e7433cbf5744322b85d2f2f8234c779bb5d0
+   build_rc: want /^0$/ got [0] match=yes
+   build_last_line: want /^build_t11b=OK$/ got [build_t11b=OK] match=yes
+   record: 119 lines, sha256 3a1ff38bafe109d23f40228a7dd3e7433cbf5744322b85d2f2f8234c779bb5d0; its trial_block, policy, manifest_stage, t11b and trial lines:
+      4:trial_block=docs/evidence/S-02/q4b/build-q4b.sh lines 269-445 sha256=f9ac73a2f19768fb922b3e3a62c3527dc069322c60acd93fb6f9cf2bcd184451 (byte for byte)
+      27:manifest_stage_bin_simd=9845b9753d07335d234604e4b5d622c93047f0e5ba699ac9085f590505cd42a1
+      28:manifest_stage_bin_runner=70745f09bdbe9a40f23e94f2571987daaed3bf7e4fc65e396ef1fdf36afcbcf5
+      29:manifest_stage_bin_reference=d2aeb54169f54e16615d5645232ece98dc1a12350a856bdb7b0bc9ce3c31a685
+      30:manifest_stage_bin_logblock=bc0e264edfc1be97cb456ec320c25c01be979353c05c57a05767d477b38e401a
+      31:manifest_stage_bin_contract_probe=e99fbd280bef7899c125b706342e4782762698f0e36ee7dec52f14e42557d555
+      32:manifest_stage_bin_reject_probe=6a94db16977c21258844d79efc5f6e4ac564fd00c926a2c12feef1ff51e837d0
+      33:manifest_stage_autorun.sh=07099e7e48bf4f87c025a4393748dbea12116d6e6139d927fbbe91ad3f13f9a8
+      34:manifest_stage_policy.txt=3f1d70e05d42fabf77d674d45c175da314e8e1c26205d221fd418e08810e9ce3
+      35:manifest_stage_fixtures/s1.scn=95f80879d957a2b65b1b117781bb4eab418c4bc260f23401f8e122521d98769d
+      36:mkqnximage_args_ref=--noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=secure --policy=stage/policy.txt --users=ctl_user
+      37:policy_committed_sha256=3f1d70e05d42fabf77d674d45c175da314e8e1c26205d221fd418e08810e9ce3 (target/secpol/lab-policy.txt, the blob at the commit) policy_manifest_sha256=3f1d70e05d42fabf77d674d45c175da314e8e1c26205d221fd418e08810e9ce3 policy_staged_sha256=3f1d70e05d42fabf77d674d45c175da314e8e1c26205d221fd418e08810e9ce3 policy_equal=yes
+      38:policy_lines=552 policy_last_line=allow_attach default { /dev/sim/scan };
+      39:policy_compiled=yes (make-image-ref rc 0 with --secpol=secure --policy=stage/policy.txt)
+      65:trial_ref=SAME
+      66:trial=SAME
+      71:t11b_vs_clone_image=autorun.sh fixtures-t11b fixtures-t11b/b-1d.scn fixtures-t11b/b-2d.scn fixtures-t11b/b-flood.scn + local/snippets/data_files.custom (every other file of stage/ and local/ equal to clone-ref's, by content, type and mode; output/ left out, made again)
+      104:t11b_staged_autorun_sha256=7d244e2732dbef90104eb5d0b1918eb298b59a2bbe84bf187a53ca8f5aa3d4d2
+      117:t11b_vmdk_extents=output/disk-qemu
+   trial_block_line: want /^1$/ got [1] match=yes
+   trial_same: want /^1 1$/ got [1 1] match=yes
+   policy_line: want /^1$/ got [1] match=yes
+   policy_last_line: want /^1$/ got [1] match=yes
+   policy_compiled: want /^1$/ got [1] match=yes
+   manifest_stage_bin: want /^6$/ got [6] match=yes
+   staged_autorun_line: want /^1 1$/ got [1 1] match=yes
+   staged_autorun: want /^same$/ got [same] match=yes
+   staged_policy: want /^same$/ got [same] match=yes
+   staged_s1: want /^same$/ got [same] match=yes
+   staged_fixtures-t11b_b-1d: want /^same$/ got [same] match=yes
+   staged_fixtures-t11b_b-2d: want /^same$/ got [same] match=yes
+   staged_fixtures-t11b_b-flood: want /^same$/ got [same] match=yes
+   staged_programs: want /^ok$/ got [ok] match=yes
+   data_files_tail: want /^same$/ got [same] match=yes
+   vs_clone_line: want /^1$/ got [1] match=yes
+   record_no_matrix: want /^0$/ got [0] match=yes
+   record_no_real_path: want /^0$/ got [0] match=yes
+   copied to docs/evidence/T-11b/step5/try-build-t11b.txt
+== part 2: t11b-run.sh's checks on the record (lines found by their text)
+   settings 19-37, per-image settings 41-42, record checks 46-55, lock, disk, memory and image checks 56-69
+   run-all.sh: the settings, 'set -- t11b', the per-image settings, the checks and a last say; sha256 5203d54745d4830a72735dc94b30de0a1981ec0e52ddf7ab2c667a2b74ab5460
+      t11b-run: t11b: free disk under ~/t11b-scratch/step5: 771 GiB; memory available: 17 GiB
+      t11b-run: checks passed (all)
+      rc=0
+   run_all: want /^t11b-run: checks passed \(all\)$/ got [t11b-run: checks passed (all)] match=yes
+   run-rec-planted.sh: the settings, 'set -- t11b', the per-image settings, 'B=$PLANT', the record checks and a last say
+   run-all-planted.sh: the same with all the checks
+   planted_unchanged_copy: want /^t11b-run: checks passed \(record\)$/ got [t11b-run: checks passed (record)] match=yes
+   planted_build_t11_last: want /STOPPED: the build record does not end with build_t11b=OK$/ got [t11b-run: STOPPED: the build record does not end with build_t11b=OK] match=yes
+   planted_build_ok_not_last: want /STOPPED: build_t11b=OK is not the build record.s last line$/ got [t11b-run: STOPPED: build_t11b=OK is not the build record's last line] match=yes
+   planted_trial_differs: want /STOPPED: the build record.s unchanged-image trial did not give trial=SAME/ got [t11b-run: STOPPED: the build record's unchanged-image trial did not give trial=SAME: the scratch images are not trusted] match=yes
+   planted_trial_two: want /STOPPED: the build record has more than one trial= line$/ got [t11b-run: STOPPED: the build record has more than one trial= line] match=yes
+   planted_commit_other: want /STOPPED: the build record is not of HEAD.s commit$/ got [t11b-run: STOPPED: the build record is not of HEAD's commit] match=yes
+   planted_commit_two: want /STOPPED: the build record is not of HEAD.s commit$/ got [t11b-run: STOPPED: the build record is not of HEAD's commit] match=yes
+   planted_autorun_other: want /STOPPED: the build record does not show t11b.s staged autorun as docs/evidence/T-11b/t11b_autorun.sh at HEAD in one line$/ got [t11b-run: STOPPED: the build record does not show t11b's staged autorun as docs/evidence/T-11b/t11b_autorun.sh at HEAD in one line] match=yes
+   planted_autorun_two: want /STOPPED: the build record does not show t11b.s staged autorun as docs/evidence/T-11b/t11b_autorun.sh at HEAD in one line$/ got [t11b-run: STOPPED: the build record does not show t11b's staged autorun as docs/evidence/T-11b/t11b_autorun.sh at HEAD in one line] match=yes
+   planted_autorun_missing: want /STOPPED: the build record does not show t11b.s staged autorun as docs/evidence/T-11b/t11b_autorun.sh at HEAD in one line$/ got [t11b-run: STOPPED: the build record does not show t11b's staged autorun as docs/evidence/T-11b/t11b_autorun.sh at HEAD in one line] match=yes
+   planted_ifs_other: want /STOPPED: ~/t11b-scratch/step5/image-t11b/output/ifs.bin is not the file the build record names$/ got [t11b-run: STOPPED: ~/t11b-scratch/step5/image-t11b/output/ifs.bin is not the file the build record names] match=yes
+   planted_vmdk_missing: want /STOPPED: the build record has no single file line for t11b_vmdk$/ got [t11b-run: STOPPED: the build record has no single file line for t11b_vmdk] match=yes
+   planted_disk_other: want /STOPPED: ~/t11b-scratch/step5/image-t11b/output/disk-qemu is not the file the build record names$/ got [t11b-run: STOPPED: ~/t11b-scratch/step5/image-t11b/output/disk-qemu is not the file the build record names] match=yes
+   planted_t11_record: want /STOPPED: the build record does not end with build_t11b=OK$/ got [t11b-run: STOPPED: the build record does not end with build_t11b=OK] match=yes
+== part 3: build-t11b.sh's lines that T-11's try ran on planted inputs, against build-t11.sh's
+   build-t11.sh lines 257-284 and build-t11b.sh lines 218-245 (mkqnximage_cmd .. policy_compiled): same; sha256 8b9b7e4130737a611a0af75a4d0ab66556d0a4e3895f6c9f2c677591fab7615e
+   build-t11b.sh lines 247-423 (the trial block): sha256 f9ac73a2f19768fb922b3e3a62c3527dc069322c60acd93fb6f9cf2bcd184451, last line '}'
+   polcheck_lines_same: want /^same$/ got [same] match=yes
+   trial_block_bytes: want /^f9ac73a2f19768fb922b3e3a62c3527dc069322c60acd93fb6f9cf2bcd184451$/ got [f9ac73a2f19768fb922b3e3a62c3527dc069322c60acd93fb6f9cf2bcd184451] match=yes
+   trial_block_end: want /^}$/ got [}] match=yes
+   t11_try_part3: want /^10 none$/ got [10 none] match=yes
+== part 4: scripts up to their first refusal, and the block
+   build_no_argument: want /^build-t11b: STOPPED: usage: bash docs/evidence/T-11b/build-t11b.sh <commit>$/ got [build-t11b: STOPPED: usage: bash docs/evidence/T-11b/build-t11b.sh <commit>] match=yes
+   build_head_dirty: want /^build-t11b: STOPPED: the repository has changes: commit or remove them first$/ got [build-t11b: STOPPED: the repository has changes: commit or remove them first] match=yes
+   variant_policy_no_t11_line: want /^build-t11b: STOPPED: target/secpol/lab-policy.txt's last line is not T-11's part's statement$/ got [build-t11b: STOPPED: target/secpol/lab-policy.txt's last line is not T-11's part's statement] match=yes
+   variant_policy_no_t11_line_home_empty: want /^0$/ got [0] match=yes
+   variant_fixtures_t11b_four: want /^build-t11b: STOPPED: target/tests/fixtures-t11b is not three files$/ got [build-t11b: STOPPED: target/tests/fixtures-t11b is not three files] match=yes
+   variant_fixtures_t11b_four_home_empty: want /^0$/ got [0] match=yes
+   variant_no_reject_probe: want /^build-t11b: STOPPED: target/tests/reject_probe.c is not tracked at HEAD \(or is empty\)$/ got [build-t11b: STOPPED: target/tests/reject_probe.c is not tracked at HEAD (or is empty)] match=yes
+   variant_no_reject_probe_home_empty: want /^0$/ got [0] match=yes
+   run_wrong_image: want /^t11b-run: STOPPED: usage: bash docs/evidence/T-11b/t11b-run.sh t11b$/ got [t11b-run: STOPPED: usage: bash docs/evidence/T-11b/t11b-run.sh t11b] match=yes
+   run_no_record: want /^t11b-run: STOPPED: no build record ~/t11b-scratch/step5/records/build-t11b.txt \(run build-t11b.sh first\)$/ got [t11b-run: STOPPED: no build record ~/t11b-scratch/step5/records/build-t11b.txt (run build-t11b.sh first)] match=yes
+      block-t11b: HEAD 6ce6646
+      t11b-run: STOPPED: no build record ~/t11b-scratch/step5/records/build-t11b.txt (run build-t11b.sh first)
+      == block-t11b summary: t11b-run 1:t11b exit=1
+      == block-t11b end
+   block_refused: want /^== block-t11b summary: t11b-run 1:t11b exit=1$/ got [== block-t11b summary: t11b-run 1:t11b exit=1] match=yes
+   block_rc: want /^1$/ got [1] match=yes
+   empty_home_still_empty: want /^0$/ got [0] match=yes
+   the owner's ~/t11b-scratch now: absent
+   owner_scratch_unchanged: want /^same$/ got [same] match=yes
+   block_uses_hash: want /^5ef33a2514db2b663cf403bd6c4b9f0c9758f5cb0016d5e90e551214c64d07b2$/ got [5ef33a2514db2b663cf403bd6c4b9f0c9758f5cb0016d5e90e551214c64d07b2] match=yes
+   block_uses_lines: want /^1$/ got [1] match=yes
+   block_timeout: want /^4000$/ got [4000] match=yes
+   run-block.sh --check-only docs/evidence/T-11b/block-t11b.sh: rc=1
+     run-block: block ~/dev/crashlab/docs/evidence/T-11b/block-t11b.sh sha256 24d2dcb3b5467547b7210dd6336b31439c66a2889223195b191a59f88b87cd75
+     REFUSED: sha256 24d2dcb3b5467547b7210dd6336b31439c66a2889223195b191a59f88b87cd75 is not listed in _lead/APPROVED.txt
+     ok uses docs/evidence/T-11b/t11b-run.sh sha256 5ef33a2514db2b663cf403bd6c4b9f0c9758f5cb0016d5e90e551214c64d07b2
+     ok block line 29: runs docs/evidence/T-11b/t11b-run.sh, a declared uses file
+     ok docs/evidence/T-11b/t11b-run.sh line 30: inline Python (-c): in the approved text, not followed
+     ok docs/evidence/T-11b/t11b-run.sh line 84: runs "$QEMU" (resolved to /usr/bin/qemu-system-x86_64; R8)
+     ok docs/evidence/T-11b/t11b-run.sh line 110: runs /usr/bin/git, a system program (neither it nor its folder is the user's)
+     ok docs/evidence/T-11b/t11b-run.sh line 117: runs "${qemu_cmd[@]}" (resolved to /usr/bin/qemu-system-x86_64; R8)
+     ok docs/evidence/T-11b/t11b-run.sh line 125: inline Python (-c): in the approved text, not followed
+     run forms: 6 checked, 0 deferred to run time
+     icount values checked: 0
+     blockcheck: REFUSED
+     run-block: REFUSED, nothing was run
+   block_check_only_refusals: want /^1$/ got [1] match=yes
+   block_check_only_reason: want /is not listed in _lead/APPROVED.txt/ got [REFUSED: sha256 24d2dcb3b5467547b7210dd6336b31439c66a2889223195b191a59f88b87cd75 is not listed in _lead/APPROVED.txt] match=yes
+== part 5: the autorun under dash, with stand-ins for the guest's programs
+   autorun-copy.sh: the staged autorun (sha256 7d244e2732dbef90104eb5d0b1918eb298b59a2bbe84bf187a53ca8f5aa3d4d2) with its line D=/data/crashlab as D=<guest>; sha256 of the copy not kept (it holds a path)
+   autorun_copy_diff: want /^1$/ got [1] match=yes
+   run 1 (every runner exits 0): exit=0; 721 lines, sha256 of the output not kept (it holds paths)
+      done_lines==== CRASHLAB DONE rc=0
+      row_order=a-ref1 a-ref2 a-lb p-5 flood c-4
+      row_ends=a-ref1:rc=0 a-ref2:rc=0 a-lb:rc=0 p-5:rc=0 flood:rc=0 c-4:rc=0
+      runner_argv=same
+      simd_sections=6
+      controller_dumps=out/controller.flood.txt out/controller.p-5.txt
+      controller_dumps_bytes=same
+      fixture_dumps=fixtures-t11b/b-1d.scn fixtures-t11b/b-2d.scn fixtures-t11b/b-flood.scn fixtures/s1.scn
+      fixture_dumps_bytes=same
+      bin_dumps=same
+      mem_samples=family=3 mem=3 none=0
+      mem_in_flood=yes
+      env_lines=1 1
+      last_line=STAND_IN_SHUTDOWN stand-in (T-11b step 5 try, not the guest's)
+   run1_exit: want /^0$/ got [0] match=yes
+   run1_done: want /^=== CRASHLAB DONE rc=0$/ got [=== CRASHLAB DONE rc=0] match=yes
+   run1_row_order: want /^a-ref1 a-ref2 a-lb p-5 flood c-4$/ got [a-ref1 a-ref2 a-lb p-5 flood c-4] match=yes
+   run1_row_ends: want /^a-ref1:rc=0 a-ref2:rc=0 a-lb:rc=0 p-5:rc=0 flood:rc=0 c-4:rc=0$/ got [a-ref1:rc=0 a-ref2:rc=0 a-lb:rc=0 p-5:rc=0 flood:rc=0 c-4:rc=0] match=yes
+   run1_runner_argv: want /^same$/ got [same] match=yes
+   run1_simd_sections: want /^6$/ got [6] match=yes
+   run1_controller_dumps: want /^out/controller.flood.txt out/controller.p-5.txt$/ got [out/controller.flood.txt out/controller.p-5.txt] match=yes
+   run1_controller_bytes: want /^same$/ got [same] match=yes
+   run1_fixture_dumps: want /^fixtures-t11b/b-1d.scn fixtures-t11b/b-2d.scn fixtures-t11b/b-flood.scn fixtures/s1.scn$/ got [fixtures-t11b/b-1d.scn fixtures-t11b/b-2d.scn fixtures-t11b/b-flood.scn fixtures/s1.scn] match=yes
+   run1_fixture_bytes: want /^same$/ got [same] match=yes
+   run1_bin_dumps: want /^same$/ got [same] match=yes
+   run1_mem_samples: want /^family=([2-9]|[1-9][0-9]) mem=([2-9]|[1-9][0-9]) none=0$/ got [family=3 mem=3 none=0] match=yes
+   run1_mem_pairs: want /^yes$/ got [yes] match=yes
+   run1_mem_in_flood: want /^yes$/ got [yes] match=yes
+   run1_env_lines: want /^1 1$/ got [1 1] match=yes
+   run1_last_line: want /^STAND_IN_SHUTDOWN / got [STAND_IN_SHUTDOWN stand-in (T-11b step 5 try, not the guest's)] match=yes
+   run1_committed_fixtures-t11b/b-1d.scn: want /^same$/ got [same] match=yes
+   run1_committed_fixtures-t11b/b-2d.scn: want /^same$/ got [same] match=yes
+   run1_committed_fixtures-t11b/b-flood.scn: want /^same$/ got [same] match=yes
+   run 2 (flood's runner, in the background, exits 1; pidin names no simd): exit=0; 712 lines
+      done_lines==== CRASHLAB DONE rc=1
+      row_order=a-ref1 a-ref2 a-lb p-5 flood c-4
+      row_ends=a-ref1:rc=0 a-ref2:rc=0 a-lb:rc=0 p-5:rc=0 flood:rc=1 c-4:rc=0
+      runner_argv=same
+      simd_sections=6
+      controller_dumps=out/controller.flood.txt out/controller.p-5.txt
+      controller_dumps_bytes=same
+      fixture_dumps=fixtures-t11b/b-1d.scn fixtures-t11b/b-2d.scn fixtures-t11b/b-flood.scn fixtures/s1.scn
+      fixture_dumps_bytes=same
+      bin_dumps=same
+      mem_samples=family=3 mem=0 none=3
+      mem_in_flood=yes
+      env_lines=1 1
+      last_line=STAND_IN_SHUTDOWN stand-in (T-11b step 5 try, not the guest's)
+   run2_done: want /^=== CRASHLAB DONE rc=1$/ got [=== CRASHLAB DONE rc=1] match=yes
+   run2_row_order: want /^a-ref1 a-ref2 a-lb p-5 flood c-4$/ got [a-ref1 a-ref2 a-lb p-5 flood c-4] match=yes
+   run2_row_ends: want /^a-ref1:rc=0 a-ref2:rc=0 a-lb:rc=0 p-5:rc=0 flood:rc=1 c-4:rc=0$/ got [a-ref1:rc=0 a-ref2:rc=0 a-lb:rc=0 p-5:rc=0 flood:rc=1 c-4:rc=0] match=yes
+   run2_runner_argv: want /^same$/ got [same] match=yes
+   run2_mem_samples: want /^family=([2-9]|[1-9][0-9]) mem=0 none=([2-9]|[1-9][0-9])$/ got [family=3 mem=0 none=3] match=yes
+   run2_mem_in_flood: want /^yes$/ got [yes] match=yes
+   run 3 (a-lb's runner, in the foreground, exits 1): exit=0; 721 lines
+      done_lines==== CRASHLAB DONE rc=1
+      row_order=a-ref1 a-ref2 a-lb p-5 flood c-4
+      row_ends=a-ref1:rc=0 a-ref2:rc=0 a-lb:rc=1 p-5:rc=0 flood:rc=0 c-4:rc=0
+      runner_argv=same
+      simd_sections=6
+      controller_dumps=out/controller.flood.txt out/controller.p-5.txt
+      controller_dumps_bytes=same
+      fixture_dumps=fixtures-t11b/b-1d.scn fixtures-t11b/b-2d.scn fixtures-t11b/b-flood.scn fixtures/s1.scn
+      fixture_dumps_bytes=same
+      bin_dumps=same
+      mem_samples=family=3 mem=3 none=0
+      mem_in_flood=yes
+      env_lines=1 1
+      last_line=STAND_IN_SHUTDOWN stand-in (T-11b step 5 try, not the guest's)
+   run3_done: want /^=== CRASHLAB DONE rc=1$/ got [=== CRASHLAB DONE rc=1] match=yes
+   run3_row_ends: want /^a-ref1:rc=0 a-ref2:rc=0 a-lb:rc=1 p-5:rc=0 flood:rc=0 c-4:rc=0$/ got [a-ref1:rc=0 a-ref2:rc=0 a-lb:rc=1 p-5:rc=0 flood:rc=0 c-4:rc=0] match=yes
+   run3_last_line: want /^STAND_IN_SHUTDOWN / got [STAND_IN_SHUTDOWN stand-in (T-11b step 5 try, not the guest's)] match=yes
+== summary
+   expectations not met: none
+try-t11b: 87 of 87 tries gave the line they should

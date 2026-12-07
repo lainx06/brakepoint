@@ -1,0 +1,17 @@
+# T-11b block rows a-ref1 and a-lb (plan section 6, "The block"): 1D, 3000 ticks, a seed, log delays 0 .. 20 with
+# one override, lidar ages 1 .. 8 with one override
+name=b-1d
+ticks_total=3000
+robot_start_mm=0
+person_x_mm=40000
+person_appear_tick=100
+accel_mm_s2=1000
+brake_mm_s2=2000
+contract_version=5
+seed=20261207
+log_delay_min=0
+log_delay_max=20
+log_delay=5:30
+lidar_age_min=1
+lidar_age_max=8
+lidar_age=1000:0

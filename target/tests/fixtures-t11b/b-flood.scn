@@ -1,0 +1,14 @@
+# T-11b block row flood (plan section 6, "The block"): reject_probe in a 2D run of 400 ticks, no allowances; its
+# 4204 refusals pass REJECT's 4096 records
+name=b-flood
+ticks_total=400
+robot_start_mm=10000
+person_x_mm=40000
+person_appear_tick=none
+lidar_latency_ticks=1
+accel_mm_s2=1000
+brake_mm_s2=2000
+contract_version=5
+robot_start_y_mm=50000
+person_y_mm=53000
+goal=60000,45000,65000,55000

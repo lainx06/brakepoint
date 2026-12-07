@@ -1,0 +1,119 @@
+build-t11b: T-11b step 5 owner build, the block's scratch image (no QEMU); started 2026-12-07T20:12:16Z
+commit=21ce2584c49a87c75b640efea27e1b72d405c9d3
+script_sha256=a5a961872362140488301124afcffa54bb01748a369dc7fc362911521eb66924
+trial_block=docs/evidence/S-02/q4b/build-q4b.sh lines 269-445 sha256=f9ac73a2f19768fb922b3e3a62c3527dc069322c60acd93fb6f9cf2bcd184451 (byte for byte)
+host_os=Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+qnx_host=~/sdp/host/linux/x86_64 qnx_target=~/sdp/target/qnx
+make=~/sdp/host/linux/x86_64/usr/bin/make sha256=93b09395f24d7f30c69c419fb7e387ed601f0774543fad0ce5522e1291ca70f4 version=GNU Make 4.4.1 (stand-in (T-11 step 4 try, not the SDP's))
+gcc=~/sdp/host/linux/x86_64/usr/bin/ntox86_64-gcc version=ntox86_64-gcc (stand-in (T-11 step 4 try, not the SDP's)) 0.0
+tool ~/sdp/host/linux/x86_64/usr/bin/qcc sha256=93b09395f24d7f30c69c419fb7e387ed601f0774543fad0ce5522e1291ca70f4
+tool ~/sdp/host/linux/x86_64/usr/bin/dumpifs sha256=93b09395f24d7f30c69c419fb7e387ed601f0774543fad0ce5522e1291ca70f4
+tool ~/sdp/host/linux/x86_64/../../common/bin/mkqnximage sha256=93b09395f24d7f30c69c419fb7e387ed601f0774543fad0ce5522e1291ca70f4
+make_env: env -i HOME PATH QNX_HOST QNX_TARGET QNX_CONFIGURATION QNX_CONFIGURATION_EXCLUSIVE LC_ALL=C PYTHONDONTWRITEBYTECODE=1 (values not recorded but the QNX paths above)
+cmd clone-ref: (cd ~/repo && [env:none] /usr/bin/git clone -q --no-hardlinks ~/repo ~/t11b-scratch/step5/clone-ref)
+rc clone-ref=0
+cmd checkout-ref: (cd ~/t11b-scratch/step5/clone-ref && [env:none] /usr/bin/git checkout -q --detach 21ce2584c49a87c75b640efea27e1b72d405c9d3)
+rc checkout-ref=0
+clone_ref_head=21ce2584c49a87c75b640efea27e1b72d405c9d3 clone_ref_clean=yes
+cmd make-target-ref: (cd ~/t11b-scratch/step5/clone-ref && [env:sdp] ~/sdp/host/linux/x86_64/usr/bin/make target)
+rc make-target-ref=0
+cmd make-image-ref: (cd ~/t11b-scratch/step5/clone-ref && [env:sdp] ~/sdp/host/linux/x86_64/usr/bin/make image PROFILE=lab)
+rc make-image-ref=0
+file clone_ref_manifest clone-ref/build/deploy-manifest.txt sha256=3ad3f00541d1657d589aca63558cedaf55682daf941b81975b044caf1fecc740 bytes=7022
+file clone_ref_stamp clone-ref/build/target/build-stamp.txt sha256=21735a3d014cb4b8dd9ad1d42c94ccf21faa86cffd2a55e04f77a9456ae8d9c1 bytes=55
+file clone_ref_ifs.bin clone-ref/build/image/output/ifs.bin sha256=6254aca78558d394b3c29039b7168bd6cd82d1d28f79cf71b454816f78f1d3c2 bytes=6648
+file clone_ref_disk-qemu.vmdk clone-ref/build/image/output/disk-qemu.vmdk sha256=1c9c7c7424b0ba021643ba5ba695dff3b09fab2813988d951457210b0667f7e8 bytes=106
+file clone_ref_disk-qemu clone-ref/build/image/output/disk-qemu sha256=9ee5bd968fcaa4f15dcfc04ac62ed6e5406d245ff7022a902e0ba99257cfb7c6 bytes=1024
+manifest_stage_bin_simd=9845b9753d07335d234604e4b5d622c93047f0e5ba699ac9085f590505cd42a1
+manifest_stage_bin_runner=70745f09bdbe9a40f23e94f2571987daaed3bf7e4fc65e396ef1fdf36afcbcf5
+manifest_stage_bin_reference=d2aeb54169f54e16615d5645232ece98dc1a12350a856bdb7b0bc9ce3c31a685
+manifest_stage_bin_logblock=bc0e264edfc1be97cb456ec320c25c01be979353c05c57a05767d477b38e401a
+manifest_stage_bin_contract_probe=e99fbd280bef7899c125b706342e4782762698f0e36ee7dec52f14e42557d555
+manifest_stage_bin_reject_probe=6a94db16977c21258844d79efc5f6e4ac564fd00c926a2c12feef1ff51e837d0
+manifest_stage_autorun.sh=07099e7e48bf4f87c025a4393748dbea12116d6e6139d927fbbe91ad3f13f9a8
+manifest_stage_policy.txt=3f1d70e05d42fabf77d674d45c175da314e8e1c26205d221fd418e08810e9ce3
+manifest_stage_fixtures/s1.scn=95f80879d957a2b65b1b117781bb4eab418c4bc260f23401f8e122521d98769d
+mkqnximage_args_ref=--noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=secure --policy=stage/policy.txt --users=ctl_user
+policy_committed_sha256=3f1d70e05d42fabf77d674d45c175da314e8e1c26205d221fd418e08810e9ce3 (target/secpol/lab-policy.txt, the blob at the commit) policy_manifest_sha256=3f1d70e05d42fabf77d674d45c175da314e8e1c26205d221fd418e08810e9ce3 policy_staged_sha256=3f1d70e05d42fabf77d674d45c175da314e8e1c26205d221fd418e08810e9ce3 policy_equal=yes
+policy_lines=552 policy_last_line=allow_attach default { /dev/sim/scan };
+policy_compiled=yes (make-image-ref rc 0 with --secpol=secure --policy=stage/policy.txt)
+ref: cmd mkqnximage-trial: (cd ~/t11b-scratch/step5/image-trial-ref && [env:mki] ~/sdp/host/linux/x86_64/../../common/bin/mkqnximage --noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=secure --policy=stage/policy.txt --users=ctl_user)
+ref: rc mkqnximage-trial=0
+ref: file trial_ifs.bin image-trial-ref/output/ifs.bin sha256=6254aca78558d394b3c29039b7168bd6cd82d1d28f79cf71b454816f78f1d3c2 bytes=6648
+ref: file trial_disk-qemu.vmdk image-trial-ref/output/disk-qemu.vmdk sha256=1c9c7c7424b0ba021643ba5ba695dff3b09fab2813988d951457210b0667f7e8 bytes=106
+ref: file trial_disk-qemu image-trial-ref/output/disk-qemu sha256=9ee5bd968fcaa4f15dcfc04ac62ed6e5406d245ff7022a902e0ba99257cfb7c6 bytes=1024
+ref: cmd dumpifs-list-clone: (cd ~/t11b-scratch/step5/clone-ref/build/image && [env:mki] ~/sdp/host/linux/x86_64/usr/bin/dumpifs output/ifs.bin)
+ref: rc dumpifs-list-clone=0
+ref: cmd dumpifs-list-trial: (cd ~/t11b-scratch/step5/image-trial-ref && [env:mki] ~/sdp/host/linux/x86_64/usr/bin/dumpifs output/ifs.bin)
+ref: rc dumpifs-list-trial=0
+ref: cmd dumpifs-x-clone: (cd ~/t11b-scratch/step5/trial-cmp-ref/x-clone && [env:mki] ~/sdp/host/linux/x86_64/usr/bin/dumpifs -x ~/t11b-scratch/step5/clone-ref/build/image/output/ifs.bin)
+ref: rc dumpifs-x-clone=0
+ref: cmd dumpifs-x-trial: (cd ~/t11b-scratch/step5/trial-cmp-ref/x-trial && [env:mki] ~/sdp/host/linux/x86_64/usr/bin/dumpifs -x ~/t11b-scratch/step5/image-trial-ref/output/ifs.bin)
+ref: rc dumpifs-x-trial=0
+ref: trial_ifs_listing=same (dumpifs ifs.bin, the plain listing without its Checksums line and its Image SHA512= and Image cksum= lines, 67 lines)
+ref: trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+ref: trial_ifs_image_lines=ok clone=[Image SHA512=1b8d9ad9582b3854c3fe77ae927d63a433334ebad6dbbe936737b6f5586e897d2b5d680337903b116f6038c3fcd21309d19fc56b0968fab653765b2310ba17f4 Image cksum=0xd14ea09c] trial=[Image SHA512=1b8d9ad9582b3854c3fe77ae927d63a433334ebad6dbbe936737b6f5586e897d2b5d680337903b116f6038c3fcd21309d19fc56b0968fab653765b2310ba17f4 Image cksum=0xd14ea09c] (R304: left out of trial_ifs_listing; data: digests over every byte of the image)
+ref: digest_check=not_run reason=dumpifs -V asked the SDP's qcrypto library for a digest, which is not set up on this host (the first run at aa37e32: qcrypto_digest_request() failed: library not initialized; R302); -m is not used either; the files' contents are compared by the SHA-256 of what dumpifs -x extracts (trial_ifs_files)
+ref: trial_ifs_files=same (65 entries extracted by dumpifs -x, without proc/boot/build.date)
+ref: trial_build_date=ok clone=[2026-12-07T15:12:19-05:00] trial=[2026-12-07T15:12:19-05:00] lines_left_out clone=1 trial=1 (R304: proc/boot/build.date, left out of trial_ifs_files; data: the build's time)
+ref: trial_build_files=same (1 files of output/build/ but build.date and shadow)
+ref: trial_shadow=ok guard1=ok guard2=ok guard3=ok ends_newline clone=yes trial=yes lines clone=2 trial=2 fields clone=[9 9] trial=[9 9] users clone=[rootish ctl_user] trial=[rootish ctl_user] field3 clone=[1796674339 1796674339] trial=[1796674339 1796674339] lines_left_out clone=1 trial=1 (R312: output/build/shadow, left out of trial_build_files under guards 1-4; data: field 3 is a time; no field 2 is written)
+ref: trial_bytes ifs.bin=same (data, not decisive)
+ref: trial_bytes disk-qemu.vmdk=same (data, not decisive)
+ref: trial_bytes disk-qemu=same (data, not decisive)
+ref: trial=SAME
+trial_ref=SAME
+trial=SAME
+file autorun_src clone-ref/docs/evidence/T-11b/t11b_autorun.sh sha256=7d244e2732dbef90104eb5d0b1918eb298b59a2bbe84bf187a53ca8f5aa3d4d2 bytes=5419
+file scn_fixtures-t11b_b-1d clone-ref/target/tests/fixtures-t11b/b-1d.scn sha256=f6e132a1eabda8ed657cea1d730a066452700af9f19f7e0168cb6511b693b1c5 bytes=415
+file scn_fixtures-t11b_b-2d clone-ref/target/tests/fixtures-t11b/b-2d.scn sha256=197189f2ac4d78b78dae9b43a226e0120e9fff175a3274f17d82f8bc18771aa6 bytes=562
+file scn_fixtures-t11b_b-flood clone-ref/target/tests/fixtures-t11b/b-flood.scn sha256=7a700026ec142c7a9e4259c84a94d5d99700bf33806c685d3a6399fa83cc368c bytes=393
+t11b_vs_clone_image=autorun.sh fixtures-t11b fixtures-t11b/b-1d.scn fixtures-t11b/b-2d.scn fixtures-t11b/b-flood.scn + local/snippets/data_files.custom (every other file of stage/ and local/ equal to clone-ref's, by content, type and mode; output/ left out, made again)
+file t11b_staged_bin_boundary_probe image-t11b/stage/bin/boundary_probe sha256=ded00d933f6b9ef102ade73f9fd81439ac1456731b796815b11f9f7c2b4d1d6b bytes=66
+file t11b_staged_bin_buggy-fast image-t11b/stage/bin/buggy-fast sha256=b17e090a7a2f853216eaa51adf333211a9943e6b61c1bc7c415a272c6394e0ac bytes=62
+file t11b_staged_bin_contract_probe image-t11b/stage/bin/contract_probe sha256=e99fbd280bef7899c125b706342e4782762698f0e36ee7dec52f14e42557d555 bytes=66
+file t11b_staged_bin_fc_disconnect image-t11b/stage/bin/fc_disconnect sha256=e86e2408f1c403b3f6244b5df78b692c3bc7119b8cff9bba7043d9b83a5c370b bytes=65
+file t11b_staged_bin_fc_msgpass image-t11b/stage/bin/fc_msgpass sha256=599d835d7a31cc00bf50ef24bf83cbbb4e78e1d8e2a4dbb0afa6c229bdebdd0d bytes=62
+file t11b_staged_bin_fc_prio image-t11b/stage/bin/fc_prio sha256=26a51f38664673fd4de2208b88e0ba71834d746b48b530bd444722bad1e5cc07 bytes=59
+file t11b_staged_bin_fc_procdeath image-t11b/stage/bin/fc_procdeath sha256=9921aebe7dba271fc0fd3d5656c14a4e47a922debaa0ffaf72c0b79088035e34 bytes=64
+file t11b_staged_bin_fc_resmgr image-t11b/stage/bin/fc_resmgr sha256=2bd071dadb53546b435cc6dfeb5f9c98caf126ebb84e8963bcf0009e64add861 bytes=61
+file t11b_staged_bin_fc_secpol image-t11b/stage/bin/fc_secpol sha256=a6345493de07313c2dd5093aa30da033e918639bd7963c60bc4b3c886295c2de bytes=61
+file t11b_staged_bin_fc_sigstop image-t11b/stage/bin/fc_sigstop sha256=c1db57dc4670cece08f9b6e37aa9c403a9097e779b34dfb8c8ea3debe1aae227 bytes=62
+file t11b_staged_bin_fc_timer image-t11b/stage/bin/fc_timer sha256=6a32a0b5d601c8d3bdac61179a9c74936302cd8265ba388c1189ed7a7b631cef bytes=60
+file t11b_staged_bin_fc_trace image-t11b/stage/bin/fc_trace sha256=228302c621e783dffe98c038e7507b7f01b62ebc31340f026e7affd00e57da96 bytes=60
+file t11b_staged_bin_forking_controller image-t11b/stage/bin/forking_controller sha256=ff7b41af54b6b886d94a1e0a70f11a038a205bdcdd99a7a1534e46ed65efbe91 bytes=70
+file t11b_staged_bin_ham_launch image-t11b/stage/bin/ham_launch sha256=31e464d5b9ceb78c8a3fb018a215648db275c12528bdf5401c1d15cb577a1b04 bytes=62
+file t11b_staged_bin_ham_setup image-t11b/stage/bin/ham_setup sha256=cd8e1351b55be226adb55458cc30cdc56fb18183ad0ccfb3ea975e7094f87152 bytes=61
+file t11b_staged_bin_hello image-t11b/stage/bin/hello sha256=7dda3227a7e7a8638fbb158c0fdf4c1c0407ac7cb84e8955ea4a9cfab509612a bytes=57
+file t11b_staged_bin_hog image-t11b/stage/bin/hog sha256=100036d8b8fd093b65d15533c18ea415f8959142688095c844a3fd577dac5184 bytes=55
+file t11b_staged_bin_lab_test image-t11b/stage/bin/lab_test sha256=0370db214718941e999deb9412afced283072156f2540777f70523d5c51139ea bytes=60
+file t11b_staged_bin_log_client image-t11b/stage/bin/log_client sha256=6e7debb8b25c8d5cf166dbd9171cb2f8d7c6723a6a180e8d7e7bf22c980fc1fc bytes=62
+file t11b_staged_bin_logblock image-t11b/stage/bin/logblock sha256=bc0e264edfc1be97cb456ec320c25c01be979353c05c57a05767d477b38e401a bytes=60
+file t11b_staged_bin_mono_ns image-t11b/stage/bin/mono_ns sha256=8329bb6cca2f31bf3e7aeb0dd6456641880e77b2154fdee5ec86be97761faab1 bytes=59
+file t11b_staged_bin_plain image-t11b/stage/bin/plain sha256=f27bef905127d3610bfc54c227632fa702e0fbd59f99390e2d30ce7c6f373825 bytes=57
+file t11b_staged_bin_prio_break image-t11b/stage/bin/prio_break sha256=787d08f3c15bda0767c69e8e986130d5d7a2ad4ef11667297751f764744b0dea bytes=62
+file t11b_staged_bin_reference image-t11b/stage/bin/reference sha256=d2aeb54169f54e16615d5645232ece98dc1a12350a856bdb7b0bc9ce3c31a685 bytes=61
+file t11b_staged_bin_reject_probe image-t11b/stage/bin/reject_probe sha256=6a94db16977c21258844d79efc5f6e4ac564fd00c926a2c12feef1ff51e837d0 bytes=64
+file t11b_staged_bin_runner image-t11b/stage/bin/runner sha256=70745f09bdbe9a40f23e94f2571987daaed3bf7e4fc65e396ef1fdf36afcbcf5 bytes=58
+file t11b_staged_bin_sim_client image-t11b/stage/bin/sim_client sha256=0dda159c4d2e8cc2392600716838901d754f24fec0e6ca4782c06f3b5a6a834b bytes=62
+file t11b_staged_bin_sim_test image-t11b/stage/bin/sim_test sha256=86a084615c9166622e0da81bd85d8c0ddd98499606109e2a81124ec8a490fc63 bytes=60
+file t11b_staged_bin_simd image-t11b/stage/bin/simd sha256=9845b9753d07335d234604e4b5d622c93047f0e5ba699ac9085f590505cd42a1 bytes=56
+file t11b_staged_bin_steer_probe image-t11b/stage/bin/steer_probe sha256=8ba842fd0ae846a0cea9808b7c2f1ea6c946bf2e6bc42305a98cb00775249eb9 bytes=63
+file t11b_staged_bin_unapproved_client image-t11b/stage/bin/unapproved_client sha256=edb80c25744d347e7bac7311bc2548b05e5ed0128c88e28505ee7223f5301c50 bytes=69
+file t11b_staged_autorun image-t11b/stage/autorun.sh sha256=7d244e2732dbef90104eb5d0b1918eb298b59a2bbe84bf187a53ca8f5aa3d4d2 bytes=5419
+t11b_staged_autorun_sha256=7d244e2732dbef90104eb5d0b1918eb298b59a2bbe84bf187a53ca8f5aa3d4d2
+file t11b_staged_fixtures-t11b_b-1d image-t11b/stage/fixtures-t11b/b-1d.scn sha256=f6e132a1eabda8ed657cea1d730a066452700af9f19f7e0168cb6511b693b1c5 bytes=415
+file t11b_staged_fixtures-t11b_b-2d image-t11b/stage/fixtures-t11b/b-2d.scn sha256=197189f2ac4d78b78dae9b43a226e0120e9fff175a3274f17d82f8bc18771aa6 bytes=562
+file t11b_staged_fixtures-t11b_b-flood image-t11b/stage/fixtures-t11b/b-flood.scn sha256=7a700026ec142c7a9e4259c84a94d5d99700bf33806c685d3a6399fa83cc368c bytes=393
+file t11b_staged_fixtures_s1 image-t11b/stage/fixtures/s1.scn sha256=95f80879d957a2b65b1b117781bb4eab418c4bc260f23401f8e122521d98769d bytes=199
+file t11b_staged_policy image-t11b/stage/policy.txt sha256=3f1d70e05d42fabf77d674d45c175da314e8e1c26205d221fd418e08810e9ce3 bytes=15790
+file t11b_staged_profile image-t11b/stage/profile sha256=b76025a9ca630b026d630d59a18cf414f5724d2bbf5dc4b11dd165c9c1ea8e01 bytes=4
+file t11b_staged_data_files.custom image-t11b/local/snippets/data_files.custom sha256=2ffe201f83f39015cda1c00c13f4182b085b163779da4218feeaab44d9906fa4 bytes=4905
+cmd mkqnximage-t11b: (cd ~/t11b-scratch/step5/image-t11b && [env:mki] ~/sdp/host/linux/x86_64/../../common/bin/mkqnximage --noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=secure --policy=stage/policy.txt --users=ctl_user)
+rc mkqnximage-t11b=0
+file t11b_ifs image-t11b/output/ifs.bin sha256=c17b349e165d70ef191876e05dd30a76c72b574501db3b50adb5413c62f42c96 bytes=6978
+file t11b_vmdk image-t11b/output/disk-qemu.vmdk sha256=1c9c7c7424b0ba021643ba5ba695dff3b09fab2813988d951457210b0667f7e8 bytes=106
+file t11b_disk image-t11b/output/disk-qemu sha256=096b2d9cfc3a1b9ae4e45becd786652085858f048655ed36c9f24dd1a231d84e bytes=1024
+t11b_vmdk_extents=output/disk-qemu
+finished 2026-12-07T20:12:20Z
+build_t11b=OK

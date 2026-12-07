@@ -1,0 +1,20 @@
+T-11b record docs/evidence/T-11b/step5/compile-try.txt, 2026-12-07T20:13:21Z
+HEAD 6ce664626853bfaa2398f149a3472b6fbeb1a48c branch plant-2d
+$ git status --porcelain -- (the inputs)
+?? target/tests/reject_probe.c
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+7c5ebb67a22f4d361e494432203093898fbdf9a2838eb5bcc302b07b61383fed  docs/evidence/T-11b/step4/compile-try.sh
+87d741bab643a07e2d1086142b238e20ff005e4ff259ae0597de3fa697eb359f  target/tests/reject_probe.c
+5fb96960b4988dfeaa2b146a36d0e46cb70a0aab53ca3519091a174b999c2a25  target/include/sim_lidar.h
+a84344585d6b5c40fae90bd26523b5d6b574221b7387409de5b202183ee305fa  target/include/sim_log.h
+8d80796efb1d0122642a9c974509a4a0051ca495b94a6cc6d9bb1700985149b2  target/include/sim_motor.h
+c6b9b9b086cbf622c130eb8542d4f64a8c6178af2aa44398f061558a37c1e07c  target/include/sim_scan.h
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ bash --norc docs/evidence/T-11b/step4/compile-try.sh target/tests/reject_probe.c
+compile-try: ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0
+compile-try: target/tests/reject_probe.c sha256 87d741bab643a07e2d1086142b238e20ff005e4ff259ae0597de3fa697eb359f
+compile-try: target/tests/reject_probe.c exit=0
+compile-try: overall=OK
+exit=0

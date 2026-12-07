@@ -1,0 +1,57 @@
+T-11b record docs/evidence/T-11b/step5/recompute-host.txt, 2026-12-07T20:00:21Z
+HEAD 6ce664626853bfaa2398f149a3472b6fbeb1a48c branch plant-2d
+$ git status --porcelain -- (the inputs)
+?? docs/evidence/T-11b/recompute.py
+?? docs/evidence/T-11b/step5/recompute_host.py
+?? target/tests/fixtures-t11b/b-1d.scn
+?? target/tests/fixtures-t11b/b-2d.scn
+?? target/tests/fixtures-t11b/b-flood.scn
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+a737f09234c8216a0995f7fb982aa959428d7fb571ae3b9d82a6bb07634a71b8  docs/evidence/T-11b/step5/recompute_host.py
+1d673ea2cf7d40d4cb041e041fb74476adb99f7afa26420118d0bcb77fd01e60  docs/evidence/T-11b/recompute.py
+de8423b2f963f9afc4b839614129ee00ceb6bcce9af82ccc59a881fb98bb5d42  tests/host/t11b_host.c
+9385607e235916f2b31a296f77d5b95a2d506a544f21eff1f387b747ec1b7073  target/include/sim_core.h
+94101a9b2ee5592cd5eca1a79726efd4dfa4d8bafc3eb7b3c4f7f4f362138c73  target/include/sim_allow.h
+f6e132a1eabda8ed657cea1d730a066452700af9f19f7e0168cb6511b693b1c5  target/tests/fixtures-t11b/b-1d.scn
+197189f2ac4d78b78dae9b43a226e0120e9fff175a3274f17d82f8bc18771aa6  target/tests/fixtures-t11b/b-2d.scn
+7a700026ec142c7a9e4259c84a94d5d99700bf33806c685d3a6399fa83cc368c  target/tests/fixtures-t11b/b-flood.scn
+95f80879d957a2b65b1b117781bb4eab418c4bc260f23401f8e122521d98769d  target/tests/fixtures/s1.scn
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ python3 -I -B docs/evidence/T-11b/step5/recompute_host.py
+$ gcc -std=c11 -O2 -Wall -Wextra -Werror -I target/include -o build/t11b/s5/host/t11b_host tests/host/t11b_host.c
+$ t11b_host live target/tests/fixtures-t11b/b-1d.scn b-1d.script 4096 > b-1d.section: exit 0
+    recompute: scenario b-1d.scn sha256 f6e132a1eabda8ed657cea1d730a066452700af9f19f7e0168cb6511b693b1c5; section b-1d.section sha256 32a86b69aba1e67b30b0d9a47ff394a307cbf316fb522f5d933cac8394b002e7
+    recompute: an allowance file, ticks_total=3000
+    section: SCENARIO sha256 the file's; TRACE lines 3001, LOG lines 40, SUMMARY lost=0 complete=1
+    log: shown=40 bounded=0 unused=every write after 40 mismatch=0
+    lidar: shown=2997 bounded=4 F6=0 mismatch=0
+    RECOMPUTE=SAME
+b-1d: SAME, the 40 writes shown
+$ t11b_host live target/tests/fixtures-t11b/b-2d.scn b-2d.script 4096 > b-2d.section: exit 0
+    recompute: scenario b-2d.scn sha256 197189f2ac4d78b78dae9b43a226e0120e9fff175a3274f17d82f8bc18771aa6; section b-2d.section sha256 8c55105e16c10c478819c26f5b1014bdf6d125aa590af61aabe04f8dfc93cca6
+    recompute: an allowance file, ticks_total=3000
+    section: SCENARIO sha256 the file's; TRACE lines 3001, LOG lines 40, SUMMARY lost=0 complete=1
+    log: shown=40 bounded=0 unused=every write after 40 mismatch=0
+    lidar: shown=3000 bounded=1 F6=0 mismatch=0
+    RECOMPUTE=SAME
+b-2d: SAME, the 40 writes shown
+$ t11b_host live target/tests/fixtures-t11b/b-flood.scn b-flood.script 4096 > b-flood.section: exit 0
+    recompute: scenario b-flood.scn sha256 7a700026ec142c7a9e4259c84a94d5d99700bf33806c685d3a6399fa83cc368c; section b-flood.section sha256 0672ca42835302bcacf36ff3712b3b11e44f3e6796c58d60548fffdb23229cdb
+    recompute: a fixed-latency file, ticks_total=400
+    section: SCENARIO sha256 the file's; TRACE lines 401, LOG lines 39, SUMMARY lost=0 complete=1
+    log: shown=39 bounded=0 unused=every write after 39 mismatch=0
+    lidar: shown=400 bounded=1 F6=0 mismatch=0
+    RECOMPUTE=SAME
+b-flood: SAME, the 39 writes shown
+$ t11b_host live target/tests/fixtures/s1.scn s1.script 4096 > s1.section: exit 0
+    recompute: scenario s1.scn sha256 95f80879d957a2b65b1b117781bb4eab418c4bc260f23401f8e122521d98769d; section s1.section sha256 1ea8742324d9030c2db4ba5469ae180968bb15423ac14a78c8d74cfcb6a44633
+    recompute: a fixed-latency file, ticks_total=500
+    section: SCENARIO sha256 the file's; TRACE lines 501, LOG lines 40, SUMMARY lost=0 complete=1
+    log: shown=40 bounded=0 unused=every write after 40 mismatch=0
+    lidar: shown=499 bounded=2 F6=0 mismatch=0
+    RECOMPUTE=SAME
+s1: SAME, the 40 writes shown
+HOST=PASS
+exit=0

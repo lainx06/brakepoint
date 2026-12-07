@@ -1,0 +1,27 @@
+host_start=2026-12-07T20:17:21Z host_end=2026-12-07T20:31:54Z hero_end=2026-12-07T20:32:02Z
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+target/tests/reject_probe.c: OK
+target/tests/fixtures-t11b/b-1d.scn: OK
+target/tests/fixtures-t11b/b-2d.scn: OK
+target/tests/fixtures-t11b/b-flood.scn: OK
+docs/evidence/T-11b/recompute.py: OK
+docs/evidence/T-11b/t11b_autorun.sh: OK
+docs/evidence/T-11b/build-t11b.sh: OK
+docs/evidence/T-11b/t11b-run.sh: OK
+docs/evidence/T-11b/block-t11b.sh: OK
+docs/evidence/T-11b/try-t11b.sh: OK
+docs/evidence/T-11b/stop-5.md: OK
+docs/evidence/T-11b/step5/compactions.txt: OK
+docs/evidence/T-11b/step5/compile-try.txt: OK
+docs/evidence/T-11b/step5/fixtures-check.txt: OK
+docs/evidence/T-11b/step5/fixtures_check.py: OK
+docs/evidence/T-11b/step5/guest_stand_in.py: OK
+docs/evidence/T-11b/step5/notes.md: OK
+docs/evidence/T-11b/step5/recompute-host.txt: OK
+docs/evidence/T-11b/step5/recompute-try.txt: OK
+docs/evidence/T-11b/step5/recompute_host.py: OK
+docs/evidence/T-11b/step5/try-build-t11b.txt: OK
+docs/evidence/T-11b/step5/try-t11b.txt: OK
+check rc=0
+r305: kernel log lines 471, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0

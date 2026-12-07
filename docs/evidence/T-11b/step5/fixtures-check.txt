@@ -1,0 +1,37 @@
+T-11b record docs/evidence/T-11b/step5/fixtures-check.txt, 2026-12-07T20:14:29Z
+HEAD 6ce664626853bfaa2398f149a3472b6fbeb1a48c branch plant-2d
+$ git status --porcelain -- (the inputs)
+?? docs/evidence/T-11b/step5/fixtures_check.py
+?? target/tests/fixtures-t11b/b-1d.scn
+?? target/tests/fixtures-t11b/b-2d.scn
+?? target/tests/fixtures-t11b/b-flood.scn
+$ sha256sum (this script and each input)
+977090e2a94dbb723ef5bc66f30e60bf18a7a7a36b2c33e61397c3c74d5d3245  docs/evidence/T-11b/record.py
+1b0fcbc550adfbbe5eeba8e408c6d4c4a3955052f7ff41e9cf22da5e8f0eece0  docs/evidence/T-11b/step5/fixtures_check.py
+6bd57479c9021c1eefffa89f6ad0cd3e1ad16e1ff29b77b87d61278cd236f668  tests/host/sim_model.py
+6d634490094233df4a64fd5b61b439d520f1966ff720fc71cdfd2f6bd0a159ac  tests/host/sim_host.c
+3661531630bb5b5e4aa2b73be35d38971254757d91ec5551dcabdd71d3b2bc35  tests/host/run_reader_host.c
+c971a05eadb97487c045b25a3a3acac86fc42e6c97f60d45515bcaf4c19cee4b  target/include/sim_scenario.h
+34a9c8755b1d001bb053acf7104a5b59c945ec1d37cc5b39752d17e490c1ad7c  target/include/run_faults.h
+f6e132a1eabda8ed657cea1d730a066452700af9f19f7e0168cb6511b693b1c5  target/tests/fixtures-t11b/b-1d.scn
+197189f2ac4d78b78dae9b43a226e0120e9fff175a3274f17d82f8bc18771aa6  target/tests/fixtures-t11b/b-2d.scn
+7a700026ec142c7a9e4259c84a94d5d99700bf33806c685d3a6399fa83cc368c  target/tests/fixtures-t11b/b-flood.scn
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+$ python3 -I -B docs/evidence/T-11b/step5/fixtures_check.py
+$ gcc -std=c11 -O2 -Wall -Wextra -Werror -I target/include -o build/t11b/s5/fx/runner tests/host/run_reader_host.c: exit 0
+$ gcc -std=c11 -O2 -Wall -Wextra -Werror -I target/include -o build/t11b/s5/fx/simd tests/host/sim_host.c: exit 0
+target/tests/fixtures-t11b/b-1d.scn runner: OK
+target/tests/fixtures-t11b/b-1d.scn simd: OK
+target/tests/fixtures-t11b/b-1d.scn model: OK
+target/tests/fixtures-t11b/b-1d.scn form: allowance=True 2d=False contract_version=5 ticks_total=3000
+target/tests/fixtures-t11b/b-2d.scn runner: OK
+target/tests/fixtures-t11b/b-2d.scn simd: OK
+target/tests/fixtures-t11b/b-2d.scn model: OK
+target/tests/fixtures-t11b/b-2d.scn form: allowance=True 2d=True contract_version=5 ticks_total=3000
+target/tests/fixtures-t11b/b-flood.scn runner: OK
+target/tests/fixtures-t11b/b-flood.scn simd: OK
+target/tests/fixtures-t11b/b-flood.scn model: OK
+target/tests/fixtures-t11b/b-flood.scn form: allowance=False 2d=True contract_version=5 ticks_total=400
+FIXTURES=PASS
+exit=0
