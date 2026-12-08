@@ -1,0 +1,16 @@
+# T-12 step 4: every committed 2D section against checker8/geometry.py (committed_2d_counts of the test file)
+# env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -I -B -c <below> <repo>
+SECTION docs/evidence/T-11/runs/t11-2d-20261205T193121Z/serial-excerpt.txt simd.a-ref fixture=target/tests/fixtures2d/d-aisle.scn ticks=3001 contacts=- goal_tick=2604
+SECTION docs/evidence/T-11/runs/t11-2d-20261205T193121Z/serial-excerpt.txt simd.a-stp fixture=target/tests/fixtures2d/d-aisle.scn ticks=3001 contacts=- goal_tick=-
+SECTION docs/evidence/T-11/runs/t11-2d-20261205T193121Z/serial-excerpt.txt simd.c-ref fixture=target/tests/fixtures2d/d-contact.scn ticks=51 contacts=0:person,0:1 goal_tick=-
+SECTION docs/evidence/T-11/runs/t11-2d-20261205T193121Z/serial-excerpt.txt simd.c-stp fixture=target/tests/fixtures2d/d-contact.scn ticks=51 contacts=0:person,0:1 goal_tick=-
+SECTION docs/evidence/T-11/runs/t11-2d-20261205T193121Z/serial-excerpt.txt simd.t-ref fixture=target/tests/fixtures2d/d-turn.scn ticks=901 contacts=- goal_tick=-
+SECTION docs/evidence/T-11/runs/t11-2d-20261205T193121Z/serial-excerpt.txt simd.t-stp fixture=target/tests/fixtures2d/d-turn.scn ticks=901 contacts=- goal_tick=-
+SECTION docs/evidence/T-11/runs/t11-2d-20261205T193121Z/serial-excerpt.txt simd.p-2d fixture=target/tests/fixtures2d/d-aisle.scn ticks=3001 contacts=- goal_tick=-
+SECTION docs/evidence/T-11/runs/t11-2d-20261205T193121Z/serial-excerpt.txt simd.long fixture=target/tests/fixtures-t11/d-long.scn ticks=60001 contacts=- goal_tick=2605
+SECTION docs/evidence/T-11b/runs/t11b-20261207T205333Z/serial-excerpt.txt simd.a-ref2 fixture=target/tests/fixtures-t11b/b-2d.scn ticks=3001 contacts=- goal_tick=2604
+SECTION docs/evidence/T-11b/runs/t11b-20261207T205333Z/serial-excerpt.txt simd.p-5 fixture=target/tests/fixtures-t11b/b-2d.scn ticks=3001 contacts=- goal_tick=-
+SECTION docs/evidence/T-11b/runs/t11b-20261207T205333Z/serial-excerpt.txt simd.flood fixture=target/tests/fixtures-t11b/b-flood.scn ticks=401 contacts=- goal_tick=-
+COUNTS sections=11 ticks=77311 steps=77300 turning_steps=548 braking_turns=152 true16=77311 casts=77296 beams=2550768 contacts=4 goals=3
+DIFFERENCES 0
+exit=0

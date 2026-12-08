@@ -1,0 +1,18 @@
+# T-12 step 4 green: the working tree at HEAD c066145d867f56b25a71de792495e4189e99df28 with step 4's files
+# env -i PATH=/usr/bin:/bin TMPDIR=<repo>/build/t12/step4-tmp python3 -I -B -W ignore::ResourceWarning -m unittest discover -t tests/host -s tests/host -p test_t12_geometry.py -v
+test_frame_and_person (test_t12_geometry.AgreesWithTheCore.test_frame_and_person) ... ok
+test_polygons (test_t12_geometry.AgreesWithTheCore.test_polygons) ... ok
+test_scan_and_goal (test_t12_geometry.AgreesWithTheCore.test_scan_and_goal) ... ok
+test_sin_cos_and_heading (test_t12_geometry.AgreesWithTheCore.test_sin_cos_and_heading) ... ok
+test_tdiv_isqrt_ceil (test_t12_geometry.AgreesWithTheCore.test_tdiv_isqrt_ceil) ... ok
+test_velocity_rule (test_t12_geometry.AgreesWithTheCore.test_velocity_rule) ... ok
+test_yaw (test_t12_geometry.AgreesWithTheCore.test_yaw) ... ok
+test_every_committed_2d_section_agrees (test_t12_geometry.CommittedRows.test_every_committed_2d_section_agrees) ... ok
+test_each_source_breach_is_found (test_t12_geometry.Source.test_each_source_breach_is_found) ... ok
+test_integers_only_and_no_simulator_code (test_t12_geometry.Source.test_integers_only_and_no_simulator_code) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 60.347s
+
+OK
+exit=0

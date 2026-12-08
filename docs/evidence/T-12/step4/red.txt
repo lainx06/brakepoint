@@ -1,0 +1,24 @@
+# T-12 step 4 red 1: a clone of HEAD c066145d867f56b25a71de792495e4189e99df28 (no checker8/geometry.py) with tests/host/test_t12_geometry.py
+# copied in
+# (cd build/t12/step4-red/clone && env -i PATH=/usr/bin:/bin TMPDIR=<repo>/build/t12/step4-tmp python3 -I -B -W ignore::ResourceWarning -m unittest discover -t tests/host -s tests/host -p test_t12_geometry.py -v)
+setUpModule (test_t12_geometry) ... ERROR
+
+======================================================================
+ERROR: setUpModule (test_t12_geometry)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step4-red/clone/tests/host/test_t12_geometry.py", line 188, in setUpModule
+    G = load("t12_geometry", os.path.join(CHECKER8, "geometry.py"))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step4-red/clone/tests/host/test_t12_geometry.py", line 175, in load
+    spec.loader.exec_module(mod)
+  File "<frozen importlib._bootstrap_external>", line 991, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1128, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1186, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step4-red/clone/checker8/geometry.py'
+
+----------------------------------------------------------------------
+Ran 0 tests in 0.132s
+
+FAILED (errors=1)
+exit=5

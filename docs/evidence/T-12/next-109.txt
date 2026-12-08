@@ -1,0 +1,20 @@
+number: 109
+date: 2026-12-08
+Card T-12 (docs/tasks/T-12.md, with R384, R385 and R386). Builder: Opus 5.5 / xhigh, a fresh session (compgen check
+first; `/exit` yesterday's). HEAD is the owner's commit of R386 on plant-2d. A long session: the owner may be away.
+After a compaction, re-read this NEXT's copy, the card's rulings and the resume note before the next step (R339).
+R317 item 3: copy this NEXT verbatim into docs/evidence/T-12/next-109.txt in your next commit.
+1. Check `git branch --show-current` prints plant-2d, master is 2ac2596 and HEAD is the owner's R386 commit. Read R386
+   and the resume note's T-12 section.
+2. Continue at plan step 4 (geometry) from `build/t12/draft/step4/`, then steps 5-8 as R385 rules them: one commit per
+   numbered step, each red then green from a clean build; before every commit, stage by path, record
+   `index_matches_tree=YES` and run the suite (`make host-test` and `make hero-test` exit 0); commit by explicit path.
+   Every child process gets a scratch TMPDIR under build/. `v8-list.txt` (empty, R385 item 4) before K4 runs on a
+   committed run. R385 item 15's one-sided sweep and its test are part of K2's step.
+3. At step 8, hand off `docs/evidence/T-12/report.md` as the close report, with T-12b's list by spec section (R386
+   item 2 included).
+4. If any result differs from the plan or a ruling (a committed verdict that changes, `DIFF` or `DIFF_V7` above 0, a
+   geometry disagreement with the core, a case the spec does not rule), commit what is done, write the facts to
+   docs/evidence/T-12/stop-<step>.md, hand it off and stop.
+If the context nears full or the 23:40 warning comes, stop at the next committed point and hand off the last committed
+file (R218, R336).

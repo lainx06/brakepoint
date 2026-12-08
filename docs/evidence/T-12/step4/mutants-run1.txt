@@ -1,0 +1,22 @@
+# T-12 step 4 red 2: the clone of HEAD c066145d867f56b25a71de792495e4189e99df28 with this step's tests/host/test_t12_geometry.py and
+# checker8/geometry.py (sha256 aca7b2ff42fd585ffcfbd02e203915ab88b11c8236e0c35f15cde5d8b732dde8), one seeded change at a time
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12/step4_mutants.py build/t12/step4-red/clone <tmp>
+MUTANT g-tdiv-floor exit=1 caught=YES failed=AgreesWithTheCore.test_frame_and_person:FAIL,AgreesWithTheCore.test_scan_and_goal:FAIL,AgreesWithTheCore.test_tdiv_isqrt_ceil:FAIL,AgreesWithTheCore.test_yaw:FAIL,Source.test_each_source_breach_is_found:FAIL tags=T12-G-frame,T12-G-scan,T12-G-source-seed,T12-G-tdiv,T12-G-yawrate
+MUTANT g-isqrt exit=1 caught=YES failed=AgreesWithTheCore.test_scan_and_goal:FAIL,AgreesWithTheCore.test_tdiv_isqrt_ceil:FAIL,Source.test_each_source_breach_is_found:FAIL tags=T12-G-isqrt,T12-G-scan,T12-G-source-seed
+MUTANT g-taylor exit=1 caught=YES failed=AgreesWithTheCore.test_frame_and_person:FAIL,AgreesWithTheCore.test_scan_and_goal:FAIL,AgreesWithTheCore.test_sin_cos_and_heading:FAIL tags=T12-G-frame,T12-G-scan,T12-G-sincos
+MUTANT g-quadrant exit=1 caught=YES failed=AgreesWithTheCore.test_frame_and_person:FAIL,AgreesWithTheCore.test_polygons:FAIL,AgreesWithTheCore.test_scan_and_goal:FAIL,AgreesWithTheCore.test_sin_cos_and_heading:FAIL,CommittedRows.test_every_committed_2d_section_agrees:FAIL tags=T12-G-frame,T12-G-polymeets,T12-G-rows,T12-G-scan,T12-G-sincos
+MUTANT g-heading-up exit=1 caught=YES failed=AgreesWithTheCore.test_sin_cos_and_heading:FAIL tags=T12-G-heading
+MUTANT g-yawrate-floor exit=1 caught=YES failed=AgreesWithTheCore.test_yaw:FAIL tags=T12-G-yawrate
+MUTANT g-yawstep-up exit=1 caught=YES failed=AgreesWithTheCore.test_yaw:FAIL,CommittedRows.test_every_committed_2d_section_agrees:FAIL tags=T12-G-rows,T12-G-yawstep
+MUTANT g-reverse exit=1 caught=YES failed=AgreesWithTheCore.test_velocity_rule:FAIL tags=T12-G-nextv
+MUTANT g-pose-start-heading exit=1 caught=YES failed=CommittedRows.test_every_committed_2d_section_agrees:FAIL tags=T12-G-rows
+MUTANT g-frame-floor exit=1 caught=YES failed=AgreesWithTheCore.test_frame_and_person:FAIL,AgreesWithTheCore.test_scan_and_goal:FAIL tags=T12-G-frame,T12-G-scan
+MUTANT g-person-strict exit=1 caught=YES failed=AgreesWithTheCore.test_frame_and_person:FAIL,AgreesWithTheCore.test_scan_and_goal:FAIL tags=T12-G-pmeets,T12-G-scan
+MUTANT g-polygon-box-only exit=1 caught=YES failed=AgreesWithTheCore.test_polygons:FAIL,AgreesWithTheCore.test_scan_and_goal:FAIL tags=T12-G-polymeets,T12-G-scan
+MUTANT g-meets-ids exit=1 caught=YES failed=AgreesWithTheCore.test_scan_and_goal:FAIL,CommittedRows.test_every_committed_2d_section_agrees:FAIL tags=T12-G-rows,T12-G-scan
+MUTANT g-person-range-down exit=1 caught=YES failed=AgreesWithTheCore.test_scan_and_goal:FAIL,CommittedRows.test_every_committed_2d_section_agrees:FAIL tags=T12-G-rows,T12-G-scan
+MUTANT g-edge-on-beam exit=0 caught=NO failed=- tags=-
+MUTANT g-scan-no-zero exit=1 caught=YES failed=AgreesWithTheCore.test_scan_and_goal:FAIL,CommittedRows.test_every_committed_2d_section_agrees:FAIL tags=T12-G-rows,T12-G-scan
+MUTANT g-goal-edge exit=1 caught=YES failed=AgreesWithTheCore.test_scan_and_goal:FAIL tags=T12-G-goal
+MUTANTS caught=16 of 17
+exit=1
