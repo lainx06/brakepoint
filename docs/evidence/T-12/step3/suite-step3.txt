@@ -1,0 +1,46 @@
+suite run step3: host_start=2026-12-08T03:57:17Z host_end=2026-12-08T04:12:42Z hero_end=2026-12-08T04:12:50Z
+  r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+  make on PATH first: /usr/bin/make
+  check rc=0
+  r305: kernel log lines 494, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0
+  hash list: 6 files OK, 0 not
+  host: Ran 1947 tests in 919.090s
+  host: OK
+  host: host-test: PASS (1947 tests, 0 skipped)
+  host: Ran 74 tests in 21.891s
+  host: OK
+  host: host-test (docs/evidence/P-01/tools): PASS (74 tests, 0 skipped)
+  host: Ran 35 tests in 13.118s
+  host: OK
+  host: host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+  host: Ran 31 tests in 16.219s
+  host: OK
+  host: host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+  host: Ran 39 tests in 0.006s
+  host: OK
+  host: host-test (docs/evidence/S-02/tools): PASS (39 tests, 0 skipped)
+  host: Ran 62 tests in 3.653s
+  host: OK
+  host: host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+  host: Ran 3 tests in 0.231s
+  host: OK
+  host: host-test (docs/evidence/T-01f/tools): PASS (3 tests, 0 skipped)
+  host: Ran 42 tests in 3.510s
+  host: OK
+  host: host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+  host: Ran 7 tests in 1.825s
+  host: OK
+  host: host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+  host: Ran 4 tests in 0.443s
+  host: OK
+  host: host-test (docs/evidence/T-04f/tools): PASS (4 tests, 0 skipped)
+  host: host-test exit=0
+  host: result lines ending FAIL or ERROR: 0
+  hero: hero-test: nodejs v18.19.1
+  hero: hero-test: PASS (56 tests, 0 skipped)
+  hero: hero-test exit=0
+  83b58f0fd29e0dc63c93ac448e691cc5a6fb750d778d3a98e98a529251668fff  suite-step3-host.txt  absolute-path lines 0, login-name words 0
+  0944ca81bc24a1c660b6f6018eb25a71a1a74891f18b6440520b336c65484fec  suite-step3-hero.txt  absolute-path lines 0, login-name words 0
+  224fa9ce68c256093366efda0a482a41208fcc8ae5d3e84f7e6f2c656272c49a  suite-step3-times.txt  absolute-path lines 0, login-name words 0
+  f0d35b97730d67f585401aa058aa58a3b79accfa7209cbbc3bb5ad8bd90e0dab  step3-files.sha256  absolute-path lines 0, login-name words 0
+SUITE=PASS

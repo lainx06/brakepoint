@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""checker-v8-pre's run gate: host/a6_check.py with the section forms of T-12 (T-12 step 2; R385 item 1; plan section 3,
-the host/a6_check.py row; docs/checker-rules-v8.md, "When the answer is INCONCLUSIVE", the run gate). Working name
-checker-v8-pre: not a tag, not frozen; engineering output, not published (R187).
+"""checker-v8-pre's run gate: host/a6_check.py with the section forms of T-12 (T-12 steps 2 and 3; R385 item 1; plan
+section 3, the host/a6_check.py row; docs/checker-rules-v8.md, "When the answer is INCONCLUSIVE", the run gate).
+Working name checker-v8-pre: not a tag, not frozen; engineering output, not published (R187).
 
 host/a6_check.py is unchanged beside this file (the baseline guards it and checker-v7's records pin it). This file holds
 what the T-07, 2D and allowance forms change in its rules 8 and 10, and runs a6 with them:
@@ -9,10 +9,10 @@ what the T-07, 2D and allowance forms change in its rules 8 and 10, and runs a6 
     python3 -I host/a6_forms8.py RUNS_DIR [--only RUN] ...     (host/a6_check.py's arguments and output)
 
 That is a private copy of host/a6_check.py (its own globals; an import of host/a6_check.py elsewhere is not touched)
-whose `evidence` is host/evidence8.py and whose sim_section_problems, format_problems and stall_summary_problems are
-this file's. On a section of a committed form each of the three is host/a6_check.py's own, called from a second
-private copy that nothing changes, so a committed-form section is judged exactly as a6 judges it. At the swap after
-T-12b host/a6_check.py takes these functions (plan section 1). Rule 9's replay driver by form is step 3's.
+whose `evidence` is host/evidence8.py and whose sim_section_problems, format_problems, stall_summary_problems and
+replay_problems are this file's. On a section of a committed form each of the four is host/a6_check.py's own, called
+from a second private copy that nothing changes, so a committed-form section is judged exactly as a6 judges it. At the
+swap after T-12b host/a6_check.py takes these functions (plan section 1).
 
 The new forms, from docs/trace-format.md ("The T-07 form", "Faults new in v5 in the T-07 form", "F8, HAM and the
 runner", "The 2D form", "REJECT and the allowance records"):
@@ -23,13 +23,21 @@ runner", "The 2D form", "REJECT and the allowance records"):
   - rule 10: the forms of LAUNCH, CYCLE, REJECT, FAULT F5 (delay_max), F6, F7 and F8, and SUMMARY's keys (with
     reject_total between max_lateness_ns and lost, or without it); SCENARIO's repeated keys other than obstacle,
     log_delay and lidar_age (D7.7, the one exception); STALL against the TRACE gaps, and SUMMARY's max_lateness_ns and
-    contact recomputed, with the CONTACT lines (in 2D up to 17, the first at the contact tick, none before it).
+    contact recomputed, with the CONTACT lines (in 2D up to 17, the first at the contact tick, none before it);
+  - rule 9 (step 3): a T-07-form or 2D section is replayed by tests/host/sim_replay2d.c (T-17, R361 item 3), built at
+    HEAD against the run commit's core like a6's driver, from the fixture blob the manifest's stage_blob line names
+    (else <commit>:target/tests/fixtures/, as a6 reads it); the compared lines are a6's kinds and LAUNCH, with CYCLE
+    (the clock's), REJECT and CLIENT (live only) left out and SUMMARY compared without reject_total, which a replay
+    prints as 0 (R374 item 2); one rule 9 line per driver used.
 """
 
+import atexit
 import importlib.util
 import os
 import re
+import subprocess
 import sys
+import tempfile
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 sys.path.insert(0, HERE)
@@ -243,6 +251,141 @@ def stall_summary_problems(name, lines):
     return p
 
 
+DRIVER2D = "tests/host/sim_replay2d.c"   # T-17 (R361 item 3): the T-07 form's replay driver, 1D and 2D
+REPLAYED8 = A6.REPLAYED + ("LAUNCH ",)   # CYCLE (the clock's), REJECT and CLIENT (live only) are not replayed
+STAGE_BLOB_RE = re.compile(r"(?m)^stage_blob ([0-9a-f]{40}) (\S+) stage/fixtures/(\S+) ok$")
+_DRIVERS2D = {}
+_TMP2D = []
+
+
+def replay_driver2d(commit):
+    """HEAD's tests/host/sim_replay2d.c built against <commit>'s core headers (git objects only): (exe, blob)."""
+    if commit in _DRIVERS2D:
+        return _DRIVERS2D[commit]
+    if not _TMP2D:
+        _TMP2D.append(tempfile.TemporaryDirectory())
+        atexit.register(_TMP2D[0].cleanup)
+    d = os.path.join(_TMP2D[0].name, commit)
+    inc = os.path.join(d, "include")
+    os.makedirs(inc)
+    for name in A6.git("ls-tree", "--name-only", commit, "target/include/").decode().split():
+        with open(os.path.join(inc, os.path.basename(name)), "wb") as f:
+            f.write(A6.git("show", "%s:%s" % (commit, name)))
+    blob = A6.git("rev-parse", "HEAD:" + DRIVER2D).decode().strip()
+    src = os.path.join(d, "sim_replay2d.c")
+    with open(src, "wb") as f:
+        f.write(A6.git("show", "HEAD:" + DRIVER2D))
+    exe = os.path.join(d, "sim_replay2d")
+    r = subprocess.run(["gcc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", "-I", inc, "-o", exe, src],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        raise RuntimeError("the 2D replay driver does not build against %s's core: %s" % (commit[:7], r.stderr[:300]))
+    _DRIVERS2D[commit] = (exe, blob)
+    return _DRIVERS2D[commit]
+
+
+def fixture_text(commit, man_text, name):
+    """The fixture file a new-form section ran: the git blob the manifest's stage_blob line names for
+    stage/fixtures/<name> (the folder the build staged it from), else <commit>:target/tests/fixtures/<name> as rule 9
+    reads a committed-form fixture. None when neither is there."""
+    blobs = [m.group(1) for m in STAGE_BLOB_RE.finditer(man_text) if m.group(3) == name]
+    try:
+        if blobs:
+            return A6.git("cat-file", "blob", blobs[0]).decode("latin-1")
+        return A6.git("show", "%s:target/tests/fixtures/%s" % (commit, name)).decode("latin-1")
+    except RuntimeError:
+        return None
+
+
+def replayed(lines):
+    """The lines rule 9 compares on a new-form section: A6's kinds and LAUNCH, each WRITER open in its plain form,
+    SUMMARY without reject_total (a replay prints 0; the REJECT lines it counts are live only: R374 item 2)."""
+    return [re.sub(r" reject_total=\d+(?= )", "", A6.strip_witness(l)) for l in lines if l.startswith(REPLAYED8)]
+
+
+def replay_problems(run_name, sections, man_text, table=None, info=None):
+    """Rule 9 by form: a committed-form section is replayed by host/a6_check.py's own rule 9 (tests/host/sim_replay.c),
+    a T-07-form or 2D section by tests/host/sim_replay2d.c, each built against the run commit's core; both compare
+    the run's lines with the replay's under the run's recorded wall times and the plant fields under a perfect clock.
+    The rule 9 lines go to info[run_name] (one per driver used)."""
+    committed = {n: s for n, s in sections.items() if evidence8.section_form(s["lines"])[0] == "committed"}
+    new = {n: s for n, s in sections.items() if n not in committed}
+    p, lines_info = [], []
+    if committed or not new:
+        p += A6.replay_problems(run_name, committed, man_text, table)
+        if run_name in A6.RULE9_INFO:
+            lines_info.append(A6.RULE9_INFO.pop(run_name))
+    if new:
+        p += replay_new(run_name, new, sections, man_text, table, lines_info)
+    if info is not None and lines_info:
+        info[run_name] = "\n  ".join(lines_info)
+    return p
+
+
+def replay_new(run_name, new, sections, man_text, table, lines_info):
+    names = A6.src_stamp.git_env_names(os.environ)
+    if names:
+        return ["rule 9: refused, GIT_* variables are set (%s); run it with them removed (R43)" % " ".join(names)]
+    m = re.search(r"(?m)^git_commit=([0-9a-f]{40})$", man_text)
+    if not m:
+        return ["rule 9: the manifest has no git_commit"]
+    commit = m.group(1)
+    try:
+        exe, blob = replay_driver2d(commit)
+    except (RuntimeError, OSError) as e:
+        return ["rule 9: %s" % e]
+    lines_info.append("rule 9 (%s): replay driver %s at HEAD, blob %s; core %s:target/include" % (
+        " ".join(sorted(n[len("simd."):] for n in new)), DRIVER2D, blob[:12], commit[:7]))
+    p = []
+    with tempfile.TemporaryDirectory() as d:
+        for name in sorted(new):
+            label = name[len("simd."):]
+            lines = new[name]["lines"]
+            sc = tokens_kv(lines[0]) if lines and lines[0].startswith("SCENARIO ") else {}
+            scen = fixture_text(commit, man_text, sc.get("file", ""))
+            if scen is None:
+                p.append("rule 9: %s: no fixture %s in the manifest's stage_blob lines or at %s" % (
+                    name, sc.get("file"), commit[:7]))
+                continue
+            if evidence8.sha_text(scen) != sc.get("sha256"):
+                p.append("rule 9: %s: SCENARIO sha256=%s is not the staged %s's" % (name, sc.get("sha256"),
+                                                                                  sc.get("file")))
+                continue
+            alog = [A6.strip_witness(l) for l in lines if evidence8.is_input_line(l)]
+            source = (table or A6.ALL_SECTIONS).get(label, (None, None))[1]
+            if source is not None:
+                if source.startswith("live:"):
+                    want = [A6.strip_witness(l) for l in sections.get("simd." + source[5:], {"lines": []})["lines"]
+                            if evidence8.is_input_line(l)]
+                else:
+                    text = fixture_text(commit, man_text, source) or ""
+                    want = [l.rstrip("\r") for l in text.split("\n") if l.strip() and not l.startswith("#")]
+                if alog != want:
+                    p.append("rule 9: %s's accept-log lines are not its replay source %s (%s)" % (
+                        name, source[5:] + "'s" if source.startswith("live:") else source,
+                        A6.first_difference(alog, want)))
+            files = {}
+            for key, text in (("scn", scen), ("log", "".join(l + "\n" for l in alog)),
+                              ("walls", "".join(l.split()[-1] + "\n" for l in lines if l.startswith("TRACE ")))):
+                files[key] = os.path.join(d, "%s.%s" % (label, key))
+                with open(files[key], "w", encoding="latin-1") as f:
+                    f.write(text)
+            run_lines = replayed(lines)
+            for walls, what in ((files["walls"], "recorded"), ("-", "perfect")):
+                r = subprocess.run([exe, files["scn"], files["log"], walls, label], capture_output=True, text=True,
+                                   timeout=300)
+                got = replayed(r.stdout.splitlines())
+                if what == "recorded" and (r.returncode != 0 or got != run_lines):
+                    p.append("rule 9: %s is not what the core computes from its scenario, its accept log and its "
+                             "recorded wall times (replay rc=%d; %s)" % (name, r.returncode,
+                                                                         A6.first_difference(run_lines, got)))
+                if what == "perfect" and (r.returncode != 0 or A6.plant(got) != A6.plant(run_lines)):
+                    p.append("rule 9: %s's plant fields are not what the core computes with a perfect 10 ms clock "
+                             "(replay rc=%d; %s)" % (name, r.returncode,
+                                                     A6.first_difference(A6.plant(run_lines), A6.plant(got))))
+    return p
+
+
 def gate(name="a6_check_v8pre_gate"):
     """A private copy of host/a6_check.py with host/evidence8.py and this file's rules 8 and 10."""
     mod = load_a6(name)
@@ -250,6 +393,8 @@ def gate(name="a6_check_v8pre_gate"):
     mod.sim_section_problems = sim_section_problems
     mod.format_problems = format_problems
     mod.stall_summary_problems = stall_summary_problems
+    mod.replay_problems = lambda run_name, sections, man_text, table=None: replay_problems(
+        run_name, sections, man_text, table, mod.RULE9_INFO)
     return mod
 
 

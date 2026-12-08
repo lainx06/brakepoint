@@ -1,0 +1,36 @@
+# T-12 step 3 red: a clone of HEAD aa4fba85803bccc980063a67880664926d371847 (step 2's host/a6_forms8.py) with tests/host/test_t12_rule9.py
+# copied in
+# (cd build/t12/step3-red/clone && env -i PATH=/usr/bin:/bin TMPDIR=<repo>/build/t12/step3-tmp python3 -I -B -W ignore::ResourceWarning -m unittest discover -t tests/host -s tests/host -p test_t12_rule9.py -v)
+test_each_rule9_fault_is_found (test_t12_rule9.Rule9ByForm.test_each_rule9_fault_is_found) ... FAIL
+test_every_new_form_section_of_the_committed_excerpts_replays_to_equality (test_t12_rule9.Rule9ByForm.test_every_new_form_section_of_the_committed_excerpts_replays_to_equality) ... FAIL
+test_host_made_new_form_sections_replay_to_equality (test_t12_rule9.Rule9ByForm.test_host_made_new_form_sections_replay_to_equality) ... FAIL
+
+======================================================================
+FAIL: test_each_rule9_fault_is_found (test_t12_rule9.Rule9ByForm.test_each_rule9_fault_is_found)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step3-red/clone/tests/host/test_t12_rule9.py", line 187, in test_each_rule9_fault_is_found
+    self.assertTrue(any(x.startswith(w) for x in problems), "T12-A3-rule9-fault %s: %r" % (
+AssertionError: T12-A3-rule9-fault trace: ['rule 9: simd.a is not what the core computes from its scenario, its accept log and its recorded wall times (replay rc=0;', 'rule 9: simd.b: no fixture b-1d.scn at aa4fba8', 'rule 9: simd.c: no fixture d-aisle.scn at aa4fba8']
+
+======================================================================
+FAIL: test_every_new_form_section_of_the_committed_excerpts_replays_to_equality (test_t12_rule9.Rule9ByForm.test_every_new_form_section_of_the_committed_excerpts_replays_to_equality)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step3-red/clone/tests/host/test_t12_rule9.py", line 145, in test_every_new_form_section_of_the_committed_excerpts_replays_to_equality
+    self.assertIn(DRIVER_WORDS, info or "", "T12-A3-rule9-excerpts %s: driver line %r" % (path, info))
+AssertionError: T12-A3-rule9-excerpts docs/evidence/T-07/readout/records/t07n-20261202T000504Z/serial-excerpt.txt: driver line 'rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core aa4fba8:target/include'
+
+======================================================================
+FAIL: test_host_made_new_form_sections_replay_to_equality (test_t12_rule9.Rule9ByForm.test_host_made_new_form_sections_replay_to_equality)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step3-red/clone/tests/host/test_t12_rule9.py", line 155, in test_host_made_new_form_sections_replay_to_equality
+    self.assertEqual(problems, [], "T12-A3-rule9-host")
+AssertionError: T12-A3-rule9-host
+
+----------------------------------------------------------------------
+Ran 3 tests in 2.894s
+
+FAILED (failures=3)
+exit=1

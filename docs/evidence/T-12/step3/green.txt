@@ -1,0 +1,11 @@
+# T-12 step 3 green: the working tree at HEAD aa4fba85803bccc980063a67880664926d371847 with step 3's files
+# env -i PATH=/usr/bin:/bin TMPDIR=<repo>/build/t12/step3-tmp python3 -I -B -W ignore::ResourceWarning -m unittest discover -t tests/host -s tests/host -p test_t12_rule9.py -v
+test_each_rule9_fault_is_found (test_t12_rule9.Rule9ByForm.test_each_rule9_fault_is_found) ... ok
+test_every_new_form_section_of_the_committed_excerpts_replays_to_equality (test_t12_rule9.Rule9ByForm.test_every_new_form_section_of_the_committed_excerpts_replays_to_equality) ... ok
+test_host_made_new_form_sections_replay_to_equality (test_t12_rule9.Rule9ByForm.test_host_made_new_form_sections_replay_to_equality) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 17.555s
+
+OK
+exit=0
