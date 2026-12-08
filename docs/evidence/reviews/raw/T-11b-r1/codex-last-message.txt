@@ -1,0 +1,37 @@
+# T-11b-r1 report
+
+Commit: `e13dd3057f8f202222c70ddf071618b5c3183ae9`
+
+| ID | Target | Status | Effect | File:line |
+|---|---|---|---|---|
+| T11B-01 | A: model file-size grammar | CONFIRMED | missed refusal | [sim_model.py](~/breaker/T-11b-r1/.breaker/scratch/tests/host/sim_model.py:768) |
+
+## T11B-01
+
+I created the scratch checkout with `git clone --shared . .breaker/scratch`. In that checkout, I ran:
+
+```sh
+mkdir -p .breaker
+gcc -std=c11 -O2 -Wall -Wextra -Werror -I target/include -o .breaker/sim_host tests/host/sim_host.c
+gcc -std=c11 -O2 -Wall -Wextra -Werror -I target/include -o .breaker/run_reader_host tests/host/run_reader_host.c
+python3 -I -B .breaker/size_probe.py
+```
+
+[size_probe.py](~/breaker/T-11b-r1/.breaker/scratch/.breaker/size_probe.py) makes a valid allowance scenario plus short comments, totaling 16,385 bytes. The output was:
+
+```text
+bytes 16385 model None
+sim_host rc 2 ERR the file is over 16384 bytes
+run_reader_host rc 2 ERR the file is over 16384 bytes
+```
+
+`scenario_check` accepts a file both C readers correctly refuse under the documented 16,384-byte limit. The model currently delegates pre-line checks to C, so this affects model-based grammar checks, not simd or runner admission. Add a byte-length check before the model’s line loop, matching the C readers’ contract-4 and contract-5 limits.
+
+## What I tried that found nothing
+
+- Differential probes: 4,000 mixed allowance and 2D cases agreed between simd and runner; another 4,000 agreed between simd and the model on acceptance, reason and line.
+- `python3 -I -B -m unittest discover -s tests/host -p 'test_t11b_*.py' -q`: **43 tests passed**.
+- A host `live` run with four LOG lines and three REJECTs gave `RECOMPUTE=SAME`, `reject_total=3`, `lost=0`, `complete=1`.
+- Both T-15 and T-16 identity scripts reported `IDENTITY=PASS`.
+
+The running finding and full report are saved in [findings.md](~/breaker/T-11b-r1/.breaker/findings.md) and [report.md](~/breaker/T-11b-r1/.breaker/report.md).
