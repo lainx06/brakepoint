@@ -1,0 +1,19 @@
+host_start=2026-12-08T22:34:08Z host_end=2026-12-08T22:51:37Z hero_end=2026-12-08T22:51:45Z
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+checker8/check.py: OK
+checker8/report.py: OK
+checker8/rules.py: OK
+docs/evidence/T-12/step6.md: OK
+docs/evidence/T-12/step6/green.txt: OK
+docs/evidence/T-12/step6/lists.txt: OK
+docs/evidence/T-12/step6/matrix.txt: OK
+docs/evidence/T-12/step6/mutants.txt: OK
+docs/evidence/T-12/step6/red.txt: OK
+docs/evidence/T-12/step6/sentences.txt: OK
+docs/evidence/T-12/step6_mutants.py: OK
+docs/evidence/T-12/step6_record.sh: OK
+tests/host/test_t12_independence.py: OK
+tests/host/test_t12_rules.py: OK
+check rc=0
+r305: kernel log lines 483, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0

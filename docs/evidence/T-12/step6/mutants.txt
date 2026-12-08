@@ -1,0 +1,28 @@
+# T-12 step 6 red 2: the clone of HEAD 1b54d8bc09403feb16ebd96b9c0801beb08e5955 with this step's test files, checker8/report.py
+# (sha256 8331cebaaf063851939785058069252d721e84398b2f1be995e91adb002b3eea), checker8/check.py
+# (sha256 8a931ae6b4077f1d036e17f0c495220ca66be43d1d9a04af106bdf85228d3638) and checker8/rules.py
+# (sha256 8294b6625012b81d778a41758534e01df32850f892d32a7bd0029afd2fd83253), one seeded change at a time
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12/step6_mutants.py build/t12/step6-red/clone <tmp>
+MUTANT m-k7-sentence file=report.py test=test_t12_rules.py exit=1 caught=YES named=T12-R-report-sentence failed=Report.test_sentences_follow_the_document tags=T12-R-report-sentence-k7-two-K7,T12-R-report-sentence-k7-vertex-K7
+MUTANT m-k4-span file=report.py test=test_t12_rules.py exit=1 caught=YES named=T12-R-report-sentence failed=Report.test_sentences_follow_the_document tags=T12-R-report-sentence-k3-short-K4,T12-R-report-sentence-k3-spin-edit-K4,T12-R-report-sentence-k3-turning-K4,T12-R-report-sentence-k3-turnstop-K4
+MUTANT m-k4-also file=report.py test=test_t12_rules.py exit=1 caught=YES named=T12-R-report-sentence failed=Report.test_sentences_follow_the_document tags=T12-R-report-sentence-k3-short-K4,T12-R-report-sentence-k3-spin-edit-K4,T12-R-report-sentence-k3-turning-K4,T12-R-report-sentence-k3-turnstop-K4,T12-R-report-sentence-k4-end-of-run,T12-R-report-sentence-k4-notheld-K4
+MUTANT m-k4-within file=report.py test=test_t12_rules.py exit=1 caught=YES named=T12-R-report-sentence failed=Report.test_sentences_follow_the_document tags=T12-R-report-sentence-k2-turn-K4,T12-R-report-sentence-k3-short-K4,T12-R-report-sentence-k3-spin-edit-K4,T12-R-report-sentence-k3-turnstop-K4,T12-R-report-sentence-k4-end-of-run
+MUTANT m-k4-cruise file=report.py test=test_t12_rules.py exit=1 caught=YES named=T12-R-report-sentence failed=Report.test_sentences_follow_the_document tags=T12-R-report-sentence-1d-no-person-K4
+MUTANT m-k3-yaw file=report.py test=test_t12_rules.py exit=1 caught=YES named=T12-R-report-sentence failed=Report.test_sentences_follow_the_document tags=T12-R-report-sentence-k3-spin-edit-K3
+MUTANT m-k2-nomeet file=report.py test=test_t12_rules.py exit=1 caught=YES named=T12-R-report-sentence failed=Report.test_sentences_follow_the_document tags=T12-R-report-sentence-k2-passby-K2
+MUTANT m-k2-nogap file=report.py test=test_t12_rules.py exit=1 caught=YES named=T12-R-report-sentence failed=Report.test_sentences_follow_the_document tags=T12-R-report-sentence-k2-turn-K2
+MUTANT m-k1-fail file=report.py test=test_t12_rules.py exit=1 caught=YES named=T12-R-report-sentence failed=Report.test_kept_sentences_are_checker_v7s,Report.test_sentences_follow_the_document tags=T12-R-report-sentence-1d-cruise-K1,T12-R-report-sentence-1d-f3-short-K1,T12-R-report-sentence-k1-corner-K1,T12-R-report-sentence-k1-edge-K1,T12-R-report-sentence-k2-late-K1,T12-R-report-v7-1d-cruise-K1,T12-R-report-v7-1d-f3-short-K1,T12-R-report-v7-k1-corner-K1,T12-R-report-v7-k1-edge-K1,T12-R-report-v7-k2-late-K1
+MUTANT m-k1-pass file=report.py test=test_t12_rules.py exit=1 caught=YES named=T12-R-report-v7 failed=Report.test_kept_sentences_are_checker_v7s,Report.test_sentences_follow_the_document tags=T12-R-report-v7-1d-brake-K1,T12-R-report-v7-1d-f2-K1,T12-R-report-v7-1d-f2-held-edit-K1,T12-R-report-v7-1d-late-K1,T12-R-report-v7-k1-nearmiss-edit-K1,T12-R-report-v7-k1-stop-K1,T12-R-report-v7-k2-aisle-K1,T12-R-report-v7-k2-beam-edit-K1,T12-R-report-v7-k2-behind-K1,T12-R-report-v7-k2-passby-K1,T12-R-report-v7-k2-paststop-K1,T12-R-report-v7-k2-turn-K1,...
+MUTANT m-margin-id file=report.py test=test_t12_rules.py exit=1 caught=YES named=T12-R-report-margin failed=Report.test_margin_sentences tags=T12-R-report-margin-k7-diag-K7,T12-R-report-margin-k7-two-K7,T12-R-report-margin-k7-vertex-K7
+MUTANT m-run-scope file=report.py test=test_t12_rules.py exit=1 caught=YES named=T12-R-report-row failed=Report.test_row_report_and_matrix tags=T12-R-report-row-f8-after
+MUTANT m-chain-2d file=report.py test=test_t12_rules.py exit=1 caught=YES named=T12-R-report-row failed=Report.test_row_report_and_matrix tags=T12-R-report-row-k1-corner
+MUTANT m-assume-2d file=report.py test=test_t12_rules.py exit=1 caught=YES named=T12-R-report-row failed=Report.test_row_report_and_matrix tags=T12-R-report-row-f8-after
+MUTANT m-k4-dna-facts file=rules.py test=test_t12_rules.py exit=1 caught=YES named=T12-R-report-coverage failed=Report.test_sentences_follow_the_document tags=T12-R-report-coverage
+MUTANT m-k5-note file=rules.py test=test_t12_rules.py exit=1 caught=YES named=T12-R-report-k5 failed=Report.test_k5_on_committed_rows tags=T12-R-report-k5-pass
+MUTANT m-k7-1d file=rules.py test=test_t12_independence.py exit=1 caught=YES named=T12-I-v7-cells failed=FilesRead.test_verdicts_against_checker_v7 tags=T12-I-v7-cells
+MUTANT m-prefix file=check.py test=test_t12_independence.py exit=1 caught=YES named=T12-I-prefix failed=FilesRead.test_every_printed_line_carries_the_working_name tags=T12-I-prefix
+MUTANT m-check-import file=check.py test=test_t12_independence.py exit=1 caught=YES named=T12-I-holds failed=Independence.test_the_checker_holds tags=T12-I-holds
+MUTANT m-check-opens file=check.py test=test_t12_independence.py exit=1 caught=YES named=T12-I-audit failed=FilesRead.test_matrix_opens_only_its_inputs tags=T12-I-audit
+MUTANT m-gate-v7 file=evidence_in.py test=test_t12_independence.py exit=1 caught=YES named=T12-I-holds failed=FilesRead.test_matrix_opens_only_its_inputs,Independence.test_each_other_breach,Independence.test_the_checker_holds tags=T12-I-anchor,T12-I-audit,T12-I-breach,T12-I-holds
+MUTANTS caught=21 of 21
+exit=0

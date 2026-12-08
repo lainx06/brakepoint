@@ -1,0 +1,395 @@
+# T-12 step 6 red 1: a clone of HEAD 1b54d8bc09403feb16ebd96b9c0801beb08e5955 (no checker8/report.py, no checker8/check.py) with
+# tests/host/test_t12_rules.py and tests/host/test_t12_independence.py copied in
+# (cd build/t12/step6-red/clone && env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -I -B -W ignore::ResourceWarning -m unittest discover -t tests/host -s tests/host -p <file> -v), for each of the two files
+## test_t12_rules.py
+test_person_clearance (test_t12_rules.Clearance.test_person_clearance) ... ok
+test_polygon_clearance (test_t12_rules.Clearance.test_polygon_clearance) ... ok
+test_every_fixture_is_listed (test_t12_rules.Fixtures.test_every_fixture_is_listed) ... ok
+test_every_fixture_passes_the_row_gate (test_t12_rules.Fixtures.test_every_fixture_passes_the_row_gate) ... ok
+test_expected (test_t12_rules.Fixtures.test_expected) ... ok
+test_no_margin_without_a_verdict (test_t12_rules.Margins.test_no_margin_without_a_verdict) ... ok
+test_v7_results_on_1d_rows (test_t12_rules.OneD.test_v7_results_on_1d_rows) ... ok
+setUpClass (test_t12_rules.Report) ... ERROR
+test_on_seeded_turning_cases (test_t12_rules.Sweep.test_on_seeded_turning_cases) ... ok
+test_on_the_k2_fixtures (test_t12_rules.Sweep.test_on_the_k2_fixtures) ... ok
+
+======================================================================
+ERROR: setUpClass (test_t12_rules.Report)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step6-red/clone/tests/host/test_t12_rules.py", line 734, in setUpClass
+    M["rep"] = load("t12_rules_report8", os.path.join(CHECKER8, "report.py"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step6-red/clone/tests/host/test_t12_rules.py", line 52, in load
+    spec.loader.exec_module(mod)
+  File "<frozen importlib._bootstrap_external>", line 991, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1128, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1186, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step6-red/clone/checker8/report.py'
+
+----------------------------------------------------------------------
+Ran 9 tests in 23.455s
+
+FAILED (errors=1)
+exit=1
+## test_t12_independence.py
+setUpClass (test_t12_independence.FilesRead) ... ERROR
+test_an_extra_file_in_the_checker (test_t12_independence.Independence.test_an_extra_file_in_the_checker) ... ERROR
+test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) ... 
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='report.py imports socket, which is not on its allow-list') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='geometry.py imports urllib, which is not on its allow-list') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='check.py imports evidence, which is not on its allow-list') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='rules.py names sim_core') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='evidence_in.py names lab_judge') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='evidence_in.py names a6_forms8 in 0 string(s)') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='report.py names a6_check 1 time(s)') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='evidence_in.py names a6_forms8 in 2 string(s)') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='evidence_in.py names tests/host') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='check.py has 1 subprocess.run call(s)') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='evidence_in.py uses subprocess.Popen') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='check.py uses os.system') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='rules.py uses __import__') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='report.py uses importlib') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want="check.py changes sys.path with ['sys.path.insert(0, HERE)', 'sys.path.append(os.getcwd())']") ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='rules.py opens a file') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='geometry.py opens a file') ... ERROR
+test_importing_the_simulators_model (test_t12_independence.Independence.test_importing_the_simulators_model) ... ERROR
+test_the_checker_holds (test_t12_independence.Independence.test_the_checker_holds) ... FAIL
+test_the_checker_runs_isolated_without_the_tests_on_its_path (test_t12_independence.Independence.test_the_checker_runs_isolated_without_the_tests_on_its_path) ... FAIL
+
+======================================================================
+ERROR: setUpClass (test_t12_independence.FilesRead)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step6-red/clone/tests/host/test_t12_independence.py", line 323, in setUpClass
+    with open(log) as f:
+         ^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step6-tmp/tmprnwmc0oh/events.json'
+
+======================================================================
+ERROR: test_an_extra_file_in_the_checker (test_t12_independence.Independence.test_an_extra_file_in_the_checker)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step6-red/clone/tests/host/test_t12_independence.py", line 201, in test_an_extra_file_in_the_checker
+    shutil.copy(os.path.join(CHECKER, f), folder)
+  File "/usr/lib/python3.12/shutil.py", line 435, in copy
+    copyfile(src, dst, follow_symlinks=follow_symlinks)
+  File "/usr/lib/python3.12/shutil.py", line 260, in copyfile
+    with open(src, 'rb') as fsrc:
+         ^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step6-red/clone/checker8/check.py'
+
+======================================================================
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='report.py imports socket, which is not on its allow-list')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step6-red/clone/tests/host/test_t12_independence.py", line 194, in test_each_other_breach
+    got = self.edited(name, old, new)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step6-red/clone/tests/host/test_t12_independence.py", line 137, in edited
+    shutil.copy(os.path.join(CHECKER, f), folder)
+  File "/usr/lib/python3.12/shutil.py", line 435, in copy
+    copyfile(src, dst, follow_symlinks=follow_symlinks)
+  File "/usr/lib/python3.12/shutil.py", line 260, in copyfile
+    with open(src, 'rb') as fsrc:
+         ^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step6-red/clone/checker8/check.py'
+
+======================================================================
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='geometry.py imports urllib, which is not on its allow-list')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step6-red/clone/tests/host/test_t12_independence.py", line 194, in test_each_other_breach
+    got = self.edited(name, old, new)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step6-red/clone/tests/host/test_t12_independence.py", line 137, in edited
+    shutil.copy(os.path.join(CHECKER, f), folder)
+  File "/usr/lib/python3.12/shutil.py", line 435, in copy
+    copyfile(src, dst, follow_symlinks=follow_symlinks)
+  File "/usr/lib/python3.12/shutil.py", line 260, in copyfile
+    with open(src, 'rb') as fsrc:
+         ^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step6-red/clone/checker8/check.py'
+
+======================================================================
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='check.py imports evidence, which is not on its allow-list')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step6-red/clone/tests/host/test_t12_independence.py", line 194, in test_each_other_breach
+    got = self.edited(name, old, new)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step6-red/clone/tests/host/test_t12_independence.py", line 137, in edited
+    shutil.copy(os.path.join(CHECKER, f), folder)
+  File "/usr/lib/python3.12/shutil.py", line 435, in copy
+    copyfile(src, dst, follow_symlinks=follow_symlinks)
+  File "/usr/lib/python3.12/shutil.py", line 260, in copyfile
+    with open(src, 'rb') as fsrc:
+         ^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step6-red/clone/checker8/check.py'
+
+======================================================================
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='rules.py names sim_core')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step6-red/clone/tests/host/test_t12_independence.py", line 194, in test_each_other_breach
+    got = self.edited(name, old, new)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step6-red/clone/tests/host/test_t12_independence.py", line 137, in edited
+    shutil.copy(os.path.join(CHECKER, f), folder)
+  File "/usr/lib/python3.12/shutil.py", line 435, in copy
+    copyfile(src, dst, follow_symlinks=follow_symlinks)
+  File "/usr/lib/python3.12/shutil.py", line 260, in copyfile
+    with open(src, 'rb') as fsrc:
+         ^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step6-red/clone/checker8/check.py'
+
+======================================================================
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='evidence_in.py names lab_judge')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step6-red/clone/tests/host/test_t12_independence.py", line 194, in test_each_other_breach
+    got = self.edited(name, old, new)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step6-red/clone/tests/host/test_t12_independence.py", line 137, in edited
+    shutil.copy(os.path.join(CHECKER, f), folder)
+  File "/usr/lib/python3.12/shutil.py", line 435, in copy
+    copyfile(src, dst, follow_symlinks=follow_symlinks)
+  File "/usr/lib/python3.12/shutil.py", line 260, in copyfile
+    with open(src, 'rb') as fsrc:
+         ^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step6-red/clone/checker8/check.py'
+
+======================================================================
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='evidence_in.py names a6_forms8 in 0 string(s)')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step6-red/clone/tests/host/test_t12_independence.py", line 194, in test_each_other_breach
+    got = self.edited(name, old, new)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step6-red/clone/tests/host/test_t12_independence.py", line 137, in edited
+    shutil.copy(os.path.join(CHECKER, f), folder)
+  File "/usr/lib/python3.12/shutil.py", line 435, in copy
+    copyfile(src, dst, follow_symlinks=follow_symlinks)
+  File "/usr/lib/python3.12/shutil.py", line 260, in copyfile
+    with open(src, 'rb') as fsrc:
+         ^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step6-red/clone/checker8/check.py'
+
+======================================================================
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='report.py names a6_check 1 time(s)')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step6-red/clone/tests/host/test_t12_independence.py", line 194, in test_each_other_breach
+    got = self.edited(name, old, new)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step6-red/clone/tests/host/test_t12_independence.py", line 137, in edited
+    shutil.copy(os.path.join(CHECKER, f), folder)
+  File "/usr/lib/python3.12/shutil.py", line 435, in copy
+    copyfile(src, dst, follow_symlinks=follow_symlinks)
+  File "/usr/lib/python3.12/shutil.py", line 260, in copyfile
+    with open(src, 'rb') as fsrc:
+         ^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step6-red/clone/checker8/check.py'
+
+======================================================================
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='evidence_in.py names a6_forms8 in 2 string(s)')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step6-red/clone/tests/host/test_t12_independence.py", line 194, in test_each_other_breach
+    got = self.edited(name, old, new)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step6-red/clone/tests/host/test_t12_independence.py", line 137, in edited
+    shutil.copy(os.path.join(CHECKER, f), folder)
+  File "/usr/lib/python3.12/shutil.py", line 435, in copy
+    copyfile(src, dst, follow_symlinks=follow_symlinks)
+  File "/usr/lib/python3.12/shutil.py", line 260, in copyfile
+    with open(src, 'rb') as fsrc:
+         ^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step6-red/clone/checker8/check.py'
+
+======================================================================
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='evidence_in.py names tests/host')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step6-red/clone/tests/host/test_t12_independence.py", line 194, in test_each_other_breach
+    got = self.edited(name, old, new)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step6-red/clone/tests/host/test_t12_independence.py", line 137, in edited
+    shutil.copy(os.path.join(CHECKER, f), folder)
+  File "/usr/lib/python3.12/shutil.py", line 435, in copy
+    copyfile(src, dst, follow_symlinks=follow_symlinks)
+  File "/usr/lib/python3.12/shutil.py", line 260, in copyfile
+    with open(src, 'rb') as fsrc:
+         ^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step6-red/clone/checker8/check.py'
+
+======================================================================
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='check.py has 1 subprocess.run call(s)')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step6-red/clone/tests/host/test_t12_independence.py", line 194, in test_each_other_breach
+    got = self.edited(name, old, new)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step6-red/clone/tests/host/test_t12_independence.py", line 137, in edited
+    shutil.copy(os.path.join(CHECKER, f), folder)
+  File "/usr/lib/python3.12/shutil.py", line 435, in copy
+    copyfile(src, dst, follow_symlinks=follow_symlinks)
+  File "/usr/lib/python3.12/shutil.py", line 260, in copyfile
+    with open(src, 'rb') as fsrc:
+         ^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step6-red/clone/checker8/check.py'
+
+======================================================================
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='evidence_in.py uses subprocess.Popen')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step6-red/clone/tests/host/test_t12_independence.py", line 194, in test_each_other_breach
+    got = self.edited(name, old, new)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step6-red/clone/tests/host/test_t12_independence.py", line 137, in edited
+    shutil.copy(os.path.join(CHECKER, f), folder)
+  File "/usr/lib/python3.12/shutil.py", line 435, in copy
+    copyfile(src, dst, follow_symlinks=follow_symlinks)
+  File "/usr/lib/python3.12/shutil.py", line 260, in copyfile
+    with open(src, 'rb') as fsrc:
+         ^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step6-red/clone/checker8/check.py'
+
+======================================================================
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='check.py uses os.system')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step6-red/clone/tests/host/test_t12_independence.py", line 194, in test_each_other_breach
+    got = self.edited(name, old, new)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step6-red/clone/tests/host/test_t12_independence.py", line 137, in edited
+    shutil.copy(os.path.join(CHECKER, f), folder)
+  File "/usr/lib/python3.12/shutil.py", line 435, in copy
+    copyfile(src, dst, follow_symlinks=follow_symlinks)
+  File "/usr/lib/python3.12/shutil.py", line 260, in copyfile
+    with open(src, 'rb') as fsrc:
+         ^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step6-red/clone/checker8/check.py'
+
+======================================================================
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='rules.py uses __import__')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step6-red/clone/tests/host/test_t12_independence.py", line 194, in test_each_other_breach
+    got = self.edited(name, old, new)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step6-red/clone/tests/host/test_t12_independence.py", line 137, in edited
+    shutil.copy(os.path.join(CHECKER, f), folder)
+  File "/usr/lib/python3.12/shutil.py", line 435, in copy
+    copyfile(src, dst, follow_symlinks=follow_symlinks)
+  File "/usr/lib/python3.12/shutil.py", line 260, in copyfile
+    with open(src, 'rb') as fsrc:
+         ^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step6-red/clone/checker8/check.py'
+
+======================================================================
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='report.py uses importlib')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step6-red/clone/tests/host/test_t12_independence.py", line 194, in test_each_other_breach
+    got = self.edited(name, old, new)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step6-red/clone/tests/host/test_t12_independence.py", line 137, in edited
+    shutil.copy(os.path.join(CHECKER, f), folder)
+  File "/usr/lib/python3.12/shutil.py", line 435, in copy
+    copyfile(src, dst, follow_symlinks=follow_symlinks)
+  File "/usr/lib/python3.12/shutil.py", line 260, in copyfile
+    with open(src, 'rb') as fsrc:
+         ^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step6-red/clone/checker8/check.py'
+
+======================================================================
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want="check.py changes sys.path with ['sys.path.insert(0, HERE)', 'sys.path.append(os.getcwd())']")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step6-red/clone/tests/host/test_t12_independence.py", line 194, in test_each_other_breach
+    got = self.edited(name, old, new)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step6-red/clone/tests/host/test_t12_independence.py", line 137, in edited
+    shutil.copy(os.path.join(CHECKER, f), folder)
+  File "/usr/lib/python3.12/shutil.py", line 435, in copy
+    copyfile(src, dst, follow_symlinks=follow_symlinks)
+  File "/usr/lib/python3.12/shutil.py", line 260, in copyfile
+    with open(src, 'rb') as fsrc:
+         ^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step6-red/clone/checker8/check.py'
+
+======================================================================
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='rules.py opens a file')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step6-red/clone/tests/host/test_t12_independence.py", line 194, in test_each_other_breach
+    got = self.edited(name, old, new)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step6-red/clone/tests/host/test_t12_independence.py", line 137, in edited
+    shutil.copy(os.path.join(CHECKER, f), folder)
+  File "/usr/lib/python3.12/shutil.py", line 435, in copy
+    copyfile(src, dst, follow_symlinks=follow_symlinks)
+  File "/usr/lib/python3.12/shutil.py", line 260, in copyfile
+    with open(src, 'rb') as fsrc:
+         ^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step6-red/clone/checker8/check.py'
+
+======================================================================
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='geometry.py opens a file')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step6-red/clone/tests/host/test_t12_independence.py", line 194, in test_each_other_breach
+    got = self.edited(name, old, new)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step6-red/clone/tests/host/test_t12_independence.py", line 137, in edited
+    shutil.copy(os.path.join(CHECKER, f), folder)
+  File "/usr/lib/python3.12/shutil.py", line 435, in copy
+    copyfile(src, dst, follow_symlinks=follow_symlinks)
+  File "/usr/lib/python3.12/shutil.py", line 260, in copyfile
+    with open(src, 'rb') as fsrc:
+         ^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step6-red/clone/checker8/check.py'
+
+======================================================================
+ERROR: test_importing_the_simulators_model (test_t12_independence.Independence.test_importing_the_simulators_model)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step6-red/clone/tests/host/test_t12_independence.py", line 146, in test_importing_the_simulators_model
+    got = self.edited("rules.py", "\nPASS, FAIL, INCONCLUSIVE = ",
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step6-red/clone/tests/host/test_t12_independence.py", line 137, in edited
+    shutil.copy(os.path.join(CHECKER, f), folder)
+  File "/usr/lib/python3.12/shutil.py", line 435, in copy
+    copyfile(src, dst, follow_symlinks=follow_symlinks)
+  File "/usr/lib/python3.12/shutil.py", line 260, in copyfile
+    with open(src, 'rb') as fsrc:
+         ^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step6-red/clone/checker8/check.py'
+
+======================================================================
+FAIL: test_the_checker_holds (test_t12_independence.Independence.test_the_checker_holds)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step6-red/clone/tests/host/test_t12_independence.py", line 131, in test_the_checker_holds
+    self.assertEqual(problems(CHECKER), [], "T12-I-holds")
+AssertionError: T12-I-holds
+
+======================================================================
+FAIL: test_the_checker_runs_isolated_without_the_tests_on_its_path (test_t12_independence.Independence.test_the_checker_runs_isolated_without_the_tests_on_its_path)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step6-red/clone/tests/host/test_t12_independence.py", line 217, in test_the_checker_runs_isolated_without_the_tests_on_its_path
+    self.assertEqual(p.stdout.strip().split("\n")[-1], "clean", "T12-I-isolated: %s" % (p.stdout + p.stderr))
+AssertionError: T12-I-isolated: Traceback (most recent call last):
+  File "<string>", line 4, in <module>
+  File "<frozen runpy>", line 285, in run_path
+  File "<frozen runpy>", line 254, in _get_code_from_file
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step6-red/clone/checker8/check.py'
+
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.895s
+
+FAILED (failures=2, errors=20)
+exit=1

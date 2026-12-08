@@ -24,13 +24,14 @@ PASS, FAIL, INCONCLUSIVE = "PASS", "FAIL", "INCONCLUSIVE"
 TICK, X, V, CMD, STATE, RANGE_TRUE, RANGE_REP, REP_TICK, REP_VALID, PERSON, CONTACT, WALL = range(12)
 Y, HEADING, W, CMD_W, GOAL, BEAMS = range(6)
 NOT_YET = "not yet (T-12b: %s)"
+K5_MARGIN_NOTE = "not applicable: a discrete outcome"   # D2.11's table: K5 has no margin
 SUPERVISOR_TYPES = ("default__ham", "default__ham__run")   # R345 Q-S2-2
 Q30 = g.Q30
 RAY = None   # a piece without end
 
 
-def does_not_apply(rule, reason):
-    return {"rule": rule, "applies": False, "verdict": None, "reason": reason, "facts": {}, "chain": None,
+def does_not_apply(rule, reason, facts=None):
+    return {"rule": rule, "applies": False, "verdict": None, "reason": reason, "facts": facts or {}, "chain": None,
             "margin": None, "margin_note": None}
 
 
@@ -613,7 +614,7 @@ def k4(row, values):
     early = [(f, t) for f, t in k4_declared_excuses(row, values) if t <= t0]
     if early:
         return does_not_apply("K4", "a declared fault (%s at tick %d) is at or before T0 = %d" % (
-            early[0][0], early[0][1], t0))
+            early[0][0], early[0][1], t0), {"fault": early[0][0], "fault_tick": early[0][1], "t0_tick": t0})
     # the rule's inputs
     if sc["f8_at_tick"] is not None:
         why = supervisor_opened(row)
@@ -725,7 +726,10 @@ def k5(row, values):
         return does_not_apply("K5", "the scenario declares no F4")
     if row["form"] != "committed":
         return inconclusive("K5", NOT_YET % "D3.1")
-    return k5_v7(row, values)
+    out = k5_v7(row, values)
+    if out["verdict"] in (PASS, FAIL):   # D2.11: K5 has no margin, so its PASS or FAIL says why (step 6)
+        out["margin_note"] = K5_MARGIN_NOTE
+    return out
 
 
 # K5_V7_BEGIN (checker/rules.py, from its K5 heading to the end of k5, verbatim; k5 renamed k5_v7)

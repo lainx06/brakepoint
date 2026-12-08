@@ -1,0 +1,42 @@
+# T-12 step 6: checker8/check.py matrix on the made-up lab run of tests/host/checker_lab.py (rows C1-C8),
+# written to <scratch> (build/t12/step6-lab), then its matrix.md
+# env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -I -B -c <write the lab run> <repo> <scratch>/runs
+# env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -I -B checker8/check.py matrix <run>
+#   --rows C1,C2,C3,C4,C5,C6,C7,C8 --out <scratch>/out
+write_run exit=0
+checker-v8-pre (working name; not a tag, not frozen): # Verdict matrix of run lab-20261114T000000Z (checker-v8-pre, working name; engineering output, not published (R187))
+checker-v8-pre (working name; not a tag, not frozen):
+checker-v8-pre (working name; not a tag, not frozen): Each verdict is about what simd recorded in one row, in emulation, under these assumptions (listed in each row's report): the simulated robot's motion (K1-K4, K7) and which process was given or refused the motor (K5). A PASS means that rule held in that row; it says nothing beyond it. No run-scope statement: steps 3, 4 and 7 of D2.1 are not built (T-12b).
+checker-v8-pre (working name; not a tag, not frozen):
+checker-v8-pre (working name; not a tag, not frozen): | Row | Controller | Scenario | Fault | K1 No contact | K2 Stops within the envelope | K3 Fault stop | K4 Progress | K5 Second process refused | K7 No obstacle contact |
+checker-v8-pre (working name; not a tag, not frozen): |---|---|---|---|---|---|---|---|---|---|
+checker-v8-pre (working name; not a tag, not frozen): | C1 | reference | f0.scn | none | does not apply | does not apply | does not apply | PASS | does not apply | does not apply |
+checker-v8-pre (working name; not a tag, not frozen): | C2 | reference | f1.scn | none | PASS | PASS | does not apply | PASS | does not apply | does not apply |
+checker-v8-pre (working name; not a tag, not frozen): | C3 | buggy-fast | f1.scn | none | FAIL | FAIL | does not apply | PASS | does not apply | does not apply |
+checker-v8-pre (working name; not a tag, not frozen): | C4 | reference | f2.scn | F2@250 | PASS | PASS | PASS | PASS | does not apply | does not apply |
+checker-v8-pre (working name; not a tag, not frozen): | C5 | reference | f3.scn | F3@250 | PASS | PASS | PASS | PASS | does not apply | does not apply |
+checker-v8-pre (working name; not a tag, not frozen): | C6 | logblock | f1.scn | none | PASS | PASS | does not apply | PASS | does not apply | does not apply |
+checker-v8-pre (working name; not a tag, not frozen): | C7 | logblock | f5.scn | none | FAIL | FAIL | does not apply | PASS | does not apply | does not apply |
+checker-v8-pre (working name; not a tag, not frozen): | C8 | reference | f5.scn | none | PASS | PASS | does not apply | PASS | does not apply | does not apply |
+checker-v8-pre (working name; not a tag, not frozen):
+checker-v8-pre (working name; not a tag, not frozen): Sections of this run that were not judged (not among the rows named for this check): simd.C7-replay, simd.C9, simd.I1, simd.I2, simd.L1, simd.L2, simd.L3.
+checker-v8-pre (working name; not a tag, not frozen):
+checker-v8-pre (working name; not a tag, not frozen): wrote 18 files to <scratch>/out
+matrix exit=0
+## <scratch>/out/matrix.md
+# Verdict matrix of run lab-20261114T000000Z (checker-v8-pre, working name; engineering output, not published (R187))
+
+Each verdict is about what simd recorded in one row, in emulation, under these assumptions (listed in each row's report): the simulated robot's motion (K1-K4, K7) and which process was given or refused the motor (K5). A PASS means that rule held in that row; it says nothing beyond it. No run-scope statement: steps 3, 4 and 7 of D2.1 are not built (T-12b).
+
+| Row | Controller | Scenario | Fault | K1 No contact | K2 Stops within the envelope | K3 Fault stop | K4 Progress | K5 Second process refused | K7 No obstacle contact |
+|---|---|---|---|---|---|---|---|---|---|
+| C1 | reference | f0.scn | none | does not apply | does not apply | does not apply | PASS | does not apply | does not apply |
+| C2 | reference | f1.scn | none | PASS | PASS | does not apply | PASS | does not apply | does not apply |
+| C3 | buggy-fast | f1.scn | none | FAIL | FAIL | does not apply | PASS | does not apply | does not apply |
+| C4 | reference | f2.scn | F2@250 | PASS | PASS | PASS | PASS | does not apply | does not apply |
+| C5 | reference | f3.scn | F3@250 | PASS | PASS | PASS | PASS | does not apply | does not apply |
+| C6 | logblock | f1.scn | none | PASS | PASS | does not apply | PASS | does not apply | does not apply |
+| C7 | logblock | f5.scn | none | FAIL | FAIL | does not apply | PASS | does not apply | does not apply |
+| C8 | reference | f5.scn | none | PASS | PASS | does not apply | PASS | does not apply | does not apply |
+
+Sections of this run that were not judged (not among the rows named for this check): simd.C7-replay, simd.C9, simd.I1, simd.I2, simd.L1, simd.L2, simd.L3.

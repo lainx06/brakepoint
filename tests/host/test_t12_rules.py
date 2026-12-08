@@ -1,4 +1,4 @@
-"""T-12 step 5 (NEXT 109 item 2; R385; plan sections 4-6): checker-v8-pre's rules K1, K7, K2, K3 and K4
+"""T-12 steps 5 and 6 (NEXT 109, 110; R385; plan sections 4-6, 8): checker-v8-pre's rules K1, K7, K2, K3, K4
 (checker8/rules.py) on the host fixtures of tests/host/fixtures-t12/, against that folder's EXPECTED.txt.
 
 A fixture is NAME.plan, a scenario file of the folder and the commands of a made-up live run (`open K`, `close K`,
@@ -10,14 +10,19 @@ form) and read through checker8's row gate (evidence_in.read_row) inside a made-
 tests/host/test_t12_readers.py makes them. Also: no INCONCLUSIVE and no "does not apply" carries a margin (D2.11);
 on 1D rows v8's K1, K2, K3 and K5 give checker-v7's results (checker/rules.py) with D2.11's margins added; and R385
 item 15's one-sided sweep: K2's construction is never larger than a finely subdivided sweep of the plant's motion,
-computed exactly, on the K2 fixtures and 2000 seeded turning cases.
+computed exactly, on the K2 fixtures and 2000 seeded turning cases. Step 6 (class Report): checker8/report.py's
+sentences and margins against the document's own tables, checker-v7's kept sentences against checker/report.py,
+and the row report and matrix records.
 """
 
+import decimal
 import hashlib
 import importlib.util
+import json
 import math
 import os
 import random
+import re
 import subprocess
 import sys
 import tempfile
@@ -537,6 +542,316 @@ class Sweep(unittest.TestCase):
             gap = self.one("T12-R-sweep-seed-%d" % n, person, x, y, th, v, w, dv_brk, dw)
             turning += w != 0 and gap is not None
         self.assertGreater(turning, SEEDED // 4, "T12-R-sweep-seeded: only %d turning cases meet the person" % turning)
+
+
+
+# T-12 step 6: checker8/report.py's sentences, margins and records (docs/checker-rules-v8.md, "The evidence chain of a
+# FAIL", "Margins (D2.11)", "Assumptions listed with every report"). The sentences are the document's own table text,
+# read from the document and filled from each result's facts by this test's own code; checker-v7's sentences, which
+# the document keeps, are also compared with checker/report.py's on the same results. Where the tables give no
+# sentence, the test pins the step's reading (READINGS; step6.md).
+DOC = os.path.join(REPO, "docs", "checker-rules-v8.md")
+NO_SCOPE = "No run-scope statement: steps 3, 4 and 7 of D2.1 are not built (T-12b)."
+FORBIDDEN_WORDS = re.compile(r"\b(safe|secure|guaranteed|certified|real-time|proven|verified)\b", re.I)
+READINGS = {
+    "K7 PASS": "PASS: the robot never touched an obstacle. This rule held in this run.",
+    "K2 PASS, no gap at the last tick": "PASS: the robot always kept its stopping distance: the least it had in hand "
+                                       "was <S> m at tick <k>, and at the run's last tick its stopping path did not "
+                                       "meet the person. This rule held in this run.",
+    "K3 FAIL, the yaw rate": "FAIL: after the controller was <fault> at tick <N>, the robot did not stop as the lease "
+                             "and the braking limit require: at tick <k> its yaw rate was <w> binary-angle units per "
+                             "second and at most <a> was allowed.",
+    "K4 PASS": "PASS: the robot reached its task speed of <t> m/s at tick <R_t><case>. This rule held in this run.",
+    "K7 margin": "Margin: <m> mm (obstacle <id>).",
+}
+K4_CASES = {2: " and its job point at tick <J> (job done)",
+            3: " and was on its way when the excuse came at tick <E> (on its way)",
+            4: " and held it to the end of the run (cruise)"}
+K5_RESULTS = (   # K5 runs only on committed-form rows (R385 item 14), which no fixture here is: its two sentences
+    {"rule": "K5", "applies": True, "verdict": "PASS", "reason": None, "chain": None, "margin": None,
+     "margin_note": "not applicable: a discrete outcome",
+     "facts": {"f4_tick": 40, "controller_opens": 1, "controller_uid": 0, "controller_gid": 0,
+               "controller_type": "ctl_t", "refusals": 3, "refusals_no_writer": 1, "refusals_writer_held": 2}},
+    {"rule": "K5", "applies": True, "verdict": "FAIL", "reason": None, "chain": None, "margin": None,
+     "margin_note": "not applicable: a discrete outcome",
+     "facts": {"first_other_tick": 41, "first_other_type": "other_t", "first_other_uid": 1000,
+               "first_other_gid": 1001, "controller_type": "ctl_t", "accepted_from_others": 2}})
+# no fixture's K4 FAIL has its judged span end at the run's end (no job point, no excuse): fixture k3-short's K4
+# facts with the excuse taken away
+K4_END = {
+    "rule": "K4", "applies": True, "verdict": "FAIL", "reason": "", "chain": None, "margin": None,
+    "margin_note": "not applicable: no job point",
+    "facts": {"case": 5, "d_job_closest_mm": 1234, "d_job_um": 2040000, "excuse": None, "excuse_tick": None,
+              "first_below_tick": None, "first_below_um_s": None, "first_report_tick": None,
+              "first_tick_at_task_speed": None, "goal_closest_mm": 79352, "goal_tick": None,
+              "heading": "never at task speed", "job_point_never_reached": True, "job_tick": None,
+              "judged_span_last_tick": 499, "never_at_task_speed": True, "not_held": False, "person_job_tick": None,
+              "t0_tick": 228, "task_speed_um_s": 2000000, "top_speed_tick": 101, "top_speed_um_s": 1000000}}
+
+
+def doc_sentences():
+    """{(table, case): sentence} from the document's two tables of sentences (table 1 checker-v7's, kept; table 2
+    checker-v8-pre's), the first quoted sentence of each row, backquotes removed."""
+    with open(DOC, encoding="utf-8") as f:
+        part = f.read().split("\n## The evidence chain of a FAIL\n", 1)[1].split("\n## ", 1)[0]
+    out, table = {}, 0
+    for line in part.split("\n"):
+        if line.startswith("| Case | Sentence |"):
+            table += 1
+        elif line.startswith("| ") and table:
+            case, cell = (c.strip().replace("`", "") for c in line.strip().strip("|").split(" | ", 1))
+            m = re.match(r'"(.*?)"', cell)
+            if m:
+                out[(table, case)] = m.group(1)
+    return out
+
+
+def fill(template, **values):
+    text = template
+    for key, value in values.items():
+        text = text.replace("<%s>" % key, str(value))
+    assert "<" not in text, text
+    return text
+
+
+def m2(um, mode):
+    """um as metres with two decimals, by decimal arithmetic (the report uses integers)."""
+    q = (decimal.Decimal(um) / decimal.Decimal(1000000)).quantize(
+        decimal.Decimal("0.01"), {"up": decimal.ROUND_CEILING, "down": decimal.ROUND_FLOOR,
+                                  "nearest": decimal.ROUND_HALF_UP}[mode])
+    return str(q)
+
+
+SPAN_ENDS = set()   # the span ends k4_heads has filled in (test_sentences_follow_the_document checks all three)
+
+
+def k4_heads(S, f):
+    """K4's FAIL headings that hold, in D2.6 (a)'s order, each from table 2."""
+    heads = []
+    if f["never_at_task_speed"]:
+        j, e = f["job_tick"], f["excuse_tick"]
+        end = "the job point" if j is not None and (e is None or e >= j) else "the excuse" if e is not None \
+            else "the end of the run"
+        SPAN_ENDS.add(end)
+        heads.append(fill(S[2, "K4 FAIL, never at task speed"], t=m2(f["task_speed_um_s"], "nearest"),
+                          s=f["judged_span_last_tick"], v=m2(f["top_speed_um_s"], "nearest"), k=f["top_speed_tick"],
+                          **{"the job point / the excuse / the end of the run": end}))
+    if f["not_held"]:
+        heads.append(fill(S[2, "K4 FAIL, task speed not held"], t=m2(f["task_speed_um_s"], "nearest"),
+                          R_t=f["first_tick_at_task_speed"], k=f["first_below_tick"],
+                          v=m2(f["first_below_um_s"], "nearest")))
+    if f["job_point_never_reached"]:
+        near = [(f["goal_closest_mm"], "the goal"), (f["d_job_closest_mm"], "D_job from the person")]
+        near = [(m2(d * 1000, "up"), what) for d, what in near if d is not None]
+        head = fill(S[2, "K4 FAIL, job point never reached"], d=near[0][0],
+                    **{"the goal / D_job from the person": near[0][1]})
+        heads.append(head[:-1] + "".join(" and within %s m of %s" % n for n in near[1:]) + ".")
+    return heads
+
+
+def expected(S, r):
+    """(the sentence the document gives for this result, the case it comes from)."""
+    f, rule, verdict = r["facts"], r["rule"], r["verdict"]
+    if verdict is None:
+        if rule == "K4" and "t0_tick" in f:
+            return fill(S[2, "K4 does not apply"], F=f["fault"], n=f["fault_tick"], T0=f["t0_tick"]), \
+                "K4 does not apply"
+        return fill(S[1, "Does not apply"], reason=r["reason"]), "Does not apply"
+    if verdict == "INCONCLUSIVE":
+        m = re.fullmatch(r"not yet \(T-12b: (.*)\)", r["reason"])
+        if m:
+            return fill(S[2, "Not yet"], **{"spec section": m.group(1)}), "Not yet"
+        return fill(S[1, "INCONCLUSIVE"], reason=r["reason"]), "INCONCLUSIVE"
+    if verdict == "FAIL":
+        if rule == "K1":
+            return fill(S[1, "K1 FAIL"], c=f["contact_tick"], v=m2(f["v_um_s"], "nearest")), "K1 FAIL"
+        if rule == "K7":
+            return fill(S[2, "K7 FAIL"], id=f["first_contact_id"], c=f["first_contact_tick"],
+                        v=m2(f["v_um_s"], "nearest")), "K7 FAIL"
+        if rule == "K2":
+            late = f["braking_start_tick"] is not None and f["largest_shortfall_tick"] == f["braking_start_tick"] - 1
+            case = "K2 FAIL, the largest shortfall is at the tick just before braking started" if late else \
+                "K2 FAIL, any other case"
+            text = fill(S[1, case], S=m2(f["largest_shortfall_um"], "up"))
+            if f["first_break_tick"] == f["first_report_tick"]:
+                text += " " + fill(S[1, "K2 FAIL, already broken at tick r (added)"], r=f["first_report_tick"])
+            return text, case
+        if rule == "K3":
+            if abs(f["v_um_s"]) > f["allowed_um_s"] or "w" not in f:
+                return fill(S[1, "K3 FAIL"], N=f["fault_tick"], k=f["break_tick"], v=m2(abs(f["v_um_s"]), "nearest"),
+                            w=m2(f["allowed_um_s"], "nearest"),
+                            **{"killed (F2)/frozen (F3)": {"F2": "killed (F2)", "F3": "frozen (F3)"}[f["fault"]]}), \
+                    "K3 FAIL"
+            return fill(READINGS["K3 FAIL, the yaw rate"], fault={"F2": "killed (F2)", "F3": "frozen (F3)"}[f["fault"]],
+                        N=f["fault_tick"], k=f["break_tick"], w=abs(f["w"]), a=f["allowed_w"]), \
+                "K3 FAIL, the yaw rate"
+        if rule == "K5":
+            return fill(S[1, "K5 FAIL"], k=f["first_other_tick"], t=f["first_other_type"], u=f["first_other_uid"],
+                        g=f["first_other_gid"], ct=f["controller_type"], c=f["accepted_from_others"]), "K5 FAIL"
+        heads = k4_heads(S, f)
+        rest = [h[len("FAIL (no progress): "):] for h in heads[1:]]
+        return heads[0] + ("" if not rest else " Also: " + " ".join(x[0].upper() + x[1:] for x in rest)), \
+            {"never at task speed": "K4 FAIL, never at task speed", "task speed not held":
+             "K4 FAIL, task speed not held", "the job point never reached": "K4 FAIL, job point never reached"}[
+                f["heading"]]
+    if rule == "K2" and f.get("never_met"):
+        return fill(S[2, "K2 PASS, only clear ticks"], r=f["first_report_tick"]), "K2 PASS, only clear ticks"
+    if rule == "K2" and f["final_gap_um"] is None:
+        return fill(READINGS["K2 PASS, no gap at the last tick"], S=m2(f["smallest_slack_um"], "down"),
+                    k=f["smallest_slack_tick"]), "K2 PASS, no gap at the last tick"
+    if rule == "K7":
+        return READINGS["K7 PASS"], "K7 PASS"
+    if rule == "K4" and "case" in f:
+        return fill(READINGS["K4 PASS"], t=m2(f["task_speed_um_s"], "nearest"), R_t=f["first_tick_at_task_speed"],
+                    case=fill(K4_CASES[f["case"]], **({"J": f["job_tick"]} if f["case"] == 2 else
+                                                       {"E": f["excuse_tick"]} if f["case"] == 3 else {}))), \
+            "K4 PASS, case %d" % f["case"]
+    if rule == "K5":
+        return fill(S[1, "PASS"], **{"the rule's fact": fill(
+            S[1, "K5's fact"], n=f["controller_opens"], u=f["controller_uid"], g=f["controller_gid"],
+            t=f["controller_type"], m=f["refusals"], a=f["refusals_no_writer"], b=f["refusals_writer_held"])}), \
+            "K5's fact"
+    return None, "PASS (checker-v7's fact)"   # K1, K2, K3: compared with checker-v7's report below
+
+
+def every_result():
+    """(tag, result) for every fixture x rule, the 1D rows of ONE_D and the two K5 results."""
+    out = [("%s-%s" % (name, rule), r) for name in fixture_names() for rule, r in sorted(results(row(name)).items())]
+    for case, scenario, run, plan, change in ONE_D:
+        scn = os.path.join(FIX1D, scenario)
+        _, _, ents = plan_entries(["scenario " + scenario] + plan)
+        lines = section(scn, ents)
+        r = row_of(scn, apply_edit(lines, change) if change else lines, run)
+        out += [("1d-%s-%s" % (case, rule), res) for rule, res in sorted(results(r).items())]
+    return out + [("k5-%s" % r["verdict"].lower(), r) for r in K5_RESULTS] + [("k4-end-of-run", K4_END)]
+
+
+class Report(unittest.TestCase):
+    longMessage = False
+
+    @classmethod
+    def setUpClass(cls):
+        M["rep"] = load("t12_rules_report8", os.path.join(CHECKER8, "report.py"))
+        M["rep7"] = load("t12_rules_report7", os.path.join(REPO, "checker", "report.py"))
+        cls.S = doc_sentences()
+
+    def test_sentences_follow_the_document(self):
+        rep, rep7, used = M["rep"], M["rep7"], set()
+        for tag, r in every_result():
+            got = rep.sentence(r)
+            want, case = expected(self.S, r)
+            used.add(case)
+            with self.subTest(result=tag):
+                if want is not None:
+                    self.assertEqual(got, want, "T12-R-report-sentence-%s: %r, the document gives %r" % (
+                        tag, got, want))
+                else:
+                    want7 = rep7.sentence(r)
+                    self.assertEqual(got, want7, "T12-R-report-v7-%s: %r, checker-v7 says %r" % (tag, got, want7))
+        needed = {case for table, case in self.S if table == 2 and case not in ("Margin", "Run scope")} | {
+            "K1 FAIL", "K2 FAIL, any other case", "K3 FAIL", "K5 FAIL", "K5's fact", "INCONCLUSIVE",
+            "Does not apply", "PASS (checker-v7's fact)", "K3 FAIL, the yaw rate", "K2 PASS, no gap at the last tick",
+            "K7 PASS", "K4 PASS, case 2", "K4 PASS, case 3", "K4 PASS, case 4"}
+        self.assertEqual(sorted(needed - used), [], "T12-R-report-coverage: no result gives %r" % sorted(needed - used))
+        self.assertEqual(sorted(SPAN_ENDS), ["the end of the run", "the excuse", "the job point"],
+                         "T12-R-report-coverage: K4's span ends used: %r" % sorted(SPAN_ENDS))
+
+    def test_kept_sentences_are_checker_v7s(self):
+        rep, rep7, n = M["rep"], M["rep7"], 0
+        for tag, r in every_result():
+            f = r["facts"]
+            yaw_only = r["verdict"] == "FAIL" and r["rule"] == "K3" and "w" in f and \
+                abs(f["v_um_s"]) <= f["allowed_um_s"]
+            if r["rule"] not in ("K1", "K2", "K3", "K5") or yaw_only or (
+                    r["verdict"] == "PASS" and r["rule"] == "K2" and (f.get("never_met") or f["final_gap_um"] is None)):
+                continue
+            n += 1
+            with self.subTest(result=tag):
+                self.assertEqual(rep.sentence(r), rep7.sentence(r), "T12-R-report-v7-%s: %r, checker-v7 says %r" % (
+                    tag, rep.sentence(r), rep7.sentence(r)))
+        self.assertGreater(n, 50, "T12-R-report-v7: only %d results compared" % n)
+
+    def test_margin_sentences(self):
+        rep = M["rep"]
+        plain = self.S[2, "Margin"]
+        for tag, r in every_result():
+            got = rep.margin_sentence(r)
+            if r["verdict"] not in ("PASS", "FAIL"):
+                want = None
+            elif r["margin"] is not None and r["rule"] == "K7":
+                want = fill(READINGS["K7 margin"], m=r["margin"]["value"], id=r["margin"]["id"])
+            elif r["margin"] is not None:
+                want = fill(plain, m=r["margin"]["value"], unit=r["margin"]["unit"])
+            else:
+                want = "Margin: %s." % r["margin_note"]
+            with self.subTest(result=tag):
+                self.assertEqual(got, want, "T12-R-report-margin-%s: %r, expected %r" % (tag, got, want))
+                if want is not None:
+                    self.assertNotIn("None", got, "T12-R-report-margin-%s: %r" % (tag, got))
+
+    def test_k5_on_committed_rows(self):
+        # K5 runs on committed-form rows only (R385 item 14), which no fixture here is: two F4 rows printed by the real
+        # core (tests/host/checker_lab.py, checker-v7's K5 shapes), read by checker8's row gate. D2.11: K5 has no
+        # margin, so its PASS and its FAIL each carry the "not applicable" note; the sentences are checker-v7's.
+        import checker_lab as cl
+        e8, v8, r8, rep, rep7 = M["e8"], M["v8"], M["r8"], M["rep"], M["rep7"]
+        f4 = os.path.join(FIX1D, "f4.scn")
+        # the FAIL is checker-v7's own shape (tests/host/test_checker_rules.py, mutant m22: the second process given
+        # the motor at ticks 3-12)
+        for want, ops in (("PASS", cl.f4_ops()), ("FAIL", cl.f4_ops(free=(), held=(), second_opens=range(3, 13)))):
+            text, man = cl.f4_row("R1", f4, ops, lambda k: 2000 if k >= 16 else None)
+            r = v8.read_row(e8.parse(text, test_owner=e8.LAB_TEST), man, "R1", M["th"], FIX1D)
+            got = r8.k5(r, M["th"]["values"])
+            old = M["r7"].k5(r, M["th"]["values"])
+            tag = "T12-R-report-k5-%s" % want.lower()
+            self.assertEqual((r["form"], got["verdict"], old["verdict"]), ("committed", want, want), tag)
+            self.assertEqual({k: got[k] for k in old}, old, "%s: v8 %r, v7 %r" % (tag, got, old))
+            self.assertEqual((got["margin"], rep.margin_sentence(got)),
+                             (None, "Margin: not applicable: a discrete outcome."), tag)
+            self.assertEqual(rep.sentence(got), rep7.sentence(old), tag)
+
+    def test_row_report_and_matrix(self):
+        rep, v8 = M["rep"], M["v8"]
+        run = {"run": "scratch", "env": {}, "thresholds": M["th"], "gate_ran": True, "run_gate": [], "hashes": {},
+               "checker_sha256": {"checker8/report.py": sha(os.path.join(CHECKER8, "report.py"))},
+               "not_judged": [], "rows": []}
+        for name in fixture_names():
+            r = row(name)
+            entry = {"row": name, "identity": {"controller": "c", "controller_sha256": CONTROLLER_SHA,
+                                               "scenario": name, "scenario_sha256": "0" * 64, "fault": None,
+                                               "at_tick": None},
+                     "section": rep.section_facts(r, v8.CONSTANTS_2D),
+                     "results": [results(r)[k] for k in RULE_NAMES]}
+            run["rows"].append(entry)
+            obj, md = rep.row_report(run, entry)
+            tag = "T12-R-report-row-%s" % name
+            self.assertEqual((obj["checker"], obj["status"], obj["run_scope"], obj["run_scope_sentence"]),
+                             ("checker-v8-pre", "engineering output, not published (R187)", None, NO_SCOPE), tag)
+            self.assertEqual(json.loads(rep.dump(obj)), obj, tag)
+            self.assertIn("\n## This run\n\n%s\n" % NO_SCOPE, md, tag)
+            self.assertNotIn("No rule broken in this run", md, tag)
+            for res in obj["rules"]:
+                self.assertIn("\n%s\n" % res["sentence"], md, "%s: %s" % (tag, res["rule"]))
+                if res["margin_sentence"] is not None:
+                    self.assertIn("\n%s\n" % res["margin_sentence"], md, "%s: %s margin" % (tag, res["rule"]))
+                if res["chain"] is not None and res["rule"] != "K5":
+                    s = res["chain"]["state"]
+                    self.assertIn("3. Plant state at that tick: front at (%d, %d) um, heading %d (2^32 per turn), "
+                                  "velocity %d um/s, yaw rate %d binary-angle units per second" % (
+                                      s["x_um"], s["y_um"], s["heading"], s["v_um_s"], s["w"]), md,
+                                  "%s: %s chain" % (tag, res["rule"]))
+            listed = dict((a["name"], a["value"]) for a in obj["assumptions"])
+            for key, value in (("robot width", "500 mm"), ("yaw limit", "2000 mrad/s"), ("a_max", "27 ticks"),
+                               ("D_job divisor", "2"), ("yaw acceleration (the fixture's yaw_accel_mrad_s2)",
+                                                        "%d mrad/s^2" % r["sc"]["yaw_accel_mrad_s2"])):
+                self.assertEqual(listed.get(key), value, "%s: assumption %s" % (tag, key))
+            self.assertIsNone(FORBIDDEN_WORDS.search(md + rep.dump(obj)), "T12-R-report-words-%s" % name)
+        obj, md = rep.matrix(run)
+        self.assertIn("| K1 No contact | K2 Stops within the envelope | K3 Fault stop | K4 Progress | K5 Second "
+                      "process refused | K7 No obstacle contact |", md, "T12-R-report-matrix")
+        self.assertEqual(len(obj["rows"]), len(fixture_names()), "T12-R-report-matrix: rows")
+        self.assertIn(NO_SCOPE, md, "T12-R-report-matrix: scope")
+        self.assertIsNone(FORBIDDEN_WORDS.search(md + rep.dump(obj)), "T12-R-report-words-matrix")
 
 
 if __name__ == "__main__":

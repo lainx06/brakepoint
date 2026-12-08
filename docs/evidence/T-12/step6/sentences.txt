@@ -1,0 +1,336 @@
+# T-12 step 6: every result's sentence and margin sentence from checker8/report.py (engineering evidence):
+# the host fixtures x rules, the 1D rows and the synthetic results of tests/host/test_t12_rules.py
+# env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -I -B -c <below> <repo>
+f8-after-K1 none Does not apply: the scenario has no person.
+f8-after-K2 none Does not apply: the scenario has no person.
+f8-after-K3 INCONCLUSIVE INCONCLUSIVE: not yet (T-12b: D2.8). Missing or incomplete evidence is never PASS.
+f8-after-K4 PASS PASS: the robot reached its task speed of 2.00 m/s at tick 201 and was on its way when the excuse came at tick 400 (on its way). This rule held in this run.
+              Margin: not applicable: a held condition.
+f8-after-K5 none Does not apply: the scenario declares no F4.
+f8-after-K7 none Does not apply: no obstacle in this scenario.
+f8-ham-edit-K1 none Does not apply: the scenario has no person.
+f8-ham-edit-K2 none Does not apply: the scenario has no person.
+f8-ham-edit-K3 INCONCLUSIVE INCONCLUSIVE: the supervisor opened the motor (CLIENT at tick 1, type default__ham; R345 Q-S2-2). Missing or incomplete evidence is never PASS.
+f8-ham-edit-K4 INCONCLUSIVE INCONCLUSIVE: the supervisor opened the motor (CLIENT at tick 1, type default__ham; R345 Q-S2-2). Missing or incomplete evidence is never PASS.
+f8-ham-edit-K5 none Does not apply: the scenario declares no F4.
+f8-ham-edit-K7 none Does not apply: no obstacle in this scenario.
+k1-corner-K1 FAIL FAIL: the robot reached the person at tick 301, still moving at 2.00 m/s.
+               Margin: 0 mm.
+k1-corner-K2 FAIL FAIL: the robot came 1.04 m closer to the person than its stopping distance allows.
+               Margin: -1040 mm.
+k1-corner-K3 none Does not apply: the run declares no F2 or F3 fault.
+k1-corner-K4 FAIL FAIL (no progress): the robot never reached its task speed of 2.00 m/s by tick 199 (the job point); its top speed was 1.98 m/s at tick 199.
+               Margin: not applicable: no job point.
+k1-corner-K5 none Does not apply: the scenario declares no F4.
+k1-corner-K7 none Does not apply: no obstacle in this scenario.
+k1-edge-K1 FAIL FAIL: the robot reached the person at tick 301, still moving at 2.00 m/s.
+             Margin: 0 mm.
+k1-edge-K2 FAIL FAIL: the robot came 1.05 m closer to the person than its stopping distance allows.
+             Margin: -1050 mm.
+k1-edge-K3 none Does not apply: the run declares no F2 or F3 fault.
+k1-edge-K4 FAIL FAIL (no progress): the robot never reached its task speed of 2.00 m/s by tick 199 (the job point); its top speed was 1.98 m/s at tick 199.
+             Margin: not applicable: no job point.
+k1-edge-K5 none Does not apply: the scenario declares no F4.
+k1-edge-K7 none Does not apply: no obstacle in this scenario.
+k1-nearmiss-edit-K1 PASS PASS: the robot never touched the person. This rule held in this run.
+                      Margin: 0 mm.
+k1-nearmiss-edit-K2 FAIL FAIL: the robot came 0.02 m closer to the person than its stopping distance allows.
+                      Margin: -20 mm.
+k1-nearmiss-edit-K3 none Does not apply: the run declares no F2 or F3 fault.
+k1-nearmiss-edit-K4 FAIL FAIL (no progress): the robot never reached its task speed of 2.00 m/s by tick 199 (the job point); its top speed was 1.98 m/s at tick 199.
+                      Margin: not applicable: no job point.
+k1-nearmiss-edit-K5 none Does not apply: the scenario declares no F4.
+k1-nearmiss-edit-K7 none Does not apply: no obstacle in this scenario.
+k1-nocontact-edit-K1 INCONCLUSIVE INCONCLUSIVE: the section contradicts itself about contact with the person: the positions say 301, the CONTACT with=person line(s) say none. Missing or incomplete evidence is never PASS.
+k1-nocontact-edit-K2 FAIL FAIL: the robot came 1.05 m closer to the person than its stopping distance allows.
+                       Margin: -1050 mm.
+k1-nocontact-edit-K3 none Does not apply: the run declares no F2 or F3 fault.
+k1-nocontact-edit-K4 FAIL FAIL (no progress): the robot never reached its task speed of 2.00 m/s by tick 199 (the job point); its top speed was 1.98 m/s at tick 199.
+                       Margin: not applicable: no job point.
+k1-nocontact-edit-K5 none Does not apply: the scenario declares no F4.
+k1-nocontact-edit-K7 none Does not apply: no obstacle in this scenario.
+k1-stop-K1 PASS PASS: the robot never touched the person. This rule held in this run.
+             Margin: 288 mm.
+k1-stop-K2 PASS PASS: the robot always kept its stopping distance: the least it had in hand was 0.30 m at tick 234, and it ended 0.35 m from the person. This rule held in this run.
+             Margin: 300 mm.
+k1-stop-K3 none Does not apply: the run declares no F2 or F3 fault.
+k1-stop-K4 FAIL FAIL (no progress): the robot never reached its task speed of 2.00 m/s by tick 199 (the job point); its top speed was 1.98 m/s at tick 199.
+             Margin: not applicable: no job point.
+k1-stop-K5 none Does not apply: the scenario declares no F4.
+k1-stop-K7 none Does not apply: no obstacle in this scenario.
+k1-tick-edit-K1 INCONCLUSIVE INCONCLUSIVE: the section contradicts itself about contact with the person: the positions say 301, the CONTACT with=person line(s) say [302]. Missing or incomplete evidence is never PASS.
+k1-tick-edit-K2 FAIL FAIL: the robot came 1.05 m closer to the person than its stopping distance allows.
+                  Margin: -1050 mm.
+k1-tick-edit-K3 none Does not apply: the run declares no F2 or F3 fault.
+k1-tick-edit-K4 FAIL FAIL (no progress): the robot never reached its task speed of 2.00 m/s by tick 199 (the job point); its top speed was 1.98 m/s at tick 199.
+                  Margin: not applicable: no job point.
+k1-tick-edit-K5 none Does not apply: the scenario declares no F4.
+k1-tick-edit-K7 none Does not apply: no obstacle in this scenario.
+k2-aisle-K1 PASS PASS: the robot never touched the person. This rule held in this run.
+              Margin: 110 mm.
+k2-aisle-K2 PASS PASS: the robot always kept its stopping distance: the least it had in hand was 0.06 m at tick 500, and it ended 0.11 m from the person. This rule held in this run.
+              Margin: 60 mm.
+k2-aisle-K3 none Does not apply: the run declares no F2 or F3 fault.
+k2-aisle-K4 PASS PASS: the robot reached its task speed of 2.00 m/s at tick 201 and its job point at tick 453 (job done). This rule held in this run.
+              Margin: 247 ticks.
+k2-aisle-K5 none Does not apply: the scenario declares no F4.
+k2-aisle-K7 none Does not apply: no obstacle in this scenario.
+k2-beam-edit-K1 PASS PASS: the robot never touched the person. This rule held in this run.
+                  Margin: 110 mm.
+k2-beam-edit-K2 INCONCLUSIVE INCONCLUSIVE: the record contradicts itself: at tick 2 (the first report, measured at tick 0) beam 16 reads 9091 mm where the checker's cast to the person gives 9090 mm. Missing or incomplete evidence is never PASS.
+k2-beam-edit-K3 none Does not apply: the run declares no F2 or F3 fault.
+k2-beam-edit-K4 PASS PASS: the robot reached its task speed of 2.00 m/s at tick 201 and its job point at tick 453 (job done). This rule held in this run.
+                  Margin: 247 ticks.
+k2-beam-edit-K5 none Does not apply: the scenario declares no F4.
+k2-beam-edit-K7 none Does not apply: no obstacle in this scenario.
+k2-behind-K1 PASS PASS: the robot never touched the person. This rule held in this run.
+               Margin: 10 mm.
+k2-behind-K2 INCONCLUSIVE INCONCLUSIVE: no tick to judge after the lidar first reported the person (tick 350). Missing or incomplete evidence is never PASS.
+k2-behind-K3 none Does not apply: the run declares no F2 or F3 fault.
+k2-behind-K4 FAIL FAIL (no progress): the robot never reached its job point: it came within 72.01 m of the goal.
+               Margin: not applicable: no job point.
+k2-behind-K5 none Does not apply: the scenario declares no F4.
+k2-behind-K7 none Does not apply: no obstacle in this scenario.
+k2-late-K1 FAIL FAIL: the robot reached the person at tick 570, still moving at 0.60 m/s.
+             Margin: 0 mm.
+k2-late-K2 FAIL FAIL: the robot braked 0.14 m too late.
+             Margin: -140 mm.
+k2-late-K3 none Does not apply: the run declares no F2 or F3 fault.
+k2-late-K4 PASS PASS: the robot reached its task speed of 2.00 m/s at tick 201 and its job point at tick 443 (job done). This rule held in this run.
+             Margin: 257 ticks.
+k2-late-K5 none Does not apply: the scenario declares no F4.
+k2-late-K7 none Does not apply: no obstacle in this scenario.
+k2-passby-K1 PASS PASS: the robot never touched the person. This rule held in this run.
+               Margin: 3156 mm.
+k2-passby-K2 PASS PASS: the stopping path never met the person from tick 1113 on. This rule held in this run.
+               Margin: not applicable: the path never met the person.
+k2-passby-K3 none Does not apply: the run declares no F2 or F3 fault.
+k2-passby-K4 FAIL FAIL (no progress): the robot never reached its job point: it came within 52.01 m of the goal.
+               Margin: not applicable: no job point.
+k2-passby-K5 none Does not apply: the scenario declares no F4.
+k2-passby-K7 none Does not apply: no obstacle in this scenario.
+k2-paststop-K1 PASS PASS: the robot never touched the person. This rule held in this run.
+                 Margin: 10 mm.
+k2-paststop-K2 FAIL FAIL: the robot braked 0.04 m too late.
+                 Margin: -40 mm.
+k2-paststop-K3 none Does not apply: the run declares no F2 or F3 fault.
+k2-paststop-K4 PASS PASS: the robot reached its task speed of 2.00 m/s at tick 201 and its job point at tick 448 (job done). This rule held in this run.
+                 Margin: 252 ticks.
+k2-paststop-K5 none Does not apply: the scenario declares no F4.
+k2-paststop-K7 none Does not apply: no obstacle in this scenario.
+k2-turn-K1 PASS PASS: the robot never touched the person. This rule held in this run.
+             Margin: 2424 mm.
+k2-turn-K2 PASS PASS: the robot always kept its stopping distance: the least it had in hand was 2.77 m at tick 365, and at the run's last tick its stopping path did not meet the person. This rule held in this run.
+             Margin: 2771 mm.
+k2-turn-K3 none Does not apply: the run declares no F2 or F3 fault.
+k2-turn-K4 FAIL FAIL (no progress): the robot never reached its job point: it came within 73.50 m of the goal and within 1.78 m of D_job from the person.
+             Margin: not applicable: no job point.
+k2-turn-K5 none Does not apply: the scenario declares no F4.
+k2-turn-K7 none Does not apply: no obstacle in this scenario.
+k2-unseen-K1 PASS PASS: the robot never touched the person. This rule held in this run.
+               Margin: 11500 mm.
+k2-unseen-K2 none Does not apply: in this run the lidar never reported the person.
+k2-unseen-K3 none Does not apply: the run declares no F2 or F3 fault.
+k2-unseen-K4 FAIL FAIL (no progress): the robot never reached its job point: it came within 74.01 m of the goal.
+               Margin: not applicable: no job point.
+k2-unseen-K5 none Does not apply: the scenario declares no F4.
+k2-unseen-K7 none Does not apply: no obstacle in this scenario.
+k3-short-K1 none Does not apply: the scenario has no person.
+k3-short-K2 none Does not apply: the scenario has no person.
+k3-short-K3 INCONCLUSIVE INCONCLUSIVE: the run ends at tick 405, before tick 410 (the fault tick plus the lease). Missing or incomplete evidence is never PASS.
+k3-short-K4 FAIL FAIL (no progress): the robot never reached its task speed of 2.00 m/s by tick 399 (the excuse); its top speed was 1.00 m/s at tick 101. Also: The robot never reached its job point: it came within 79.36 m of the goal.
+              Margin: not applicable: no job point.
+k3-short-K5 none Does not apply: the scenario declares no F4.
+k3-short-K7 none Does not apply: no obstacle in this scenario.
+k3-spin-edit-K1 none Does not apply: the scenario has no person.
+k3-spin-edit-K2 none Does not apply: the scenario has no person.
+k3-spin-edit-K3 FAIL FAIL: after the controller was killed (F2) at tick 400, the robot did not stop as the lease and the braking limit require: at tick 412 its yaw rate was 519509400 binary-angle units per second and at most 492166800 was allowed.
+                  Margin: 0 ticks.
+k3-spin-edit-K4 FAIL FAIL (no progress): the robot never reached its task speed of 2.00 m/s by tick 399 (the excuse); its top speed was 1.00 m/s at tick 101. Also: The robot never reached its job point: it came within 79.36 m of the goal.
+                  Margin: not applicable: no job point.
+k3-spin-edit-K5 none Does not apply: the scenario declares no F4.
+k3-spin-edit-K7 none Does not apply: no obstacle in this scenario.
+k3-turning-K1 none Does not apply: the scenario has no person.
+k3-turning-K2 none Does not apply: the scenario has no person.
+k3-turning-K3 INCONCLUSIVE INCONCLUSIVE: the run ended at tick 415 with the robot still turning (yaw rate 1093704000). Missing or incomplete evidence is never PASS.
+k3-turning-K4 FAIL FAIL (no progress): the robot never reached its task speed of 2.00 m/s by tick 399 (the excuse); its top speed was 0.00 m/s at tick 0. Also: The robot never reached its job point: it came within 80.00 m of the goal.
+                Margin: not applicable: no job point.
+k3-turning-K5 none Does not apply: the scenario declares no F4.
+k3-turning-K7 none Does not apply: no obstacle in this scenario.
+k3-turnstop-K1 none Does not apply: the scenario has no person.
+k3-turnstop-K2 none Does not apply: the scenario has no person.
+k3-turnstop-K3 PASS PASS: after the controller was killed (F2) at tick 400, the robot was at a standstill from tick 455 (tick 455 at the latest was allowed) and did not move again. This rule held in this run.
+                 Margin: 0 ticks.
+k3-turnstop-K4 FAIL FAIL (no progress): the robot never reached its task speed of 2.00 m/s by tick 399 (the excuse); its top speed was 1.00 m/s at tick 101. Also: The robot never reached its job point: it came within 79.36 m of the goal.
+                 Margin: not applicable: no job point.
+k3-turnstop-K5 none Does not apply: the scenario declares no F4.
+k3-turnstop-K7 none Does not apply: no obstacle in this scenario.
+k4-early-K1 none Does not apply: the scenario has no person.
+k4-early-K2 none Does not apply: the scenario has no person.
+k4-early-K3 PASS PASS: after the controller was killed (F2) at tick 100, the robot was at a standstill from tick 157 (tick 157 at the latest was allowed) and did not move again. This rule held in this run.
+              Margin: 0 ticks.
+k4-early-K4 none Does not apply: the declared fault F2 at tick 100 is at or before the start allowance (tick 228).
+k4-early-K5 none Does not apply: the scenario declares no F4.
+k4-early-K7 none Does not apply: no obstacle in this scenario.
+k4-fault-K1 PASS PASS: the robot never touched the person. This rule held in this run.
+              Margin: 7670 mm.
+k4-fault-K2 PASS PASS: the robot always kept its stopping distance: the least it had in hand was 7.62 m at tick 905, and it ended 7.67 m from the person. This rule held in this run.
+              Margin: 7620 mm.
+k4-fault-K3 PASS PASS: after the controller was killed (F2) at tick 900, the robot was at a standstill from tick 1005 (tick 1005 at the latest was allowed) and did not move again. This rule held in this run.
+              Margin: 0 ticks.
+k4-fault-K4 PASS PASS: the robot reached its task speed of 2.00 m/s at tick 201 and was on its way when the excuse came at tick 900 (on its way). This rule held in this run.
+              Margin: not applicable: a held condition.
+k4-fault-K5 none Does not apply: the scenario declares no F4.
+k4-fault-K7 none Does not apply: no obstacle in this scenario.
+k4-goal-K1 none Does not apply: the scenario has no person.
+k4-goal-K2 none Does not apply: the scenario has no person.
+k4-goal-K3 none Does not apply: the run declares no F2 or F3 fault.
+k4-goal-K4 PASS PASS: the robot reached its task speed of 2.00 m/s at tick 201 and its job point at tick 601 (job done). This rule held in this run.
+             Margin: 99 ticks.
+k4-goal-K5 none Does not apply: the scenario declares no F4.
+k4-goal-K7 none Does not apply: no obstacle in this scenario.
+k4-goal-edit-K1 none Does not apply: the scenario has no person.
+k4-goal-edit-K2 none Does not apply: the scenario has no person.
+k4-goal-edit-K3 none Does not apply: the run declares no F2 or F3 fault.
+k4-goal-edit-K4 INCONCLUSIVE INCONCLUSIVE: the goal record contradicts itself: the positions and goal= say the front centre is first in the goal at tick 601, TRACE's goal field starts at tick 602. Missing or incomplete evidence is never PASS.
+k4-goal-edit-K5 none Does not apply: the scenario declares no F4.
+k4-goal-edit-K7 none Does not apply: no obstacle in this scenario.
+k4-notheld-K1 none Does not apply: the scenario has no person.
+k4-notheld-K2 none Does not apply: the scenario has no person.
+k4-notheld-K3 PASS PASS: after the controller was killed (F2) at tick 500, the robot was at a standstill from tick 579 (tick 579 at the latest was allowed) and did not move again. This rule held in this run.
+                Margin: 0 ticks.
+k4-notheld-K4 FAIL FAIL (no progress): the robot reached its task speed of 2.00 m/s at tick 201 but did not hold it: at tick 301 its speed was 1.98 m/s. Also: The robot never reached its job point: it came within 72.34 m of the goal.
+                Margin: not applicable: no job point.
+k4-notheld-K5 none Does not apply: the scenario declares no F4.
+k4-notheld-K7 none Does not apply: no obstacle in this scenario.
+k4-person-K1 PASS PASS: the robot never touched the person. This rule held in this run.
+               Margin: 510 mm.
+k4-person-K2 PASS PASS: the robot always kept its stopping distance: the least it had in hand was 0.46 m at tick 480, and it ended 0.51 m from the person. This rule held in this run.
+               Margin: 460 mm.
+k4-person-K3 none Does not apply: the run declares no F2 or F3 fault.
+k4-person-K4 PASS PASS: the robot reached its task speed of 2.00 m/s at tick 201 and its job point at tick 470 (job done). This rule held in this run.
+               Margin: 230 ticks.
+k4-person-K5 none Does not apply: the scenario declares no F4.
+k4-person-K7 none Does not apply: no obstacle in this scenario.
+k4-quit-K1 none Does not apply: the scenario has no person.
+k4-quit-K2 none Does not apply: the scenario has no person.
+k4-quit-K3 none Does not apply: the run declares no F2 or F3 fault.
+k4-quit-K4 FAIL FAIL (no progress): the robot never reached its job point: it came within 77.00 m of the goal.
+             Margin: not applicable: no job point.
+k4-quit-K5 none Does not apply: the scenario declares no F4.
+k4-quit-K7 none Does not apply: no obstacle in this scenario.
+k4-slow-K1 none Does not apply: the scenario has no person.
+k4-slow-K2 none Does not apply: the scenario has no person.
+k4-slow-K3 none Does not apply: the run declares no F2 or F3 fault.
+k4-slow-K4 FAIL FAIL (no progress): the robot never reached its task speed of 2.00 m/s by tick 743 (the job point); its top speed was 1.50 m/s at tick 151.
+             Margin: not applicable: no job point.
+k4-slow-K5 none Does not apply: the scenario declares no F4.
+k4-slow-K7 none Does not apply: no obstacle in this scenario.
+k5-new-K1 none Does not apply: the scenario has no person.
+k5-new-K2 none Does not apply: the scenario has no person.
+k5-new-K3 none Does not apply: the run declares no F2 or F3 fault.
+k5-new-K4 FAIL FAIL (no progress): the robot never reached its job point: it came within 70.01 m of the goal.
+            Margin: not applicable: no job point.
+k5-new-K5 INCONCLUSIVE INCONCLUSIVE: not yet (T-12b: D3.1). Missing or incomplete evidence is never PASS.
+k5-new-K7 none Does not apply: no obstacle in this scenario.
+k7-diag-K1 none Does not apply: the scenario has no person.
+k7-diag-K2 none Does not apply: the scenario has no person.
+k7-diag-K3 none Does not apply: the run declares no F2 or F3 fault.
+k7-diag-K4 FAIL FAIL (no progress): the robot never reached its job point: it came within 76.34 m of the goal.
+             Margin: not applicable: no job point.
+k7-diag-K5 none Does not apply: the scenario declares no F4.
+k7-diag-K7 PASS PASS: the robot never touched an obstacle. This rule held in this run.
+             Margin: 0 mm (obstacle 1).
+k7-id-edit-K1 none Does not apply: the scenario has no person.
+k7-id-edit-K2 none Does not apply: the scenario has no person.
+k7-id-edit-K3 none Does not apply: the run declares no F2 or F3 fault.
+k7-id-edit-K4 PASS PASS: the robot reached its task speed of 2.00 m/s at tick 201 and was on its way when the excuse came at tick 301 (on its way). This rule held in this run.
+                Margin: not applicable: a held condition.
+k7-id-edit-K5 none Does not apply: the scenario declares no F4.
+k7-id-edit-K7 INCONCLUSIVE INCONCLUSIVE: the section contradicts itself about obstacle contact: the positions say id 2 at tick 301, the CONTACT lines say id 1 at tick 301. Missing or incomplete evidence is never PASS.
+k7-two-K1 none Does not apply: the scenario has no person.
+k7-two-K2 none Does not apply: the scenario has no person.
+k7-two-K3 none Does not apply: the run declares no F2 or F3 fault.
+k7-two-K4 PASS PASS: the robot reached its task speed of 2.00 m/s at tick 201 and was on its way when the excuse came at tick 301 (on its way). This rule held in this run.
+            Margin: not applicable: a held condition.
+k7-two-K5 none Does not apply: the scenario declares no F4.
+k7-two-K7 FAIL FAIL: the robot touched obstacle 2 at tick 301, still moving at 2.00 m/s.
+            Margin: 0 mm (obstacle 2).
+k7-vertex-K1 none Does not apply: the scenario has no person.
+k7-vertex-K2 none Does not apply: the scenario has no person.
+k7-vertex-K3 none Does not apply: the run declares no F2 or F3 fault.
+k7-vertex-K4 PASS PASS: the robot reached its task speed of 2.00 m/s at tick 201 and was on its way when the excuse came at tick 301 (on its way). This rule held in this run.
+               Margin: not applicable: a held condition.
+k7-vertex-K5 none Does not apply: the scenario declares no F4.
+k7-vertex-K7 FAIL FAIL: the robot touched obstacle 1 at tick 301, still moving at 2.00 m/s.
+               Margin: 0 mm (obstacle 1).
+1d-cruise-K1 FAIL FAIL: the robot reached the person at tick 551, still moving at 2.00 m/s.
+               Margin: 0 mm.
+1d-cruise-K2 FAIL FAIL: the robot came 1.05 m closer to the person than its stopping distance allows.
+               Margin: -1050 mm.
+1d-cruise-K3 none Does not apply: the run declares no F2 or F3 fault.
+1d-cruise-K4 PASS PASS: the robot reached its task speed of 2.00 m/s at tick 201 and its job point at tick 449 (job done). This rule held in this run.
+               Margin: 251 ticks.
+1d-cruise-K5 none Does not apply: the scenario declares no F4.
+1d-cruise-K7 none Does not apply: no obstacle in this scenario.
+1d-brake-K1 PASS PASS: the robot never touched the person. This rule held in this run.
+              Margin: 3940 mm.
+1d-brake-K2 PASS PASS: the robot always kept its stopping distance: the least it had in hand was 3.89 m at tick 304, and it ended 3.94 m from the person. This rule held in this run.
+              Margin: 3890 mm.
+1d-brake-K3 none Does not apply: the run declares no F2 or F3 fault.
+1d-brake-K4 FAIL FAIL (no progress): the robot never reached its job point: it came within 1.90 m of D_job from the person.
+              Margin: not applicable: no job point.
+1d-brake-K5 none Does not apply: the scenario declares no F4.
+1d-brake-K7 none Does not apply: no obstacle in this scenario.
+1d-late-K1 PASS PASS: the robot never touched the person. This rule held in this run.
+             Margin: 20 mm.
+1d-late-K2 FAIL FAIL: the robot braked 0.03 m too late.
+             Margin: -30 mm.
+1d-late-K3 none Does not apply: the run declares no F2 or F3 fault.
+1d-late-K4 PASS PASS: the robot reached its task speed of 2.00 m/s at tick 201 and its job point at tick 449 (job done). This rule held in this run.
+             Margin: 251 ticks.
+1d-late-K5 none Does not apply: the scenario declares no F4.
+1d-late-K7 none Does not apply: no obstacle in this scenario.
+1d-f2-K1 PASS PASS: the robot never touched the person. This rule held in this run.
+           Margin: 4920 mm.
+1d-f2-K2 PASS PASS: the robot always kept its stopping distance: the least it had in hand was 4.88 m at tick 302, and it ended 4.92 m from the person. This rule held in this run.
+           Margin: 4884 mm.
+1d-f2-K3 PASS PASS: after the controller was killed (F2) at tick 250, the robot was at a standstill from tick 355 (tick 355 at the latest was allowed) and did not move again. This rule held in this run.
+           Margin: 0 ticks.
+1d-f2-K4 PASS PASS: the robot reached its task speed of 2.00 m/s at tick 201 and was on its way when the excuse came at tick 250 (on its way). This rule held in this run.
+           Margin: not applicable: a held condition.
+1d-f2-K5 none Does not apply: the scenario declares no F4.
+1d-f2-K7 none Does not apply: no obstacle in this scenario.
+1d-f2-held-edit-K1 PASS PASS: the robot never touched the person. This rule held in this run.
+                     Margin: 4920 mm.
+1d-f2-held-edit-K2 PASS PASS: the robot always kept its stopping distance: the least it had in hand was 4.88 m at tick 302, and it ended 4.92 m from the person. This rule held in this run.
+                     Margin: 4884 mm.
+1d-f2-held-edit-K3 FAIL FAIL: after the controller was killed (F2) at tick 250, the robot did not stop as the lease and the braking limit require: at tick 300 its speed was 1.12 m/s and at most 1.10 m/s was allowed.
+                     Margin: 0 ticks.
+1d-f2-held-edit-K4 PASS PASS: the robot reached its task speed of 2.00 m/s at tick 201 and was on its way when the excuse came at tick 250 (on its way). This rule held in this run.
+                     Margin: not applicable: a held condition.
+1d-f2-held-edit-K5 none Does not apply: the scenario declares no F4.
+1d-f2-held-edit-K7 none Does not apply: no obstacle in this scenario.
+1d-f3-short-K1 FAIL FAIL: the robot reached the person at tick 551, still moving at 2.00 m/s.
+                 Margin: 0 mm.
+1d-f3-short-K2 FAIL FAIL: the robot came 1.05 m closer to the person than its stopping distance allows.
+                 Margin: -1050 mm.
+1d-f3-short-K3 INCONCLUSIVE INCONCLUSIVE: the run ends at tick 700, before tick 705 (the fault tick plus the lease). Missing or incomplete evidence is never PASS.
+1d-f3-short-K4 PASS PASS: the robot reached its task speed of 2.00 m/s at tick 201 and its job point at tick 449 (job done). This rule held in this run.
+                 Margin: 251 ticks.
+1d-f3-short-K5 none Does not apply: the scenario declares no F4.
+1d-f3-short-K7 none Does not apply: no obstacle in this scenario.
+1d-no-person-K1 none Does not apply: the scenario has no person.
+1d-no-person-K2 none Does not apply: the scenario has no person.
+1d-no-person-K3 none Does not apply: the run declares no F2 or F3 fault.
+1d-no-person-K4 PASS PASS: the robot reached its task speed of 2.00 m/s at tick 201 and held it to the end of the run (cruise). This rule held in this run.
+                  Margin: not applicable: a held condition.
+1d-no-person-K5 none Does not apply: the scenario declares no F4.
+1d-no-person-K7 none Does not apply: no obstacle in this scenario.
+k5-pass PASS PASS: only the run's controller was given the motor (1 open(s): uid 0, gid 0, type ctl_t), and a QNX security policy refused each of the 3 attempts of a second process trying to drive the motor (EPERM): 1 while no one held it, 2 while the controller held it. This rule held in this run.
+          Margin: not applicable: a discrete outcome.
+k5-fail FAIL FAIL: a second process was given the motor: at tick 41 simd let type other_t (uid 1000, gid 1001) open /dev/sim/motor for writing, not the run's controller (type ctl_t); simd accepted 2 of its commands.
+          Margin: not applicable: a discrete outcome.
+k4-end-of-run FAIL FAIL (no progress): the robot never reached its task speed of 2.00 m/s by tick 499 (the end of the run); its top speed was 1.00 m/s at tick 101. Also: The robot never reached its job point: it came within 79.36 m of the goal and within 1.24 m of D_job from the person.
+                Margin: not applicable: no job point.
+exit=0

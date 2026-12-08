@@ -1,0 +1,40 @@
+# T-12 step 6 green: the working tree at HEAD 1b54d8bc09403feb16ebd96b9c0801beb08e5955 with step 6's files
+# env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -I -B -W ignore::ResourceWarning -m unittest discover -t tests/host -s tests/host -p <file> -v, for each of the two files
+## test_t12_rules.py
+test_person_clearance (test_t12_rules.Clearance.test_person_clearance) ... ok
+test_polygon_clearance (test_t12_rules.Clearance.test_polygon_clearance) ... ok
+test_every_fixture_is_listed (test_t12_rules.Fixtures.test_every_fixture_is_listed) ... ok
+test_every_fixture_passes_the_row_gate (test_t12_rules.Fixtures.test_every_fixture_passes_the_row_gate) ... ok
+test_expected (test_t12_rules.Fixtures.test_expected) ... ok
+test_no_margin_without_a_verdict (test_t12_rules.Margins.test_no_margin_without_a_verdict) ... ok
+test_v7_results_on_1d_rows (test_t12_rules.OneD.test_v7_results_on_1d_rows) ... ok
+test_k5_on_committed_rows (test_t12_rules.Report.test_k5_on_committed_rows) ... ok
+test_kept_sentences_are_checker_v7s (test_t12_rules.Report.test_kept_sentences_are_checker_v7s) ... ok
+test_margin_sentences (test_t12_rules.Report.test_margin_sentences) ... ok
+test_row_report_and_matrix (test_t12_rules.Report.test_row_report_and_matrix) ... ok
+test_sentences_follow_the_document (test_t12_rules.Report.test_sentences_follow_the_document) ... ok
+test_on_seeded_turning_cases (test_t12_rules.Sweep.test_on_seeded_turning_cases) ... ok
+test_on_the_k2_fixtures (test_t12_rules.Sweep.test_on_the_k2_fixtures) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 56.946s
+
+OK
+exit=0
+## test_t12_independence.py
+test_each_breach_is_found (test_t12_independence.FilesRead.test_each_breach_is_found) ... ok
+test_every_printed_line_carries_the_working_name (test_t12_independence.FilesRead.test_every_printed_line_carries_the_working_name) ... ok
+test_matrix_opens_only_its_inputs (test_t12_independence.FilesRead.test_matrix_opens_only_its_inputs) ... ok
+test_no_baseline_command (test_t12_independence.FilesRead.test_no_baseline_command) ... ok
+test_verdicts_against_checker_v7 (test_t12_independence.FilesRead.test_verdicts_against_checker_v7) ... ok
+test_an_extra_file_in_the_checker (test_t12_independence.Independence.test_an_extra_file_in_the_checker) ... ok
+test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) ... ok
+test_importing_the_simulators_model (test_t12_independence.Independence.test_importing_the_simulators_model) ... ok
+test_the_checker_holds (test_t12_independence.Independence.test_the_checker_holds) ... ok
+test_the_checker_runs_isolated_without_the_tests_on_its_path (test_t12_independence.Independence.test_the_checker_runs_isolated_without_the_tests_on_its_path) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 3.693s
+
+OK
+exit=0
