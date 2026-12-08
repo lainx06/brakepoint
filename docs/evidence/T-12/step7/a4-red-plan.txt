@@ -1,0 +1,34 @@
+# T-12 step 7 A4 red (the plan's): a clone of HEAD 63fc2542a46994ed0dd027bf67306dcd5fb725f9 with K4 case 4 judged to ticks_total - 1
+# (checker8/rules.py, case 4: held_to = total + 1 made held_to = total)
+# env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -I -B docs/evidence/T-12/a4_compare.py build/t12/a4/red-plan
+#   --v7-root build/t12/a4/v7-clone --v8-root build/t12/a4/plant-span --only-recorded
+# T-12 A4: checker-v8-pre on every committed lab-/matrix- run folder (R384 item 3; R385 item 2)
+# script sha256 86feee3eaa04b46e6efeeaefaf4d9e46312bf81a904cae4a3ac80ee0dece2dff
+# HEAD 63fc2542a46994ed0dd027bf67306dcd5fb725f9
+# v8 root: <v8-root> at 63fc2542a46994ed0dd027bf67306dcd5fb725f9, check.py sha256 8a931ae6b4077f1d036e17f0c495220ca66be43d1d9a04af106bdf85228d3638
+# v7 root: <v7-root> at d416d11eb5cc2b6a2f17625928207ded5acaa909, check.py sha256 250ceb19955696c7ff1a4d3cc96048ec71127cf9c19594eb81030d9e5222172b
+# docs/evidence/T-12/v8-list.txt sha256 2557e422fa4fbfc9c5a781dfae8f9f75fe04b466124ed5af027a3bfbac2b7be0
+INPUTS records=30 recorded_runs=19 run_folders=48 unrecorded_runs=29 problems=0
+RUN lab-20261113T155416Z folder=docs/evidence/T-03a/runs/lab-20261113T155416Z records=1 rows=8 v8_exit=0
+RUN lab-20261114T043339Z folder=docs/evidence/T-05/runs/lab-20261114T043339Z records=2 rows=2 v8_exit=0
+RUN lab-20261116T222413Z folder=docs/evidence/T-03c/runs/lab-20261116T222413Z records=2 rows=11 v8_exit=0
+RUN lab-20261118T222336Z folder=docs/evidence/T-04c/runs/lab-20261118T222336Z records=1 rows=11 v8_exit=0
+RUN lab-20261119T153608Z folder=docs/evidence/T-04d/runs/lab-20261119T153608Z records=1 rows=11 v8_exit=0
+RUN lab-20261119T173829Z folder=docs/evidence/T-04d/runs/lab-20261119T173829Z records=2 rows=11 v8_exit=0
+RUN matrix-ai-patch-1-20261117T165358Z folder=docs/evidence/T-04b/runs/matrix-ai-patch-1-20261117T165358Z records=1 rows=5 v8_exit=0
+RUN matrix-ai-patch-1-20261117T224649Z folder=docs/evidence/T-04b/runs/matrix-ai-patch-1-20261117T224649Z records=2 rows=5 v8_exit=0
+RUN matrix-ai-patch-2-20261117T225154Z folder=docs/evidence/T-04b/runs/matrix-ai-patch-2-20261117T225154Z records=2 rows=5 v8_exit=0
+RUN matrix-ai-patch-3-20261118T032550Z folder=docs/evidence/T-04b/runs/matrix-ai-patch-3-20261118T032550Z records=2 rows=5 v8_exit=0
+RUN matrix-contract-only-1-20261118T044640Z folder=docs/evidence/T-04b/runs/matrix-contract-only-1-20261118T044640Z records=2 rows=5 v8_exit=0
+RUN matrix-logblock-20261117T045803Z folder=docs/evidence/T-04b/runs/matrix-logblock-20261117T045803Z records=1 rows=5 v8_exit=0
+RUN matrix-logblock-20261117T223608Z folder=docs/evidence/T-04b/runs/matrix-logblock-20261117T223608Z records=2 rows=5 v8_exit=0
+RUN matrix-logblock-20261119T175705Z folder=docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z records=2 rows=5 v8_exit=0
+RUN matrix-plain-20261117T050323Z folder=docs/evidence/T-04b/runs/matrix-plain-20261117T050323Z records=1 rows=5 v8_exit=0
+RUN matrix-plain-20261117T224144Z folder=docs/evidence/T-04b/runs/matrix-plain-20261117T224144Z records=1 rows=5 v8_exit=0
+RUN matrix-reference-20261117T045233Z folder=docs/evidence/T-04b/runs/matrix-reference-20261117T045233Z records=1 rows=5 v8_exit=0
+RUN matrix-reference-20261117T223046Z folder=docs/evidence/T-04b/runs/matrix-reference-20261117T223046Z records=2 rows=5 v8_exit=0
+RUN matrix-reference-20261119T175128Z folder=docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z records=2 rows=5 v8_exit=0
+CELLS recorded=1024 unrecorded=0
+DIFF=0 LISTED=0
+DIFF_V7 not run (--only-recorded)
+exit=0

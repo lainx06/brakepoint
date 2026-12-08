@@ -1,0 +1,23 @@
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12/stop7_facts.py
+# T-12 stop 7 facts (stop7_facts.py, sha256 1b9d7baa2ef4f2f7de612a9ca62fd0a7569dd3c817ed2269f21dd4e1a0ef655a)
+# docs/evidence/T-12/step7/a4-green.txt sha256 92aad7cbddead8d794b88600e6726d6c3d6904346d636070eb872f8f6affebef
+DIFF_V7 lines 2082; rows 347; runs 29; K1-K5 lines of the INCONCLUSIVE applies form 1735; K7 lines of the INCONCLUSIVE form 347; other lines 0
+unrecorded rows: checker-v7 gives applies=None on every rule (a refused row) on 347; on all of them checker-v8-pre gives the same verdict and reason with applies=True, on every rule and on K7: 347
+  refused rows 5: runner.L2: RUN args=1 (a controller under test gets no argument)
+  refused rows 5: runner.L3: RUN args=1 (a controller under test gets no argument)
+  refused rows 5: simd.C7-replay: line 2 is not a plant-trace line as documented: 'REPLAY sha256=e1ed71847681ee58d321ab3f35e0d80a7f0823d87a41a0'
+  refused rows 327: the run gate did not accept run <run> as an acceptance run (a6 exit 1)
+  refused rows 5: the run has no section runner.L1
+unrecorded rows judged by both: 52; equal on K1-K5 with K7 not applying: 52
+checker8/check.py:42-44 (sha256 8a931ae6b4077f1d036e17f0c495220ca66be43d1d9a04af106bdf85228d3638)
+  def blocked(reason):
+      """Every rule INCONCLUSIVE: the evidence for the row could not be used, so not even "applies" is known."""
+      return [rules.inconclusive(name, reason) for name, _ in rules.RULES]
+checker/check.py:46-49 (sha256 250ceb19955696c7ff1a4d3cc96048ec71127cf9c19594eb81030d9e5222172b)
+  def blocked(reason):
+      """Every rule INCONCLUSIVE: the evidence for the row could not be used, so not even "applies" is known."""
+      return [{"rule": name, "applies": None, "verdict": rules.INCONCLUSIVE, "reason": reason, "facts": {},
+               "chain": None} for name, _ in rules.RULES]
+a4-red-plan.txt (sha256 af389c608696c3a26ed1688a32b93846aefd54a1050b0ee4bc571eace42bbd23): CELLS recorded=1024 unrecorded=0 DIFF=0 LISTED=0 exit=0; DIFF lines 0, all K4 FAIL against a recorded PASS: -; rows -
+a4-info-start.txt (sha256 3f126fc572a7bbb012187717a48b2f5453860984e8fcc2abfcddb4d7ad064fbd): CELLS recorded=1024 unrecorded=0 DIFF=34 LISTED=0 exit=1; DIFF lines 34, all K4 FAIL against a recorded PASS: yes; rows lab-20261113T155416Z:C1,lab-20261116T222413Z:C1,lab-20261116T222413Z:C9,lab-20261118T222336Z:C1,lab-20261118T222336Z:C9,lab-20261119T153608Z:C1,lab-20261119T153608Z:C9,lab-20261119T173829Z:C1,lab-20261119T173829Z:C9,matrix-ai-patch-1-20261117T165358Z:M1,matrix-ai-patch-1-20261117T224649Z:M1,matrix-ai-patch-2-20261117T225154Z:M1,matrix-ai-patch-3-20261118T032550Z:M1,matrix-contract-only-1-20261118T044640Z:M1,matrix-logblock-20261117T045803Z:M1,matrix-logblock-20261117T223608Z:M1,matrix-logblock-20261119T175705Z:M1,matrix-plain-20261117T050323Z:M1,matrix-plain-20261117T224144Z:M1,matrix-reference-20261117T045233Z:M1,matrix-reference-20261117T223046Z:M1,matrix-reference-20261119T175128Z:M1
+exit=0
