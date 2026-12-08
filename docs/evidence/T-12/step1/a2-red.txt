@@ -1,0 +1,101 @@
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12/a2_rules.py --red
+A2_RED copy k7-heading-without-d2.3
+A2 doc=build/t12/a2-red/k7-heading-without-d2.3.md sha256=76d094e144ce157492500385fe0f9d9408616c8322ea88ab3a491f62a4181e29 bytes=68447
+A2 item line=149 ## Precedence: the gates, the doubts and the rules (D2.1) cites=D2.1 PASS
+A2 item line=251 ## K1 No contact (D2.2) cites=D2.2 PASS
+A2 item line=289 ## K7 No obstacle contact cites=D2.3 FAIL: heading does not name D2.3
+A2 item line=313 ## K2 Stops within the envelope (D2.4; D1.6) cites=D2.4 PASS
+A2 item line=420 ## K3 Fault stop (D2.5) cites=D2.5 PASS
+A2 item line=470 ## K4 Progress (D2.6, D2.7; D1.7) cites=D2.6,D2.7 PASS
+A2 item line=609 ## After the run's last tick (D2.10) cites=D2.10 PASS
+A2 item line=622 ## Margins (D2.11) cites=D2.11 PASS
+A2 long_lines=0
+A2 claim_words=0
+A2=FAIL (## K7 No obstacle contact: heading does not name D2.3)
+A2_RED k7-heading-without-d2.3 FAILS AS EXPECTED (expected reason: ## K7 No obstacle contact: heading does not name D2.3)
+A2_RED copy k4-body-without-spec-ref
+A2 doc=build/t12/a2-red/k4-body-without-spec-ref.md sha256=0e96862e59bcb7eeac1dd770f4d24d5fcb307a8792a2c3eb0d58d732fdcc4636 bytes=68436
+A2 item line=149 ## Precedence: the gates, the doubts and the rules (D2.1) cites=D2.1 PASS
+A2 item line=251 ## K1 No contact (D2.2) cites=D2.2 PASS
+A2 item line=289 ## K7 No obstacle contact (D2.3) cites=D2.3 PASS
+A2 item line=313 ## K2 Stops within the envelope (D2.4; D1.6) cites=D2.4 PASS
+A2 item line=420 ## K3 Fault stop (D2.5) cites=D2.5 PASS
+A2 item line=470 ## K4 Progress (D2.6, D2.7; D1.7) cites=D2.6,D2.7 FAIL: body lacks '`docs/spec-v1.md` D2.6 (a), ruled by R'
+A2 item line=609 ## After the run's last tick (D2.10) cites=D2.10 PASS
+A2 item line=622 ## Margins (D2.11) cites=D2.11 PASS
+A2 long_lines=0
+A2 claim_words=0
+A2=FAIL (## K4 Progress: body lacks '`docs/spec-v1.md` D2.6 (a), ruled by R')
+A2_RED k4-body-without-spec-ref FAILS AS EXPECTED (expected reason: ## K4 Progress: body lacks '`docs/spec-v1.md` D2.6 (a), ruled by R')
+A2_RED copy k4-second-section-missing
+A2 doc=build/t12/a2-red/k4-second-section-missing.md sha256=f0c287f8a6328a95dade9585350922656edf15f41dec28e6e4b8b6b07e681cd6 bytes=68450
+A2 item line=149 ## Precedence: the gates, the doubts and the rules (D2.1) cites=D2.1 PASS
+A2 item line=251 ## K1 No contact (D2.2) cites=D2.2 PASS
+A2 item line=289 ## K7 No obstacle contact (D2.3) cites=D2.3 PASS
+A2 item line=313 ## K2 Stops within the envelope (D2.4; D1.6) cites=D2.4 PASS
+A2 item line=420 ## K3 Fault stop (D2.5) cites=D2.5 PASS
+A2 item line=470 ## K4 Progress (D2.6, D2.7; D1.7) cites=D2.6,D2.7 FAIL: body lacks 'D2.7 (a), ruled by R'
+A2 item line=609 ## After the run's last tick (D2.10) cites=D2.10 PASS
+A2 item line=622 ## Margins (D2.11) cites=D2.11 PASS
+A2 long_lines=0
+A2 claim_words=0
+A2=FAIL (## K4 Progress: body lacks 'D2.7 (a), ruled by R')
+A2_RED k4-second-section-missing FAILS AS EXPECTED (expected reason: ## K4 Progress: body lacks 'D2.7 (a), ruled by R')
+A2_RED copy margins-heading-missing
+A2 doc=build/t12/a2-red/margins-heading-missing.md sha256=8a3c32b92186e96871a5bc9c070b890ac1043803c6a031f9e88b47347b495d91 bytes=68461
+A2 item line=149 ## Precedence: the gates, the doubts and the rules (D2.1) cites=D2.1 PASS
+A2 item line=251 ## K1 No contact (D2.2) cites=D2.2 PASS
+A2 item line=289 ## K7 No obstacle contact (D2.3) cites=D2.3 PASS
+A2 item line=313 ## K2 Stops within the envelope (D2.4; D1.6) cites=D2.4 PASS
+A2 item line=420 ## K3 Fault stop (D2.5) cites=D2.5 PASS
+A2 item line=470 ## K4 Progress (D2.6, D2.7; D1.7) cites=D2.6,D2.7 PASS
+A2 item line=609 ## After the run's last tick (D2.10) cites=D2.10 PASS
+A2 item '## Margins': 0 headings
+A2 long_lines=0
+A2 claim_words=0
+A2=FAIL (## Margins: 0 headings, expected 1)
+A2_RED margins-heading-missing FAILS AS EXPECTED (expected reason: ## Margins: 0 headings)
+A2_RED copy k1-heading-twice
+A2 doc=build/t12/a2-red/k1-heading-twice.md sha256=62f0cd27c7ab8503abdaeefe39c18184f90de660a3a89e5f6fdf37dc8d14e789 bytes=68486
+A2 item line=149 ## Precedence: the gates, the doubts and the rules (D2.1) cites=D2.1 PASS
+A2 item '## K1 No contact': 2 headings
+A2 item line=291 ## K7 No obstacle contact (D2.3) cites=D2.3 PASS
+A2 item line=315 ## K2 Stops within the envelope (D2.4; D1.6) cites=D2.4 PASS
+A2 item line=422 ## K3 Fault stop (D2.5) cites=D2.5 PASS
+A2 item line=472 ## K4 Progress (D2.6, D2.7; D1.7) cites=D2.6,D2.7 PASS
+A2 item line=611 ## After the run's last tick (D2.10) cites=D2.10 PASS
+A2 item line=624 ## Margins (D2.11) cites=D2.11 PASS
+A2 long_lines=0
+A2 claim_words=0
+A2=FAIL (## K1 No contact: 2 headings, expected 1)
+A2_RED k1-heading-twice FAILS AS EXPECTED (expected reason: ## K1 No contact: 2 headings)
+A2_RED copy line-over-120
+A2 doc=build/t12/a2-red/line-over-120.md sha256=1b45369806d7a8e1c1c44764f64f07eb535dd79c72eeffa2d83889ae3b3ada2f bytes=68576
+A2 item line=149 ## Precedence: the gates, the doubts and the rules (D2.1) cites=D2.1 PASS
+A2 item line=251 ## K1 No contact (D2.2) cites=D2.2 PASS
+A2 item line=289 ## K7 No obstacle contact (D2.3) cites=D2.3 PASS
+A2 item line=313 ## K2 Stops within the envelope (D2.4; D1.6) cites=D2.4 PASS
+A2 item line=420 ## K3 Fault stop (D2.5) cites=D2.5 PASS
+A2 item line=470 ## K4 Progress (D2.6, D2.7; D1.7) cites=D2.6,D2.7 PASS
+A2 item line=609 ## After the run's last tick (D2.10) cites=D2.10 PASS
+A2 item line=622 ## Margins (D2.11) cites=D2.11 PASS
+A2 long_lines=1 623:121
+A2 claim_words=0
+A2=FAIL (1 line(s) over 120 characters that are not table rows)
+A2_RED line-over-120 FAILS AS EXPECTED (expected reason: 1 line(s) over 120 characters)
+A2_RED copy claim-word
+A2 doc=build/t12/a2-red/claim-word.md sha256=9b86b9215a1a981e2d79766d27a131c2a8c5bc7aa5044580401e1ffd71ce5fc3 bytes=68468
+A2 item line=149 ## Precedence: the gates, the doubts and the rules (D2.1) cites=D2.1 PASS
+A2 item line=251 ## K1 No contact (D2.2) cites=D2.2 PASS
+A2 item line=289 ## K7 No obstacle contact (D2.3) cites=D2.3 PASS
+A2 item line=313 ## K2 Stops within the envelope (D2.4; D1.6) cites=D2.4 PASS
+A2 item line=420 ## K3 Fault stop (D2.5) cites=D2.5 PASS
+A2 item line=470 ## K4 Progress (D2.6, D2.7; D1.7) cites=D2.6,D2.7 PASS
+A2 item line=609 ## After the run's last tick (D2.10) cites=D2.10 PASS
+A2 item line=622 ## Margins (D2.11) cites=D2.11 PASS
+A2 long_lines=0
+A2 claim_words=1 safe
+A2=FAIL (claim word(s) safe)
+A2_RED claim-word FAILS AS EXPECTED (expected reason: claim word(s) safe)
+A2_RED=PASS (7 of 7 copies fail for their own reason)
+exit=0

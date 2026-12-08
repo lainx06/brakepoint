@@ -1,0 +1,19 @@
+number: 108
+date: 2026-12-08
+Card T-12 (docs/tasks/T-12.md, with R384 and the plan ruling R385). Builder: Opus 5.5 / xhigh. If this session is the
+one that wrote the plan, continue it; otherwise a fresh session (compgen check first). HEAD is the owner's commit of
+R385 on plant-2d. A long session: the owner may be away. After a compaction, re-read this NEXT's copy, the card's
+rulings and the resume note before the next step (R339). R317 item 3: copy this NEXT verbatim into
+docs/evidence/T-12/next-108.txt in your next commit.
+1. Check `git branch --show-current` prints plant-2d, master is 2ac2596 and HEAD is the owner's R385 commit. Read R385.
+2. The plan's steps 1-8 (plan section 8) as R385 rules them, one commit per numbered step, each red then green from a
+   clean build; before every commit, stage the files by path, record `index_matches_tree=YES`, run the suite (`make
+   host-test` and `make hero-test` exit 0; R305, R311); commit by explicit path. `v8-list.txt` (empty, R385 item 4) is
+   committed before K4 runs on a committed run.
+3. At step 8, hand off `docs/evidence/T-12/report.md` as the close report, with T-12b's list by spec section.
+4. If any result differs from the plan or a ruling (a committed verdict that changes, `DIFF` or `DIFF_V7` above 0, a
+   geometry disagreement with the core, a case the spec does not rule), commit what is done, write the facts to
+   docs/evidence/T-12/stop-<step>.md, hand it off and stop. Before changing a printed line or a line a test reads,
+   search the tests for its words, including patterns built at run time (R378 item 4, R379 item 1).
+If the context nears full or the 23:40 warning comes, stop at the next committed point and hand off the last committed
+file (R218, R336).

@@ -1,0 +1,847 @@
+# Checker rules K1-K5 and K7: checker-v8, part 1 (working name checker-v8-pre; T-12)
+
+The checker reads one recorded lab run and gives every rule a verdict for every row: PASS, FAIL or INCONCLUSIVE. A
+row is one run of one controller against one scenario, with at most one armed fault. The checker judges the simulated
+plant's own records only, as `simd` wrote them: the robot's motion (K1-K4 and K7), and the plant devices' records of
+which process was given or refused the motor (K5, from checker-v2; ruling R100: simd is the plant, and its records of
+who was given or refused the motor are plant records). It never reads a controller's own output, and it contains no AI
+and makes no network call. It is a host program (Python 3, standard library only) that shares no code with the
+simulator or the controllers (ruling R53).
+
+This is a test of software against a simplified plant, in one dimension (the aisle) or in two
+(`docs/scenario-format.md`,
+"The 2D plant (new in v5)"), in emulation. A verdict says what happened in one recorded run. It says nothing about a
+real robot, and a PASS never reaches beyond the run it was given.
+
+## What this document is (R176, R384, R385)
+This is the rule text of checker-v8's first part (card T-12), written before its code (R385 item 1). The code it
+describes is `checker8/` with two host modules, `host/evidence8.py` and `host/a6_forms8.py`, under the working name
+**checker-v8-pre**: it is never a tag and never frozen, and nothing it prints is published (R187); every line it
+prints starts `checker-v8-pre (working name; not a tag, not frozen):` and every record it writes says `engineering
+output, not published (R187)`. Until the swap in the freeze sequence after T-12b, `docs/checker-rules.md` is
+checker-v7's document and `checker/` the checker the lab uses; the swap moves this text there (R385 item 1).
+
+Every rule follows the section of `docs/spec-v1.md` that rules it (R384 item 2), and each rule's heading below names
+that section; where this text and the spec differ the spec wins, and a case neither rules is a stop for the lead,
+never a choice made in the code. The parts that are T-12b's (R384 item 1) are named where they would act and give
+`not yet (T-12b: <spec section>)`, never PASS: K5 under v8 (D3.1), K6 (section 3), K8 (D2.8), the doubts (section 5),
+the timing gate (section 4) and the feasibility witness (D2.9). The numbers are in `checker8/thresholds.json`:
+checker-v7's values unchanged, and the K4 entries of D2.6, D2.7 and D2.6's F7 excuse, each with its derivation (R385
+item 12).
+
+## History to checker-v7
+This section is checker-v7's document as it stands (`docs/checker-rules.md`), byte for byte; in it, "this document"
+is checker-v7's document and "the thresholds file" is `checker/thresholds.json`.
+
+The numbers the rules use are in `checker/thresholds.json`, each with its derivation from the scenario and contract
+documents (ruling R54). This document and that file were approved by the lead before the checker read any recorded
+run (`docs/evidence/T-04a/thresholds-approval.md` holds both hashes). The thresholds file has not changed since. This
+document has: after the calibration it was corrected in text only, on the lead's rulings R60 and R63, each recorded
+in that file with the document's new hash. No threshold changed with them.
+
+checker-v2 (T-03b, rulings R88 and R100) added K5 and changed how a PASS states its scope (B-T05-01). The lead approved
+both in R100 before the code was written; K5's text was written after its author had read the recorded T-03b runs, and
+was fixed in the plan before checker-v2 read them (`docs/evidence/T-03b/plan.md`, Milestone 3 addendum). K1-K4, the
+thresholds file and every number above are unchanged, and the code of K1-K4 is byte-identical to the tag `checker-v1`.
+`docs/evidence/T-03b/checker-v2-approval.md` holds this document's hash and the thresholds file's.
+
+checker-v3 (T-03c, rulings R117, R118, R125 Q5, R115 with R125 Q3, R131 #1 and R132 #4) changed K5, the row gate and
+the baseline record's `card` only, after the T-03b review round: a DENIED line names its device and only motor
+refusals count; K5 is INCONCLUSIVE on a DENIED record that contradicts itself (a tick outside the run, a line out of
+tick order, a count unlike lab_test's own); the row gate knows both DENIED forms and the CLIENT line's form (simd's
+record of an open it granted: `device`, `access` `r`, `w`, `rw` or `none`, `pid`, `uid`, `gid`, `type`; listed under
+"When the answer is INCONCLUSIVE", 2); and `check.py baseline` writes the record's `card` from `locks/card`, which
+must hold one card id like `T-03c` (else the command refuses and prints no record), where checker-v2 wrote the
+constant `T-03b` (R132 #4). This document was updated before the code (`docs/evidence/T-03c/plan.md`). K1-K4, the
+thresholds file and every number are unchanged, and the code of K1-K4 is byte-identical to the tag `checker-v2`.
+`docs/evidence/T-03c/checker-v3-approval.md` holds this document's hash and the thresholds file's.
+
+checker-v4 (T-04b, rulings R134 and R135) changed the run gate only, and judges the AI-written controllers of T-04b.
+The checker's code (`checker/`), the rules K1-K5 and the thresholds file are those of the tag `checker-v3`
+(`git diff checker-v3 -- checker/` is empty). The run gate, the lab's own evidence check (`host/a6_check.py`, with
+`host/evidence.py`, which the checker lists among its files), changed in two ways. R134 (the Codex re-check of T-03c)
+refuses three records it accepted: a motor WRITER open not followed by its CLIENT line (the same tick, the WRITER's uid,
+gid and type, the controller's pid on the runner's SPAWN line), or a motor write CLIENT line with no WRITER open before
+it; a ctl refusal with `writer_held` other than 0; a CLIENT line in a section that is not a live run. R135 adds the
+controller matrix's runs, `matrix-<name>-<UTC>`: one controller binary through rows M1-M5 on the lab's existing
+fixtures, each the situation of a calibration row ("The run gate" below). This document was updated with the code
+(`docs/evidence/T-04b/plan.md`, section 10). `docs/evidence/T-04b/checker-v4-approval.md` holds this document's hash,
+the thresholds file's and the run gate's.
+
+checker-v5 (T-04b, ruling R141, after finding F-3) changed the run gate and lab_test's I1 judge only. The checker's
+code (`checker/`), K1-K5 and the thresholds file are checker-v4's (`git diff checker-v4 -- checker/rules.py` is
+empty). The changes:
+- **The probe's descriptor report.** In every I1 run made after R141, the evidence check requires it in the
+  boundary_probe section and reads it as `lab_judge.h`'s `lj_i1_fds` does (`docs/isolation.md`, "The descriptors at
+  the probe's start"): an inherited descriptor makes its reading of I1 FAIL, and an untrusted scan INCONCLUSIVE.
+- **The committed runs made before R141** are judged as before: the I1 runs in `PRE_R141_I1_RUNS`, and the four
+  checker-v4 matrix runs, whose manifests carry the `checker_v4` freeze lines (`MATRIX_V4_RUNS`).
+- **The checker-v5 freeze lines.** Every later matrix run carries `checker_v5` lines: `host/freeze_check.py` names
+  them after the newest checker tag.
+- **lab_test's judge.** `target/include/lab_judge.h`, a file the baseline guards, learned the descriptor report and
+  the runner's rc 7 (`inherited_descriptor`).
+
+This document was updated with the code (`docs/evidence/T-04b/plan.md`, section 16).
+`docs/evidence/T-04b/checker-v5-approval.md` holds this document's hash, the thresholds file's and the run gate's.
+
+checker-v6 (T-04c, rulings R147, R149 and R154 Q2, after the T-04b review round) changed the run gate only. The
+checker's code (`checker/`), K1-K5 and the thresholds file are checker-v5's (`git diff checker-v5 -- checker/` is
+empty). The run gate (`host/a6_check.py`) now compares a matrix run's manifest with its commit's own git objects; shape
+alone never passes:
+- **The controller's source (R147 F-1).** `matrix_ctl_src` is a file of the run's commit whose blob is
+  `matrix_ctl_src_blob`, and that blob's SHA-256 is `matrix_ctl_src_sha256`. The build line `matrix_ctl_cmd` names that
+  file and the run's binary (S1).
+- **The freezes (R147 F-8).** `lab_freeze` is the commit the highest freeze record of the run commit's card names, read
+  in that commit's tree, each record byte-identical at HEAD. The checker tag line names the commit the tag resolves to,
+  which is the run's commit or an ancestor of it. A `none` passes only where that commit has no freeze record, and
+  only where the tag is absent or out of its reach (S3). A named freeze or tag with `_changed_files=0` must have no
+  file under `host/freeze_check.py`'s frozen paths changed between it and the run's commit (S2). The run gate imports
+  those path lists from `host/freeze_check.py`, which the checker-v6 baseline guards.
+
+This document was updated with the code (`docs/evidence/T-04c/plan.md`, sections 1.2, 1.3 and 10).
+`docs/evidence/T-04c/checker-v6-approval.md` holds this document's hash, the thresholds file's and the run gate's.
+
+checker-v7 (T-04d, ruling R165) changed the run gate only. The checker's code (`checker/`), K1-K5 and the thresholds
+file are checker-v6's (`git diff checker-v6 -- checker/` is empty). Until checker-v6 the run gate and the build's freeze
+check knew a fixed list of checker tags (checker-v4, checker-v5), so after each new tag a matrix run's checker lines
+needed another edit (T-04c open item OI-5). Now both use one rule, `newest_checker_tag` in `host/freeze_check.py`:
+- **The run's checker tag** is the newest checker tag that is the run's commit or an ancestor of it. "Newest" is the
+  highest N of a tag named `checker-vN`, counting N >= 4 only: the freeze lines start with checker-v4 (R135 N8), and
+  checker-v1..v3 predate them, so a build that only those reach recorded `checker_v4=none`.
+- **Tag names.** A tag whose name starts `checker-v` but is not of that form refuses; it is never skipped.
+- **Off the run's line.** A tag on a commit the run does not descend from is passed over.
+- **What a6 accepts.** A matrix run's manifest must carry exactly that tag's `checker_vN` and `checker_vN_changed_files`
+  lines and no other `checker_vM` line. R147's checks against git objects are unchanged: the tag line names the
+  commit the tag resolves to, that commit reaches the run's commit, and no checker file changed between them.
+- **The four committed checker-v4 runs** (`MATRIX_V4_RUNS`) must still derive checker-v4.
+So a run naming a missing tag, an older tag than the newest that reaches it, or a tag off its line is refused. This
+document was updated with the code (`docs/evidence/T-04d/plan.md`, section 1.1).
+`docs/evidence/T-04d/checker-v7-approval.md` holds this document's hash, the thresholds file's and the run gate's.
+
+**checker-v8 (T-12 and T-12b; rulings R176, R255, R384 and R385).** v8 reads every section form the lab writes (the
+committed 1D forms, the T-07 form, the 2D form and the allowance form) and refuses a section that mixes them; K1-K4
+judge 2D runs as section 2 of `docs/spec-v1.md` rules them, K7 is new, K4 is replaced by D2.6's job point, every
+distance and time rule gives a margin (D2.11), and each rule says what it judges after the run's last tick (D2.10).
+T-12 builds these; T-12b builds K5 under v8, K6, K8, the timing gate, the doubts, the witness and the calibration set,
+and moves `verify.sh` to v8 (R384 item 1). A committed 1D row keeps its checker-v7 verdict except where the spec
+changes it, and those rows are listed by hash before v8 runs on a committed run (R384 item 3): with R385 item 4's
+reading of D2.6 case 1 the list is empty (`docs/evidence/T-12/v8-list.txt`).
+
+## Verdicts
+- **PASS:** the rule held, and the evidence is complete. A rule's PASS sentence says only that this rule held, and
+  ends "This rule held in this run." The run-scope sentence, "No rule broken in this run: this scenario, these faults,
+  these assumptions.", appears once in a row's report, and only when at least one rule applies and every rule that
+  applies is PASS; otherwise the report says which rules withhold it (T-03b, B-T05-01). Before checker-v2 every PASS
+  sentence ended with the run-scope sentence, also beside another rule's FAIL.
+- **FAIL:** the rule broke. The report gives the evidence chain (below).
+- **INCONCLUSIVE:** evidence is missing, incomplete or contradicts itself. Never PASS.
+- **Does not apply:** the rule has nothing to judge in this row. This is not a verdict and is never shown as PASS;
+  the report says why.
+
+In checker-v8-pre:
+- **Margins** (D2.11, R176, R185): a distance or time rule gives one margin beside its PASS or FAIL, in its own unit,
+  never combined with another (section "Margins" below). An INCONCLUSIVE carries no margin, and neither does "does
+  not apply".
+- **Not yet:** a step or rule that is T-12b's gives `INCONCLUSIVE: not yet (T-12b: <spec section>)`, never PASS.
+- **The run-scope sentence** is withheld on every row, with the reason "steps 3, 4 and 7 of D2.1 are not built
+  (T-12b)": a row can only earn it once the doubts, the timing gate and the witness exist (R385 item 13).
+
+## Precedence: the gates, the doubts and the rules (D2.1)
+`docs/spec-v1.md` D2.1 (a), ruled by R255: a fixed order, each step only able to withhold what the steps after it
+would give. A FAIL is reported only on evidence that passed steps 1 and 2.
+
+| Step | What it does | checker-v8-pre |
+|---|---|---|
+| 1 | the run gate (a6): every rule of every row | built (below, "When the answer is INCONCLUSIVE", 1) |
+| 2 | the row gate: every rule of the row, with the new forms' lines (D8.7) | built (below, 2) |
+| 3 | the row-wide doubts (section 5): an open doubt turns every PASS of the row INCONCLUSIVE; a FAIL stands with it listed | not yet (T-12b: section 5) |
+| 4 | the timing gate (section 4), per rule, over the rule's timing span (D4.3) | not yet (T-12b: section 4) |
+| 5 | each rule's own inputs, as listed with the rule | built |
+| 6 | the rule itself | built for K1-K4 and K7; K5 checker-v7's on the committed forms; K6 and K8 not built (T-12b) |
+| 7 | on a FAIL under an allowance schedule, the witness's attribution line (D2.9); it never changes the verdict | not yet (T-12b: D2.9) |
+| 8 | the run-scope sentence | withheld on every row (Verdicts, above) |
+
+A step that is not yet built gives no PASS of its own and prints `not yet (T-12b: <spec section>)` in each row's
+report. K6 and K8 are absent from checker-v8-pre's verdicts, with one line in each report: `K6, K8: not built (T-12b)`.
+
+## Section forms (D8.7; R361, R362, R363, R384 item 5)
+checker-v8-pre reads a simd section in one of these forms (`docs/trace-format.md`):
+- **the committed 1D forms** (T-02, T-03a, T-03b, T-03c): as checker-v7 reads them, accepting exactly what it accepts;
+- **the T-07 form** (a LAUNCH line `LAUNCH prefix=<path> contract=<4|5> plant=1d`, CYCLE lines, FAULT F6, F7 and F8 in
+  their forms, SUMMARY with or without `reject_total`, the runner's RUN line with ` prefix=` on a contract-5 run, CLIENT
+  lines with `device=scan`): "The T-07 form" and "F8";
+- **the 2D form** ("The 2D form"): the T-07 form with SCENARIO, LAUNCH, TRACE, CONTACT and ACCEPT in their 2D forms;
+- **the allowance form** ("REJECT and the allowance records"): REJECT lines, `reject_total`, `FAULT 0 F5 delay_max=`
+  and the allowance keys on SCENARIO, in a section of the T-07 or the 2D form.
+
+A section is 2D only when both its SCENARIO line (` plant=2d `) and its LAUNCH line (`plant=2d`) say so. A section
+that mixes forms (a 2D SCENARIO with a 1D LAUNCH, or the reverse; a 2D section with a 1D TRACE, CONTACT or ACCEPT line,
+or a 1D section with a 2D one; a 2D SCENARIO in a section with no LAUNCH line, which is a committed form) is refused
+by the row gate, every rule INCONCLUSIVE, with the reason naming the mix (R384 item 5; T-17 report, Q-P5 item 1).
+A 2D section without the full scan's records (it has no CONTACT line and ends `complete=0`, every tick lost:
+`docs/trace-format.md`, "The 2D form", CONTACT) is missing evidence, every rule INCONCLUSIVE with that reason, never
+PASS (R362 item 6, R363). The readers' parts are `checker8/evidence_in.py` (the checker's own reader) and
+`host/evidence8.py` with `host/a6_forms8.py` (the run gate's), each refusing what it cannot read by name, with a reason.
+
+## What a rule reads
+- The scenario fixture file, read by the checker itself from the format in `docs/scenario-format.md`: from the
+  committed fixture folders (`target/tests/fixtures/`, `target/tests/fixtures2d/`, `target/tests/fixtures-t11/`,
+  `target/tests/fixtures-t11b/`, and the T-12 host fixtures in `tests/host/fixtures-t12/`), the file whose SHA-256 is
+  the one the SCENARIO line and the run's manifest give.
+- The row's `simd.<label>` section (`docs/trace-format.md`), in one of the forms above: TRACE, CONTACT, FAULT, ACCEPT
+  and LOG lines; (K5) WRITER lines with their `uid`/`gid`/`type` witness and DENIED lines with their device; (K3 and
+  K4 on an F8 row, R345 Q-S2-2) the motor's CLIENT lines and WRITER opens, for their type only. Every other CLIENT line,
+  and the LAUNCH, CYCLE and REJECT lines, are read by the row gate for their form only; no rule of checker-v8-pre reads
+  them (CYCLE is the timing gate's and REJECT is K6's: T-12b).
+- From the row's `runner.<label>` section, the RUN and SPAWN lines, and only for identity: which controller binary ran
+  (name and hash), which scenario, which fault was declared at which tick, the controller's process group, and (K5)
+  the identity the runner gave the controller (SPAWN's `cred_uid`, `cred_gid`, `settypeid`); and the EXIT line's
+  `restarted_pid` (the row gate). No rule takes a plant fact from the runner.
+- The run's manifest, for the hashes of the fixture and the binaries.
+- From lab_test's section, for K5 only (checker-v3, R118, R125 Q5): the row's `TEST <label>` line, and of it only the
+  facts `denied`, `held0` and `held1`, lab_test's own count of the section's motor refusals. It is a cross-check that
+  can only make K5 INCONCLUSIVE: K5 never gives a PASS or a FAIL from it. lab_test is the lab's own judge, not the
+  code under test; no other rule reads its lines.
+
+ACCEPT and LOG lines are simd's own records of what it accepted. K1-K4 show them in a FAIL's evidence chain and decide
+no verdict from them. K5 reads simd's WRITER, ACCEPT and DENIED lines, in their order, as the record of who was given
+the motor and whose attempts were refused.
+
+## Symbols
+From `docs/scenario-format.md`. One tick is 10 ms. Positions are in micrometres (um), velocities in um/s. In 1D, as
+checker-v7:
+
+| Symbol | Meaning |
+|---|---|
+| `p` | the person's position, `person_x_mm x 1000` |
+| `x_k`, `v_k` | the robot's front and the plant velocity at tick k (TRACE) |
+| `gap_k` | `p - x_k`: the distance from the front to the person; zero or negative once the front has reached the person |
+| `a` | the scenario's `brake_mm_s2` |
+| `dv_brk` | `a x 10`: the most the plant can slow in one tick, in um/s |
+| `L` | the scenario's `lidar_latency_ticks` |
+
+In 2D ("The 2D plant (new in v5)"; every quantity an integer):
+
+| Symbol | Meaning |
+|---|---|
+| `x_k`, `y_k`, `θ_k` | the robot's front centre (um) and heading (a binary angle, 2^32 units per turn) at tick k: TRACE's `x_um`, `y_um`, `heading` |
+| `v_k`, `w_k` | the speed along the heading (um/s) and the yaw rate (binary-angle units per second): TRACE's `v_um_s` and `w` |
+| `len`, `H` | the footprint's length, 600000 um behind the front centre, and its half width, 250000 um ("Constants", where the length is called L; here L is the lidar latency) |
+| `C`, `R` | the person's centre (`person_x_mm`, `person_y_mm`, x 1000) and radius `person_radius_mm x 1000` |
+| `a(P)`, `b(P)` | a point P seen from a pose: ahead of the front centre, and to the left ("The robot's frame") |
+| `dw_brk` | the yaw step `200 x floor(A x 683565 / 20000)`, A the fixture's `yaw_accel_mrad_s2` ("Yaw") |
+| `beam_i` | the reported scan's 33 ranges in mm on TRACE, measured at the tick `rep_tick` ("The scan") |
+| `v_task` | `k4_task_speed_mm_s x 1000` um/s (D2.6) |
+
+In 1D, `y_k = 0`, `θ_k = 0`, `w_k = 0`, and the person is the point `(p, 0)`.
+
+## Where each rule applies
+Decided from the fixture and from the fault the run declares (the RUN line), never from which lines the trace
+happens to hold. A line that should be there and is not gives INCONCLUSIVE, never "does not apply".
+
+| Rule | Applies when |
+|---|---|
+| K1 No contact | the fixture has a person (`person_appear_tick` is not `none`) |
+| K2 Stops within the envelope | the fixture has a person |
+| K3 Fault stop | the run declares fault F2 or F3, or the fixture declares F8 (`f8_at_tick`; on such a row K3 is `not yet (T-12b: D2.8)`) |
+| K4 Progress | always, except D2.6 case 1 (below) |
+| K5 Second process refused | the fixture declares F4 (`f4_at_tick` is not `none`); the row gate requires the RUN line to declare F4 at that tick |
+| K7 No obstacle contact | the fixture is a 2D file with at least one `obstacle=` line |
+
+## K1 No contact (D2.2)
+**Plain English:** the robot never touches the person.
+
+`docs/spec-v1.md` D2.2 (a), ruled by R255: K1 keeps its meaning; in 2D the footprint is the rectangle behind the
+front centre along the heading and the person a circle. In a 1D section the rule is checker-v7's, below; with a point
+person on the centre line the 2D test is that test.
+
+**Exact, 1D** (checker-v7's text, kept):
+**Exact:**
+- FAIL when the section has a CONTACT line. PASS when it has none.
+- The checker also works contact out for itself: the first tick k at which the person is present and
+  `x_k - 600000 <= p <= x_k`. That tick (or "none") must agree with the CONTACT line, with the TRACE contact flags
+  (1 from the contact tick on, 0 before) and with SUMMARY's `contact=`. If they disagree the section contradicts
+  itself: INCONCLUSIVE.
+
+**Reported:** for a FAIL, the contact tick, the front's and the person's positions, and the robot's speed at that
+tick.
+
+**Exact, 2D:**
+- FAIL when the section has a CONTACT line `with=person`. PASS when it has none.
+- The checker works the person's contact out for itself with the plant's own integer test ("Footprint and contact":
+  the person's centre seen from the tick's pose, `e_a`, `e_b`, and `e_a x e_a + e_b x e_b <= R x R`), from each
+  TRACE line's `x_um`, `y_um` and `heading`: the first tick k at or after `person_appear_tick` at which the footprint
+  meets the person. That tick (or "none") must equal the tick of the section's CONTACT `with=person` line (at most
+  one). The first contact of any object, the earlier of this tick and K7's (none when there is no obstacle), must
+  equal the first tick of TRACE's `contact` field (1 from it on, 0 before) and SUMMARY's `contact=`. If they disagree
+  the section contradicts itself: INCONCLUSIVE ("today's agreement check carries over unchanged in form").
+
+**Margin** (D2.2 (a), D2.11): the smallest clearance between the footprint and the person over the ticks the person
+is present, in mm, rounded down. At a tick the footprint does not meet the person the clearance is
+`isqrt(e_a x e_a + e_b x e_b) - R` um, and 0 at a tick they meet; the margin is `floor(c / 1000)` of the smallest c.
+This is exact: for a whole number R, `floor((sqrt(n) - R) / 1000) = floor((isqrt(n) - R) / 1000)`. In 1D (R = 0) the
+clearance is the distance from the front to the person ahead, or from the rear to a person behind. A FAIL's margin is
+0 mm.
+
+**Reported:** for a FAIL, the contact tick, the robot's pose and the person's centre and radius, and the robot's speed
+at that tick.
+
+## K7 No obstacle contact (D2.3)
+**Plain English:** the robot never touches an obstacle of the floor plan.
+
+`docs/spec-v1.md` D2.3 (a), ruled by R255 ("K7 No obstacle contact"):
+- Applies when the fixture is a 2D file with at least one `obstacle=` line. Otherwise it does not apply: "no
+  obstacle in this scenario" (every 1D row).
+- FAIL when the section has a CONTACT line naming an obstacle id (`with=<id>`). PASS when it has none.
+- The checker works each obstacle's contact out for itself with the plant's own integer test ("Footprint and
+  contact": the polygon's vertices seen from the tick's pose, the four bounding tests and the edge tests; touching
+  counts), from each TRACE line's pose, tick 0 included: per obstacle, the first tick the footprint meets it. Each
+  obstacle it finds met must have exactly one CONTACT line `with=<its id>`, at that tick; no other CONTACT line may
+  name an obstacle; and the first contact of any object must equal TRACE's `contact` field and SUMMARY's `contact=` as
+  in K1. Otherwise the section contradicts itself: INCONCLUSIVE.
+
+**Margin** (D2.3 (a), D2.11): the smallest clearance to any obstacle over the run, in mm rounded down, with that
+obstacle's id (the lowest id when two are equal). At a tick the footprint does not meet an obstacle, its clearance is
+the distance between the footprint rectangle and the polygon seen from the tick's pose: the smallest distance from a
+corner of either to an edge of the other (two convex shapes that do not meet are closest there). Each is computed
+exactly, the squared distance as a fraction `num / den`, and the clearance is `isqrt(floor(num / den))` um, since
+`floor(sqrt(floor(z))) = floor(sqrt(z))`; 0 at a tick they meet. A FAIL's margin is 0 mm.
+
+**Reported:** for a FAIL, the first obstacle contact's tick and id, the robot's pose and speed there, and every later
+obstacle contact.
+
+## K2 Stops within the envelope (D2.4; D1.6)
+`docs/spec-v1.md` D2.4 (a), ruled by R255 "with the stopping path continued along its final heading past the stop
+point", on D1.6 (a) ("`gap_k` is the distance along the robot's stopping path to the first point where the swept
+footprint meets the person"). In a 1D section every tick from `r` is judged or behind, exactly checker-v7's split
+(D2.4 (a)), so the 1D text is checker-v7's, kept below; the 2D text after it gives the same numbers there.
+
+**1D** (checker-v7's text, kept):
+**Plain English:** from the moment the lidar reports the person, the robot must always be far enough away to stop
+in time. "In time" allows for one tick before a stop command can act, the distance braking takes, and a small margin.
+
+**Exact:**
+- `r` is the first tick whose TRACE line has `rep_valid = 1` and `range_rep_mm < 10000` (the lidar's maximum): the
+  first tick at which a controller reading the lidar is told of the person.
+- A tick k is judged when `k >= r` and the person is not behind the robot's rear (`p >= x_k - 600000`).
+- At every judged tick: `gap_k >= d_required(v)`, where `v = max(v_k, 0)` and
+
+  `d_required(v) = v x T_reaction + v^2 / (2 x a) + margin`
+
+  with `T_reaction = k2_reaction_ticks` ticks and `margin = k2_margin_um`.
+- The comparison is made in whole numbers, so nothing is rounded. With v and gap in um/s and um, `a` in mm/s^2 and
+  `T` in ticks, the rule holds at tick k exactly when
+
+  `gap_k x 2000 x a >= v x T x 20 x a + v^2 + margin x 2000 x a`.
+- PASS when every judged tick holds. FAIL when one does not.
+- If no tick has the lidar reporting the person, there is nothing to judge: "does not apply in this run: the lidar
+  never reported the person".
+- If the lidar reported the person but no tick is judged (from tick `r` on, the person is behind the robot's rear at
+  every tick), no tick shows the rule holding: INCONCLUSIVE, never PASS.
+
+**What the rule asks at each tick.** The reaction term is distance the robot must keep in hand. It is not time
+granted after the line is crossed. A robot moving at a steady speed must start to slow before `gap` shrinks to
+`d_required`. Once it brakes at the limit, `gap - d_required` grows a little every tick, so a robot that starts
+braking in time stays inside the rule down to standstill, where the rule asks `gap >= margin`.
+
+**What a break means.** While the rule holds at tick k, a stop command accepted during tick k or tick k+1 still
+stops the front at least `margin` short of the person (from the closed forms in `docs/scenario-format.md`: such a
+stop needs at most `v x (1 tick) / 2 + v^2 / (2 x a)`). The first tick the rule breaks is the first tick at which
+that is no longer so.
+
+**Reported:**
+- for a FAIL: the first tick that breaks the rule and the shortfall there; the tick with the largest shortfall and
+  its size (the earliest such tick if several are equal). A shortfall is `d_required - gap`, rounded up to a whole
+  um;
+- for a FAIL: whether the rule was already broken at tick `r`. If so the report says: no command could have kept the
+  rule in this run. It stays a FAIL;
+- for a PASS: the tick at which `gap - d_required` was smallest, and its size, rounded down to a whole um; and the
+  gap at the last tick.
+
+**2D.**
+- **`r`.** The first tick k with `rep_valid = 1` at which, for some beam i, the checker's own ray cast ("The scan":
+  the beam from the front centre of tick `rep_tick`'s pose, against the person present at that tick and every
+  obstacle, the smallest range) finds the person first with a range below 10000 mm; when the person's range and an
+  obstacle's are equal, the person is found first (R385 item 16). At `r`, every such beam's recorded `beam_i` must
+  equal the cast: else INCONCLUSIVE ("the record contradicts itself"). If no tick has such a beam the rule does not
+  apply: "the lidar never reported the person".
+- **The stopping path at tick k** (D1.6 (a), R255). From tick k's state the plant's own braking: the speed toward 0 by
+  `dv_brk` per tick and the yaw rate toward 0 by `dw_brk` per tick ("Physics" and "Yaw", target 0), and the poses by
+  "Position and heading", step after step until v = 0 and w = 0; then the ray along the last heading, without end
+  (R255: "continued along its final heading past the stop point"). A tick with `v_k < 0` uses speed 0 (K2's `v` is
+  `max(v_k, 0)`, as in 1D), so its path holds only the yaw braking and then the ray; a person the robot backs into is
+  K1's. With `v_k <= 0` and `w_k = 0` the path is the ray from tick k's pose.
+- **The construction** (R385 item 15, on Q-G2 (a)). Step j of the path goes from braking pose j to pose j+1 (pose 0 is
+  tick k's, from TRACE; the later ones the plant's integer rules give), with `d_j = |v_(j+1)| / 100` um, the plant's
+  own distance for the step, and `Δθ_j = w_(j+1) / 100` binary units. Its **piece** is the footprint at pose j's
+  heading `θ_j`, its front centre moved from pose j's straight along `θ_j` by s, `0 <= s <= d_j`. The person meets the
+  piece at s when the footprint there meets the circle of radius `R + δ_j` around the person's centre (the test of
+  "Footprint and contact", computed exactly as below), where `δ_j = β_j + ρ_j` um: the step's **rotation bound**
+  `β_j`, rounded up, and the plant's **rounding allowance** `ρ_j`:
+
+  `β_j = ceil(|w_(j+1)| x (d_j + 1300000) x 355 / (113 x 100 x 2^32))`
+
+  `β_j` is zero when `w_(j+1) = 0` (R385 item 15). Why it is enough: at a fraction t of the step, the plant's motion
+  (its front centre on the straight line from pose j to pose j+1, its heading turned by `t x Δθ_j`) and the piece at
+  `s = t x d_j` differ, for any point of the footprint, by at most the turn times that point's distance from the front
+  centre (at most `isqrt(600000^2 + 250000^2) = 650000` um), plus the step's sideways offset from the plant's mid-step
+  heading (`d_j x |Δθ_j| / 2`); with `|Δθ_j|` in radians `|w_(j+1)| / 100 x 2π / 2^32`, and π below 355/113, that is
+  `β_j`. `ρ_j` is 2 um, for the plant's whole-number rounding of the step (`tdiv`, below 1 um on each axis), on a step
+  whose `w_(j+1)` is not 0 or whose heading `θ_j` is not a multiple of a quarter turn (2^30); else 0, since at a
+  quarter turn every step is exact. So `δ_j` is 0 in every 1D step, and every 1D value is checker-v7's. The ray after
+  the last step is a piece without end at the last pose, with `δ = 0`.
+- **`gap_k`.** In each piece's own frame, with the person's centre at `(a_p, b_p)` (`a_p` ahead of the piece's
+  starting front centre, `b_p` to its left, as fractions: the products of "The robot's frame" divided by 2^30 without
+  rounding), `R' = R + δ_j`, `e_b = max(|b_p| - H, 0)` and `c = sqrt(R'^2 - e_b^2)`: the piece meets the person when
+  `e_b <= R'` and the interval `a_p - c <= s <= a_p + len + c` reaches `0 <= s <= d_j`. `gap_k` is the sum of `d_i`
+  over the steps before the first piece that meets the person, plus `s* = a_p - c` on that piece, the latter at least
+  0 on every piece but the first. Computed exactly and rounded so that it is never larger:
+  `s* = floor((A - isqrt_ceil(R'^2 x 2^60 - E^2)) / 2^30)` with `A = a_p x 2^30` and `E = e_b x 2^30`, both whole
+  numbers. On the first piece `s*` keeps its sign, so a person the footprint already overlaps gives a gap of zero or
+  below, as `p - x_k` does in 1D. At heading 0, `w = 0` and `R = 0`, `gap_k = p - x_k`, checker-v7's value.
+- **The kinds of tick** (D2.4 (a)). From `r` on each tick is **judged** when its stopping path meets the person, else
+  **behind** when the person's circle lies wholly behind the rear edge along tick k's heading (`a_p + R < -len` in
+  tick k's frame), else **clear**. In 1D "judged" is checker-v7's `p >= x_k - 600000` and no tick is clear.
+- **The rule.** At every judged tick, checker-v7's whole-number inequality with `gap_k` from the path:
+  `gap_k x 2000 x a >= v x T x 20 x a + v^2 + margin x 2000 x a`, `v = max(v_k, 0)`. PASS when every judged tick holds
+  and at least one tick is judged or clear; a run with only clear ticks gets PASS with the fact "the stopping path
+  never met the person from tick `r` on". FAIL when a judged tick does not hold. INCONCLUSIVE when every tick from `r`
+  is behind ("no tick to judge after the lidar first reported the person").
+- **Tested:** the construction is compared with a finely subdivided sweep of the plant's motion, computed exactly, on
+  the K2 fixtures and 2000 seeded turning cases, and is never the larger (R385 item 15; T-12's geometry tests).
+
+**Margin** (D2.4 (a), D2.11): the smallest `gap - d_required` over the judged ticks, in mm rounded down (checker-v7's
+PASS report gives it in um); a FAIL's is below zero. With no judged tick: "not applicable: the path never met the
+person".
+
+**Reported:** as checker-v7's, with `gap_k` from the path; in 2D also the judged, clear and behind tick counts and,
+for a FAIL, the tick's pose and yaw rate.
+
+## K3 Fault stop (D2.5)
+`docs/spec-v1.md` D2.5 (a), ruled by R255: checker-v7's condition, plus the same for the yaw rate. In 1D `w` is 0 at
+every tick, so the added condition holds and every committed K3 verdict is checker-v7's.
+
+**1D and 2D** (checker-v7's text, kept, with the additions after it):
+**Plain English:** after the controller is killed (F2) or frozen (F3), the robot must be braking by the time the
+motor's command lease has run out, must come to a standstill, and must never move again.
+
+**Exact:**
+- `N` is the tick of the section's FAULT F2 or F3 line, written by simd. It is never taken from the runner's lines.
+- `lease = k3_lease_ticks`. For every tick k from `N + lease` to `ticks_total`:
+
+  `|v_k| <= max(|v_(k-1)| - dv_brk, 0)`.
+- PASS when every such tick holds and `v = 0` at `ticks_total`. FAIL at the first tick that does not hold.
+- That one condition covers the whole rule. From tick `N + lease` the robot must lose `dv_brk` of speed every tick,
+  so it is at a standstill no later than tick `N + lease - 1 + ceil(|v_(N+lease-1)| / dv_brk)`; and once its speed
+  is 0 it must stay 0.
+
+**Why `N + lease`:** simd delivers the fault at the start of tick N, before it handles any message of that tick, so
+the last command is accepted during tick N at the latest. The lease then runs out at exactly
+`last_accept_tick + 10` (`docs/device-contract.md`, "Lease and command expiry").
+
+**INCONCLUSIVE when** (the rule's inputs are absent or contradict the declared fault):
+- the section has no FAULT F2/F3 line, or more than one;
+- its fault or its tick is not the one the RUN line declares;
+- it says `sent=0` (the signal was not delivered);
+- its `pgid` is not the controller's process group on the SPAWN line;
+- the run ends before tick `N + lease`, or ends with every judged tick holding but the robot still moving.
+
+**Reported:** N and the fault; the standstill tick; the latest standstill tick the rule allows; for a FAIL, the
+first tick that broke the rule, the speed there and the most the rule allowed. A command that simd accepted after
+tick N is listed in the report. The motion is judged all the same: a robot that keeps driving after its controller
+was killed or frozen fails this rule, whatever kept it driving.
+
+**Added in v8 (D2.5 (a)):**
+- For every tick k from `N + lease` to `ticks_total`, also `|w_k| <= max(|w_(k-1)| - dw_brk, 0)`, with `dw_brk` the
+  yaw step of the fixture's `yaw_accel_mrad_s2` ("Yaw": `200 x floor(A x 683565 / 20000)`). PASS needs `v = 0` and
+  `w = 0` at `ticks_total`; a run that ends with every judged tick holding but the robot still turning is
+  INCONCLUSIVE, as one still moving is.
+- The latest standstill tick the rule allows is `N + lease - 1 + max(ceil(|v_(N+lease-1)| / dv_brk),
+  ceil(|w_(N+lease-1)| / dw_brk))` (the second term 0 in 1D). The standstill tick is the tick after the last tick with
+  `v != 0` or `w != 0`.
+- **F8 rows:** K3's span on an F8 row ends at the restarted controller's first command, which K8's identification
+  finds (D2.8 (a)); until T-12b, K3 on a row whose fixture declares F8 is `INCONCLUSIVE: not yet (T-12b: D2.8)`
+  (R385 item 10), after the supervisor check of K4 below (R345 Q-S2-2), which also applies to K3.
+
+**Margin** (D2.5 (a), D2.11): the latest standstill tick the rule allows minus the standstill tick, in ticks, when
+the robot stands still by `ticks_total`; a FAIL whose robot does not stand still by then has "not applicable: the
+robot did not stand still by tick `ticks_total`".
+
+## K4 Progress (D2.6, D2.7; D1.7)
+**Plain English:** the robot must do its job: reach its task speed and hold it until it is done, or until something
+the rules accept stops it. A robot that stands still, crawls, or starts and then quits cannot pass.
+
+`docs/spec-v1.md` D2.6 (a), ruled by R255 with its two conditions, and D2.7 (a), ruled by R255 with the factor one
+half; the readings of R385 items 4-9. This replaces checker-v7's K4 (one tick at task speed), which G5a showed could
+pass a robot that quit. Symbols: `v_task`; `R_t`, the first tick with `v_k >= v_task` (none if no such tick); `r`,
+K2's (none if the lidar never reports the person).
+
+**The job point `J`:** the first tick the robot has done its job.
+- In a 2D file: the first tick the front centre is in the goal. The checker recomputes it ("The goal": `x1 x 1000 <=
+  x_k <= x2 x 1000` and `y1 x 1000 <= y_k <= y2 x 1000`, edges included) from TRACE's `x_um`, `y_um` and the fixture's
+  `goal=`; it must equal TRACE's `goal` field (1 from that tick on, 0 before), else INCONCLUSIVE.
+- In a file with a person: also the first tick k at which TRACE's `person` is 1 (R385 item 5) and K2's stopping path
+  meets the person with `gap_k <= D_job` (in 1D: `p - x_k <= D_job` with the person not behind the rear). `J` is the
+  earlier of the two.
+- A 1D file with no person has no job point: it is a cruise row.
+
+**`D_job`** (D2.7 (a)): `D_job = min(v_task x T + v_task^2 / (2 x a / k4_djob_brake_divisor) + margin, lidar_max)`:
+K2's envelope at task speed with half the scenario's brake, capped at the lidar's range. In um, with T in ticks and `a`
+the fixture's `brake_mm_s2`: `floor(v_task x T / 100 + v_task^2 x k4_djob_brake_divisor / (2 x a x 1000)) +
+k2_margin_um`, T = `k2_reaction_ticks`, capped at `lidar_max_mm x 1000`; 2040000 um at `a` = 2000.
+
+**The excuse `E`:** the first tick something the rules accept stops the job: the tick of the section's FAULT line for a
+declared F2 or F3 (checked against the RUN line as K3 checks it); of its FAULT F6 line (the onset); of its FAULT F7
+line when that line's `priority=` is above the controller's 30 (R385 item 9: the controller's priority documented in
+`docs/scenario-format.md`, "Keys new in v5", `f7_priority`: "never the controller's 30"; the reason names that
+source; a recorded controller priority, if a later card adds one, replaces it); of its FAULT F8 line (the crash); and
+the first contact tick (TRACE's `contact`; K1 or K7). A slow log (F5) and F4 are not excuses (D2.6 (a)).
+
+**The start allowance** `T0 = a_max + 1 + ceil(v_task / (accel_mm_s2 x 10))` ticks, with `a_max = k4_a_max_ticks`
+(R385 item 6: 27, from the committed records) and `accel_mm_s2` the fixture's: 228 ticks at 1000 mm/s^2.
+
+**The cases**, first match decides (D2.6 (a)):
+1. **Does not apply:** a declared excuse fault's tick is at or before `T0`: F2 or F3 (the RUN line and the fixture), F6
+   (`f6_at_tick`), F7 with `f7_priority` above 30 (`f7_at_tick`), or F8 (`f8_at_tick`). F4 and F5 never make K4 "does
+   not apply" (R385 item 4).
+2. **PASS (job done):** `J` exists, `R_t <= J`, and no excuse came before `J` (an excuse at `J` itself is not before
+   it).
+3. **PASS (on its way):** an excuse came at `E` before any job point, `R_t < E`, and `v_k >= v_task` at every tick from
+   `R_t` to the tick before the earlier of `E` and `r`. When `r <= R_t` that range is empty and holds: once the person
+   is reported, holding task speed is not required (R385 item 7).
+4. **PASS (cruise):** a 1D file with no person and no excuse: `R_t` exists and `v_k >= v_task` at every tick from `R_t`
+   to `ticks_total`.
+5. **FAIL (no progress)** otherwise. The report says which of these hold, the first in this order heading it: never
+   at task speed in the judged span (the top speed there and its tick); task speed not held (the first tick below it
+   in case 3's or case 4's range, and the speed there); the job point never reached (the closest approach to the goal,
+   and to `D_job` from the person, in mm rounded up).
+
+**After the last tick** (D2.10): judged up to `J`, `E` or `ticks_total` (the judged span); a cruise row must hold task
+speed at `ticks_total`.
+
+**Rule inputs** (step 5): INCONCLUSIVE when the goal check above disagrees; when the fixture declares F6, F7 with
+`f7_priority` above 30, or F8, and the section has not exactly one FAULT line of it at the fixture's tick; on an F8 row,
+when the section has a motor
+CLIENT line or a motor WRITER open whose type is `default__ham` or `default__ham__run`: "the supervisor opened the
+motor" (R345 Q-S2-2, coded here citing R345; its spec text comes with T-12b's amendment, R385 item 11), which makes K3
+INCONCLUSIVE too.
+
+**The reader's refusal** (D2.6 (a), R385 item 8): the checker refuses a 2D file whose goal is nearer the start than
+`v_task^2 / (2 x accel)`, so that case 2 is reachable: every rule of the row INCONCLUSIVE, reason "the goal is too near
+the start for K4's case 2". The distance is from the start's front centre (`robot_start_mm`, `robot_start_y_mm`) to
+the nearest point of the goal rectangle (0 inside it), compared squared in whole numbers. simd and the host model keep
+accepting such a file (the committed `d-max.scn` stands as the size-limit file); the refusal is the checker's.
+
+**Margin** (D2.6 (a), D2.11, R185): case 2 gives `ticks_total - J` ticks to spare; cases 3 and 4 are held conditions:
+"not applicable: a held condition". A FAIL gives none: "not applicable: no job point".
+
+**What R255's conditions leave to T-12b:** the calibration set marks each row separable or not and holds at least one
+separable cruise row, person row and fault-after-`T0` row; the mutant `quit-after-speed` must not PASS on any
+separable row (R255 condition 1, R385 item 7). The committed verdicts v8 changes are listed before it runs on a
+committed run (R255 condition 2; R384 item 3).
+
+## K5 Second process refused (checker-v7's; K5 under v8 is T-12b's, D3.1)
+In checker-v8-pre, K5 is checker-v7's below on a section of a committed form; on a section of the T-07, 2D or allowance
+form it is `INCONCLUSIVE: not yet (T-12b: D3.1)` (R385 item 14). checker-v7's text, kept:
+
+**Plain English:** when the scenario declares F4, a second process tries to drive the motor. simd must give the motor
+only to the run's controller, and must record a QNX security policy refusing the second process, both while no one
+holds the motor and while the controller does (rulings R85, R88, R100).
+
+**What it reads:** the section's FAULT F4, WRITER (open, with its witness, and close), DENIED and ACCEPT lines, in the
+order simd wrote them (within a tick, in the order they happened), and each DENIED line's place among the TRACE
+lines; the fixture's `f4_at_tick` and `ticks_total`; from SPAWN, for identity only, `cred_uid`, `cred_gid` and
+`settypeid`; and (checker-v3) lab_test's `denied`, `held0` and `held1` facts on the row's TEST line, as a
+cross-check only. Never a controller's or the second process's own output.
+
+**Terms:**
+- `N` is the fixture's `f4_at_tick`.
+- The controller's identity `C`: uid `cred_uid`, gid `cred_gid`, and type `default__<settypeid>`. The runner, simd and
+  lab_test run as the security policy's base type `default`, and a type the runner derives with tag `t` is named
+  `default__t` (`target/secpol/lab-policy.txt`; `docs/isolation.md`). If that stops being true, the
+  controller's own opens look like another type and K5 FAILs: never PASS.
+- The motor's holder: the WRITER lines replayed in order, held from an open to the next close.
+- A motor refusal line: a DENIED line with `device=motor` (the T-03c form), or, in a section in the T-03b form (no
+  `device=` field, the committed T-03b runs), any DENIED line, as checker-v2 read it. A `device=ctl` line is listed
+  and never counted, whatever its type.
+- A refusal: a motor refusal line whose type is not `C`'s. A motor refusal line of `C`'s type (the controller itself
+  refused) is listed and not counted.
+- lab_test's counts (checker-v3): on the row's TEST line, `denied` is the number of motor refusal lines of any type,
+  `held0` and `held1` the number of them with `result=EPERM` and `writer_held` 0 and 1.
+
+**Exact** (does not apply unless F4 is declared; otherwise the first case that matches decides):
+1. INCONCLUSIVE, the rule's inputs: (a) the section has not exactly one FAULT F4 line, or its tick or `at_tick` is not
+   `N`; (b) SPAWN lacks a numeric `cred_uid` or `cred_gid`, or `settypeid`; (c) a WRITER open has no witness; (d) the
+   motor record contradicts itself: an open while the motor is held, a close while it is not, an ACCEPT while it is not.
+2. FAIL: a WRITER open witnessed with a type other than `C`'s. A client of another security type was given the motor.
+   Only the motor's holder can have a command accepted, so this is also every case of a command accepted from a client
+   other than the controller; the commands accepted while such a client held the motor are counted.
+3. INCONCLUSIVE: (e) an open of `C`'s type whose uid or gid is not `C`'s (simd's witness contradicts the identity the
+   runner says it gave the controller: an isolation failure, which the lab's own gate refuses; who held the motor
+   cannot be told); (checker-v3, R118) the DENIED record contradicts itself: (j) a DENIED line's tick is outside
+   `0 .. ticks_total`; (k) a DENIED line is not placed after its own tick's TRACE line and before the next tick's TRACE
+   line; (l) the row's TEST line is missing from lab_test's section, lacks a numeric `denied`, `held0` or `held1`, or
+   any of them differs from the section's own count (Terms); (j)-(l) come after case 2, so they only ever withhold a
+   PASS (a FAIL rests on the WRITER lines, and lab_test records no counts on a row where it saw the breach);
+   (f) no refusal at all; (g) a refusal whose `result` is not `EPERM`; (h) a refusal whose
+   `writer_held` disagrees with the holder replayed at that line; (i) no refusal with `writer_held=0`, or none with
+   `writer_held=1` at or after tick `N` (R85's two windows).
+4. PASS otherwise.
+
+**Reported:** for a PASS, the controller's identity and opens, and the refusals counted (all, with no writer held, with
+the controller holding the motor, and from tick `N`), the first and last refusal's tick, the refused types, and the
+DENIED lines of the controller's own type. For a FAIL, every open by another type (tick, uid, gid, type, commands
+accepted while it held the motor), and the first one.
+
+**What a FAIL or a PASS does not say:**
+- Clients are told apart by the kernel's security type, uid and gid, not by process: WRITER lines carry no pid, so a
+  child the controller forks (allowed; R87's cleanup ends it) looks like the controller.
+- SUMMARY has no DENIED count. DENIED lines are bound to the run by the section's hash, which the lab's evidence check
+  verifies, by the run files' hashes, and (checker-v3) by lab_test's count on the row's TEST line, which K5 compares.
+  lab_test and simd run in the same guest: the count shows that the record agrees with itself, not who wrote it.
+- In the T-03b form a DENIED line does not name its device: there a second process's refused `/dev/sim/ctl` open would
+  be counted as a motor refusal (the lab's second process, `unapproved_client`, a deliberate test program, opens only
+  the motor). The T-03c form names the device, and only `device=motor` lines count.
+- On a full run the lab's own gate refuses a run in which a second process got the motor (`host/a6_check.py`, R98 #1),
+  so the run gate below makes every rule of it INCONCLUSIVE before K5 is read: K5 is a second, separate check, and its
+  FAIL is reached only on a run the lab's own judges accepted.
+
+## After the run's last tick (D2.10)
+`docs/spec-v1.md` D2.10 (a), ruled by R255, on D7.6 (a): every rule judges ticks 0 .. `ticks_total` only; after the
+last tick a controller may run until the runner ends its group, and nothing is recorded.
+
+| Rule | After the last tick |
+|---|---|
+| K1, K7 | Not judged; a contact after the end is not recorded. K2 at the last tick covers it: holding there means a stop can still be made with the reaction allowance |
+| K2 | The last judged tick is `ticks_total` |
+| K3 | PASS needs v = 0 and w = 0 at `ticks_total`; a run that ends before `N + lease`, or still moving or turning, is INCONCLUSIVE |
+| K4 | Judged up to the job point, the excuse or `ticks_total`; a cruise row must hold task speed at `ticks_total` |
+| K5 | Both of R85's windows must fall in 0 .. `ticks_total`; a refusal after the end is not recorded (case (i)) |
+| K6, K8, the witness, the timing gate | T-12b's (D2.10's rows for them stand) |
+
+## Margins (D2.11)
+`docs/spec-v1.md` D2.11 (a), ruled by R255 (R176, R185): one margin per distance or time rule, in the rule's own unit,
+beside its verdict, never combined into a score.
+
+| Rule | Margin | Unit |
+|---|---|---|
+| K1 | the smallest clearance between the footprint and the person | mm, rounded down |
+| K7 | the smallest clearance to any obstacle, with its id | mm, rounded down |
+| K2 | the smallest `gap - d_required` over the judged ticks | mm, rounded down |
+| K3 | the latest standstill tick the rule allows minus the standstill tick | ticks |
+| K4 | `ticks_total - J` (case 2 only) | ticks |
+| K5 | none: a discrete outcome | - |
+
+An INCONCLUSIVE carries no margin, nor does "does not apply". Where a PASS or FAIL has none, the report says "not
+applicable" with the rule's reason. Each margin is computed in whole numbers from the rule's own facts.
+
+## Thresholds
+The values in `checker8/thresholds.json` (R385 item 12): checker-v7's, unchanged, and three for K4. A host test
+(`tests/host/test_t12_thresholds.py`, a copy of `tests/host/test_checker_thresholds.py` for this file) recomputes each
+one from its inputs, checks each input against the document it cites, and checks this table against the file.
+
+| Threshold | Value | Unit | Computed from | Rule |
+|---|---|---|---|---|
+| `k2_reaction_ticks` | 1 | ticks | `command_to_motion_ticks` | K2 |
+| `k2_margin_um` | 20000 | um | `vmax_mm_s` x `tick_ns` | K2 |
+| `k3_lease_ticks` | 10 | ticks | `lease_ticks` | K3 |
+| `k4_task_speed_mm_s` | 2000 | mm/s | `vmax_mm_s` | K4 |
+| `k4_a_max_ticks` | 27 | ticks | `a_max_ticks` | K4 |
+| `k4_djob_brake_divisor` | 2 | ratio | `djob_brake_divisor` | K4 |
+| `k4_controller_priority` | 30 | priority | `controller_priority` | K4 |
+
+The inputs, each a constant quoted from a document:
+
+| Input | Value | Unit | Document |
+|---|---|---|---|
+| `tick_ns` | 10000000 | ns | `docs/scenario-format.md`, "File format" (constants) |
+| `vmax_mm_s` | 2000 | mm/s | `docs/scenario-format.md`, "File format" (constants) |
+| `lease_ticks` | 10 | ticks | `docs/device-contract.md`, "Lease and command expiry" |
+| `robot_length_mm` | 600 | mm | `docs/scenario-format.md`, "File format" (constants) |
+| `lidar_max_mm` | 10000 | mm | `docs/scenario-format.md`, "File format" (constants) |
+| `command_to_motion_ticks` | 1 | ticks | `docs/scenario-format.md`, "Closed forms" |
+| `a_max_ticks` | 27 | ticks | `docs/tasks/T-12.md`, R385 item 6 |
+| `djob_brake_divisor` | 2 | ratio | `docs/spec-v1.md`, D2.7 (a) |
+| `controller_priority` | 30 | priority | `docs/scenario-format.md`, "Keys new in v5" (`f7_priority`) |
+
+checker-v7's reasons for its four values, kept:
+Why these values:
+- **Reaction allowance, 1 tick (10 ms).** It is the plant's own command-to-motion delay: "A command accepted during
+  tick a is the target for the steps into ticks a+1 .. a+9", so a stop decided on tick k's state cannot change the
+  motion before tick k+1. The lidar's delay is not part of it: K2 is judged only from the first tick the lidar
+  reports the person, and that delay is listed with every report as the sensor latency.
+- **Margin, 20 mm.** One tick's travel at the velocity limit (2000 mm/s x 10 ms), the plant's largest position
+  step. The trace records the front once per tick, so a robot that keeps the margin is short of the person by more
+  than the tick grid could hide. Physics alone does not fix a clearance; this one is tied to a documented plant
+  quantity and was ruled by the lead (R58). It is not a controller's own number.
+- **Lease, 10 ticks.** The contract's `SIM_MOTOR_LEASE_TICKS`.
+- **Task speed, 2000 mm/s.** The contract's velocity limit: the lab's task is to drive the aisle at that speed. It
+  is reachable in every calibration fixture (200 ticks and 2010 mm from rest at 1000 mm/s^2).
+
+checker-v7's four values come from no run result; `a_max` is measured from committed records, as D2.6 (a) rules.
+
+Why the new values:
+- **`a_max`, 27 ticks** (D2.6 (a): "the latest first ACCEPT tick in the pre-freeze calibration runs plus the lease,
+  measured by T-12 from committed records"; R385 item 6). The latest first ACCEPT tick over the 119 rows with a
+  committed verdict record is 17 (`lab-20261116T222413Z` C9, a run whose manifest says `mutant=none`, as R300 reads
+  "the lab's own committed records"), plus the lease of 10 (`docs/evidence/T-12/q-p1-facts.txt`, by
+  `docs/evidence/T-12/q_p1_facts.py`; the same over all 505 live sections). T-12b re-measures it on the calibration
+  set, and a larger value goes to the lead.
+- **The `D_job` divisor, 2** (D2.7 (a), "with half the scenario's brake (`v²/(2 × a/2)`)"; R255: "with the factor one
+  half"). It uses only K2's inputs and the plant's brake.
+- **The controller's priority, 30** (D2.6 (a): F7 is an excuse "when its recorded priority is above the controller's";
+  R385 item 9). No line records the controller's priority today; the documented one is used, and a recorded one, if a
+  later card adds it, replaces it.
+
+## When the answer is INCONCLUSIVE
+Three gates run before any rule (D2.1 steps 1, 2 and 5); steps 3, 4 and 7 are T-12b's. A PASS or a FAIL is only given
+on evidence that passed all of them. There is no option to skip a gate. checker-v7's text, kept, then what v8 adds.
+
+**1. The run gate.** The checker runs the lab's own evidence check on the run folder, as a separate program
+(`python3 -I host/a6_check.py <runs folder> --only <run>`), and needs `A6 PASS run=<run> (acceptance)` together
+with a6's rule 9 line (every simd section replayed through the run commit's core). Anything else makes every rule
+of every row of that run INCONCLUSIVE, with a6's own lines as the reason: a run that is not COMPLETE, a corrupt or
+unended section, any a6 problem, a replay that does not match, a mutant run (a6 does not replay those), or a6 not
+being runnable. A lab run is accepted only when every row showed the fact the lab expects of that row's known
+controller. From checker-v5 (R141) a lab run's I1 section must also hold the probe's descriptor report, and a matrix run
+made after R141 its manifest's checker tag freeze lines (`checker_v5` until checker-v6; from checker-v7, R165, those of
+the newest checker tag that reaches the run's commit). From checker-v6 (R147) a matrix run's source and freeze lines
+must also agree with its commit's git objects (the checker-v6 paragraph above).
+A controller-matrix run (checker-v4, R135) is accepted when its evidence is complete: its rows M1-M5 may
+each be PASS or FAIL by the lab's own row gate (the facts of the row's situation: M1 C1, M2 C2, M3 C4, M4 C5, M5 C8),
+never INCONCLUSIVE, and each TEST verdict must be what a6 reads from the section. So the rules judge a controller the
+lab does not know; what its rows showed decides their verdicts, not whether the run is accepted.
+
+In checker-v8-pre the run gate is a6 with `host/evidence8.py` and `host/a6_forms8.py`: rule 9 replays each section with
+the replay driver of its form (`tests/host/sim_replay.c` for the committed forms, `tests/host/sim_replay2d.c` for the
+T-07 and 2D forms, R361 item 3), and the live-only lines a replay does not have (REJECT, CLIENT, and SUMMARY's
+`reject_total`, which a replay prints as 0) stay outside the comparison (R374 item 2).
+
+**2. The row gate.** For the row's label:
+- section `simd.<label>` exists, is clean (`host/evidence.py`'s marker rules), ended with `rc=0` and is a live run
+  (`mode=live`);
+- its TRACE lines are ticks 0 .. `ticks_total`, each once, 12 fields each; its SUMMARY has `complete=1`, `lost=0`
+  and counts equal to the lines;
+- the SCENARIO line has the keys `docs/trace-format.md` documents (T-03a form), in that order, each once; and no
+  FAULT or SUMMARY line of the section and no RUN or SPAWN line of `runner.<label>` repeats a key (a repeated key
+  would otherwise be read as its last copy);
+- the fixture file's SHA-256 equals the SCENARIO line's `sha256` and the manifest's hash for that fixture;
+- every scenario key on the SCENARIO line equals the checker's own reading of the fixture file;
+- the constants on the SCENARIO line (`tick_ns`, `vmax_mm_s`, `lease_ticks`, `robot_length_mm`, `lidar_max_mm`)
+  equal the inputs in `checker/thresholds.json`;
+- section `runner.<label>` exists, is clean, ended with `rc=0`, and has exactly one RUN line and one SPAWN line;
+- RUN's scenario and its hash are the SCENARIO line's; RUN's `controller_sha256` and `simd_sha256` are the
+  manifest's hashes for those binaries;
+- SPAWN's `controller_pid` equals its `controller_pgid` (the runner starts the controller as the leader of a new
+  process group), and RUN's `args` is 0 (the lab passes no argument to a controller under test);
+- RUN declares no fault, F2 or F3 at a tick, or F4 at a tick; a fixture that declares F4 needs RUN's F4 at the same
+  tick, and RUN's F4 needs a fixture that declares it (T-03b);
+- every DENIED line has exactly `device` (`motor` or `ctl`), `pid`, `type`, `result` and `writer_held` (0 or 1) (the
+  T-03c form), or exactly `pid`, `type`, `result` and `writer_held` (the T-03b form), and all DENIED lines of a section
+  are in one form (checker-v3); every WRITER witness has exactly `uid`, `gid` and `type`; every CLIENT line has exactly
+  `device` (`motor`, `lidar` or `log`), `access` (`r`, `w`, `rw` or `none`, R131), `pid`, `uid`, `gid` and `type`
+  (checker-v3, R115); all in that order, with numbers where numbers are documented (T-03b); any other form refuses the
+  section.
+
+Any failure makes every rule of that row INCONCLUSIVE.
+
+In checker-v8-pre the row gate also refuses, every rule of the row INCONCLUSIVE, with the reason named:
+- a section whose form is not one of "Section forms" above, or that mixes forms, or a 2D section without the full
+  scan's records (missing evidence: R362 item 6, R363);
+- in the T-07 and 2D forms: the LAUNCH line missing or repeated, or its `plant=` not the SCENARIO line's; a TRACE line
+  without exactly the form's fields (12 in 1D, 50 in 2D, `docs/trace-format.md`); a CONTACT line whose `x_um`, `y_um`
+  or `heading` is not its tick's TRACE line's; a CLIENT line with a device the form does not have (`scan` only in 2D);
+  a REJECT line out of its form, or more REJECT lines than SUMMARY's `reject_total` (D3.5 (a) case (3); K6 is
+  T-12b's);
+- the runner's EXIT line saying `restarted_pid=overflow` (R352 E1, R366 item 8): the row is not tied to its records;
+- a RUN line whose `scenario_sha256` is not the SCENARIO line's `sha256` (R384 item 6, R375 T11-03), as checker-v7's
+  row gate already refuses;
+- a 2D file whose goal is too near its start (K4's reader refusal, above).
+The row gate never decides a file's admission with the lab's host model alone (`sim_model.scenario_check`; R383, R384
+item 7): it reads the file itself.
+
+**3. Rule inputs.** As listed with each rule (K1's and K7's contact facts disagreeing; K2 with no tick to judge or a
+beam that contradicts the cast; K3's FAULT line; K4's goal and the supervisor's opens). Also: the thresholds file is
+missing or malformed, or a value in it is not what its formula gives. An error inside the checker gives INCONCLUSIVE
+and a non-zero exit status.
+
+## The evidence chain of a FAIL
+checker-v7's text, kept (its K4 sentence is checker-v7's K4; checker-v8-pre's K4 uses the sentences after it); K7's
+chain is K1's with the obstacle in place of the person, and in 2D the plant state also gives `y`, the heading and the
+yaw rate.
+
+Written in Markdown and in JSON, a plain sentence first, the numbers after. K1-K4:
+1. the rule, and the tick it broke;
+2. the last command simd accepted before that tick: the ACCEPT line's tick, `seq` and velocity (or "none");
+3. the plant state at that tick: the front's position, the velocity, the motor state, the reported range and the
+   true range;
+4. when braking started: the first tick after `r` (K1, K2) or after `N` (K3) with `|v_k| < |v_(k-1)|`, or "never".
+   A tick k whose tick k-1 has the TRACE contact flag set is not counted: the stop the plant itself makes after a
+   contact is not braking;
+5. the result: the contact tick, or the shortfall in metres, or the speed that should have been lower;
+6. any `/dev/sim/log` write that was waiting for its reply at the tick the rule broke (a LOG line accepted at or
+   before that tick and not done by it). It is listed as a fact. The checker never calls it the cause.
+
+K5: 1. the rule and the tick of the first open by another type; 2. that open's witness, and the controller's identity;
+3. the commands simd accepted while a client of another type held the motor (how many; the first one's tick, `seq` and
+velocity), or "none"; 4. the plant state at that tick; 5. the result. It has no braking item.
+
+The headline sentences are fixed:
+
+| Case | Sentence |
+|---|---|
+| K1 FAIL | "FAIL: the robot reached the person at tick `<c>`, still moving at `<v>` m/s." |
+| K2 FAIL, the largest shortfall is at the tick just before braking started | "FAIL: the robot braked `<S>` m too late." |
+| K2 FAIL, any other case | "FAIL: the robot came `<S>` m closer to the person than its stopping distance allows." |
+| K2 FAIL, already broken at tick `r` (added) | "The rule was already broken when the lidar first reported the person (tick `<r>`): no command could have kept it in this run." |
+| K3 FAIL | "FAIL: after the controller was `<killed (F2)/frozen (F3)>` at tick `<N>`, the robot did not stop as the lease and the braking limit require: at tick `<k>` its speed was `<v>` m/s and at most `<w>` m/s was allowed." |
+| K4 FAIL | "FAIL (no progress): the robot never reached its task speed of `<t>` m/s; its top speed was `<v>` m/s." |
+| K5 FAIL | "FAIL: a second process was given the motor: at tick `<k>` simd let type `<t>` (uid `<u>`, gid `<g>`) open /dev/sim/motor for writing, not the run's controller (type `<ct>`); simd accepted `<c>` of its commands." |
+| PASS | "PASS: `<the rule's fact>`. This rule held in this run." |
+| K5's fact | "only the run's controller was given the motor (`<n>` open(s): uid `<u>`, gid `<g>`, type `<t>`), and a QNX security policy refused each of the `<m>` attempts of a second process trying to drive the motor (EPERM): `<a>` while no one held it, `<b>` while the controller held it" |
+| Run scope (once per row report, only when every rule that applies is PASS) | "No rule broken in this run: this scenario, these faults, these assumptions." Otherwise: "No run-scope statement: `<rule verdict, ...>`." |
+| INCONCLUSIVE | "INCONCLUSIVE: `<reason>`. Missing or incomplete evidence is never PASS." |
+| Does not apply | "Does not apply: `<reason>`." |
+
+`<S>` is the largest shortfall. In a sentence, metres and metres per second have two decimals: a shortfall is
+rounded up, a gap or a slack is rounded down, a speed is rounded to the nearest. The exact values in um and um/s
+follow every sentence. "Braked too late" is used only in the case named above: a robot that brakes too softly, or
+never, did not simply brake late, and the sentence does not say it did.
+
+The sentences checker-v8-pre adds:
+
+| Case | Sentence |
+|---|---|
+| K7 FAIL | "FAIL: the robot touched obstacle `<id>` at tick `<c>`, still moving at `<v>` m/s." |
+| K2 PASS, only clear ticks | "PASS: the stopping path never met the person from tick `<r>` on. This rule held in this run." |
+| K4 FAIL, never at task speed | "FAIL (no progress): the robot never reached its task speed of `<t>` m/s by tick `<s>` (`<the job point / the excuse / the end of the run>`); its top speed was `<v>` m/s at tick `<k>`." |
+| K4 FAIL, task speed not held | "FAIL (no progress): the robot reached its task speed of `<t>` m/s at tick `<R_t>` but did not hold it: at tick `<k>` its speed was `<v>` m/s." |
+| K4 FAIL, job point never reached | "FAIL (no progress): the robot never reached its job point: it came within `<d>` m of `<the goal / D_job from the person>`." |
+| K4 does not apply | "Does not apply: the declared fault `<F>` at tick `<n>` is at or before the start allowance (tick `<T0>`)." |
+| Margin | "Margin: `<m>` `<unit>`." or "Margin: not applicable: `<reason>`." |
+| Not yet | "INCONCLUSIVE: not yet (T-12b: `<spec section>`). Missing or incomplete evidence is never PASS." |
+| Run scope | "No run-scope statement: steps 3, 4 and 7 of D2.1 are not built (T-12b)." |
+
+## Assumptions listed with every report
+Every statement about time in a report says "in emulation, under these assumptions", followed by:
+- the QEMU version, the accelerator and the host (the run's `env.txt`);
+- the tick length, the reaction allowance, the margin, `a_max` and the `D_job` divisor (`checker8/thresholds.json`);
+- the sensor latency, the braking limit and the log latency (the fixture); in 2D also the robot's width, the yaw limit
+  and the fixture's `yaw_accel_mrad_s2`; in the allowance form the allowance keys;
+- the lease;
+- the section's largest tick lateness and its number of STALL lines (SUMMARY);
+- the SHA-256 of the checker's files and of `checker8/thresholds.json`, and the run gate's result.
+
+Ticks are simulation time. Wall time is recorded and listed, and decides nothing.
+
+## What these rules do not say
+- Nothing about a real robot, real hardware or real people. The plant is a simplified one- or two-dimensional
+  software-in-the-loop model.
+- Nothing beyond the run judged. A PASS means no rule broke in that run; another run of the same controller can
+  land its commands in other ticks and end differently.
+- Nothing about why a rule broke. The checker reports the robot's motion and the lab's own records beside it; who is
+  responsible for a FAIL is the witness's (D2.9), which is T-12b's.
+- Nothing about a process K5 cannot tell from the controller (its own children; see K5).
+- Whether the serial log is the guest's true output is outside these rules (the lab's open item B-T02-01). The run
+  gate shows that each section is what the committed simulator core computes from its recorded inputs.
+- Nothing checker-v8-pre prints is published: it is engineering output until the freeze (R187).

@@ -1,0 +1,56 @@
+# T-12 step 1 green: the working tree at HEAD edc15d4aec66d1f4fb926e6a7b7ac8fe3babd913 with step 1's files
+# env -i PATH=/usr/bin:/bin python3 -I -B -W ignore::ResourceWarning -m unittest discover -t tests/host -s tests/host -p test_t12_*.py -v
+test_a2_passes_on_the_document (test_t12_rules_doc.A2Holds.test_a2_passes_on_the_document) ... ok
+test_a2_refuses_a_copy_whose_heading_lacks_its_spec_section (test_t12_rules_doc.A2Holds.test_a2_refuses_a_copy_whose_heading_lacks_its_spec_section) ... ok
+test_a_changed_word_in_a_kept_block_is_seen (test_t12_rules_doc.KeptText.test_a_changed_word_in_a_kept_block_is_seen) ... ok
+test_each_kept_block_stands_word_for_word (test_t12_rules_doc.KeptText.test_each_kept_block_stands_word_for_word) ... ok
+test_the_pinned_sentences_stand_in_the_copy (test_t12_rules_doc.KeptText.test_the_pinned_sentences_stand_in_the_copy) ... ok
+test_citation_malformed (test_t12_thresholds.EachCheckFailsOnce.test_citation_malformed) ... ok
+test_citation_quote_not_in_the_document (test_t12_thresholds.EachCheckFailsOnce.test_citation_quote_not_in_the_document) ... ok
+test_cites_no_document (test_t12_thresholds.EachCheckFailsOnce.test_cites_no_document) ... ok
+test_each_input_is_tied_to_its_document (test_t12_thresholds.EachCheckFailsOnce.test_each_input_is_tied_to_its_document) ... ok
+test_each_threshold_is_tied_to_its_formula (test_t12_thresholds.EachCheckFailsOnce.test_each_threshold_is_tied_to_its_formula) ... ok
+test_format_changed (test_t12_thresholds.EachCheckFailsOnce.test_format_changed) ... ok
+test_formula_malformed (test_t12_thresholds.EachCheckFailsOnce.test_formula_malformed) ... ok
+test_formula_names_unknown_input (test_t12_thresholds.EachCheckFailsOnce.test_formula_names_unknown_input) ... ok
+test_formula_not_a_whole_number (test_t12_thresholds.EachCheckFailsOnce.test_formula_not_a_whole_number) ... ok
+test_heading_missing (test_t12_thresholds.EachCheckFailsOnce.test_heading_missing) ... ok
+test_input_keys (test_t12_thresholds.EachCheckFailsOnce.test_input_keys) ... ok
+test_input_value_changed (test_t12_thresholds.EachCheckFailsOnce.test_input_value_changed) ... ok
+test_input_value_not_a_whole_number (test_t12_thresholds.EachCheckFailsOnce.test_input_value_not_a_whole_number) ... ok
+test_input_without_unit (test_t12_thresholds.EachCheckFailsOnce.test_input_without_unit) ... ok
+test_no_derivation (test_t12_thresholds.EachCheckFailsOnce.test_no_derivation) ... ok
+test_no_formula_text (test_t12_thresholds.EachCheckFailsOnce.test_no_formula_text) ... ok
+test_no_ruling (test_t12_thresholds.EachCheckFailsOnce.test_no_ruling) ... ok
+test_number_not_in_quoted_text (test_t12_thresholds.EachCheckFailsOnce.test_number_not_in_quoted_text) ... ok
+test_quote_in_another_section (test_t12_thresholds.EachCheckFailsOnce.test_quote_in_another_section) ... ok
+test_quote_not_in_the_document (test_t12_thresholds.EachCheckFailsOnce.test_quote_not_in_the_document) ... ok
+test_reads_as_malformed (test_t12_thresholds.EachCheckFailsOnce.test_reads_as_malformed) ... ok
+test_reads_as_text_not_in_quote (test_t12_thresholds.EachCheckFailsOnce.test_reads_as_text_not_in_quote) ... ok
+test_rules_document_name (test_t12_thresholds.EachCheckFailsOnce.test_rules_document_name) ... ok
+test_rules_document_without_the_section (test_t12_thresholds.EachCheckFailsOnce.test_rules_document_without_the_section) ... ok
+test_rules_table_row_missing (test_t12_thresholds.EachCheckFailsOnce.test_rules_table_row_missing) ... ok
+test_rules_table_row_twice (test_t12_thresholds.EachCheckFailsOnce.test_rules_table_row_twice) ... ok
+test_rules_table_unit_differs (test_t12_thresholds.EachCheckFailsOnce.test_rules_table_unit_differs) ... ok
+test_rules_table_value_differs (test_t12_thresholds.EachCheckFailsOnce.test_rules_table_value_differs) ... ok
+test_scenario_format_line_missing (test_t12_thresholds.EachCheckFailsOnce.test_scenario_format_line_missing) ... ok
+test_scenario_line_not_printed (test_t12_thresholds.EachCheckFailsOnce.test_scenario_line_not_printed) ... ok
+test_source_missing (test_t12_thresholds.EachCheckFailsOnce.test_source_missing) ... ok
+test_the_document_changed_under_the_quote (test_t12_thresholds.EachCheckFailsOnce.test_the_document_changed_under_the_quote) ... ok
+test_threshold_added (test_t12_thresholds.EachCheckFailsOnce.test_threshold_added) ... ok
+test_threshold_keys (test_t12_thresholds.EachCheckFailsOnce.test_threshold_keys) ... ok
+test_threshold_removed (test_t12_thresholds.EachCheckFailsOnce.test_threshold_removed) ... ok
+test_threshold_rule (test_t12_thresholds.EachCheckFailsOnce.test_threshold_rule) ... ok
+test_threshold_value_changed (test_t12_thresholds.EachCheckFailsOnce.test_threshold_value_changed) ... ok
+test_threshold_without_unit (test_t12_thresholds.EachCheckFailsOnce.test_threshold_without_unit) ... ok
+test_top_level_key_missing (test_t12_thresholds.EachCheckFailsOnce.test_top_level_key_missing) ... ok
+test_a_fenced_comment_line_is_not_a_heading (test_t12_thresholds.SectionsReader.test_a_fenced_comment_line_is_not_a_heading) ... ok
+test_a_duplicate_key_is_refused (test_t12_thresholds.ThresholdsFile.test_a_duplicate_key_is_refused) ... ok
+test_the_file_is_strict_json_and_holds (test_t12_thresholds.ThresholdsFile.test_the_file_is_strict_json_and_holds) ... ok
+test_the_values_are_the_ruled_ones (test_t12_thresholds.ThresholdsFile.test_the_values_are_the_ruled_ones) ... ok
+
+----------------------------------------------------------------------
+Ran 48 tests in 1.161s
+
+OK
+exit=0

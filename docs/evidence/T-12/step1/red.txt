@@ -1,0 +1,606 @@
+# T-12 step 1 red: HEAD edc15d4aec66d1f4fb926e6a7b7ac8fe3babd913 exported, with the step's test files copied in
+# docs/checker-rules-v8.md: absent
+# checker8/thresholds.json: absent
+# (cd build/t12/step1-red/tree && env -i PATH=/usr/bin:/bin python3 -I -B -W ignore::ResourceWarning -m unittest discover -t tests/host -s tests/host -p test_t12_*.py -v)
+test_a2_passes_on_the_document (test_t12_rules_doc.A2Holds.test_a2_passes_on_the_document) ... FAIL
+test_a2_refuses_a_copy_whose_heading_lacks_its_spec_section (test_t12_rules_doc.A2Holds.test_a2_refuses_a_copy_whose_heading_lacks_its_spec_section) ... ERROR
+test_a_changed_word_in_a_kept_block_is_seen (test_t12_rules_doc.KeptText.test_a_changed_word_in_a_kept_block_is_seen) ... ERROR
+test_each_kept_block_stands_word_for_word (test_t12_rules_doc.KeptText.test_each_kept_block_stands_word_for_word) ... ERROR
+test_the_pinned_sentences_stand_in_the_copy (test_t12_rules_doc.KeptText.test_the_pinned_sentences_stand_in_the_copy) ... ERROR
+test_citation_malformed (test_t12_thresholds.EachCheckFailsOnce.test_citation_malformed) ... ERROR
+test_citation_quote_not_in_the_document (test_t12_thresholds.EachCheckFailsOnce.test_citation_quote_not_in_the_document) ... ERROR
+test_cites_no_document (test_t12_thresholds.EachCheckFailsOnce.test_cites_no_document) ... ERROR
+test_each_input_is_tied_to_its_document (test_t12_thresholds.EachCheckFailsOnce.test_each_input_is_tied_to_its_document) ... ERROR
+test_each_threshold_is_tied_to_its_formula (test_t12_thresholds.EachCheckFailsOnce.test_each_threshold_is_tied_to_its_formula) ... ERROR
+test_format_changed (test_t12_thresholds.EachCheckFailsOnce.test_format_changed) ... ERROR
+test_formula_malformed (test_t12_thresholds.EachCheckFailsOnce.test_formula_malformed) ... ERROR
+test_formula_names_unknown_input (test_t12_thresholds.EachCheckFailsOnce.test_formula_names_unknown_input) ... ERROR
+test_formula_not_a_whole_number (test_t12_thresholds.EachCheckFailsOnce.test_formula_not_a_whole_number) ... ERROR
+test_heading_missing (test_t12_thresholds.EachCheckFailsOnce.test_heading_missing) ... ERROR
+test_input_keys (test_t12_thresholds.EachCheckFailsOnce.test_input_keys) ... ERROR
+test_input_value_changed (test_t12_thresholds.EachCheckFailsOnce.test_input_value_changed) ... ERROR
+test_input_value_not_a_whole_number (test_t12_thresholds.EachCheckFailsOnce.test_input_value_not_a_whole_number) ... ERROR
+test_input_without_unit (test_t12_thresholds.EachCheckFailsOnce.test_input_without_unit) ... ERROR
+test_no_derivation (test_t12_thresholds.EachCheckFailsOnce.test_no_derivation) ... ERROR
+test_no_formula_text (test_t12_thresholds.EachCheckFailsOnce.test_no_formula_text) ... ERROR
+test_no_ruling (test_t12_thresholds.EachCheckFailsOnce.test_no_ruling) ... ERROR
+test_number_not_in_quoted_text (test_t12_thresholds.EachCheckFailsOnce.test_number_not_in_quoted_text) ... ERROR
+test_quote_in_another_section (test_t12_thresholds.EachCheckFailsOnce.test_quote_in_another_section) ... ERROR
+test_quote_not_in_the_document (test_t12_thresholds.EachCheckFailsOnce.test_quote_not_in_the_document) ... ERROR
+test_reads_as_malformed (test_t12_thresholds.EachCheckFailsOnce.test_reads_as_malformed) ... ERROR
+test_reads_as_text_not_in_quote (test_t12_thresholds.EachCheckFailsOnce.test_reads_as_text_not_in_quote) ... ERROR
+test_rules_document_name (test_t12_thresholds.EachCheckFailsOnce.test_rules_document_name) ... ERROR
+test_rules_document_without_the_section (test_t12_thresholds.EachCheckFailsOnce.test_rules_document_without_the_section) ... ERROR
+test_rules_table_row_missing (test_t12_thresholds.EachCheckFailsOnce.test_rules_table_row_missing) ... ERROR
+test_rules_table_row_twice (test_t12_thresholds.EachCheckFailsOnce.test_rules_table_row_twice) ... ERROR
+test_rules_table_unit_differs (test_t12_thresholds.EachCheckFailsOnce.test_rules_table_unit_differs) ... ERROR
+test_rules_table_value_differs (test_t12_thresholds.EachCheckFailsOnce.test_rules_table_value_differs) ... ERROR
+test_scenario_format_line_missing (test_t12_thresholds.EachCheckFailsOnce.test_scenario_format_line_missing) ... ERROR
+test_scenario_line_not_printed (test_t12_thresholds.EachCheckFailsOnce.test_scenario_line_not_printed) ... ERROR
+test_source_missing (test_t12_thresholds.EachCheckFailsOnce.test_source_missing) ... ERROR
+test_the_document_changed_under_the_quote (test_t12_thresholds.EachCheckFailsOnce.test_the_document_changed_under_the_quote) ... ERROR
+test_threshold_added (test_t12_thresholds.EachCheckFailsOnce.test_threshold_added) ... ERROR
+test_threshold_keys (test_t12_thresholds.EachCheckFailsOnce.test_threshold_keys) ... ERROR
+test_threshold_removed (test_t12_thresholds.EachCheckFailsOnce.test_threshold_removed) ... ERROR
+test_threshold_rule (test_t12_thresholds.EachCheckFailsOnce.test_threshold_rule) ... ERROR
+test_threshold_value_changed (test_t12_thresholds.EachCheckFailsOnce.test_threshold_value_changed) ... ERROR
+test_threshold_without_unit (test_t12_thresholds.EachCheckFailsOnce.test_threshold_without_unit) ... ERROR
+test_top_level_key_missing (test_t12_thresholds.EachCheckFailsOnce.test_top_level_key_missing) ... ERROR
+test_a_fenced_comment_line_is_not_a_heading (test_t12_thresholds.SectionsReader.test_a_fenced_comment_line_is_not_a_heading) ... ok
+test_a_duplicate_key_is_refused (test_t12_thresholds.ThresholdsFile.test_a_duplicate_key_is_refused) ... ok
+test_the_file_is_strict_json_and_holds (test_t12_thresholds.ThresholdsFile.test_the_file_is_strict_json_and_holds) ... ERROR
+test_the_values_are_the_ruled_ones (test_t12_thresholds.ThresholdsFile.test_the_values_are_the_ruled_ones) ... ERROR
+
+======================================================================
+ERROR: test_a2_refuses_a_copy_whose_heading_lacks_its_spec_section (test_t12_rules_doc.A2Holds.test_a2_refuses_a_copy_whose_heading_lacks_its_spec_section)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_rules_doc.py", line 98, in test_a2_refuses_a_copy_whose_heading_lacks_its_spec_section
+    text = read(V8)
+           ^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_rules_doc.py", line 63, in read
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/docs/checker-rules-v8.md'
+
+======================================================================
+ERROR: test_a_changed_word_in_a_kept_block_is_seen (test_t12_rules_doc.KeptText.test_a_changed_word_in_a_kept_block_is_seen)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_rules_doc.py", line 117, in test_a_changed_word_in_a_kept_block_is_seen
+    v8 = read(V8)
+         ^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_rules_doc.py", line 63, in read
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/docs/checker-rules-v8.md'
+
+======================================================================
+ERROR: test_each_kept_block_stands_word_for_word (test_t12_rules_doc.KeptText.test_each_kept_block_stands_word_for_word)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_rules_doc.py", line 114, in test_each_kept_block_stands_word_for_word
+    self.assertEqual(kept_problems(read(V7), read(V8)), [], "T12-KEPT: blocks not word for word")
+                                             ^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_rules_doc.py", line 63, in read
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/docs/checker-rules-v8.md'
+
+======================================================================
+ERROR: test_the_pinned_sentences_stand_in_the_copy (test_t12_rules_doc.KeptText.test_the_pinned_sentences_stand_in_the_copy)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_rules_doc.py", line 124, in test_the_pinned_sentences_stand_in_the_copy
+    v7, v8 = norm(read(V7)), norm(read(V8))
+                                  ^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_rules_doc.py", line 63, in read
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/docs/checker-rules-v8.md'
+
+======================================================================
+ERROR: test_citation_malformed (test_t12_thresholds.EachCheckFailsOnce.test_citation_malformed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 234, in setUp
+    self.t = load(read_repo(THRESHOLDS))
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 33, in read_repo
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/checker8/thresholds.json'
+
+======================================================================
+ERROR: test_citation_quote_not_in_the_document (test_t12_thresholds.EachCheckFailsOnce.test_citation_quote_not_in_the_document)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 234, in setUp
+    self.t = load(read_repo(THRESHOLDS))
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 33, in read_repo
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/checker8/thresholds.json'
+
+======================================================================
+ERROR: test_cites_no_document (test_t12_thresholds.EachCheckFailsOnce.test_cites_no_document)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 234, in setUp
+    self.t = load(read_repo(THRESHOLDS))
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 33, in read_repo
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/checker8/thresholds.json'
+
+======================================================================
+ERROR: test_each_input_is_tied_to_its_document (test_t12_thresholds.EachCheckFailsOnce.test_each_input_is_tied_to_its_document)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 234, in setUp
+    self.t = load(read_repo(THRESHOLDS))
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 33, in read_repo
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/checker8/thresholds.json'
+
+======================================================================
+ERROR: test_each_threshold_is_tied_to_its_formula (test_t12_thresholds.EachCheckFailsOnce.test_each_threshold_is_tied_to_its_formula)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 234, in setUp
+    self.t = load(read_repo(THRESHOLDS))
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 33, in read_repo
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/checker8/thresholds.json'
+
+======================================================================
+ERROR: test_format_changed (test_t12_thresholds.EachCheckFailsOnce.test_format_changed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 234, in setUp
+    self.t = load(read_repo(THRESHOLDS))
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 33, in read_repo
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/checker8/thresholds.json'
+
+======================================================================
+ERROR: test_formula_malformed (test_t12_thresholds.EachCheckFailsOnce.test_formula_malformed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 234, in setUp
+    self.t = load(read_repo(THRESHOLDS))
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 33, in read_repo
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/checker8/thresholds.json'
+
+======================================================================
+ERROR: test_formula_names_unknown_input (test_t12_thresholds.EachCheckFailsOnce.test_formula_names_unknown_input)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 234, in setUp
+    self.t = load(read_repo(THRESHOLDS))
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 33, in read_repo
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/checker8/thresholds.json'
+
+======================================================================
+ERROR: test_formula_not_a_whole_number (test_t12_thresholds.EachCheckFailsOnce.test_formula_not_a_whole_number)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 234, in setUp
+    self.t = load(read_repo(THRESHOLDS))
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 33, in read_repo
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/checker8/thresholds.json'
+
+======================================================================
+ERROR: test_heading_missing (test_t12_thresholds.EachCheckFailsOnce.test_heading_missing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 234, in setUp
+    self.t = load(read_repo(THRESHOLDS))
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 33, in read_repo
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/checker8/thresholds.json'
+
+======================================================================
+ERROR: test_input_keys (test_t12_thresholds.EachCheckFailsOnce.test_input_keys)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 234, in setUp
+    self.t = load(read_repo(THRESHOLDS))
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 33, in read_repo
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/checker8/thresholds.json'
+
+======================================================================
+ERROR: test_input_value_changed (test_t12_thresholds.EachCheckFailsOnce.test_input_value_changed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 234, in setUp
+    self.t = load(read_repo(THRESHOLDS))
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 33, in read_repo
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/checker8/thresholds.json'
+
+======================================================================
+ERROR: test_input_value_not_a_whole_number (test_t12_thresholds.EachCheckFailsOnce.test_input_value_not_a_whole_number)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 234, in setUp
+    self.t = load(read_repo(THRESHOLDS))
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 33, in read_repo
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/checker8/thresholds.json'
+
+======================================================================
+ERROR: test_input_without_unit (test_t12_thresholds.EachCheckFailsOnce.test_input_without_unit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 234, in setUp
+    self.t = load(read_repo(THRESHOLDS))
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 33, in read_repo
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/checker8/thresholds.json'
+
+======================================================================
+ERROR: test_no_derivation (test_t12_thresholds.EachCheckFailsOnce.test_no_derivation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 234, in setUp
+    self.t = load(read_repo(THRESHOLDS))
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 33, in read_repo
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/checker8/thresholds.json'
+
+======================================================================
+ERROR: test_no_formula_text (test_t12_thresholds.EachCheckFailsOnce.test_no_formula_text)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 234, in setUp
+    self.t = load(read_repo(THRESHOLDS))
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 33, in read_repo
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/checker8/thresholds.json'
+
+======================================================================
+ERROR: test_no_ruling (test_t12_thresholds.EachCheckFailsOnce.test_no_ruling)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 234, in setUp
+    self.t = load(read_repo(THRESHOLDS))
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 33, in read_repo
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/checker8/thresholds.json'
+
+======================================================================
+ERROR: test_number_not_in_quoted_text (test_t12_thresholds.EachCheckFailsOnce.test_number_not_in_quoted_text)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 234, in setUp
+    self.t = load(read_repo(THRESHOLDS))
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 33, in read_repo
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/checker8/thresholds.json'
+
+======================================================================
+ERROR: test_quote_in_another_section (test_t12_thresholds.EachCheckFailsOnce.test_quote_in_another_section)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 234, in setUp
+    self.t = load(read_repo(THRESHOLDS))
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 33, in read_repo
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/checker8/thresholds.json'
+
+======================================================================
+ERROR: test_quote_not_in_the_document (test_t12_thresholds.EachCheckFailsOnce.test_quote_not_in_the_document)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 234, in setUp
+    self.t = load(read_repo(THRESHOLDS))
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 33, in read_repo
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/checker8/thresholds.json'
+
+======================================================================
+ERROR: test_reads_as_malformed (test_t12_thresholds.EachCheckFailsOnce.test_reads_as_malformed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 234, in setUp
+    self.t = load(read_repo(THRESHOLDS))
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 33, in read_repo
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/checker8/thresholds.json'
+
+======================================================================
+ERROR: test_reads_as_text_not_in_quote (test_t12_thresholds.EachCheckFailsOnce.test_reads_as_text_not_in_quote)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 234, in setUp
+    self.t = load(read_repo(THRESHOLDS))
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 33, in read_repo
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/checker8/thresholds.json'
+
+======================================================================
+ERROR: test_rules_document_name (test_t12_thresholds.EachCheckFailsOnce.test_rules_document_name)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 234, in setUp
+    self.t = load(read_repo(THRESHOLDS))
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 33, in read_repo
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/checker8/thresholds.json'
+
+======================================================================
+ERROR: test_rules_document_without_the_section (test_t12_thresholds.EachCheckFailsOnce.test_rules_document_without_the_section)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 234, in setUp
+    self.t = load(read_repo(THRESHOLDS))
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 33, in read_repo
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/checker8/thresholds.json'
+
+======================================================================
+ERROR: test_rules_table_row_missing (test_t12_thresholds.EachCheckFailsOnce.test_rules_table_row_missing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 234, in setUp
+    self.t = load(read_repo(THRESHOLDS))
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 33, in read_repo
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/checker8/thresholds.json'
+
+======================================================================
+ERROR: test_rules_table_row_twice (test_t12_thresholds.EachCheckFailsOnce.test_rules_table_row_twice)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 234, in setUp
+    self.t = load(read_repo(THRESHOLDS))
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 33, in read_repo
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/checker8/thresholds.json'
+
+======================================================================
+ERROR: test_rules_table_unit_differs (test_t12_thresholds.EachCheckFailsOnce.test_rules_table_unit_differs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 234, in setUp
+    self.t = load(read_repo(THRESHOLDS))
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 33, in read_repo
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/checker8/thresholds.json'
+
+======================================================================
+ERROR: test_rules_table_value_differs (test_t12_thresholds.EachCheckFailsOnce.test_rules_table_value_differs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 234, in setUp
+    self.t = load(read_repo(THRESHOLDS))
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 33, in read_repo
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/checker8/thresholds.json'
+
+======================================================================
+ERROR: test_scenario_format_line_missing (test_t12_thresholds.EachCheckFailsOnce.test_scenario_format_line_missing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 234, in setUp
+    self.t = load(read_repo(THRESHOLDS))
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 33, in read_repo
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/checker8/thresholds.json'
+
+======================================================================
+ERROR: test_scenario_line_not_printed (test_t12_thresholds.EachCheckFailsOnce.test_scenario_line_not_printed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 234, in setUp
+    self.t = load(read_repo(THRESHOLDS))
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 33, in read_repo
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/checker8/thresholds.json'
+
+======================================================================
+ERROR: test_source_missing (test_t12_thresholds.EachCheckFailsOnce.test_source_missing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 234, in setUp
+    self.t = load(read_repo(THRESHOLDS))
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 33, in read_repo
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/checker8/thresholds.json'
+
+======================================================================
+ERROR: test_the_document_changed_under_the_quote (test_t12_thresholds.EachCheckFailsOnce.test_the_document_changed_under_the_quote)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 234, in setUp
+    self.t = load(read_repo(THRESHOLDS))
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 33, in read_repo
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/checker8/thresholds.json'
+
+======================================================================
+ERROR: test_threshold_added (test_t12_thresholds.EachCheckFailsOnce.test_threshold_added)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 234, in setUp
+    self.t = load(read_repo(THRESHOLDS))
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 33, in read_repo
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/checker8/thresholds.json'
+
+======================================================================
+ERROR: test_threshold_keys (test_t12_thresholds.EachCheckFailsOnce.test_threshold_keys)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 234, in setUp
+    self.t = load(read_repo(THRESHOLDS))
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 33, in read_repo
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/checker8/thresholds.json'
+
+======================================================================
+ERROR: test_threshold_removed (test_t12_thresholds.EachCheckFailsOnce.test_threshold_removed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 234, in setUp
+    self.t = load(read_repo(THRESHOLDS))
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 33, in read_repo
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/checker8/thresholds.json'
+
+======================================================================
+ERROR: test_threshold_rule (test_t12_thresholds.EachCheckFailsOnce.test_threshold_rule)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 234, in setUp
+    self.t = load(read_repo(THRESHOLDS))
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 33, in read_repo
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/checker8/thresholds.json'
+
+======================================================================
+ERROR: test_threshold_value_changed (test_t12_thresholds.EachCheckFailsOnce.test_threshold_value_changed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 234, in setUp
+    self.t = load(read_repo(THRESHOLDS))
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 33, in read_repo
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/checker8/thresholds.json'
+
+======================================================================
+ERROR: test_threshold_without_unit (test_t12_thresholds.EachCheckFailsOnce.test_threshold_without_unit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 234, in setUp
+    self.t = load(read_repo(THRESHOLDS))
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 33, in read_repo
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/checker8/thresholds.json'
+
+======================================================================
+ERROR: test_top_level_key_missing (test_t12_thresholds.EachCheckFailsOnce.test_top_level_key_missing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 234, in setUp
+    self.t = load(read_repo(THRESHOLDS))
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 33, in read_repo
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/checker8/thresholds.json'
+
+======================================================================
+ERROR: test_the_file_is_strict_json_and_holds (test_t12_thresholds.ThresholdsFile.test_the_file_is_strict_json_and_holds)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 212, in test_the_file_is_strict_json_and_holds
+    t = load(read_repo(THRESHOLDS))
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 33, in read_repo
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/checker8/thresholds.json'
+
+======================================================================
+ERROR: test_the_values_are_the_ruled_ones (test_t12_thresholds.ThresholdsFile.test_the_values_are_the_ruled_ones)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 218, in test_the_values_are_the_ruled_ones
+    t = load(read_repo(THRESHOLDS))
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_thresholds.py", line 33, in read_repo
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step1-red/tree/checker8/thresholds.json'
+
+======================================================================
+FAIL: test_a2_passes_on_the_document (test_t12_rules_doc.A2Holds.test_a2_passes_on_the_document)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step1-red/tree/tests/host/test_t12_rules_doc.py", line 95, in test_a2_passes_on_the_document
+    self.assertEqual((rc, last), (0, "A2=PASS"), "T12-A2: %s" % last)
+AssertionError: T12-A2: A2=FAIL (cannot read docs/checker-rules-v8.md: No such file or directory)
+
+----------------------------------------------------------------------
+Ran 48 tests in 0.021s
+
+FAILED (failures=1, errors=45)
+exit=1

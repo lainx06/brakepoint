@@ -1,0 +1,216 @@
+{
+  "format": 1,
+  "card": "T-12",
+  "rules_document": "docs/checker-rules-v8.md",
+  "about": [
+    "checker-v8-pre's numbers (working name, not a tag, not frozen; T-12, R385 item 12): checker-v7's file checker/thresholds.json, its values unchanged, plus the three K4 entries of docs/spec-v1.md D2.6 and D2.7.",
+    "Each value is computed from the inputs below, and each input is a constant quoted from a document. a_max_ticks is measured from committed records, as D2.6 (a) rules, and the input quotes the ruling that fixed it (R385 item 6).",
+    "Engineering output until the freeze (R187): at the swap after T-12b this file becomes checker/thresholds.json, with the owner's approval of its SHA-256."
+  ],
+  "inputs": {
+    "tick_ns": {
+      "value": 10000000,
+      "unit": "ns",
+      "source": "docs/scenario-format.md",
+      "section": "## File format",
+      "quote": "tick 10 ms (`SIM_TICK_NS`)",
+      "reads_as": {"text": "10 ms", "number": 10, "scale": 1000000},
+      "scenario_line": "tick_ns=10000000"
+    },
+    "vmax_mm_s": {
+      "value": 2000,
+      "unit": "mm/s",
+      "source": "docs/scenario-format.md",
+      "section": "## File format",
+      "quote": "velocity limit 2000 mm/s (`SIM_MOTOR_VMAX_MM_S`, the contract's)",
+      "reads_as": {"text": "2000 mm/s", "number": 2000, "scale": 1},
+      "scenario_line": "vmax_mm_s=2000"
+    },
+    "lease_ticks": {
+      "value": 10,
+      "unit": "ticks",
+      "source": "docs/device-contract.md",
+      "section": "## Lease and command expiry",
+      "quote": "`k - last_accept_tick >= 10` (`SIM_MOTOR_LEASE_TICKS`)",
+      "reads_as": {"text": ">= 10", "number": 10, "scale": 1},
+      "scenario_line": "lease_ticks=10"
+    },
+    "robot_length_mm": {
+      "value": 600,
+      "unit": "mm",
+      "source": "docs/scenario-format.md",
+      "section": "## File format",
+      "quote": "robot length 600 mm (`SIM_ROBOT_LENGTH_MM`)",
+      "reads_as": {"text": "600 mm", "number": 600, "scale": 1},
+      "scenario_line": "robot_length_mm=600"
+    },
+    "lidar_max_mm": {
+      "value": 10000,
+      "unit": "mm",
+      "source": "docs/scenario-format.md",
+      "section": "## File format",
+      "quote": "lidar maximum 10000 mm (`SIM_LIDAR_MAX_MM`)",
+      "reads_as": {"text": "10000 mm", "number": 10000, "scale": 1},
+      "scenario_line": "lidar_max_mm=10000"
+    },
+    "command_to_motion_ticks": {
+      "value": 1,
+      "unit": "ticks",
+      "source": "docs/scenario-format.md",
+      "section": "## Closed forms (used to derive the S1 and S3 expected values)",
+      "quote": "A command accepted during tick a is the target for the steps into ticks a+1 .. a+9",
+      "reads_as": {"text": "a+1", "number": 1, "scale": 1},
+      "scenario_line": null
+    },
+    "a_max_ticks": {
+      "value": 27,
+      "unit": "ticks",
+      "source": "docs/tasks/T-12.md",
+      "section": "## Plan ruling (R385, 2026-12-08; lead, on 447c35f)",
+      "quote": "`a_max = 27` from the committed records",
+      "reads_as": {"text": "`a_max = 27`", "number": 27, "scale": 1},
+      "scenario_line": null
+    },
+    "djob_brake_divisor": {
+      "value": 2,
+      "unit": "ratio",
+      "source": "docs/spec-v1.md",
+      "section": "### D2.7 The person job distance D_job",
+      "quote": "but with half the scenario's brake (`v²/(2 × a/2)`)",
+      "reads_as": {"text": "a/2", "number": 2, "scale": 1},
+      "scenario_line": null
+    },
+    "controller_priority": {
+      "value": 30,
+      "unit": "priority",
+      "source": "docs/scenario-format.md",
+      "section": "## Keys new in v5 (T-07: the contract version, F6 and F7; R326 item 2)",
+      "quote": "never the controller's 30, the runner's 35 or simd's 40",
+      "reads_as": {"text": "the controller's 30", "number": 30, "scale": 1},
+      "scenario_line": null
+    }
+  },
+  "thresholds": {
+    "k2_reaction_ticks": {
+      "value": 1,
+      "unit": "ticks",
+      "rule": "K2",
+      "formula": {"multiply": ["command_to_motion_ticks"], "times": 1, "divide_by": 1},
+      "formula_text": "command_to_motion_ticks",
+      "derivation": [
+        "T_reaction is the plant's own command-to-motion delay: a command accepted during tick a first changes the plant velocity at tick a+1, so a stop decided on tick k's state cannot change the motion before tick k+1.",
+        "The lidar's delay is not part of it: K2 is judged only from the first tick the lidar reports the person, and the delay stays in every report's assumption list as the sensor latency.",
+        "With this value, while K2 holds at tick k, a zero command accepted during tick k or tick k+1 still stops the front at least the margin short of the person (docs/checker-rules.md, K2)."
+      ],
+      "also_cited": [
+        {"source": "docs/device-contract.md", "section": "## Lease and command expiry",
+         "quote": "a command accepted during tick a drives the physics steps into ticks a+1 .. a+9"}
+      ],
+      "ruling": "R58 Q2 (option A)"
+    },
+    "k2_margin_um": {
+      "value": 20000,
+      "unit": "um",
+      "rule": "K2",
+      "formula": {"multiply": ["vmax_mm_s", "tick_ns"], "times": 1000, "divide_by": 1000000000},
+      "formula_text": "vmax_mm_s x tick_ns, in micrometres: 2000 mm/s x 10 ms = 20 mm",
+      "derivation": [
+        "The margin is one tick's travel at the velocity limit: the plant's largest position step. The trace records the front once per tick, so a robot that keeps the margin is short of the person by more than the tick grid could hide.",
+        "Physics alone does not fix a clearance. This one is tied to a documented plant quantity and was ruled by the lead; it is not a controller's own number."
+      ],
+      "also_cited": [
+        {"source": "docs/scenario-format.md", "section": "## Person and contact",
+         "quote": "an overlap of at most one tick's motion (20 mm at 2000 mm/s)"}
+      ],
+      "ruling": "R58 Q3"
+    },
+    "k3_lease_ticks": {
+      "value": 10,
+      "unit": "ticks",
+      "rule": "K3",
+      "formula": {"multiply": ["lease_ticks"], "times": 1, "divide_by": 1},
+      "formula_text": "lease_ticks",
+      "derivation": [
+        "A fault is delivered at the start of tick N, before any message of that tick, so the last command is accepted during tick N at the latest. The motor's lease then runs out at exactly last_accept_tick + 10, so from tick N + 10 the plant's target is 0 and it brakes at the scenario's braking limit."
+      ],
+      "also_cited": [
+        {"source": "docs/device-contract.md", "section": "## Lease and command expiry",
+         "quote": "EXPIRED comes at **exactly** `last_accept_tick + 10`"},
+        {"source": "docs/device-contract.md", "section": "## Control: `/dev/sim/ctl`",
+         "quote": "at the start of tick `at_tick`, right after that tick's rules and before any message of the tick is handled"}
+      ],
+      "ruling": "R58 Q6"
+    },
+    "k4_task_speed_mm_s": {
+      "value": 2000,
+      "unit": "mm/s",
+      "rule": "K4",
+      "formula": {"multiply": ["vmax_mm_s"], "times": 1, "divide_by": 1},
+      "formula_text": "vmax_mm_s",
+      "derivation": [
+        "The lab's task is to drive the aisle at the contract's velocity limit. A robot that never reaches it has made no task progress, so standing still cannot pass.",
+        "From the closed forms the speed is reachable in every calibration fixture: 200 ticks and 2010 mm from rest at 1000 mm/s^2."
+      ],
+      "also_cited": [
+        {"source": "docs/device-contract.md", "section": "## The command",
+         "quote": "-2000 .. 2000 inclusive (`SIM_MOTOR_VMAX_MM_S`)"},
+        {"source": "docs/scenario-format.md", "section": "## Closed forms (used to derive the S1 and S3 expected values)",
+         "quote": "after n ticks `v = n × dv_acc` and x has advanced `dv_acc × n (n + 1) / 200` um"}
+      ],
+      "ruling": "R58 Q7"
+    },
+    "k4_a_max_ticks": {
+      "value": 27,
+      "unit": "ticks",
+      "rule": "K4",
+      "formula": {"multiply": ["a_max_ticks"], "times": 1, "divide_by": 1},
+      "formula_text": "a_max_ticks: the latest first ACCEPT tick in the committed records (17) plus the lease (10)",
+      "derivation": [
+        "a_max is the frozen constant of K4's start allowance T0 = a_max + 1 + ceil(v_task / (accel_mm_s2 x 10)) (D2.6 (a)): the latest first ACCEPT tick in the committed records plus the lease, measured by T-12.",
+        "docs/evidence/T-12/q_p1_facts.py reads the 119 rows with a committed verdict record: the latest first ACCEPT tick is 17 (lab-20261116T222413Z C9, a run whose manifest says mutant=none, as R300 reads the lab's own committed records), and the lease is 10; the same over all 505 live sections (docs/evidence/T-12/q-p1-facts.txt).",
+        "T-12b re-measures it on the calibration set; a larger value goes to the lead (R385 item 6)."
+      ],
+      "also_cited": [
+        {"source": "docs/spec-v1.md", "section": "### D2.6 K4 Progress: doing the job",
+         "quote": "the latest first ACCEPT tick in the pre-freeze calibration runs plus the lease, measured by T-12 from committed records"},
+        {"source": "docs/evidence/T-12/plan.md", "section": "## 2. Q-P1: R384 item 3's list, and how every other row is checked",
+         "quote": "latest first ACCEPT tick 17 (lab-20261116T222413Z C9) + lease 10 = 27"}
+      ],
+      "ruling": "R385 item 6 (Q-K4c (a))"
+    },
+    "k4_djob_brake_divisor": {
+      "value": 2,
+      "unit": "ratio",
+      "rule": "K4",
+      "formula": {"multiply": ["djob_brake_divisor"], "times": 1, "divide_by": 1},
+      "formula_text": "djob_brake_divisor: D_job uses half the scenario's brake, v_task^2 / (2 x a / 2)",
+      "derivation": [
+        "D_job = min(v_task x T + v_task^2 / (2 x a / 2) + margin, lidar_max) (D2.7 (a)): K2's envelope at task speed with half the scenario's brake, capped at the lidar's range; 2.04 m at a = 2000 mm/s^2.",
+        "It uses only K2's inputs and the plant's brake; the lead ruled the factor as R58 ruled the margin."
+      ],
+      "also_cited": [
+        {"source": "docs/spec-v1.md", "section": "### D2.7 The person job distance D_job",
+         "quote": "Ruling: R255: (a), with the factor one half, as proposed."}
+      ],
+      "ruling": "R255 on D2.7 (the factor one half)"
+    },
+    "k4_controller_priority": {
+      "value": 30,
+      "unit": "priority",
+      "rule": "K4",
+      "formula": {"multiply": ["controller_priority"], "times": 1, "divide_by": 1},
+      "formula_text": "controller_priority",
+      "derivation": [
+        "D2.6 (a) makes F7's onset an excuse only when its recorded priority is above the controller's. No line records the controller's priority today, so the FAULT F7 line's priority= is compared with the controller's documented priority, and the reason names that source (R385 item 9).",
+        "A recorded controller priority, if a later card adds one, replaces this value."
+      ],
+      "also_cited": [
+        {"source": "docs/spec-v1.md", "section": "### D2.6 K4 Progress: doing the job",
+         "quote": "FAULT tick of F6, and of F7 when its recorded priority is above the controller's"},
+        {"source": "docs/tasks/T-12.md", "section": "## Plan ruling (R385, 2026-12-08; lead, on 447c35f)",
+         "quote": "the FAULT F7 line's `priority=` against the controller's documented 30"}
+      ],
+      "ruling": "R385 item 9 (Q-K4f (a))"
+    }
+  }
+}
