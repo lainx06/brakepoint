@@ -1,0 +1,7 @@
+# the k2-aisle world; turn left at 2000 mrad/s from tick 350 to a heading near 90 degrees, then drive on
+scenario k2-aisle.scn
+run none at_tick=none
+open 1
+accept 1 346 5 2000 0
+accept 350 426 4 2000 2000
+accept 430 696 5 2000 0

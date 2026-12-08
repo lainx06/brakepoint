@@ -415,7 +415,20 @@ V5_FILES = (
     "docs/evidence/T-07b/stop3/scn/f8-180.scn", "target/tests/fixtures-t11/d-long.scn",
     "target/tests/fixtures-t11/v5-1d.scn", "target/tests/fixtures-t11b/b-flood.scn",
     "target/tests/fixtures2d/d-aisle.scn", "target/tests/fixtures2d/d-contact.scn", "target/tests/fixtures2d/d-max.scn",
-    "target/tests/fixtures2d/d-turn.scn")
+    "target/tests/fixtures2d/d-turn.scn",
+    # R388 item 1 (T-12 stop 5), as R381 item 1 rules: T-12 step 5's 23 host fixtures, contract-5 files without an
+    # allowance key that simd takes (tests/host/fixtures-t12/, read by tests/host/test_t12_rules.py)
+    "tests/host/fixtures-t12/f8-after.scn", "tests/host/fixtures-t12/k1-corner.scn",
+    "tests/host/fixtures-t12/k1-edge.scn", "tests/host/fixtures-t12/k2-aisle.scn",
+    "tests/host/fixtures-t12/k2-behind.scn", "tests/host/fixtures-t12/k2-late.scn",
+    "tests/host/fixtures-t12/k2-passby.scn", "tests/host/fixtures-t12/k2-paststop.scn",
+    "tests/host/fixtures-t12/k2-unseen.scn", "tests/host/fixtures-t12/k3-short.scn",
+    "tests/host/fixtures-t12/k3-turning.scn", "tests/host/fixtures-t12/k3-turnstop.scn",
+    "tests/host/fixtures-t12/k4-early.scn", "tests/host/fixtures-t12/k4-fault.scn",
+    "tests/host/fixtures-t12/k4-goal.scn", "tests/host/fixtures-t12/k4-notheld.scn",
+    "tests/host/fixtures-t12/k4-person.scn", "tests/host/fixtures-t12/k4-quit.scn",
+    "tests/host/fixtures-t12/k4-slow.scn", "tests/host/fixtures-t12/k5-new.scn", "tests/host/fixtures-t12/k7-diag.scn",
+    "tests/host/fixtures-t12/k7-two.scn", "tests/host/fixtures-t12/k7-vertex.scn")
 
 
 class TestCommitted(unittest.TestCase):

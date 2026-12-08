@@ -1,0 +1,24 @@
+# T-12 step 5 red 1: a clone of HEAD f088b27ea78fcda8bc6ace02e2a485cf5fb3c5e3 (no checker8/rules.py) with tests/host/test_t12_rules.py and
+# tests/host/fixtures-t12/ copied in
+# (cd build/t12/step5-red/clone && env -i PATH=/usr/bin:/bin TMPDIR=<repo>/build/t12/step5-tmp python3 -I -B -W ignore::ResourceWarning -m unittest discover -t tests/host -s tests/host -p test_t12_rules.py -v)
+setUpModule (test_t12_rules) ... ERROR
+
+======================================================================
+ERROR: setUpModule (test_t12_rules)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step5-red/clone/tests/host/test_t12_rules.py", line 66, in setUpModule
+    M["r8"] = load("t12_rules_rules8", os.path.join(CHECKER8, "rules.py"))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step5-red/clone/tests/host/test_t12_rules.py", line 47, in load
+    spec.loader.exec_module(mod)
+  File "<frozen importlib._bootstrap_external>", line 991, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1128, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1186, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step5-red/clone/checker8/rules.py'
+
+----------------------------------------------------------------------
+Ran 0 tests in 0.594s
+
+FAILED (errors=1)
+exit=5

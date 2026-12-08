@@ -1,0 +1,7 @@
+# drive at 2000 mm/s, then 1500 mm/s; F2 at tick 500
+scenario k4-notheld.scn
+run F2 at_tick=500
+open 1
+accept 1 296 5 2000 0
+accept 300 496 5 1500 0
+fault 500 F2 1

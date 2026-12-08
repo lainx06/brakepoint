@@ -1,0 +1,6 @@
+# drive at 2000 mm/s; F8 at tick 400
+scenario f8-after.scn
+run none at_tick=none
+open 1
+accept 1 396 5 2000 0
+fault 400 F8 1

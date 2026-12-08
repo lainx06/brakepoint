@@ -1,0 +1,17 @@
+# T-12 step 5 green: the working tree at HEAD f088b27ea78fcda8bc6ace02e2a485cf5fb3c5e3 with step 5's files
+# env -i PATH=/usr/bin:/bin TMPDIR=<repo>/build/t12/step5-tmp python3 -I -B -W ignore::ResourceWarning -m unittest discover -t tests/host -s tests/host -p test_t12_rules.py -v
+test_person_clearance (test_t12_rules.Clearance.test_person_clearance) ... ok
+test_polygon_clearance (test_t12_rules.Clearance.test_polygon_clearance) ... ok
+test_every_fixture_is_listed (test_t12_rules.Fixtures.test_every_fixture_is_listed) ... ok
+test_every_fixture_passes_the_row_gate (test_t12_rules.Fixtures.test_every_fixture_passes_the_row_gate) ... ok
+test_expected (test_t12_rules.Fixtures.test_expected) ... ok
+test_no_margin_without_a_verdict (test_t12_rules.Margins.test_no_margin_without_a_verdict) ... ok
+test_v7_results_on_1d_rows (test_t12_rules.OneD.test_v7_results_on_1d_rows) ... ok
+test_on_seeded_turning_cases (test_t12_rules.Sweep.test_on_seeded_turning_cases) ... ok
+test_on_the_k2_fixtures (test_t12_rules.Sweep.test_on_the_k2_fixtures) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 24.522s
+
+OK
+exit=0

@@ -1,0 +1,19 @@
+number: 110
+date: 2026-12-08
+Card T-12 (docs/tasks/T-12.md, with R384, R385, R386 and the stop-5 ruling R388). Builder: Opus 5.5 / xhigh. If this
+session is the one that stopped at stop 5, continue it; otherwise a fresh session (compgen check first). HEAD is the
+owner's commit of R388 on plant-2d. After a compaction, re-read this NEXT's copy, the card's rulings and the resume note
+before the next step (R339). R317 item 3: copy this NEXT verbatim into docs/evidence/T-12/next-110.txt in your next
+commit.
+1. Check `git branch --show-current` prints plant-2d, master is 2ac2596 and HEAD is the owner's R388 commit. Read R388.
+2. Step 5 from `build/t12/step5-held/` (each file checked against `stop-5/step5-files.sha256`), with R388 item 1's
+   change to `V5_FILES`; the stop's failing suite is the red; stage by path, record `index_matches_tree=YES`, run the
+   suite (`make host-test` and `make hero-test` exit 0); commit by explicit path.
+3. Then steps 6-8 as R385 rules them (step 7 names its six `a-f<i>.scn` in `V5_FILES` in its own commit, R388 item 1),
+   one commit per numbered step, each red then green from a clean build, the suite before every commit, every child
+   process with a scratch TMPDIR under build/. At step 8, hand off `docs/evidence/T-12/report.md` as the close report.
+4. If any result differs from the plan or a ruling, commit what is done, write the facts to
+   docs/evidence/T-12/stop-<step>.md, hand it off and stop. Before adding a committed file of a kind a test lists,
+   search the tests for that kind's lists (R388 item 2).
+If the context nears full or the 23:40 warning comes, stop at the next committed point and hand off the last committed
+file (R218, R336).

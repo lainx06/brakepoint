@@ -1,0 +1,6 @@
+# drive to 2000 mm/s, then stop
+scenario k4-quit.scn
+run none at_tick=none
+open 1
+accept 1 196 5 2000 0
+accept 201 696 5 0 0

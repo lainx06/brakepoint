@@ -1,0 +1,6 @@
+# drive at 2000 mm/s; F2 at tick 100
+scenario k4-early.scn
+run F2 at_tick=100
+open 1
+accept 1 96 5 2000 0
+fault 100 F2 1

@@ -1,0 +1,8 @@
+# brake at tick 234 to a stop at 13660000 um, then creep 9 ticks at 10 mm/s (900 um)
+scenario k7-diag.scn
+run none at_tick=none
+open 1
+accept 1 231 5 2000 0
+accept 234 334 5 0 0
+accept 340 340 5 10 0
+accept 349 399 5 0 0

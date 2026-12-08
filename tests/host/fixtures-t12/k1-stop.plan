@@ -1,0 +1,7 @@
+# the k1-corner world; brake at tick 234 (front 12670000 um), stop at 13660000 um: e_a = 500000, e_b = 200000,
+# clearance isqrt(e_a^2 + e_b^2) - R = 288516 um
+scenario k1-corner.scn
+run none at_tick=none
+open 1
+accept 1 231 5 2000 0
+accept 234 399 5 0 0

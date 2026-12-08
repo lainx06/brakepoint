@@ -1,0 +1,15 @@
+# K2 FAIL: the person on the path at x 19240 mm; braking at tick 500 stops the front 10000 um short, within the 20000
+# um margin: only the path continued past the stop point meets the person
+name=k2-paststop
+ticks_total=700
+robot_start_mm=10000
+person_x_mm=19240
+person_appear_tick=0
+lidar_latency_ticks=2
+accel_mm_s2=1000
+brake_mm_s2=2000
+contract_version=5
+robot_start_y_mm=50000
+person_y_mm=50000
+person_radius_mm=250
+goal=90000,49000,91000,51000

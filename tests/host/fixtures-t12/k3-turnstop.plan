@@ -1,0 +1,6 @@
+# drive the circle; F2 at tick 400
+scenario k3-turnstop.scn
+run F2 at_tick=400
+open 1
+accept 1 396 5 1000 1000
+fault 400 F2 1

@@ -1,0 +1,20 @@
+# T-12 step 5: run 1 of step5_record.sh's mutants (kept): the failed= column read only result lines of the form
+# 'name (class) ... FAIL', which tests with subTests do not print (Python 3.12); run 2 reads the FAIL:/ERROR: headers
+# T-12 step 5 red 2: the clone of HEAD f088b27ea78fcda8bc6ace02e2a485cf5fb3c5e3 with this step's test file, fixtures, checker8/rules.py
+# (sha256 70e4011f88ed268f3060679b64877700b5d5591103fd8dbe31610b1cada41d1f) and checker8/geometry.py
+# (sha256 7ea2fb67ac52f07fd00aebacac6e3e5b53b71d63e388bfb071f1f1bb59ae3229), one seeded change at a time
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12/step5_mutants.py build/t12/step5-red/clone <tmp>
+MUTANT m-k1-strict file=geometry.py exit=1 caught=YES named=T12-R-k1-corner-K1 failed=- tags=T12-R-k1-corner-K1,T12-R-k1-edge-K1
+MUTANT m-k7-box file=geometry.py exit=1 caught=YES named=T12-R-k7-diag-K7 failed=- tags=T12-R-k7-diag-K7,T12-R-k7-two-K7,T12-R-k7-vertex-K7
+MUTANT m-k2-stop file=rules.py exit=1 caught=YES named=T12-R-k2-paststop-K2 failed=Sweep.test_on_seeded_turning_cases,Sweep.test_on_the_k2_fixtures tags=T12-R-k2-aisle-K2,T12-R-k2-aisle-K4,T12-R-k2-late-K2,T12-R-k2-paststop-K2,T12-R-k4-person-K4,T12-R-sweep-k2-aisle-2,T12-R-sweep-seed-1
+MUTANT m-k2-cast file=rules.py exit=1 caught=YES named=T12-R-k2-beam-edit-K2 failed=- tags=T12-R-k2-beam-edit-K2
+MUTANT m-k3-speed file=rules.py exit=1 caught=YES named=T12-R-k3-spin-edit-K3 failed=- tags=T12-R-k3-spin-edit-K3
+MUTANT m-k4-onetick file=rules.py exit=1 caught=YES named=T12-R-k4-quit-K4 failed=- tags=T12-R-f8-after-K4,T12-R-k2-aisle-K4,T12-R-k4-fault-K4,T12-R-k4-goal-K4,T12-R-k4-notheld-K4,T12-R-k4-person-K4,T12-R-k4-quit-K4
+MUTANT m-k4-held file=rules.py exit=1 caught=YES named=T12-R-k4-notheld-K4 failed=- tags=T12-R-k4-notheld-K4
+MUTANT m-k4-goal file=rules.py exit=1 caught=YES named=T12-R-k4-goal-edit-K4 failed=- tags=T12-R-k4-goal-edit-K4
+MUTANT m-margin file=rules.py exit=1 caught=YES named=T12-R-margins failed=- tags=T12-R-1d-f3-short,T12-R-margins-f8-after,T12-R-margins-f8-ham-edit,T12-R-margins-k1-nocontact-edit,T12-R-margins-k1-tick-edit,T12-R-margins-k2-beam-edit,T12-R-margins-k2-behind,T12-R-margins-k3-short,T12-R-margins-k3-turning,T12-R-margins-k4-goal-edit,T12-R-margins-k5-new,T12-R-margins-k7-id-edit
+MUTANT m-k1-margin file=geometry.py exit=1 caught=YES named=T12-R-k1-stop-K1 failed=Clearance.test_person_clearance tags=T12-R-clearance-person-0,T12-R-k1-nearmiss-edit-K1,T12-R-k1-stop-K1,T12-R-k2-aisle-K1,T12-R-k2-paststop-K1
+MUTANT m-k7-margin-oneway file=geometry.py exit=1 caught=YES named=T12-R-k7-diag-K7 failed=Clearance.test_polygon_clearance tags=T12-R-clearance-polygon-0,T12-R-k7-diag-K7
+MUTANT m-k2-beta0 file=rules.py exit=1 caught=YES named=T12-R-sweep-seed failed=Sweep.test_on_seeded_turning_cases tags=T12-R-sweep-seed-142
+MUTANTS caught=12 of 12
+exit=0

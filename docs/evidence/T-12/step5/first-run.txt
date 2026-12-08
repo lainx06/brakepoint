@@ -1,0 +1,33 @@
+# T-12 step 5: the first run of tests/host/test_t12_rules.py on the host fixtures (2026-12-08 13:11:59 ET), after
+# EXPECTED.txt (sha256 ca0c9070ab6087e14a6f5cd47567eb67d987bcb77b10720483ead7764e3ceb2a) was written; copied from
+# that run's output. Command: (time env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -I -B -W ignore::ResourceWarning
+# -m unittest discover -t tests/host -s tests/host -p test_t12_rules.py -v); its one failure is the test's own
+# 1D plan for f0.scn (400 ticks) running past the file's end, fixed in the test before the record runs
+test_every_fixture_is_listed (test_t12_rules.Fixtures.test_every_fixture_is_listed) ... ok
+test_every_fixture_passes_the_row_gate (test_t12_rules.Fixtures.test_every_fixture_passes_the_row_gate) ... ok
+test_expected (test_t12_rules.Fixtures.test_expected) ... ok
+test_no_margin_without_a_verdict (test_t12_rules.Margins.test_no_margin_without_a_verdict) ... ok
+test_v7_results_on_1d_rows (test_t12_rules.OneD.test_v7_results_on_1d_rows) ... FAIL
+test_on_seeded_turning_cases (test_t12_rules.Sweep.test_on_seeded_turning_cases) ... ok
+test_on_the_k2_fixtures (test_t12_rules.Sweep.test_on_the_k2_fixtures) ... ok
+
+======================================================================
+FAIL: test_v7_results_on_1d_rows (test_t12_rules.OneD.test_v7_results_on_1d_rows)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_t12_rules.py", line 323, in test_v7_results_on_1d_rows
+    r = row_of(scn, section(scn, ents), run)
+                    ^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/host/test_t12_rules.py", line 94, in section
+    assert lines and lines[0] == "=== CRASHLAB BEGIN simd." + label, (scn, p.returncode, p.stderr[:200])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('<repo>/target/tests/fixtures/f0.scn', 2, 'sim_section2d_host: a number is malformed or out of range\n')
+
+----------------------------------------------------------------------
+Ran 7 tests in 23.497s
+
+FAILED (failures=1)
+
+real	0m21.275s
+user	0m21.586s
+sys	0m0.132s

@@ -1,0 +1,7 @@
+# T-12 step 5: R384 item 3's list remade from its committed input, compared with docs/evidence/T-12/v8-list.txt
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12/v8_list.py > <tmp>/v8-list.txt; cmp
+v8_list exit=0
+cmp exit=0
+2557e422fa4fbfc9c5a781dfae8f9f75fe04b466124ed5af027a3bfbac2b7be0  docs/evidence/T-12/v8-list.txt
+de805a8761b4a4844e8d94df3a20379823161b2b067c2fb7ebe7161b46b7d84d  docs/evidence/T-12/q-p1-facts.txt
+LISTED=0

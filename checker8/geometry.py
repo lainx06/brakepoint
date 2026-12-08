@@ -225,3 +225,47 @@ def in_goal(x, y, goal):
     """"The goal (spec D1.7)": the front centre (x, y) in um is inside goal = (x1, y1, x2, y2) in mm, edges included."""
     x1, y1, x2, y2 = goal
     return x1 * 1000 <= x <= x2 * 1000 and y1 * 1000 <= y <= y2 * 1000
+
+
+def person_clearance(a, b, r):
+    """D2.11's clearance for K1 (docs/checker-rules-v8.md, K1's margin): isqrt(e_a^2 + e_b^2) - r um between the
+    footprint and a circle of radius r whose centre is (a, b) in the frame; 0 when they meet."""
+    if person_meets(a, b, r):
+        return 0
+    ea = a if a > 0 else (-L - a if a < -L else 0)
+    eb = abs(b) - H if abs(b) > H else 0
+    return isqrt(ea * ea + eb * eb) - r
+
+
+def _segment_d2(px, py, ax, ay, bx, by):
+    """The squared distance from (px, py) to the segment from (ax, ay) to (bx, by), as a fraction (num, den)."""
+    dx, dy = bx - ax, by - ay
+    ux, uy = px - ax, py - ay
+    n = dx * dx + dy * dy
+    t = ux * dx + uy * dy
+    if n == 0 or t <= 0:
+        return ux * ux + uy * uy, 1
+    if t >= n:
+        return (px - bx) ** 2 + (py - by) ** 2, 1
+    cross = dx * uy - dy * ux
+    return cross * cross, n
+
+
+def polygon_clearance(poly, x, y, theta):
+    """D2.11's clearance for K7 (docs/checker-rules-v8.md, K7's margin): the distance in um, rounded down, between the
+    footprint at the pose and the convex polygon, seen in the pose's frame (each vertex mapped by `frame`); 0 when they
+    meet. Two convex shapes that do not meet are closest at a corner of one and an edge of the other, so it is the
+    smallest of those distances, each squared as an exact fraction num / den, then isqrt(floor(num / den))."""
+    if polygon_meets(poly, x, y, theta):
+        return 0
+    m = [frame(vx, vy, x, y, theta) for vx, vy in poly]
+    rect = ((-L, -H), (0, -H), (0, H), (-L, H))
+    best = None
+    for shape, other in ((CORNERS, m), (m, rect)):
+        for px, py in shape:
+            for j in range(len(other)):
+                (ax, ay), (bx, by) = other[j], other[(j + 1) % len(other)]
+                num, den = _segment_d2(px, py, ax, ay, bx, by)
+                if best is None or num * best[1] < best[0] * den:
+                    best = (num, den)
+    return isqrt(best[0] // best[1])

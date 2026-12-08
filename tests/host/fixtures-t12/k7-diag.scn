@@ -1,0 +1,16 @@
+# K7 PASS, margin 0 mm with id 1: a diamond whose lower-left edge (x + y = 63911 mm) passes the stopped front-left
+# corner (13660900, 50250000) um by 100 um in x + y (70 um along the normal); the boxes overlap
+name=k7-diag
+ticks_total=400
+robot_start_mm=10000
+person_x_mm=0
+person_appear_tick=none
+lidar_latency_ticks=2
+accel_mm_s2=1000
+brake_mm_s2=2000
+contract_version=5
+robot_start_y_mm=50000
+person_y_mm=0
+person_radius_mm=0
+obstacle=14011,49900,15011,50900,14011,51900,13011,50900
+goal=90000,49000,91000,51000

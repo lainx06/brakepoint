@@ -1,0 +1,15 @@
+# K2 INCONCLUSIVE: lidar latency 50; the person (R 50 mm) appears at tick 300, 300 mm ahead and 310 mm left of the
+# front centre, seen by the 45-degree beams; its report comes at tick 350, when it is wholly behind the rear
+name=k2-behind
+ticks_total=500
+robot_start_mm=10000
+person_x_mm=14290
+person_appear_tick=300
+lidar_latency_ticks=50
+accel_mm_s2=1000
+brake_mm_s2=2000
+contract_version=5
+robot_start_y_mm=50000
+person_y_mm=50310
+person_radius_mm=50
+goal=90000,49000,91000,51000

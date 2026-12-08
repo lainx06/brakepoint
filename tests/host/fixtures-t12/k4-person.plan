@@ -1,0 +1,6 @@
+# drive at 2000 mm/s, brake at tick 480
+scenario k4-person.scn
+run none at_tick=none
+open 1
+accept 1 476 5 2000 0
+accept 480 696 5 0 0

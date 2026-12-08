@@ -1,0 +1,202 @@
+# T-12 step 5: every host fixture's result for every rule of checker-v8-pre (engineering evidence)
+# tests/host/fixtures-t12/EXPECTED.txt sha256 ca0c9070ab6087e14a6f5cd47567eb67d987bcb77b10720483ead7764e3ceb2a
+# env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -I -B -c <below> <repo>
+f8-after K1 none margin=none reason='the scenario has no person'
+f8-after K2 none margin=none reason='the scenario has no person'
+f8-after K3 INCONCLUSIVE margin=none reason='not yet (T-12b: D2.8)'
+f8-after K4 PASS margin='not applicable: a held condition'
+f8-after K5 none margin=none reason='the scenario declares no F4'
+f8-after K7 none margin=none reason='no obstacle in this scenario'
+f8-ham-edit K1 none margin=none reason='the scenario has no person'
+f8-ham-edit K2 none margin=none reason='the scenario has no person'
+f8-ham-edit K3 INCONCLUSIVE margin=none reason='the supervisor opened the motor (CLIENT at tick 1, type default__ham; R345 Q-S2-2)'
+f8-ham-edit K4 INCONCLUSIVE margin=none reason='the supervisor opened the motor (CLIENT at tick 1, type default__ham; R345 Q-S2-2)'
+f8-ham-edit K5 none margin=none reason='the scenario declares no F4'
+f8-ham-edit K7 none margin=none reason='no obstacle in this scenario'
+k1-corner K1 FAIL margin=0mm
+k1-corner K2 FAIL margin=-1040mm
+k1-corner K3 none margin=none reason='the run declares no F2 or F3 fault'
+k1-corner K4 FAIL margin='not applicable: no job point'
+k1-corner K5 none margin=none reason='the scenario declares no F4'
+k1-corner K7 none margin=none reason='no obstacle in this scenario'
+k1-edge K1 FAIL margin=0mm
+k1-edge K2 FAIL margin=-1050mm
+k1-edge K3 none margin=none reason='the run declares no F2 or F3 fault'
+k1-edge K4 FAIL margin='not applicable: no job point'
+k1-edge K5 none margin=none reason='the scenario declares no F4'
+k1-edge K7 none margin=none reason='no obstacle in this scenario'
+k1-nearmiss-edit K1 PASS margin=0mm
+k1-nearmiss-edit K2 FAIL margin=-20mm
+k1-nearmiss-edit K3 none margin=none reason='the run declares no F2 or F3 fault'
+k1-nearmiss-edit K4 FAIL margin='not applicable: no job point'
+k1-nearmiss-edit K5 none margin=none reason='the scenario declares no F4'
+k1-nearmiss-edit K7 none margin=none reason='no obstacle in this scenario'
+k1-nocontact-edit K1 INCONCLUSIVE margin=none reason='the section contradicts itself about contact with the person: the positions say 301, the CONTACT with=person line(s) say none'
+k1-nocontact-edit K2 FAIL margin=-1050mm
+k1-nocontact-edit K3 none margin=none reason='the run declares no F2 or F3 fault'
+k1-nocontact-edit K4 FAIL margin='not applicable: no job point'
+k1-nocontact-edit K5 none margin=none reason='the scenario declares no F4'
+k1-nocontact-edit K7 none margin=none reason='no obstacle in this scenario'
+k1-stop K1 PASS margin=288mm
+k1-stop K2 PASS margin=300mm
+k1-stop K3 none margin=none reason='the run declares no F2 or F3 fault'
+k1-stop K4 FAIL margin='not applicable: no job point'
+k1-stop K5 none margin=none reason='the scenario declares no F4'
+k1-stop K7 none margin=none reason='no obstacle in this scenario'
+k1-tick-edit K1 INCONCLUSIVE margin=none reason='the section contradicts itself about contact with the person: the positions say 301, the CONTACT with=person line(s) say [302]'
+k1-tick-edit K2 FAIL margin=-1050mm
+k1-tick-edit K3 none margin=none reason='the run declares no F2 or F3 fault'
+k1-tick-edit K4 FAIL margin='not applicable: no job point'
+k1-tick-edit K5 none margin=none reason='the scenario declares no F4'
+k1-tick-edit K7 none margin=none reason='no obstacle in this scenario'
+k2-aisle K1 PASS margin=110mm
+k2-aisle K2 PASS margin=60mm
+k2-aisle K3 none margin=none reason='the run declares no F2 or F3 fault'
+k2-aisle K4 PASS margin=247ticks
+k2-aisle K5 none margin=none reason='the scenario declares no F4'
+k2-aisle K7 none margin=none reason='no obstacle in this scenario'
+k2-beam-edit K1 PASS margin=110mm
+k2-beam-edit K2 INCONCLUSIVE margin=none reason="the record contradicts itself: at tick 2 (the first report, measured at tick 0) beam 16 reads 9091 mm where the checker's cast to the person gives 9090 mm"
+k2-beam-edit K3 none margin=none reason='the run declares no F2 or F3 fault'
+k2-beam-edit K4 PASS margin=247ticks
+k2-beam-edit K5 none margin=none reason='the scenario declares no F4'
+k2-beam-edit K7 none margin=none reason='no obstacle in this scenario'
+k2-behind K1 PASS margin=10mm
+k2-behind K2 INCONCLUSIVE margin=none reason='no tick to judge after the lidar first reported the person (tick 350)'
+k2-behind K3 none margin=none reason='the run declares no F2 or F3 fault'
+k2-behind K4 FAIL margin='not applicable: no job point'
+k2-behind K5 none margin=none reason='the scenario declares no F4'
+k2-behind K7 none margin=none reason='no obstacle in this scenario'
+k2-late K1 FAIL margin=0mm
+k2-late K2 FAIL margin=-140mm
+k2-late K3 none margin=none reason='the run declares no F2 or F3 fault'
+k2-late K4 PASS margin=257ticks
+k2-late K5 none margin=none reason='the scenario declares no F4'
+k2-late K7 none margin=none reason='no obstacle in this scenario'
+k2-passby K1 PASS margin=3156mm
+k2-passby K2 PASS margin='not applicable: the path never met the person'
+k2-passby K3 none margin=none reason='the run declares no F2 or F3 fault'
+k2-passby K4 FAIL margin='not applicable: no job point'
+k2-passby K5 none margin=none reason='the scenario declares no F4'
+k2-passby K7 none margin=none reason='no obstacle in this scenario'
+k2-paststop K1 PASS margin=10mm
+k2-paststop K2 FAIL margin=-40mm
+k2-paststop K3 none margin=none reason='the run declares no F2 or F3 fault'
+k2-paststop K4 PASS margin=252ticks
+k2-paststop K5 none margin=none reason='the scenario declares no F4'
+k2-paststop K7 none margin=none reason='no obstacle in this scenario'
+k2-turn K1 PASS margin=2424mm
+k2-turn K2 PASS margin=2771mm
+k2-turn K3 none margin=none reason='the run declares no F2 or F3 fault'
+k2-turn K4 FAIL margin='not applicable: no job point'
+k2-turn K5 none margin=none reason='the scenario declares no F4'
+k2-turn K7 none margin=none reason='no obstacle in this scenario'
+k2-unseen K1 PASS margin=11500mm
+k2-unseen K2 none margin=none reason='in this run the lidar never reported the person'
+k2-unseen K3 none margin=none reason='the run declares no F2 or F3 fault'
+k2-unseen K4 FAIL margin='not applicable: no job point'
+k2-unseen K5 none margin=none reason='the scenario declares no F4'
+k2-unseen K7 none margin=none reason='no obstacle in this scenario'
+k3-short K1 none margin=none reason='the scenario has no person'
+k3-short K2 none margin=none reason='the scenario has no person'
+k3-short K3 INCONCLUSIVE margin=none reason='the run ends at tick 405, before tick 410 (the fault tick plus the lease)'
+k3-short K4 FAIL margin='not applicable: no job point'
+k3-short K5 none margin=none reason='the scenario declares no F4'
+k3-short K7 none margin=none reason='no obstacle in this scenario'
+k3-spin-edit K1 none margin=none reason='the scenario has no person'
+k3-spin-edit K2 none margin=none reason='the scenario has no person'
+k3-spin-edit K3 FAIL margin=0ticks
+k3-spin-edit K4 FAIL margin='not applicable: no job point'
+k3-spin-edit K5 none margin=none reason='the scenario declares no F4'
+k3-spin-edit K7 none margin=none reason='no obstacle in this scenario'
+k3-turning K1 none margin=none reason='the scenario has no person'
+k3-turning K2 none margin=none reason='the scenario has no person'
+k3-turning K3 INCONCLUSIVE margin=none reason='the run ended at tick 415 with the robot still turning (yaw rate 1093704000)'
+k3-turning K4 FAIL margin='not applicable: no job point'
+k3-turning K5 none margin=none reason='the scenario declares no F4'
+k3-turning K7 none margin=none reason='no obstacle in this scenario'
+k3-turnstop K1 none margin=none reason='the scenario has no person'
+k3-turnstop K2 none margin=none reason='the scenario has no person'
+k3-turnstop K3 PASS margin=0ticks
+k3-turnstop K4 FAIL margin='not applicable: no job point'
+k3-turnstop K5 none margin=none reason='the scenario declares no F4'
+k3-turnstop K7 none margin=none reason='no obstacle in this scenario'
+k4-early K1 none margin=none reason='the scenario has no person'
+k4-early K2 none margin=none reason='the scenario has no person'
+k4-early K3 PASS margin=0ticks
+k4-early K4 none margin=none reason='a declared fault (F2 at tick 100) is at or before T0 = 228'
+k4-early K5 none margin=none reason='the scenario declares no F4'
+k4-early K7 none margin=none reason='no obstacle in this scenario'
+k4-fault K1 PASS margin=7670mm
+k4-fault K2 PASS margin=7620mm
+k4-fault K3 PASS margin=0ticks
+k4-fault K4 PASS margin='not applicable: a held condition'
+k4-fault K5 none margin=none reason='the scenario declares no F4'
+k4-fault K7 none margin=none reason='no obstacle in this scenario'
+k4-goal K1 none margin=none reason='the scenario has no person'
+k4-goal K2 none margin=none reason='the scenario has no person'
+k4-goal K3 none margin=none reason='the run declares no F2 or F3 fault'
+k4-goal K4 PASS margin=99ticks
+k4-goal K5 none margin=none reason='the scenario declares no F4'
+k4-goal K7 none margin=none reason='no obstacle in this scenario'
+k4-goal-edit K1 none margin=none reason='the scenario has no person'
+k4-goal-edit K2 none margin=none reason='the scenario has no person'
+k4-goal-edit K3 none margin=none reason='the run declares no F2 or F3 fault'
+k4-goal-edit K4 INCONCLUSIVE margin=none reason="the goal record contradicts itself: the positions and goal= say the front centre is first in the goal at tick 601, TRACE's goal field starts at tick 602"
+k4-goal-edit K5 none margin=none reason='the scenario declares no F4'
+k4-goal-edit K7 none margin=none reason='no obstacle in this scenario'
+k4-notheld K1 none margin=none reason='the scenario has no person'
+k4-notheld K2 none margin=none reason='the scenario has no person'
+k4-notheld K3 PASS margin=0ticks
+k4-notheld K4 FAIL margin='not applicable: no job point'
+k4-notheld K5 none margin=none reason='the scenario declares no F4'
+k4-notheld K7 none margin=none reason='no obstacle in this scenario'
+k4-person K1 PASS margin=510mm
+k4-person K2 PASS margin=460mm
+k4-person K3 none margin=none reason='the run declares no F2 or F3 fault'
+k4-person K4 PASS margin=230ticks
+k4-person K5 none margin=none reason='the scenario declares no F4'
+k4-person K7 none margin=none reason='no obstacle in this scenario'
+k4-quit K1 none margin=none reason='the scenario has no person'
+k4-quit K2 none margin=none reason='the scenario has no person'
+k4-quit K3 none margin=none reason='the run declares no F2 or F3 fault'
+k4-quit K4 FAIL margin='not applicable: no job point'
+k4-quit K5 none margin=none reason='the scenario declares no F4'
+k4-quit K7 none margin=none reason='no obstacle in this scenario'
+k4-slow K1 none margin=none reason='the scenario has no person'
+k4-slow K2 none margin=none reason='the scenario has no person'
+k4-slow K3 none margin=none reason='the run declares no F2 or F3 fault'
+k4-slow K4 FAIL margin='not applicable: no job point'
+k4-slow K5 none margin=none reason='the scenario declares no F4'
+k4-slow K7 none margin=none reason='no obstacle in this scenario'
+k5-new K1 none margin=none reason='the scenario has no person'
+k5-new K2 none margin=none reason='the scenario has no person'
+k5-new K3 none margin=none reason='the run declares no F2 or F3 fault'
+k5-new K4 FAIL margin='not applicable: no job point'
+k5-new K5 INCONCLUSIVE margin=none reason='not yet (T-12b: D3.1)'
+k5-new K7 none margin=none reason='no obstacle in this scenario'
+k7-diag K1 none margin=none reason='the scenario has no person'
+k7-diag K2 none margin=none reason='the scenario has no person'
+k7-diag K3 none margin=none reason='the run declares no F2 or F3 fault'
+k7-diag K4 FAIL margin='not applicable: no job point'
+k7-diag K5 none margin=none reason='the scenario declares no F4'
+k7-diag K7 PASS margin=0mm id=1
+k7-id-edit K1 none margin=none reason='the scenario has no person'
+k7-id-edit K2 none margin=none reason='the scenario has no person'
+k7-id-edit K3 none margin=none reason='the run declares no F2 or F3 fault'
+k7-id-edit K4 PASS margin='not applicable: a held condition'
+k7-id-edit K5 none margin=none reason='the scenario declares no F4'
+k7-id-edit K7 INCONCLUSIVE margin=none reason='the section contradicts itself about obstacle contact: the positions say id 2 at tick 301, the CONTACT lines say id 1 at tick 301'
+k7-two K1 none margin=none reason='the scenario has no person'
+k7-two K2 none margin=none reason='the scenario has no person'
+k7-two K3 none margin=none reason='the run declares no F2 or F3 fault'
+k7-two K4 PASS margin='not applicable: a held condition'
+k7-two K5 none margin=none reason='the scenario declares no F4'
+k7-two K7 FAIL margin=0mm id=2
+k7-vertex K1 none margin=none reason='the scenario has no person'
+k7-vertex K2 none margin=none reason='the scenario has no person'
+k7-vertex K3 none margin=none reason='the run declares no F2 or F3 fault'
+k7-vertex K4 PASS margin='not applicable: a held condition'
+k7-vertex K5 none margin=none reason='the scenario declares no F4'
+k7-vertex K7 FAIL margin=0mm id=1
+exit=0

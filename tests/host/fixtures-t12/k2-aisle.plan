@@ -1,0 +1,6 @@
+# drive at 2000 mm/s, brake at tick 500
+scenario k2-aisle.scn
+run none at_tick=none
+open 1
+accept 1 496 5 2000 0
+accept 500 696 5 0 0

@@ -1,0 +1,7 @@
+# T-12 step 5: a replayed 2D section in a made-up live run (why the fixtures use sim_section2d_host)
+# env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -I -B docs/evidence/T-12/step5_replay_fact.py
+sim_replay2d target/tests/fixtures2d/d-turn.scn target/tests/fixtures2d/d-turn.accept - R: rc=0, 1968 lines
+SCENARIO line: mode=replay
+REPLAY line kept: the row gate refused: simd.R: the LAUNCH line is not once, right after SCENARIO
+REPLAY line removed: the row gate refused: simd.R is not a live run (mode=replay)
+exit=0

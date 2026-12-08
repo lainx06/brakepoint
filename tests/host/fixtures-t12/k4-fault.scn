@@ -1,0 +1,14 @@
+# K4 PASS case 3: the person 35 m along the path is first reported at tick 841; F2 at tick 900
+name=k4-fault
+ticks_total=1100
+robot_start_mm=10000
+person_x_mm=35000
+person_appear_tick=0
+lidar_latency_ticks=2
+accel_mm_s2=1000
+brake_mm_s2=2000
+contract_version=5
+robot_start_y_mm=50000
+person_y_mm=50000
+person_radius_mm=250
+goal=90000,49000,91000,51000

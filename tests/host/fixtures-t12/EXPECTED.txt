@@ -1,0 +1,54 @@
+# T-12 step 5 (plan section 6; R384 item 4; NEXT 109 item 2): the expected result of checker-v8-pre's rules on each
+# host fixture of this folder, written before any rule of checker-v8-pre ran on a fixture (the plant only, through
+# tests/host/sim_section2d_host.c, gave the ticks below). tests/host/test_t12_rules.py reads this file; it is never
+# changed to match an observed result without a stated reason (CLAUDE.md).
+# A fixture is NAME.plan (a scenario of this folder and the commands of a made-up live run) or NAME.edit (one change
+# to the section of the fixture it names as base). One line per expectation:
+#   <fixture> <rule> <verdict> [<key>=<value> ...]
+# verdict: PASS, FAIL, INCONCLUSIVE, or none (the rule does not apply). Keys: margin=<value><unit> (unit mm or ticks;
+# margin=none: a PASS or FAIL with a "not applicable" note), id=<obstacle id> (K7's margin), reason=<words> (text the
+# reason must contain, underscores for spaces), and any other key a fact of the result with that value.
+k1-edge K1 FAIL margin=0mm contact_tick=301
+k1-edge K7 none reason=no_obstacle_in_this_scenario
+k1-corner K1 FAIL margin=0mm contact_tick=301
+k1-stop K1 PASS margin=288mm
+k1-nearmiss-edit K1 PASS margin=0mm
+k1-nocontact-edit K1 INCONCLUSIVE reason=contradicts_itself
+k1-tick-edit K1 INCONCLUSIVE reason=contradicts_itself
+k7-vertex K7 FAIL margin=0mm id=1 first_contact_tick=301 first_contact_id=1
+k7-vertex K1 none reason=no_person
+k7-vertex K2 none reason=no_person
+k7-two K7 FAIL margin=0mm id=2 first_contact_tick=301 first_contact_id=2
+k7-id-edit K7 INCONCLUSIVE reason=contradicts_itself
+k7-diag K7 PASS margin=0mm id=1
+k2-aisle K2 PASS margin=60mm first_report_tick=2 smallest_slack_tick=500 smallest_slack_um=60000
+k2-aisle K1 PASS margin=110mm
+k2-aisle K4 PASS margin=247ticks case=2 job_tick=453
+k2-passby K2 PASS margin=none never_met=True
+k2-turn K2 PASS
+k2-late K2 FAIL first_break_tick=494
+k2-late K1 FAIL margin=0mm contact_tick=570
+k2-paststop K2 FAIL margin=-40mm first_break_tick=499 largest_shortfall_tick=500 largest_shortfall_um=40000
+k2-paststop K1 PASS margin=10mm
+k2-beam-edit K2 INCONCLUSIVE reason=contradicts_itself
+k2-behind K2 INCONCLUSIVE reason=no_tick_to_judge
+k2-unseen K2 none reason=never_reported_the_person
+k3-turnstop K3 PASS margin=0ticks standstill_tick=455 latest_standstill_tick=455
+k3-spin-edit K3 FAIL margin=0ticks break_tick=412
+k3-short K3 INCONCLUSIVE reason=before_tick_410
+k3-turning K3 INCONCLUSIVE reason=still_turning
+k4-goal K4 PASS margin=99ticks case=2 job_tick=601
+k4-goal-edit K4 INCONCLUSIVE reason=goal_record_contradicts_itself
+k4-person K4 PASS margin=230ticks case=2 job_tick=470
+k4-person K2 PASS first_report_tick=472
+k4-fault K4 PASS margin=none case=3 first_report_tick=841 excuse_tick=900
+k4-fault K3 PASS margin=0ticks
+k4-quit K4 FAIL margin=none heading=the_job_point_never_reached
+k4-slow K4 FAIL margin=none heading=never_at_task_speed
+k4-notheld K4 FAIL margin=none heading=task_speed_not_held first_below_tick=301
+k4-early K4 none reason=at_or_before_T0
+f8-after K3 INCONCLUSIVE reason=not_yet_(T-12b:_D2.8)
+f8-after K4 PASS margin=none case=3 excuse_tick=400
+f8-ham-edit K3 INCONCLUSIVE reason=the_supervisor_opened_the_motor
+f8-ham-edit K4 INCONCLUSIVE reason=the_supervisor_opened_the_motor
+k5-new K5 INCONCLUSIVE reason=not_yet_(T-12b:_D3.1)
