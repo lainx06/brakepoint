@@ -1,0 +1,49 @@
+# T-12 step 2 facts: env -i PATH=/usr/bin:/bin TMPDIR=build/t12/step2-tmp python3 -I -B \
+#   docs/evidence/T-12/step2_facts.py
+committed serial.log files: 134 (git ls-files 'docs/evidence/*serial.log')
+their simd sections: 1016; refused by checker-v7's parse_section: 437, by checker8's: 437
+their TEST lines' trace_sha256 and runner_section_sha256 fields: 871
+committed lab and matrix run folders: 48; rows: 477; refused by checker-v7's row gate: 82, by checker8's: 82
+committed excerpt files: 15; their simd sections by checker8's form: 2d=11 t07=63; refused by checker8: 0; read by checker-v7: 0
+refusal texts in checker8/evidence_in.py not in checker/evidence_in.py: 40
+  checker8/evidence_in.py:215 the fixture file breaks the file format (over %d bytes, a CR, or no final newline)
+  checker8/evidence_in.py:280 the fixture file has %s in a file without contract_version=5 (v5_key_in_v4_file)
+  checker8/evidence_in.py:302 the fixture file's f8_at_tick is out of range (f8_out_of_range)
+  checker8/evidence_in.py:396 %s: %s
+  checker8/evidence_in.py:404 %s: the LAUNCH line is not once, right after SCENARIO
+  checker8/evidence_in.py:407 %s: line 2 is not a plant-trace line as documented: %r
+  checker8/evidence_in.py:409 %s: a mixed section: SCENARIO %s, LAUNCH plant=%s
+  checker8/evidence_in.py:412 %s: a mixed section: a 2D section under LAUNCH contract=%s
+  checker8/evidence_in.py:751 %s: EXIT restarted_pid=overflow: the launcher's records overflowed, so the row is not tied to its records (R352 E1, R366 item 8)
+  checker8/evidence_in.py:758 %s: RUN prefix=%s on a contract-%d run whose LAUNCH prefix is %s
+  checker8/evidence_in.py:791 %s: the fixture %s declares F8, but RUN declares fault=%s (D7.2: F8 excludes F2 and F3)
+  checker8/evidence_in.py:856 %s: %s (the goal's nearest point is %d mm and %d mm from the start; v_task^2 / (2 x accel) is %s mm)
+  checker8/evidence_in.py:287 the fixture file declares %s without %s (incomplete_fault_keys)
+  checker8/evidence_in.py:299 the fixture file's f7_priority or f7_threads is out of range (f7_priority_excluded, f7_out_of_range)
+  checker8/evidence_in.py:310 the fixture file's yaw_accel_mrad_s2 is out of range (yaw_accel_out_of_range)
+  checker8/evidence_in.py:318 the fixture file is a 2D file with no goal (missing_goal)
+  checker8/evidence_in.py:321 the fixture file's goal is out of order (goal_out_of_order)
+  checker8/evidence_in.py:324 the fixture file is an allowance file with lidar_latency_ticks or log_latency_ticks (v4_key_in_v5_file)
+  checker8/evidence_in.py:327 the fixture file is an allowance file with no lidar bound (missing_lidar_age)
+  checker8/evidence_in.py:338 the fixture file has a lidar_age tick over ticks_total (lidar_age_out_of_range)
+  checker8/evidence_in.py:342 the fixture file's bounds differ with no seed (missing_seed)
+  checker8/evidence_in.py:400 %s: a mixed section: a 2D SCENARIO line in a section of a committed form (no LAUNCH line)
+  checker8/evidence_in.py:417 %s: a mixed section: a TRACE line of %d fields in a %s section
+  checker8/evidence_in.py:420 %s: a mixed section: a CONTACT line of the other form in a %s section
+  checker8/evidence_in.py:423 %s: a mixed section: an ACCEPT line of %d fields in a %s section
+  checker8/evidence_in.py:681 %s: a section of a committed form (no LAUNCH line) for a contract-5 fixture %s
+  checker8/evidence_in.py:694 %s: LAUNCH contract=%d plant=%s, but the fixture file is a contract-%d %s file
+  checker8/evidence_in.py:700 %s: the SCENARIO line is not the one the fixture file and the thresholds file give (docs/trace-format.md): at its field %d, %r where %r is expected
+  checker8/evidence_in.py:723 %s: %d CYCLE lines, not one for each of ticks 0 .. %d
+  checker8/evidence_in.py:746 %s: a RUN, SPAWN or EXIT line repeats the key %s
+  checker8/evidence_in.py:233 fixture line %d: more than %d %s lines
+  checker8/evidence_in.py:295 the fixture file's %s keys are out of range (%s_out_of_range)
+  checker8/evidence_in.py:308 the fixture file's %s is out of range
+  checker8/evidence_in.py:315 the fixture file's obstacle %d is not convex and counter-clockwise (obstacle_%s)
+  checker8/evidence_in.py:330 the fixture file has one bound of %s and %s (unpaired_bound)
+  checker8/evidence_in.py:332 the fixture file's %s is over its %s or out of range (bounds_reversed)
+  checker8/evidence_in.py:336 the fixture file repeats a %s entry (duplicate_override)
+  checker8/evidence_in.py:726 %s: %d REJECT lines, more than SUMMARY's reject_total=%s (D3.5 (a) case (3))
+  checker8/evidence_in.py:729 %s: REJECT lines in a section whose SUMMARY has no reject_total
+  checker8/evidence_in.py:734 %s: CONTACT %d with=%s: its x_um, y_um and heading are not its tick's TRACE line's
+exit=0

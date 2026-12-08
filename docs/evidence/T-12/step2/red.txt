@@ -1,0 +1,169 @@
+# T-12 step 2 red: a clone of HEAD c27dfbf15ce11ae11f304430769da76d26b44cb8 with tests/host/test_t12_readers.py copied in and today's readers
+# (checker/evidence_in.py, host/evidence.py, host/a6_check.py) loaded by stand-ins in the new readers' places
+# checker8/evidence_in.py: """T-12 step 2's red run only (docs/evidence/T-12/step2_record.sh): today's reader, checker/evidence_in.py, in
+# host/evidence8.py: """T-12 step 2's red run only (docs/evidence/T-12/step2_record.sh): today's reader, host/evidence.py, in host/
+# host/a6_forms8.py: """T-12 step 2's red run only (docs/evidence/T-12/step2_record.sh): today's reader, host/a6_check.py, in host/
+# (cd build/t12/step2-red/clone && env -i PATH=/usr/bin:/bin TMPDIR=<repo>/build/t12/step2-tmp python3 -I -B -W ignore::ResourceWarning -m unittest discover -t tests/host -s tests/host -p test_t12_readers.py -v)
+test_every_committed_lab_row_passes_the_row_gate_as_under_checker_v7 (test_t12_readers.CheckerReaderCommittedForms.test_every_committed_lab_row_passes_the_row_gate_as_under_checker_v7) ... ok
+test_every_committed_section_reads_as_checker_v7_reads_it (test_t12_readers.CheckerReaderCommittedForms.test_every_committed_section_reads_as_checker_v7_reads_it) ... ok
+test_every_new_form_section_of_the_committed_excerpts_is_read (test_t12_readers.CheckerReaderNewForms.test_every_new_form_section_of_the_committed_excerpts_is_read) ... FAIL
+test_host_made_rows_of_each_new_form_pass_the_row_gate (test_t12_readers.CheckerReaderNewForms.test_host_made_rows_of_each_new_form_pass_the_row_gate) ... FAIL
+test_the_allowance_records_are_read (test_t12_readers.CheckerReaderNewForms.test_the_allowance_records_are_read) ... FAIL
+test_a_2d_section_without_the_full_scan_is_missing_evidence (test_t12_readers.CheckerReaderRefusals.test_a_2d_section_without_the_full_scan_is_missing_evidence) ... FAIL
+test_mixed_sections_are_refused_by_name (test_t12_readers.CheckerReaderRefusals.test_mixed_sections_are_refused_by_name) ... FAIL
+test_the_row_gate_refuses_each_new_case_with_its_reason (test_t12_readers.CheckerReaderRefusals.test_the_row_gate_refuses_each_new_case_with_its_reason) ... FAIL
+test_each_v5_file_rule_refuses_with_its_word (test_t12_readers.FixtureReader.test_each_v5_file_rule_refuses_with_its_word) ... FAIL
+test_every_committed_fixture_is_read (test_t12_readers.FixtureReader.test_every_committed_fixture_is_read) ... FAIL
+test_an_edited_judged_section_is_seen_by_check_run (test_t12_readers.LabParser.test_an_edited_judged_section_is_seen_by_check_run) ... ERROR
+test_every_committed_serial_log_parses_as_under_host_evidence (test_t12_readers.LabParser.test_every_committed_serial_log_parses_as_under_host_evidence) ... ERROR
+test_f8_is_in_the_accept_log (test_t12_readers.LabParser.test_f8_is_in_the_accept_log) ... FAIL
+test_new_kinds_are_owned_by_simd_sections_and_unknown_kinds_refused (test_t12_readers.LabParser.test_new_kinds_are_owned_by_simd_sections_and_unknown_kinds_refused) ... FAIL
+test_section_form (test_t12_readers.LabParser.test_section_form) ... ERROR
+test_each_new_form_fault_is_found (test_t12_readers.RunGateForms.test_each_new_form_fault_is_found) ... FAIL
+test_every_new_form_problem_is_found_once (test_t12_readers.RunGateForms.test_every_new_form_problem_is_found_once) ... FAIL
+test_host_made_new_form_sections_pass_rules_8_and_10 (test_t12_readers.RunGateForms.test_host_made_new_form_sections_pass_rules_8_and_10) ... FAIL
+test_on_committed_forms_rules_8_and_10_are_a6s_own (test_t12_readers.RunGateForms.test_on_committed_forms_rules_8_and_10_are_a6s_own) ... ok
+test_the_gate_prints_what_a6_prints_on_the_baselines_run (test_t12_readers.RunGateForms.test_the_gate_prints_what_a6_prints_on_the_baselines_run) ... ok
+
+======================================================================
+ERROR: test_an_edited_judged_section_is_seen_by_check_run (test_t12_readers.LabParser.test_an_edited_judged_section_is_seen_by_check_run)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step2-red/clone/tests/host/test_t12_readers.py", line 485, in test_an_edited_judged_section_is_seen_by_check_run
+    probs = e8.section_hash_problems(e8.parse(edited, test_owner="lab_test"))
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 't12_readers_evidence8' has no attribute 'section_hash_problems'
+
+======================================================================
+ERROR: test_every_committed_serial_log_parses_as_under_host_evidence (test_t12_readers.LabParser.test_every_committed_serial_log_parses_as_under_host_evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step2-red/clone/tests/host/test_t12_readers.py", line 472, in test_every_committed_serial_log_parses_as_under_host_evidence
+    if (a.problems, a.corrupt) != (b.problems, b.corrupt) or e8.section_hash_problems(b):
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 't12_readers_evidence8' has no attribute 'section_hash_problems'
+
+======================================================================
+ERROR: test_section_form (test_t12_readers.LabParser.test_section_form)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step2-red/clone/tests/host/test_t12_readers.py", line 458, in test_section_form
+    got = [e8.section_form(x)[0] for x in (c, d1, d2)]
+           ^^^^^^^^^^^^^^^
+AttributeError: module 't12_readers_evidence8' has no attribute 'section_form'. Did you mean: 'section_text'?
+
+======================================================================
+FAIL: test_every_new_form_section_of_the_committed_excerpts_is_read (test_t12_readers.CheckerReaderNewForms.test_every_new_form_section_of_the_committed_excerpts_is_read)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step2-red/clone/tests/host/test_t12_readers.py", line 235, in test_every_new_form_section_of_the_committed_excerpts_is_read
+    self.assertEqual(refused, [], "T12-A3-v8-excerpts: refused")
+AssertionError: T12-A3-v8-excerpts: refused
+
+======================================================================
+FAIL: test_host_made_rows_of_each_new_form_pass_the_row_gate (test_t12_readers.CheckerReaderNewForms.test_host_made_rows_of_each_new_form_pass_the_row_gate)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step2-red/clone/tests/host/test_t12_readers.py", line 257, in test_host_made_rows_of_each_new_form_pass_the_row_gate
+    self.assertEqual(r, "ok", "T12-A3-v8-row %s: %s" % (what, row if r != "ok" else ""))
+AssertionError: T12-A3-v8-row t07 contract 4: simd.R: line 2 is not a plant-trace line as documented: 'LAUNCH prefix=/dev/sim contract=4 plant=1d'
+
+======================================================================
+FAIL: test_the_allowance_records_are_read (test_t12_readers.CheckerReaderNewForms.test_the_allowance_records_are_read)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step2-red/clone/tests/host/test_t12_readers.py", line 242, in test_the_allowance_records_are_read
+    self.assertEqual(r, "ok", "T12-A3-v8-allowance: %s" % (s if r != "ok" else ""))
+AssertionError: T12-A3-v8-allowance: simd.a-lb: the SCENARIO line does not have the documented keys in the documented order (docs/trace-format.md)
+
+======================================================================
+FAIL: test_a_2d_section_without_the_full_scan_is_missing_evidence (test_t12_readers.CheckerReaderRefusals.test_a_2d_section_without_the_full_scan_is_missing_evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step2-red/clone/tests/host/test_t12_readers.py", line 310, in test_a_2d_section_without_the_full_scan_is_missing_evidence
+    self.refused("T12-A3-v8-nofull", parse(lines), "missing evidence: a 2D section without the full scan")
+  File "<repo>/build/t12/step2-red/clone/tests/host/test_t12_readers.py", line 271, in refused
+    self.assertIn(words, got[1], "%s: %s" % (tag, got[1]))
+AssertionError: T12-A3-v8-nofull: simd.R: the SCENARIO line does not have the documented keys in the documented order (docs/trace-format.md)
+
+======================================================================
+FAIL: test_mixed_sections_are_refused_by_name (test_t12_readers.CheckerReaderRefusals.test_mixed_sections_are_refused_by_name)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step2-red/clone/tests/host/test_t12_readers.py", line 290, in test_mixed_sections_are_refused_by_name
+    self.refused("T12-A3-v8-mixed %s" % what, parse(lines), "a mixed section")
+  File "<repo>/build/t12/step2-red/clone/tests/host/test_t12_readers.py", line 271, in refused
+    self.assertIn(words, got[1], "%s: %s" % (tag, got[1]))
+AssertionError: T12-A3-v8-mixed launch 1d: simd.R: the SCENARIO line does not have the documented keys in the documented order (docs/trace-format.md)
+
+======================================================================
+FAIL: test_the_row_gate_refuses_each_new_case_with_its_reason (test_t12_readers.CheckerReaderRefusals.test_the_row_gate_refuses_each_new_case_with_its_reason)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step2-red/clone/tests/host/test_t12_readers.py", line 361, in test_the_row_gate_refuses_each_new_case_with_its_reason
+    self.refused("T12-A3-v8-gate %s" % what, got, words)
+  File "<repo>/build/t12/step2-red/clone/tests/host/test_t12_readers.py", line 271, in refused
+    self.assertIn(words, got[1], "%s: %s" % (tag, got[1]))
+AssertionError: T12-A3-v8-gate contact pose: simd.R: SCENARIO repeats the key obstacle
+
+======================================================================
+FAIL: test_each_v5_file_rule_refuses_with_its_word (test_t12_readers.FixtureReader.test_each_v5_file_rule_refuses_with_its_word)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step2-red/clone/tests/host/test_t12_readers.py", line 419, in test_each_v5_file_rule_refuses_with_its_word
+    self.assertTrue(why is not None and word in why, "T12-A3-fixture-rule %s: %r" % (what, why))
+AssertionError: T12-A3-fixture-rule v5 key in v4: 'fixture line 10: key f8_at_tick is unknown or repeated'
+
+======================================================================
+FAIL: test_every_committed_fixture_is_read (test_t12_readers.FixtureReader.test_every_committed_fixture_is_read)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step2-red/clone/tests/host/test_t12_readers.py", line 381, in test_every_committed_fixture_is_read
+    self.assertEqual(bad, [], "T12-A3-fixture-committed: %r" % bad[:3])
+AssertionError: T12-A3-fixture-committed: ['target/tests/fixtures-t11/d-long.scn: fixture line 11: key contract_version is unknown or repeated', 'target/tests/fixtures-t11/v5-1d.scn: fixture line 10: key contract_version is unknown or repeated', 'target/tests/fixtures-t11b/b-1d.scn: fixture line 10: key contract_version is unknown or repeated']
+
+======================================================================
+FAIL: test_f8_is_in_the_accept_log (test_t12_readers.LabParser.test_f8_is_in_the_accept_log)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step2-red/clone/tests/host/test_t12_readers.py", line 449, in test_f8_is_in_the_accept_log
+    self.assertEqual(M["e8"].accept_log(lines), "WRITER 1 open\nACCEPT 2 1 500\nFAULT 3 F8 signal=SIGKILL pgid=11 "
+AssertionError: T12-A3-e8-f8
+
+======================================================================
+FAIL: test_new_kinds_are_owned_by_simd_sections_and_unknown_kinds_refused (test_t12_readers.LabParser.test_new_kinds_are_owned_by_simd_sections_and_unknown_kinds_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step2-red/clone/tests/host/test_t12_readers.py", line 434, in test_new_kinds_are_owned_by_simd_sections_and_unknown_kinds_refused
+    self.assertIn("line 2: plant-trace line 'LAUNCH' outside a simd section", log.problems,
+AssertionError: T12-A3-e8-owner: []
+
+======================================================================
+FAIL: test_each_new_form_fault_is_found (test_t12_readers.RunGateForms.test_each_new_form_fault_is_found)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step2-red/clone/tests/host/test_t12_readers.py", line 541, in test_each_new_form_fault_is_found
+    self.assertTrue(any(words in p for p in got), "T12-A3-a6-fault %s: %r" % (what, got[:3]))
+AssertionError: T12-A3-a6-fault mixed: ["simd.c: 3002 line(s) that are not plant-trace lines, first 'LAUNCH prefix=/dev/sim contract=5 plant=1d'", 'simd.c: TRACE lines are not ticks 0 .. ticks_total=3000, once each, 12 fields', 'simd.c: SUMMARY does not have exactly the fields ticks trace accept writer stall log fault contact max_lateness_ns lost complete in order']
+
+======================================================================
+FAIL: test_every_new_form_problem_is_found_once (test_t12_readers.RunGateForms.test_every_new_form_problem_is_found_once)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step2-red/clone/tests/host/test_t12_readers.py", line 588, in test_every_new_form_problem_is_found_once
+    self.assertTrue(any(words in p for p in got), "T12-A3-a6-each %s: %r" % (what, got[:3]))
+AssertionError: T12-A3-a6-each launch place: ["simd.c: 3002 line(s) that are not plant-trace lines, first 'CYCLE 0 deadline_ns=1000000000 wall_ns=1000000000 done_ns=10'", 'simd.c: TRACE lines are not ticks 0 .. ticks_total=3000, once each, 12 fields', 'simd.c: SUMMARY does not have exactly the fields ticks trace accept writer stall log fault contact max_lateness_ns lost complete in order']
+
+======================================================================
+FAIL: test_host_made_new_form_sections_pass_rules_8_and_10 (test_t12_readers.RunGateForms.test_host_made_new_form_sections_pass_rules_8_and_10)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step2-red/clone/tests/host/test_t12_readers.py", line 515, in test_host_made_new_form_sections_pass_rules_8_and_10
+    self.assertEqual(self.problems(scn, lines, label), [], "T12-A3-a6-forms %s" % label)
+AssertionError: T12-A3-a6-forms a
+
+----------------------------------------------------------------------
+Ran 20 tests in 13.877s
+
+FAILED (failures=13, errors=3)
+exit=1

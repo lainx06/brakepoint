@@ -1,0 +1,43 @@
+# T-12 step 2 refusal coverage: env -i PATH=/usr/bin:/bin TMPDIR=build/t12/step2-tmp python3 -I -B \
+#   -W ignore::ResourceWarning \
+#   docs/evidence/T-12/step2_cover.py
+tests run: 20; failures: 0; errors: 0
+Refused calls in checker8/evidence_in.py: 79; reached by the tests: 46; not reached: 33
+not reached and new in checker8 (no test shows them failing): 0
+  not reached checker8/evidence_in.py:146 (checker-v7's text) the thresholds file cannot be read
+  not reached checker8/evidence_in.py:158 (checker-v7's text) threshold %s is not what its formula gives
+  not reached checker8/evidence_in.py:162 (checker-v7's text) the thresholds file is malformed
+  not reached checker8/evidence_in.py:164 (checker-v7's text) the thresholds file is malformed
+  not reached checker8/evidence_in.py:211 (checker-v7's text) the fixture file is not ASCII
+  not reached checker8/evidence_in.py:222 (checker-v7's text) fixture line %d is not key=value
+  not reached checker8/evidence_in.py:225 (checker-v7's text) fixture line %d: key %s is unknown or repeated
+  not reached checker8/evidence_in.py:229 (checker-v7's text) fixture line %d: %s has a malformed value
+  not reached checker8/evidence_in.py:243 (checker-v7's text) the fixture file has no %s
+  not reached checker8/evidence_in.py:432 (checker-v7's text) %s: the first line is not SCENARIO
+  not reached checker8/evidence_in.py:438 (checker-v7's text) %s: SCENARIO repeats the key %s
+  not reached checker8/evidence_in.py:530 (checker-v7's text) %s: line %d: DENIED lines in both forms (the T-03b form and the T-03c form, which names it
+  not reached checker8/evidence_in.py:630 (checker-v7's text) the run has no section %s
+  not reached checker8/evidence_in.py:654 (checker-v7's text) the fixture file %s cannot be read
+  not reached checker8/evidence_in.py:667 (checker-v7's text) %s is not a live run (mode=%s)
+  not reached checker8/evidence_in.py:672 (checker-v7's text) %s: SCENARIO file=%r is not a fixture name
+  not reached checker8/evidence_in.py:686 (checker-v7's text) %s: SCENARIO %s=%s, but the fixture file says %s
+  not reached checker8/evidence_in.py:689 (checker-v7's text) %s: SCENARIO %s=%s, but the thresholds file was derived with %d
+  not reached checker8/evidence_in.py:709 (checker-v7's text) %s: the TRACE lines are not ticks 0 .. %d, once each
+  not reached checker8/evidence_in.py:712 (checker-v7's text) %s has no SUMMARY line
+  not reached checker8/evidence_in.py:714 (checker-v7's text) %s is incomplete: SUMMARY complete=%s lost=%s
+  not reached checker8/evidence_in.py:720 (checker-v7's text) %s: SUMMARY's %s does not match the section's lines
+  not reached checker8/evidence_in.py:748 (checker-v7's text) %s has %d RUN and %d SPAWN lines (one of each needed)
+  not reached checker8/evidence_in.py:754 (checker-v7's text) %s: RUN names scenario %s (%s), the section ran %s (%s)
+  not reached checker8/evidence_in.py:762 (checker-v7's text) %s: RUN controller=%r is not a binary name
+  not reached checker8/evidence_in.py:765 (checker-v7's text) %s: RUN controller_sha256 is not the manifest's hash for %s
+  not reached checker8/evidence_in.py:768 (checker-v7's text) %s: RUN simd_sha256 is not the manifest's hash for simd
+  not reached checker8/evidence_in.py:772 (checker-v7's text) %s: SPAWN has no numeric controller_pid and controller_pgid
+  not reached checker8/evidence_in.py:774 (checker-v7's text) %s: SPAWN controller_pid=%d is not controller_pgid=%d (the controller leads its own group)
+  not reached checker8/evidence_in.py:784 (checker-v7's text) %s: RUN fault=%s at_tick=%s is not a declared fault
+  not reached checker8/evidence_in.py:786 (checker-v7's text) %s: RUN fault=%s at_tick=%s is not a declared fault
+  not reached checker8/evidence_in.py:788 (checker-v7's text) %s: the fixture %s declares F4 at tick %d, but RUN declares fault=%s at_tick=%s
+  not reached checker8/evidence_in.py:868 (checker-v7's text) the run folder has no readable %s
+host/a6_forms8.py: problem lines 29; reached by the tests: 29; not reached: 0
+host/evidence8.py: problem lines 4; reached by the tests: 3; not reached: 1
+  not reached host/evidence8.py:101 out.append((name, sum(1 for l in lines if l.startswith("TRACE ")), sha_text(plant_text(lines)),
+exit=0
