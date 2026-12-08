@@ -1,0 +1,17 @@
+number: 111
+date: 2026-12-08
+Card T-12 (docs/tasks/T-12.md, with R384-R386, R388 and the stop-7 ruling R389). Builder: Opus 5.5 / xhigh. If this
+session is the one that stopped at stop 7, continue it; otherwise a fresh session (compgen check first). HEAD is the
+owner's commit of R389 on plant-2d. After a compaction, re-read this NEXT's copy, the card's rulings and the resume note
+before the next step (R339). R317 item 3: copy this NEXT verbatim into docs/evidence/T-12/next-111.txt in your next
+commit.
+1. Check `git branch --show-current` prints plant-2d, master is 2ac2596 and HEAD is the owner's R389 commit. Read R389.
+2. R389 item 1: the `blocked()` fix in its own commit, red first; then A4 again with R389 item 2's red (both counts).
+3. Then the rest of step 7 (A5, A7, A8) and step 8 as R385 rules them (step 7 names its six `a-f<i>.scn` in `V5_FILES`,
+   R388), one commit per numbered step, each red then green from a clean build, the suite before every commit (staged
+   by path, `index_matches_tree=YES`), every child process with a scratch TMPDIR under build/. At step 8, hand off
+   `docs/evidence/T-12/report.md` as the close report.
+4. If any result differs from the plan or a ruling (`DIFF_V7` above 0 after the fix included), commit what is done,
+   write the facts to docs/evidence/T-12/stop-<step>.md, hand it off and stop.
+If the context nears full or the 23:40 warning comes, stop at the next committed point and hand off the last committed
+file (R218, R336).

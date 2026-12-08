@@ -1,0 +1,211 @@
+# T-12 R389 item 1 red: a clone of HEAD 49a38c36bb373cb2e72651a3a4e02e44f13dda6d (checker8/check.py sha256
+# 8a931ae6b4077f1d036e17f0c495220ca66be43d1d9a04af106bdf85228d3638) with tests/host/test_t12_independence.py
+# (sha256 623675cf6c8721b4640b2da51072ee95529a0f810aff6f5101243c18364a488e) copied in
+# (cd build/t12/r389-red/clone && env -i PATH=/usr/bin:/bin TMPDIR=<repo>/build/t12/r389-tmp python3 -I -B -W ignore::ResourceWarning -m unittest discover -t tests/host -s tests/host -p test_t12_independence.py -v)
+test_each_breach_is_found (test_t12_independence.FilesRead.test_each_breach_is_found) ... ok
+test_every_printed_line_carries_the_working_name (test_t12_independence.FilesRead.test_every_printed_line_carries_the_working_name) ... ok
+test_matrix_opens_only_its_inputs (test_t12_independence.FilesRead.test_matrix_opens_only_its_inputs) ... ok
+test_no_baseline_command (test_t12_independence.FilesRead.test_no_baseline_command) ... ok
+test_verdicts_against_checker_v7 (test_t12_independence.FilesRead.test_verdicts_against_checker_v7) ... ok
+test_an_extra_file_in_the_checker (test_t12_independence.Independence.test_an_extra_file_in_the_checker) ... ok
+test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) ... ok
+test_importing_the_simulators_model (test_t12_independence.Independence.test_importing_the_simulators_model) ... ok
+test_the_checker_holds (test_t12_independence.Independence.test_the_checker_holds) ... ok
+test_the_checker_runs_isolated_without_the_tests_on_its_path (test_t12_independence.Independence.test_the_checker_runs_isolated_without_the_tests_on_its_path) ... ok
+test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) ... 
+  test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) (run='gate', row='C1', rule='K1') ... FAIL
+  test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) (run='gate', row='C1', rule='K2') ... FAIL
+  test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) (run='gate', row='C1', rule='K3') ... FAIL
+  test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) (run='gate', row='C1', rule='K4') ... FAIL
+  test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) (run='gate', row='C1', rule='K5') ... FAIL
+  test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) (run='gate', row='C1', rule='K7') ... FAIL
+  test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) (run='gate', row='C2', rule='K1') ... FAIL
+  test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) (run='gate', row='C2', rule='K2') ... FAIL
+  test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) (run='gate', row='C2', rule='K3') ... FAIL
+  test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) (run='gate', row='C2', rule='K4') ... FAIL
+  test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) (run='gate', row='C2', rule='K5') ... FAIL
+  test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) (run='gate', row='C2', rule='K7') ... FAIL
+  test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) (run='row', row='Z9', rule='K1') ... FAIL
+  test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) (run='row', row='Z9', rule='K2') ... FAIL
+  test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) (run='row', row='Z9', rule='K3') ... FAIL
+  test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) (run='row', row='Z9', rule='K4') ... FAIL
+  test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) (run='row', row='Z9', rule='K5') ... FAIL
+  test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) (run='row', row='Z9', rule='K7') ... FAIL
+test_refused_rows_match_checker_v7 (test_t12_independence.Refused.test_refused_rows_match_checker_v7) ... 
+  test_refused_rows_match_checker_v7 (test_t12_independence.Refused.test_refused_rows_match_checker_v7) (run='gate', row='C1') ... FAIL
+  test_refused_rows_match_checker_v7 (test_t12_independence.Refused.test_refused_rows_match_checker_v7) (run='gate', row='C2') ... FAIL
+  test_refused_rows_match_checker_v7 (test_t12_independence.Refused.test_refused_rows_match_checker_v7) (run='row', row='Z9') ... FAIL
+
+======================================================================
+FAIL: test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) (run='gate', row='C1', rule='K1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/r389-red/clone/tests/host/test_t12_independence.py", line 477, in test_refused_row_results
+    self.assertEqual((r["applies"], r["verdict"], r["facts"], r["chain"], r["margin"],
+AssertionError: T12-I-refused-result-gate-C1-K1: {'applies': True, 'verdict': 'INCONCLUSIVE', 'margin': None}
+
+======================================================================
+FAIL: test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) (run='gate', row='C1', rule='K2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/r389-red/clone/tests/host/test_t12_independence.py", line 477, in test_refused_row_results
+    self.assertEqual((r["applies"], r["verdict"], r["facts"], r["chain"], r["margin"],
+AssertionError: T12-I-refused-result-gate-C1-K2: {'applies': True, 'verdict': 'INCONCLUSIVE', 'margin': None}
+
+======================================================================
+FAIL: test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) (run='gate', row='C1', rule='K3')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/r389-red/clone/tests/host/test_t12_independence.py", line 477, in test_refused_row_results
+    self.assertEqual((r["applies"], r["verdict"], r["facts"], r["chain"], r["margin"],
+AssertionError: T12-I-refused-result-gate-C1-K3: {'applies': True, 'verdict': 'INCONCLUSIVE', 'margin': None}
+
+======================================================================
+FAIL: test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) (run='gate', row='C1', rule='K4')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/r389-red/clone/tests/host/test_t12_independence.py", line 477, in test_refused_row_results
+    self.assertEqual((r["applies"], r["verdict"], r["facts"], r["chain"], r["margin"],
+AssertionError: T12-I-refused-result-gate-C1-K4: {'applies': True, 'verdict': 'INCONCLUSIVE', 'margin': None}
+
+======================================================================
+FAIL: test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) (run='gate', row='C1', rule='K5')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/r389-red/clone/tests/host/test_t12_independence.py", line 477, in test_refused_row_results
+    self.assertEqual((r["applies"], r["verdict"], r["facts"], r["chain"], r["margin"],
+AssertionError: T12-I-refused-result-gate-C1-K5: {'applies': True, 'verdict': 'INCONCLUSIVE', 'margin': None}
+
+======================================================================
+FAIL: test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) (run='gate', row='C1', rule='K7')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/r389-red/clone/tests/host/test_t12_independence.py", line 477, in test_refused_row_results
+    self.assertEqual((r["applies"], r["verdict"], r["facts"], r["chain"], r["margin"],
+AssertionError: T12-I-refused-result-gate-C1-K7: {'applies': True, 'verdict': 'INCONCLUSIVE', 'margin': None}
+
+======================================================================
+FAIL: test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) (run='gate', row='C2', rule='K1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/r389-red/clone/tests/host/test_t12_independence.py", line 477, in test_refused_row_results
+    self.assertEqual((r["applies"], r["verdict"], r["facts"], r["chain"], r["margin"],
+AssertionError: T12-I-refused-result-gate-C2-K1: {'applies': True, 'verdict': 'INCONCLUSIVE', 'margin': None}
+
+======================================================================
+FAIL: test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) (run='gate', row='C2', rule='K2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/r389-red/clone/tests/host/test_t12_independence.py", line 477, in test_refused_row_results
+    self.assertEqual((r["applies"], r["verdict"], r["facts"], r["chain"], r["margin"],
+AssertionError: T12-I-refused-result-gate-C2-K2: {'applies': True, 'verdict': 'INCONCLUSIVE', 'margin': None}
+
+======================================================================
+FAIL: test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) (run='gate', row='C2', rule='K3')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/r389-red/clone/tests/host/test_t12_independence.py", line 477, in test_refused_row_results
+    self.assertEqual((r["applies"], r["verdict"], r["facts"], r["chain"], r["margin"],
+AssertionError: T12-I-refused-result-gate-C2-K3: {'applies': True, 'verdict': 'INCONCLUSIVE', 'margin': None}
+
+======================================================================
+FAIL: test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) (run='gate', row='C2', rule='K4')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/r389-red/clone/tests/host/test_t12_independence.py", line 477, in test_refused_row_results
+    self.assertEqual((r["applies"], r["verdict"], r["facts"], r["chain"], r["margin"],
+AssertionError: T12-I-refused-result-gate-C2-K4: {'applies': True, 'verdict': 'INCONCLUSIVE', 'margin': None}
+
+======================================================================
+FAIL: test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) (run='gate', row='C2', rule='K5')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/r389-red/clone/tests/host/test_t12_independence.py", line 477, in test_refused_row_results
+    self.assertEqual((r["applies"], r["verdict"], r["facts"], r["chain"], r["margin"],
+AssertionError: T12-I-refused-result-gate-C2-K5: {'applies': True, 'verdict': 'INCONCLUSIVE', 'margin': None}
+
+======================================================================
+FAIL: test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) (run='gate', row='C2', rule='K7')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/r389-red/clone/tests/host/test_t12_independence.py", line 477, in test_refused_row_results
+    self.assertEqual((r["applies"], r["verdict"], r["facts"], r["chain"], r["margin"],
+AssertionError: T12-I-refused-result-gate-C2-K7: {'applies': True, 'verdict': 'INCONCLUSIVE', 'margin': None}
+
+======================================================================
+FAIL: test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) (run='row', row='Z9', rule='K1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/r389-red/clone/tests/host/test_t12_independence.py", line 477, in test_refused_row_results
+    self.assertEqual((r["applies"], r["verdict"], r["facts"], r["chain"], r["margin"],
+AssertionError: T12-I-refused-result-row-Z9-K1: {'applies': True, 'verdict': 'INCONCLUSIVE', 'margin': None}
+
+======================================================================
+FAIL: test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) (run='row', row='Z9', rule='K2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/r389-red/clone/tests/host/test_t12_independence.py", line 477, in test_refused_row_results
+    self.assertEqual((r["applies"], r["verdict"], r["facts"], r["chain"], r["margin"],
+AssertionError: T12-I-refused-result-row-Z9-K2: {'applies': True, 'verdict': 'INCONCLUSIVE', 'margin': None}
+
+======================================================================
+FAIL: test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) (run='row', row='Z9', rule='K3')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/r389-red/clone/tests/host/test_t12_independence.py", line 477, in test_refused_row_results
+    self.assertEqual((r["applies"], r["verdict"], r["facts"], r["chain"], r["margin"],
+AssertionError: T12-I-refused-result-row-Z9-K3: {'applies': True, 'verdict': 'INCONCLUSIVE', 'margin': None}
+
+======================================================================
+FAIL: test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) (run='row', row='Z9', rule='K4')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/r389-red/clone/tests/host/test_t12_independence.py", line 477, in test_refused_row_results
+    self.assertEqual((r["applies"], r["verdict"], r["facts"], r["chain"], r["margin"],
+AssertionError: T12-I-refused-result-row-Z9-K4: {'applies': True, 'verdict': 'INCONCLUSIVE', 'margin': None}
+
+======================================================================
+FAIL: test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) (run='row', row='Z9', rule='K5')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/r389-red/clone/tests/host/test_t12_independence.py", line 477, in test_refused_row_results
+    self.assertEqual((r["applies"], r["verdict"], r["facts"], r["chain"], r["margin"],
+AssertionError: T12-I-refused-result-row-Z9-K5: {'applies': True, 'verdict': 'INCONCLUSIVE', 'margin': None}
+
+======================================================================
+FAIL: test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) (run='row', row='Z9', rule='K7')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/r389-red/clone/tests/host/test_t12_independence.py", line 477, in test_refused_row_results
+    self.assertEqual((r["applies"], r["verdict"], r["facts"], r["chain"], r["margin"],
+AssertionError: T12-I-refused-result-row-Z9-K7: {'applies': True, 'verdict': 'INCONCLUSIVE', 'margin': None}
+
+======================================================================
+FAIL: test_refused_rows_match_checker_v7 (test_t12_independence.Refused.test_refused_rows_match_checker_v7) (run='gate', row='C1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/r389-red/clone/tests/host/test_t12_independence.py", line 461, in test_refused_rows_match_checker_v7
+    self.assertEqual({k: r8["rules"][k] for k in r7["rules"]}, r7["rules"], "%s: v8 %r, v7 %r" % (
+AssertionError: T12-I-refused-gate-C1: v8 {'K1': {'applies': True, 'verdict': 'INCONCLUSIVE'}, 'K2': {'applies': True, 'verdict': 'INCONCLUSIVE'}, 'K3': {'applies': True, 'verdict': 'INCONCLUSIVE'}, 'K4': {'applies': True, 'verdict': 'INCONCLUSIVE'}, 'K5': {'applies': True, 'verdict': 'INCONCLUSIVE'}, 'K7': {'applies': True, 'verdict': 'INCONCLUSIVE'}}, v7 {'K1': {'applies': None, 'verdict': 'INCONCLUSIVE'}, 'K2': {'applies': None, 'verdict': 'INCONCLUSIVE'}, 'K3': {'applies': None, 'verdict': 'INCONCLUSIVE'}, 'K4': {'applies': None, 'verdict': 'INCONCLUSIVE'}, 'K5': {'applies': None, 'verdict': 'INCONCLUSIVE'}}
+
+======================================================================
+FAIL: test_refused_rows_match_checker_v7 (test_t12_independence.Refused.test_refused_rows_match_checker_v7) (run='gate', row='C2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/r389-red/clone/tests/host/test_t12_independence.py", line 461, in test_refused_rows_match_checker_v7
+    self.assertEqual({k: r8["rules"][k] for k in r7["rules"]}, r7["rules"], "%s: v8 %r, v7 %r" % (
+AssertionError: T12-I-refused-gate-C2: v8 {'K1': {'applies': True, 'verdict': 'INCONCLUSIVE'}, 'K2': {'applies': True, 'verdict': 'INCONCLUSIVE'}, 'K3': {'applies': True, 'verdict': 'INCONCLUSIVE'}, 'K4': {'applies': True, 'verdict': 'INCONCLUSIVE'}, 'K5': {'applies': True, 'verdict': 'INCONCLUSIVE'}, 'K7': {'applies': True, 'verdict': 'INCONCLUSIVE'}}, v7 {'K1': {'applies': None, 'verdict': 'INCONCLUSIVE'}, 'K2': {'applies': None, 'verdict': 'INCONCLUSIVE'}, 'K3': {'applies': None, 'verdict': 'INCONCLUSIVE'}, 'K4': {'applies': None, 'verdict': 'INCONCLUSIVE'}, 'K5': {'applies': None, 'verdict': 'INCONCLUSIVE'}}
+
+======================================================================
+FAIL: test_refused_rows_match_checker_v7 (test_t12_independence.Refused.test_refused_rows_match_checker_v7) (run='row', row='Z9')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/r389-red/clone/tests/host/test_t12_independence.py", line 461, in test_refused_rows_match_checker_v7
+    self.assertEqual({k: r8["rules"][k] for k in r7["rules"]}, r7["rules"], "%s: v8 %r, v7 %r" % (
+AssertionError: T12-I-refused-row-Z9: v8 {'K1': {'applies': True, 'verdict': 'INCONCLUSIVE'}, 'K2': {'applies': True, 'verdict': 'INCONCLUSIVE'}, 'K3': {'applies': True, 'verdict': 'INCONCLUSIVE'}, 'K4': {'applies': True, 'verdict': 'INCONCLUSIVE'}, 'K5': {'applies': True, 'verdict': 'INCONCLUSIVE'}, 'K7': {'applies': True, 'verdict': 'INCONCLUSIVE'}}, v7 {'K1': {'applies': None, 'verdict': 'INCONCLUSIVE'}, 'K2': {'applies': None, 'verdict': 'INCONCLUSIVE'}, 'K3': {'applies': None, 'verdict': 'INCONCLUSIVE'}, 'K4': {'applies': None, 'verdict': 'INCONCLUSIVE'}, 'K5': {'applies': None, 'verdict': 'INCONCLUSIVE'}}
+
+----------------------------------------------------------------------
+Ran 12 tests in 7.077s
+
+FAILED (failures=21)
+exit=1

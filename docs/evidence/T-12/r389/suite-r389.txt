@@ -1,0 +1,46 @@
+suite run r389: host_start=2026-12-08T23:27:04Z host_end=2026-12-08T23:44:31Z hero_end=2026-12-08T23:44:39Z
+  r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+  make on PATH first: /usr/bin/make
+  check rc=0
+  r305: kernel log lines 483, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0
+  hash list: 8 files OK, 0 not
+  host: Ran 1983 tests in 1007.598s
+  host: OK
+  host: host-test: PASS (1983 tests, 0 skipped)
+  host: Ran 74 tests in 21.398s
+  host: OK
+  host: host-test (docs/evidence/P-01/tools): PASS (74 tests, 0 skipped)
+  host: Ran 35 tests in 12.589s
+  host: OK
+  host: host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+  host: Ran 31 tests in 15.495s
+  host: OK
+  host: host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+  host: Ran 39 tests in 0.006s
+  host: OK
+  host: host-test (docs/evidence/S-02/tools): PASS (39 tests, 0 skipped)
+  host: Ran 62 tests in 3.493s
+  host: OK
+  host: host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+  host: Ran 3 tests in 0.221s
+  host: OK
+  host: host-test (docs/evidence/T-01f/tools): PASS (3 tests, 0 skipped)
+  host: Ran 42 tests in 3.371s
+  host: OK
+  host: host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+  host: Ran 7 tests in 1.724s
+  host: OK
+  host: host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+  host: Ran 4 tests in 0.427s
+  host: OK
+  host: host-test (docs/evidence/T-04f/tools): PASS (4 tests, 0 skipped)
+  host: host-test exit=0
+  host: result lines ending FAIL or ERROR: 0
+  hero: hero-test: nodejs v18.19.1
+  hero: hero-test: PASS (56 tests, 0 skipped)
+  hero: hero-test exit=0
+  b4efdec9d24d4ca81f2909e1123943195771f5a2d5f3b3bd1c6cadfca3a431f0  suite-r389-host.txt  absolute-path lines 0, login-name words 0
+  087ce693111f9d3e5dfbb917dc80fb472b2ed27082c22efbe87938a8205c3093  suite-r389-hero.txt  absolute-path lines 0, login-name words 0
+  ec316338becd7984efd92ad876fa2f4ea0425a51d19803fe76d7c57d50252858  suite-r389-times.txt  absolute-path lines 0, login-name words 0
+  e873a8ea1247efb65dd511d49c351cf0c5bb7b91de25477cc94a126dc979fdd4  r389-files.sha256  absolute-path lines 0, login-name words 0
+SUITE=PASS

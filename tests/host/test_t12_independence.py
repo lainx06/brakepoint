@@ -22,6 +22,9 @@ host/evidence8.py and host/evidence.py (with their __pycache__ files), and the s
 only the --out folder, and start exactly one process, its run gate (host/a6_forms8.py). The same run's verdicts are
 compared with checker-v7's (checker/check.py matrix) cell by cell: K1-K5 equal, K7 "does not apply" on every 1D row;
 every line checker-v8-pre prints carries its working name; it has no `baseline` command.
+
+Class Refused (R389 item 1, T-12 stop 7): rows whose evidence is refused (by the run gate, and by the row gate) give
+checker-v7's cells, K7 INCONCLUSIVE with applies None, and no facts, chain or margin on any rule.
 """
 
 import ast
@@ -405,6 +408,76 @@ class FilesRead(unittest.TestCase):
                          ["started a process: subprocess.Popen %s" % call], "T12-I-breach-twice")
         self.assertEqual(breaches(ok[:2], run, allowed, call), ["the run gate was started 0 times (once expected)"],
                          "T12-I-breach-none")
+
+
+
+# R389 item 1 (T-12 stop 7, F-S7-1): a row whose evidence is refused gives checker-v7's result on every rule, K7
+# included: INCONCLUSIVE with applies None (not even "applies" is known), no facts, no chain, no margin. Two refusals,
+# each on a made-up lab run with checker-v7 run beside it: the run gate refuses the whole run (result.txt says
+# status=TIMEOUT, test_checker_report.py's recipe), and the row gate refuses one row of an accepted run (a row label
+# with no section).
+REFUSED_RUNS = (("gate", "C1,C2", ("C1", "C2")), ("row", "C1,Z9", ("Z9",)))
+
+
+class Refused(unittest.TestCase):
+    longMessage = False
+
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, HERE)
+        import checker_lab as cl
+        cls.root = tempfile.mkdtemp()
+        files = cl.lab_run_files()
+        timeout = dict(files)
+        assert files["result.txt"].count("status=COMPLETE") == 1
+        timeout["result.txt"] = files["result.txt"].replace("status=COMPLETE", "status=TIMEOUT")
+        cls.out = {}
+        for name, rows, _ in REFUSED_RUNS:
+            run = cl.write_run(os.path.join(cls.root, "runs-" + name), timeout if name == "gate" else files)
+            for which, prog in (("v8", os.path.join(CHECKER, "check.py")),
+                                ("v7", os.path.join(REPO, "checker", "check.py"))):
+                out = os.path.join(cls.root, "out-%s-%s" % (name, which))
+                p = subprocess.run([sys.executable, "-I", "-B", prog, "matrix", run, "--rows", rows, "--out", out],
+                                   capture_output=True, text=True, timeout=900)
+                cls.out[name, which] = (p.returncode, out)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.root)
+
+    def read(self, name, which, file):
+        rc, out = self.out[name, which]
+        self.assertEqual(rc, 0, "T12-I-refused-exit: %s %s exit %d" % (name, which, rc))
+        with open(os.path.join(out, file), encoding="utf-8") as f:
+            return json.load(f)
+
+    def test_refused_rows_match_checker_v7(self):
+        for name, _, refused in REFUSED_RUNS:
+            m8, m7 = self.read(name, "v8", "matrix.json"), self.read(name, "v7", "matrix.json")
+            self.assertEqual([r["row"] for r in m8["rows"]], [r["row"] for r in m7["rows"]], "T12-I-refused-rows")
+            for r8, r7 in zip(m8["rows"], m7["rows"]):
+                tag = "T12-I-refused-%s-%s" % (name, r8["row"])
+                with self.subTest(run=name, row=r8["row"]):
+                    self.assertEqual({k: r8["rules"][k] for k in r7["rules"]}, r7["rules"], "%s: v8 %r, v7 %r" % (
+                        tag, r8["rules"], r7["rules"]))
+                    k7 = {"applies": None, "verdict": "INCONCLUSIVE"} if r8["row"] in refused else \
+                        {"applies": False, "verdict": None}
+                    self.assertEqual(r8["rules"]["K7"], k7, "%s-K7: %r" % (tag, r8["rules"]["K7"]))
+
+    def test_refused_row_results(self):
+        for name, _, refused in REFUSED_RUNS:
+            for row in refused:
+                rules = self.read(name, "v8", "%s.json" % row)["rules"]
+                tag = "T12-I-refused-result-%s-%s" % (name, row)
+                self.assertEqual([r["rule"] for r in rules], ["K1", "K2", "K3", "K4", "K5", "K7"], tag)
+                reasons = {r["reason"] for r in rules}
+                self.assertEqual(len(reasons), 1, "%s: %r" % (tag, reasons))
+                for r in rules:
+                    with self.subTest(run=name, row=row, rule=r["rule"]):
+                        self.assertEqual((r["applies"], r["verdict"], r["facts"], r["chain"], r["margin"],
+                                          r["margin_note"], r["margin_sentence"]),
+                                         (None, "INCONCLUSIVE", {}, None, None, None, None), "%s-%s: %r" % (
+                                             tag, r["rule"], {k: r[k] for k in ("applies", "verdict", "margin")}))
 
 
 if __name__ == "__main__":

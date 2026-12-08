@@ -1,0 +1,21 @@
+# T-12 R389 item 1 green: the working tree at HEAD 49a38c36bb373cb2e72651a3a4e02e44f13dda6d with the fix (checker8/check.py sha256
+# bc9ffa3e5be4b66df24d26a89dcf44b4671be28d3f7a403386bff3410793f5ae)
+# env -i PATH=/usr/bin:/bin TMPDIR=<repo>/build/t12/r389-tmp python3 -I -B -W ignore::ResourceWarning -m unittest discover -t tests/host -s tests/host -p test_t12_independence.py -v
+test_each_breach_is_found (test_t12_independence.FilesRead.test_each_breach_is_found) ... ok
+test_every_printed_line_carries_the_working_name (test_t12_independence.FilesRead.test_every_printed_line_carries_the_working_name) ... ok
+test_matrix_opens_only_its_inputs (test_t12_independence.FilesRead.test_matrix_opens_only_its_inputs) ... ok
+test_no_baseline_command (test_t12_independence.FilesRead.test_no_baseline_command) ... ok
+test_verdicts_against_checker_v7 (test_t12_independence.FilesRead.test_verdicts_against_checker_v7) ... ok
+test_an_extra_file_in_the_checker (test_t12_independence.Independence.test_an_extra_file_in_the_checker) ... ok
+test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) ... ok
+test_importing_the_simulators_model (test_t12_independence.Independence.test_importing_the_simulators_model) ... ok
+test_the_checker_holds (test_t12_independence.Independence.test_the_checker_holds) ... ok
+test_the_checker_runs_isolated_without_the_tests_on_its_path (test_t12_independence.Independence.test_the_checker_runs_isolated_without_the_tests_on_its_path) ... ok
+test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) ... ok
+test_refused_rows_match_checker_v7 (test_t12_independence.Refused.test_refused_rows_match_checker_v7) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 6.943s
+
+OK
+exit=0

@@ -40,8 +40,10 @@ def say(text):
 
 
 def blocked(reason):
-    """Every rule INCONCLUSIVE: the evidence for the row could not be used, so not even "applies" is known."""
-    return [rules.inconclusive(name, reason) for name, _ in rules.RULES]
+    """Every rule INCONCLUSIVE: the evidence for the row could not be used, so not even "applies" is known (checker-v7's
+    result, K7 included; R389 item 1)."""
+    return [{"rule": name, "applies": None, "verdict": rules.INCONCLUSIVE, "reason": reason, "facts": {}, "chain": None,
+             "margin": None, "margin_note": None} for name, _ in rules.RULES]
 
 
 def file_sha(path):
