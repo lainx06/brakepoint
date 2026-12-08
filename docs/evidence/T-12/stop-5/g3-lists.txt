@@ -1,0 +1,32 @@
+# T-12 stop 5: G3-v5's lists (from the excerpt's assertion) against step 5's scenario files (docs/evidence/T-12/stop-5/step5-files.sha256)
+# by docs/evidence/T-12/stop5_excerpt.py, sha256 8dadda2961aa45ddb8a67890e00c22502f45e0aa1b3e43f0516a6683c8e2f308
+taken (simd takes, contract 5, no allowance key): 41, the message says 41
+named by R381 (V5_FILES): 18, the message says 18
+named but not taken: 0 []
+taken in R381's order first: YES
+taken but not named: 23
+scenario files in step 5's hash list: 23
+taken but not named == step 5's scenario files: YES
+  tests/host/fixtures-t12/f8-after.scn
+  tests/host/fixtures-t12/k1-corner.scn
+  tests/host/fixtures-t12/k1-edge.scn
+  tests/host/fixtures-t12/k2-aisle.scn
+  tests/host/fixtures-t12/k2-behind.scn
+  tests/host/fixtures-t12/k2-late.scn
+  tests/host/fixtures-t12/k2-passby.scn
+  tests/host/fixtures-t12/k2-paststop.scn
+  tests/host/fixtures-t12/k2-unseen.scn
+  tests/host/fixtures-t12/k3-short.scn
+  tests/host/fixtures-t12/k3-turning.scn
+  tests/host/fixtures-t12/k3-turnstop.scn
+  tests/host/fixtures-t12/k4-early.scn
+  tests/host/fixtures-t12/k4-fault.scn
+  tests/host/fixtures-t12/k4-goal.scn
+  tests/host/fixtures-t12/k4-notheld.scn
+  tests/host/fixtures-t12/k4-person.scn
+  tests/host/fixtures-t12/k4-quit.scn
+  tests/host/fixtures-t12/k4-slow.scn
+  tests/host/fixtures-t12/k5-new.scn
+  tests/host/fixtures-t12/k7-diag.scn
+  tests/host/fixtures-t12/k7-two.scn
+  tests/host/fixtures-t12/k7-vertex.scn

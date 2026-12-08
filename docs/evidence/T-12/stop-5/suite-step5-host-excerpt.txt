@@ -1,0 +1,17 @@
+# T-12 stop 5: excerpt of build/t12/suite-step5-host.txt (not committed: it holds one absolute path)
+# record sha256 493a9e3b6b6db0652a694c49e957d5880ecae97d5f1dc08e027fcad16173fadb
+# lines 1925 and 2085-2095 of 2113; the home folder written <home>
+# by docs/evidence/T-12/stop5_excerpt.py, sha256 8dadda2961aa45ddb8a67890e00c22502f45e0aa1b3e43f0516a6683c8e2f308
+test_g3_committed_files_as_before (test_t11b_grammar.TestCommitted.test_g3_committed_files_as_before) ... FAIL
+
+FAIL: test_g3_committed_files_as_before (test_t11b_grammar.TestCommitted.test_g3_committed_files_as_before)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<home>/dev/crashlab/tests/host/test_t11b_grammar.py", line 462, in test_g3_committed_files_as_before
+    self.assertEqual(v5, list(V5_FILES), "G3-v5: the committed contract-5 files without an allowance key taken: "
+AssertionError: G3-v5: the committed contract-5 files without an allowance key taken: 41 ['docs/evidence/T-07/scn/f6a-100.scn', 'docs/evidence/T-07/scn/f6a-none.scn', 'docs/evidence/T-07/scn/f6b-100.scn', 'docs/evidence/T-07/scn/f6b-none.scn', 'docs/evidence/T-07/scn/f7-p20t2.scn', 'docs/evidence/T-07/scn/f7-p33t1.scn', 'docs/evidence/T-07/scn/f7-p33t2.scn', 'docs/evidence/T-07/scn/f7-p50t2.scn', 'docs/evidence/T-07b/stop3/scn/f8-120.scn', 'docs/evidence/T-07b/stop3/scn/f8-150.scn', 'docs/evidence/T-07b/stop3/scn/f8-180.scn', 'target/tests/fixtures-t11/d-long.scn', 'target/tests/fixtures-t11/v5-1d.scn', 'target/tests/fixtures-t11b/b-flood.scn', 'target/tests/fixtures2d/d-aisle.scn', 'target/tests/fixtures2d/d-contact.scn', 'target/tests/fixtures2d/d-max.scn', 'target/tests/fixtures2d/d-turn.scn', 'tests/host/fixtures-t12/f8-after.scn', 'tests/host/fixtures-t12/k1-corner.scn', 'tests/host/fixtures-t12/k1-edge.scn', 'tests/host/fixtures-t12/k2-aisle.scn', 'tests/host/fixtures-t12/k2-behind.scn', 'tests/host/fixtures-t12/k2-late.scn', 'tests/host/fixtures-t12/k2-passby.scn', 'tests/host/fixtures-t12/k2-paststop.scn', 'tests/host/fixtures-t12/k2-unseen.scn', 'tests/host/fixtures-t12/k3-short.scn', 'tests/host/fixtures-t12/k3-turning.scn', 'tests/host/fixtures-t12/k3-turnstop.scn', 'tests/host/fixtures-t12/k4-early.scn', 'tests/host/fixtures-t12/k4-fault.scn', 'tests/host/fixtures-t12/k4-goal.scn', 'tests/host/fixtures-t12/k4-notheld.scn', 'tests/host/fixtures-t12/k4-person.scn', 'tests/host/fixtures-t12/k4-quit.scn', 'tests/host/fixtures-t12/k4-slow.scn', 'tests/host/fixtures-t12/k5-new.scn', 'tests/host/fixtures-t12/k7-diag.scn', 'tests/host/fixtures-t12/k7-two.scn', 'tests/host/fixtures-t12/k7-vertex.scn'], R381 names 18 ['docs/evidence/T-07/scn/f6a-100.scn', 'docs/evidence/T-07/scn/f6a-none.scn', 'docs/evidence/T-07/scn/f6b-100.scn', 'docs/evidence/T-07/scn/f6b-none.scn', 'docs/evidence/T-07/scn/f7-p20t2.scn', 'docs/evidence/T-07/scn/f7-p33t1.scn', 'docs/evidence/T-07/scn/f7-p33t2.scn', 'docs/evidence/T-07/scn/f7-p50t2.scn', 'docs/evidence/T-07b/stop3/scn/f8-120.scn', 'docs/evidence/T-07b/stop3/scn/f8-150.scn', 'docs/evidence/T-07b/stop3/scn/f8-180.scn', 'target/tests/fixtures-t11/d-long.scn', 'target/tests/fixtures-t11/v5-1d.scn', 'target/tests/fixtures-t11b/b-flood.scn', 'target/tests/fixtures2d/d-aisle.scn', 'target/tests/fixtures2d/d-contact.scn', 'target/tests/fixtures2d/d-max.scn', 'target/tests/fixtures2d/d-turn.scn']
+
+----------------------------------------------------------------------
+Ran 1966 tests in 1007.783s
+
+FAILED (failures=1)

@@ -1,0 +1,14 @@
+host_start=2026-12-08T18:51:48Z host_end=2026-12-08T19:07:53Z hero_end=2026-12-08T19:08:01Z
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+docs/evidence/T-12/stop-5.md: OK
+docs/evidence/T-12/stop5_excerpt.py: OK
+docs/evidence/T-12/stop-5/g3-lists.txt: OK
+docs/evidence/T-12/stop-5/index-step5.txt: OK
+docs/evidence/T-12/stop-5/step5-files.sha256: OK
+docs/evidence/T-12/stop-5/suite-step5-hero.txt: OK
+docs/evidence/T-12/stop-5/suite-step5-host-excerpt.txt: OK
+docs/evidence/T-12/stop-5/suite-step5-times.txt: OK
+docs/evidence/T-12/stop-5/suite-step5.txt: OK
+check rc=0
+r305: kernel log lines 477, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0
