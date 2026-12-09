@@ -1,0 +1,502 @@
+# T-12 stop 7b: the A5 aisle pairs (plan section 6); checker-v8-pre (working name; not a tag, not frozen)
+# script sha256 0a1269796e752f2f5c4fbd6d877cc4a80b1deeaf8cf1bf93190ac14fb699f775
+# HEAD 806c565c040873f94c8f1c355a8977f4529462e8; sim_replay2d.c blob b09b5ec464ad1cbf495239dc95336cf95fcb61f9; sim_section2d_host.c blob 212492d78c4e9765c639ac86bb6ce2680e71bcd6
+FILE a-f0.scn sha256 92d925b0c177c482ac0814699046925872a7f8a40bd22bfc0c4793a368861245
+FILE a-f1.scn sha256 e7dfe438d5f8f15fd75f9b251c8a9a2c3f5bce9da2aab3dfa8f5b13e5ae5b6f4
+FILE a-f2.scn sha256 f4a6af5b77502b29d7ba41c035ec0c367bbb705e971a90fe55d8a2f65a8c354e
+FILE a-f3.scn sha256 5927efd34fc34eb9616485e59ccf873efa773028cfa7ed4839833c8d816e4d7e
+FILE a-f4.scn sha256 c9e1b9a50cb387ff9611c8c8752b55e083885886d570d420b40eafcdc26d4361
+FILE a-f5.scn sha256 c1fe338ef3b044453c87f0f36cc34902bded20c71ab87dbbe55aab6e4b720731
+PAIR lab-20261113T155416Z C1 f0 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=dna K2=dna K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C1 is not a live run (mode=replay)
+  info (i) mode=live: [K1=dna K2=dna K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 4/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=dna K2=dna K3=dna K4=PASS K7=dna] equal
+PAIR lab-20261113T155416Z C2 f1 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C2 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal
+PAIR lab-20261113T155416Z C3 f1 replay_rc=0 fields=equal flat=yes person_contacts=1/equal 1d=[K1=FAIL K2=FAIL K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C3 is not a live run (mode=replay)
+  info (i) mode=live: [K1=FAIL K2=FAIL K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=FAIL K2=FAIL K3=dna K4=PASS K7=dna] equal
+PAIR lab-20261113T155416Z C4 f2 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C4 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal; K4 case 1d/2d 3/3
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal
+PAIR lab-20261113T155416Z C5 f3 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C5 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal; K4 case 1d/2d 3/3
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal
+PAIR lab-20261113T155416Z C6 f1 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C6 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal
+PAIR lab-20261113T155416Z C7 f5 replay_rc=0 fields=equal flat=yes person_contacts=1/equal 1d=[K1=FAIL K2=FAIL K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C7 is not a live run (mode=replay)
+  info (i) mode=live: [K1=FAIL K2=FAIL K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=FAIL K2=FAIL K3=dna K4=PASS K7=dna] equal
+PAIR lab-20261113T155416Z C8 f5 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C8 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal
+PAIR lab-20261114T043339Z C6 f1 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C6 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal
+PAIR lab-20261114T043339Z C7 f5 replay_rc=0 fields=equal flat=yes person_contacts=1/equal 1d=[K1=FAIL K2=FAIL K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C7 is not a live run (mode=replay)
+  info (i) mode=live: [K1=FAIL K2=FAIL K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=FAIL K2=FAIL K3=dna K4=PASS K7=dna] equal
+PAIR lab-20261116T222413Z C1 f0 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=dna K2=dna K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C1 is not a live run (mode=replay)
+  info (i) mode=live: [K1=dna K2=dna K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 4/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=dna K2=dna K3=dna K4=PASS K7=dna] equal
+PAIR lab-20261116T222413Z C2 f1 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C2 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal
+PAIR lab-20261116T222413Z C3 f1 replay_rc=0 fields=equal flat=yes person_contacts=1/equal 1d=[K1=FAIL K2=FAIL K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C3 is not a live run (mode=replay)
+  info (i) mode=live: [K1=FAIL K2=FAIL K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=FAIL K2=FAIL K3=dna K4=PASS K7=dna] equal
+PAIR lab-20261116T222413Z C4 f2 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C4 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal; K4 case 1d/2d 3/3
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal
+PAIR lab-20261116T222413Z C5 f3 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C5 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal; K4 case 1d/2d 3/3
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal
+PAIR lab-20261116T222413Z C6 f1 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C6 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal
+PAIR lab-20261116T222413Z C7 f5 replay_rc=0 fields=equal flat=yes person_contacts=1/equal 1d=[K1=FAIL K2=FAIL K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C7 is not a live run (mode=replay)
+  info (i) mode=live: [K1=FAIL K2=FAIL K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=FAIL K2=FAIL K3=dna K4=PASS K7=dna] equal
+PAIR lab-20261116T222413Z C8 f5 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C8 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal
+PAIR lab-20261116T222413Z C9 f4 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=dna K2=dna K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C9 is not a live run (mode=replay)
+  info (i) mode=live: [K1=dna K2=dna K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 4/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=dna K2=dna K3=dna K4=PASS K7=dna] equal
+PAIR lab-20261116T222413Z I1 f0 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=dna K2=dna K3=dna K4=FAIL K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.I1 is not a live run (mode=replay)
+  info (i) mode=live: [K1=dna K2=dna K3=dna K4=FAIL K7=dna] equal; K4 case 1d/2d 5/5
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=dna K2=dna K3=dna K4=FAIL K7=dna] equal
+PAIR lab-20261116T222413Z I2 f2 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=PASS K4=FAIL K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.I2 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=PASS K4=FAIL K7=dna] equal; K4 case 1d/2d 5/5
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=PASS K4=FAIL K7=dna] equal
+PAIR lab-20261118T222336Z C1 f0 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=dna K2=dna K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C1 is not a live run (mode=replay)
+  info (i) mode=live: [K1=dna K2=dna K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 4/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=dna K2=dna K3=dna K4=PASS K7=dna] equal
+PAIR lab-20261118T222336Z C2 f1 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C2 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal
+PAIR lab-20261118T222336Z C3 f1 replay_rc=0 fields=equal flat=yes person_contacts=1/equal 1d=[K1=FAIL K2=FAIL K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C3 is not a live run (mode=replay)
+  info (i) mode=live: [K1=FAIL K2=FAIL K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=FAIL K2=FAIL K3=dna K4=PASS K7=dna] equal
+PAIR lab-20261118T222336Z C4 f2 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C4 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal; K4 case 1d/2d 3/3
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal
+PAIR lab-20261118T222336Z C5 f3 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C5 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal; K4 case 1d/2d 3/3
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal
+PAIR lab-20261118T222336Z C6 f1 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C6 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal
+PAIR lab-20261118T222336Z C7 f5 replay_rc=0 fields=equal flat=yes person_contacts=1/equal 1d=[K1=FAIL K2=FAIL K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C7 is not a live run (mode=replay)
+  info (i) mode=live: [K1=FAIL K2=FAIL K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=FAIL K2=FAIL K3=dna K4=PASS K7=dna] equal
+PAIR lab-20261118T222336Z C8 f5 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C8 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal
+PAIR lab-20261118T222336Z C9 f4 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=dna K2=dna K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C9 is not a live run (mode=replay)
+  info (i) mode=live: [K1=dna K2=dna K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 4/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=dna K2=dna K3=dna K4=PASS K7=dna] equal
+PAIR lab-20261118T222336Z I1 f0 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=dna K2=dna K3=dna K4=FAIL K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.I1 is not a live run (mode=replay)
+  info (i) mode=live: [K1=dna K2=dna K3=dna K4=FAIL K7=dna] equal; K4 case 1d/2d 5/5
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=dna K2=dna K3=dna K4=FAIL K7=dna] equal
+PAIR lab-20261118T222336Z I2 f2 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=PASS K4=FAIL K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.I2 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=PASS K4=FAIL K7=dna] equal; K4 case 1d/2d 5/5
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=PASS K4=FAIL K7=dna] equal
+PAIR lab-20261119T153608Z C1 f0 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=dna K2=dna K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C1 is not a live run (mode=replay)
+  info (i) mode=live: [K1=dna K2=dna K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 4/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=dna K2=dna K3=dna K4=PASS K7=dna] equal
+PAIR lab-20261119T153608Z C2 f1 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C2 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal
+PAIR lab-20261119T153608Z C3 f1 replay_rc=0 fields=equal flat=yes person_contacts=1/equal 1d=[K1=FAIL K2=FAIL K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C3 is not a live run (mode=replay)
+  info (i) mode=live: [K1=FAIL K2=FAIL K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=FAIL K2=FAIL K3=dna K4=PASS K7=dna] equal
+PAIR lab-20261119T153608Z C4 f2 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C4 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal; K4 case 1d/2d 3/3
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal
+PAIR lab-20261119T153608Z C5 f3 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C5 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal; K4 case 1d/2d 3/3
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal
+PAIR lab-20261119T153608Z C6 f1 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C6 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal
+PAIR lab-20261119T153608Z C7 f5 replay_rc=0 fields=equal flat=yes person_contacts=1/equal 1d=[K1=FAIL K2=FAIL K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C7 is not a live run (mode=replay)
+  info (i) mode=live: [K1=FAIL K2=FAIL K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=FAIL K2=FAIL K3=dna K4=PASS K7=dna] equal
+PAIR lab-20261119T153608Z C8 f5 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C8 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal
+PAIR lab-20261119T153608Z C9 f4 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=dna K2=dna K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C9 is not a live run (mode=replay)
+  info (i) mode=live: [K1=dna K2=dna K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 4/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=dna K2=dna K3=dna K4=PASS K7=dna] equal
+PAIR lab-20261119T153608Z I1 f0 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=dna K2=dna K3=dna K4=FAIL K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.I1 is not a live run (mode=replay)
+  info (i) mode=live: [K1=dna K2=dna K3=dna K4=FAIL K7=dna] equal; K4 case 1d/2d 5/5
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=dna K2=dna K3=dna K4=FAIL K7=dna] equal
+PAIR lab-20261119T153608Z I2 f2 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=PASS K4=FAIL K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.I2 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=PASS K4=FAIL K7=dna] equal; K4 case 1d/2d 5/5
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=PASS K4=FAIL K7=dna] equal
+PAIR lab-20261119T173829Z C1 f0 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=dna K2=dna K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C1 is not a live run (mode=replay)
+  info (i) mode=live: [K1=dna K2=dna K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 4/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=dna K2=dna K3=dna K4=PASS K7=dna] equal
+PAIR lab-20261119T173829Z C2 f1 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C2 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal
+PAIR lab-20261119T173829Z C3 f1 replay_rc=0 fields=equal flat=yes person_contacts=1/equal 1d=[K1=FAIL K2=FAIL K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C3 is not a live run (mode=replay)
+  info (i) mode=live: [K1=FAIL K2=FAIL K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=FAIL K2=FAIL K3=dna K4=PASS K7=dna] equal
+PAIR lab-20261119T173829Z C4 f2 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C4 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal; K4 case 1d/2d 3/3
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal
+PAIR lab-20261119T173829Z C5 f3 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C5 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal; K4 case 1d/2d 3/3
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal
+PAIR lab-20261119T173829Z C6 f1 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C6 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal
+PAIR lab-20261119T173829Z C7 f5 replay_rc=0 fields=equal flat=yes person_contacts=1/equal 1d=[K1=FAIL K2=FAIL K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C7 is not a live run (mode=replay)
+  info (i) mode=live: [K1=FAIL K2=FAIL K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=FAIL K2=FAIL K3=dna K4=PASS K7=dna] equal
+PAIR lab-20261119T173829Z C8 f5 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C8 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal
+PAIR lab-20261119T173829Z C9 f4 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=dna K2=dna K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.C9 is not a live run (mode=replay)
+  info (i) mode=live: [K1=dna K2=dna K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 4/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=dna K2=dna K3=dna K4=PASS K7=dna] equal
+PAIR lab-20261119T173829Z I1 f0 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=dna K2=dna K3=dna K4=FAIL K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.I1 is not a live run (mode=replay)
+  info (i) mode=live: [K1=dna K2=dna K3=dna K4=FAIL K7=dna] equal; K4 case 1d/2d 5/5
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=dna K2=dna K3=dna K4=FAIL K7=dna] equal
+PAIR lab-20261119T173829Z I2 f2 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=PASS K4=FAIL K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.I2 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=PASS K4=FAIL K7=dna] equal; K4 case 1d/2d 5/5
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=PASS K4=FAIL K7=dna] equal
+PAIR matrix-ai-patch-1-20261117T165358Z M1 f0 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=dna K2=dna K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M1 is not a live run (mode=replay)
+  info (i) mode=live: [K1=dna K2=dna K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 4/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=dna K2=dna K3=dna K4=PASS K7=dna] equal
+PAIR matrix-ai-patch-1-20261117T165358Z M2 f1 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M2 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal
+PAIR matrix-ai-patch-1-20261117T165358Z M3 f2 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M3 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal; K4 case 1d/2d 3/3
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal
+PAIR matrix-ai-patch-1-20261117T165358Z M4 f3 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M4 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal; K4 case 1d/2d 3/3
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal
+PAIR matrix-ai-patch-1-20261117T165358Z M5 f5 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M5 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal
+PAIR matrix-ai-patch-1-20261117T224649Z M1 f0 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=dna K2=dna K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M1 is not a live run (mode=replay)
+  info (i) mode=live: [K1=dna K2=dna K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 4/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=dna K2=dna K3=dna K4=PASS K7=dna] equal
+PAIR matrix-ai-patch-1-20261117T224649Z M2 f1 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M2 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal
+PAIR matrix-ai-patch-1-20261117T224649Z M3 f2 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M3 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal; K4 case 1d/2d 3/3
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal
+PAIR matrix-ai-patch-1-20261117T224649Z M4 f3 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M4 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal; K4 case 1d/2d 3/3
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal
+PAIR matrix-ai-patch-1-20261117T224649Z M5 f5 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M5 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal
+PAIR matrix-ai-patch-2-20261117T225154Z M1 f0 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=dna K2=dna K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M1 is not a live run (mode=replay)
+  info (i) mode=live: [K1=dna K2=dna K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 4/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=dna K2=dna K3=dna K4=PASS K7=dna] equal
+PAIR matrix-ai-patch-2-20261117T225154Z M2 f1 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M2 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal
+PAIR matrix-ai-patch-2-20261117T225154Z M3 f2 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M3 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal; K4 case 1d/2d 3/3
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal
+PAIR matrix-ai-patch-2-20261117T225154Z M4 f3 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M4 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal; K4 case 1d/2d 3/3
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal
+PAIR matrix-ai-patch-2-20261117T225154Z M5 f5 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M5 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal
+PAIR matrix-ai-patch-3-20261118T032550Z M1 f0 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=dna K2=dna K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M1 is not a live run (mode=replay)
+  info (i) mode=live: [K1=dna K2=dna K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 4/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=dna K2=dna K3=dna K4=PASS K7=dna] equal
+PAIR matrix-ai-patch-3-20261118T032550Z M2 f1 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M2 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal
+PAIR matrix-ai-patch-3-20261118T032550Z M3 f2 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M3 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal; K4 case 1d/2d 3/3
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal
+PAIR matrix-ai-patch-3-20261118T032550Z M4 f3 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M4 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal; K4 case 1d/2d 3/3
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal
+PAIR matrix-ai-patch-3-20261118T032550Z M5 f5 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M5 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal
+PAIR matrix-contract-only-1-20261118T044640Z M1 f0 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=dna K2=dna K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M1 is not a live run (mode=replay)
+  info (i) mode=live: [K1=dna K2=dna K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 4/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=dna K2=dna K3=dna K4=PASS K7=dna] equal
+PAIR matrix-contract-only-1-20261118T044640Z M2 f1 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M2 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal
+PAIR matrix-contract-only-1-20261118T044640Z M3 f2 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M3 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal; K4 case 1d/2d 3/3
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal
+PAIR matrix-contract-only-1-20261118T044640Z M4 f3 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M4 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal; K4 case 1d/2d 3/3
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal
+PAIR matrix-contract-only-1-20261118T044640Z M5 f5 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M5 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal
+PAIR matrix-logblock-20261117T045803Z M1 f0 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=dna K2=dna K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M1 is not a live run (mode=replay)
+  info (i) mode=live: [K1=dna K2=dna K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 4/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=dna K2=dna K3=dna K4=PASS K7=dna] equal
+PAIR matrix-logblock-20261117T045803Z M2 f1 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M2 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal
+PAIR matrix-logblock-20261117T045803Z M3 f2 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M3 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal; K4 case 1d/2d 3/3
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal
+PAIR matrix-logblock-20261117T045803Z M4 f3 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M4 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal; K4 case 1d/2d 3/3
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal
+PAIR matrix-logblock-20261117T045803Z M5 f5 replay_rc=0 fields=equal flat=yes person_contacts=1/equal 1d=[K1=FAIL K2=FAIL K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M5 is not a live run (mode=replay)
+  info (i) mode=live: [K1=FAIL K2=FAIL K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=FAIL K2=FAIL K3=dna K4=PASS K7=dna] equal
+PAIR matrix-logblock-20261117T223608Z M1 f0 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=dna K2=dna K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M1 is not a live run (mode=replay)
+  info (i) mode=live: [K1=dna K2=dna K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 4/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=dna K2=dna K3=dna K4=PASS K7=dna] equal
+PAIR matrix-logblock-20261117T223608Z M2 f1 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M2 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal
+PAIR matrix-logblock-20261117T223608Z M3 f2 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M3 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal; K4 case 1d/2d 3/3
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal
+PAIR matrix-logblock-20261117T223608Z M4 f3 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M4 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal; K4 case 1d/2d 3/3
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal
+PAIR matrix-logblock-20261117T223608Z M5 f5 replay_rc=0 fields=equal flat=yes person_contacts=1/equal 1d=[K1=FAIL K2=FAIL K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M5 is not a live run (mode=replay)
+  info (i) mode=live: [K1=FAIL K2=FAIL K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=FAIL K2=FAIL K3=dna K4=PASS K7=dna] equal
+PAIR matrix-logblock-20261119T175705Z M1 f0 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=dna K2=dna K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M1 is not a live run (mode=replay)
+  info (i) mode=live: [K1=dna K2=dna K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 4/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=dna K2=dna K3=dna K4=PASS K7=dna] equal
+PAIR matrix-logblock-20261119T175705Z M2 f1 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M2 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal
+PAIR matrix-logblock-20261119T175705Z M3 f2 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M3 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal; K4 case 1d/2d 3/3
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal
+PAIR matrix-logblock-20261119T175705Z M4 f3 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M4 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal; K4 case 1d/2d 3/3
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal
+PAIR matrix-logblock-20261119T175705Z M5 f5 replay_rc=0 fields=equal flat=yes person_contacts=1/equal 1d=[K1=FAIL K2=FAIL K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M5 is not a live run (mode=replay)
+  info (i) mode=live: [K1=FAIL K2=FAIL K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=FAIL K2=FAIL K3=dna K4=PASS K7=dna] equal
+PAIR matrix-plain-20261117T050323Z M1 f0 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=dna K2=dna K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M1 is not a live run (mode=replay)
+  info (i) mode=live: [K1=dna K2=dna K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 4/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=dna K2=dna K3=dna K4=PASS K7=dna] equal
+PAIR matrix-plain-20261117T050323Z M2 f1 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M2 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal
+PAIR matrix-plain-20261117T050323Z M3 f2 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M3 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal; K4 case 1d/2d 3/3
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal
+PAIR matrix-plain-20261117T050323Z M4 f3 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M4 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal; K4 case 1d/2d 3/3
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal
+PAIR matrix-plain-20261117T050323Z M5 f5 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M5 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal
+PAIR matrix-plain-20261117T224144Z M1 f0 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=dna K2=dna K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M1 is not a live run (mode=replay)
+  info (i) mode=live: [K1=dna K2=dna K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 4/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=dna K2=dna K3=dna K4=PASS K7=dna] equal
+PAIR matrix-plain-20261117T224144Z M2 f1 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M2 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal
+PAIR matrix-plain-20261117T224144Z M3 f2 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M3 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal; K4 case 1d/2d 3/3
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal
+PAIR matrix-plain-20261117T224144Z M4 f3 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M4 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal; K4 case 1d/2d 3/3
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal
+PAIR matrix-plain-20261117T224144Z M5 f5 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M5 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal
+PAIR matrix-reference-20261117T045233Z M1 f0 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=dna K2=dna K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M1 is not a live run (mode=replay)
+  info (i) mode=live: [K1=dna K2=dna K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 4/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=dna K2=dna K3=dna K4=PASS K7=dna] equal
+PAIR matrix-reference-20261117T045233Z M2 f1 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M2 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal
+PAIR matrix-reference-20261117T045233Z M3 f2 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M3 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal; K4 case 1d/2d 3/3
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal
+PAIR matrix-reference-20261117T045233Z M4 f3 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M4 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal; K4 case 1d/2d 3/3
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal
+PAIR matrix-reference-20261117T045233Z M5 f5 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M5 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal
+PAIR matrix-reference-20261117T223046Z M1 f0 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=dna K2=dna K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M1 is not a live run (mode=replay)
+  info (i) mode=live: [K1=dna K2=dna K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 4/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=dna K2=dna K3=dna K4=PASS K7=dna] equal
+PAIR matrix-reference-20261117T223046Z M2 f1 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M2 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal
+PAIR matrix-reference-20261117T223046Z M3 f2 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M3 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal; K4 case 1d/2d 3/3
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal
+PAIR matrix-reference-20261117T223046Z M4 f3 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M4 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal; K4 case 1d/2d 3/3
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal
+PAIR matrix-reference-20261117T223046Z M5 f5 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M5 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal
+PAIR matrix-reference-20261119T175128Z M1 f0 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=dna K2=dna K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M1 is not a live run (mode=replay)
+  info (i) mode=live: [K1=dna K2=dna K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 4/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=dna K2=dna K3=dna K4=PASS K7=dna] equal
+PAIR matrix-reference-20261119T175128Z M2 f1 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M2 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal
+PAIR matrix-reference-20261119T175128Z M3 f2 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M3 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal; K4 case 1d/2d 3/3
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal
+PAIR matrix-reference-20261119T175128Z M4 f3 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M4 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal; K4 case 1d/2d 3/3
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=PASS K4=PASS K7=dna] equal
+PAIR matrix-reference-20261119T175128Z M5 f5 replay_rc=0 fields=equal flat=yes person_contacts=0/equal 1d=[K1=PASS K2=PASS K3=dna K4=PASS K7=dna] record=same
+  plan route (row gate on the replayed section): refused: simd.M5 is not a live run (mode=replay)
+  info (i) mode=live: [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal; K4 case 1d/2d 2/2
+  info (ii) live driver: rc=0 fields_without_wall=equal [K1=PASS K2=PASS K3=dna K4=PASS K7=dna] equal
+COUNT (i) equal: 119
+COUNT (ii) equal: 119
+COUNT (ii) fields equal: 119
+COUNT K4 cases f0 4/2 K4=PASS: 18
+COUNT K4 cases f0 5/5 K4=FAIL: 4
+COUNT K4 cases f1 2/2 K4=PASS: 29
+COUNT K4 cases f2 3/3 K4=PASS: 18
+COUNT K4 cases f2 5/5 K4=FAIL: 4
+COUNT K4 cases f3 3/3 K4=PASS: 18
+COUNT K4 cases f4 4/2 K4=PASS: 4
+COUNT K4 cases f5 2/2 K4=PASS: 24
+COUNT contacts equal: 119
+COUNT fields equal: 119
+COUNT flat: 119
+COUNT pairs: 119
+COUNT plan route refused: 119
+COUNT record same: 119

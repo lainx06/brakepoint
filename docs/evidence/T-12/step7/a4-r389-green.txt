@@ -1,0 +1,62 @@
+# T-12 step 7 A4 (R389) green: checker-v8-pre at HEAD 806c565c040873f94c8f1c355a8977f4529462e8; checker-v7 from the clone at checker-v7
+# env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -I -B docs/evidence/T-12/a4_compare.py build/t12/a4r/green
+#   --v7-root build/t12/a4r/v7-clone
+# T-12 A4: checker-v8-pre on every committed lab-/matrix- run folder (R384 item 3; R385 item 2)
+# script sha256 3c3c050c1831180a36112a694f416e8595e45f0e800e674cbf319ebb29159452
+# HEAD 806c565c040873f94c8f1c355a8977f4529462e8
+# v8 root: this repository at 806c565c040873f94c8f1c355a8977f4529462e8, check.py sha256 bc9ffa3e5be4b66df24d26a89dcf44b4671be28d3f7a403386bff3410793f5ae
+# v7 root: <v7-root> at d416d11eb5cc2b6a2f17625928207ded5acaa909, check.py sha256 250ceb19955696c7ff1a4d3cc96048ec71127cf9c19594eb81030d9e5222172b
+# docs/evidence/T-12/v8-list.txt sha256 2557e422fa4fbfc9c5a781dfae8f9f75fe04b466124ed5af027a3bfbac2b7be0
+INPUTS records=30 recorded_runs=19 run_folders=48 unrecorded_runs=29 problems=0
+RUN lab-20261113T155416Z folder=docs/evidence/T-03a/runs/lab-20261113T155416Z records=1 rows=8 v8_exit=0
+RUN lab-20261114T043339Z folder=docs/evidence/T-05/runs/lab-20261114T043339Z records=2 rows=2 v8_exit=0
+RUN lab-20261116T222413Z folder=docs/evidence/T-03c/runs/lab-20261116T222413Z records=2 rows=11 v8_exit=0
+RUN lab-20261118T222336Z folder=docs/evidence/T-04c/runs/lab-20261118T222336Z records=1 rows=11 v8_exit=0
+RUN lab-20261119T153608Z folder=docs/evidence/T-04d/runs/lab-20261119T153608Z records=1 rows=11 v8_exit=0
+RUN lab-20261119T173829Z folder=docs/evidence/T-04d/runs/lab-20261119T173829Z records=2 rows=11 v8_exit=0
+RUN matrix-ai-patch-1-20261117T165358Z folder=docs/evidence/T-04b/runs/matrix-ai-patch-1-20261117T165358Z records=1 rows=5 v8_exit=0
+RUN matrix-ai-patch-1-20261117T224649Z folder=docs/evidence/T-04b/runs/matrix-ai-patch-1-20261117T224649Z records=2 rows=5 v8_exit=0
+RUN matrix-ai-patch-2-20261117T225154Z folder=docs/evidence/T-04b/runs/matrix-ai-patch-2-20261117T225154Z records=2 rows=5 v8_exit=0
+RUN matrix-ai-patch-3-20261118T032550Z folder=docs/evidence/T-04b/runs/matrix-ai-patch-3-20261118T032550Z records=2 rows=5 v8_exit=0
+RUN matrix-contract-only-1-20261118T044640Z folder=docs/evidence/T-04b/runs/matrix-contract-only-1-20261118T044640Z records=2 rows=5 v8_exit=0
+RUN matrix-logblock-20261117T045803Z folder=docs/evidence/T-04b/runs/matrix-logblock-20261117T045803Z records=1 rows=5 v8_exit=0
+RUN matrix-logblock-20261117T223608Z folder=docs/evidence/T-04b/runs/matrix-logblock-20261117T223608Z records=2 rows=5 v8_exit=0
+RUN matrix-logblock-20261119T175705Z folder=docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z records=2 rows=5 v8_exit=0
+RUN matrix-plain-20261117T050323Z folder=docs/evidence/T-04b/runs/matrix-plain-20261117T050323Z records=1 rows=5 v8_exit=0
+RUN matrix-plain-20261117T224144Z folder=docs/evidence/T-04b/runs/matrix-plain-20261117T224144Z records=1 rows=5 v8_exit=0
+RUN matrix-reference-20261117T045233Z folder=docs/evidence/T-04b/runs/matrix-reference-20261117T045233Z records=1 rows=5 v8_exit=0
+RUN matrix-reference-20261117T223046Z folder=docs/evidence/T-04b/runs/matrix-reference-20261117T223046Z records=2 rows=5 v8_exit=0
+RUN matrix-reference-20261119T175128Z folder=docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z records=2 rows=5 v8_exit=0
+RUN lab-20261114T041215Z folder=docs/evidence/T-05/runs/lab-20261114T041215Z unrecorded rows=12 v8_exit=0 v7_exit=0
+RUN lab-20261115T163055Z folder=docs/evidence/T-03b/runs/lab-20261115T163055Z unrecorded rows=14 v8_exit=0 v7_exit=0
+RUN lab-20261115T170509Z folder=docs/evidence/T-03b/runs/lab-20261115T170509Z unrecorded rows=15 v8_exit=0 v7_exit=0
+RUN lab-20261115T183132Z folder=docs/evidence/T-03b/runs/lab-20261115T183132Z unrecorded rows=14 v8_exit=0 v7_exit=0
+RUN lab-20261115T195145Z folder=docs/evidence/T-03b/runs/lab-20261115T195145Z unrecorded rows=13 v8_exit=0 v7_exit=0
+RUN lab-20261115T202902Z folder=docs/evidence/T-03b/runs/lab-20261115T202902Z unrecorded rows=14 v8_exit=0 v7_exit=0
+RUN lab-20261115T211523Z folder=docs/evidence/T-03b/runs/lab-20261115T211523Z unrecorded rows=15 v8_exit=0 v7_exit=0
+RUN lab-20261116T021919Z folder=docs/evidence/T-03b/runs/lab-20261116T021919Z unrecorded rows=15 v8_exit=0 v7_exit=0
+RUN lab-20261116T034948Z folder=docs/evidence/T-03b/runs/lab-20261116T034948Z unrecorded rows=15 v8_exit=0 v7_exit=0
+RUN lab-20261116T155030Z folder=docs/evidence/T-03b/runs/lab-20261116T155030Z unrecorded rows=15 v8_exit=0 v7_exit=0
+RUN lab-20261116T212748Z folder=docs/evidence/T-03c/runs/lab-20261116T212748Z unrecorded rows=15 v8_exit=0 v7_exit=0
+RUN lab-20261117T151749Z folder=docs/evidence/T-04b/runs/lab-20261117T151749Z unrecorded rows=15 v8_exit=0 v7_exit=0
+RUN lab-20261117T221738Z folder=docs/evidence/T-04b/runs/lab-20261117T221738Z unrecorded rows=15 v8_exit=0 v7_exit=0
+RUN lab-m1-20261113T155135Z folder=docs/evidence/T-03a/runs/lab-m1-20261113T155135Z unrecorded rows=12 v8_exit=0 v7_exit=0
+RUN lab-m16-20261113T150254Z folder=docs/evidence/T-03a/runs/lab-m16-20261113T150254Z unrecorded rows=11 v8_exit=0 v7_exit=0
+RUN lab-m16-20261113T152925Z folder=docs/evidence/T-03a/runs/lab-m16-20261113T152925Z unrecorded rows=12 v8_exit=0 v7_exit=0
+RUN lab-m16-20261113T153311Z folder=docs/evidence/T-03a/runs/lab-m16-20261113T153311Z unrecorded rows=12 v8_exit=0 v7_exit=0
+RUN lab-m17-20261113T153600Z folder=docs/evidence/T-03a/runs/lab-m17-20261113T153600Z unrecorded rows=12 v8_exit=0 v7_exit=0
+RUN lab-m18-20261113T153842Z folder=docs/evidence/T-03a/runs/lab-m18-20261113T153842Z unrecorded rows=12 v8_exit=0 v7_exit=0
+RUN lab-m19-20261113T154202Z folder=docs/evidence/T-03a/runs/lab-m19-20261113T154202Z unrecorded rows=12 v8_exit=0 v7_exit=0
+RUN lab-m20-20261113T154454Z folder=docs/evidence/T-03a/runs/lab-m20-20261113T154454Z unrecorded rows=12 v8_exit=0 v7_exit=0
+RUN lab-m21-20261113T154734Z folder=docs/evidence/T-03a/runs/lab-m21-20261113T154734Z unrecorded rows=12 v8_exit=0 v7_exit=0
+RUN lab-m22-20261115T213402Z folder=docs/evidence/T-03b/runs/lab-m22-20261115T213402Z unrecorded rows=15 v8_exit=0 v7_exit=0
+RUN lab-m22-20261116T040632Z folder=docs/evidence/T-03b/runs/lab-m22-20261116T040632Z unrecorded rows=15 v8_exit=0 v7_exit=0
+RUN lab-m22-20261116T230230Z folder=docs/evidence/T-03c/runs/lab-m22-20261116T230230Z unrecorded rows=15 v8_exit=0 v7_exit=0
+RUN lab-m23-20261115T214900Z folder=docs/evidence/T-03b/runs/lab-m23-20261115T214900Z unrecorded rows=15 v8_exit=0 v7_exit=0
+RUN lab-m23-20261116T232547Z folder=docs/evidence/T-03c/runs/lab-m23-20261116T232547Z unrecorded rows=15 v8_exit=0 v7_exit=0
+RUN lab-m24-20261115T220356Z folder=docs/evidence/T-03b/runs/lab-m24-20261115T220356Z unrecorded rows=15 v8_exit=0 v7_exit=0
+RUN lab-m24-20261116T234710Z folder=docs/evidence/T-03c/runs/lab-m24-20261116T234710Z unrecorded rows=15 v8_exit=0 v7_exit=0
+CELLS recorded=1024 unrecorded=2394
+DIFF=0 LISTED=0
+DIFF_V7=0
+exit=0

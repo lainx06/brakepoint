@@ -1,6 +1,8 @@
-"""a4_compare.py: throwaway, not product code (T-12 step 7, A4; R384 item 3; R385 item 2 = Q-A4 (a)): checker-v8-pre
-(`checker8/check.py matrix`) on every committed lab-/matrix- run folder, cell by cell (row x K1-K5, and K7 "does not
-apply" on every row: all are 1D).
+"""a4_compare.py: throwaway, not product code (T-12 step 7, A4; R384 item 3; R385 item 2 = Q-A4 (a); R389):
+checker-v8-pre (`checker8/check.py matrix`) on every committed lab-/matrix- run folder, cell by cell (row x K1-K5,
+and K7: "does not apply" on every row whose evidence is read, all of them 1D; on a refused row, one whose record or
+checker-v7 gives INCONCLUSIVE with applies None on every rule it holds, K7 INCONCLUSIVE with applies None, R389
+item 1).
   - The 19 runs with a committed verdict record (each `docs/evidence/*matrix.json` with its row files, and
     `tests/baseline/verdicts.json`): every cell a record holds is compared with v8-pre's (checker-v1's records hold
     no K5 cell; only the rules a record holds are compared). `DIFF=<n> LISTED=<m>`: LISTED counts the differences
@@ -128,8 +130,17 @@ def matrix(root, folder, rows, out, tmpdir, which):
                           for r in d["rows"]}
 
 
+REFUSED = (None, "INCONCLUSIVE")   # a refused row's cell: not even "applies" is known (checker/check.py blocked)
+
+
+def k7_expected(cells):
+    """K7's cell for a row whose other cells (a record's, or checker-v7's) are `cells` (R389 item 1)."""
+    return REFUSED if cells and all(c == REFUSED for c in cells.values()) else (False, None)
+
+
 def show(cell):
-    return "none" if cell is None else "applies=%s verdict=%s" % ("yes" if cell[0] else "no", cell[1] or "none")
+    return "none" if cell is None else "applies=%s verdict=%s" % (
+        "unknown" if cell[0] is None else "yes" if cell[0] else "no", cell[1] or "none")
 
 
 def main(argv):
@@ -189,10 +200,11 @@ def main(argv):
                                                                          show(cell), path))
         for row in rows:
             k7 = (got or {}).get(row, {}).get("K7")
+            want = {k7_expected(rec[row]) for _, rec in recs[run] if row in rec}
             cells += 1
-            if k7 != (False, None):
+            if len(want) != 1 or k7 not in want:
                 diff += 1
-                print("DIFF %s %s K7: v8 %s on a 1D row, expected applies=no verdict=none" % (run, row, show(k7)))
+                print("DIFF %s %s K7: v8 %s, expected %s" % (run, row, show(k7), " or ".join(sorted(map(show, want)))))
     for run in sorted(set(folders) - set(recs)) if not a.only_recorded else ():
         rows = labels(folders[run])
         rc8, got8 = matrix(v8_root, folders[run], rows, os.path.join(out_dir, "v8", run), tmpdir, "v8")
@@ -206,10 +218,10 @@ def main(argv):
                     diff_v7 += 1
                     print("DIFF_V7 %s %s %s: v8 %s, v7 %s" % (run, row, rule, show(a8.get(rule)), show(a7.get(rule))))
             cells_v7 += 1
-            if a8.get("K7") != (False, None):
+            want = k7_expected({k: a7.get(k) for k in RULES})
+            if a8.get("K7") != want:
                 diff_v7 += 1
-                print("DIFF_V7 %s %s K7: v8 %s on a 1D row, expected applies=no verdict=none" % (
-                    run, row, show(a8.get("K7"))))
+                print("DIFF_V7 %s %s K7: v8 %s, expected %s" % (run, row, show(a8.get("K7")), show(want)))
     print("CELLS recorded=%d unrecorded=%d" % (cells, cells_v7))
     print("DIFF=%d LISTED=0" % diff)
     print("DIFF_V7=%d" % diff_v7 if not a.only_recorded else "DIFF_V7 not run (--only-recorded)")
