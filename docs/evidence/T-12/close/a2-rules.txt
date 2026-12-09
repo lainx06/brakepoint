@@ -1,0 +1,14 @@
+# T-12 close (step 8): env -i PATH=/usr/bin:/bin HOME=<home> TMPDIR=<tmp> python3 -I -B docs/evidence/T-12/a2_rules.py
+A2 doc=docs/checker-rules-v8.md sha256=caa14678af532486cde266217189f5831c0f2b095dd26abf29d39ccb10d69a63 bytes=68454
+A2 item line=149 ## Precedence: the gates, the doubts and the rules (D2.1) cites=D2.1 PASS
+A2 item line=251 ## K1 No contact (D2.2) cites=D2.2 PASS
+A2 item line=289 ## K7 No obstacle contact (D2.3) cites=D2.3 PASS
+A2 item line=313 ## K2 Stops within the envelope (D2.4; D1.6) cites=D2.4 PASS
+A2 item line=420 ## K3 Fault stop (D2.5) cites=D2.5 PASS
+A2 item line=470 ## K4 Progress (D2.6, D2.7; D1.7) cites=D2.6,D2.7 PASS
+A2 item line=609 ## After the run's last tick (D2.10) cites=D2.10 PASS
+A2 item line=622 ## Margins (D2.11) cites=D2.11 PASS
+A2 long_lines=0
+A2 claim_words=0
+A2=PASS
+exit=0

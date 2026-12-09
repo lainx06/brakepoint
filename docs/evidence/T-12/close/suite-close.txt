@@ -1,0 +1,46 @@
+suite run close: host_start=2026-12-09T01:15:32Z host_end=2026-12-09T01:33:09Z hero_end=2026-12-09T01:33:16Z
+  r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+  make on PATH first: /usr/bin/make
+  check rc=0
+  r305: kernel log lines 485, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0
+  hash list: 14 files OK, 0 not
+  host: Ran 1990 tests in 1030.521s
+  host: OK
+  host: host-test: PASS (1990 tests, 0 skipped)
+  host: Ran 74 tests in 21.406s
+  host: OK
+  host: host-test (docs/evidence/P-01/tools): PASS (74 tests, 0 skipped)
+  host: Ran 35 tests in 12.695s
+  host: OK
+  host: host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+  host: Ran 31 tests in 15.798s
+  host: OK
+  host: host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+  host: Ran 39 tests in 0.006s
+  host: OK
+  host: host-test (docs/evidence/S-02/tools): PASS (39 tests, 0 skipped)
+  host: Ran 62 tests in 3.549s
+  host: OK
+  host: host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+  host: Ran 3 tests in 0.223s
+  host: OK
+  host: host-test (docs/evidence/T-01f/tools): PASS (3 tests, 0 skipped)
+  host: Ran 42 tests in 3.411s
+  host: OK
+  host: host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+  host: Ran 7 tests in 1.736s
+  host: OK
+  host: host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+  host: Ran 4 tests in 0.426s
+  host: OK
+  host: host-test (docs/evidence/T-04f/tools): PASS (4 tests, 0 skipped)
+  host: host-test exit=0
+  host: result lines ending FAIL or ERROR: 0
+  hero: hero-test: nodejs v18.19.1
+  hero: hero-test: PASS (56 tests, 0 skipped)
+  hero: hero-test exit=0
+  ac8edcbfcaa87c3c37a11403d2de7ce50bf7e76e4127b82f844e54836a5a0aba  suite-close-host.txt  absolute-path lines 0, login-name words 0
+  c59a1f35d2349b2bcace9acf0d6b1b8e53d5e2ec66acfc4a613c5d00aa0ed406  suite-close-hero.txt  absolute-path lines 0, login-name words 0
+  9e92f5d5349737d43341cc94cef2413938d9693175e45ab6d0f94e37d711fc2f  suite-close-times.txt  absolute-path lines 0, login-name words 0
+  4e69cbb30c09c611793639649d80d429505459c9d6c23f5e636cb24b38e083ba  close-files.sha256  absolute-path lines 0, login-name words 0
+SUITE=PASS

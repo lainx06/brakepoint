@@ -1,0 +1,9 @@
+# T-12 close (step 8): env -i PATH=/usr/bin:/bin HOME=<home> TMPDIR=<tmp> python3 -I -B docs/evidence/T-16/compactions.py fd1d90e2-f711-402f-a45f-0ef708681b67
+compactions: transcript fd1d90e2-f711-402f-a45f-0ef708681b67.jsonl
+compaction 2026-12-08T17:50:27.272Z trigger=auto (transcript line 939)
+compaction 2026-12-08T18:46:52.857Z trigger=auto (transcript line 2048)
+compaction 2026-12-08T22:08:47.563Z trigger=auto (transcript line 3629)
+compaction 2026-12-08T23:45:08.377Z trigger=auto (transcript line 5419)
+compaction 2026-12-09T00:44:23.759Z trigger=auto (transcript line 6942)
+compactions=5 (auto 5, manual 0, other 0)
+exit=0

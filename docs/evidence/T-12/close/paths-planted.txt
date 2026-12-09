@@ -1,0 +1,44 @@
+# T-12 close (step 8): env -i PATH=/usr/bin:/bin HOME=<home> TMPDIR=<tmp> python3 -I -B docs/evidence/T-12/paths_check.py --planted
+seed M tests/baseline/verdicts.json: refused (tests/baseline/), want refused with 'tests/baseline/'
+seed M checker/thresholds.json: refused (the thresholds (checker/thresholds.json); checker/thresholds.json (guarded); checker (CHECKER_PATHS)), want refused with 'the thresholds (checker/thresholds.json)'
+seed M checker8/thresholds.json: refused (the thresholds' committed values (checker8/thresholds.json M)), want refused with "the thresholds' committed values (checker8/thresholds.json M)"
+seed D checker8/thresholds.json: refused (the thresholds' committed values (checker8/thresholds.json D)), want refused with "the thresholds' committed values (checker8/thresholds.json D)"
+seed M target/tests/fixtures/s1.scn: refused (target/ (R385 item 17: no target/ change in T-12); a committed fixture (M)), want refused with 'a committed fixture (M)'
+seed D target/tests/fixtures2d/d-aisle.scn: refused (target/ (R385 item 17: no target/ change in T-12); a committed fixture (D)), want refused with 'a committed fixture (D)'
+seed M tests/host/fixtures-t12/k1-edge.scn: refused (a committed fixture (M)), want refused with 'a committed fixture (M)'
+seed D tests/host/fixtures-t11b/b.scn: refused (a committed fixture (D)), want refused with 'a committed fixture (D)'
+seed A tests/host/fixtures-t12/new.scn: accepted, want accepted
+seed M docs/evidence/T-11b/runs/y/run.txt: refused (another card's evidence; a committed run (M)), want refused with 'a committed run (M)'
+seed A docs/evidence/T-12/runs/x/run.txt: refused (a committed run (A)), want refused with 'a committed run (A)'
+seed M docs/evidence/T-11b/report.md: refused (another card's evidence), want refused with "another card's evidence"
+seed A docs/evidence/T-12b/plan.md: refused (another card's evidence), want refused with "another card's evidence"
+seed M docs/spec-v1.md: accepted, want refused with 'docs/spec-v1.md'  NOT AS WANTED
+seed M docs/CONTEXT.md: refused (docs/CONTEXT.md), want refused with 'docs/CONTEXT.md'
+seed M docs/WORKFLOW.md: refused (docs/WORKFLOW.md), want refused with 'docs/WORKFLOW.md'
+seed M CLAUDE.md: refused (CLAUDE.md), want refused with 'CLAUDE.md'
+seed A .claude/settings.json: refused (.claude/), want refused with '.claude/'
+seed M target/sim/simd.c: refused (target/ (R385 item 17: no target/ change in T-12)), want refused with 'target/ (R385 item 17: no target/ change in T-12)'
+seed M target/include/lab_judge.h: refused (target/ (R385 item 17: no target/ change in T-12); target/include/lab_judge.h (guarded)), want refused with 'target/include/lab_judge.h (guarded)'
+seed M host/freeze_check.py: refused (host/freeze_check.py (guarded)), want refused with 'host/freeze_check.py (guarded)'
+seed M host/src_stamp.py: refused (host/src_stamp.py (guarded)), want refused with 'host/src_stamp.py (guarded)'
+seed M host/baseline_gate.py: refused (host/baseline_gate.py (guarded)), want refused with 'host/baseline_gate.py (guarded)'
+seed M tests/host/sim_replay.c: refused (tests/host/sim_replay.c (guarded)), want refused with 'tests/host/sim_replay.c (guarded)'
+seed M checker/check.py: refused (checker/check.py (guarded); checker (CHECKER_PATHS)), want refused with 'checker (CHECKER_PATHS)'
+seed A checker/new.py: refused (checker (CHECKER_PATHS)), want refused with 'checker (CHECKER_PATHS)'
+seed M docs/checker-rules.md: refused (docs/checker-rules.md (guarded); docs/checker-rules.md (CHECKER_PATHS)), want refused with 'docs/checker-rules.md (CHECKER_PATHS)'
+seed M host/evidence.py: refused (host/evidence.py (guarded); host/evidence.py (CHECKER_PATHS)), want refused with 'host/evidence.py (CHECKER_PATHS)'
+seed M host/a6_check.py: refused (host/a6_check.py (guarded); host/a6_check.py (CHECKER_PATHS)), want refused with 'host/a6_check.py (CHECKER_PATHS)'
+seed A checker8/rules.py: accepted, want accepted
+seed A checker8/thresholds.json: accepted, want accepted
+seed A docs/checker-rules-v8.md: accepted, want accepted
+seed A host/evidence8.py: accepted, want accepted
+seed A docs/evidence/T-12/report.md: accepted, want accepted
+seed M tests/host/test_t11b_grammar.py: accepted, want accepted
+seed M locks/card: accepted, want accepted
+seed master moved: refused (A1: master is 011440c6fc3ebcbb081af98cd96692ecae331e0d, not b6d44bdfea5f), want a line starting 'A1: master is'
+seed another branch: refused (A1: the current branch is 'other', not plant-2d), want a line starting 'A1: the current branch'
+seed a merge commit: refused (S1: 8cc8ac3 has 2 parents (stricter)), want a line starting 'S1: '
+seed an other commit on T-12's evidence: refused (other 6d6553b touches docs/evidence/T-12/a.txt), want a line starting 'other '
+seed control (two accepted builder commits): accepted, want paths_check=PASS
+planted=PASS (1 seeds NOT AS WANTED; want exactly the docs/spec-v1.md seed)
+exit=0

@@ -1,0 +1,18 @@
+# T-12 close (step 8): env -i PATH=/usr/bin:/bin HOME=<home> TMPDIR=<tmp> python3 -I -B docs/evidence/T-12/paths_check.py --staged (after the close files were staged)
+A1: current branch plant-2d; master 2ac2596612b6e98448ea8f9ab1818f3e82420b40; base 2ac2596612b6e98448ea8f9ab1818f3e82420b40; from 61227f0c284c31fe84887938da911745adbb02c5
+guarded at fbc7860 (tests/baseline/verdicts.json): checker/check.py checker/evidence_in.py checker/report.py checker/rules.py checker/thresholds.json docs/checker-rules.md host/a6_check.py host/baseline_gate.py host/evidence.py host/freeze_check.py host/src_stamp.py target/include/lab_judge.h target/tests/fixtures/f0.scn target/tests/fixtures/f1.scn target/tests/fixtures/f2.scn target/tests/fixtures/f3.scn target/tests/fixtures/f4.scn target/tests/fixtures/f5.scn tests/host/sim_replay.c
+CHECKER_PATHS (host/freeze_check.py at 2ac2596): checker docs/checker-rules.md host/evidence.py host/a6_check.py
+  A docs/evidence/T-12/close/a2-rules.txt
+  A docs/evidence/T-12/close/baseline-gate.txt
+  A docs/evidence/T-12/close/compactions.txt
+  A docs/evidence/T-12/close/identity-t15.txt
+  A docs/evidence/T-12/close/identity-t16.txt
+  A docs/evidence/T-12/close/paths-check.txt
+  A docs/evidence/T-12/close/paths-planted.txt
+  A docs/evidence/T-12/close/paths-seeds.txt
+  A docs/evidence/T-12/close_record.sh
+  A docs/evidence/T-12/gate.sh
+  A docs/evidence/T-12/paths_check.py
+  A docs/evidence/T-12/report.md
+paths_check_staged=PASS (12 staged paths)
+exit=0
