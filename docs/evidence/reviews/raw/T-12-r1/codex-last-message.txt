@@ -1,0 +1,48 @@
+# T-12-r1 report
+
+Commit: `0ca759958db9cfae3d4644f9cf90ec7492bf52cd`
+
+| ID | Target | Status (CONFIRMED / SUSPICION) | Effect (wrong verdict / wrong margin / missed refusal / hardening) | File:line |
+|---|---|---|---|---|
+| F1 | E, K4 early F2 | CONFIRMED | wrong verdict | [checker8/rules.py](~/breaker/T-12-r1/.breaker/work/checker8/rules.py:615) |
+| F2 | E, K4 early F8 | CONFIRMED | wrong verdict | [checker8/rules.py](~/breaker/T-12-r1/.breaker/work/checker8/rules.py:615) |
+| F3 | A, K4 F8 excuse | CONFIRMED | wrong verdict | [checker8/rules.py](~/breaker/T-12-r1/.breaker/work/checker8/rules.py:591) |
+| F4 | C, allowance REJECT reader | CONFIRMED | wrong verdict | [checker8/evidence_in.py](~/breaker/T-12-r1/.breaker/work/checker8/evidence_in.py:561) |
+
+The reproduction commands ran from the shared scratch clone, `.breaker/work`. F1–F3 exercised the checker’s row reader and rules using the host test harness; F4 exercised the row reader and run gate’s format check. I did not build an acceptance run folder for the full `checker8/check.py matrix` command. These results establish rule and reader faults, but do not establish that an edited committed run would pass its replay gate. The running evidence and this report are saved in [findings.md](~/breaker/T-12-r1/.breaker/findings.md) and [report.md](~/breaker/T-12-r1/.breaker/report.md).
+
+## F1 — An undelivered early F2 is called “does not apply”
+
+Command: `TMPDIR=.breaker/tmp python3 -I -B .breaker/probe_precedence.py`. The probe changed only `FAULT 100 F2 ... sent=1` to `sent=0` in the `k4-early` host section.
+
+Output: `K3: INCONCLUSIVE — the FAULT line says sent=0`; `K4: applies=false, verdict=null — F2 at tick 100 is at or before T0=228`.
+
+K4 should be INCONCLUSIVE. [D2.1](~/breaker/T-12-r1/.breaker/work/docs/spec-v1.md:439) puts rule input checks before rule cases. The smallest fix is to validate the F2/F3 line with `fault_line_problem()` before returning from K4 case 1.
+
+## F2 — An early F8 hides a supervisor motor open
+
+Command: `TMPDIR=.breaker/tmp python3 -I -B .breaker/probe_precedence.py`. The probe moved F8 to tick 100 in a scratch scenario, generated its live host section, and inserted `CLIENT 1 device=motor access=w pid=12 uid=0 gid=0 type=default__ham`.
+
+Output: `K3: INCONCLUSIVE — the supervisor opened the motor`; `K4: applies=false, verdict=null — F8 at tick 100 is at or before T0=228`.
+
+K4 should be INCONCLUSIVE: its [rule inputs](~/breaker/T-12-r1/.breaker/work/docs/checker-rules-v8.md:522) explicitly require that result for a supervisor motor open. The smallest fix is to call `supervisor_opened()` before K4 case 1.
+
+## F3 — An undelivered or misdirected F8 earns K4 PASS
+
+Command: `TMPDIR=.breaker/tmp python3 -I -B .breaker/probe_precedence.py`. In the `f8-after` host section, one variant changed only `FAULT 400 F8 ... sent=1` to `sent=0`; another changed only `pgid=11` to `pgid=12` while the controller group remained 11. The row reader accepted both.
+
+Output for each: `K4: verdict=PASS, case=3, excuse=F8, excuse_tick=400`.
+
+K4 should be INCONCLUSIVE on this contradictory fault evidence. `sent=0` records no delivered kill, and `pgid=12` does not name this controller’s group; neither substantiates the D2.6 F8 crash excuse. The smallest fix is to require `sent=1` and a matching `pgid` before adding F8 to K4’s excuse list.
+
+## F4 — A legal 32 bit REJECT sequence is refused
+
+Command: `TMPDIR=.breaker/tmp python3 -I -B .breaker/probe_reject_seq.py`. The probe generated a six-tick allowance section with an ACCEPT of sequence 4294967295, then added a duplicate-sequence `REJECT 3 pid=11 device=motor reason=SEQ seq=4294967295 bytes=16` and set `reject_total=1`.
+
+Output: `seq=429496729 a6_format=[] parser=ok row=ok`; `seq=4294967295 a6_format=[] parser=refused row=refused — line 17 is not a plant-trace line as documented`.
+
+The row reader should accept the line: [the motor event sequence is `uint32_t`](~/breaker/T-12-r1/.breaker/work/target/include/sim_motor.h:106), and [REJECT records that sequence](~/breaker/T-12-r1/.breaker/work/docs/trace-format.md:677). The smallest fix is local validation of REJECT `seq` as decimal `0..4294967295`; the shared `NUMBER_RE` stops at nine digits.
+
+## Tried without another finding
+
+`test_t12_geometry.py` passed 10 tests, `test_t12_readers.py` passed 20, `test_t12_rules.py` passed 14 through unittest discovery, and `test_t12_cross.py` passed 2. The first direct rules-test invocation under `-I` had a `checker_lab` import-path error; the discovery invocation passed. No QEMU or QNX SDP run was made.
