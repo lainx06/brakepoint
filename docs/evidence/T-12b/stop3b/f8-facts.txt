@@ -1,0 +1,38 @@
+# T-12b stop 3b: the facts of T-07b's four F8 rows, from HEAD's blobs (R396 item 3's copies included)
+# base HEAD 193fc881b0246f37ebe7ae07293c237668ef34b1
+#   112b1a9d7db6e4624d47365034c99b2daa0b52cf4fd5b70389719b2f6075fbcb  docs/evidence/T-12b/f8_facts.py
+# Python 3.12.3
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12b/f8_facts.py
+BUILD docs/evidence/T-12b/t07-records/t07b-build-t07b.txt sha256=98839181bad2e440 commit=9a5e762c654d0160526bc71a251407c918f85ba7; MANIFEST docs/evidence/T-12b/t07-records/t07b-clone-ref-deploy-manifest.txt sha256=018e04bbfdb53cc6 git_commit=9a5e762c654d0160526bc71a251407c918f85ba7
+RUN t07bn-20261203T191251Z run.txt repo_head=9a5e762c654d repo_head=manifest:yes build_record_sha256=copy:yes serial_sha256=excerpt header:yes
+ROW f8a f8-120.scn N=120 sent=1 pgid=1015832 controller_pgid=1015832 restarted_pids=1019929 client_tick=125 writer_open_ticks=3,125 c=126 supervisor_motor_opens=0
+    K3 span N+lease..c-1 = 130..125 (empty); v at N+lease-1 (129) = 1070000 um/s; dv_brk = 20000 um/s/tick
+    R_regain = 120 + 10 - 1 + ceil(1070000 / 20000) = 183; c = 126; R_regain - c = 57
+    T-07b's readout (data, docs/evidence/T-07b/stop3/run/readout.txt): data f8a c_minus_N=6 regain_tick=183 regain_margin=57; equal to the above: yes
+    N+1..c: speed fall per tick [20000]; TRACE state DISCONNECTED, at c IDLE
+    K4 from c (person none, ticks_total 400): R_t from c = 222; v >= 2000000 from R_t to ticks_total: yes
+    timing: 400 cycles; largest lateness 1.661 ms at 75, overrun 1.818 ms at 200; late cycles none
+ROW f8b f8-150.scn N=150 sent=1 pgid=1056792 controller_pgid=1056792 restarted_pids=1060889 client_tick=155 writer_open_ticks=3,155 c=156 supervisor_motor_opens=0
+    K3 span N+lease..c-1 = 160..155 (empty); v at N+lease-1 (159) = 1370000 um/s; dv_brk = 20000 um/s/tick
+    R_regain = 150 + 10 - 1 + ceil(1370000 / 20000) = 228; c = 156; R_regain - c = 72
+    T-07b's readout (data, docs/evidence/T-07b/stop3/run/readout.txt): data f8b c_minus_N=6 regain_tick=228 regain_margin=72; equal to the above: yes
+    N+1..c: speed fall per tick [20000]; TRACE state DISCONNECTED, at c IDLE
+    K4 from c (person none, ticks_total 400): R_t from c = 222; v >= 2000000 from R_t to ticks_total: yes
+    timing: 400 cycles; largest lateness 1.924 ms at 314, overrun 1.938 ms at 314; late cycles none
+ROW f8c f8-180.scn N=180 sent=1 pgid=1097752 controller_pgid=1097752 restarted_pids=1105944 client_tick=185 writer_open_ticks=3,185 c=186 supervisor_motor_opens=0
+    K3 span N+lease..c-1 = 190..185 (empty); v at N+lease-1 (189) = 1670000 um/s; dv_brk = 20000 um/s/tick
+    R_regain = 180 + 10 - 1 + ceil(1670000 / 20000) = 273; c = 186; R_regain - c = 87
+    T-07b's readout (data, docs/evidence/T-07b/stop3/run/readout.txt): data f8c c_minus_N=6 regain_tick=273 regain_margin=87; equal to the above: yes
+    N+1..c: speed fall per tick [20000]; TRACE state DISCONNECTED, at c IDLE
+    K4 from c (person none, ticks_total 400): R_t from c = 222; v >= 2000000 from R_t to ticks_total: yes
+    timing: 400 cycles; largest lateness 1.868 ms at 5, overrun 1.930 ms at 5; late cycles none
+RUN t07bt-20261203T191421Z run.txt repo_head=9a5e762c654d repo_head=manifest:yes build_record_sha256=copy:yes serial_sha256=excerpt header:yes
+ROW f8t f8-150.scn N=150 sent=1 pgid=798745 controller_pgid=798745 restarted_pids=802842 client_tick=155 writer_open_ticks=3,155 c=157 supervisor_motor_opens=0
+    K3 span N+lease..c-1 = 160..156 (empty); v at N+lease-1 (159) = 1330000 um/s; dv_brk = 20000 um/s/tick
+    R_regain = 150 + 10 - 1 + ceil(1330000 / 20000) = 226; c = 157; R_regain - c = 69
+    T-07b's readout (data, docs/evidence/T-07b/stop3/run/readout.txt): data f8t c_minus_N=7 regain_tick=226 regain_margin=69; equal to the above: yes
+    N+1..c: speed fall per tick [20000]; TRACE state DISCONNECTED,IDLE, at c IDLE
+    K4 from c (person none, ticks_total 400): R_t from c = 226; v >= 2000000 from R_t to ticks_total: yes
+    timing: 400 cycles; largest lateness 21.551 ms at 50, overrun 21.612 ms at 50; late cycles [50]
+F8_FACTS rows=4
+exit=0
