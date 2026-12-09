@@ -1,0 +1,23 @@
+git_env_removed=GIT_CONFIG_COUNT,GIT_CONFIG_KEY_0,GIT_CONFIG_KEY_1,GIT_CONFIG_PARAMETERS,GIT_CONFIG_VALUE_0,GIT_CONFIG_VALUE_1,GIT_EDITOR,GIT_SSH_COMMAND
+FAIL  git status --porcelain is empty
+       M host/a5-check.sh
+       M host/a5-exemptions.txt
+       M tools/loop/review.sh
+      ?? docs/evidence/T-12b/next-114.txt
+      ?? docs/evidence/T-12b/tools/
+      ?? tests/host/test_t12b_a5.py
+FAIL  every tracked file's content equals HEAD's blob (not via git status)
+      tracked_blob host/a5-check.sh DIFF
+      tracked_blob host/a5-exemptions.txt DIFF
+      tracked_blob tools/loop/review.sh DIFF
+      tracked_blob_files=7068
+      tracked_blob_mismatches=3
+PASS  LICENSE is MIT with a 2026 copyright holder line
+      first line: MIT License; holder lines: 1
+PASS  build/ is ignored, no image file is tracked, and a trace file only in a run's ktrace folder
+PASS  no absolute paths, login name or git e-mail in tracked files
+PASS  no home folder or login name in tracked trace files (read as bytes)
+FAIL  no tracked file is identical to an SDP file
+      QNX_HOST not set: source qnxsdp-env.sh and re-run
+PASS  no license or key file names tracked (name check only)
+A5 FAIL

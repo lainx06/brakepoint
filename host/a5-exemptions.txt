@@ -7,3 +7,30 @@
 4 abs_path 1 docs/evidence/T-04b/contract-only-1/notes.md its hand-back scan record quotes the absolute-path patterns A5 searches for (R155 b)
 4b login 2 docs/evidence/T-04b/runs/matrix-plain-20261117T050323Z/ktrace/M5.kev the kernel trace splits the controller's target path /data/crashlab/bin/plain into chunks, and the last chunk equals the login as a word (OI-4, R155 a)
 4b login 2 docs/evidence/T-04b/runs/matrix-plain-20261117T224144Z/ktrace/M5.kev the kernel trace splits the controller's target path /data/crashlab/bin/plain into chunks, and the last chunk equals the login as a word (OI-4, R155 a)
+# T-12b step 1 (R392 item 7, R394 items 2 and 13): each file below was read; its matching lines are as the reason says.
+# Item 3 kind trace (count 1): a tracked trace file outside a run's ktrace folder, accepted by its exact path.
+3 trace 1 docs/evidence/T-04f/a7/run/ktrace/C6.kev T-04f A7's owner run keeps its run folder as a7/run, not runs/<run> (R295, R296)
+3 trace 1 docs/evidence/T-04f/a7/run/ktrace/C7.kev T-04f A7's owner run keeps its run folder as a7/run, not runs/<run> (R295, R296)
+3 trace 1 docs/evidence/T-04f/a7-run1/run/ktrace/C6.kev T-04f A7's first owner run keeps its run folder as a7-run1/run (R295)
+3 trace 1 docs/evidence/T-04f/a7-run1/run/ktrace/C7.kev T-04f A7's first owner run keeps its run folder as a7-run1/run (R295)
+4 abs_path 1 docs/evidence/P-01b/triage-p01b-r1.md the lead's triage quotes the home-folder search patterns it ran over the raw files
+4 abs_path 1 docs/evidence/S-02/q3b/compare-try.sh a made-up passwd line gives the target's ctl_user a home folder under the target's data folder
+4 abs_path 2 docs/evidence/T-07b/stop1b-fix/secpolcompile-try.txt a scratch copy of the target's scratch tree under build/t07b holds a folder named home
+4 abs_path 2 docs/evidence/T-07b/stop1b/secpolcompile-try.txt a scratch copy of the target's scratch tree under build/t07b holds a folder named home
+4 abs_path 1 docs/evidence/reviews/gate-A/plan.md the lead's gate-A plan names the mirror folder's Windows path for the owner's return step
+4 abs_path 1 docs/evidence/reviews/raw/T-07-r1/commands.txt review.sh recorded the prompt's path in the mirror folder (before it wrote <mirror>, R392 item 7)
+4 abs_path 1 docs/evidence/reviews/raw/T-07-r2/commands.txt review.sh recorded the prompt's path in the mirror folder (before it wrote <mirror>, R392 item 7)
+4 abs_path 1 docs/evidence/reviews/raw/T-07b-r1/commands.txt review.sh recorded the prompt's path in the mirror folder (before it wrote <mirror>, R392 item 7)
+4 abs_path 1 docs/evidence/reviews/raw/T-07b-r2/commands.txt review.sh recorded the prompt's path in the mirror folder (before it wrote <mirror>, R392 item 7)
+4 abs_path 1 docs/evidence/reviews/raw/T-11-r1/commands.txt review.sh recorded the prompt's path in the mirror folder (before it wrote <mirror>, R392 item 7)
+4 abs_path 1 docs/evidence/reviews/raw/T-11b-r1/commands.txt review.sh recorded the prompt's path in the mirror folder (before it wrote <mirror>, R392 item 7)
+4 abs_path 1 docs/evidence/reviews/raw/T-12-r1/commands.txt review.sh recorded the prompt's path in the mirror folder (before it wrote <mirror>, R392 item 7; R394 item 2)
+4 abs_path 2 docs/evidence/reviews/raw/T-12-r1/codex-events.jsonl the round's prompt, echoed twice in the events, quotes made-up test data under a home folder (R394 item 2)
+4 abs_path 1 docs/evidence/reviews/raw/t01c-r1/codex-events.jsonl Codex printed its PATH, which lists Windows program folders, in the round's events
+4 login 1 docs/evidence/reviews/raw/T-07b-r1/codex-events.jsonl Codex printed an id line in the round's events; the login in review records is the owner's choice of 2026-12-09 (R392 item 7)
+4 login 1 docs/evidence/reviews/raw/t01c-r1/codex-events.jsonl Codex printed a file listing with its owner in the round's events; the login in review records is the owner's choice of 2026-12-09 (R392 item 7)
+4 login 1 docs/evidence/reviews/raw/t01d-r1/codex-events.jsonl Codex printed a file listing with its owner in the round's events; the login in review records is the owner's choice of 2026-12-09 (R392 item 7)
+4 login 1 docs/evidence/reviews/raw/t01e-r1/codex-events.jsonl Codex printed a file listing with its owner in the round's events; the login in review records is the owner's choice of 2026-12-09 (R392 item 7)
+4 abs_path 1 docs/tasks/P-03.md the card describes the home-folder prefix its close replaced, with a placeholder for the name
+4 abs_path 1 docs/tasks/T-12.md R391's text quotes made-up test data under a home folder (from the T-12 close triage)
+4 abs_path 3 tests/host/test_t01d_units.py test data: made-up SDP paths under made-up home folders (someone, u) for the make checks

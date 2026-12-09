@@ -58,24 +58,16 @@ holder=$(grep -cE '^Copyright \(c\) 2026 [^ ].*$' LICENSE 2>/dev/null)
 report "LICENSE is MIT with a 2026 copyright holder line" "$([ "$l1" = "MIT License" ] && [ "$holder" = 1 ] && echo 0 || echo 1)" \
     "first line: $l1; holder lines: $holder"
 
-# 3. build output not tracked
-git check-ignore -q build/anything; ign=$?
-tracked_build=$(git ls-files build/ | head -5)
-images=$(git ls-files | grep -E '(^|/)ifs\.bin$|\.ifs$|\.vmdk$|\.img$|(^|/)disk-qemu$' | head -5)
-kev_ok='^docs/evidence/T-[0-9]{2}[a-z]?/runs/[a-z0-9-]+-[0-9]{8}T[0-9]{6}Z/ktrace/[A-Za-z0-9-]{1,24}\.kev$'
-kevs=$(git ls-files | grep -E '\.kev$' | grep -vE "$kev_ok" | head -5)
-report "build/ is ignored, no image file is tracked, and a trace file only in a run's ktrace folder" \
-    "$([ "$ign" = 0 ] && [ -z "$tracked_build" ] && [ -z "$images" ] && [ -z "$kevs" ] && echo 0 || echo 1)" \
-    "$tracked_build$images$kevs"
-
 # 4. no absolute paths, login name or e-mail (this script's own pattern list is excluded)
 #    T-04c R155 (b): host/a5-exemptions.txt, when it exists, lists exact exemptions, one per line:
 #    `<item> <kind> <count> <path> <reason>` (item 4: kinds abs_path, home, login, email; item 4b: home, login). For a
 #    listed file, that one search must match exactly <count> lines; more or fewer fails. Every other search, and every
 #    unlisted file, is as before. A malformed or repeated line, an unknown item or kind, a count that is not a positive
-#    number, a path that is not one tracked file, or an empty reason fails both items. No wildcard, no folder, no
-#    blanket skip. Counts come from grep -c over whole files; a hit is printed as its file and line count, never its
-#    text (so a committed copy of this output cannot quote the patterns).
+#    number, a path that is not one tracked file, or an empty reason fails items 3, 4 and 4b. No wildcard, no folder, no
+#    blanket skip. T-12b (R394 item 13): item 3 has the kind `trace`, count 1: one tracked trace file outside a run's
+#    ktrace folder that item 3 accepts by its exact path; a line for a trace item 3 already accepts fails. Counts
+#    come from grep -c over whole files; a hit is printed as its file and line count, never its text (so a committed
+#    copy of this output cannot quote the patterns).
 login=$(id -un)
 email=$(git config user.email || true)
 exlist=host/a5-exemptions.txt
@@ -89,7 +81,7 @@ exempt() {   # exempt ITEM, reading "T<TAB>path" (tracked files) and the counts 
     python3 -I -c '
 import re, sys
 exfile, item = sys.argv[1], sys.argv[2]
-kinds = {"4": ("abs_path", "home", "login", "email"), "4b": ("home", "login")}
+kinds = {"3": ("trace",), "4": ("abs_path", "home", "login", "email"), "4b": ("home", "login")}
 tracked, counts = set(), {}
 for line in sys.stdin.read().split("\n"):
     f = line.split("\t")
@@ -111,7 +103,7 @@ for i, row in enumerate(rows, 1):
     if len(f) < 5 or not f[4].strip():
         why = "needs item, kind, count, path and a reason"
     elif f[0] not in kinds:
-        why = "item %r is not 4 or 4b" % f[0]
+        why = "item %r is not 3, 4 or 4b" % f[0]
     elif f[1] not in kinds[f[0]]:
         why = "kind %r is not one of item %s (%s)" % (f[1], f[0], ", ".join(kinds[f[0]]))
     elif not re.fullmatch(r"[1-9][0-9]*", f[2]):
@@ -131,6 +123,9 @@ for p in paths:
         h, l = counts.get(("home", p), 0), counts.get(("login", p), 0)
         if any(counts.get((k, p), 0) and ("4b", k, p) not in ex for k in kinds["4b"]):
             out.append("%s: home folder on %d line(s), login name on %d line(s)" % (p, h, l))
+    elif item == "3":
+        if counts.get(("trace", p), 0) and ("3", "trace", p) not in ex:
+            out.append("%s: a trace file outside a run\x27s ktrace folder" % p)
     else:
         for k in kinds["4"]:
             if counts.get((k, p), 0) and ("4", k, p) not in ex:
@@ -145,6 +140,19 @@ sys.exit(1 if out else 0)
 ' "$exlist" "$1"
 }
 tracked=$(git ls-files -z | tr '\0' '\n' | sed 's/^/T	/')
+
+# 3. build output not tracked; a trace file only in a run's ktrace folder, or listed by its exact path (item 3, kind
+#    trace, in host/a5-exemptions.txt: T-12b, R394 item 13)
+git check-ignore -q build/anything; ign=$?
+tracked_build=$(git ls-files build/ | head -5)
+images=$(git ls-files | grep -E '(^|/)ifs\.bin$|\.ifs$|\.vmdk$|\.img$|(^|/)disk-qemu$' | head -5)
+kev_ok='^docs/evidence/T-[0-9]{2}[a-z]?/runs/[a-z0-9-]+-[0-9]{8}T[0-9]{6}Z/ktrace/[A-Za-z0-9-]{1,24}\.kev$'
+kev_lines=$(git ls-files | grep -E '\.kev$' | grep -vE "$kev_ok" | sed 's/^/C\ttrace\t/; s/$/\t1/')
+f3=$( { printf '%s\n' "$tracked"; printf '%s\n' "$kev_lines"; } | exempt 3); f3_rc=$?
+report "build/ is ignored, no image file is tracked, and a trace file only in a run's ktrace folder" \
+    "$([ "$ign" = 0 ] && [ -z "$tracked_build" ] && [ -z "$images" ] && [ "$f3_rc" = 0 ] && echo 0 || echo 1)" \
+    "$(printf '%s\n' "$tracked_build" "$images" "$f3" | grep . | head -20)"
+
 f4=$( { printf '%s\n' "$tracked"; counts abs_path -IE -e '/home/|/Users/|C:\\Users'; counts home -IF -e "$HOME";
         counts login -IwF -e "$login"; [ -z "$email" ] || counts email -IF -e "$email"; } | exempt 4); f4_rc=$?
 report "no absolute paths, login name or git e-mail in tracked files" "$f4_rc" \

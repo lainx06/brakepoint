@@ -133,15 +133,26 @@ if [ ${#codex_cmd[@]} -gt 0 ]; then
 fi
 # A5 refuses the home folder in a tracked file: it becomes ~ in every raw file. Each file's hash before that is kept.
 # T-01f (R286 B1): python3 reads HOME from its environment and replaces it as data, never as sed program text.
+# T-12b (R392 item 7): the mirror folder, from the conf's last mirror= line when there is one, becomes <mirror> first
+# (so a mirror inside the home folder is still named, in its ~ form too), also as data; a mirror line that is / or
+# not absolute is unused.
+mirror_line=
+[ ! -f "$LOOP_CONF" ] || mirror_line=$(sed -n 's/^mirror=//p' "$LOOP_CONF" | tail -n 1)
 for f in "$raw"/*; do
   [ -f "$f" ] && [ "$(basename "$f")" != scrub.txt ] || continue
-  echo "$(sha256sum -- "$f" | cut -d' ' -f1)  $(basename "$f") (before the home folder became ~)" >> "$raw/scrub.txt"
-  python3 -I -c '
+  echo "$(sha256sum -- "$f" | cut -d' ' -f1)  $(basename "$f") (before <mirror> and ~ were written)" >> "$raw/scrub.txt"
+  LOOP_MIRROR_LINE=$mirror_line python3 -I -c '
 import os, sys
 home = os.environ.get("HOME", "").rstrip("/")
+mirror = os.environ.get("LOOP_MIRROR_LINE", "").rstrip("/")
 with open(sys.argv[1], "rb") as fh:
     data = fh.read()
-new = data.replace(os.fsencode(home), b"~") if home.startswith("/") else data
+new = data
+if mirror.startswith("/"):
+    new = new.replace(os.fsencode(mirror), b"<mirror>")
+    if home.startswith("/") and mirror.startswith(home + "/"):   # loop_show already wrote it as ~/...
+        new = new.replace(os.fsencode("~" + mirror[len(home):]), b"<mirror>")
+new = new.replace(os.fsencode(home), b"~") if home.startswith("/") else new
 if new != data:
     with open(sys.argv[1], "wb") as fh:
         fh.write(new)

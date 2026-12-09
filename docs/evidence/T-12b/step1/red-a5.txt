@@ -1,0 +1,111 @@
+test_a_trace_line_leaves_the_byte_search (test_t12b_a5.TraceKind.test_a_trace_line_leaves_the_byte_search) ... FAIL
+test_an_unlisted_trace_still_fails (test_t12b_a5.TraceKind.test_an_unlisted_trace_still_fails) ... ok
+test_malformed_trace_lines_fail (test_t12b_a5.TraceKind.test_malformed_trace_lines_fail) ... ok
+test_red_a_line_for_a_trace_item_3_accepts_fails (test_t12b_a5.TraceKind.test_red_a_line_for_a_trace_item_3_accepts_fails) ... FAIL
+test_red_an_exact_trace_line_passes_item_3 (test_t12b_a5.TraceKind.test_red_an_exact_trace_line_passes_item_3) ... FAIL
+test_red_the_count_must_be_one (test_t12b_a5.TraceKind.test_red_the_count_must_be_one) ... FAIL
+
+======================================================================
+FAIL: test_a_trace_line_leaves_the_byte_search (test_t12b_a5.TraceKind.test_a_trace_line_leaves_the_byte_search)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t12b/step1/red-clone/tests/host/test_t12b_a5.py", line 96, in test_a_trace_line_leaves_the_byte_search
+    self.assertEqual(self.item(out, ITEM3), "PASS", "T12b-A5-5: item 3: " + out)
+AssertionError: T12b-A5-5: item 3: report: build/a5/a5.txt (not tracked; copy it into the card's evidence folder by hand)
+git_env_removed=GIT_CONFIG_COUNT,GIT_CONFIG_KEY_0,GIT_CONFIG_KEY_1,GIT_CONFIG_PARAMETERS,GIT_CONFIG_VALUE_0,GIT_CONFIG_VALUE_1,GIT_EDITOR,GIT_SSH_COMMAND
+PASS  git status --porcelain is empty
+PASS  every tracked file's content equals HEAD's blob (not via git status)
+      tracked_blob_files=27
+PASS  LICENSE is MIT with a 2026 copyright holder line
+      first line: MIT License; holder lines: 1
+FAIL  build/ is ignored, no image file is tracked, and a trace file only in a run's ktrace folder
+      docs/evidence/T-99/a7/run/ktrace/C6.kev
+FAIL  no absolute paths, login name or git e-mail in tracked files
+      host/a5-exemptions.txt line 1: item '3' is not 4 or 4b
+FAIL  no home folder or login name in tracked trace files (read as bytes)
+      docs/evidence/T-99/a7/run/ktrace/C6.kev: home folder on 0 line(s), login name on 1 line(s)
+      host/a5-exemptions.txt line 1: item '3' is not 4 or 4b
+PASS  no tracked file is identical to an SDP file (sizes >= 64 B)
+PASS  no license or key file names tracked (name check only)
+A5 FAIL
+make: *** [Makefile:864: a5-check] Error 1
+
+
+======================================================================
+FAIL: test_red_a_line_for_a_trace_item_3_accepts_fails (test_t12b_a5.TraceKind.test_red_a_line_for_a_trace_item_3_accepts_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t12b/step1/red-clone/tests/host/test_t12b_a5.py", line 81, in test_red_a_line_for_a_trace_item_3_accepts_fails
+    self.assertEqual(self.item(out, ITEM3), "FAIL", "T12b-A5-3: " + out)
+AssertionError: T12b-A5-3: report: build/a5/a5.txt (not tracked; copy it into the card's evidence folder by hand)
+git_env_removed=GIT_CONFIG_COUNT,GIT_CONFIG_KEY_0,GIT_CONFIG_KEY_1,GIT_CONFIG_PARAMETERS,GIT_CONFIG_VALUE_0,GIT_CONFIG_VALUE_1,GIT_EDITOR,GIT_SSH_COMMAND
+PASS  git status --porcelain is empty
+PASS  every tracked file's content equals HEAD's blob (not via git status)
+      tracked_blob_files=27
+PASS  LICENSE is MIT with a 2026 copyright holder line
+      first line: MIT License; holder lines: 1
+PASS  build/ is ignored, no image file is tracked, and a trace file only in a run's ktrace folder
+FAIL  no absolute paths, login name or git e-mail in tracked files
+      host/a5-exemptions.txt line 1: item '3' is not 4 or 4b
+FAIL  no home folder or login name in tracked trace files (read as bytes)
+      host/a5-exemptions.txt line 1: item '3' is not 4 or 4b
+PASS  no tracked file is identical to an SDP file (sizes >= 64 B)
+PASS  no license or key file names tracked (name check only)
+A5 FAIL
+make: *** [Makefile:864: a5-check] Error 1
+
+
+======================================================================
+FAIL: test_red_an_exact_trace_line_passes_item_3 (test_t12b_a5.TraceKind.test_red_an_exact_trace_line_passes_item_3)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t12b/step1/red-clone/tests/host/test_t12b_a5.py", line 66, in test_red_an_exact_trace_line_passes_item_3
+    self.assertEqual(self.item(out, ITEM3), "PASS", "T12b-A5-1: item 3: " + out)
+AssertionError: T12b-A5-1: item 3: report: build/a5/a5.txt (not tracked; copy it into the card's evidence folder by hand)
+git_env_removed=GIT_CONFIG_COUNT,GIT_CONFIG_KEY_0,GIT_CONFIG_KEY_1,GIT_CONFIG_PARAMETERS,GIT_CONFIG_VALUE_0,GIT_CONFIG_VALUE_1,GIT_EDITOR,GIT_SSH_COMMAND
+PASS  git status --porcelain is empty
+PASS  every tracked file's content equals HEAD's blob (not via git status)
+      tracked_blob_files=27
+PASS  LICENSE is MIT with a 2026 copyright holder line
+      first line: MIT License; holder lines: 1
+FAIL  build/ is ignored, no image file is tracked, and a trace file only in a run's ktrace folder
+      docs/evidence/T-99/a7/run/ktrace/C6.kev
+FAIL  no absolute paths, login name or git e-mail in tracked files
+      host/a5-exemptions.txt line 2: item '3' is not 4 or 4b
+FAIL  no home folder or login name in tracked trace files (read as bytes)
+      host/a5-exemptions.txt line 2: item '3' is not 4 or 4b
+PASS  no tracked file is identical to an SDP file (sizes >= 64 B)
+PASS  no license or key file names tracked (name check only)
+A5 FAIL
+make: *** [Makefile:864: a5-check] Error 1
+
+
+======================================================================
+FAIL: test_red_the_count_must_be_one (test_t12b_a5.TraceKind.test_red_the_count_must_be_one)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t12b/step1/red-clone/tests/host/test_t12b_a5.py", line 76, in test_red_the_count_must_be_one
+    self.assertIn("%s: listed 2, found 1" % OUTSIDE, out, "T12b-A5-2: " + out)
+AssertionError: T12b-A5-2: report: build/a5/a5.txt (not tracked; copy it into the card's evidence folder by hand)
+git_env_removed=GIT_CONFIG_COUNT,GIT_CONFIG_KEY_0,GIT_CONFIG_KEY_1,GIT_CONFIG_PARAMETERS,GIT_CONFIG_VALUE_0,GIT_CONFIG_VALUE_1,GIT_EDITOR,GIT_SSH_COMMAND
+PASS  git status --porcelain is empty
+PASS  every tracked file's content equals HEAD's blob (not via git status)
+      tracked_blob_files=27
+PASS  LICENSE is MIT with a 2026 copyright holder line
+      first line: MIT License; holder lines: 1
+FAIL  build/ is ignored, no image file is tracked, and a trace file only in a run's ktrace folder
+      docs/evidence/T-99/a7/run/ktrace/C6.kev
+FAIL  no absolute paths, login name or git e-mail in tracked files
+      host/a5-exemptions.txt line 1: item '3' is not 4 or 4b
+FAIL  no home folder or login name in tracked trace files (read as bytes)
+      host/a5-exemptions.txt line 1: item '3' is not 4 or 4b
+PASS  no tracked file is identical to an SDP file (sizes >= 64 B)
+PASS  no license or key file names tracked (name check only)
+A5 FAIL
+make: *** [Makefile:864: a5-check] Error 1
+
+
+----------------------------------------------------------------------
+Ran 6 tests in 3.568s
+
+FAILED (failures=4)
