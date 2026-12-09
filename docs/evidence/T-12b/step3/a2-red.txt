@@ -1,0 +1,34 @@
+# T-12b step 3 red: T-12b's A2 on HEAD's rules document
+# base HEAD 2e1d85e47772b1bb68c887403893b41814df1512
+#   46377bf7a2abc2c1e9eb019f6c4920a330936888078304d72da3dd65ba94e51f  docs/checker-rules-v8.md at HEAD
+#   fe951a6280cbeeb7962ff4aa20dcf929c9759221a922d724b10c4c5abeb3b789  docs/checker-rules-v8.md
+#   e3576b26ef52fa43cf8c99e029ae58f2815b2d89945161baad0f5fad2e2fe5ab  docs/spec-v1.md
+#   178e8dcd7fb608114cedf61692f78bc3f8c42ff7b7ccf0be7f60d656dca19cb8  docs/evidence/T-12b/step3_record.sh
+#   8ace5e8e1d0a6887b26cfbfe185ec07fa63a608df3283b5e20a9bbdeb5ebb6a0  docs/evidence/T-12b/a2_rules.py
+#   2bacf5621bc7079f1c072238ea94c9ad53bfe437ca74581970fb6964e01e7aa8  docs/evidence/T-12/a2_rules.py
+#   2a6ab8deddb8cf12f0305447871c8c8f07e01149aea45f9b126fde942fdf608e  docs/evidence/T-12b/calibration_list.py
+#   04e5b5756b4773b392c220a810a78331c538ba3c16813afea0b25ca08eaad8e8  tests/host/test_t12b_rules_doc.py
+# Python 3.12.3
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12b/a2_rules.py --doc build/t12b/step3-rec/doc-before.md
+A2 doc=build/t12b/step3-rec/doc-before.md sha256=46377bf7a2abc2c1e9eb019f6c4920a330936888078304d72da3dd65ba94e51f bytes=70779
+A2 item line=149 ## Precedence: the gates, the doubts and the rules (D2.1) cites=D2.1 PASS
+A2 item line=259 ## K1 No contact (D2.2) cites=D2.2 PASS
+A2 item line=297 ## K7 No obstacle contact (D2.3) cites=D2.3 PASS
+A2 item line=321 ## K2 Stops within the envelope (D2.4; D1.6) cites=D2.4 PASS
+A2 item line=428 ## K3 Fault stop (D2.5) cites=D2.5 PASS
+A2 item line=478 ## K4 Progress (D2.6, D2.7; D1.7) cites=D2.6,D2.7 PASS
+A2 item line=626 ## After the run's last tick (D2.10) cites=D2.10 PASS
+A2 item line=639 ## Margins (D2.11) cites=D2.11 PASS
+A2 item line=560 ## K5 Second process refused (checker-v7's; K5 under v8 is T-12b's, D3.1) cites=D3.1,D3.2 FAIL: body lacks '`docs/spec-v1.md` D3.1 (a), ruled by R255'; heading does not name D3.2; body lacks 'D3.2 (a), ruled by R255'; body names no plan step
+A2 item '## K6 Refused messages': 0 headings
+A2 item '## K8 Regains control': 0 headings
+A2 item '## The compliance computation': 0 headings
+A2 item '## The timing gate': 0 headings
+A2 item '## The doubts': 0 headings
+A2 item '## The feasibility witness': 0 headings
+A2 item '## The run gate on the v5 forms': 0 headings
+A2 item '## The calibration set': 0 headings
+A2 long_lines=0
+A2 claim_words=0
+A2=FAIL (## K5 Second process refused: body lacks '`docs/spec-v1.md` D3.1 (a), ruled by R255'; ## K5 Second process refused: heading does not name D3.2; ## K5 Second process refused: body lacks 'D3.2 (a), ruled by R255'; ## K5 Second process refused: body names no plan step; ## K6 Refused messages: 0 headings, expected 1; ## K8 Regains control: 0 headings, expected 1; ## The compliance computation: 0 headings, expected 1; ## The timing gate: 0 headings, expected 1; ## The doubts: 0 headings, expected 1; ## The feasibility witness: 0 headings, expected 1; ## The run gate on the v5 forms: 0 headings, expected 1; ## The calibration set: 0 headings, expected 1)
+exit=1

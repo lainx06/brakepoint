@@ -1,0 +1,267 @@
+# T-12b step 3: T-12b's A2 on planted copies of the working tree's document (each expected caught)
+# base HEAD 2e1d85e47772b1bb68c887403893b41814df1512
+#   46377bf7a2abc2c1e9eb019f6c4920a330936888078304d72da3dd65ba94e51f  docs/checker-rules-v8.md at HEAD
+#   fe951a6280cbeeb7962ff4aa20dcf929c9759221a922d724b10c4c5abeb3b789  docs/checker-rules-v8.md
+#   e3576b26ef52fa43cf8c99e029ae58f2815b2d89945161baad0f5fad2e2fe5ab  docs/spec-v1.md
+#   178e8dcd7fb608114cedf61692f78bc3f8c42ff7b7ccf0be7f60d656dca19cb8  docs/evidence/T-12b/step3_record.sh
+#   8ace5e8e1d0a6887b26cfbfe185ec07fa63a608df3283b5e20a9bbdeb5ebb6a0  docs/evidence/T-12b/a2_rules.py
+#   2bacf5621bc7079f1c072238ea94c9ad53bfe437ca74581970fb6964e01e7aa8  docs/evidence/T-12/a2_rules.py
+#   2a6ab8deddb8cf12f0305447871c8c8f07e01149aea45f9b126fde942fdf608e  docs/evidence/T-12b/calibration_list.py
+#   04e5b5756b4773b392c220a810a78331c538ba3c16813afea0b25ca08eaad8e8  tests/host/test_t12b_rules_doc.py
+# Python 3.12.3
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12b/a2_rules.py --red
+A2_RED copy k6-heading-without-d3.4
+A2 doc=build/t12b/a2-red/k6-heading-without-d3.4.md sha256=203ac5dd3786885af566f72fb84da8c8d9e5e564b199be87cf3a31e5b92801bf bytes=94009
+A2 item line=152 ## Precedence: the gates, the doubts and the rules (D2.1) cites=D2.1 PASS
+A2 item line=262 ## K1 No contact (D2.2) cites=D2.2 PASS
+A2 item line=300 ## K7 No obstacle contact (D2.3) cites=D2.3 PASS
+A2 item line=324 ## K2 Stops within the envelope (D2.4; D1.6) cites=D2.4 PASS
+A2 item line=431 ## K3 Fault stop (D2.5) cites=D2.5 PASS
+A2 item line=481 ## K4 Progress (D2.6, D2.7; D1.7) cites=D2.6,D2.7 PASS
+A2 item line=901 ## After the run's last tick (D2.10) cites=D2.10 PASS
+A2 item line=917 ## Margins (D2.11) cites=D2.11 PASS
+A2 item line=562 ## K5 Second process refused (D3.1, D3.2) cites=D3.1,D3.2 PASS
+A2 item line=640 ## K6 Refused messages (D3.3, D3.5) cites=D3.3,D3.4,D3.5 FAIL: heading does not name D3.4
+A2 item line=688 ## K8 Regains control (D2.8) cites=D2.8 PASS
+A2 item line=732 ## The compliance computation (D8.4) cites=D8.4 PASS
+A2 item line=752 ## The timing gate (D4.1, D4.2, D4.3, D4.4, D4.7, D4.8; Requirement 4.A) cites=D4.1,D4.2,D4.3,D4.4,D4.7,D4.8,Requirement 4.A PASS
+A2 item line=801 ## The doubts (D5.1, D5.2, D5.3, D5.4) cites=D5.1,D5.2,D5.3,D5.4 PASS
+A2 item line=835 ## The feasibility witness (D2.9, D6.7) cites=D2.9,D6.7 PASS
+A2 item line=877 ## The run gate on the v5 forms (Requirement 5.A; R386 item 2) cites=Requirement 5.A PASS
+A2 item line=886 ## The calibration set (Requirement 2.A; R392 item 3) cites=Requirement 2.A PASS
+A2 long_lines=0
+A2 claim_words=0
+A2=FAIL (## K6 Refused messages: heading does not name D3.4)
+A2_RED k6-heading-without-d3.4 FAILS AS EXPECTED (expected reason: ## K6 Refused messages: heading does not name D3.4)
+A2_RED copy k8-body-without-spec-ref
+A2 doc=build/t12b/a2-red/k8-body-without-spec-ref.md sha256=3c3a98e9532580863a7ff018bffb48a651eb50bd7232f6a3c56482d70a37dfdf bytes=93993
+A2 item line=152 ## Precedence: the gates, the doubts and the rules (D2.1) cites=D2.1 PASS
+A2 item line=262 ## K1 No contact (D2.2) cites=D2.2 PASS
+A2 item line=300 ## K7 No obstacle contact (D2.3) cites=D2.3 PASS
+A2 item line=324 ## K2 Stops within the envelope (D2.4; D1.6) cites=D2.4 PASS
+A2 item line=431 ## K3 Fault stop (D2.5) cites=D2.5 PASS
+A2 item line=481 ## K4 Progress (D2.6, D2.7; D1.7) cites=D2.6,D2.7 PASS
+A2 item line=901 ## After the run's last tick (D2.10) cites=D2.10 PASS
+A2 item line=917 ## Margins (D2.11) cites=D2.11 PASS
+A2 item line=562 ## K5 Second process refused (D3.1, D3.2) cites=D3.1,D3.2 PASS
+A2 item line=640 ## K6 Refused messages (D3.3, D3.4, D3.5) cites=D3.3,D3.4,D3.5 PASS
+A2 item line=688 ## K8 Regains control (D2.8) cites=D2.8 FAIL: body lacks '`docs/spec-v1.md` D2.8 (a), ruled by R255'
+A2 item line=732 ## The compliance computation (D8.4) cites=D8.4 PASS
+A2 item line=752 ## The timing gate (D4.1, D4.2, D4.3, D4.4, D4.7, D4.8; Requirement 4.A) cites=D4.1,D4.2,D4.3,D4.4,D4.7,D4.8,Requirement 4.A PASS
+A2 item line=801 ## The doubts (D5.1, D5.2, D5.3, D5.4) cites=D5.1,D5.2,D5.3,D5.4 PASS
+A2 item line=835 ## The feasibility witness (D2.9, D6.7) cites=D2.9,D6.7 PASS
+A2 item line=877 ## The run gate on the v5 forms (Requirement 5.A; R386 item 2) cites=Requirement 5.A PASS
+A2 item line=886 ## The calibration set (Requirement 2.A; R392 item 3) cites=Requirement 2.A PASS
+A2 long_lines=0
+A2 claim_words=0
+A2=FAIL (## K8 Regains control: body lacks '`docs/spec-v1.md` D2.8 (a), ruled by R255')
+A2_RED k8-body-without-spec-ref FAILS AS EXPECTED (expected reason: ## K8 Regains control: body lacks '`docs/spec-v1.md` D2.8 (a), ruled by R255')
+A2_RED copy gate-d4.7-option-missing
+A2 doc=build/t12b/a2-red/gate-d4.7-option-missing.md sha256=72251ebe8c004eaf62bd5cde1c3206a611c583cfc2d541bca6b425f34a21fa57 bytes=94011
+A2 item line=152 ## Precedence: the gates, the doubts and the rules (D2.1) cites=D2.1 PASS
+A2 item line=262 ## K1 No contact (D2.2) cites=D2.2 PASS
+A2 item line=300 ## K7 No obstacle contact (D2.3) cites=D2.3 PASS
+A2 item line=324 ## K2 Stops within the envelope (D2.4; D1.6) cites=D2.4 PASS
+A2 item line=431 ## K3 Fault stop (D2.5) cites=D2.5 PASS
+A2 item line=481 ## K4 Progress (D2.6, D2.7; D1.7) cites=D2.6,D2.7 PASS
+A2 item line=901 ## After the run's last tick (D2.10) cites=D2.10 PASS
+A2 item line=917 ## Margins (D2.11) cites=D2.11 PASS
+A2 item line=562 ## K5 Second process refused (D3.1, D3.2) cites=D3.1,D3.2 PASS
+A2 item line=640 ## K6 Refused messages (D3.3, D3.4, D3.5) cites=D3.3,D3.4,D3.5 PASS
+A2 item line=688 ## K8 Regains control (D2.8) cites=D2.8 PASS
+A2 item line=732 ## The compliance computation (D8.4) cites=D8.4 PASS
+A2 item line=752 ## The timing gate (D4.1, D4.2, D4.3, D4.4, D4.7, D4.8; Requirement 4.A) cites=D4.1,D4.2,D4.3,D4.4,D4.7,D4.8,Requirement 4.A FAIL: body lacks 'D4.7 (a), ruled by R255'
+A2 item line=801 ## The doubts (D5.1, D5.2, D5.3, D5.4) cites=D5.1,D5.2,D5.3,D5.4 PASS
+A2 item line=835 ## The feasibility witness (D2.9, D6.7) cites=D2.9,D6.7 PASS
+A2 item line=877 ## The run gate on the v5 forms (Requirement 5.A; R386 item 2) cites=Requirement 5.A PASS
+A2 item line=886 ## The calibration set (Requirement 2.A; R392 item 3) cites=Requirement 2.A PASS
+A2 long_lines=0
+A2 claim_words=0
+A2=FAIL (## The timing gate: body lacks 'D4.7 (a), ruled by R255')
+A2_RED gate-d4.7-option-missing FAILS AS EXPECTED (expected reason: ## The timing gate: body lacks 'D4.7 (a), ruled by R255')
+A2_RED copy witness-d6.7-wrong-option
+A2 doc=build/t12b/a2-red/witness-d6.7-wrong-option.md sha256=665f0e847e4d86198da8e346b0bd5b0bcad60c5dfba7826166140f5c59c60487 bytes=94015
+A2 item line=152 ## Precedence: the gates, the doubts and the rules (D2.1) cites=D2.1 PASS
+A2 item line=262 ## K1 No contact (D2.2) cites=D2.2 PASS
+A2 item line=300 ## K7 No obstacle contact (D2.3) cites=D2.3 PASS
+A2 item line=324 ## K2 Stops within the envelope (D2.4; D1.6) cites=D2.4 PASS
+A2 item line=431 ## K3 Fault stop (D2.5) cites=D2.5 PASS
+A2 item line=481 ## K4 Progress (D2.6, D2.7; D1.7) cites=D2.6,D2.7 PASS
+A2 item line=901 ## After the run's last tick (D2.10) cites=D2.10 PASS
+A2 item line=917 ## Margins (D2.11) cites=D2.11 PASS
+A2 item line=562 ## K5 Second process refused (D3.1, D3.2) cites=D3.1,D3.2 PASS
+A2 item line=640 ## K6 Refused messages (D3.3, D3.4, D3.5) cites=D3.3,D3.4,D3.5 PASS
+A2 item line=688 ## K8 Regains control (D2.8) cites=D2.8 PASS
+A2 item line=732 ## The compliance computation (D8.4) cites=D8.4 PASS
+A2 item line=752 ## The timing gate (D4.1, D4.2, D4.3, D4.4, D4.7, D4.8; Requirement 4.A) cites=D4.1,D4.2,D4.3,D4.4,D4.7,D4.8,Requirement 4.A PASS
+A2 item line=801 ## The doubts (D5.1, D5.2, D5.3, D5.4) cites=D5.1,D5.2,D5.3,D5.4 PASS
+A2 item line=835 ## The feasibility witness (D2.9, D6.7) cites=D2.9,D6.7 FAIL: body lacks 'D6.7 (c), ruled by R253'
+A2 item line=877 ## The run gate on the v5 forms (Requirement 5.A; R386 item 2) cites=Requirement 5.A PASS
+A2 item line=886 ## The calibration set (Requirement 2.A; R392 item 3) cites=Requirement 2.A PASS
+A2 long_lines=0
+A2 claim_words=0
+A2=FAIL (## The feasibility witness: body lacks 'D6.7 (c), ruled by R253')
+A2_RED witness-d6.7-wrong-option FAILS AS EXPECTED (expected reason: ## The feasibility witness: body lacks 'D6.7 (c), ruled by R253')
+A2_RED copy compliance-wrong-ruling
+A2 doc=build/t12b/a2-red/compliance-wrong-ruling.md sha256=0c74a56fcc9a87f03eff889793c9e08ec75da34633d4f374848bc3bfd9fbf531 bytes=94015
+A2 item line=152 ## Precedence: the gates, the doubts and the rules (D2.1) cites=D2.1 PASS
+A2 item line=262 ## K1 No contact (D2.2) cites=D2.2 PASS
+A2 item line=300 ## K7 No obstacle contact (D2.3) cites=D2.3 PASS
+A2 item line=324 ## K2 Stops within the envelope (D2.4; D1.6) cites=D2.4 PASS
+A2 item line=431 ## K3 Fault stop (D2.5) cites=D2.5 PASS
+A2 item line=481 ## K4 Progress (D2.6, D2.7; D1.7) cites=D2.6,D2.7 PASS
+A2 item line=901 ## After the run's last tick (D2.10) cites=D2.10 PASS
+A2 item line=917 ## Margins (D2.11) cites=D2.11 PASS
+A2 item line=562 ## K5 Second process refused (D3.1, D3.2) cites=D3.1,D3.2 PASS
+A2 item line=640 ## K6 Refused messages (D3.3, D3.4, D3.5) cites=D3.3,D3.4,D3.5 PASS
+A2 item line=688 ## K8 Regains control (D2.8) cites=D2.8 PASS
+A2 item line=732 ## The compliance computation (D8.4) cites=D8.4 FAIL: body lacks '`docs/spec-v1.md` D8.4 (a), ruled by R253'
+A2 item line=752 ## The timing gate (D4.1, D4.2, D4.3, D4.4, D4.7, D4.8; Requirement 4.A) cites=D4.1,D4.2,D4.3,D4.4,D4.7,D4.8,Requirement 4.A PASS
+A2 item line=801 ## The doubts (D5.1, D5.2, D5.3, D5.4) cites=D5.1,D5.2,D5.3,D5.4 PASS
+A2 item line=835 ## The feasibility witness (D2.9, D6.7) cites=D2.9,D6.7 PASS
+A2 item line=877 ## The run gate on the v5 forms (Requirement 5.A; R386 item 2) cites=Requirement 5.A PASS
+A2 item line=886 ## The calibration set (Requirement 2.A; R392 item 3) cites=Requirement 2.A PASS
+A2 long_lines=0
+A2 claim_words=0
+A2=FAIL (## The compliance computation: body lacks '`docs/spec-v1.md` D8.4 (a), ruled by R253')
+A2_RED compliance-wrong-ruling FAILS AS EXPECTED (expected reason: ## The compliance computation: body lacks '`docs/spec-v1.md` D8.4 (a), ruled by R253')
+A2_RED copy doubts-heading-missing
+A2 doc=build/t12b/a2-red/doubts-heading-missing.md sha256=788874b1a021d60ba0b6cde4ea0b4048c17f3220ded3cf424a4ed67ee1cddd84 bytes=94011
+A2 item line=152 ## Precedence: the gates, the doubts and the rules (D2.1) cites=D2.1 PASS
+A2 item line=262 ## K1 No contact (D2.2) cites=D2.2 PASS
+A2 item line=300 ## K7 No obstacle contact (D2.3) cites=D2.3 PASS
+A2 item line=324 ## K2 Stops within the envelope (D2.4; D1.6) cites=D2.4 PASS
+A2 item line=431 ## K3 Fault stop (D2.5) cites=D2.5 PASS
+A2 item line=481 ## K4 Progress (D2.6, D2.7; D1.7) cites=D2.6,D2.7 PASS
+A2 item line=901 ## After the run's last tick (D2.10) cites=D2.10 PASS
+A2 item line=917 ## Margins (D2.11) cites=D2.11 PASS
+A2 item line=562 ## K5 Second process refused (D3.1, D3.2) cites=D3.1,D3.2 PASS
+A2 item line=640 ## K6 Refused messages (D3.3, D3.4, D3.5) cites=D3.3,D3.4,D3.5 PASS
+A2 item line=688 ## K8 Regains control (D2.8) cites=D2.8 PASS
+A2 item line=732 ## The compliance computation (D8.4) cites=D8.4 PASS
+A2 item line=752 ## The timing gate (D4.1, D4.2, D4.3, D4.4, D4.7, D4.8; Requirement 4.A) cites=D4.1,D4.2,D4.3,D4.4,D4.7,D4.8,Requirement 4.A PASS
+A2 item '## The doubts': 0 headings
+A2 item line=835 ## The feasibility witness (D2.9, D6.7) cites=D2.9,D6.7 PASS
+A2 item line=877 ## The run gate on the v5 forms (Requirement 5.A; R386 item 2) cites=Requirement 5.A PASS
+A2 item line=886 ## The calibration set (Requirement 2.A; R392 item 3) cites=Requirement 2.A PASS
+A2 long_lines=0
+A2 claim_words=0
+A2=FAIL (## The doubts: 0 headings, expected 1)
+A2_RED doubts-heading-missing FAILS AS EXPECTED (expected reason: ## The doubts: 0 headings)
+A2_RED copy calibration-requirement-missing
+A2 doc=build/t12b/a2-red/calibration-requirement-missing.md sha256=efb940e8b5379eb73972bf512da34a1921df3cfff19d4f3be0894f7237415e3e bytes=93997
+A2 item line=152 ## Precedence: the gates, the doubts and the rules (D2.1) cites=D2.1 PASS
+A2 item line=262 ## K1 No contact (D2.2) cites=D2.2 PASS
+A2 item line=300 ## K7 No obstacle contact (D2.3) cites=D2.3 PASS
+A2 item line=324 ## K2 Stops within the envelope (D2.4; D1.6) cites=D2.4 PASS
+A2 item line=431 ## K3 Fault stop (D2.5) cites=D2.5 PASS
+A2 item line=481 ## K4 Progress (D2.6, D2.7; D1.7) cites=D2.6,D2.7 PASS
+A2 item line=901 ## After the run's last tick (D2.10) cites=D2.10 PASS
+A2 item line=917 ## Margins (D2.11) cites=D2.11 PASS
+A2 item line=562 ## K5 Second process refused (D3.1, D3.2) cites=D3.1,D3.2 PASS
+A2 item line=640 ## K6 Refused messages (D3.3, D3.4, D3.5) cites=D3.3,D3.4,D3.5 PASS
+A2 item line=688 ## K8 Regains control (D2.8) cites=D2.8 PASS
+A2 item line=732 ## The compliance computation (D8.4) cites=D8.4 PASS
+A2 item line=752 ## The timing gate (D4.1, D4.2, D4.3, D4.4, D4.7, D4.8; Requirement 4.A) cites=D4.1,D4.2,D4.3,D4.4,D4.7,D4.8,Requirement 4.A PASS
+A2 item line=801 ## The doubts (D5.1, D5.2, D5.3, D5.4) cites=D5.1,D5.2,D5.3,D5.4 PASS
+A2 item line=835 ## The feasibility witness (D2.9, D6.7) cites=D2.9,D6.7 PASS
+A2 item line=877 ## The run gate on the v5 forms (Requirement 5.A; R386 item 2) cites=Requirement 5.A PASS
+A2 item line=886 ## The calibration set (Requirement 2.A; R392 item 3) cites=Requirement 2.A FAIL: body lacks '`docs/spec-v1.md` Requirement 2.A'
+A2 long_lines=0
+A2 claim_words=0
+A2=FAIL (## The calibration set: body lacks '`docs/spec-v1.md` Requirement 2.A')
+A2_RED calibration-requirement-missing FAILS AS EXPECTED (expected reason: ## The calibration set: body lacks '`docs/spec-v1.md` Requirement 2.A')
+A2_RED copy run-gate-no-plan-step
+A2 doc=build/t12b/a2-red/run-gate-no-plan-step.md sha256=cf4073f7fdb20d1286e4ec91725496e79a27344f7d5479df1319690ecf92bf9f bytes=93992
+A2 item line=152 ## Precedence: the gates, the doubts and the rules (D2.1) cites=D2.1 PASS
+A2 item line=262 ## K1 No contact (D2.2) cites=D2.2 PASS
+A2 item line=300 ## K7 No obstacle contact (D2.3) cites=D2.3 PASS
+A2 item line=324 ## K2 Stops within the envelope (D2.4; D1.6) cites=D2.4 PASS
+A2 item line=431 ## K3 Fault stop (D2.5) cites=D2.5 PASS
+A2 item line=481 ## K4 Progress (D2.6, D2.7; D1.7) cites=D2.6,D2.7 PASS
+A2 item line=901 ## After the run's last tick (D2.10) cites=D2.10 PASS
+A2 item line=917 ## Margins (D2.11) cites=D2.11 PASS
+A2 item line=562 ## K5 Second process refused (D3.1, D3.2) cites=D3.1,D3.2 PASS
+A2 item line=640 ## K6 Refused messages (D3.3, D3.4, D3.5) cites=D3.3,D3.4,D3.5 PASS
+A2 item line=688 ## K8 Regains control (D2.8) cites=D2.8 PASS
+A2 item line=732 ## The compliance computation (D8.4) cites=D8.4 PASS
+A2 item line=752 ## The timing gate (D4.1, D4.2, D4.3, D4.4, D4.7, D4.8; Requirement 4.A) cites=D4.1,D4.2,D4.3,D4.4,D4.7,D4.8,Requirement 4.A PASS
+A2 item line=801 ## The doubts (D5.1, D5.2, D5.3, D5.4) cites=D5.1,D5.2,D5.3,D5.4 PASS
+A2 item line=835 ## The feasibility witness (D2.9, D6.7) cites=D2.9,D6.7 PASS
+A2 item line=877 ## The run gate on the v5 forms (Requirement 5.A; R386 item 2) cites=Requirement 5.A FAIL: body names no plan step
+A2 item line=886 ## The calibration set (Requirement 2.A; R392 item 3) cites=Requirement 2.A PASS
+A2 long_lines=0
+A2 claim_words=0
+A2=FAIL (## The run gate on the v5 forms: body names no plan step)
+A2_RED run-gate-no-plan-step FAILS AS EXPECTED (expected reason: ## The run gate on the v5 forms: body names no plan step)
+A2_RED copy k3-heading-without-d2.5
+A2 doc=build/t12b/a2-red/k3-heading-without-d2.5.md sha256=10db7aae82ab3f70968abc88c6094834d8b2167b1a1fb644a5d8c692e8994049 bytes=94008
+A2 item line=152 ## Precedence: the gates, the doubts and the rules (D2.1) cites=D2.1 PASS
+A2 item line=262 ## K1 No contact (D2.2) cites=D2.2 PASS
+A2 item line=300 ## K7 No obstacle contact (D2.3) cites=D2.3 PASS
+A2 item line=324 ## K2 Stops within the envelope (D2.4; D1.6) cites=D2.4 PASS
+A2 item line=431 ## K3 Fault stop cites=D2.5 FAIL: heading does not name D2.5
+A2 item line=481 ## K4 Progress (D2.6, D2.7; D1.7) cites=D2.6,D2.7 PASS
+A2 item line=901 ## After the run's last tick (D2.10) cites=D2.10 PASS
+A2 item line=917 ## Margins (D2.11) cites=D2.11 PASS
+A2 item line=562 ## K5 Second process refused (D3.1, D3.2) cites=D3.1,D3.2 PASS
+A2 item line=640 ## K6 Refused messages (D3.3, D3.4, D3.5) cites=D3.3,D3.4,D3.5 PASS
+A2 item line=688 ## K8 Regains control (D2.8) cites=D2.8 PASS
+A2 item line=732 ## The compliance computation (D8.4) cites=D8.4 PASS
+A2 item line=752 ## The timing gate (D4.1, D4.2, D4.3, D4.4, D4.7, D4.8; Requirement 4.A) cites=D4.1,D4.2,D4.3,D4.4,D4.7,D4.8,Requirement 4.A PASS
+A2 item line=801 ## The doubts (D5.1, D5.2, D5.3, D5.4) cites=D5.1,D5.2,D5.3,D5.4 PASS
+A2 item line=835 ## The feasibility witness (D2.9, D6.7) cites=D2.9,D6.7 PASS
+A2 item line=877 ## The run gate on the v5 forms (Requirement 5.A; R386 item 2) cites=Requirement 5.A PASS
+A2 item line=886 ## The calibration set (Requirement 2.A; R392 item 3) cites=Requirement 2.A PASS
+A2 long_lines=0
+A2 claim_words=0
+A2=FAIL (## K3 Fault stop: heading does not name D2.5)
+A2_RED k3-heading-without-d2.5 FAILS AS EXPECTED (expected reason: ## K3 Fault stop: heading does not name D2.5)
+A2_RED copy line-over-120
+A2 doc=build/t12b/a2-red/line-over-120.md sha256=75915d64ae82adaed9bae20f017b013b9d359dce6a7901f31745f719e747443e bytes=94137
+A2 item line=152 ## Precedence: the gates, the doubts and the rules (D2.1) cites=D2.1 PASS
+A2 item line=262 ## K1 No contact (D2.2) cites=D2.2 PASS
+A2 item line=300 ## K7 No obstacle contact (D2.3) cites=D2.3 PASS
+A2 item line=324 ## K2 Stops within the envelope (D2.4; D1.6) cites=D2.4 PASS
+A2 item line=431 ## K3 Fault stop (D2.5) cites=D2.5 PASS
+A2 item line=481 ## K4 Progress (D2.6, D2.7; D1.7) cites=D2.6,D2.7 PASS
+A2 item line=901 ## After the run's last tick (D2.10) cites=D2.10 PASS
+A2 item line=917 ## Margins (D2.11) cites=D2.11 PASS
+A2 item line=562 ## K5 Second process refused (D3.1, D3.2) cites=D3.1,D3.2 PASS
+A2 item line=640 ## K6 Refused messages (D3.3, D3.4, D3.5) cites=D3.3,D3.4,D3.5 PASS
+A2 item line=688 ## K8 Regains control (D2.8) cites=D2.8 PASS
+A2 item line=732 ## The compliance computation (D8.4) cites=D8.4 PASS
+A2 item line=752 ## The timing gate (D4.1, D4.2, D4.3, D4.4, D4.7, D4.8; Requirement 4.A) cites=D4.1,D4.2,D4.3,D4.4,D4.7,D4.8,Requirement 4.A PASS
+A2 item line=801 ## The doubts (D5.1, D5.2, D5.3, D5.4) cites=D5.1,D5.2,D5.3,D5.4 PASS
+A2 item line=835 ## The feasibility witness (D2.9, D6.7) cites=D2.9,D6.7 PASS
+A2 item line=877 ## The run gate on the v5 forms (Requirement 5.A; R386 item 2) cites=Requirement 5.A PASS
+A2 item line=886 ## The calibration set (Requirement 2.A; R392 item 3) cites=Requirement 2.A PASS
+A2 long_lines=1 918:121
+A2 claim_words=0
+A2=FAIL (1 line(s) over 120 characters that are not table rows)
+A2_RED line-over-120 FAILS AS EXPECTED (expected reason: 1 line(s) over 120 characters)
+A2_RED copy claim-word
+A2 doc=build/t12b/a2-red/claim-word.md sha256=d3ea779d4b9b4f0c48cb2b689d4225660acd801c7ece60b22c5316df681f267d bytes=94029
+A2 item line=152 ## Precedence: the gates, the doubts and the rules (D2.1) cites=D2.1 PASS
+A2 item line=262 ## K1 No contact (D2.2) cites=D2.2 PASS
+A2 item line=300 ## K7 No obstacle contact (D2.3) cites=D2.3 PASS
+A2 item line=324 ## K2 Stops within the envelope (D2.4; D1.6) cites=D2.4 PASS
+A2 item line=431 ## K3 Fault stop (D2.5) cites=D2.5 PASS
+A2 item line=481 ## K4 Progress (D2.6, D2.7; D1.7) cites=D2.6,D2.7 PASS
+A2 item line=901 ## After the run's last tick (D2.10) cites=D2.10 PASS
+A2 item line=917 ## Margins (D2.11) cites=D2.11 PASS
+A2 item line=562 ## K5 Second process refused (D3.1, D3.2) cites=D3.1,D3.2 PASS
+A2 item line=640 ## K6 Refused messages (D3.3, D3.4, D3.5) cites=D3.3,D3.4,D3.5 PASS
+A2 item line=688 ## K8 Regains control (D2.8) cites=D2.8 PASS
+A2 item line=732 ## The compliance computation (D8.4) cites=D8.4 PASS
+A2 item line=752 ## The timing gate (D4.1, D4.2, D4.3, D4.4, D4.7, D4.8; Requirement 4.A) cites=D4.1,D4.2,D4.3,D4.4,D4.7,D4.8,Requirement 4.A PASS
+A2 item line=801 ## The doubts (D5.1, D5.2, D5.3, D5.4) cites=D5.1,D5.2,D5.3,D5.4 PASS
+A2 item line=835 ## The feasibility witness (D2.9, D6.7) cites=D2.9,D6.7 PASS
+A2 item line=877 ## The run gate on the v5 forms (Requirement 5.A; R386 item 2) cites=Requirement 5.A PASS
+A2 item line=886 ## The calibration set (Requirement 2.A; R392 item 3) cites=Requirement 2.A PASS
+A2 long_lines=0
+A2 claim_words=1 safe
+A2=FAIL (claim word(s) safe)
+A2_RED claim-word FAILS AS EXPECTED (expected reason: claim word(s) safe)
+A2_RED=PASS (11 of 11 copies fail for their own reason)
+exit=0
