@@ -52,3 +52,20 @@ idea, or a strong entry for a bonus we target; **Low** = another category or a d
 - No response needs a new card now. Two items go to later decisions: the codelab's topic stays on crash-testing
   (README and codelab cards), and an upstream codelab offer (final submission card, owner's decision).
 - Next sweep: the claims review, Dec 6.
+
+## Sweep 2 (2026-12-08 evening ET; lead; due at the claims review, Dec 6, run late)
+Method: GitHub repository search "QNX Global Hackathon" sorted by update (30 results) and the `qnx` topic (repos
+created on or after Nov 1); two READMEs read through a page fetch. Every rival claim below is the rival's own
+description. Devpost pages and the organiser's Reddit thread were not read in this sweep (to do at Gate B's sweep).
+
+| Entry | What it says it is | Threat | Our response |
+|---|---|---|---|
+| **pathfuzz** (`chainwright/pathfuzz`), new | Fuzzes QNX 8.0 resource managers with malformed messages; prices each finding in missed deadlines of a 1 kHz client; a one-file reproducer, a proposed guard checked by replay; verdicts ACCEPT / REJECT / INCONCLUSIVE with exit codes 0, 1, 2; Developer Tooling; its own three drivers with planted defects; says HAM was not used | **Medium-High** (our category; the same honesty vocabulary) | No new feature. Claim the combination, as each describes itself: we judge a whole machine's motion from the plant's records, test a controller binary through a device contract, inject faults through QNX (HAM, the security policy), explain each FAIL with the kernel trace, and grade AI-written code. Never "the only" |
+| **qnx-resmgr-restart-test** (`selenium132`), new | Kills the server of a path in QEMU and checks the path comes back under a new owner; PASS / FAIL, exit codes; resource managers, pulses, timers; HAM named only as a separate package, not used; no robots | Low-Medium | F8 uses QNX HAM on a running controller and grades the machine's motion during the restart (K8): say so plainly |
+| Trace tools: `kevscope`, `QNX-Trace-Analyzer`, `qnx-trace-workbench`, `chronoshield-rt`, `rtscope`, `rtbench` | Host-side kernel-trace analysis, determinism benchmarks | Low each; the category is crowded with trace tools | Our trace is one part: the explanation beside a FAIL, not the product |
+| `qnx-edu-kit` (`Mizzen-Studios`) | A QNX 8.0 driver codelab in which "a wrong edit FAILs despite exit 0" | **Medium for Best Codelab** | Our codelab's step 7 (the reader inspects a real FAIL with the kernel trace) and its measured time to first PASS are the difference; publish the human test's result |
+| Image and policy tools: `secpol-audit`, `channelcheck`, `qnx-imagelens`, `qnx-ifs-lens`, `qnx-buildfile-studio`; agent bridges: `qnx-agent-bridge`, `qnx-developer-assistant` | Static audits of images and policies; MCP servers for agents on QNX | Low | None |
+| Runtime layers: `bridle` (a model proposes every arm move, a C gate on QNX decides), `pulseguard-rt` (a robotic cell's protective core), `guardian`, `qnx-aeb-guard`, `qnx-maritime-supervisor` | Runtime safety layers on QNX 8.0 | Low as rivals | The kind of layer the lab grades; external-trial outreach is paused by the owner (R377) |
+
+No response changes the lab or the checker. Presentation only: the README's comparison section states each side's
+own description, side by side, with respect.
