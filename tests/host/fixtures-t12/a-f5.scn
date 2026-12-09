@@ -1,0 +1,18 @@
+# a-f5: the 2D aisle mirror of target/tests/fixtures/f5.scn (T-12 A5; R384 item 4, R350 item 5; plan
+# section 6, Q-A5, R385 item 18): f5's keys, then contract 5, y 0, heading 0, the person on the path
+# (y 0, radius 0), no obstacle, and a goal (D1.7); K4 J by D_job as in 1D (the goal is never reached)
+name=f5-slowlog
+ticks_total=700
+robot_start_mm=0
+person_x_mm=9000
+person_appear_tick=300
+lidar_latency_ticks=2
+accel_mm_s2=1000
+brake_mm_s2=2000
+log_latency_ticks=8
+contract_version=5
+robot_start_y_mm=0
+robot_heading_mdeg=0
+person_y_mm=0
+person_radius_mm=0
+goal=60000,0,65000,1000

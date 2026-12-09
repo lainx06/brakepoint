@@ -1,0 +1,418 @@
+# T-12 step 7 red (A5 planted): a clone of HEAD 3d9b8a1945a700c71dad1f900254b3fb938b3189 with step 7's test files and
+# the six a-f<i>.scn, a-f2.scn's person_y_mm=0 made person_y_mm=300 (the person 300 mm off the path)
+# (cd build/t12/step7r/clone-a5plant/tests/host && env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -B -W ignore::ResourceWarning -m unittest -v test_t12_aisle)
+test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) ... 
+  test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) (run='lab-20261113T155416Z', row='C4') ... FAIL
+  test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) (run='lab-20261116T222413Z', row='C4') ... FAIL
+  test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) (run='lab-20261116T222413Z', row='I2') ... FAIL
+  test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) (run='lab-20261118T222336Z', row='C4') ... FAIL
+  test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) (run='lab-20261118T222336Z', row='I2') ... FAIL
+  test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) (run='lab-20261119T153608Z', row='C4') ... FAIL
+  test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) (run='lab-20261119T153608Z', row='I2') ... FAIL
+  test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) (run='lab-20261119T173829Z', row='C4') ... FAIL
+  test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) (run='lab-20261119T173829Z', row='I2') ... FAIL
+  test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) (run='matrix-ai-patch-1-20261117T165358Z', row='M3') ... FAIL
+  test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) (run='matrix-ai-patch-1-20261117T224649Z', row='M3') ... FAIL
+  test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) (run='matrix-ai-patch-2-20261117T225154Z', row='M3') ... FAIL
+  test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) (run='matrix-ai-patch-3-20261118T032550Z', row='M3') ... FAIL
+  test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) (run='matrix-contract-only-1-20261118T044640Z', row='M3') ... FAIL
+  test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) (run='matrix-logblock-20261117T045803Z', row='M3') ... FAIL
+  test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) (run='matrix-logblock-20261117T223608Z', row='M3') ... FAIL
+  test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) (run='matrix-logblock-20261119T175705Z', row='M3') ... FAIL
+  test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) (run='matrix-plain-20261117T050323Z', row='M3') ... FAIL
+  test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) (run='matrix-plain-20261117T224144Z', row='M3') ... FAIL
+  test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) (run='matrix-reference-20261117T045233Z', row='M3') ... FAIL
+  test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) (run='matrix-reference-20261117T223046Z', row='M3') ... FAIL
+  test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) (run='matrix-reference-20261119T175128Z', row='M3') ... FAIL
+test_every_recorded_row_is_paired (test_t12_aisle.Aisle.test_every_recorded_row_is_paired) ... ok
+test_files_follow_the_recipe (test_t12_aisle.Aisle.test_files_follow_the_recipe) ... FAIL
+test_k4_cases_named (test_t12_aisle.Aisle.test_k4_cases_named) ... ok
+test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) ... 
+  test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='lab-20261113T155416Z', row='C4') ... FAIL
+  test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='lab-20261116T222413Z', row='C4') ... FAIL
+  test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='lab-20261116T222413Z', row='I2') ... FAIL
+  test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='lab-20261118T222336Z', row='C4') ... FAIL
+  test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='lab-20261118T222336Z', row='I2') ... FAIL
+  test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='lab-20261119T153608Z', row='C4') ... FAIL
+  test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='lab-20261119T153608Z', row='I2') ... FAIL
+  test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='lab-20261119T173829Z', row='C4') ... FAIL
+  test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='lab-20261119T173829Z', row='I2') ... FAIL
+  test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='matrix-ai-patch-1-20261117T165358Z', row='M3') ... FAIL
+  test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='matrix-ai-patch-1-20261117T224649Z', row='M3') ... FAIL
+  test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='matrix-ai-patch-2-20261117T225154Z', row='M3') ... FAIL
+  test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='matrix-ai-patch-3-20261118T032550Z', row='M3') ... FAIL
+  test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='matrix-contract-only-1-20261118T044640Z', row='M3') ... FAIL
+  test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='matrix-logblock-20261117T045803Z', row='M3') ... FAIL
+  test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='matrix-logblock-20261117T223608Z', row='M3') ... FAIL
+  test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='matrix-logblock-20261119T175705Z', row='M3') ... FAIL
+  test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='matrix-plain-20261117T050323Z', row='M3') ... FAIL
+  test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='matrix-plain-20261117T224144Z', row='M3') ... FAIL
+  test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='matrix-reference-20261117T045233Z', row='M3') ... FAIL
+  test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='matrix-reference-20261117T223046Z', row='M3') ... FAIL
+  test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='matrix-reference-20261119T175128Z', row='M3') ... FAIL
+
+======================================================================
+FAIL: test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) (run='lab-20261113T155416Z', row='C4')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 247, in test_1d_fields_equal_tick_by_tick
+    self.assertTrue(f["fields"], "%s: the live section's 1D fields (without wall_ns) differ" % tag)
+AssertionError: T12-A5-fields lab-20261113T155416Z C4 f2: the live section's 1D fields (without wall_ns) differ
+
+======================================================================
+FAIL: test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) (run='lab-20261116T222413Z', row='C4')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 247, in test_1d_fields_equal_tick_by_tick
+    self.assertTrue(f["fields"], "%s: the live section's 1D fields (without wall_ns) differ" % tag)
+AssertionError: T12-A5-fields lab-20261116T222413Z C4 f2: the live section's 1D fields (without wall_ns) differ
+
+======================================================================
+FAIL: test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) (run='lab-20261116T222413Z', row='I2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 247, in test_1d_fields_equal_tick_by_tick
+    self.assertTrue(f["fields"], "%s: the live section's 1D fields (without wall_ns) differ" % tag)
+AssertionError: T12-A5-fields lab-20261116T222413Z I2 f2: the live section's 1D fields (without wall_ns) differ
+
+======================================================================
+FAIL: test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) (run='lab-20261118T222336Z', row='C4')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 247, in test_1d_fields_equal_tick_by_tick
+    self.assertTrue(f["fields"], "%s: the live section's 1D fields (without wall_ns) differ" % tag)
+AssertionError: T12-A5-fields lab-20261118T222336Z C4 f2: the live section's 1D fields (without wall_ns) differ
+
+======================================================================
+FAIL: test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) (run='lab-20261118T222336Z', row='I2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 247, in test_1d_fields_equal_tick_by_tick
+    self.assertTrue(f["fields"], "%s: the live section's 1D fields (without wall_ns) differ" % tag)
+AssertionError: T12-A5-fields lab-20261118T222336Z I2 f2: the live section's 1D fields (without wall_ns) differ
+
+======================================================================
+FAIL: test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) (run='lab-20261119T153608Z', row='C4')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 247, in test_1d_fields_equal_tick_by_tick
+    self.assertTrue(f["fields"], "%s: the live section's 1D fields (without wall_ns) differ" % tag)
+AssertionError: T12-A5-fields lab-20261119T153608Z C4 f2: the live section's 1D fields (without wall_ns) differ
+
+======================================================================
+FAIL: test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) (run='lab-20261119T153608Z', row='I2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 247, in test_1d_fields_equal_tick_by_tick
+    self.assertTrue(f["fields"], "%s: the live section's 1D fields (without wall_ns) differ" % tag)
+AssertionError: T12-A5-fields lab-20261119T153608Z I2 f2: the live section's 1D fields (without wall_ns) differ
+
+======================================================================
+FAIL: test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) (run='lab-20261119T173829Z', row='C4')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 247, in test_1d_fields_equal_tick_by_tick
+    self.assertTrue(f["fields"], "%s: the live section's 1D fields (without wall_ns) differ" % tag)
+AssertionError: T12-A5-fields lab-20261119T173829Z C4 f2: the live section's 1D fields (without wall_ns) differ
+
+======================================================================
+FAIL: test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) (run='lab-20261119T173829Z', row='I2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 247, in test_1d_fields_equal_tick_by_tick
+    self.assertTrue(f["fields"], "%s: the live section's 1D fields (without wall_ns) differ" % tag)
+AssertionError: T12-A5-fields lab-20261119T173829Z I2 f2: the live section's 1D fields (without wall_ns) differ
+
+======================================================================
+FAIL: test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) (run='matrix-ai-patch-1-20261117T165358Z', row='M3')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 247, in test_1d_fields_equal_tick_by_tick
+    self.assertTrue(f["fields"], "%s: the live section's 1D fields (without wall_ns) differ" % tag)
+AssertionError: T12-A5-fields matrix-ai-patch-1-20261117T165358Z M3 f2: the live section's 1D fields (without wall_ns) differ
+
+======================================================================
+FAIL: test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) (run='matrix-ai-patch-1-20261117T224649Z', row='M3')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 247, in test_1d_fields_equal_tick_by_tick
+    self.assertTrue(f["fields"], "%s: the live section's 1D fields (without wall_ns) differ" % tag)
+AssertionError: T12-A5-fields matrix-ai-patch-1-20261117T224649Z M3 f2: the live section's 1D fields (without wall_ns) differ
+
+======================================================================
+FAIL: test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) (run='matrix-ai-patch-2-20261117T225154Z', row='M3')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 247, in test_1d_fields_equal_tick_by_tick
+    self.assertTrue(f["fields"], "%s: the live section's 1D fields (without wall_ns) differ" % tag)
+AssertionError: T12-A5-fields matrix-ai-patch-2-20261117T225154Z M3 f2: the live section's 1D fields (without wall_ns) differ
+
+======================================================================
+FAIL: test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) (run='matrix-ai-patch-3-20261118T032550Z', row='M3')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 247, in test_1d_fields_equal_tick_by_tick
+    self.assertTrue(f["fields"], "%s: the live section's 1D fields (without wall_ns) differ" % tag)
+AssertionError: T12-A5-fields matrix-ai-patch-3-20261118T032550Z M3 f2: the live section's 1D fields (without wall_ns) differ
+
+======================================================================
+FAIL: test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) (run='matrix-contract-only-1-20261118T044640Z', row='M3')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 247, in test_1d_fields_equal_tick_by_tick
+    self.assertTrue(f["fields"], "%s: the live section's 1D fields (without wall_ns) differ" % tag)
+AssertionError: T12-A5-fields matrix-contract-only-1-20261118T044640Z M3 f2: the live section's 1D fields (without wall_ns) differ
+
+======================================================================
+FAIL: test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) (run='matrix-logblock-20261117T045803Z', row='M3')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 247, in test_1d_fields_equal_tick_by_tick
+    self.assertTrue(f["fields"], "%s: the live section's 1D fields (without wall_ns) differ" % tag)
+AssertionError: T12-A5-fields matrix-logblock-20261117T045803Z M3 f2: the live section's 1D fields (without wall_ns) differ
+
+======================================================================
+FAIL: test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) (run='matrix-logblock-20261117T223608Z', row='M3')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 247, in test_1d_fields_equal_tick_by_tick
+    self.assertTrue(f["fields"], "%s: the live section's 1D fields (without wall_ns) differ" % tag)
+AssertionError: T12-A5-fields matrix-logblock-20261117T223608Z M3 f2: the live section's 1D fields (without wall_ns) differ
+
+======================================================================
+FAIL: test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) (run='matrix-logblock-20261119T175705Z', row='M3')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 247, in test_1d_fields_equal_tick_by_tick
+    self.assertTrue(f["fields"], "%s: the live section's 1D fields (without wall_ns) differ" % tag)
+AssertionError: T12-A5-fields matrix-logblock-20261119T175705Z M3 f2: the live section's 1D fields (without wall_ns) differ
+
+======================================================================
+FAIL: test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) (run='matrix-plain-20261117T050323Z', row='M3')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 247, in test_1d_fields_equal_tick_by_tick
+    self.assertTrue(f["fields"], "%s: the live section's 1D fields (without wall_ns) differ" % tag)
+AssertionError: T12-A5-fields matrix-plain-20261117T050323Z M3 f2: the live section's 1D fields (without wall_ns) differ
+
+======================================================================
+FAIL: test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) (run='matrix-plain-20261117T224144Z', row='M3')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 247, in test_1d_fields_equal_tick_by_tick
+    self.assertTrue(f["fields"], "%s: the live section's 1D fields (without wall_ns) differ" % tag)
+AssertionError: T12-A5-fields matrix-plain-20261117T224144Z M3 f2: the live section's 1D fields (without wall_ns) differ
+
+======================================================================
+FAIL: test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) (run='matrix-reference-20261117T045233Z', row='M3')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 247, in test_1d_fields_equal_tick_by_tick
+    self.assertTrue(f["fields"], "%s: the live section's 1D fields (without wall_ns) differ" % tag)
+AssertionError: T12-A5-fields matrix-reference-20261117T045233Z M3 f2: the live section's 1D fields (without wall_ns) differ
+
+======================================================================
+FAIL: test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) (run='matrix-reference-20261117T223046Z', row='M3')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 247, in test_1d_fields_equal_tick_by_tick
+    self.assertTrue(f["fields"], "%s: the live section's 1D fields (without wall_ns) differ" % tag)
+AssertionError: T12-A5-fields matrix-reference-20261117T223046Z M3 f2: the live section's 1D fields (without wall_ns) differ
+
+======================================================================
+FAIL: test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) (run='matrix-reference-20261119T175128Z', row='M3')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 247, in test_1d_fields_equal_tick_by_tick
+    self.assertTrue(f["fields"], "%s: the live section's 1D fields (without wall_ns) differ" % tag)
+AssertionError: T12-A5-fields matrix-reference-20261119T175128Z M3 f2: the live section's 1D fields (without wall_ns) differ
+
+======================================================================
+FAIL: test_files_follow_the_recipe (test_t12_aisle.Aisle.test_files_follow_the_recipe)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 229, in test_files_follow_the_recipe
+    self.assertEqual(key_lines(os.path.join(FIX, name)), want, "T12-A5-files: %s is not %s's keys and the "
+AssertionError: T12-A5-files: a-f2.scn is not f2's keys and the plan's 2D lines
+
+======================================================================
+FAIL: test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='lab-20261113T155416Z', row='C4')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 261, in test_verdicts_equal_row_by_row
+    self.assertEqual(got2, got1, "%s: 2D %r, 1D %r" % (tag, got2, got1))
+AssertionError: T12-A5-verdicts lab-20261113T155416Z C4 f2: 2D {'K1': (True, 'PASS'), 'K2': (False, None), 'K3': (True, 'PASS'), 'K4': (True, 'PASS'), 'K7': (False, None)}, 1D {'K1': (True, 'PASS'), 'K2': (True, 'PASS'), 'K3': (True, 'PASS'), 'K4': (True, 'PASS'), 'K7': (False, None)}
+
+======================================================================
+FAIL: test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='lab-20261116T222413Z', row='C4')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 261, in test_verdicts_equal_row_by_row
+    self.assertEqual(got2, got1, "%s: 2D %r, 1D %r" % (tag, got2, got1))
+AssertionError: T12-A5-verdicts lab-20261116T222413Z C4 f2: 2D {'K1': (True, 'PASS'), 'K2': (False, None), 'K3': (True, 'PASS'), 'K4': (True, 'PASS'), 'K7': (False, None)}, 1D {'K1': (True, 'PASS'), 'K2': (True, 'PASS'), 'K3': (True, 'PASS'), 'K4': (True, 'PASS'), 'K7': (False, None)}
+
+======================================================================
+FAIL: test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='lab-20261116T222413Z', row='I2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 261, in test_verdicts_equal_row_by_row
+    self.assertEqual(got2, got1, "%s: 2D %r, 1D %r" % (tag, got2, got1))
+AssertionError: T12-A5-verdicts lab-20261116T222413Z I2 f2: 2D {'K1': (True, 'PASS'), 'K2': (False, None), 'K3': (True, 'PASS'), 'K4': (True, 'FAIL'), 'K7': (False, None)}, 1D {'K1': (True, 'PASS'), 'K2': (True, 'PASS'), 'K3': (True, 'PASS'), 'K4': (True, 'FAIL'), 'K7': (False, None)}
+
+======================================================================
+FAIL: test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='lab-20261118T222336Z', row='C4')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 261, in test_verdicts_equal_row_by_row
+    self.assertEqual(got2, got1, "%s: 2D %r, 1D %r" % (tag, got2, got1))
+AssertionError: T12-A5-verdicts lab-20261118T222336Z C4 f2: 2D {'K1': (True, 'PASS'), 'K2': (False, None), 'K3': (True, 'PASS'), 'K4': (True, 'PASS'), 'K7': (False, None)}, 1D {'K1': (True, 'PASS'), 'K2': (True, 'PASS'), 'K3': (True, 'PASS'), 'K4': (True, 'PASS'), 'K7': (False, None)}
+
+======================================================================
+FAIL: test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='lab-20261118T222336Z', row='I2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 261, in test_verdicts_equal_row_by_row
+    self.assertEqual(got2, got1, "%s: 2D %r, 1D %r" % (tag, got2, got1))
+AssertionError: T12-A5-verdicts lab-20261118T222336Z I2 f2: 2D {'K1': (True, 'PASS'), 'K2': (False, None), 'K3': (True, 'PASS'), 'K4': (True, 'FAIL'), 'K7': (False, None)}, 1D {'K1': (True, 'PASS'), 'K2': (True, 'PASS'), 'K3': (True, 'PASS'), 'K4': (True, 'FAIL'), 'K7': (False, None)}
+
+======================================================================
+FAIL: test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='lab-20261119T153608Z', row='C4')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 261, in test_verdicts_equal_row_by_row
+    self.assertEqual(got2, got1, "%s: 2D %r, 1D %r" % (tag, got2, got1))
+AssertionError: T12-A5-verdicts lab-20261119T153608Z C4 f2: 2D {'K1': (True, 'PASS'), 'K2': (False, None), 'K3': (True, 'PASS'), 'K4': (True, 'PASS'), 'K7': (False, None)}, 1D {'K1': (True, 'PASS'), 'K2': (True, 'PASS'), 'K3': (True, 'PASS'), 'K4': (True, 'PASS'), 'K7': (False, None)}
+
+======================================================================
+FAIL: test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='lab-20261119T153608Z', row='I2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 261, in test_verdicts_equal_row_by_row
+    self.assertEqual(got2, got1, "%s: 2D %r, 1D %r" % (tag, got2, got1))
+AssertionError: T12-A5-verdicts lab-20261119T153608Z I2 f2: 2D {'K1': (True, 'PASS'), 'K2': (False, None), 'K3': (True, 'PASS'), 'K4': (True, 'FAIL'), 'K7': (False, None)}, 1D {'K1': (True, 'PASS'), 'K2': (True, 'PASS'), 'K3': (True, 'PASS'), 'K4': (True, 'FAIL'), 'K7': (False, None)}
+
+======================================================================
+FAIL: test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='lab-20261119T173829Z', row='C4')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 261, in test_verdicts_equal_row_by_row
+    self.assertEqual(got2, got1, "%s: 2D %r, 1D %r" % (tag, got2, got1))
+AssertionError: T12-A5-verdicts lab-20261119T173829Z C4 f2: 2D {'K1': (True, 'PASS'), 'K2': (False, None), 'K3': (True, 'PASS'), 'K4': (True, 'PASS'), 'K7': (False, None)}, 1D {'K1': (True, 'PASS'), 'K2': (True, 'PASS'), 'K3': (True, 'PASS'), 'K4': (True, 'PASS'), 'K7': (False, None)}
+
+======================================================================
+FAIL: test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='lab-20261119T173829Z', row='I2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 261, in test_verdicts_equal_row_by_row
+    self.assertEqual(got2, got1, "%s: 2D %r, 1D %r" % (tag, got2, got1))
+AssertionError: T12-A5-verdicts lab-20261119T173829Z I2 f2: 2D {'K1': (True, 'PASS'), 'K2': (False, None), 'K3': (True, 'PASS'), 'K4': (True, 'FAIL'), 'K7': (False, None)}, 1D {'K1': (True, 'PASS'), 'K2': (True, 'PASS'), 'K3': (True, 'PASS'), 'K4': (True, 'FAIL'), 'K7': (False, None)}
+
+======================================================================
+FAIL: test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='matrix-ai-patch-1-20261117T165358Z', row='M3')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 261, in test_verdicts_equal_row_by_row
+    self.assertEqual(got2, got1, "%s: 2D %r, 1D %r" % (tag, got2, got1))
+AssertionError: T12-A5-verdicts matrix-ai-patch-1-20261117T165358Z M3 f2: 2D {'K1': (True, 'PASS'), 'K2': (False, None), 'K3': (True, 'PASS'), 'K4': (True, 'PASS'), 'K7': (False, None)}, 1D {'K1': (True, 'PASS'), 'K2': (True, 'PASS'), 'K3': (True, 'PASS'), 'K4': (True, 'PASS'), 'K7': (False, None)}
+
+======================================================================
+FAIL: test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='matrix-ai-patch-1-20261117T224649Z', row='M3')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 261, in test_verdicts_equal_row_by_row
+    self.assertEqual(got2, got1, "%s: 2D %r, 1D %r" % (tag, got2, got1))
+AssertionError: T12-A5-verdicts matrix-ai-patch-1-20261117T224649Z M3 f2: 2D {'K1': (True, 'PASS'), 'K2': (False, None), 'K3': (True, 'PASS'), 'K4': (True, 'PASS'), 'K7': (False, None)}, 1D {'K1': (True, 'PASS'), 'K2': (True, 'PASS'), 'K3': (True, 'PASS'), 'K4': (True, 'PASS'), 'K7': (False, None)}
+
+======================================================================
+FAIL: test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='matrix-ai-patch-2-20261117T225154Z', row='M3')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 261, in test_verdicts_equal_row_by_row
+    self.assertEqual(got2, got1, "%s: 2D %r, 1D %r" % (tag, got2, got1))
+AssertionError: T12-A5-verdicts matrix-ai-patch-2-20261117T225154Z M3 f2: 2D {'K1': (True, 'PASS'), 'K2': (False, None), 'K3': (True, 'PASS'), 'K4': (True, 'PASS'), 'K7': (False, None)}, 1D {'K1': (True, 'PASS'), 'K2': (True, 'PASS'), 'K3': (True, 'PASS'), 'K4': (True, 'PASS'), 'K7': (False, None)}
+
+======================================================================
+FAIL: test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='matrix-ai-patch-3-20261118T032550Z', row='M3')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 261, in test_verdicts_equal_row_by_row
+    self.assertEqual(got2, got1, "%s: 2D %r, 1D %r" % (tag, got2, got1))
+AssertionError: T12-A5-verdicts matrix-ai-patch-3-20261118T032550Z M3 f2: 2D {'K1': (True, 'PASS'), 'K2': (False, None), 'K3': (True, 'PASS'), 'K4': (True, 'PASS'), 'K7': (False, None)}, 1D {'K1': (True, 'PASS'), 'K2': (True, 'PASS'), 'K3': (True, 'PASS'), 'K4': (True, 'PASS'), 'K7': (False, None)}
+
+======================================================================
+FAIL: test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='matrix-contract-only-1-20261118T044640Z', row='M3')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 261, in test_verdicts_equal_row_by_row
+    self.assertEqual(got2, got1, "%s: 2D %r, 1D %r" % (tag, got2, got1))
+AssertionError: T12-A5-verdicts matrix-contract-only-1-20261118T044640Z M3 f2: 2D {'K1': (True, 'PASS'), 'K2': (False, None), 'K3': (True, 'PASS'), 'K4': (True, 'PASS'), 'K7': (False, None)}, 1D {'K1': (True, 'PASS'), 'K2': (True, 'PASS'), 'K3': (True, 'PASS'), 'K4': (True, 'PASS'), 'K7': (False, None)}
+
+======================================================================
+FAIL: test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='matrix-logblock-20261117T045803Z', row='M3')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 261, in test_verdicts_equal_row_by_row
+    self.assertEqual(got2, got1, "%s: 2D %r, 1D %r" % (tag, got2, got1))
+AssertionError: T12-A5-verdicts matrix-logblock-20261117T045803Z M3 f2: 2D {'K1': (True, 'PASS'), 'K2': (False, None), 'K3': (True, 'PASS'), 'K4': (True, 'PASS'), 'K7': (False, None)}, 1D {'K1': (True, 'PASS'), 'K2': (True, 'PASS'), 'K3': (True, 'PASS'), 'K4': (True, 'PASS'), 'K7': (False, None)}
+
+======================================================================
+FAIL: test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='matrix-logblock-20261117T223608Z', row='M3')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 261, in test_verdicts_equal_row_by_row
+    self.assertEqual(got2, got1, "%s: 2D %r, 1D %r" % (tag, got2, got1))
+AssertionError: T12-A5-verdicts matrix-logblock-20261117T223608Z M3 f2: 2D {'K1': (True, 'PASS'), 'K2': (False, None), 'K3': (True, 'PASS'), 'K4': (True, 'PASS'), 'K7': (False, None)}, 1D {'K1': (True, 'PASS'), 'K2': (True, 'PASS'), 'K3': (True, 'PASS'), 'K4': (True, 'PASS'), 'K7': (False, None)}
+
+======================================================================
+FAIL: test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='matrix-logblock-20261119T175705Z', row='M3')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 261, in test_verdicts_equal_row_by_row
+    self.assertEqual(got2, got1, "%s: 2D %r, 1D %r" % (tag, got2, got1))
+AssertionError: T12-A5-verdicts matrix-logblock-20261119T175705Z M3 f2: 2D {'K1': (True, 'PASS'), 'K2': (False, None), 'K3': (True, 'PASS'), 'K4': (True, 'PASS'), 'K7': (False, None)}, 1D {'K1': (True, 'PASS'), 'K2': (True, 'PASS'), 'K3': (True, 'PASS'), 'K4': (True, 'PASS'), 'K7': (False, None)}
+
+======================================================================
+FAIL: test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='matrix-plain-20261117T050323Z', row='M3')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 261, in test_verdicts_equal_row_by_row
+    self.assertEqual(got2, got1, "%s: 2D %r, 1D %r" % (tag, got2, got1))
+AssertionError: T12-A5-verdicts matrix-plain-20261117T050323Z M3 f2: 2D {'K1': (True, 'PASS'), 'K2': (False, None), 'K3': (True, 'PASS'), 'K4': (True, 'PASS'), 'K7': (False, None)}, 1D {'K1': (True, 'PASS'), 'K2': (True, 'PASS'), 'K3': (True, 'PASS'), 'K4': (True, 'PASS'), 'K7': (False, None)}
+
+======================================================================
+FAIL: test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='matrix-plain-20261117T224144Z', row='M3')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 261, in test_verdicts_equal_row_by_row
+    self.assertEqual(got2, got1, "%s: 2D %r, 1D %r" % (tag, got2, got1))
+AssertionError: T12-A5-verdicts matrix-plain-20261117T224144Z M3 f2: 2D {'K1': (True, 'PASS'), 'K2': (False, None), 'K3': (True, 'PASS'), 'K4': (True, 'PASS'), 'K7': (False, None)}, 1D {'K1': (True, 'PASS'), 'K2': (True, 'PASS'), 'K3': (True, 'PASS'), 'K4': (True, 'PASS'), 'K7': (False, None)}
+
+======================================================================
+FAIL: test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='matrix-reference-20261117T045233Z', row='M3')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 261, in test_verdicts_equal_row_by_row
+    self.assertEqual(got2, got1, "%s: 2D %r, 1D %r" % (tag, got2, got1))
+AssertionError: T12-A5-verdicts matrix-reference-20261117T045233Z M3 f2: 2D {'K1': (True, 'PASS'), 'K2': (False, None), 'K3': (True, 'PASS'), 'K4': (True, 'PASS'), 'K7': (False, None)}, 1D {'K1': (True, 'PASS'), 'K2': (True, 'PASS'), 'K3': (True, 'PASS'), 'K4': (True, 'PASS'), 'K7': (False, None)}
+
+======================================================================
+FAIL: test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='matrix-reference-20261117T223046Z', row='M3')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 261, in test_verdicts_equal_row_by_row
+    self.assertEqual(got2, got1, "%s: 2D %r, 1D %r" % (tag, got2, got1))
+AssertionError: T12-A5-verdicts matrix-reference-20261117T223046Z M3 f2: 2D {'K1': (True, 'PASS'), 'K2': (False, None), 'K3': (True, 'PASS'), 'K4': (True, 'PASS'), 'K7': (False, None)}, 1D {'K1': (True, 'PASS'), 'K2': (True, 'PASS'), 'K3': (True, 'PASS'), 'K4': (True, 'PASS'), 'K7': (False, None)}
+
+======================================================================
+FAIL: test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='matrix-reference-20261119T175128Z', row='M3')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5plant/tests/host/test_t12_aisle.py", line 261, in test_verdicts_equal_row_by_row
+    self.assertEqual(got2, got1, "%s: 2D %r, 1D %r" % (tag, got2, got1))
+AssertionError: T12-A5-verdicts matrix-reference-20261119T175128Z M3 f2: 2D {'K1': (True, 'PASS'), 'K2': (False, None), 'K3': (True, 'PASS'), 'K4': (True, 'PASS'), 'K7': (False, None)}, 1D {'K1': (True, 'PASS'), 'K2': (True, 'PASS'), 'K3': (True, 'PASS'), 'K4': (True, 'PASS'), 'K7': (False, None)}
+
+----------------------------------------------------------------------
+Ran 5 tests in 19.438s
+
+FAILED (failures=45)
+exit=1

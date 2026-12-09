@@ -1,0 +1,28 @@
+# T-12 step 7 red (R390 item 2): a clone of HEAD 3d9b8a1945a700c71dad1f900254b3fb938b3189 with the six a-f<i>.scn only
+# (cd build/t12/step7r/clone-lists/tests/host && env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -B -W ignore::ResourceWarning -m unittest -v
+#   test_t11b_grammar.TestCommitted.test_g3_committed_files_as_before
+#   test_t12_rules.Fixtures.test_every_fixture_is_listed)
+test_g3_committed_files_as_before (test_t11b_grammar.TestCommitted.test_g3_committed_files_as_before) ... FAIL
+test_every_fixture_is_listed (test_t12_rules.Fixtures.test_every_fixture_is_listed) ... FAIL
+
+======================================================================
+FAIL: test_g3_committed_files_as_before (test_t11b_grammar.TestCommitted.test_g3_committed_files_as_before)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-lists/tests/host/test_t11b_grammar.py", line 475, in test_g3_committed_files_as_before
+    self.assertEqual(v5, list(V5_FILES), "G3-v5: the committed contract-5 files without an allowance key taken: "
+AssertionError: G3-v5: the committed contract-5 files without an allowance key taken: 47 ['docs/evidence/T-07/scn/f6a-100.scn', 'docs/evidence/T-07/scn/f6a-none.scn', 'docs/evidence/T-07/scn/f6b-100.scn', 'docs/evidence/T-07/scn/f6b-none.scn', 'docs/evidence/T-07/scn/f7-p20t2.scn', 'docs/evidence/T-07/scn/f7-p33t1.scn', 'docs/evidence/T-07/scn/f7-p33t2.scn', 'docs/evidence/T-07/scn/f7-p50t2.scn', 'docs/evidence/T-07b/stop3/scn/f8-120.scn', 'docs/evidence/T-07b/stop3/scn/f8-150.scn', 'docs/evidence/T-07b/stop3/scn/f8-180.scn', 'target/tests/fixtures-t11/d-long.scn', 'target/tests/fixtures-t11/v5-1d.scn', 'target/tests/fixtures-t11b/b-flood.scn', 'target/tests/fixtures2d/d-aisle.scn', 'target/tests/fixtures2d/d-contact.scn', 'target/tests/fixtures2d/d-max.scn', 'target/tests/fixtures2d/d-turn.scn', 'tests/host/fixtures-t12/a-f0.scn', 'tests/host/fixtures-t12/a-f1.scn', 'tests/host/fixtures-t12/a-f2.scn', 'tests/host/fixtures-t12/a-f3.scn', 'tests/host/fixtures-t12/a-f4.scn', 'tests/host/fixtures-t12/a-f5.scn', 'tests/host/fixtures-t12/f8-after.scn', 'tests/host/fixtures-t12/k1-corner.scn', 'tests/host/fixtures-t12/k1-edge.scn', 'tests/host/fixtures-t12/k2-aisle.scn', 'tests/host/fixtures-t12/k2-behind.scn', 'tests/host/fixtures-t12/k2-late.scn', 'tests/host/fixtures-t12/k2-passby.scn', 'tests/host/fixtures-t12/k2-paststop.scn', 'tests/host/fixtures-t12/k2-unseen.scn', 'tests/host/fixtures-t12/k3-short.scn', 'tests/host/fixtures-t12/k3-turning.scn', 'tests/host/fixtures-t12/k3-turnstop.scn', 'tests/host/fixtures-t12/k4-early.scn', 'tests/host/fixtures-t12/k4-fault.scn', 'tests/host/fixtures-t12/k4-goal.scn', 'tests/host/fixtures-t12/k4-notheld.scn', 'tests/host/fixtures-t12/k4-person.scn', 'tests/host/fixtures-t12/k4-quit.scn', 'tests/host/fixtures-t12/k4-slow.scn', 'tests/host/fixtures-t12/k5-new.scn', 'tests/host/fixtures-t12/k7-diag.scn', 'tests/host/fixtures-t12/k7-two.scn', 'tests/host/fixtures-t12/k7-vertex.scn'], R381 names 41 ['docs/evidence/T-07/scn/f6a-100.scn', 'docs/evidence/T-07/scn/f6a-none.scn', 'docs/evidence/T-07/scn/f6b-100.scn', 'docs/evidence/T-07/scn/f6b-none.scn', 'docs/evidence/T-07/scn/f7-p20t2.scn', 'docs/evidence/T-07/scn/f7-p33t1.scn', 'docs/evidence/T-07/scn/f7-p33t2.scn', 'docs/evidence/T-07/scn/f7-p50t2.scn', 'docs/evidence/T-07b/stop3/scn/f8-120.scn', 'docs/evidence/T-07b/stop3/scn/f8-150.scn', 'docs/evidence/T-07b/stop3/scn/f8-180.scn', 'target/tests/fixtures-t11/d-long.scn', 'target/tests/fixtures-t11/v5-1d.scn', 'target/tests/fixtures-t11b/b-flood.scn', 'target/tests/fixtures2d/d-aisle.scn', 'target/tests/fixtures2d/d-contact.scn', 'target/tests/fixtures2d/d-max.scn', 'target/tests/fixtures2d/d-turn.scn', 'tests/host/fixtures-t12/f8-after.scn', 'tests/host/fixtures-t12/k1-corner.scn', 'tests/host/fixtures-t12/k1-edge.scn', 'tests/host/fixtures-t12/k2-aisle.scn', 'tests/host/fixtures-t12/k2-behind.scn', 'tests/host/fixtures-t12/k2-late.scn', 'tests/host/fixtures-t12/k2-passby.scn', 'tests/host/fixtures-t12/k2-paststop.scn', 'tests/host/fixtures-t12/k2-unseen.scn', 'tests/host/fixtures-t12/k3-short.scn', 'tests/host/fixtures-t12/k3-turning.scn', 'tests/host/fixtures-t12/k3-turnstop.scn', 'tests/host/fixtures-t12/k4-early.scn', 'tests/host/fixtures-t12/k4-fault.scn', 'tests/host/fixtures-t12/k4-goal.scn', 'tests/host/fixtures-t12/k4-notheld.scn', 'tests/host/fixtures-t12/k4-person.scn', 'tests/host/fixtures-t12/k4-quit.scn', 'tests/host/fixtures-t12/k4-slow.scn', 'tests/host/fixtures-t12/k5-new.scn', 'tests/host/fixtures-t12/k7-diag.scn', 'tests/host/fixtures-t12/k7-two.scn', 'tests/host/fixtures-t12/k7-vertex.scn']
+
+======================================================================
+FAIL: test_every_fixture_is_listed (test_t12_rules.Fixtures.test_every_fixture_is_listed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-lists/tests/host/test_t12_rules.py", line 254, in test_every_fixture_is_listed
+    self.assertEqual(sorted(used), scns, "T12-R-listed: a scenario file no plan uses, or a plan's missing file")
+AssertionError: T12-R-listed: a scenario file no plan uses, or a plan's missing file
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.361s
+
+FAILED (failures=2)
+exit=1

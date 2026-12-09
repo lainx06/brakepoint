@@ -41,6 +41,9 @@ EXE = {}
 M = {}
 ROWS = {}
 RULE_NAMES = ("K1", "K2", "K3", "K4", "K5", "K7")
+# R390 item 2 (T-12 stop 7b), as R388 item 1 names them in V5_FILES: step 7's six 2D aisle files, which no plan uses
+# (A5: tests/host/test_t12_aisle.py pairs each with the committed rows of its 1D fixture)
+AISLE_FILES = ("a-f0.scn", "a-f1.scn", "a-f2.scn", "a-f3.scn", "a-f4.scn", "a-f5.scn")
 SAMPLES = 16          # the sweep's samples per braking step
 RAY_STEP = 1000       # um between the sweep's samples along the final ray
 SEEDED = 2000         # R385 item 15
@@ -251,7 +254,9 @@ class Fixtures(unittest.TestCase):
             else:
                 used.add(plan_entries(text_lines(os.path.join(FIX, name + ".plan")))[0])
         scns = sorted(f for f in os.listdir(FIX) if f.endswith(".scn"))
-        self.assertEqual(sorted(used), scns, "T12-R-listed: a scenario file no plan uses, or a plan's missing file")
+        self.assertEqual(sorted(used & set(AISLE_FILES)), [], "T12-R-listed: a plan uses an A5 aisle file")
+        self.assertEqual(sorted(used | set(AISLE_FILES)), scns,
+                         "T12-R-listed: a scenario file no plan uses, or a plan's or an A5 aisle file missing")
         self.assertEqual(sorted(f for f in os.listdir(FIX) if not f.endswith((".scn", ".plan", ".edit"))),
                          ["EXPECTED.txt"], "T12-R-listed: a file of another kind in the folder")
 

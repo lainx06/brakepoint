@@ -1,0 +1,19 @@
+# T-12 step 7 green: the working tree at HEAD 3d9b8a1945a700c71dad1f900254b3fb938b3189 with step 7's files
+# (cd tests/host && env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -B -W ignore::ResourceWarning -m unittest -v test_t12_aisle test_t12_cross
+#   test_t12_rules.Fixtures.test_every_fixture_is_listed
+#   test_t11b_grammar.TestCommitted.test_g3_committed_files_as_before)
+test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) ... ok
+test_every_recorded_row_is_paired (test_t12_aisle.Aisle.test_every_recorded_row_is_paired) ... ok
+test_files_follow_the_recipe (test_t12_aisle.Aisle.test_files_follow_the_recipe) ... ok
+test_k4_cases_named (test_t12_aisle.Aisle.test_k4_cases_named) ... ok
+test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) ... ok
+test_r7_hash_edit_2d_form (test_t12_cross.HashEdit.test_r7_hash_edit_2d_form) ... ok
+test_r7_hash_edit_committed_form (test_t12_cross.HashEdit.test_r7_hash_edit_committed_form) ... ok
+test_every_fixture_is_listed (test_t12_rules.Fixtures.test_every_fixture_is_listed) ... ok
+test_g3_committed_files_as_before (test_t11b_grammar.TestCommitted.test_g3_committed_files_as_before) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 22.640s
+
+OK
+exit=0

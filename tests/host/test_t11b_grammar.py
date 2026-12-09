@@ -417,7 +417,10 @@ V5_FILES = (
     "target/tests/fixtures2d/d-aisle.scn", "target/tests/fixtures2d/d-contact.scn", "target/tests/fixtures2d/d-max.scn",
     "target/tests/fixtures2d/d-turn.scn",
     # R388 item 1 (T-12 stop 5), as R381 item 1 rules: T-12 step 5's 23 host fixtures, contract-5 files without an
-    # allowance key that simd takes (tests/host/fixtures-t12/, read by tests/host/test_t12_rules.py)
+    # allowance key that simd takes (tests/host/fixtures-t12/, read by tests/host/test_t12_rules.py); and R390 item 2
+    # (T-12 stop 7b): step 7's six 2D aisle files a-f0.scn .. a-f5.scn (A5, read by tests/host/test_t12_aisle.py)
+    "tests/host/fixtures-t12/a-f0.scn", "tests/host/fixtures-t12/a-f1.scn", "tests/host/fixtures-t12/a-f2.scn",
+    "tests/host/fixtures-t12/a-f3.scn", "tests/host/fixtures-t12/a-f4.scn", "tests/host/fixtures-t12/a-f5.scn",
     "tests/host/fixtures-t12/f8-after.scn", "tests/host/fixtures-t12/k1-corner.scn",
     "tests/host/fixtures-t12/k1-edge.scn", "tests/host/fixtures-t12/k2-aisle.scn",
     "tests/host/fixtures-t12/k2-behind.scn", "tests/host/fixtures-t12/k2-late.scn",

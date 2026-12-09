@@ -1,0 +1,32 @@
+# T-12 step 7 red (A7 r7-hash-edit): a clone of HEAD 3d9b8a1945a700c71dad1f900254b3fb938b3189 with
+# tests/host/test_t12_cross.py,
+# checker8/evidence_in.py's RUN check without its scenario_sha256 comparison
+# (cd build/t12/step7r/clone-a7/tests/host && env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -B -W ignore::ResourceWarning -m unittest -v test_t12_cross)
+test_r7_hash_edit_2d_form (test_t12_cross.HashEdit.test_r7_hash_edit_2d_form) ... FAIL
+test_r7_hash_edit_committed_form (test_t12_cross.HashEdit.test_r7_hash_edit_committed_form) ... FAIL
+
+======================================================================
+FAIL: test_r7_hash_edit_2d_form (test_t12_cross.HashEdit.test_r7_hash_edit_2d_form)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a7/tests/host/test_t12_cross.py", line 144, in test_r7_hash_edit_2d_form
+    self.check("2D form", made_2d_row())
+  File "<repo>/build/t12/step7r/clone-a7/tests/host/test_t12_cross.py", line 137, in check
+    self.assertEqual(got, ("refused", want), "T12-A7-r7-hash-edit %s: %r, expected the refusal %r" % (
+AssertionError: T12-A7-r7-hash-edit 2D form: 'a row', expected the refusal 'runner.R: RUN names scenario d-aisle.scn (327c699744e0), the section ran d-aisle.scn (bad085ccb94f)'
+
+======================================================================
+FAIL: test_r7_hash_edit_committed_form (test_t12_cross.HashEdit.test_r7_hash_edit_committed_form)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a7/tests/host/test_t12_cross.py", line 141, in test_r7_hash_edit_committed_form
+    self.check("committed form", committed_row())
+  File "<repo>/build/t12/step7r/clone-a7/tests/host/test_t12_cross.py", line 137, in check
+    self.assertEqual(got, ("refused", want), "T12-A7-r7-hash-edit %s: %r, expected the refusal %r" % (
+AssertionError: T12-A7-r7-hash-edit committed form: 'a row', expected the refusal 'runner.C1: RUN names scenario f0.scn (327c699744e0), the section ran f0.scn (5ca5b3775400)'
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.107s
+
+FAILED (failures=2)
+exit=1

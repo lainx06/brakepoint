@@ -1,0 +1,31 @@
+host_start=2026-12-09T00:52:03Z host_end=2026-12-09T01:09:42Z hero_end=2026-12-09T01:09:49Z
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+docs/evidence/T-12/a7_scenario_check.py: OK
+docs/evidence/T-12/a8_engineering.py: OK
+docs/evidence/T-12/next-112.txt: OK
+docs/evidence/T-12/step7.md: OK
+docs/evidence/T-12/step7/a5-counts.txt: OK
+docs/evidence/T-12/step7/a7.txt: OK
+docs/evidence/T-12/step7/a8.txt: OK
+docs/evidence/T-12/step7/green-tests.txt: OK
+docs/evidence/T-12/step7/lists.txt: OK
+docs/evidence/T-12/step7/red-a5-plant.txt: OK
+docs/evidence/T-12/step7/red-a5.txt: OK
+docs/evidence/T-12/step7/red-a7-scan.txt: OK
+docs/evidence/T-12/step7/red-a7.txt: OK
+docs/evidence/T-12/step7/red-a8.txt: OK
+docs/evidence/T-12/step7/red-lists.txt: OK
+docs/evidence/T-12/step7_record.sh: OK
+tests/host/fixtures-t12/a-f0.scn: OK
+tests/host/fixtures-t12/a-f1.scn: OK
+tests/host/fixtures-t12/a-f2.scn: OK
+tests/host/fixtures-t12/a-f3.scn: OK
+tests/host/fixtures-t12/a-f4.scn: OK
+tests/host/fixtures-t12/a-f5.scn: OK
+tests/host/test_t11b_grammar.py: OK
+tests/host/test_t12_aisle.py: OK
+tests/host/test_t12_cross.py: OK
+tests/host/test_t12_rules.py: OK
+check rc=0
+r305: kernel log lines 485, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0

@@ -1,0 +1,19 @@
+# a-f4: the 2D aisle mirror of target/tests/fixtures/f4.scn (T-12 A5; R384 item 4, R350 item 5; plan
+# section 6, Q-A5, R385 item 18): f4's keys, then contract 5, y 0, heading 0, the person on the path
+# (y 0, radius 0), no obstacle, and a goal (D1.7); K4 case 2 (the goal reached at task speed), where the
+# 1D row is case 4
+name=f4-motor
+ticks_total=400
+robot_start_mm=0
+person_x_mm=0
+person_appear_tick=none
+lidar_latency_ticks=2
+accel_mm_s2=1000
+brake_mm_s2=2000
+f4_at_tick=40
+contract_version=5
+robot_start_y_mm=0
+robot_heading_mdeg=0
+person_y_mm=0
+person_radius_mm=0
+goal=4000,0,100000,1000

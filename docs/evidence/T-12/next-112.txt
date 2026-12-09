@@ -1,0 +1,17 @@
+number: 112
+date: 2026-12-09
+Card T-12 (docs/tasks/T-12.md, with R384-R386, R388, R389 and the stop-7b ruling R390). Builder: Opus 5.5 / xhigh. If
+this session is the one that stopped at stop 7b, continue it; otherwise a fresh session (compgen check first). HEAD is
+the owner's commit of R390 on plant-2d. After a compaction, re-read this NEXT's copy, the card's rulings and the whole
+resume note before the next step (R339). R317 item 3: copy this NEXT verbatim into docs/evidence/T-12/next-112.txt in
+your next commit.
+1. Check `git branch --show-current` prints plant-2d, master is 2ac2596 and HEAD is the owner's R390 commit. Read R390.
+2. Step 7 from `build/t12/step7-held/aisle/` (each file checked against its committed hash): A5 as R390 rules it, the
+   six files named in `V5_FILES` and T12-R-listed; then A7 and A8; one commit, red then green, the suite first (staged
+   by path, `index_matches_tree=YES`), every child process with a scratch TMPDIR under build/.
+3. Step 8, the close, as R385 rules it; hand off `docs/evidence/T-12/report.md` as the close report, with T-12b's list
+   by spec section.
+4. If any result differs from the plan or a ruling, commit what is done, write the facts to
+   docs/evidence/T-12/stop-<step>.md, hand it off and stop.
+If the context nears full or the 23:40 warning comes, stop at the next committed point and hand off the last committed
+file (R218, R336).

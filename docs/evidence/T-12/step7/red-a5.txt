@@ -1,0 +1,81 @@
+# T-12 step 7 red (A5): a clone of HEAD 3d9b8a1945a700c71dad1f900254b3fb938b3189 with tests/host/test_t12_aisle.py only
+# (cd build/t12/step7r/clone-a5 && env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -B -W ignore::ResourceWarning -m unittest -v test_t12_aisle) in tests/host
+test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) ... ERROR
+test_every_recorded_row_is_paired (test_t12_aisle.Aisle.test_every_recorded_row_is_paired) ... ERROR
+test_files_follow_the_recipe (test_t12_aisle.Aisle.test_files_follow_the_recipe) ... FAIL
+test_k4_cases_named (test_t12_aisle.Aisle.test_k4_cases_named) ... ERROR
+test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) ... ERROR
+
+======================================================================
+ERROR: test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5/tests/host/test_t12_aisle.py", line 241, in test_1d_fields_equal_tick_by_tick
+    for run, label, _, f in pairs():
+                            ^^^^^^^
+  File "<repo>/build/t12/step7r/clone-a5/tests/host/test_t12_aisle.py", line 205, in pairs
+    PAIRS.append((run, label, recs[run][label], pair(run, label, text, log, man, lines) if ok else None))
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step7r/clone-a5/tests/host/test_t12_aisle.py", line 150, in pair
+    with open(scn, "rb") as f:
+         ^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step7r/clone-a5/tests/host/fixtures-t12/a-f0.scn'
+
+======================================================================
+ERROR: test_every_recorded_row_is_paired (test_t12_aisle.Aisle.test_every_recorded_row_is_paired)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5/tests/host/test_t12_aisle.py", line 233, in test_every_recorded_row_is_paired
+    rows = pairs()
+           ^^^^^^^
+  File "<repo>/build/t12/step7r/clone-a5/tests/host/test_t12_aisle.py", line 205, in pairs
+    PAIRS.append((run, label, recs[run][label], pair(run, label, text, log, man, lines) if ok else None))
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step7r/clone-a5/tests/host/test_t12_aisle.py", line 150, in pair
+    with open(scn, "rb") as f:
+         ^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step7r/clone-a5/tests/host/fixtures-t12/a-f0.scn'
+
+======================================================================
+ERROR: test_k4_cases_named (test_t12_aisle.Aisle.test_k4_cases_named)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5/tests/host/test_t12_aisle.py", line 268, in test_k4_cases_named
+    for run, label, _, f in pairs():
+                            ^^^^^^^
+  File "<repo>/build/t12/step7r/clone-a5/tests/host/test_t12_aisle.py", line 205, in pairs
+    PAIRS.append((run, label, recs[run][label], pair(run, label, text, log, man, lines) if ok else None))
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step7r/clone-a5/tests/host/test_t12_aisle.py", line 150, in pair
+    with open(scn, "rb") as f:
+         ^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step7r/clone-a5/tests/host/fixtures-t12/a-f0.scn'
+
+======================================================================
+ERROR: test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5/tests/host/test_t12_aisle.py", line 254, in test_verdicts_equal_row_by_row
+    for run, label, records, f in pairs():
+                                  ^^^^^^^
+  File "<repo>/build/t12/step7r/clone-a5/tests/host/test_t12_aisle.py", line 205, in pairs
+    PAIRS.append((run, label, recs[run][label], pair(run, label, text, log, man, lines) if ok else None))
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12/step7r/clone-a5/tests/host/test_t12_aisle.py", line 150, in pair
+    with open(scn, "rb") as f:
+         ^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12/step7r/clone-a5/tests/host/fixtures-t12/a-f0.scn'
+
+======================================================================
+FAIL: test_files_follow_the_recipe (test_t12_aisle.Aisle.test_files_follow_the_recipe)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12/step7r/clone-a5/tests/host/test_t12_aisle.py", line 222, in test_files_follow_the_recipe
+    self.assertEqual(sorted(f for f in os.listdir(FIX) if f.startswith("a-f")), list(AISLE),
+AssertionError: T12-A5-files: the aisle files in <repo>/build/t12/step7r/clone-a5/tests/host/fixtures-t12
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.217s
+
+FAILED (failures=1, errors=4)
+exit=1
