@@ -1,0 +1,24 @@
+# T-12b R396 item 3: A5's searches (host/a5-check.sh, unchanged) with the copies staged
+# base HEAD 04cbf6daf43c3897c5d1f9aaf1ff4cca08dd0feb
+#   2d9321d42ea363a0e45ef81c40b363a9b489c93632268d5446bc785d2e21d9e6  docs/evidence/T-12b/r396_copy_record.sh
+#   a9046d647fe80d3b5b58779001e70b6219a3cb3a9666490eac289497f4b90d10  docs/evidence/T-12b/t07_copy.py
+#   4dd7478de1442705014c452fcfbeb15847ff9bb1fd45512b70d0cd7de1448a5e  host/a5-check.sh
+# Python 3.12.3
+# env -i PATH=/usr/bin:/bin HOME=~ LC_ALL=C bash --norc host/a5-check.sh   (exit=1)
+# its item lines:
+FAIL  git status --porcelain is empty
+PASS  every tracked file's content equals HEAD's blob (not via git status)
+PASS  LICENSE is MIT with a 2026 copyright holder line
+PASS  build/ is ignored, no image file is tracked, and a trace file only in a run's ktrace folder
+PASS  no absolute paths, login name or git e-mail in tracked files
+PASS  no home folder or login name in tracked trace files (read as bytes)
+FAIL  no tracked file is identical to an SDP file
+PASS  no license or key file names tracked (name check only)
+      QNX_HOST not set: source qnxsdp-env.sh and re-run
+# per copy, the A5 output lines that name it outside the 'git status --porcelain is empty' item:
+A5_COPY docs/evidence/T-12b/t07-records/t07-build-t07.txt outside_status_item=0
+A5_COPY docs/evidence/T-12b/t07-records/t07b-build-t07b.txt outside_status_item=0
+A5_COPY docs/evidence/T-12b/t07-records/t07b-clone-ref-deploy-manifest.txt outside_status_item=0
+A5_COPY docs/evidence/T-12b/t07-records/t07bn-20261203T191251Z-run.txt outside_status_item=0
+A5_COPY docs/evidence/T-12b/t07-records/t07bt-20261203T191421Z-run.txt outside_status_item=0
+A5_COPIES=NONE_NAMED

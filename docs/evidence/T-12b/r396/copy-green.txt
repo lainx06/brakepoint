@@ -1,0 +1,23 @@
+# T-12b R396 item 3 green: t07_copy.py in the working tree, its copies removed first, HOME the real one
+# base HEAD 04cbf6daf43c3897c5d1f9aaf1ff4cca08dd0feb
+#   2d9321d42ea363a0e45ef81c40b363a9b489c93632268d5446bc785d2e21d9e6  docs/evidence/T-12b/r396_copy_record.sh
+#   a9046d647fe80d3b5b58779001e70b6219a3cb3a9666490eac289497f4b90d10  docs/evidence/T-12b/t07_copy.py
+#   4dd7478de1442705014c452fcfbeb15847ff9bb1fd45512b70d0cd7de1448a5e  host/a5-check.sh
+# Python 3.12.3
+# env -i PATH=/usr/bin:/bin HOME=~ python3 -I -B docs/evidence/T-12b/t07_copy.py
+COPY docs/evidence/T-12b/t07-records/t07b-build-t07b.txt sha256=98839181bad2e4409c4da3be40d31f3445083e7bbd00453775bc6e47533d2492 bytes=17952 source=~/t07b-scratch/stop3/records/build-t07b.txt named_by=docs/evidence/T-07b/stop3/run/readout.txt:13 'build_record=~/t07b-scratch/stop3/records/build-t07b.txt sha256=98839181bad2e4409c4da3be40d31f3445083e7bbd00453775bc6e47533d2492'
+COPY docs/evidence/T-12b/t07-records/t07b-clone-ref-deploy-manifest.txt sha256=018e04bbfdb53cc68cfade87892cf94ff42d9800c372d457b2027e5db3204c9f bytes=20341 source=~/t07b-scratch/stop3/records/clone-ref-deploy-manifest.txt named_by=docs/evidence/T-07b/stop3/run/readout.txt:13 'manifest=~/t07b-scratch/stop3/records/clone-ref-deploy-manifest.txt sha256=018e04bbfdb53cc68cfade87892cf94ff42d9800c372d457b2027e5db3204c9f'
+COPY docs/evidence/T-12b/t07-records/t07bn-20261203T191251Z-run.txt sha256=982713015d93be64d3e42133923aa6703ec6f563af69d4db05de5157c1eb59f5 bytes=1986 source=~/t07b-scratch/stop3/runs/t07bn-20261203T191251Z/run.txt named_by=docs/evidence/T-07b/stop3/run/readout.txt:11 'run=~/t07b-scratch/stop3/runs/t07bn-20261203T191251Z image=t07bn run_txt_sha256=982713015d93be64d3e42133923aa6703ec6f563af69d4db05de5157c1eb59f5'
+COPY docs/evidence/T-12b/t07-records/t07bt-20261203T191421Z-run.txt sha256=20ec06ebda4bb0110d436410d0d6c3baf6981b3fc08bcb1d3cb2ce5a0521f68d bytes=1987 source=~/t07b-scratch/stop3/runs/t07bt-20261203T191421Z/run.txt named_by=docs/evidence/T-07b/stop3/run/readout.txt:12 'run=~/t07b-scratch/stop3/runs/t07bt-20261203T191421Z image=t07bt run_txt_sha256=20ec06ebda4bb0110d436410d0d6c3baf6981b3fc08bcb1d3cb2ce5a0521f68d'
+COPY docs/evidence/T-12b/t07-records/t07-build-t07.txt sha256=48507ce061ba878819d95c6a3a933d8e997a8c85cca4d65b1421ebd95ae0728c bytes=18553 source=~/t07-scratch/stop1/records/build-t07.txt named_by=docs/evidence/T-07/readout/readcheck.txt:2 'ok build record ~/t07-scratch/stop1/records/build-t07.txt sha256 48507ce061ba878819d95c6a3a933d8e997a8c85cca4d65b1421ebd95ae0728c'
+PAIR t07-clone-ref-deploy-manifest.txt sha256=5d9a9b12e8d1c278629acf1b4afe21c2f914c89e9a51963fa3718f64d2e80fe8 bytes=18508 source=~/t07-scratch/stop1/records/clone-ref-deploy-manifest.txt named_by_t07-build-t07.txt=line 24
+PAIR t07n-20261202T000504Z-run.txt sha256=ea727b0fd8e945696769e7b8d3506c56ade94b5ecda4966946e7f32605cbefc0 bytes=1964 source=~/t07-scratch/stop1/runs/t07n-20261202T000504Z/run.txt named_by_t07-build-t07.txt=no line
+PAIR not copied: t07-build-t07.txt does not name both hashes; T-07's rows stay as they are (R396 item 3)
+t07_copy=OK (5 copied)
+exit=0
+# the copies (sha256, bytes):
+#   48507ce061ba878819d95c6a3a933d8e997a8c85cca4d65b1421ebd95ae0728c  docs/evidence/T-12b/t07-records/t07-build-t07.txt  18553 bytes
+#   98839181bad2e4409c4da3be40d31f3445083e7bbd00453775bc6e47533d2492  docs/evidence/T-12b/t07-records/t07b-build-t07b.txt  17952 bytes
+#   018e04bbfdb53cc68cfade87892cf94ff42d9800c372d457b2027e5db3204c9f  docs/evidence/T-12b/t07-records/t07b-clone-ref-deploy-manifest.txt  20341 bytes
+#   982713015d93be64d3e42133923aa6703ec6f563af69d4db05de5157c1eb59f5  docs/evidence/T-12b/t07-records/t07bn-20261203T191251Z-run.txt  1986 bytes
+#   20ec06ebda4bb0110d436410d0d6c3baf6981b3fc08bcb1d3cb2ce5a0521f68d  docs/evidence/T-12b/t07-records/t07bt-20261203T191421Z-run.txt  1987 bytes

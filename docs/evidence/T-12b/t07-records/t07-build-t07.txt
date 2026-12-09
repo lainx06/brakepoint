@@ -1,0 +1,147 @@
+build-t07: T-07 stop 1 owner build (no QEMU); started 2026-12-02T00:04:45Z
+commit=ed099a004004d0a5e146cf0ce03d69d20c9cba99
+script_sha256=3622503adeb25a3b41e10eda42ef33a030655635cc6e49c6a1d6321b0ed9a1df
+trial_block=docs/evidence/S-02/q4b/build-q4b.sh lines 269-445 sha256=f9ac73a2f19768fb922b3e3a62c3527dc069322c60acd93fb6f9cf2bcd184451 (byte for byte)
+host_os=Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+qnx_host=~/qnx800/host/linux/x86_64 qnx_target=~/qnx800/target/qnx
+make=~/qnx800/host/linux/x86_64/usr/bin/make sha256=d22477d66ddbf53afb69a65f1a4fb3c02b34fa8d54ab170a1a2e3453a7f7f45e version=GNU Make 4.4.1
+gcc=~/qnx800/host/linux/x86_64/usr/bin/ntox86_64-gcc version=ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0
+tool ~/qnx800/host/linux/x86_64/usr/bin/qcc sha256=97beb779f03034da4f829111569cfb5e1953942896690a5f9174798967d9fc33
+tool ~/qnx800/host/linux/x86_64/usr/bin/dumpifs sha256=990bd243bfcac4aab84ccd28d50eee9f95aa51a2e8133da298ccb6e63c8d5480
+tool ~/qnx800/host/linux/x86_64/../../common/bin/mkqnximage sha256=39089b2bb5d4c450c922699185faf6bf9632e71545def36feb44d2ee246f965a
+make_env: env -i HOME PATH QNX_HOST QNX_TARGET QNX_CONFIGURATION QNX_CONFIGURATION_EXCLUSIVE LC_ALL=C PYTHONDONTWRITEBYTECODE=1 (values not recorded but the QNX paths above)
+cmd clone-ref: (cd ~/dev/crashlab && [env:none] /usr/bin/git clone -q --no-hardlinks ~/dev/crashlab ~/t07-scratch/stop1/clone-ref)
+rc clone-ref=0
+cmd checkout-ref: (cd ~/t07-scratch/stop1/clone-ref && [env:none] /usr/bin/git checkout -q --detach ed099a004004d0a5e146cf0ce03d69d20c9cba99)
+rc checkout-ref=0
+clone_ref_head=ed099a004004d0a5e146cf0ce03d69d20c9cba99 clone_ref_clean=yes
+cmd make-target-ref: (cd ~/t07-scratch/stop1/clone-ref && [env:sdp] ~/qnx800/host/linux/x86_64/usr/bin/make target)
+rc make-target-ref=0
+cmd make-matrix-ctl-ref: (cd ~/t07-scratch/stop1/clone-ref && [env:sdp] ~/qnx800/host/linux/x86_64/usr/bin/make matrix-ctl CTRL=target/controllers/reference.c NAME=reference)
+rc make-matrix-ctl-ref=0
+cmd make-image-ref: (cd ~/t07-scratch/stop1/clone-ref && [env:sdp] ~/qnx800/host/linux/x86_64/usr/bin/make image PROFILE=matrix)
+rc make-image-ref=0
+file clone_ref_manifest clone-ref/build/deploy-manifest.txt sha256=5d9a9b12e8d1c278629acf1b4afe21c2f914c89e9a51963fa3718f64d2e80fe8 bytes=18508
+file clone_ref_stamp clone-ref/build/target/build-stamp.txt sha256=d89ccfdd50d4472b6e114adc3d6132aa8f259f52aecb3c5d354b9971dc8228e2 bytes=9914
+file clone_ref_ifs.bin clone-ref/build/image/output/ifs.bin sha256=75db187443b10d5ed6315866f8b1fb9bc60980fe6491ff201f8767854ad4ccc1 bytes=11003660
+file clone_ref_disk-qemu.vmdk clone-ref/build/image/output/disk-qemu.vmdk sha256=580aa96d87b5daef91b0287d56e12e2c1a521a3d328a629089434bb369dfe384 bytes=169
+file clone_ref_disk-qemu clone-ref/build/image/output/disk-qemu sha256=ffb2fa08337d768f2fcf35b4284ae2ae8d3b5d93ee465867f23c3098b849d1ee bytes=154870272
+manifest_stage_bin_simd=3434e3a69e7d1ffe9030b807354d4befab02fdcb9044945a28ee27b63db4ff7e
+manifest_stage_bin_runner=11d804dc6436c220c4840b32159b682edc60f2ed948c095a31ae0f1d7feffd1c
+manifest_stage_bin_lab_test=2f2aa72667458cb6236851bd3f709894cf097d4f4294c3cd84e7b7977c772812
+manifest_stage_bin_hog=3469fa6fcaeefbdfa053662b060536c00e6c82e9b1f9fd9699ff6017f794707b
+manifest_stage_bin_reference=58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2
+clone_ref_ktrace_rows=M5 (data: locks/ktrace-matrix's rows in the lab's own matrix image; T-07's images replace them with none)
+mkqnximage_args_ref=--noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=secure --policy=stage/policy.txt --users=ctl_user
+qcc_flags=-Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror -ffile-prefix-map=<repo>=.
+ref: cmd mkqnximage-trial: (cd ~/t07-scratch/stop1/image-trial-ref && [env:mki] ~/qnx800/host/linux/x86_64/../../common/bin/mkqnximage --noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=secure --policy=stage/policy.txt --users=ctl_user)
+ref: rc mkqnximage-trial=0
+ref: file trial_ifs.bin image-trial-ref/output/ifs.bin sha256=c20e36e1243d75d4b18107c01862c71750bf9988599311090f27a9b6af345b8e bytes=11003660
+ref: file trial_disk-qemu.vmdk image-trial-ref/output/disk-qemu.vmdk sha256=580aa96d87b5daef91b0287d56e12e2c1a521a3d328a629089434bb369dfe384 bytes=169
+ref: file trial_disk-qemu image-trial-ref/output/disk-qemu sha256=3059415a61a33ea9297e329bd6a373690971ef6667eb3d8f8423206cd30eefc2 bytes=154870272
+ref: cmd dumpifs-list-clone: (cd ~/t07-scratch/stop1/clone-ref/build/image && [env:mki] ~/qnx800/host/linux/x86_64/usr/bin/dumpifs output/ifs.bin)
+ref: rc dumpifs-list-clone=0
+ref: cmd dumpifs-list-trial: (cd ~/t07-scratch/stop1/image-trial-ref && [env:mki] ~/qnx800/host/linux/x86_64/usr/bin/dumpifs output/ifs.bin)
+ref: rc dumpifs-list-trial=0
+ref: cmd dumpifs-x-clone: (cd ~/t07-scratch/stop1/trial-cmp-ref/x-clone && [env:mki] ~/qnx800/host/linux/x86_64/usr/bin/dumpifs -x ~/t07-scratch/stop1/clone-ref/build/image/output/ifs.bin)
+ref: rc dumpifs-x-clone=0
+ref: cmd dumpifs-x-trial: (cd ~/t07-scratch/stop1/trial-cmp-ref/x-trial && [env:mki] ~/qnx800/host/linux/x86_64/usr/bin/dumpifs -x ~/t07-scratch/stop1/image-trial-ref/output/ifs.bin)
+ref: rc dumpifs-x-trial=0
+ref: trial_ifs_listing=same (dumpifs ifs.bin, the plain listing without its Checksums line and its Image SHA512= and Image cksum= lines, 121 lines)
+ref: trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+ref: trial_ifs_image_lines=ok clone=[Image SHA512=f936e729865f2227657c9143564611e6723abdf5f0a431d5549cc06f642b8a810b4b1ebd8f2e7425832707f108d16be0174300154826df883dd7c093374b22d9 Image cksum=0x971d672a] trial=[Image SHA512=c32f9cc519aa936ca3a3030e3230982331a45e168f3e392f3cd0216a06e4ef4bc2055e918e63cb655e6b79975218b73e49f4469f2b45d55f8ebe783a3fd032e4 Image cksum=0x42326b24] (R304: left out of trial_ifs_listing; data: digests over every byte of the image)
+ref: digest_check=not_run reason=dumpifs -V asked the SDP's qcrypto library for a digest, which is not set up on this host (the first run at aa37e32: qcrypto_digest_request() failed: library not initialized; R302); -m is not used either; the files' contents are compared by the SHA-256 of what dumpifs -x extracts (trial_ifs_files)
+ref: trial_ifs_files=same (103 entries extracted by dumpifs -x, without proc/boot/build.date)
+ref: trial_build_date=ok clone=[2026-12-01T19:04:55-05:00] trial=[2026-12-01T19:04:57-05:00] lines_left_out clone=1 trial=1 (R304: proc/boot/build.date, left out of trial_ifs_files; data: the build's time)
+ref: trial_build_files=same (17 files of output/build/ but build.date and shadow)
+ref: trial_shadow=ok guard1=ok guard2=ok guard3=ok ends_newline clone=yes trial=yes lines clone=2 trial=2 fields clone=[9 9] trial=[9 9] users clone=[rootish ctl_user] trial=[rootish ctl_user] field3 clone=[1796169894 1796169894] trial=[1796169897 1796169894] lines_left_out clone=1 trial=1 (R312: output/build/shadow, left out of trial_build_files under guards 1-4; data: field 3 is a time; no field 2 is written)
+ref: trial_bytes ifs.bin=differ (data, not decisive)
+ref: trial_bytes disk-qemu.vmdk=same (data, not decisive)
+ref: trial_bytes disk-qemu=differ (data, not decisive)
+ref: trial=SAME
+trial_ref=SAME
+trial=SAME
+file t07_rows_src clone-ref/docs/evidence/T-07/scratch/t07_rows.c sha256=53ec3a7991d4c0355693262acf31c04ea42d5e76a4e4f33ce952819ef5174867 bytes=12197
+t07_rows_src_blob_sha256=53ec3a7991d4c0355693262acf31c04ea42d5e76a4e4f33ce952819ef5174867 (the blob at the commit)
+cmd qcc-t07_rows: (cd ~/t07-scratch/stop1/clone-ref && [env:sdp] ~/qnx800/host/linux/x86_64/usr/bin/qcc -Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror -ffile-prefix-map=~/t07-scratch/stop1/clone-ref=. -I~/t07-scratch/stop1/clone-ref/target/include -o ~/t07-scratch/stop1/driver/t07_rows docs/evidence/T-07/scratch/t07_rows.c)
+rc qcc-t07_rows=0
+file t07_rows_bin driver/t07_rows sha256=0d924bed8116b55870a25eb53c995857611bb71c5c82c434d8a5ed4b29d2430a bytes=45800
+file t07_autorun_src clone-ref/docs/evidence/T-07/scratch/t07_autorun.sh sha256=e6bb240e7da91bb488e9d2304f484a517abf8b9e9333b982f7f890157dcf537f bytes=3385
+file scn_f6a-100 clone-ref/docs/evidence/T-07/scn/f6a-100.scn sha256=6870ace126dff46a4d1e246bf996b54329372ea7fe252ac15791658b042203a6 bytes=292
+file scn_f6a-none clone-ref/docs/evidence/T-07/scn/f6a-none.scn sha256=a0b7a26b985e0c78322c2cf45e23638a0bf5c16599ee097195af4662cbe9c249 bytes=295
+file scn_f6b-100 clone-ref/docs/evidence/T-07/scn/f6b-100.scn sha256=026185622d61e09271986df88beee225be2b44430c3ad98c9b78361b9e99b2e9 bytes=292
+file scn_f6b-none clone-ref/docs/evidence/T-07/scn/f6b-none.scn sha256=77b51a91c6f7897c8a99014eeb7b7788d9032b0a2df48c53574a7766cf22d32f bytes=295
+file scn_f7-p20t2 clone-ref/docs/evidence/T-07/scn/f7-p20t2.scn sha256=e34c30ef01de4fa4dc4a1745dbbd2f59b48f05cee736af640318ace9cefefb29 bytes=309
+file scn_f7-p33t1 clone-ref/docs/evidence/T-07/scn/f7-p33t1.scn sha256=0d5cb0547ce8444c1e36cd0d575738a44475abd44874e8433a413cd98e363816 bytes=309
+file scn_f7-p33t2 clone-ref/docs/evidence/T-07/scn/f7-p33t2.scn sha256=1607e089025491cd7576ffb27257ab5e02c17ab9c976752bcbf08cdc9cb0ceb0 bytes=309
+file scn_f7-p50t2 clone-ref/docs/evidence/T-07/scn/f7-p50t2.scn sha256=ee293c9bdc57a2e39ffaaeb35ef8d248deb01e27f3190f139da17c5754b8a1b9 bytes=309
+t07n_vs_clone_image=autorun.sh bin/t07_rows ktrace-rows t07 t07/f6a-100.scn t07/f6a-none.scn t07/f6b-100.scn t07/f6b-none.scn t07/f7-p20t2.scn t07/f7-p33t1.scn t07/f7-p33t2.scn t07/f7-p50t2.scn t07/image t07/rows.txt t07/run-matrix + local/snippets/data_files.custom (every other file of stage/ and local/ equal to clone-ref's, by content, type and mode; output/ left out, made again)
+file t07n_staged_bin_hog image-t07n/stage/bin/hog sha256=3469fa6fcaeefbdfa053662b060536c00e6c82e9b1f9fd9699ff6017f794707b bytes=34400
+file t07n_staged_bin_lab_test image-t07n/stage/bin/lab_test sha256=2f2aa72667458cb6236851bd3f709894cf097d4f4294c3cd84e7b7977c772812 bytes=248760
+file t07n_staged_bin_reference image-t07n/stage/bin/reference sha256=58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2 bytes=30576
+file t07n_staged_bin_runner image-t07n/stage/bin/runner sha256=11d804dc6436c220c4840b32159b682edc60f2ed948c095a31ae0f1d7feffd1c bytes=99112
+file t07n_staged_bin_simd image-t07n/stage/bin/simd sha256=3434e3a69e7d1ffe9030b807354d4befab02fdcb9044945a28ee27b63db4ff7e bytes=200848
+file t07n_staged_bin_t07_rows image-t07n/stage/bin/t07_rows sha256=0d924bed8116b55870a25eb53c995857611bb71c5c82c434d8a5ed4b29d2430a bytes=45800
+file t07n_staged_autorun image-t07n/stage/autorun.sh sha256=e6bb240e7da91bb488e9d2304f484a517abf8b9e9333b982f7f890157dcf537f bytes=3385
+file t07n_staged_rows image-t07n/stage/t07/rows.txt sha256=b12831689ab9daacbb0605ecbc09fceb037bb4a2d85891a45fc20eb32aaa410b bytes=298
+file t07n_staged_run_matrix image-t07n/stage/t07/run-matrix sha256=5040625b1fb6fa4af07226683f6e6003b29e5e70b16f8cfb24be7a752393f0ee bytes=4
+file t07n_staged_ktrace_rows image-t07n/stage/ktrace-rows sha256=fcf33dfbe13c2354bf0e1b063f9fb422747a46cee00b7420bceff2b81457b345 bytes=5
+file t07n_staged_matrix_ctl image-t07n/stage/matrix-ctl sha256=4151674fad2310eaff3e54db63b6ee84a6c96a68dd46c0f8df5df620d57f899a bytes=10
+file t07n_staged_policy image-t07n/stage/policy.txt sha256=71d027554109a2606e81ad85846196fb86f4399d58d752e9d53439be2fef6a1f bytes=13211
+file t07n_staged_data_files.custom image-t07n/local/snippets/data_files.custom sha256=a2dfb4086c1dfb4c02013d9958c6a89f6242a8f54f73590bfef53ba48775cfee bytes=3398
+t07n_ktrace_rows=none
+t07n_controller=reference
+cmd mkqnximage-t07n: (cd ~/t07-scratch/stop1/image-t07n && [env:mki] ~/qnx800/host/linux/x86_64/../../common/bin/mkqnximage --noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=secure --policy=stage/policy.txt --users=ctl_user)
+rc mkqnximage-t07n=0
+file t07n_ifs image-t07n/output/ifs.bin sha256=dffd42f6d9bd3e5aec78c36fb980d6e6a01603f81b039702c4e7b7284c9bd4be bytes=11004568
+file t07n_vmdk image-t07n/output/disk-qemu.vmdk sha256=71fce61a43a9d27ba72ed7f450598a620c4f29daa816ac855676bdfe8ec432fb bytes=169
+file t07n_disk image-t07n/output/disk-qemu sha256=eab90d0b9e6388fb4b7fb02dc9caaeb215a5ee0880b257f601c0a6e22f67bffa bytes=154964480
+t07n_vmdk_extents=output/disk-qemu
+t07t1_vs_clone_image=autorun.sh bin/t07_rows ktrace-rows t07 t07/f6a-100.scn t07/f6a-none.scn t07/f6b-100.scn t07/f6b-none.scn t07/f7-p20t2.scn t07/f7-p33t1.scn t07/f7-p33t2.scn t07/f7-p50t2.scn t07/image t07/rows.txt t07/run-matrix + local/snippets/data_files.custom (every other file of stage/ and local/ equal to clone-ref's, by content, type and mode; output/ left out, made again)
+file t07t1_staged_bin_hog image-t07t1/stage/bin/hog sha256=3469fa6fcaeefbdfa053662b060536c00e6c82e9b1f9fd9699ff6017f794707b bytes=34400
+file t07t1_staged_bin_lab_test image-t07t1/stage/bin/lab_test sha256=2f2aa72667458cb6236851bd3f709894cf097d4f4294c3cd84e7b7977c772812 bytes=248760
+file t07t1_staged_bin_reference image-t07t1/stage/bin/reference sha256=58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2 bytes=30576
+file t07t1_staged_bin_runner image-t07t1/stage/bin/runner sha256=11d804dc6436c220c4840b32159b682edc60f2ed948c095a31ae0f1d7feffd1c bytes=99112
+file t07t1_staged_bin_simd image-t07t1/stage/bin/simd sha256=3434e3a69e7d1ffe9030b807354d4befab02fdcb9044945a28ee27b63db4ff7e bytes=200848
+file t07t1_staged_bin_t07_rows image-t07t1/stage/bin/t07_rows sha256=0d924bed8116b55870a25eb53c995857611bb71c5c82c434d8a5ed4b29d2430a bytes=45800
+file t07t1_staged_autorun image-t07t1/stage/autorun.sh sha256=e6bb240e7da91bb488e9d2304f484a517abf8b9e9333b982f7f890157dcf537f bytes=3385
+file t07t1_staged_rows image-t07t1/stage/t07/rows.txt sha256=99294385d37fb6735a3e624c3b990ee306cfd086ce1e70aa5b750b6168919c8a bytes=212
+file t07t1_staged_run_matrix image-t07t1/stage/t07/run-matrix sha256=564739ea8fa5926d4fa5c9734fed462061960a22e6b8d5c06e94969d97891bf2 bytes=3
+file t07t1_staged_ktrace_rows image-t07t1/stage/ktrace-rows sha256=fcf33dfbe13c2354bf0e1b063f9fb422747a46cee00b7420bceff2b81457b345 bytes=5
+file t07t1_staged_matrix_ctl image-t07t1/stage/matrix-ctl sha256=4151674fad2310eaff3e54db63b6ee84a6c96a68dd46c0f8df5df620d57f899a bytes=10
+file t07t1_staged_policy image-t07t1/stage/policy.txt sha256=71d027554109a2606e81ad85846196fb86f4399d58d752e9d53439be2fef6a1f bytes=13211
+file t07t1_staged_data_files.custom image-t07t1/local/snippets/data_files.custom sha256=a2dfb4086c1dfb4c02013d9958c6a89f6242a8f54f73590bfef53ba48775cfee bytes=3398
+t07t1_ktrace_rows=none
+t07t1_controller=reference
+cmd mkqnximage-t07t1: (cd ~/t07-scratch/stop1/image-t07t1 && [env:mki] ~/qnx800/host/linux/x86_64/../../common/bin/mkqnximage --noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=secure --policy=stage/policy.txt --users=ctl_user)
+rc mkqnximage-t07t1=0
+file t07t1_ifs image-t07t1/output/ifs.bin sha256=2dc97061535781f4724abc45ceaf6f5a1bdd0a3e503c3fd4609acb4d371dec12 bytes=11004568
+file t07t1_vmdk image-t07t1/output/disk-qemu.vmdk sha256=71fce61a43a9d27ba72ed7f450598a620c4f29daa816ac855676bdfe8ec432fb bytes=169
+file t07t1_disk image-t07t1/output/disk-qemu sha256=13b0768dbc0d80fc8d43d867014e120e81f9e667f293d9837f2172c72750b6d1 bytes=154964480
+t07t1_vmdk_extents=output/disk-qemu
+t07t2_vs_clone_image=autorun.sh bin/t07_rows ktrace-rows t07 t07/f6a-100.scn t07/f6a-none.scn t07/f6b-100.scn t07/f6b-none.scn t07/f7-p20t2.scn t07/f7-p33t1.scn t07/f7-p33t2.scn t07/f7-p50t2.scn t07/image t07/rows.txt t07/run-matrix + local/snippets/data_files.custom (every other file of stage/ and local/ equal to clone-ref's, by content, type and mode; output/ left out, made again)
+file t07t2_staged_bin_hog image-t07t2/stage/bin/hog sha256=3469fa6fcaeefbdfa053662b060536c00e6c82e9b1f9fd9699ff6017f794707b bytes=34400
+file t07t2_staged_bin_lab_test image-t07t2/stage/bin/lab_test sha256=2f2aa72667458cb6236851bd3f709894cf097d4f4294c3cd84e7b7977c772812 bytes=248760
+file t07t2_staged_bin_reference image-t07t2/stage/bin/reference sha256=58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2 bytes=30576
+file t07t2_staged_bin_runner image-t07t2/stage/bin/runner sha256=11d804dc6436c220c4840b32159b682edc60f2ed948c095a31ae0f1d7feffd1c bytes=99112
+file t07t2_staged_bin_simd image-t07t2/stage/bin/simd sha256=3434e3a69e7d1ffe9030b807354d4befab02fdcb9044945a28ee27b63db4ff7e bytes=200848
+file t07t2_staged_bin_t07_rows image-t07t2/stage/bin/t07_rows sha256=0d924bed8116b55870a25eb53c995857611bb71c5c82c434d8a5ed4b29d2430a bytes=45800
+file t07t2_staged_autorun image-t07t2/stage/autorun.sh sha256=e6bb240e7da91bb488e9d2304f484a517abf8b9e9333b982f7f890157dcf537f bytes=3385
+file t07t2_staged_rows image-t07t2/stage/t07/rows.txt sha256=18913d72b3c802179d990fb0dad0b29ed90e558a602578638298d0887acee134 bytes=188
+file t07t2_staged_run_matrix image-t07t2/stage/t07/run-matrix sha256=564739ea8fa5926d4fa5c9734fed462061960a22e6b8d5c06e94969d97891bf2 bytes=3
+file t07t2_staged_ktrace_rows image-t07t2/stage/ktrace-rows sha256=fcf33dfbe13c2354bf0e1b063f9fb422747a46cee00b7420bceff2b81457b345 bytes=5
+file t07t2_staged_matrix_ctl image-t07t2/stage/matrix-ctl sha256=4151674fad2310eaff3e54db63b6ee84a6c96a68dd46c0f8df5df620d57f899a bytes=10
+file t07t2_staged_policy image-t07t2/stage/policy.txt sha256=71d027554109a2606e81ad85846196fb86f4399d58d752e9d53439be2fef6a1f bytes=13211
+file t07t2_staged_data_files.custom image-t07t2/local/snippets/data_files.custom sha256=a2dfb4086c1dfb4c02013d9958c6a89f6242a8f54f73590bfef53ba48775cfee bytes=3398
+t07t2_ktrace_rows=none
+t07t2_controller=reference
+cmd mkqnximage-t07t2: (cd ~/t07-scratch/stop1/image-t07t2 && [env:mki] ~/qnx800/host/linux/x86_64/../../common/bin/mkqnximage --noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=secure --policy=stage/policy.txt --users=ctl_user)
+rc mkqnximage-t07t2=0
+file t07t2_ifs image-t07t2/output/ifs.bin sha256=406def6784ee5d067254aae12041e27c513d987c5adb2c245fc26555e746dfa9 bytes=11004568
+file t07t2_vmdk image-t07t2/output/disk-qemu.vmdk sha256=71fce61a43a9d27ba72ed7f450598a620c4f29daa816ac855676bdfe8ec432fb bytes=169
+file t07t2_disk image-t07t2/output/disk-qemu sha256=67e4f2f107ffd9a7dee944a9c66153a62b0c73fb1302b55e3f9ca3a36bcc6532 bytes=154964480
+t07t2_vmdk_extents=output/disk-qemu
+t07n_t07t1_images_differ=t07/image t07/rows.txt t07/run-matrix 
+t07t1_t07t2_images_differ=t07/image t07/rows.txt 
+finished 2026-12-02T00:05:04Z
+build_t07=OK

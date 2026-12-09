@@ -1,0 +1,21 @@
+t07b-run: T-07b stop 3b run record
+run=t07bn-20261203T191251Z
+image=t07bn
+start_utc=2026-12-03T19:12:51Z
+repo_head=9a5e762c654d0160526bc71a251407c918f85ba7
+t07b_run_sh_sha256=434459c1290cf43b262e207487438fa9a8c98cb3a343ee03ae49fb1c3af5ca04
+traceprinter=~/qnx800/host/linux/x86_64/usr/bin/traceprinter sha256=dfbda5858d4438ef1b7bc9b9eb9edcf99ba5ce46be3a249b4887dfae74d34a0c
+build_record_sha256=98839181bad2e4409c4da3be40d31f3445083e7bbd00453775bc6e47533d2492
+qemu=/usr/bin/qemu-system-x86_64 sha256=8a35ccba41582fc6c38b9df85fc9e35fa1d42f414d2d7d8090ee9b2f5e7c0854 version=QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+accel=tcg
+host_os=Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+file t07bn_ifs runs/t07bn-20261203T191251Z/image/output/ifs.bin sha256=86184821929e070e4c91c8dfbb9ca9e5aed30230753f923143a28ff4e219d54b bytes=11005340
+file t07bn_vmdk runs/t07bn-20261203T191251Z/image/output/disk-qemu.vmdk sha256=d75bf8b39bfb34424b1369b214be97e78ab3b7df970e78c0b7f871095f649d04 bytes=169
+file t07bn_disk runs/t07bn-20261203T191251Z/image/output/disk-qemu sha256=e92175f879b79f83c96155c033b9a3ecb5473176bc1101a6e0be367576978c47 bytes=155312640
+qemu_line=qemu: timeout --kill-after=10 1200 /usr/bin/qemu-system-x86_64 -smp 2 -m 1G -accel tcg -cpu max -drive file=~/t07b-scratch/stop3/runs/t07bn-20261203T191251Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on -kernel ~/t07b-scratch/stop3/runs/t07bn-20261203T191251Z/image/output/ifs.bin -nic none -no-reboot -pidfile ~/t07b-scratch/stop3/runs/t07bn-20261203T191251Z/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/t07b-scratch/stop3/runs/t07bn-20261203T191251Z/serial.log -monitor unix:~/t07b-scratch/stop3/runs/t07bn-20261203T191251Z/mon.sock\,server\,nowait
+end_utc=2026-12-03T19:14:21Z
+qemu_rc=0
+stop_how=guest
+serial_sha256=81c6c0baf7e38933b66e7f8c657a8b9b2d25d4881926e04af23820b6b4a7f5a4
+serial_bytes=3889293
+done_lines=1
