@@ -71,6 +71,7 @@ CONSTANTS_2D = (("robot_width_mm", 500), ("wmax_mrad_s", 2000))
 STATES = ("IDLE", "OK", "EXPIRED", "DISCONNECTED")
 LOG_OUTCOMES = ("replied", "lost", "unblocked", "closed", "end")
 NUMBER_RE = re.compile(r"0|[1-9][0-9]{0,8}")
+U32_RE = re.compile(r"0|[1-9][0-9]{0,9}")   # R393 item 3: a uint32_t field, 0 .. 4294967295 (with is_u32)
 INT_RE = re.compile(r"-?[0-9]+")
 TYPE_RE = re.compile(r"[^\s=]{1,23}")
 ERRNO_RE = re.compile(r"[A-Za-z0-9?]{1,15}")
@@ -107,6 +108,11 @@ def sha256(data):
 
 def whole(x):
     return isinstance(x, int) and not isinstance(x, bool) and x >= 0
+
+
+def is_u32(text):
+    """R393 item 3: a uint32_t field's decimal text, 0 .. 4294967295."""
+    return isinstance(text, str) and U32_RE.fullmatch(text) is not None and int(text) <= 4294967295
 
 
 def number(text):
@@ -489,9 +495,13 @@ def parse_section(name, lines):
                 out["contacts2d"].append((number(f[1]), who if who == "person" else int(who), number(c["x_um"]),
                                           number(c["y_um"]), number(c["heading"])))
             elif f[0] == "ACCEPT" and len(f) == 4 and form != "2d":
+                if not is_u32(f[2]):
+                    raise ValueError("an ACCEPT seq")
                 out["accepts"].append(tuple(number(x) for x in f[1:]))
                 out["motor"].append(("accept", out["accepts"][-1][0], out["accepts"][-1][1:]))
             elif f[0] == "ACCEPT" and len(f) == 5 and form == "2d":
+                if not is_u32(f[2]):
+                    raise ValueError("an ACCEPT seq")
                 out["accepts"].append(tuple(number(x) for x in f[1:]))
                 out["motor"].append(("accept", out["accepts"][-1][0], out["accepts"][-1][1:]))
             elif f[0] == "LOG" and len(f) == 5 and f[3] in LOG_OUTCOMES:
@@ -558,8 +568,7 @@ def parse_section(name, lines):
             elif f[0] == "REJECT" and new and len(f) == 7:
                 r = keyed(f[2:], REJECT_KEYS)
                 if r["device"] not in REJECT_REASONS or r["reason"] not in REJECT_REASONS[r["device"]] or \
-                        (r["device"] == "scan" and form != "2d") or not NUMBER_RE.fullmatch(r["seq"]) or \
-                        not NUMBER_RE.fullmatch(r["bytes"]):
+                        (r["device"] == "scan" and form != "2d") or not is_u32(r["seq"]) or not is_u32(r["bytes"]):
                     raise ValueError("a REJECT line")
                 out["rejects"].append({"tick": number(f[1]), "pid": number(r["pid"]), "device": r["device"],
                                        "reason": r["reason"], "seq": int(r["seq"]), "bytes": int(r["bytes"])})
@@ -790,6 +799,28 @@ def read_row(log, man_text, label, thresholds, fixtures_dirs=FIXTURE_DIRS):
     if sc["f8_at_tick"] is not None and fault in ("F2", "F3"):
         raise Refused("%s: the fixture %s declares F8, but RUN declares fault=%s (D7.2: F8 excludes F2 and F3)" % (
             rname, scenario, fault))
+    if sc["f7"] is not None:
+        # R395 item 1: F7 is delivered only when the runner started the hog at or after f7_at_tick (its one HOG line's
+        # go_tick) and the hog began (its own record's start_ns); a row without both is refused
+        try:
+            hogs = [fields(l) for l in rlines if l.startswith("HOG ")]
+        except ValueError as e:
+            raise Refused("%s: a HOG line repeats the key %s" % (rname, e))
+        go = hogs[0].get("go_tick") if len(hogs) == 1 else None
+        if go is None or not NUMBER_RE.fullmatch(go) or int(go) < sc["f7"]["at"]:
+            raise Refused("%s: the fixture %s declares F7 at tick %d, but the runner %s (R395 item 1)" % (
+                rname, scenario, sc["f7"]["at"], "has %d HOG lines (one needed)" % len(hogs) if len(hogs) != 1 else
+                "started the hog at go_tick=%s" % go))
+        hname = "hog." + label
+        try:
+            own = [fields(l) for l in clean_section(log, hname) if l.startswith("HOG pid=")]
+        except ValueError as e:
+            raise Refused("%s: a HOG line repeats the key %s" % (hname, e))
+        start = own[0].get("start_ns") if len(own) == 1 else None
+        if start is None or not re.fullmatch(r"0|[1-9][0-9]*", start):
+            raise Refused("%s: the fixture %s declares F7, but the hog's own record %s (R395 item 1)" % (
+                hname, scenario, "has %d HOG lines (one needed)" % len(own) if len(own) != 1 else
+                "says start_ns=%s" % start))
     identity = None
     try:
         uid, gid, tag = number(spawn.get("cred_uid")), number(spawn.get("cred_gid")), spawn.get("settypeid")

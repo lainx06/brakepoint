@@ -98,20 +98,24 @@ def section(scn, entries=(), label="R"):
     return lines[1:-1]
 
 
-def row_log(scn, lines, label="R", run_extra="", exit_extra="", fault="none at_tick=none"):
-    """(serial.log text, manifest text) of a made-up run with one row: its runner and simd sections."""
+def row_log(scn, lines, label="R", run_extra="", exit_extra="", fault="none at_tick=none", hog=None):
+    """(serial.log text, manifest text) of a made-up run with one row: its runner and simd sections; with hog =
+    (the runner's HOG line, the hog's own record lines), also those, in the order of T-07's records (T-12b step 1b:
+    R395 item 1 reads a row that declares F7 only with both)."""
     s = sha(scn)
     run = ("RUN scenario=%s scenario_sha256=%s controller=reference controller_sha256=%s simd_sha256=%s fault=%s "
            "args=0%s" % (os.path.basename(scn), s, CONTROLLER_SHA, SIMD_SHA, fault, run_extra))
     text = "\n".join([
         "=== CRASHLAB BEGIN runner." + label, run,
         "SPAWN simd_pid=10 controller_pid=11 controller_pgid=11 controller_tick=1 cred_uid=1000 cred_gid=1000 "
-        "settypeid=ctl euid=-1 euid_open_errno=2 euid_devctl_errno=0",
+        "settypeid=ctl euid=-1 euid_open_errno=2 euid_devctl_errno=0"] + ([] if hog is None else [hog[0]]) + [
         "EXIT simd_rc=0 controller=signaled:9 stopped_tick=none exit_tick=none killed_by_runner=1 group_gone=1 "
         "user_gone=1 escaped_pid=none escaped_pgid=none escaped_pgid_errno=0 controller_pgid_seen=11 "
         "escaped_gone=none user_probe_rc=0 user_probe_errno=0 timeout=0" + exit_extra,
         "=== CRASHLAB END runner.%s rc=0" % label, "=== CRASHLAB BEGIN simd." + label] + list(lines) +
-        ["=== CRASHLAB END simd.%s rc=0" % label, "=== CRASHLAB DONE rc=0"]) + "\n"
+        ["=== CRASHLAB END simd.%s rc=0" % label] + ([] if hog is None else (
+            ["=== CRASHLAB BEGIN hog." + label] + list(hog[1]) + ["=== CRASHLAB END hog.%s rc=0" % label])) +
+        ["=== CRASHLAB DONE rc=0"]) + "\n"
     man = "%s  stage/fixtures/%s\n%s  stage/bin/reference\n%s  stage/bin/simd\n" % (
         s, os.path.basename(scn), CONTROLLER_SHA, SIMD_SHA)
     return text, man
@@ -144,6 +148,16 @@ def faults_fixture():
             f.write(read("target/tests/fixtures2d/d-aisle.scn") + "f6_at_tick=20\nf6_variant=a\nf6_ticks=5\n"
                     "f7_at_tick=30\nf7_ticks=5\nf7_priority=33\nf7_threads=1\nf8_at_tick=50\n")
     return path, ["1 open", "2 accept 1 500 100", "50 fault F8 11 1"]
+
+
+# faults_fixture()'s F7 as the lab records it (T-07's form): the runner's HOG line with go_tick at f7_at_tick, and the
+# hog's own record with start_ns a number (T-12b step 1b, R395 item 1)
+F678_HOG = ("HOG path=hog hog_sha256=%s pid=20 pgid=20 cred_uid=1001 cred_gid=1001 settypeid=hog wall_ms=500 "
+            "go_tick=30 term_tick=35 hog=exited:0 killed_by_runner=0" % ("e" * 64),
+            ["HOG pid=20 uid=1001 gid=1001 type=default__hog type_errno=0 priority=33 threads=1 wall_ms=500 "
+             "start_ns=5000000000 stop_ns=5500000000 stop_by=signal",
+             "HOG-THREAD 0 policy=SCHED_FIFO priority=33 errno=0",
+             "HOG-THREAD main policy=SCHED_FIFO priority=34 errno=0"])
 
 
 def edit(lines, i, new):
@@ -253,7 +267,7 @@ class CheckerReaderNewForms(unittest.TestCase):
                  "2d allowance": (os.path.join(FIXB, "b-2d.scn"), ["1 open", "2 accept 1 500 0"])}
         cases["2d f6 f7 f8"] = faults_fixture()
         for what, (scn, ents) in cases.items():
-            r, row = read_row(scn, section(scn, ents))
+            r, row = read_row(scn, section(scn, ents), hog=F678_HOG if what == "2d f6 f7 f8" else None)
             self.assertEqual(r, "ok", "T12-A3-v8-row %s: %s" % (what, row if r != "ok" else ""))
             self.assertEqual(row["form"], "2d" if what.startswith("2d") else "t07", "T12-A3-v8-row %s: form" % what)
         r, row = read_row(os.path.join(FIX2D, "d-aisle.scn"), section(os.path.join(FIX2D, "d-aisle.scn")),

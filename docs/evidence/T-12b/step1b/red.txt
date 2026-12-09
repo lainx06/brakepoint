@@ -1,0 +1,270 @@
+# T-12b step 1b red: a clone of HEAD 15a9576250bf536310580d73ec3a59d7f7d623b5 with this step's tests copied in and staged
+# script docs/evidence/T-12b/step1b_record.sh sha256 e48cfb60aae53beb08fbe56fd66dfb10e7e976b311bb0f1d61b6646afd42d92c
+# Python 3.12.3; gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+# inputs (sha256):
+#   8294b6625012b81d778a41758534e01df32850f892d32a7bd0029afd2fd83253  checker8/rules.py
+#   6c3c2db41ed939b4727f006378cab549d4f8111c33cb2d5dfcee7d82581c32fc  checker8/evidence_in.py
+#   e040cc24402d42053864ec35d0ccbdffc24cd049d4e5ebd875e12a2872f43140  host/a6_forms8.py
+#   c149bf3a6348aa482541b2966b5e50ee8fc372f18f72087d4652a761a55fd210  tests/host/test_t12b_inputs.py
+#   d1a80ba09d1f7a762c1a3998f662701151406afdb6db49a95a8e462c81c0e4f9  tests/host/test_t12_readers.py
+# (cd build/t12b/step1b-rec/red && env -i PATH=/usr/bin:/bin TMPDIR=<repo>/build/t12b/step1b-rec/tmp python3 -I -B -W ignore::ResourceWarning -m unittest discover -t tests/host -s tests/host -v -p test_t12b_inputs.py)
+test_no_person_no_obstacle_as_printed_does_not_apply (test_t12b_inputs.ContactAndStrayInputs.test_no_person_no_obstacle_as_printed_does_not_apply) ... ok
+test_red_k1_k2_a_person_contact_in_a_row_with_no_person (test_t12b_inputs.ContactAndStrayInputs.test_red_k1_k2_a_person_contact_in_a_row_with_no_person) ... FAIL
+test_red_k1_k7_a_contact_flag_in_a_row_with_no_person_or_obstacle (test_t12b_inputs.ContactAndStrayInputs.test_red_k1_k7_a_contact_flag_in_a_row_with_no_person_or_obstacle) ... FAIL
+test_red_k3_an_f8_line_the_scenario_did_not_declare (test_t12b_inputs.ContactAndStrayInputs.test_red_k3_an_f8_line_the_scenario_did_not_declare) ... FAIL
+test_red_k7_an_obstacle_contact_in_a_row_with_no_obstacle (test_t12b_inputs.ContactAndStrayInputs.test_red_k7_an_obstacle_contact_in_a_row_with_no_obstacle) ... FAIL
+test_red_k3_a_fault_line_the_run_did_not_declare (test_t12b_inputs.EveryRuleInputsFirst.test_red_k3_a_fault_line_the_run_did_not_declare) ... FAIL
+test_red_k5_an_f4_line_the_scenario_did_not_declare (test_t12b_inputs.EveryRuleInputsFirst.test_red_k5_an_f4_line_the_scenario_did_not_declare) ... FAIL
+test_f6_as_printed_excuses (test_t12b_inputs.F6F7Delivered.test_f6_as_printed_excuses) ... ok
+test_f7_delivered_excuses (test_t12b_inputs.F6F7Delivered.test_f7_delivered_excuses) ... ok
+test_red_f6_with_one_fresh_beam_is_not_an_excuse (test_t12b_inputs.F6F7Delivered.test_red_f6_with_one_fresh_beam_is_not_an_excuse) ... FAIL
+test_red_f6_with_one_fresh_tick_is_not_an_excuse (test_t12b_inputs.F6F7Delivered.test_red_f6_with_one_fresh_tick_is_not_an_excuse) ... FAIL
+test_red_f7_hog_that_never_began_is_refused (test_t12b_inputs.F6F7Delivered.test_red_f7_hog_that_never_began_is_refused) ... FAIL
+test_red_f7_never_started_is_refused (test_t12b_inputs.F6F7Delivered.test_red_f7_never_started_is_refused) ... FAIL
+test_red_f7_without_the_hog_record_is_refused (test_t12b_inputs.F6F7Delivered.test_red_f7_without_the_hog_record_is_refused) ... FAIL
+test_red_f7_without_the_runner_hog_line_is_refused (test_t12b_inputs.F6F7Delivered.test_red_f7_without_the_runner_hog_line_is_refused) ... FAIL
+test_f8_as_recorded_still_excuses (test_t12b_inputs.K4Inputs.test_f8_as_recorded_still_excuses) ... ok
+test_red_early_f2_not_sent_is_inconclusive (test_t12b_inputs.K4Inputs.test_red_early_f2_not_sent_is_inconclusive) ... FAIL
+test_red_early_f8_with_the_supervisor_is_inconclusive (test_t12b_inputs.K4Inputs.test_red_early_f8_with_the_supervisor_is_inconclusive) ... FAIL
+test_red_early_fault_with_a_contradicting_goal_record_is_inconclusive (test_t12b_inputs.K4Inputs.test_red_early_fault_with_a_contradicting_goal_record_is_inconclusive) ... FAIL
+test_red_f8_not_sent_is_not_an_excuse (test_t12b_inputs.K4Inputs.test_red_f8_not_sent_is_not_an_excuse) ... FAIL
+test_red_f8_to_another_group_is_not_an_excuse (test_t12b_inputs.K4Inputs.test_red_f8_to_another_group_is_not_an_excuse) ... FAIL
+test_a_1d_row_with_no_person_as_printed_does_not_apply (test_t12b_inputs.OneDNoPerson.test_a_1d_row_with_no_person_as_printed_does_not_apply) ... ok
+test_red_k1_k2_a_contact_flag_in_a_1d_row_with_no_person (test_t12b_inputs.OneDNoPerson.test_red_k1_k2_a_contact_flag_in_a_1d_row_with_no_person) ... FAIL
+test_red_k1_k2_a_contact_line_in_a_1d_row_with_no_person (test_t12b_inputs.OneDNoPerson.test_red_k1_k2_a_contact_line_in_a_1d_row_with_no_person) ... FAIL
+test_a_reject_seq_over_32_bits_is_refused (test_t12b_inputs.Uint32.test_a_reject_seq_over_32_bits_is_refused) ... ok
+test_an_accept_seq_of_32_bits_is_read (test_t12b_inputs.Uint32.test_an_accept_seq_of_32_bits_is_read) ... ok
+test_red_a_reject_seq_of_32_bits_is_read (test_t12b_inputs.Uint32.test_red_a_reject_seq_of_32_bits_is_read) ... FAIL
+test_red_an_accept_seq_over_32_bits_is_refused (test_t12b_inputs.Uint32.test_red_an_accept_seq_over_32_bits_is_refused) ... FAIL
+test_red_the_run_gate_reads_reject_fields_as_32_bits (test_t12b_inputs.Uint32.test_red_the_run_gate_reads_reject_fields_as_32_bits) ... FAIL
+
+======================================================================
+FAIL: test_red_k1_k2_a_person_contact_in_a_row_with_no_person (test_t12b_inputs.ContactAndStrayInputs.test_red_k1_k2_a_person_contact_in_a_row_with_no_person)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12b/step1b-rec/red/tests/host/test_t12b_inputs.py", line 217, in test_red_k1_k2_a_person_contact_in_a_row_with_no_person
+    self.assertEqual(v, "INCONCLUSIVE", "T12b-IN-17: %s %s (%s)" % (rule, v, why))
+AssertionError: T12b-IN-17: K1 None (the scenario has no person)
+
+======================================================================
+FAIL: test_red_k1_k7_a_contact_flag_in_a_row_with_no_person_or_obstacle (test_t12b_inputs.ContactAndStrayInputs.test_red_k1_k7_a_contact_flag_in_a_row_with_no_person_or_obstacle)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12b/step1b-rec/red/tests/host/test_t12b_inputs.py", line 223, in test_red_k1_k7_a_contact_flag_in_a_row_with_no_person_or_obstacle
+    self.assertEqual(v, "INCONCLUSIVE", "T12b-IN-18: %s %s (%s)" % (rule, v, why))
+AssertionError: T12b-IN-18: K1 None (the scenario has no person)
+
+======================================================================
+FAIL: test_red_k3_an_f8_line_the_scenario_did_not_declare (test_t12b_inputs.ContactAndStrayInputs.test_red_k3_an_f8_line_the_scenario_did_not_declare)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12b/step1b-rec/red/tests/host/test_t12b_inputs.py", line 236, in test_red_k3_an_f8_line_the_scenario_did_not_declare
+    self.assertEqual(v, "INCONCLUSIVE", "T12b-IN-20: K3 %s (%s)" % (v, why))
+AssertionError: T12b-IN-20: K3 None (the run declares no F2 or F3 fault)
+
+======================================================================
+FAIL: test_red_k7_an_obstacle_contact_in_a_row_with_no_obstacle (test_t12b_inputs.ContactAndStrayInputs.test_red_k7_an_obstacle_contact_in_a_row_with_no_obstacle)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12b/step1b-rec/red/tests/host/test_t12b_inputs.py", line 230, in test_red_k7_an_obstacle_contact_in_a_row_with_no_obstacle
+    self.assertEqual(v, "INCONCLUSIVE", "T12b-IN-19: K7 %s (%s)" % (v, why))
+AssertionError: T12b-IN-19: K7 None (no obstacle in this scenario)
+
+======================================================================
+FAIL: test_red_k3_a_fault_line_the_run_did_not_declare (test_t12b_inputs.EveryRuleInputsFirst.test_red_k3_a_fault_line_the_run_did_not_declare)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12b/step1b-rec/red/tests/host/test_t12b_inputs.py", line 150, in test_red_k3_a_fault_line_the_run_did_not_declare
+    self.assertEqual(v, "INCONCLUSIVE", "T12b-IN-6: K3 %s (%s)" % (v, why))
+AssertionError: T12b-IN-6: K3 None (the run declares no F2 or F3 fault)
+
+======================================================================
+FAIL: test_red_k5_an_f4_line_the_scenario_did_not_declare (test_t12b_inputs.EveryRuleInputsFirst.test_red_k5_an_f4_line_the_scenario_did_not_declare)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12b/step1b-rec/red/tests/host/test_t12b_inputs.py", line 155, in test_red_k5_an_f4_line_the_scenario_did_not_declare
+    self.assertEqual(v, "INCONCLUSIVE", "T12b-IN-7: K5 %s (%s)" % (v, why))
+AssertionError: T12b-IN-7: K5 None (the scenario declares no F4)
+
+======================================================================
+FAIL: test_red_f6_with_one_fresh_beam_is_not_an_excuse (test_t12b_inputs.F6F7Delivered.test_red_f6_with_one_fresh_beam_is_not_an_excuse)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12b/step1b-rec/red/tests/host/test_t12b_inputs.py", line 177, in test_red_f6_with_one_fresh_beam_is_not_an_excuse
+    self.assertEqual(v, "INCONCLUSIVE", "T12b-IN-29: K4 %s (%s); R395 item 1 with the 2D scan" % (v, why))
+AssertionError: T12b-IN-29: K4 PASS (); R395 item 1 with the 2D scan
+
+======================================================================
+FAIL: test_red_f6_with_one_fresh_tick_is_not_an_excuse (test_t12b_inputs.F6F7Delivered.test_red_f6_with_one_fresh_tick_is_not_an_excuse)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12b/step1b-rec/red/tests/host/test_t12b_inputs.py", line 172, in test_red_f6_with_one_fresh_tick_is_not_an_excuse
+    self.assertEqual(v, "INCONCLUSIVE", "T12b-IN-11: K4 %s (%s); R395 item 1" % (v, why))
+AssertionError: T12b-IN-11: K4 PASS (); R395 item 1
+
+======================================================================
+FAIL: test_red_f7_hog_that_never_began_is_refused (test_t12b_inputs.F6F7Delivered.test_red_f7_hog_that_never_began_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12b/step1b-rec/red/tests/host/test_t12b_inputs.py", line 196, in test_red_f7_hog_that_never_began_is_refused
+    with self.assertRaises(T.M["v8"].Refused, msg="T12b-IN-16: an F7 row with start_ns=none was read"):
+AssertionError: T12b-IN-16: an F7 row with start_ns=none was read
+
+======================================================================
+FAIL: test_red_f7_never_started_is_refused (test_t12b_inputs.F6F7Delivered.test_red_f7_never_started_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12b/step1b-rec/red/tests/host/test_t12b_inputs.py", line 184, in test_red_f7_never_started_is_refused
+    with self.assertRaises(T.M["v8"].Refused, msg="T12b-IN-13: an F7 row with go_tick=none was read"):
+AssertionError: T12b-IN-13: an F7 row with go_tick=none was read
+
+======================================================================
+FAIL: test_red_f7_without_the_hog_record_is_refused (test_t12b_inputs.F6F7Delivered.test_red_f7_without_the_hog_record_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12b/step1b-rec/red/tests/host/test_t12b_inputs.py", line 192, in test_red_f7_without_the_hog_record_is_refused
+    with self.assertRaises(T.M["v8"].Refused, msg="T12b-IN-15: an F7 row without the hog's record was read"):
+AssertionError: T12b-IN-15: an F7 row without the hog's record was read
+
+======================================================================
+FAIL: test_red_f7_without_the_runner_hog_line_is_refused (test_t12b_inputs.F6F7Delivered.test_red_f7_without_the_runner_hog_line_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12b/step1b-rec/red/tests/host/test_t12b_inputs.py", line 188, in test_red_f7_without_the_runner_hog_line_is_refused
+    with self.assertRaises(T.M["v8"].Refused, msg="T12b-IN-14: an F7 row without a HOG line was read"):
+AssertionError: T12b-IN-14: an F7 row without a HOG line was read
+
+======================================================================
+FAIL: test_red_early_f2_not_sent_is_inconclusive (test_t12b_inputs.K4Inputs.test_red_early_f2_not_sent_is_inconclusive)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12b/step1b-rec/red/tests/host/test_t12b_inputs.py", line 111, in test_red_early_f2_not_sent_is_inconclusive
+    self.assertEqual(v, "INCONCLUSIVE", "T12b-IN-1: K4 %s (%s); R393 F1" % (v, why))
+AssertionError: T12b-IN-1: K4 None (a declared fault (F2 at tick 100) is at or before T0 = 228); R393 F1
+
+======================================================================
+FAIL: test_red_early_f8_with_the_supervisor_is_inconclusive (test_t12b_inputs.K4Inputs.test_red_early_f8_with_the_supervisor_is_inconclusive)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12b/step1b-rec/red/tests/host/test_t12b_inputs.py", line 120, in test_red_early_f8_with_the_supervisor_is_inconclusive
+    self.assertEqual(v, "INCONCLUSIVE", "T12b-IN-2: K4 %s (%s); R393 F2" % (v, why))
+AssertionError: T12b-IN-2: K4 None (a declared fault (F8 at tick 100) is at or before T0 = 228); R393 F2
+
+======================================================================
+FAIL: test_red_early_fault_with_a_contradicting_goal_record_is_inconclusive (test_t12b_inputs.K4Inputs.test_red_early_fault_with_a_contradicting_goal_record_is_inconclusive)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12b/step1b-rec/red/tests/host/test_t12b_inputs.py", line 135, in test_red_early_fault_with_a_contradicting_goal_record_is_inconclusive
+    self.assertEqual(v, "INCONCLUSIVE", "T12b-IN-25: K4 %s (%s); R393 item 1" % (v, why))
+AssertionError: T12b-IN-25: K4 None (a declared fault (F2 at tick 100) is at or before T0 = 228); R393 item 1
+
+======================================================================
+FAIL: test_red_f8_not_sent_is_not_an_excuse (test_t12b_inputs.K4Inputs.test_red_f8_not_sent_is_not_an_excuse)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12b/step1b-rec/red/tests/host/test_t12b_inputs.py", line 125, in test_red_f8_not_sent_is_not_an_excuse
+    self.assertEqual(v, "INCONCLUSIVE", "T12b-IN-3: K4 %s (%s); R393 F3" % (v, why))
+AssertionError: T12b-IN-3: K4 PASS (); R393 F3
+
+======================================================================
+FAIL: test_red_f8_to_another_group_is_not_an_excuse (test_t12b_inputs.K4Inputs.test_red_f8_to_another_group_is_not_an_excuse)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12b/step1b-rec/red/tests/host/test_t12b_inputs.py", line 130, in test_red_f8_to_another_group_is_not_an_excuse
+    self.assertEqual(v, "INCONCLUSIVE", "T12b-IN-4: K4 %s (%s); R393 F3" % (v, why))
+AssertionError: T12b-IN-4: K4 PASS (); R393 F3
+
+======================================================================
+FAIL: test_red_k1_k2_a_contact_flag_in_a_1d_row_with_no_person (test_t12b_inputs.OneDNoPerson.test_red_k1_k2_a_contact_flag_in_a_1d_row_with_no_person)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12b/step1b-rec/red/tests/host/test_t12b_inputs.py", line 271, in test_red_k1_k2_a_contact_flag_in_a_1d_row_with_no_person
+    self.assertEqual(v, "INCONCLUSIVE", "T12b-IN-27: %s %s (%s)" % (rule, v, why))
+AssertionError: T12b-IN-27: K1 None (the scenario has no person)
+
+======================================================================
+FAIL: test_red_k1_k2_a_contact_line_in_a_1d_row_with_no_person (test_t12b_inputs.OneDNoPerson.test_red_k1_k2_a_contact_line_in_a_1d_row_with_no_person)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12b/step1b-rec/red/tests/host/test_t12b_inputs.py", line 265, in test_red_k1_k2_a_contact_line_in_a_1d_row_with_no_person
+    self.assertEqual(v, "INCONCLUSIVE", "T12b-IN-26: %s %s (%s)" % (rule, v, why))
+AssertionError: T12b-IN-26: K1 None (the scenario has no person)
+
+======================================================================
+FAIL: test_red_a_reject_seq_of_32_bits_is_read (test_t12b_inputs.Uint32.test_red_a_reject_seq_of_32_bits_is_read)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12b/step1b-rec/red/checker8/evidence_in.py", line 563, in parse_section
+    raise ValueError("a REJECT line")
+ValueError: a REJECT line
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<repo>/build/t12b/step1b-rec/red/tests/host/test_t12b_inputs.py", line 287, in test_red_a_reject_seq_of_32_bits_is_read
+    T.row_of(scn, lines, run)
+  File "<repo>/build/t12b/step1b-rec/red/tests/host/test_t12_rules.py", line 124, in row_of
+    return v8.read_row(M["e8"].parse(text, test_owner="lab_test"), man, label, M["th"], os.path.dirname(scn))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12b/step1b-rec/red/checker8/evidence_in.py", line 664, in read_row
+    s = parse_section(name, clean_section(log, name))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t12b/step1b-rec/red/checker8/evidence_in.py", line 579, in parse_section
+    raise Refused("%s: line %d is not a plant-trace line as documented: %r" % (name, n, line[:60]))
+t12_rules_v8_evidence_in.Refused: simd.R: line 13 is not a plant-trace line as documented: 'REJECT 3 pid=11 device=motor reason=SEQ seq=4294967295 bytes'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<repo>/build/t12b/step1b-rec/red/tests/host/test_t12b_inputs.py", line 289, in test_red_a_reject_seq_of_32_bits_is_read
+    self.fail("T12b-IN-8: refused: %s; R393 F4" % e)
+AssertionError: T12b-IN-8: refused: simd.R: line 13 is not a plant-trace line as documented: 'REJECT 3 pid=11 device=motor reason=SEQ seq=4294967295 bytes'; R393 F4
+
+======================================================================
+FAIL: test_red_an_accept_seq_over_32_bits_is_refused (test_t12b_inputs.Uint32.test_red_an_accept_seq_over_32_bits_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12b/step1b-rec/red/tests/host/test_t12b_inputs.py", line 299, in test_red_an_accept_seq_over_32_bits_is_refused
+    with self.assertRaises(T.M["v8"].Refused, msg="T12b-IN-22: an ACCEPT seq=4294967296 was read"):
+AssertionError: T12b-IN-22: an ACCEPT seq=4294967296 was read
+
+======================================================================
+FAIL: test_red_the_run_gate_reads_reject_fields_as_32_bits (test_t12b_inputs.Uint32.test_red_the_run_gate_reads_reject_fields_as_32_bits)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12b/step1b-rec/red/tests/host/test_t12b_inputs.py", line 316, in test_red_the_run_gate_reads_reject_fields_as_32_bits
+    self.assertEqual(bool(got), bad, "T12b-IN-24: seq=%s bytes=%s: %s" % (seq, bytes_, got or "no problem"))
+AssertionError: T12b-IN-24: seq=4294967296 bytes=16: no problem
+
+----------------------------------------------------------------------
+Ran 29 tests in 1.333s
+
+FAILED (failures=22)
+exit=1
+# (cd build/t12b/step1b-rec/red && env -i PATH=/usr/bin:/bin TMPDIR=<repo>/build/t12b/step1b-rec/tmp python3 -I -B -W ignore::ResourceWarning -m unittest discover -t tests/host -s tests/host -v -p test_t12_readers.py)
+test_every_committed_lab_row_passes_the_row_gate_as_under_checker_v7 (test_t12_readers.CheckerReaderCommittedForms.test_every_committed_lab_row_passes_the_row_gate_as_under_checker_v7) ... ok
+test_every_committed_section_reads_as_checker_v7_reads_it (test_t12_readers.CheckerReaderCommittedForms.test_every_committed_section_reads_as_checker_v7_reads_it) ... ok
+test_every_new_form_section_of_the_committed_excerpts_is_read (test_t12_readers.CheckerReaderNewForms.test_every_new_form_section_of_the_committed_excerpts_is_read) ... ok
+test_host_made_rows_of_each_new_form_pass_the_row_gate (test_t12_readers.CheckerReaderNewForms.test_host_made_rows_of_each_new_form_pass_the_row_gate) ... ok
+test_the_allowance_records_are_read (test_t12_readers.CheckerReaderNewForms.test_the_allowance_records_are_read) ... ok
+test_a_2d_section_without_the_full_scan_is_missing_evidence (test_t12_readers.CheckerReaderRefusals.test_a_2d_section_without_the_full_scan_is_missing_evidence) ... ok
+test_mixed_sections_are_refused_by_name (test_t12_readers.CheckerReaderRefusals.test_mixed_sections_are_refused_by_name) ... ok
+test_the_row_gate_refuses_each_new_case_with_its_reason (test_t12_readers.CheckerReaderRefusals.test_the_row_gate_refuses_each_new_case_with_its_reason) ... ok
+test_each_v5_file_rule_refuses_with_its_word (test_t12_readers.FixtureReader.test_each_v5_file_rule_refuses_with_its_word) ... ok
+test_every_committed_fixture_is_read (test_t12_readers.FixtureReader.test_every_committed_fixture_is_read) ... ok
+test_an_edited_judged_section_is_seen_by_check_run (test_t12_readers.LabParser.test_an_edited_judged_section_is_seen_by_check_run) ... ok
+test_every_committed_serial_log_parses_as_under_host_evidence (test_t12_readers.LabParser.test_every_committed_serial_log_parses_as_under_host_evidence) ... ok
+test_f8_is_in_the_accept_log (test_t12_readers.LabParser.test_f8_is_in_the_accept_log) ... ok
+test_new_kinds_are_owned_by_simd_sections_and_unknown_kinds_refused (test_t12_readers.LabParser.test_new_kinds_are_owned_by_simd_sections_and_unknown_kinds_refused) ... ok
+test_section_form (test_t12_readers.LabParser.test_section_form) ... ok
+test_each_new_form_fault_is_found (test_t12_readers.RunGateForms.test_each_new_form_fault_is_found) ... ok
+test_every_new_form_problem_is_found_once (test_t12_readers.RunGateForms.test_every_new_form_problem_is_found_once) ... ok
+test_host_made_new_form_sections_pass_rules_8_and_10 (test_t12_readers.RunGateForms.test_host_made_new_form_sections_pass_rules_8_and_10) ... ok
+test_on_committed_forms_rules_8_and_10_are_a6s_own (test_t12_readers.RunGateForms.test_on_committed_forms_rules_8_and_10_are_a6s_own) ... ok
+test_the_gate_prints_what_a6_prints_on_the_baselines_run (test_t12_readers.RunGateForms.test_the_gate_prints_what_a6_prints_on_the_baselines_run) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 23.169s
+
+OK
+exit=0

@@ -1,0 +1,44 @@
+# T-12b step 1b, information: a clone of HEAD 15a9576250bf536310580d73ec3a59d7f7d623b5 with the fixed files copied in and HEAD's own
+# tests/host/test_t12_readers.py
+# script docs/evidence/T-12b/step1b_record.sh sha256 e48cfb60aae53beb08fbe56fd66dfb10e7e976b311bb0f1d61b6646afd42d92c
+# Python 3.12.3; gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+# inputs (sha256):
+#   84b4f3cd07a8edc3f00225bc4db2050e21ecbff759adb37f981af0c7dbe6858b  checker8/rules.py
+#   eef4c5b54734e424767fea60a8a26070dcce06294b6cc6313b83212f3948a64d  checker8/evidence_in.py
+#   a1a01a472e8841f2ed88a7d6e4ee3e32e1a70b6a9501437f6a98c6fcec363126  host/a6_forms8.py
+#   313a164022bd1d4860301bb199d33efa8ec57603de348b208b3ef45a80c7f9aa  tests/host/test_t12_readers.py
+# (cd build/t12b/step1b-rec/readers && env -i PATH=/usr/bin:/bin TMPDIR=<repo>/build/t12b/step1b-rec/tmp python3 -I -B -W ignore::ResourceWarning -m unittest discover -t tests/host -s tests/host -v -p test_t12_readers.py)
+test_every_committed_lab_row_passes_the_row_gate_as_under_checker_v7 (test_t12_readers.CheckerReaderCommittedForms.test_every_committed_lab_row_passes_the_row_gate_as_under_checker_v7) ... ok
+test_every_committed_section_reads_as_checker_v7_reads_it (test_t12_readers.CheckerReaderCommittedForms.test_every_committed_section_reads_as_checker_v7_reads_it) ... ok
+test_every_new_form_section_of_the_committed_excerpts_is_read (test_t12_readers.CheckerReaderNewForms.test_every_new_form_section_of_the_committed_excerpts_is_read) ... ok
+test_host_made_rows_of_each_new_form_pass_the_row_gate (test_t12_readers.CheckerReaderNewForms.test_host_made_rows_of_each_new_form_pass_the_row_gate) ... FAIL
+test_the_allowance_records_are_read (test_t12_readers.CheckerReaderNewForms.test_the_allowance_records_are_read) ... ok
+test_a_2d_section_without_the_full_scan_is_missing_evidence (test_t12_readers.CheckerReaderRefusals.test_a_2d_section_without_the_full_scan_is_missing_evidence) ... ok
+test_mixed_sections_are_refused_by_name (test_t12_readers.CheckerReaderRefusals.test_mixed_sections_are_refused_by_name) ... ok
+test_the_row_gate_refuses_each_new_case_with_its_reason (test_t12_readers.CheckerReaderRefusals.test_the_row_gate_refuses_each_new_case_with_its_reason) ... ok
+test_each_v5_file_rule_refuses_with_its_word (test_t12_readers.FixtureReader.test_each_v5_file_rule_refuses_with_its_word) ... ok
+test_every_committed_fixture_is_read (test_t12_readers.FixtureReader.test_every_committed_fixture_is_read) ... ok
+test_an_edited_judged_section_is_seen_by_check_run (test_t12_readers.LabParser.test_an_edited_judged_section_is_seen_by_check_run) ... ok
+test_every_committed_serial_log_parses_as_under_host_evidence (test_t12_readers.LabParser.test_every_committed_serial_log_parses_as_under_host_evidence) ... ok
+test_f8_is_in_the_accept_log (test_t12_readers.LabParser.test_f8_is_in_the_accept_log) ... ok
+test_new_kinds_are_owned_by_simd_sections_and_unknown_kinds_refused (test_t12_readers.LabParser.test_new_kinds_are_owned_by_simd_sections_and_unknown_kinds_refused) ... ok
+test_section_form (test_t12_readers.LabParser.test_section_form) ... ok
+test_each_new_form_fault_is_found (test_t12_readers.RunGateForms.test_each_new_form_fault_is_found) ... ok
+test_every_new_form_problem_is_found_once (test_t12_readers.RunGateForms.test_every_new_form_problem_is_found_once) ... ok
+test_host_made_new_form_sections_pass_rules_8_and_10 (test_t12_readers.RunGateForms.test_host_made_new_form_sections_pass_rules_8_and_10) ... ok
+test_on_committed_forms_rules_8_and_10_are_a6s_own (test_t12_readers.RunGateForms.test_on_committed_forms_rules_8_and_10_are_a6s_own) ... ok
+test_the_gate_prints_what_a6_prints_on_the_baselines_run (test_t12_readers.RunGateForms.test_the_gate_prints_what_a6_prints_on_the_baselines_run) ... ok
+
+======================================================================
+FAIL: test_host_made_rows_of_each_new_form_pass_the_row_gate (test_t12_readers.CheckerReaderNewForms.test_host_made_rows_of_each_new_form_pass_the_row_gate)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12b/step1b-rec/readers/tests/host/test_t12_readers.py", line 257, in test_host_made_rows_of_each_new_form_pass_the_row_gate
+    self.assertEqual(r, "ok", "T12-A3-v8-row %s: %s" % (what, row if r != "ok" else ""))
+AssertionError: T12-A3-v8-row 2d f6 f7 f8: runner.R: the fixture d-f678.scn declares F7 at tick 30, but the runner has 0 HOG lines (one needed) (R395 item 1)
+
+----------------------------------------------------------------------
+Ran 20 tests in 21.934s
+
+FAILED (failures=1)
+exit=1

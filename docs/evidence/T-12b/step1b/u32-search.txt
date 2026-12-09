@@ -1,0 +1,75 @@
+# T-12b step 1b: uint32_t search at HEAD 15a9576250bf536310580d73ec3a59d7f7d623b5 (working tree with step 1b's fixes)
+# script docs/evidence/T-12b/step1b_u32_search.sh sha256 e330c1561da3a32c7026a0cec1a007d1fc8ab990b4519c0b9f8c33f37c5c52f7
+
+## 1. the plant's printf formats that print an unsigned field (%u, %llu) in a trace line
+# grep -n -E 'fprintf\(f, "(TRACE|ACCEPT|REJECT|SUMMARY|CONTACT|CYCLE|FAULT|CLIENT|WRITER|DENIED|LOG)' target/include/sim_core.h
+1829:        fprintf(f, "REJECT %llu pid=%d device=%s reason=%s seq=%u bytes=%u\n", (unsigned long long)r->tick, (int)r->pid,
+2122:    fprintf(f, "TRACE %llu %lld %lld %d %s %u %u %llu %u %u %u %lld %u %lld %d %u", (unsigned long long)k,
+2157:            fprintf(f, "TRACE %llu %lld %lld %d %s %u %u %llu %u %u %u %llu\n", (unsigned long long)k,
+2163:            fprintf(f, "CYCLE %llu deadline_ns=%llu wall_ns=%llu done_ns=%llu msgs=%u\n", (unsigned long long)k,
+2178:                    fprintf(f, "CONTACT %llu with=%s x_um=%lld y_um=%lld heading=%u\n", (unsigned long long)k, with,
+2183:            fprintf(f, "CONTACT %llu %lld %lld\n", (unsigned long long)k, (long long)r->x_um,
+2191:                fprintf(f, "ACCEPT %llu %u %d %d\n", (unsigned long long)k, e->seq, (int)e->v_mm_s,
+2195:                fprintf(f, "ACCEPT %llu %u %d\n", (unsigned long long)k, e->seq, (int)e->v_mm_s);
+2199:                    fprintf(f, "LOG %llu %u end none\n", (unsigned long long)k, e->bytes);
+2201:                    fprintf(f, "LOG %llu %u %s %llu\n", (unsigned long long)k, e->bytes,
+2207:                    fprintf(f, "FAULT %llu F1 person_x_mm=%u\n", (unsigned long long)k, e->value);
+2209:                    fprintf(f, "FAULT %llu F5 delay_max=%u\n", (unsigned long long)k, e->value);
+2211:                    fprintf(f, "FAULT %llu F5 log_latency_ticks=%u\n", (unsigned long long)k, e->value);
+2213:                    fprintf(f, "FAULT %llu F4 at_tick=%u\n", (unsigned long long)k, e->value);
+2215:                    fprintf(f, "FAULT %llu F6 event=end variant=%c\n", (unsigned long long)k, (char)e->device);
+2225:                        fprintf(f, "FAULT %llu F6 event=onset variant=%c ticks=%s\n", (unsigned long long)k,
+2228:                        fprintf(f, "FAULT %llu F7 priority=%u threads=%u ticks=%s\n", (unsigned long long)k, e->device,
+2232:                    fprintf(f, "FAULT %llu F8 signal=SIGKILL pgid=%d sent=%u\n", (unsigned long long)k, (int)e->pgid,
+2235:                    fprintf(f, "FAULT %llu %s signal=%s pgid=%d sent=%u\n", (unsigned long long)k,
+2241:                fprintf(f, "DENIED %llu device=%s pid=%d type=%s result=%s writer_held=%u\n", (unsigned long long)k,
+2245:                fprintf(f, "CLIENT %llu device=%s access=%s pid=%d uid=%d gid=%d type=%s\n", (unsigned long long)k,
+2253:                fprintf(f, "WRITER %llu open uid=%d gid=%u type=%s\n", (unsigned long long)k, (int)e->pgid, e->value,
+2257:                fprintf(f, "WRITER %llu %s\n", (unsigned long long)k, e->kind == SIM_TR_OPEN ? "open" : "close");
+2273:        fprintf(f, "SUMMARY ticks=%llu trace=%llu accept=%u writer=%u stall=%u log=%u fault=%u contact=%s "
+2280:        fprintf(f, "SUMMARY ticks=%llu trace=%llu accept=%u writer=%u stall=%u log=%u fault=%u contact=%llu "
+2286:        fprintf(f, "SUMMARY ticks=%llu trace=%llu accept=%u writer=%u stall=%u log=%u fault=%u contact=none "
+
+## 2. the types behind them
+# grep -n -E 'uint32_t (seq|heading);' target/include/sim_motor.h
+42:    uint32_t seq;             /* strictly greater than the last accepted seq on this connection; first >= 1 */
+106:    uint32_t seq;                     /* ACCEPT: the command's; REJECT: the command's, or 0 if rejected before the
+140:    uint32_t seq;             /* as in version 1 */
+167:    uint32_t heading;                 /* the plant's heading, a binary angle (2^32 units per turn, counter-clockwise) */
+183:    uint32_t seq;
+# grep -n -E '(uint32_t|uint64_t|unsigned) +(bytes|reject_total|tick)\b' target/include/sim_core.h
+129:    uint64_t tick;
+135:    uint32_t bytes;         /* LOG: 1 .. SIM_LOG_MAX_BYTES */
+170:    uint64_t tick;
+193:    uint64_t tick;
+249:    uint64_t reject_total;
+1715:    uint64_t tick;
+1719:    uint32_t bytes;
+1735:                                        uint32_t bytes)
+1911:        uint64_t tick = 0;
+
+## 3. how checker8 and the run gate read them
+# grep -n -E 'NUMBER_RE|U32_RE|is_u32|4294967295' checker8/evidence_in.py host/evidence8.py host/a6_forms8.py
+checker8/evidence_in.py:73:NUMBER_RE = re.compile(r"0|[1-9][0-9]{0,8}")
+checker8/evidence_in.py:74:U32_RE = re.compile(r"0|[1-9][0-9]{0,9}")   # R393 item 3: a uint32_t field, 0 .. 4294967295 (with is_u32)
+checker8/evidence_in.py:113:def is_u32(text):
+checker8/evidence_in.py:114:    """R393 item 3: a uint32_t field's decimal text, 0 .. 4294967295."""
+checker8/evidence_in.py:115:    return isinstance(text, str) and U32_RE.fullmatch(text) is not None and int(text) <= 4294967295
+checker8/evidence_in.py:179:    if not all(NUMBER_RE.fullmatch(p) for p in parts):
+checker8/evidence_in.py:260:        ok = NUMBER_RE.fullmatch(value) or value == "none"
+checker8/evidence_in.py:274:        ok = NUMBER_RE.fullmatch(value)
+checker8/evidence_in.py:476:                if not 0 <= heading <= 4294967295 or goal not in (0, 1) or not all(0 <= b <= 10000 for b in beams):
+checker8/evidence_in.py:493:                if who != "person" and not (NUMBER_RE.fullmatch(who) and 1 <= int(who) <= 16):
+checker8/evidence_in.py:498:                if not is_u32(f[2]):
+checker8/evidence_in.py:503:                if not is_u32(f[2]):
+checker8/evidence_in.py:571:                        (r["device"] == "scan" and form != "2d") or not is_u32(r["seq"]) or not is_u32(r["bytes"]):
+checker8/evidence_in.py:583:                            (got == list(SUMMARY_REJECT) and not NUMBER_RE.fullmatch(out["summary"]["reject_total"])):
+checker8/evidence_in.py:790:    elif fault in ("F2", "F3", "F4") and at is not None and NUMBER_RE.fullmatch(at):
+checker8/evidence_in.py:810:        if go is None or not NUMBER_RE.fullmatch(go) or int(go) < sc["f7"]["at"]:
+host/a6_forms8.py:188:                    not all(re.fullmatch(r"0|[1-9][0-9]{0,9}", m.group(i)) and int(m.group(i)) <= 4294967295
+# grep -n -E 'REJECT_RE|ACCEPT' host/a6_forms8.py
+52:REJECT_REASONS = {"motor": ("SIZE", "MAGIC", "VERSION", "VELOCITY", "SEQ", "EXPIRED", "YAW"), "log": ("SIZE", "EMPTY"),
+54:REJECT_RE = re.compile(r"^REJECT (\d+) pid=(-?\d+) device=(motor|log|lidar|scan) reason=([A-Z]+) seq=(\d+) "
+148:                  "accept": str(sum(1 for l in lines if l.startswith("ACCEPT "))),
+186:            m = REJECT_RE.match(line)
+187:            if not m or m.group(4) not in REJECT_REASONS[m.group(3)] or (m.group(3) == "scan" and form != "2d") or \

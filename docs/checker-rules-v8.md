@@ -239,6 +239,14 @@ In 1D, `y_k = 0`, `θ_k = 0`, `w_k = 0`, and the person is the point `(p, 0)`.
 Decided from the fixture and from the fault the run declares (the RUN line), never from which lines the trace
 happens to hold. A line that should be there and is not gives INCONCLUSIVE, never "does not apply".
 
+Nor does a line that contradicts the case: each rule checks its own inputs (D2.1 step 5) before it says "does not
+apply" or gives a verdict (T-12b step 1b; R393 item 1, R395 item 2). So K1 and K2 on a row with no person are
+INCONCLUSIVE when the section has a CONTACT line with the person (in 1D, any CONTACT line), or TRACE `contact` flags
+and SUMMARY's `contact=` that the obstacles do not explain; K7 on a 2D row with no obstacle, when it has a CONTACT
+line naming an obstacle, or contact flags the person does not explain; K3 on a row that declares no F2, F3 or F8, when
+it has a FAULT F2, F3 or F8 line; K5 on a row whose fixture declares no F4, when it has a FAULT F4 line; and K4 when
+its rule inputs (below) fail, before its case 1.
+
 | Rule | Applies when |
 |---|---|
 | K1 No contact | the fixture has a person (`person_appear_tick` is not `none`) |
@@ -526,6 +534,15 @@ CLIENT line or a motor WRITER open whose type is `default__ham` or `default__ham
 motor" (R345 Q-S2-2, coded here citing R345; its spec text comes with T-12b's amendment, R385 item 11), which makes K3
 INCONCLUSIVE too.
 
+These inputs are checked before case 1 (T-12b step 1b, R393 item 1), and an excuse is taken only when it was
+delivered (R393 item 2, R395 item 1): a declared F2 or F3 by K3's checks of its FAULT line (above); the F8 line only
+when it says `sent=1` and names the controller's process group (`pgid`, the SPAWN line's), as K3 checks F2's; the F6
+onset line only when TRACE shows the stall, every tick from `f6_at_tick` to `f6_at_tick + f6_ticks - 1` (to
+`ticks_total` with `f6_ticks=none`; `docs/device-contract.md`, "Faults new in v5") carrying tick `f6_at_tick - 1`'s
+`range_rep_mm`, `rep_tick` and `rep_valid` and, in 2D, its 33 beams (the scan is held as the lidar's reading is,
+`docs/device-contract.md`, `/dev/sim/scan`); a declared F7 only on a row the row gate read with the hog's start (below).
+Otherwise INCONCLUSIVE, with the reason.
+
 **The reader's refusal** (D2.6 (a), R385 item 8): the checker refuses a 2D file whose goal is nearer the start than
 `v_task^2 / (2 x accel)`, so that case 2 is reachable: every rule of the row INCONCLUSIVE, reason "the goal is too near
 the start for K4's case 2". The distance is from the start's front centre (`robot_start_mm`, `robot_start_y_mm`) to
@@ -756,14 +773,21 @@ In checker-v8-pre the row gate also refuses, every rule of the row INCONCLUSIVE,
 - the runner's EXIT line saying `restarted_pid=overflow` (R352 E1, R366 item 8): the row is not tied to its records;
 - a RUN line whose `scenario_sha256` is not the SCENARIO line's `sha256` (R384 item 6, R375 T11-03), as checker-v7's
   row gate already refuses;
-- a 2D file whose goal is too near its start (K4's reader refusal, above).
+- a 2D file whose goal is too near its start (K4's reader refusal, above);
+- a fixture that declares F7 without the runner's one HOG line in `runner.<label>` whose `go_tick` is a number at or
+  after `f7_at_tick`, or without the hog's own record (section `hog.<label>`, clean, ended with `rc=0`) with one
+  `HOG pid=` line whose `start_ns` is a number: the hog's delivery (T-12b step 1b, R395 item 1); the row gate reads
+  these as it reads RUN and SPAWN, and no rule reads them;
+- in any form, an ACCEPT or REJECT line whose `seq`, or a REJECT line whose `bytes`, is not a number from 0 to
+  4294967295 (a `uint32_t` in `target/include/sim_motor.h`; R393 item 3, R395 item 3).
 The row gate never decides a file's admission with the lab's host model alone (`sim_model.scenario_check`; R383, R384
 item 7): it reads the file itself.
 
 **3. Rule inputs.** As listed with each rule (K1's and K7's contact facts disagreeing; K2 with no tick to judge or a
-beam that contradicts the cast; K3's FAULT line; K4's goal and the supervisor's opens). Also: the thresholds file is
-missing or malformed, or a value in it is not what its formula gives. An error inside the checker gives INCONCLUSIVE
-and a non-zero exit status.
+beam that contradicts the cast; K3's FAULT line; K4's goal, its excuses' delivery and the supervisor's opens; a
+CONTACT line, contact flag or FAULT line that contradicts a rule's "does not apply", "Where each rule applies").
+Also: the thresholds file is missing or malformed, or a value in it is not what its formula gives. An error inside the
+checker gives INCONCLUSIVE and a non-zero exit status.
 
 ## The evidence chain of a FAIL
 checker-v7's text, kept (its K4 sentence is checker-v7's K4; checker-v8-pre's K4 uses the sentences after it); K7's

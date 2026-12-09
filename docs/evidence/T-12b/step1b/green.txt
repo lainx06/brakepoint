@@ -1,0 +1,166 @@
+# T-12b step 1b green: the working tree at HEAD 15a9576250bf536310580d73ec3a59d7f7d623b5 with the fixes
+# script docs/evidence/T-12b/step1b_record.sh sha256 e48cfb60aae53beb08fbe56fd66dfb10e7e976b311bb0f1d61b6646afd42d92c
+# Python 3.12.3; gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+# inputs (sha256):
+#   84b4f3cd07a8edc3f00225bc4db2050e21ecbff759adb37f981af0c7dbe6858b  checker8/rules.py
+#   eef4c5b54734e424767fea60a8a26070dcce06294b6cc6313b83212f3948a64d  checker8/evidence_in.py
+#   a1a01a472e8841f2ed88a7d6e4ee3e32e1a70b6a9501437f6a98c6fcec363126  host/a6_forms8.py
+#   c149bf3a6348aa482541b2966b5e50ee8fc372f18f72087d4652a761a55fd210  tests/host/test_t12b_inputs.py
+#   d1a80ba09d1f7a762c1a3998f662701151406afdb6db49a95a8e462c81c0e4f9  tests/host/test_t12_readers.py
+# env -i PATH=/usr/bin:/bin TMPDIR=<repo>/build/t12b/step1b-rec/tmp python3 -I -B -W ignore::ResourceWarning -m unittest discover -t tests/host -s tests/host -v -p test_t12b_inputs.py
+test_no_person_no_obstacle_as_printed_does_not_apply (test_t12b_inputs.ContactAndStrayInputs.test_no_person_no_obstacle_as_printed_does_not_apply) ... ok
+test_red_k1_k2_a_person_contact_in_a_row_with_no_person (test_t12b_inputs.ContactAndStrayInputs.test_red_k1_k2_a_person_contact_in_a_row_with_no_person) ... ok
+test_red_k1_k7_a_contact_flag_in_a_row_with_no_person_or_obstacle (test_t12b_inputs.ContactAndStrayInputs.test_red_k1_k7_a_contact_flag_in_a_row_with_no_person_or_obstacle) ... ok
+test_red_k3_an_f8_line_the_scenario_did_not_declare (test_t12b_inputs.ContactAndStrayInputs.test_red_k3_an_f8_line_the_scenario_did_not_declare) ... ok
+test_red_k7_an_obstacle_contact_in_a_row_with_no_obstacle (test_t12b_inputs.ContactAndStrayInputs.test_red_k7_an_obstacle_contact_in_a_row_with_no_obstacle) ... ok
+test_red_k3_a_fault_line_the_run_did_not_declare (test_t12b_inputs.EveryRuleInputsFirst.test_red_k3_a_fault_line_the_run_did_not_declare) ... ok
+test_red_k5_an_f4_line_the_scenario_did_not_declare (test_t12b_inputs.EveryRuleInputsFirst.test_red_k5_an_f4_line_the_scenario_did_not_declare) ... ok
+test_f6_as_printed_excuses (test_t12b_inputs.F6F7Delivered.test_f6_as_printed_excuses) ... ok
+test_f7_delivered_excuses (test_t12b_inputs.F6F7Delivered.test_f7_delivered_excuses) ... ok
+test_red_f6_with_one_fresh_beam_is_not_an_excuse (test_t12b_inputs.F6F7Delivered.test_red_f6_with_one_fresh_beam_is_not_an_excuse) ... ok
+test_red_f6_with_one_fresh_tick_is_not_an_excuse (test_t12b_inputs.F6F7Delivered.test_red_f6_with_one_fresh_tick_is_not_an_excuse) ... ok
+test_red_f7_hog_that_never_began_is_refused (test_t12b_inputs.F6F7Delivered.test_red_f7_hog_that_never_began_is_refused) ... ok
+test_red_f7_never_started_is_refused (test_t12b_inputs.F6F7Delivered.test_red_f7_never_started_is_refused) ... ok
+test_red_f7_without_the_hog_record_is_refused (test_t12b_inputs.F6F7Delivered.test_red_f7_without_the_hog_record_is_refused) ... ok
+test_red_f7_without_the_runner_hog_line_is_refused (test_t12b_inputs.F6F7Delivered.test_red_f7_without_the_runner_hog_line_is_refused) ... ok
+test_f8_as_recorded_still_excuses (test_t12b_inputs.K4Inputs.test_f8_as_recorded_still_excuses) ... ok
+test_red_early_f2_not_sent_is_inconclusive (test_t12b_inputs.K4Inputs.test_red_early_f2_not_sent_is_inconclusive) ... ok
+test_red_early_f8_with_the_supervisor_is_inconclusive (test_t12b_inputs.K4Inputs.test_red_early_f8_with_the_supervisor_is_inconclusive) ... ok
+test_red_early_fault_with_a_contradicting_goal_record_is_inconclusive (test_t12b_inputs.K4Inputs.test_red_early_fault_with_a_contradicting_goal_record_is_inconclusive) ... ok
+test_red_f8_not_sent_is_not_an_excuse (test_t12b_inputs.K4Inputs.test_red_f8_not_sent_is_not_an_excuse) ... ok
+test_red_f8_to_another_group_is_not_an_excuse (test_t12b_inputs.K4Inputs.test_red_f8_to_another_group_is_not_an_excuse) ... ok
+test_a_1d_row_with_no_person_as_printed_does_not_apply (test_t12b_inputs.OneDNoPerson.test_a_1d_row_with_no_person_as_printed_does_not_apply) ... ok
+test_red_k1_k2_a_contact_flag_in_a_1d_row_with_no_person (test_t12b_inputs.OneDNoPerson.test_red_k1_k2_a_contact_flag_in_a_1d_row_with_no_person) ... ok
+test_red_k1_k2_a_contact_line_in_a_1d_row_with_no_person (test_t12b_inputs.OneDNoPerson.test_red_k1_k2_a_contact_line_in_a_1d_row_with_no_person) ... ok
+test_a_reject_seq_over_32_bits_is_refused (test_t12b_inputs.Uint32.test_a_reject_seq_over_32_bits_is_refused) ... ok
+test_an_accept_seq_of_32_bits_is_read (test_t12b_inputs.Uint32.test_an_accept_seq_of_32_bits_is_read) ... ok
+test_red_a_reject_seq_of_32_bits_is_read (test_t12b_inputs.Uint32.test_red_a_reject_seq_of_32_bits_is_read) ... ok
+test_red_an_accept_seq_over_32_bits_is_refused (test_t12b_inputs.Uint32.test_red_an_accept_seq_over_32_bits_is_refused) ... ok
+test_red_the_run_gate_reads_reject_fields_as_32_bits (test_t12b_inputs.Uint32.test_red_the_run_gate_reads_reject_fields_as_32_bits) ... ok
+
+----------------------------------------------------------------------
+Ran 29 tests in 1.347s
+
+OK
+exit=0
+# env -i PATH=/usr/bin:/bin TMPDIR=<repo>/build/t12b/step1b-rec/tmp python3 -I -B -W ignore::ResourceWarning -m unittest discover -t tests/host -s tests/host -v -p 'test_t12_*.py'   (every T-12 test file: rules with EXPECTED.txt, readers, and the rest)
+test_1d_fields_equal_tick_by_tick (test_t12_aisle.Aisle.test_1d_fields_equal_tick_by_tick) ... ok
+test_every_recorded_row_is_paired (test_t12_aisle.Aisle.test_every_recorded_row_is_paired) ... ok
+test_files_follow_the_recipe (test_t12_aisle.Aisle.test_files_follow_the_recipe) ... ok
+test_k4_cases_named (test_t12_aisle.Aisle.test_k4_cases_named) ... ok
+test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) ... ok
+test_r7_hash_edit_2d_form (test_t12_cross.HashEdit.test_r7_hash_edit_2d_form) ... ok
+test_r7_hash_edit_committed_form (test_t12_cross.HashEdit.test_r7_hash_edit_committed_form) ... ok
+test_frame_and_person (test_t12_geometry.AgreesWithTheCore.test_frame_and_person) ... ok
+test_polygons (test_t12_geometry.AgreesWithTheCore.test_polygons) ... ok
+test_scan_and_goal (test_t12_geometry.AgreesWithTheCore.test_scan_and_goal) ... ok
+test_sin_cos_and_heading (test_t12_geometry.AgreesWithTheCore.test_sin_cos_and_heading) ... ok
+test_tdiv_isqrt_ceil (test_t12_geometry.AgreesWithTheCore.test_tdiv_isqrt_ceil) ... ok
+test_velocity_rule (test_t12_geometry.AgreesWithTheCore.test_velocity_rule) ... ok
+test_yaw (test_t12_geometry.AgreesWithTheCore.test_yaw) ... ok
+test_every_committed_2d_section_agrees (test_t12_geometry.CommittedRows.test_every_committed_2d_section_agrees) ... ok
+test_each_source_breach_is_found (test_t12_geometry.Source.test_each_source_breach_is_found) ... ok
+test_integers_only_and_no_simulator_code (test_t12_geometry.Source.test_integers_only_and_no_simulator_code) ... ok
+test_each_breach_is_found (test_t12_independence.FilesRead.test_each_breach_is_found) ... ok
+test_every_printed_line_carries_the_working_name (test_t12_independence.FilesRead.test_every_printed_line_carries_the_working_name) ... ok
+test_matrix_opens_only_its_inputs (test_t12_independence.FilesRead.test_matrix_opens_only_its_inputs) ... ok
+test_no_baseline_command (test_t12_independence.FilesRead.test_no_baseline_command) ... ok
+test_verdicts_against_checker_v7 (test_t12_independence.FilesRead.test_verdicts_against_checker_v7) ... ok
+test_an_extra_file_in_the_checker (test_t12_independence.Independence.test_an_extra_file_in_the_checker) ... ok
+test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) ... ok
+test_importing_the_simulators_model (test_t12_independence.Independence.test_importing_the_simulators_model) ... ok
+test_the_checker_holds (test_t12_independence.Independence.test_the_checker_holds) ... ok
+test_the_checker_runs_isolated_without_the_tests_on_its_path (test_t12_independence.Independence.test_the_checker_runs_isolated_without_the_tests_on_its_path) ... ok
+test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) ... ok
+test_refused_rows_match_checker_v7 (test_t12_independence.Refused.test_refused_rows_match_checker_v7) ... ok
+test_every_committed_lab_row_passes_the_row_gate_as_under_checker_v7 (test_t12_readers.CheckerReaderCommittedForms.test_every_committed_lab_row_passes_the_row_gate_as_under_checker_v7) ... ok
+test_every_committed_section_reads_as_checker_v7_reads_it (test_t12_readers.CheckerReaderCommittedForms.test_every_committed_section_reads_as_checker_v7_reads_it) ... ok
+test_every_new_form_section_of_the_committed_excerpts_is_read (test_t12_readers.CheckerReaderNewForms.test_every_new_form_section_of_the_committed_excerpts_is_read) ... ok
+test_host_made_rows_of_each_new_form_pass_the_row_gate (test_t12_readers.CheckerReaderNewForms.test_host_made_rows_of_each_new_form_pass_the_row_gate) ... ok
+test_the_allowance_records_are_read (test_t12_readers.CheckerReaderNewForms.test_the_allowance_records_are_read) ... ok
+test_a_2d_section_without_the_full_scan_is_missing_evidence (test_t12_readers.CheckerReaderRefusals.test_a_2d_section_without_the_full_scan_is_missing_evidence) ... ok
+test_mixed_sections_are_refused_by_name (test_t12_readers.CheckerReaderRefusals.test_mixed_sections_are_refused_by_name) ... ok
+test_the_row_gate_refuses_each_new_case_with_its_reason (test_t12_readers.CheckerReaderRefusals.test_the_row_gate_refuses_each_new_case_with_its_reason) ... ok
+test_each_v5_file_rule_refuses_with_its_word (test_t12_readers.FixtureReader.test_each_v5_file_rule_refuses_with_its_word) ... ok
+test_every_committed_fixture_is_read (test_t12_readers.FixtureReader.test_every_committed_fixture_is_read) ... ok
+test_an_edited_judged_section_is_seen_by_check_run (test_t12_readers.LabParser.test_an_edited_judged_section_is_seen_by_check_run) ... ok
+test_every_committed_serial_log_parses_as_under_host_evidence (test_t12_readers.LabParser.test_every_committed_serial_log_parses_as_under_host_evidence) ... ok
+test_f8_is_in_the_accept_log (test_t12_readers.LabParser.test_f8_is_in_the_accept_log) ... ok
+test_new_kinds_are_owned_by_simd_sections_and_unknown_kinds_refused (test_t12_readers.LabParser.test_new_kinds_are_owned_by_simd_sections_and_unknown_kinds_refused) ... ok
+test_section_form (test_t12_readers.LabParser.test_section_form) ... ok
+test_each_new_form_fault_is_found (test_t12_readers.RunGateForms.test_each_new_form_fault_is_found) ... ok
+test_every_new_form_problem_is_found_once (test_t12_readers.RunGateForms.test_every_new_form_problem_is_found_once) ... ok
+test_host_made_new_form_sections_pass_rules_8_and_10 (test_t12_readers.RunGateForms.test_host_made_new_form_sections_pass_rules_8_and_10) ... ok
+test_on_committed_forms_rules_8_and_10_are_a6s_own (test_t12_readers.RunGateForms.test_on_committed_forms_rules_8_and_10_are_a6s_own) ... ok
+test_the_gate_prints_what_a6_prints_on_the_baselines_run (test_t12_readers.RunGateForms.test_the_gate_prints_what_a6_prints_on_the_baselines_run) ... ok
+test_each_rule9_fault_is_found (test_t12_rule9.Rule9ByForm.test_each_rule9_fault_is_found) ... ok
+test_every_new_form_section_of_the_committed_excerpts_replays_to_equality (test_t12_rule9.Rule9ByForm.test_every_new_form_section_of_the_committed_excerpts_replays_to_equality) ... ok
+test_host_made_new_form_sections_replay_to_equality (test_t12_rule9.Rule9ByForm.test_host_made_new_form_sections_replay_to_equality) ... ok
+test_person_clearance (test_t12_rules.Clearance.test_person_clearance) ... ok
+test_polygon_clearance (test_t12_rules.Clearance.test_polygon_clearance) ... ok
+test_every_fixture_is_listed (test_t12_rules.Fixtures.test_every_fixture_is_listed) ... ok
+test_every_fixture_passes_the_row_gate (test_t12_rules.Fixtures.test_every_fixture_passes_the_row_gate) ... ok
+test_expected (test_t12_rules.Fixtures.test_expected) ... ok
+test_no_margin_without_a_verdict (test_t12_rules.Margins.test_no_margin_without_a_verdict) ... ok
+test_v7_results_on_1d_rows (test_t12_rules.OneD.test_v7_results_on_1d_rows) ... ok
+test_k5_on_committed_rows (test_t12_rules.Report.test_k5_on_committed_rows) ... ok
+test_kept_sentences_are_checker_v7s (test_t12_rules.Report.test_kept_sentences_are_checker_v7s) ... ok
+test_margin_sentences (test_t12_rules.Report.test_margin_sentences) ... ok
+test_row_report_and_matrix (test_t12_rules.Report.test_row_report_and_matrix) ... ok
+test_sentences_follow_the_document (test_t12_rules.Report.test_sentences_follow_the_document) ... ok
+test_on_seeded_turning_cases (test_t12_rules.Sweep.test_on_seeded_turning_cases) ... ok
+test_on_the_k2_fixtures (test_t12_rules.Sweep.test_on_the_k2_fixtures) ... ok
+test_a2_passes_on_the_document (test_t12_rules_doc.A2Holds.test_a2_passes_on_the_document) ... ok
+test_a2_refuses_a_copy_whose_heading_lacks_its_spec_section (test_t12_rules_doc.A2Holds.test_a2_refuses_a_copy_whose_heading_lacks_its_spec_section) ... ok
+test_a_changed_word_in_a_kept_block_is_seen (test_t12_rules_doc.KeptText.test_a_changed_word_in_a_kept_block_is_seen) ... ok
+test_each_kept_block_stands_word_for_word (test_t12_rules_doc.KeptText.test_each_kept_block_stands_word_for_word) ... ok
+test_the_pinned_sentences_stand_in_the_copy (test_t12_rules_doc.KeptText.test_the_pinned_sentences_stand_in_the_copy) ... ok
+test_citation_malformed (test_t12_thresholds.EachCheckFailsOnce.test_citation_malformed) ... ok
+test_citation_quote_not_in_the_document (test_t12_thresholds.EachCheckFailsOnce.test_citation_quote_not_in_the_document) ... ok
+test_cites_no_document (test_t12_thresholds.EachCheckFailsOnce.test_cites_no_document) ... ok
+test_each_input_is_tied_to_its_document (test_t12_thresholds.EachCheckFailsOnce.test_each_input_is_tied_to_its_document) ... ok
+test_each_threshold_is_tied_to_its_formula (test_t12_thresholds.EachCheckFailsOnce.test_each_threshold_is_tied_to_its_formula) ... ok
+test_format_changed (test_t12_thresholds.EachCheckFailsOnce.test_format_changed) ... ok
+test_formula_malformed (test_t12_thresholds.EachCheckFailsOnce.test_formula_malformed) ... ok
+test_formula_names_unknown_input (test_t12_thresholds.EachCheckFailsOnce.test_formula_names_unknown_input) ... ok
+test_formula_not_a_whole_number (test_t12_thresholds.EachCheckFailsOnce.test_formula_not_a_whole_number) ... ok
+test_heading_missing (test_t12_thresholds.EachCheckFailsOnce.test_heading_missing) ... ok
+test_input_keys (test_t12_thresholds.EachCheckFailsOnce.test_input_keys) ... ok
+test_input_value_changed (test_t12_thresholds.EachCheckFailsOnce.test_input_value_changed) ... ok
+test_input_value_not_a_whole_number (test_t12_thresholds.EachCheckFailsOnce.test_input_value_not_a_whole_number) ... ok
+test_input_without_unit (test_t12_thresholds.EachCheckFailsOnce.test_input_without_unit) ... ok
+test_no_derivation (test_t12_thresholds.EachCheckFailsOnce.test_no_derivation) ... ok
+test_no_formula_text (test_t12_thresholds.EachCheckFailsOnce.test_no_formula_text) ... ok
+test_no_ruling (test_t12_thresholds.EachCheckFailsOnce.test_no_ruling) ... ok
+test_number_not_in_quoted_text (test_t12_thresholds.EachCheckFailsOnce.test_number_not_in_quoted_text) ... ok
+test_quote_in_another_section (test_t12_thresholds.EachCheckFailsOnce.test_quote_in_another_section) ... ok
+test_quote_not_in_the_document (test_t12_thresholds.EachCheckFailsOnce.test_quote_not_in_the_document) ... ok
+test_reads_as_malformed (test_t12_thresholds.EachCheckFailsOnce.test_reads_as_malformed) ... ok
+test_reads_as_text_not_in_quote (test_t12_thresholds.EachCheckFailsOnce.test_reads_as_text_not_in_quote) ... ok
+test_rules_document_name (test_t12_thresholds.EachCheckFailsOnce.test_rules_document_name) ... ok
+test_rules_document_without_the_section (test_t12_thresholds.EachCheckFailsOnce.test_rules_document_without_the_section) ... ok
+test_rules_table_row_missing (test_t12_thresholds.EachCheckFailsOnce.test_rules_table_row_missing) ... ok
+test_rules_table_row_twice (test_t12_thresholds.EachCheckFailsOnce.test_rules_table_row_twice) ... ok
+test_rules_table_unit_differs (test_t12_thresholds.EachCheckFailsOnce.test_rules_table_unit_differs) ... ok
+test_rules_table_value_differs (test_t12_thresholds.EachCheckFailsOnce.test_rules_table_value_differs) ... ok
+test_scenario_format_line_missing (test_t12_thresholds.EachCheckFailsOnce.test_scenario_format_line_missing) ... ok
+test_scenario_line_not_printed (test_t12_thresholds.EachCheckFailsOnce.test_scenario_line_not_printed) ... ok
+test_source_missing (test_t12_thresholds.EachCheckFailsOnce.test_source_missing) ... ok
+test_the_document_changed_under_the_quote (test_t12_thresholds.EachCheckFailsOnce.test_the_document_changed_under_the_quote) ... ok
+test_threshold_added (test_t12_thresholds.EachCheckFailsOnce.test_threshold_added) ... ok
+test_threshold_keys (test_t12_thresholds.EachCheckFailsOnce.test_threshold_keys) ... ok
+test_threshold_removed (test_t12_thresholds.EachCheckFailsOnce.test_threshold_removed) ... ok
+test_threshold_rule (test_t12_thresholds.EachCheckFailsOnce.test_threshold_rule) ... ok
+test_threshold_value_changed (test_t12_thresholds.EachCheckFailsOnce.test_threshold_value_changed) ... ok
+test_threshold_without_unit (test_t12_thresholds.EachCheckFailsOnce.test_threshold_without_unit) ... ok
+test_top_level_key_missing (test_t12_thresholds.EachCheckFailsOnce.test_top_level_key_missing) ... ok
+test_a_fenced_comment_line_is_not_a_heading (test_t12_thresholds.SectionsReader.test_a_fenced_comment_line_is_not_a_heading) ... ok
+test_a_duplicate_key_is_refused (test_t12_thresholds.ThresholdsFile.test_a_duplicate_key_is_refused) ... ok
+test_the_file_is_strict_json_and_holds (test_t12_thresholds.ThresholdsFile.test_the_file_is_strict_json_and_holds) ... ok
+test_the_values_are_the_ruled_ones (test_t12_thresholds.ThresholdsFile.test_the_values_are_the_ruled_ones) ... ok
+
+----------------------------------------------------------------------
+Ran 114 tests in 197.680s
+
+OK
+exit=0

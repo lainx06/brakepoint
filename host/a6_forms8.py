@@ -184,7 +184,9 @@ def format_problems(name, lines):
             p.append("%s: malformed CYCLE line %r" % (name, line[:80]))
         if k == "REJECT":
             m = REJECT_RE.match(line)
-            if not m or m.group(4) not in REJECT_REASONS[m.group(3)] or (m.group(3) == "scan" and form != "2d"):
+            if not m or m.group(4) not in REJECT_REASONS[m.group(3)] or (m.group(3) == "scan" and form != "2d") or \
+                    not all(re.fullmatch(r"0|[1-9][0-9]{0,9}", m.group(i)) and int(m.group(i)) <= 4294967295
+                            for i in (5, 6)):   # R393 item 3, R395 item 3: seq and bytes are uint32_t
                 p.append("%s: malformed REJECT line %r" % (name, line[:80]))
         if k == "FAULT":
             f = line.split(" ")

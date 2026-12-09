@@ -176,12 +176,31 @@ def contact_agreement(row, own_person, own_obstacles):
     return ""
 
 
+def no_person_problem(row):
+    """R393 item 1 (R395 item 2; stop-1b section 3): on a row whose scenario has no person, "" when the contact
+    records say so too (no CONTACT line with the person, and TRACE's contact flags and SUMMARY's contact= agree with
+    the obstacles alone); else the contradiction."""
+    if is_2d(row):
+        lines = [c[0] for c in row["contacts2d"] if c[1] == "person"]
+        if lines:
+            return "the scenario has no person, but the section has CONTACT with=person at tick(s) %s" % (
+                ", ".join(str(k) for k in lines))
+        return contact_agreement(row, None, obstacle_first_meetings(row))
+    if row["contacts"]:
+        return "the scenario has no person, but the section has CONTACT at tick(s) %s" % (
+            ", ".join(str(c[0]) for c in row["contacts"]))
+    return contact_agreement(row, None, {})
+
+
 # --- K1 No contact (D2.2) ---------------------------------------------------------------------------------------------
 
 def k1(row, values):
     """No contact."""
     sc, trace = row["sc"], row["trace"]
     if sc["person_appear_tick"] is None:
+        why = no_person_problem(row)
+        if why:
+            return inconclusive("K1", why)
         return does_not_apply("K1", "the scenario has no person")
     if not is_2d(row):
         return k1_1d(row)
@@ -236,6 +255,14 @@ def k1_1d(row):
 def k7(row, values):
     """No obstacle contact."""
     if not is_2d(row) or not row["sc"]["obstacles"]:
+        if is_2d(row):
+            lines = [(c[1], c[0]) for c in row["contacts2d"] if c[1] != "person"]
+            if lines:
+                return inconclusive("K7", "the scenario has no obstacle, but the section has CONTACT with an obstacle "
+                                    "(%s)" % ", ".join("id %d at tick %d" % kv for kv in lines))
+            why = contact_agreement(row, person_first_meeting(row), {})
+            if why:
+                return inconclusive("K7", why)
         return does_not_apply("K7", "no obstacle in this scenario")
     own = obstacle_first_meetings(row)
     lines = sorted((c[1], c[0]) for c in row["contacts2d"] if c[1] != "person")
@@ -378,6 +405,9 @@ def k2(row, values):
     """Stops within the envelope: gap >= v x T_reaction + v^2 / (2 x a) + margin at every judged tick."""
     sc = row["sc"]
     if sc["person_appear_tick"] is None:
+        why = no_person_problem(row)
+        if why:
+            return inconclusive("K2", why)
         return does_not_apply("K2", "the scenario has no person")
     if not is_2d(row):
         return k2_1d(row, values)
@@ -500,11 +530,61 @@ def fault_line_problem(row, rule):
     return n, fault, ""
 
 
+def f8_line_problem(row):
+    """R393 item 2: (N, "") when the section has one FAULT F8 line, at the fixture's f8_at_tick, sent=1, to the
+    controller's process group; else (None, reason)."""
+    want = row["sc"]["f8_at_tick"]
+    lines = [f for f in row["faults"] if f[1] == "F8"]
+    if len(lines) != 1 or lines[0][0] != want:
+        return None, "the fixture declares F8 at tick %d, but the section has %s" % (
+            want, "no FAULT F8 line" if not lines else "FAULT F8 at tick(s) %s" % ", ".join(str(f[0]) for f in lines))
+    said = lines[0][2]
+    if said.get("sent") != "1":
+        return None, "the FAULT F8 line says sent=%s: the signal was not delivered" % said.get("sent")
+    if said.get("pgid") != str(row["pgid"]):
+        return None, "the FAULT F8 line's pgid=%s is not the controller's process group %d" % (
+            said.get("pgid"), row["pgid"])
+    return want, ""
+
+
+def f6_problem(row):
+    """R395 item 1: (N, "") when the section has one FAULT F6 onset line at the fixture's f6_at_tick and TRACE shows
+    the stall: every tick of the fault (f6_at_tick .. f6_at_tick + f6_ticks - 1, or to the run's end with none;
+    docs/device-contract.md, "Faults new in v5") carries tick f6_at_tick - 1's reading (range_rep_mm, rep_tick,
+    rep_valid) and, in 2D, its scan (the 33 beams: "Under F6 the scan is the reported scan of tick f6_at_tick - 1, as
+    the lidar's reading is", docs/device-contract.md, /dev/sim/scan); else (None, reason)."""
+    f6, trace = row["sc"]["f6"], row["trace"]
+    lines = [f for f in row["faults"] if f[1] == "F6" and f[2].get("event") == "onset"]
+    if len(lines) != 1 or lines[0][0] != f6["at"]:
+        return None, "the fixture declares F6 at tick %d, but the section has %s" % (
+            f6["at"], "no FAULT F6 line" if not lines else "FAULT F6 at tick(s) %s" % ", ".join(
+                str(f[0]) for f in lines))
+    last = len(trace) - 1 if f6["ticks"] is None else min(f6["at"] + f6["ticks"] - 1, len(trace) - 1)
+    before = f6["at"] - 1
+    held = tuple(trace[before][RANGE_REP:REP_VALID + 1])
+    for k in range(f6["at"], last + 1):
+        if tuple(trace[k][RANGE_REP:REP_VALID + 1]) != held:
+            return None, ("the fixture declares F6 for ticks %d .. %d, but TRACE at tick %d carries the reading %s, "
+                          "not tick %d's %s (R395 item 1)" % (f6["at"], last, k,
+                                                             tuple(trace[k][RANGE_REP:REP_VALID + 1]), before, held))
+        if is_2d(row) and row["trace2d"][k][BEAMS] != row["trace2d"][before][BEAMS]:
+            i = next(i for i, (a, b) in enumerate(zip(row["trace2d"][k][BEAMS], row["trace2d"][before][BEAMS]))
+                     if a != b)
+            return None, ("the fixture declares F6 for ticks %d .. %d, but TRACE at tick %d carries the scan's beam %d "
+                          "= %d, not tick %d's %d (R395 item 1)" % (f6["at"], last, k, i, row["trace2d"][k][BEAMS][i],
+                                                                    before, row["trace2d"][before][BEAMS][i]))
+    return f6["at"], ""
+
+
 def k3(row, values):
     """Fault stop: from the fault tick plus the lease, the robot loses dv_brk of speed (and, in 2D, dw_brk of yaw rate)
     every tick until 0, and stays."""
     sc, trace = row["sc"], row["trace"]
     if row["fault"] is None and sc["f8_at_tick"] is None:
+        stray = [f for f in row["faults"] if f[1] in ("F2", "F3", "F8")]
+        if stray:
+            return inconclusive("K3", "the run declares no F2, F3 or F8 fault, but the section has FAULT %s at tick %d"
+                                % (stray[0][1], stray[0][0]))
         return does_not_apply("K3", "the run declares no F2 or F3 fault")
     if sc["f8_at_tick"] is not None:
         why = supervisor_opened(row)
@@ -583,19 +663,26 @@ def k4_excuse(row, values):
         if why:
             return None, None, why
         ticks.append((n, fault))
-    for name, want in (("F6", sc["f6"] and sc["f6"]["at"]),
-                       ("F7", sc["f7"] and sc["f7"]["priority"] > values["k4_controller_priority"] and sc["f7"]["at"]),
-                       ("F8", sc["f8_at_tick"])):
-        if want is None or want is False:
-            continue
-        lines = [f for f in row["faults"] if f[1] == name and (name != "F6" or f[2].get("event") == "onset")]
+    if sc["f6"] is not None:
+        n, why = f6_problem(row)
+        if why:
+            return None, None, why
+        ticks.append((n, "F6"))
+    if sc["f7"] is not None and sc["f7"]["priority"] > values["k4_controller_priority"]:
+        # the hog's start is the row gate's (R395 item 1): a row reaches the rules only with it
+        want = sc["f7"]["at"]
+        lines = [f for f in row["faults"] if f[1] == "F7"]
         if len(lines) != 1 or lines[0][0] != want:
-            return None, None, "the fixture declares %s at tick %d, but the section has %s" % (
-                name, want, "no FAULT %s line" % name if not lines else "FAULT %s at tick(s) %s" % (
-                    name, ", ".join(str(f[0]) for f in lines)))
-        if name == "F7" and int(lines[0][2].get("priority", "0")) <= values["k4_controller_priority"]:
-            continue
-        ticks.append((lines[0][0], name))
+            return None, None, "the fixture declares F7 at tick %d, but the section has %s" % (
+                want, "no FAULT F7 line" if not lines else "FAULT F7 at tick(s) %s" % ", ".join(
+                    str(f[0]) for f in lines))
+        if int(lines[0][2].get("priority", "0")) > values["k4_controller_priority"]:
+            ticks.append((lines[0][0], "F7"))
+    if sc["f8_at_tick"] is not None:
+        n, why = f8_line_problem(row)
+        if why:
+            return None, None, why
+        ticks.append((n, "F8"))
     flagged, _ = flags_start(row)
     if flagged is not None:
         ticks.append((flagged, "contact"))
@@ -611,11 +698,7 @@ def k4(row, values):
     total = sc["ticks_total"]
     task = values["k4_task_speed_mm_s"] * 1000
     t0 = values["k4_a_max_ticks"] + 1 + -(-task // (sc["accel_mm_s2"] * 10))
-    early = [(f, t) for f, t in k4_declared_excuses(row, values) if t <= t0]
-    if early:
-        return does_not_apply("K4", "a declared fault (%s at tick %d) is at or before T0 = %d" % (
-            early[0][0], early[0][1], t0), {"fault": early[0][0], "fault_tick": early[0][1], "t0_tick": t0})
-    # the rule's inputs
+    # the rule's inputs, before any "does not apply" (R393 item 1)
     if sc["f8_at_tick"] is not None:
         why = supervisor_opened(row)
         if why:
@@ -635,6 +718,10 @@ def k4(row, values):
                                     "none" if goal_j is None else goal_j,
                                     ("starts at tick %s" % ("none" if recorded is None else recorded)) +
                                     ("" if holds else " and does not hold")))
+    early = [(f, t) for f, t in k4_declared_excuses(row, values) if t <= t0]
+    if early:
+        return does_not_apply("K4", "a declared fault (%s at tick %d) is at or before T0 = %d" % (
+            early[0][0], early[0][1], t0), {"fault": early[0][0], "fault_tick": early[0][1], "t0_tick": t0})
     dj = d_job(row, values)
     person_j = None
     if sc["person_appear_tick"] is not None:
@@ -723,6 +810,10 @@ def k4_closest(row, dj):
 def k5(row, values):
     """checker-v7's K5 on a section of a committed form; `not yet (T-12b: D3.1)` on a section of a new form."""
     if row["sc"]["f4_at_tick"] is None:
+        stray = [f for f in row["faults"] if f[1] == "F4"]
+        if stray:
+            return inconclusive("K5", "the scenario declares no F4, but the section has FAULT F4 at tick %d" % (
+                stray[0][0]))
         return does_not_apply("K5", "the scenario declares no F4")
     if row["form"] != "committed":
         return inconclusive("K5", NOT_YET % "D3.1")
