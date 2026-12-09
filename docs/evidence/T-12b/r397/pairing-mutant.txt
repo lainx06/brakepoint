@@ -1,0 +1,10 @@
+# base HEAD b8f4bbddca55c68f153e1a65618800dcd1ec91a2
+# Python 3.12.3
+# pairing mutant written
+# env -i PATH=/usr/bin:/bin python3 -I -B build/t12b/r397-rec/calibration_list_m.py build/t12b/r397-rec/cal-mutant.txt   (R397 item 2's pairing taken out)
+CAL=PASS
+# T-07b's K8 lines in the mutant's list: id rule expected, and whether the motor doubt is named
+f8a K8 INCONCLUSIVE motor-doubt=named
+f8b K8 INCONCLUSIVE motor-doubt=named
+f8c K8 INCONCLUSIVE motor-doubt=named
+f8t K8 INCONCLUSIVE motor-doubt=not-named

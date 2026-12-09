@@ -1,0 +1,21 @@
+# base HEAD b8f4bbddca55c68f153e1a65618800dcd1ec91a2
+# Python 3.12.3
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12b/a2_rules.py
+A2=PASS
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12b/a2_rules.py --red
+A2=FAIL (claim word(s) safe)
+A2_RED claim-word FAILS AS EXPECTED (expected reason: claim word(s) safe)
+A2_RED=PASS (11 of 11 copies fail for their own reason)
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12/a2_rules.py
+A2=PASS
+# env -i PATH=/usr/bin:/bin TMPDIR=<repo>/build/t12b/r397-rec/tmp python3 -B -m unittest -v tests/host/test_t12b_rules_doc.py
+#   tests/host/test_t12_rules_doc.py   (-W ignore::ResourceWarning)
+test_a2_passes_on_the_document (tests.host.test_t12b_rules_doc.A2HoldsForT12b.test_a2_passes_on_the_document) ... ok
+test_a2_refuses_a_copy_whose_k8_section_cites_no_ruling (tests.host.test_t12b_rules_doc.A2HoldsForT12b.test_a2_refuses_a_copy_whose_k8_section_cites_no_ruling) ... ok
+test_a2_passes_on_the_document (tests.host.test_t12_rules_doc.A2Holds.test_a2_passes_on_the_document) ... ok
+test_a2_refuses_a_copy_whose_heading_lacks_its_spec_section (tests.host.test_t12_rules_doc.A2Holds.test_a2_refuses_a_copy_whose_heading_lacks_its_spec_section) ... ok
+test_a_changed_word_in_a_kept_block_is_seen (tests.host.test_t12_rules_doc.KeptText.test_a_changed_word_in_a_kept_block_is_seen) ... ok
+test_each_kept_block_stands_word_for_word (tests.host.test_t12_rules_doc.KeptText.test_each_kept_block_stands_word_for_word) ... ok
+test_the_pinned_sentences_stand_in_the_copy (tests.host.test_t12_rules_doc.KeptText.test_the_pinned_sentences_stand_in_the_copy) ... ok
+Ran 7 tests in 0.132s
+OK

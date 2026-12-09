@@ -1,0 +1,17 @@
+# base HEAD b8f4bbddca55c68f153e1a65618800dcd1ec91a2
+# Python 3.12.3
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12b/r397_amend_check.py --base b8f4bbddca55c68f153e1a65618800dcd1ec91a2 --red   (the tree's spec, after the append)
+r397_amend_check: base b8f4bbddca55c68f153e1a65618800dcd1ec91a2; doc docs/spec-v1.md (199283 bytes)
+BASE PASS: 196846 bytes of BASE's 196846 kept, 2437 appended
+PARTS PASS: 8 paragraphs, 8 expected
+ITEMS PASS: 2 item headings
+QUOTES PASS: 5 quotes word for word
+LINES PASS: appended lines over 120: none
+R397_AMEND=PASS
+RED earlier-line: expected BASE FAIL; failed BASE,PARTS,ITEMS,QUOTES -> caught
+RED quote-word: expected QUOTES FAIL; failed QUOTES -> caught
+RED item-citation: expected ITEMS FAIL; failed PARTS,ITEMS -> caught
+RED joined-lines: expected LINES FAIL; failed LINES -> caught
+RED added-line: expected PARTS FAIL; failed PARTS -> caught
+RED 5/5
+exit=0

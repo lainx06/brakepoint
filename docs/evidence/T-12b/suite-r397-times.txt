@@ -1,0 +1,27 @@
+host_start=2026-12-09T23:37:40Z host_end=2026-12-09T23:55:43Z hero_end=2026-12-09T23:55:51Z
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+docs/spec-v1.md: OK
+docs/checker-rules-v8.md: OK
+docs/evidence/T-12b/calibration_list.py: OK
+docs/evidence/T-12b/calibration.txt: OK
+docs/evidence/T-12b/r397_amend.py: OK
+docs/evidence/T-12b/r397_amend_check.py: OK
+docs/evidence/T-12b/r397_record.sh: OK
+docs/evidence/T-12b/r397.md: OK
+docs/evidence/T-12b/next-117.txt: OK
+docs/evidence/T-12b/r397/a2.txt: OK
+docs/evidence/T-12b/r397/amend-green.txt: OK
+docs/evidence/T-12b/r397/amend-red.txt: OK
+docs/evidence/T-12b/r397/amend.txt: OK
+docs/evidence/T-12b/r397/calibration-diff.txt: OK
+docs/evidence/T-12b/r397/calibration-run.txt: OK
+docs/evidence/T-12b/r397/doc-green.txt: OK
+docs/evidence/T-12b/r397/doc-red.txt: OK
+docs/evidence/T-12b/r397/pairing-mutant.txt: OK
+docs/evidence/T-12b/r397_a5_record.sh: OK
+docs/evidence/T-12b/r397/a5.txt: OK
+host/a5-exemptions.txt: OK
+docs/evidence/T-12b/r397/lists.txt: OK
+check rc=0
+r305: kernel log lines 486, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0

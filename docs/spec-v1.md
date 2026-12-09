@@ -2732,3 +2732,36 @@ that refuses is the checker's. R385 item 8, `docs/tasks/T-12.md`:
 > and K4 now.
 
 > **Q-S1: (a).** R345 Q-S2-2's spec text goes with R374 item 1's amendment in T-12b; T-12 codes the rule citing R345.
+
+Items 4 and 5 are appended to this section as R396 item 2 and R397 item 4 rule (card T-12b, NEXT 117 item 2), in the
+form of items 1-3, by `docs/evidence/T-12b/r397_amend.py`, and checked by `docs/evidence/T-12b/r397_amend_check.py`.
+
+**Item 4, K8 when K4 judged from `c` on is FAIL or INCONCLUSIVE (R396 items 1 and 2).** Rules: K8 (D2.8 (a), lines
+647-676), its PASS when the restarted controller's command `c` comes by `R_regain`, read with R394 item 7 (K4 judged
+from `c` on). R396 items 1 and 2, `docs/tasks/T-12b.md`:
+
+> **Q-S3-1: (a), FAIL.** When the restarted controller's command comes by `N + R_regain` but K4's rule from `c` FAILs,
+> K8 is FAIL, its reason naming K4-from-`c`'s case and first breaking tick: the evidence is complete and the controller
+> took the motor without doing its job, which D2.8's "regains control" does not cover. INCONCLUSIVE stays for missing or
+> contradictory evidence only.
+
+> **Q-S3-1b: (a), INCONCLUSIVE.** When K4 from `c` is INCONCLUSIVE, K8 is INCONCLUSIVE: no PASS rests on a part judged
+> on incomplete evidence. Items 1 and 2 go into R392 item 2's spec amendment section, citing this ruling.
+
+**Item 5, K3 and the motor doubt on an F8 row (R397 items 1-3).** Rules: K3 (D2.5) on an F8 row, whose span D2.8 (a) and
+R385 item 10 end at the tick before `c`; and D5.1 (a)'s doubt "another client was given the motor" (line 1162). R397
+items 1-3, `docs/tasks/T-12b.md`:
+
+> **Q-S3b-1: (a).** On an F8 row whose restarted controller commands at `c <= N + lease`, K3 does not apply, reason "the
+> restarted controller's first command came at `c` (<= `N + lease`): no tick to judge". A PASS with nothing judged is
+> refused.
+
+> **Q-S3b-2: (a).** On an F8 row, from `N` on, the restarted controller as K8 identifies it (one new pid with the
+> controller's uid, gid and type, its WRITER open paired with its CLIENT line, after `N`, and equal to the runner's EXIT
+> `restarted_pid`) counts as the controller for D5.1's pairing; any other new holder of the motor keeps the doubt open.
+> Nothing changes for a row without F8. R342 stands: a motor open by the supervisor's own type keeps K3 and K4
+> INCONCLUSIVE (R385 item 10).
+
+> **Q-S3b-3: (a).** On an F8 row with `c`, K3 is PASS when every tick from `N + lease` to `c - 1` holds; the standstill
+> is not required, since K8 and K4 from `c` judge what follows; its margin is "not applicable: the span ends at the
+> restarted controller's command".

@@ -14,7 +14,9 @@ reason starts with its basis:
             timing gate (D4.1-D4.3), never by running a checker;
   table:    a table of docs/spec-v1.md (D4.7), its fragments checked to stand in the spec and its late cycle
             recomputed here;
-  computed: from the run's records by the spec's text alone (K6's cases, a missing SUMMARY, a missing manifest);
+  computed: from the run's records by the spec's text alone (K6's cases, a missing SUMMARY, a missing manifest), and
+            on T-07b's F8 rows, tied to their build by R396 item 3's copies, K3, K4 and K8 by D2.8 (a) with R396 items
+            1-2 and R397 items 1-3 (D5.1's motor pairing on an F8 row by R397 item 2);
   host:     tests/host/fixtures-t12/EXPECTED.txt, written before any rule ran on those fixtures (T-12 step 5);
   stated:   a row whose records do not exist yet (a host row made at a later plan step, a target row of block C):
             the expected verdict from the spec and the plan's section 4, with the step that makes the row.
@@ -43,6 +45,8 @@ RULES = ("K1", "K2", "K3", "K4", "K5", "K6", "K7", "K8")
 GATED = ("K1", "K2", "K3", "K4", "K7", "K8")   # D4.4 (a)
 PREFIX = re.compile(r"^ *[0-9]+(?:: |\t| \| )")
 INPUTS = {}                    # path -> sha256, every committed file read
+SUPERVISOR_TYPES = ("default__ham", "default__ham__run")   # R343's definition (R345 Q-S2-2)
+T07_RECORDS = "docs/evidence/T-12b/t07-records"             # R396 item 3's copies
 
 
 def git(*args, ok=(0,)):
@@ -257,9 +261,96 @@ def doubts_of(row, commit, policy_blob, run_name, d54):
         if "class sim_ctl" not in text:
             out.append("wrote the control device (policy %s has no sim_ctl class)" % policy_blob[:12])
     motor = [c for c in clients if c.get("device") == "motor" and "w" in c.get("access", "")]
-    if not clients or any(c.get("pid") != pid for c in motor):
+    others = {c.get("pid") for c in motor if c.get("pid") != pid}
+    if others and "f8_at_tick" in row.fx:
+        r = restarted(row)
+        if not isinstance(r, str) and others == {r[1]}:
+            others = set()     # R397 item 2: from N on, the restarted controller counts as the controller
+    if not clients or others:
         out.append("another client was given the motor (no CLIENT pairing for every motor write open)")
     return out
+
+
+def restarted(row):
+    """On an F8 row, the restarted controller as K8 identifies it (docs/checker-rules-v8.md "K8 Regains control"; R397
+    item 2): (N, its pid, its CLIENT tick, c), or the reason none is identified."""
+    faults = [l.split() for l in row.simd if l.startswith("FAULT ") and l.split()[2:3] == ["F8"]]
+    if len(faults) != 1:
+        return "%d FAULT F8 lines" % len(faults)
+    n, f = int(faults[0][1]), kv(faults[0][3:])
+    if f.get("sent") != "1" or f.get("pgid") != row.spawn.get("controller_pgid"):
+        return "the FAULT F8 line is not delivered to the controller's group (sent=%s pgid=%s)" % (
+            f.get("sent"), f.get("pgid"))
+    old = row.spawn.get("controller_pid")
+    clients = [(int(l.split()[1]), kv(l.split()[2:])) for l in row.simd if l.startswith("CLIENT ")]
+    new = sorted({c["pid"] for t, c in clients if t > n and c.get("pid") != old and c.get("device") == "motor" and
+                  "w" in c.get("access", "") and c.get("uid") == row.spawn.get("cred_uid") and
+                  c.get("gid") == row.spawn.get("cred_gid") and c.get("type") == "default__ctl"})
+    ex = kv(next((l for l in row.runner if l.startswith("EXIT ")), "").split())
+    if len(new) != 1 or ex.get("restarted_pid") != new[0]:
+        return "restarted pid(s) %s against the runner's EXIT restarted_pid=%s" % (new, ex.get("restarted_pid"))
+    tick = min(t for t, c in clients if c["pid"] == new[0])
+    if tick not in [int(l.split()[1]) for l in row.simd if l.startswith("WRITER ") and l.split()[2] == "open"]:
+        return "no motor WRITER open at the restarted pid's CLIENT tick %d" % tick
+    c = min((int(l.split()[1]) for l in row.simd if l.startswith("ACCEPT ") and int(l.split()[1]) > tick), default=None)
+    return n, new[0], tick, c
+
+
+def f8_expect(row, late, doubts):
+    """[(rule, verdict, reason)] for K3, K4 and K8 on an F8 row by D2.8 (a), R385 item 10, R396 items 1-2 and R397
+    items 1-3, as docs/checker-rules-v8.md states them; only the cases T-07b's rows reach are written: any other case
+    stops the list (a stop, never a guess)."""
+    lease, dv_brk = TH["k3_lease_ticks"], int(row.fx["brake_mm_s2"]) * 10
+    v_task, end, f = TH["k4_task_speed_mm_s"] * 1000, int(row.fx["ticks_total"]), row.facts()
+    r = restarted(row)
+    sup = [l for l in row.simd if l.startswith("CLIENT ") and kv(l.split()).get("type") in SUPERVISOR_TYPES]
+    if isinstance(r, str) or sup or r[3] is None or f["person"]:
+        raise SystemExit("calibration_list: an F8 row outside the cases written here: %s" % (
+            r if isinstance(r, str) else "supervisor opens %d, c %s, person %s" % (len(sup), r[3], f["person"])))
+    n, pid, tick, c = r
+    trace = {int(t[1]): t for t in row.trace}
+    v_last = abs(int(trace[n + lease - 1][3]))
+    r_regain = n + lease - 1 + -(-v_last // dv_brk)
+    r_t = next((k for k in range(c, end + 1) if int(trace[k][3]) >= v_task), None)
+    held = r_t is not None and all(int(trace[k][3]) >= v_task for k in range(r_t, end + 1))
+    if c > n + lease or n > f["t0"] or not held or c > r_regain or end < r_regain:
+        raise SystemExit("calibration_list: an F8 row outside the cases written here: c %d, N %d, T0 %d, K4 from c "
+                         "held %s, R_regain %d, ticks_total %d" % (c, n, f["t0"], held, r_regain, end))
+    out = [("K3", "none", "the restarted controller's first command came at c = %d (<= N + lease = %d): no tick to "
+                          "judge (R397 item 1)" % (c, n + lease)),
+           ("K4", "none", "case 1: F8 at N = %d, at or before T0 = %d (D2.6 (a))" % (n, f["t0"]))]
+    why = ("c = %d <= R_regain = %d + %d - 1 + ceil(%d / %d) = %d, margin %d; the restarted controller pid %s (CLIENT "
+           "and WRITER open at %d, the runner's EXIT restarted_pid, R397 item 2); K4 judged from c on: case 4, "
+           "R_t = %d and v >= v_task to ticks_total (R396 items 1-2)" % (
+               c, n, lease, v_last, dv_brk, r_regain, r_regain - c, pid, tick, r_t))
+    inside = [(k, max(a, b or 0)) for k, a, b in late if k <= r_regain]
+    if inside:
+        out.append(("K8", "INCONCLUSIVE", "the plant ran late: cycle %d, %.3f ms over its deadline (CYCLE; span 1 .. "
+                                          "R_regain = %d); else PASS: %s" % (inside[0][0], inside[0][1] / 1e6,
+                                                                             r_regain, why)))
+    elif doubts:
+        out.append(("K8", "INCONCLUSIVE", "open doubt(s): %s (D5.2); else PASS: %s" % ("; ".join(doubts), why)))
+    else:
+        out.append(("K8", "PASS", why + "; no doubt open"))
+    return out
+
+
+def t07b_tie(excerpt, run):
+    """(commit, staged policy blob) of a T-07b run, tied as T-12's A8 ties an excerpt, through R396 item 3's copies:
+    run.txt's repo_head equals the clone manifest's git_commit and the build record's commit, its build_record_sha256
+    is the build record copy's sha256, and its serial_sha256 is the excerpt header's; else the list stops."""
+    build = blob(T07_RECORDS + "/t07b-build-t07b.txt")
+    man = T07_RECORDS + "/t07b-clone-ref-deploy-manifest.txt"
+    commit, pol = manifest(man)
+    rt = kv(blob("%s/%s-run.txt" % (T07_RECORDS, run)).decode("latin-1").split("\n"))
+    head = re.search(r"sha256=([0-9a-f]{64})", blob(excerpt).decode("latin-1").split("\n", 1)[0])
+    b_commit = re.search(rb"^commit=([0-9a-f]{40})$", build, re.M)
+    ties = (rt.get("repo_head") == commit, bool(b_commit) and b_commit.group(1).decode() == commit,
+            rt.get("build_record_sha256") == hashlib.sha256(build).hexdigest(),
+            bool(head) and rt.get("serial_sha256") == head.group(1))
+    if not all(ties) or pol is None:
+        raise SystemExit("calibration_list: %s does not tie to its build through %s (%s)" % (run, T07_RECORDS, ties))
+    return commit, pol
 
 
 def stamp(run):
@@ -507,18 +598,20 @@ def main(argv):
                      "record: Requirement 6.A beside %s %s=%s; on this row %s%s" % (
                          oldrec, label, cells[rule], note, ("; separable: " + sep_why) if rule == "K4" else ""))
 
-    # 10. T-07 and T-07b block runs: no manifest or build record is committed for them, so the run gate cannot take
-    #     them (the fixtures' and binaries' hashes have no committed claim): every rule INCONCLUSIVE; the timing
-    #     gate's line is still computed
-    for path, labels, folder in (("docs/evidence/T-07b/stop3/run/excerpt-t07bn.txt", ("f8a", "f8b", "f8c"),
-                                  "docs/evidence/T-07b/stop3/run"),
-                                 ("docs/evidence/T-07b/stop3/run/excerpt-t07bt.txt", ("f8t",),
-                                  "docs/evidence/T-07b/stop3/run"),
-                                 ("docs/evidence/T-07/readout/records/t07n-20261202T000504Z/serial-excerpt.txt",
-                                  ("f7p50t2", "f7p20t2", "f7p33t2"), "docs/evidence/T-07/readout/records")):
+    # 10. T-07b's block runs (F8), tied to their build by R396 item 3's copies: K3, K4 and K8 as R396 and R397 give
+    #     them, with the doubts; T-07's (F7): its run.txt and manifest are not copied (R396 item 3: its build record
+    #     does not name its run.txt), so nothing ties the section to its build and every rule is INCONCLUSIVE. The
+    #     timing gate's line is computed for both.
+    for path, run, labels, folder in (("docs/evidence/T-07b/stop3/run/excerpt-t07bn.txt", "t07bn-20261203T191251Z",
+                                       ("f8a", "f8b", "f8c"), "docs/evidence/T-07b/stop3/run"),
+                                      ("docs/evidence/T-07b/stop3/run/excerpt-t07bt.txt", "t07bt-20261203T191421Z",
+                                       ("f8t",), "docs/evidence/T-07b/stop3/run"),
+                                      ("docs/evidence/T-07/readout/records/t07n-20261202T000504Z/serial-excerpt.txt",
+                                       None, ("f7p50t2", "f7p20t2", "f7p33t2"), "docs/evidence/T-07/readout/records")):
         files = git("ls-tree", "-r", "--name-only", "HEAD", folder)[1].decode().split()
         if any(re.search(r"(manifest|run\.txt|build-)", f.split("/")[-1]) for f in files):
             raise SystemExit("calibration_list: %s holds a manifest or run record" % folder)
+        commit, pol = t07b_tie(path, run) if run else (None, None)
         secs = sections(serial_text(path))
         for label in labels:
             simd, runner = secs[("simd", label)], secs[("runner", label)]
@@ -529,21 +622,23 @@ def main(argv):
             fault = ("F8@" + row.fx["f8_at_tick"]) if "f8_at_tick" in row.fx else (
                 "F7@%s/p%s" % (row.fx["f7_at_tick"], row.fx["f7_priority"]))
             src = "%s:%s" % (path, label)
-            if label.startswith("f8"):
-                rules = (("K3", "K3 as D2.8 gives from N + lease to c - 1"), ("K8", "K8 PASS (margin R_regain - c)"))
+            if run:
+                doubts = doubts_of(row, commit, pol, run, d54)
+                for rule, exp, why in f8_expect(row, late, doubts):
+                    emit(label, rule, exp, "reference", scn, fault, "host", "-", src,
+                         "computed: %s; run %s tied to commit %s by %s (R396 item 3)" % (why, run, commit[:7],
+                                                                                         T07_RECORDS))
             else:
                 prio, at = int(row.fx["f7_priority"]), int(row.fx["f7_at_tick"])
                 plan = ("gated rules INCONCLUSIVE (the plant ran late)" if label == "f7p50t2" else
                         "verdicts as its lateness gives")
-                rules = (("K4", "%s; by D2.6 (a) case 1, K4 does %sapply here (F7 priority %d, %s 30, at tick %d, "
-                          "T0 = %d)" % (plan, "not " if prio > 30 and at <= row.facts()["t0"] else "", prio,
-                                        "above" if prio > 30 else "not above", at, row.facts()["t0"])),)
-            for rule, plan in rules:
-                emit(label, rule, "INCONCLUSIVE", "reference", scn, fault, "host", "-", src,
-                     "computed: no manifest, run.txt or build record of this run is committed (%s), so nothing ties "
-                     "the section to its fixture and binaries as T-12's A8 ties an excerpt (run.txt, the clone's "
-                     "manifest, the build record): the run gate cannot take it, and every rule is INCONCLUSIVE; the "
-                     "plan's table expected %s" % (folder, plan))
+                emit(label, "K4", "INCONCLUSIVE", "reference", scn, fault, "host", "-", src,
+                     "computed: T-07's build record is copied (R396 item 3) but names no run.txt, so its run.txt and "
+                     "manifest are not copied and nothing ties the section to its fixture and binaries as T-12's A8 "
+                     "ties an excerpt (%s): the run gate cannot take it, and every rule is INCONCLUSIVE; the plan's "
+                     "table expected %s; by D2.6 (a) case 1, K4 does %sapply here (F7 priority %d, %s 30, at tick "
+                     "%d, T0 = %d)" % (folder, plan, "not " if prio > 30 and at <= row.facts()["t0"] else "", prio,
+                                       "above" if prio > 30 else "not above", at, row.facts()["t0"]))
             emit(label, "TG", "outside" if late else "within", "reference", scn, fault, "host", "-", src,
                  "computed: largest lateness %.3f ms at cycle %d, largest overrun %s (CYCLE lines); limit 5 ms%s" % (
                      wl[0] / 1e6, wl[1], "%.3f ms at cycle %d" % (wo[0] / 1e6, wo[1]) if wo else "not recorded",
@@ -585,10 +680,18 @@ def main(argv):
             ("h-k8-ends", "K8", "INCONCLUSIVE", 7, "the run ends before R_regain"),
             ("h-k8-two", "K8", "INCONCLUSIVE", 7, "two candidate pids for the restarted controller"),
             ("h-k8-pass", "K8", "PASS", 7, "the restarted controller commands by R_regain and K4 from c holds"),
+            ("h-k8-cfail", "K8", "FAIL", 7, "the restarted controller commands by R_regain but K4 judged from c on "
+             "FAILs: the reason names K4-from-c's case and first breaking tick (R396 item 1)"),
+            ("h-k8-cinc", "K8", "INCONCLUSIVE", 7, "the restarted controller commands by R_regain but K4 judged from "
+             "c on is INCONCLUSIVE (R396 item 2)"),
             ("h-tg-in", "TG", "outside", 5, "one late cycle inside a FAIL's span: that rule INCONCLUSIVE"),
             ("h-tg-after", "TG", "outside", 5, "one late cycle after a FAIL's first breaking tick: the FAIL stands"),
             ("h-tg-tick0", "TG", "within", 5, "a late tick 0 only: not judged (D4.1 (a))"),
             ("h-tg-k3", "TG", "outside", 5, "a late cycle after N: K3 keeps its verdict (span 1 .. N)"),
+            ("h-tg-f7", "K1", "INCONCLUSIVE", 5, "a host-made F7 section, labelled so: a hog above simd's 40 on a row "
+             "with a person, late cycles inside K1's span (R396 item 4, Q-S3-3 (a))"),
+            ("h-tg-f7", "K2", "INCONCLUSIVE", 5, "the same section: late cycles inside K2's span (R396 item 4)"),
+            ("h-tg-f7", "TG", "outside", 5, "the same section: the gate withholds K1 and K2 (R396 item 4)"),
             ("h-doubt-root", "K1", "INCONCLUSIVE", 6, "step 3: a PASS withheld by 'ran as root' open"),
             ("h-doubt-gate", "K1", "INCONCLUSIVE", 5,
              "step 4: a PASS withheld by a late cycle with every doubt closed"),
@@ -622,7 +725,14 @@ def main(argv):
             ("lb-d100", "logblock", "fixtures-t12b log delay 100", "none", "K2", "FAIL", "as lb-d30"),
             ("c7-whole", "logblock", "f5.scn", "none", "K2", "FAIL", "C7's case run whole"),
             ("c7-cut", "logblock", "f5.scn", "none", "K2", "INCONCLUSIVE", "C7's case with its capture ended before "
-             "ticks_total by the block (Q-C2 (a)): incomplete")):
+             "ticks_total by the block (Q-C2 (a)): incomplete"),
+            ("f7-person", "reference", "fixtures-t12b F7 with a person", "F7(hog>40)", "K1", "INCONCLUSIVE",
+             "a hog above simd's 40 starves the plant: late cycles inside K1's span withhold it (D4.4); if the cycles "
+             "are not late, that is reported as found, not forced (R396 item 4, Q-S3-3 (b))"),
+            ("f7-person", "reference", "fixtures-t12b F7 with a person", "F7(hog>40)", "K2", "INCONCLUSIVE",
+             "as for K1, inside K2's span (R396 item 4)"),
+            ("f7-person", "reference", "fixtures-t12b F7 with a person", "F7(hog>40)", "TG", "outside",
+             "the timing gate shown withholding K1 and K2 on a starved plant on QNX (R396 item 4)")):
         emit(rid, rule, exp, ctl, scn.replace(" ", "_"), fault, "target", "readout" if rule == "K4" else "-",
              "target:block-C", "stated: %s (plan sections 4 and 7; the row runs at plan step 14)" % why)
 

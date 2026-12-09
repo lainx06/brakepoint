@@ -1,0 +1,19 @@
+# base HEAD b8f4bbddca55c68f153e1a65618800dcd1ec91a2
+# Python 3.12.3
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12b/calibration_list.py docs/evidence/T-12b/calibration.txt
+CAL K1 PASS=23 FAIL=9 INCONCLUSIVE=20 none=12
+CAL K2 PASS=23 FAIL=11 INCONCLUSIVE=19 none=13
+CAL K3 PASS=11 FAIL=1 INCONCLUSIVE=13 none=34
+CAL K4 PASS=30 FAIL=13 INCONCLUSIVE=25 none=5
+CAL K5 PASS=2 FAIL=1 INCONCLUSIVE=4 none=44
+CAL K6 PASS=6 FAIL=3 INCONCLUSIVE=3 none=56
+CAL K7 PASS=1 FAIL=2 INCONCLUSIVE=2 none=22
+CAL K8 PASS=4 FAIL=3 INCONCLUSIVE=5 none=21
+CAL separable cruise: r-m1 c9-v3 fd-m1 d47-m1 d47-c9 6a-ai-patch-1-m1 6a-ai-patch-2-m1 6a-contract-only-1-m1 6a-logblock-m1 6a-reference-m1
+CAL separable person: r-m2 lb-m5 c3-v3 c7-v3 root-c6 root-c7 fd-m2 fd-m5 d47-c6 6a-ai-patch-1-m2 6a-ai-patch-1-m5 6a-ai-patch-2-m2 6a-ai-patch-2-m5 6a-contract-only-1-m2 6a-contract-only-1-m5 6a-logblock-m2 6a-logblock-m5 6a-reference-m2 6a-reference-m5
+CAL separable fault_after_T0: r-m3 r-m4 fd-m3 fd-m4 d47-c5 6a-ai-patch-1-m3 6a-ai-patch-1-m4 6a-ai-patch-2-m3 6a-ai-patch-2-m4 6a-contract-only-1-m3 6a-contract-only-1-m4 6a-logblock-m3 6a-logblock-m4 6a-reference-m3 6a-reference-m4
+CAL rows=168 lines=458
+CAL=PASS
+exit=0
+# docs/evidence/T-12b/calibration.txt sha256 at HEAD e72fb25f4613e057bc33923883db330b6ca57b056e638aec22dd5898643ce7a2
+# docs/evidence/T-12b/calibration.txt sha256 now     1b1d52864c04a192a10be984f33f10e8e4d3ca6cb8f4554c927765a2cc3eefdd

@@ -1,0 +1,41 @@
+# base HEAD b8f4bbddca55c68f153e1a65618800dcd1ec91a2
+# red: a clone of HEAD; (cd <clone> && env -i PATH=/usr/bin:/bin HOME=~ bash --norc host/a5-check.sh)
+PASS  git status --porcelain is empty
+PASS  every tracked file's content equals HEAD's blob (not via git status)
+      tracked_blob_files=7183
+PASS  LICENSE is MIT with a 2026 copyright holder line
+      first line: MIT License; holder lines: 1
+PASS  build/ is ignored, no image file is tracked, and a trace file only in a run's ktrace folder
+FAIL  no absolute paths, login name or git e-mail in tracked files
+      docs/evidence/T-12b/r396_copy_record.sh: abs_path on 3 line(s)
+PASS  no home folder or login name in tracked trace files (read as bytes)
+FAIL  no tracked file is identical to an SDP file
+      QNX_HOST not set: source qnxsdp-env.sh and re-run
+PASS  no license or key file names tracked (name check only)
+exit=1
+# green: the same clone with the tree's host/a5-exemptions.txt staged (sha256 411a9b2e798afa287ab0d83a04002cb012ffe6e7417d47ce6181aeb9370c2cad)
+FAIL  git status --porcelain is empty
+FAIL  every tracked file's content equals HEAD's blob (not via git status)
+      tracked_blob host/a5-exemptions.txt DIFF
+      tracked_blob_files=7183
+      tracked_blob_mismatches=1
+PASS  LICENSE is MIT with a 2026 copyright holder line
+      first line: MIT License; holder lines: 1
+PASS  build/ is ignored, no image file is tracked, and a trace file only in a run's ktrace folder
+PASS  no absolute paths, login name or git e-mail in tracked files
+PASS  no home folder or login name in tracked trace files (read as bytes)
+FAIL  no tracked file is identical to an SDP file
+      QNX_HOST not set: source qnxsdp-env.sh and re-run
+PASS  no license or key file names tracked (name check only)
+exit=1
+# tree: the working tree with this commit's files staged; staged files named under any item:
+exit=1
+FAIL  git status --porcelain is empty
+FAIL  every tracked file's content equals HEAD's blob (not via git status)
+PASS  LICENSE is MIT with a 2026 copyright holder line
+PASS  build/ is ignored, no image file is tracked, and a trace file only in a run's ktrace folder
+PASS  no absolute paths, login name or git e-mail in tracked files
+PASS  no home folder or login name in tracked trace files (read as bytes)
+FAIL  no tracked file is identical to an SDP file
+PASS  no license or key file names tracked (name check only)
+staged=20 named_by_a_search=0

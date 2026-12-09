@@ -1,0 +1,21 @@
+number: 117
+date: 2026-12-09
+Card T-12b (docs/tasks/T-12b.md, with R392, R394-R396 and the stop-3b ruling R397; R393). Builder: Opus 5.5 / xhigh. If
+this session is the one that stopped at stop 3b, continue it; otherwise a fresh session (compgen check first). HEAD is
+the owner's commit of R397 on plant-2d. A long session: the owner may be away. After a compaction, re-read this NEXT's
+copy, the card's rulings and the whole resume note before the next step (R339). R317 item 3: copy this NEXT verbatim
+into docs/evidence/T-12b/next-117.txt in your next commit.
+1. Check `git branch --show-current` prints plant-2d, master is 2ac2596 and HEAD is the owner's R397 commit. Read R397.
+2. The one commit NEXT 116 item 2 names, with R397 added: the spec amendment items for R396 items 1-2 and R397 items
+   1-3, the K3, K8 and doubts sections of the rules document, and the calibration list with R396 items 1, 2 and 4's rows
+   and T-07b's rows as stop-3b.md section 5 gives them; committed before any row they name runs. Then the plan's steps
+   4-13, one commit per numbered step, each red then green from a clean build; before every commit stage by path, record
+   `index_matches_tree=YES`, run the suite; every child process with a scratch TMPDIR under build/.
+3. At step 14, after the block scripts are committed, hand off with the owner's build commands and the block files'
+   sha256 for the lead to list, and wait.
+4. If any result differs from the plan or a ruling (A4's `DIFF` or `DIFF_V7` above 0 outside the committed list; a
+   calibration row's verdict other than its expected one is reported, never changed), commit what is done, write the
+   facts to docs/evidence/T-12b/stop-<step>.md, hand it off and stop. Search the tests' lists before adding a committed
+   file of a listed kind (R388 item 2).
+If the context nears full or the 23:40 warning comes, stop at the next committed point and hand off the last committed
+file (R218, R336).
