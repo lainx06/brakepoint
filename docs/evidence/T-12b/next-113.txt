@@ -1,0 +1,16 @@
+number: 113
+date: 2026-12-09
+Card T-12b (docs/tasks/T-12b.md, with R392). Builder: Opus 5.5 / xhigh, a fresh session (compgen check first; `/exit`
+the T-12 session). HEAD is the owner's commit of the T-12b card on plant-2d. R317 item 3: copy this NEXT verbatim into
+docs/evidence/T-12b/next-113.txt in your next commit. Start a new resume-note section for T-12b.
+1. Check `git branch --show-current` prints plant-2d, master is 2ac2596 and HEAD is the owner's T-12b card commit.
+   Read the card, R392, T-12's report with its T-12b list, and every document the card's "Read first" names.
+2. Write the plan, `docs/evidence/T-12b/plan.md`, answering Q-P1 .. Q-P6 with file and line or UNVERIFIED. Set
+   `locks/card` to `T-12b`. Commit both by explicit path (the suite first, staged by path, `index_matches_tree=YES`);
+   hand off plan.md; wait for the plan ruling. No code before it. A Codex round on T-12 runs meanwhile; its triage
+   comes before the plan ruling.
+3. If the spec or the rulings do not rule a case the plan needs, or two documents disagree, list it as a question with
+   your recommendation first; do not decide it. Before adding a committed file of a kind a test lists, search the
+   tests for that kind's lists (R388 item 2).
+If the context nears full or the 23:40 warning comes, stop at the next committed point and hand off the last committed
+file (R218, R336).
