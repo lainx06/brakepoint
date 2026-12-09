@@ -2690,3 +2690,45 @@ words, and the README is where a reader of the lab's runs learns what restarted 
   not measured beyond E3's largest CYCLE lateness from N to c (data, one run).
 - Which kill ended each restarted controller in E3 (item 5): the records show only that each was gone once the runner
   had returned.
+
+## Amendments from T-11b and T-12, 2026-12-09
+Card T-12b (`docs/tasks/T-12b.md`), step 2, as R392 item 2 rules: one dated section, holding only text the rulings give,
+each item citing its ruling. Each ruling is quoted word for word from its committed card (the card's line breaks and
+list numbers left out), by `docs/evidence/T-12b/step2_amend.py`, and checked by
+`docs/evidence/T-12b/step2_amend_check.py`. Nothing above this section is edited, so every line number another record
+cites in this file stays true; a line number below without a path is a line of this file above this section. No ruled
+decision is changed by it (R392 item 2): each ruling below has applied since it was made, and this section records it in
+the spec.
+
+**Item 1, OR2 and OR3 reach allowance files only (R374 item 1).** Rules: OR2 (a) and OR3 (a) of the section "Amendments
+from S-02 (SP-02), 2026-12-01" (lines 2427-2434), which this narrows. R374 item 1, `docs/tasks/T-11b.md`:
+
+> **Q-L1 (C1): OR2 and OR3 reach allowance files only.** A contract-5 file is in the allowance form when it holds any
+> allowance key (`seed`, a `log_delay` or a `lidar_age` key); in that form `log_latency_ticks` and `lidar_latency_ticks`
+> are refused and both lidar bounds are required. A contract-5 file with no allowance key keeps the fixed-latency form
+> of T-07 to T-11, read and printed as today, so the 19 committed contract-5 files and both identities stand (R373 item
+> 4). This narrows OR2 and OR3 as ruled in SP-02's amendment; T-12 records it in the spec's next dated amendment
+> section, citing R374.
+
+**Item 2, D2.6's refusal of a goal too near the start is the checker's (R385 item 8).** Rules: D2.6 (a), its sentence
+"The scenario reader refuses (exit 2) a 2D file whose goal is nearer the start than ..." (lines 592-593): the reader
+that refuses is the checker's. R385 item 8, `docs/tasks/T-12.md`:
+
+> **Q-K4e: (a), and it stays the checker's.** The checker's reader refuses a 2D file whose goal is nearer the start than
+> `v_task^2 / (2 x accel)`: every rule INCONCLUSIVE, reason "the goal is too near the start for K4's case 2". simd and
+> the model keep accepting it (d-max.scn's role as the size-limit file stands; no fixture is edited). T-12b's spec
+> amendment records that D2.6's refusal is the checker's.
+
+**Item 3, the supervisor rule on F8 rows (R345 Q-S2-2; R385 items 10 and 11).** Rules: K3 (D2.5), K4 (D2.6) and K8
+(D2.8) on a row whose fixture declares F8. R345 Q-S2-2, `docs/tasks/T-07b.md`, then R385 items 10 and 11,
+`docs/tasks/T-12.md`:
+
+> **Q-S2-2: a rule for checker-v8 (T-12), fixed now:** on an F8 row, a CLIENT or WRITER open of the motor by a pid of
+> type `default__ham` or `default__ham__run` (R343's definition) makes K3, K4 and K8 INCONCLUSIVE for that row ("the
+> supervisor opened the motor"; the plant's motion is then not the controller's alone). Stop 3's readout prints
+> `ham_motor_open` per row as data; T-12 implements the rule. This ruling's text is added to the spec by T-12's card.
+
+> **Q-K3a: (a).** K3 on an F8 row is INCONCLUSIVE "not yet (T-12b: D2.8)"; R345 Q-S2-2's supervisor rule applies to K3
+> and K4 now.
+
+> **Q-S1: (a).** R345 Q-S2-2's spec text goes with R374 item 1's amendment in T-12b; T-12 codes the rule citing R345.

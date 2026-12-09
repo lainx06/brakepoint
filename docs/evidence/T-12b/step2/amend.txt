@@ -1,0 +1,10 @@
+# T-12b step 2: the section appended
+# base HEAD 5723dd2a7bb4f8903b7c17d95b5db24019cdc3cc; docs/spec-v1.md sha256 b09f0356f1d31d6a91b1d891e829a321c2d5636fb0f59a1aede1e301e0a9087c
+#   ee54c271e04eb79393376119bfe5dc5f885a60d74abca928655c038a813c229a  docs/evidence/T-12b/step2_record.sh
+#   24eab33a8c3bb141a9c1e8bce78bf4e3112b010bcaf88bd153bc48dc5c3d3a04  docs/evidence/T-12b/step2_amend.py
+#   03e8a698eaf5d557996ae8f9a7076e81cdc5c7f843150a08a686d01450b215e1  docs/evidence/T-12b/step2_amend_check.py
+#   934f9068d5234ca9207d371c4d98d60ccecfc4dc6612e578f259268f3dd4efb4  docs/evidence/SP-01/spec_check.py
+# Python 3.12.3
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12b/step2_amend.py --rev 5723dd2a7bb4f8903b7c17d95b5db24019cdc3cc
+step2_amend: rev 5723dd2a7bb4f8903b7c17d95b5db24019cdc3cc; docs/spec-v1.md sha256 b09f0356f1d31d6a91b1d891e829a321c2d5636fb0f59a1aede1e301e0a9087c (193592 bytes) -> e3576b26ef52fa43cf8c99e029ae58f2815b2d89945161baad0f5fad2e2fe5ab (196846 bytes), 42 lines appended
+exit=0
