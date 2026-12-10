@@ -39,6 +39,8 @@ import evidence8  # noqa: E402  (host/evidence.py's marker parser, with the new 
 
 RUN_GATE = os.path.join(REPO, "host", "a6_forms8.py")
 THRESHOLDS = os.path.join(HERE, "thresholds.json")
+POLICIES = os.path.join(HERE, "policies.json")   # T-12b plan step 6: R394 item 9's list, frozen with the checker
+CTL_RULE = "allow default default:sim_ctl {"     # the one rule of each listed policy: ctl for the runner's type only
 # the committed fixture folders and T-12's host fixtures (docs/checker-rules-v8.md, "What a rule reads")
 FIXTURE_DIRS = tuple(os.path.join(REPO, *p.split("/")) for p in (
     "target/tests/fixtures", "target/tests/fixtures2d", "target/tests/fixtures-t11", "target/tests/fixtures-t11b",
@@ -99,6 +101,11 @@ POLICY_RE = re.compile(r"stage_blob ([0-9a-f]{40}) target/secpol/lab-policy\.txt
 PROBE_LINE_RE = re.compile(r"([a-z0-9_]{1,23}) (?:rc=(-?[0-9]+) errno=([0-9]+)|(not_attempted))")
 I1_FD_ACTIONS = ("fd_open", "fd_scan", "fd_scan_check")
 I1_PROBE = "boundary_probe.I1"
+# T-12b plan step 6: the image's --secpol mode from the manifest's one mkqnximage_cmd line (whether the staged policy
+# was in force: the doubt "wrote the control device", D5.1 (a)); the run gate's ancestry line (R394 item 8)
+MKQNXIMAGE_RE = re.compile(r"mkqnximage_cmd=.*")
+SECPOL_RE = re.compile(r"(?<!\S)--secpol=([a-z]+)(?!\S)")
+ANCESTRY_RE = re.compile(r"  ancestry: run=(\S+) commit=([0-9a-f]{40}) d5aceed=(yes|no) e61bfbd=(yes|no)")
 REJECT_REASONS = {"motor": ("SIZE", "MAGIC", "VERSION", "VELOCITY", "SEQ", "EXPIRED", "YAW"), "log": ("SIZE", "EMPTY"),
                   "lidar": ("SHORT",), "scan": ("SHORT",)}
 REJECT_KEYS = ("pid", "device", "reason", "seq", "bytes")
@@ -600,28 +607,59 @@ def parse_section(name, lines):
 
 # --- the run gate -----------------------------------------------------------------------------------------------------
 
-def run_gate(run_dir):
-    """[] when the run gate (host/a6_forms8.py: a6 with the forms of T-12) accepts the run folder as an acceptance run
-    and has replayed its simd sections (its rule 9 line); otherwise the reasons, the gate's own lines among them."""
+def gate_lines(run_dir, extra=()):
+    """(the reasons the run gate refuses the run folder, [] when it accepts it as an acceptance run and has replayed
+    its simd sections (its rule 9 line); the gate's lines after its PASS line for the run)."""
     run = os.path.basename(os.path.normpath(run_dir))
     runs_dir = os.path.dirname(os.path.abspath(os.path.normpath(run_dir)))
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     try:
-        p = subprocess.run([sys.executable, "-I", RUN_GATE, runs_dir, "--only", run], capture_output=True, text=True,
-                           timeout=900, env=env)
+        p = subprocess.run([sys.executable, "-I", RUN_GATE, runs_dir, "--only", run] + list(extra), capture_output=True,
+                           text=True, timeout=900, env=env)
     except (OSError, subprocess.SubprocessError) as e:
-        return ["the run gate could not be run (%s)" % type(e).__name__]
+        return ["the run gate could not be run (%s)" % type(e).__name__], []
     lines = p.stdout.splitlines()
     accepted = "A6 PASS run=%s (acceptance)" % run
     if p.returncode != 0 or accepted not in lines:
         shown = [l.strip() for l in lines if l.strip()][:SHOWN_GATE_LINES]
         more = len([l for l in lines if l.strip()]) - len(shown)
         return ["the run gate did not accept run %s as an acceptance run (a6 exit %d)" % (run, p.returncode)] + \
-            ["a6: " + l for l in shown] + (["a6: (%d more lines)" % more] if more > 0 else [])
+            ["a6: " + l for l in shown] + (["a6: (%d more lines)" % more] if more > 0 else []), []
     after = lines[lines.index(accepted) + 1:]
     if not after or not after[0].startswith("  rule 9: replay driver "):
-        return ["the run gate accepted run %s without its rule 9 replay line" % run]
-    return []
+        return ["the run gate accepted run %s without its rule 9 replay line" % run], []
+    return [], after
+
+
+def run_gate(run_dir):
+    """[] when the run gate (host/a6_forms8.py: a6 with the forms of T-12) accepts the run folder as an acceptance run
+    and has replayed its simd sections (its rule 9 line); otherwise the reasons, the gate's own lines among them."""
+    return gate_lines(run_dir)[0]
+
+
+def run_gate_answers(run_dir):
+    """run_gate() with the gate's ancestry answer (T-12b plan step 6; R394 item 8): (the reasons, the answer of
+    ancestry_answer(), {} when the gate refused the run)."""
+    reasons, after = gate_lines(run_dir, ["--ancestry"])
+    return reasons, ({} if reasons else ancestry_answer(after, os.path.basename(os.path.normpath(run_dir))))
+
+
+def ancestry_answer(after, run):
+    """The run gate's answer to the doubts' ancestry question (R394 item 8, Q-D1 (a); docs/spec-v1.md D5.1, D5.4), from
+    its lines after the run's PASS line, up to the gate's last line: {"run", "commit", "descends_from_d5aceed",
+    "made_before_e61bfbd"} ("yes" or "no"; made before e61bfbd: the commit is not e61bfbd and does not descend from
+    it), or {} unless exactly one line has the whole form and names this run."""
+    block = []
+    for line in after:
+        if not line.startswith("  "):
+            break
+        block.append(line)
+    got = [ANCESTRY_RE.fullmatch(l) for l in block if l.startswith("  ancestry: ")]
+    if len(got) != 1 or got[0] is None or got[0].group(1) != run:
+        return {}
+    m = got[0]
+    return {"run": m.group(1), "commit": m.group(2), "descends_from_d5aceed": m.group(3),
+            "made_before_e61bfbd": "no" if m.group(4) == "yes" else "yes"}
 
 
 # --- the row gate -----------------------------------------------------------------------------------------------------
@@ -654,6 +692,15 @@ def manifest_identity(man_text):
     return {"git_commit": c.group(1) if c else None, "policy_blob": p.group(1) if p else None}
 
 
+def image_secpol(man_text):
+    """The image's --secpol mode as the deploy manifest records it (T-12b plan step 6; the doubt "wrote the control
+    device", D5.1 (a)): the one `--secpol=<word>` of the manifest's one mkqnximage_cmd line, else None. Kept, not
+    judged."""
+    images = [l for l in (l.rstrip("\r") for l in man_text.split("\n")) if MKQNXIMAGE_RE.fullmatch(l)]
+    modes = SECPOL_RE.findall(images[0]) if len(images) == 1 else []
+    return modes[0] if len(modes) == 1 else None
+
+
 def i1_report(log):
     """lab_test's I1 descriptor report (T-04b R141 #2; docs/trace-format.md, the boundary_probe section; plan step 4),
     which the inherited-descriptor doubt reads in a lab run (D5.1 (a)): None when the run has no boundary_probe.I1
@@ -671,6 +718,35 @@ def i1_report(log):
             out["other"] += 1
         elif m.group(1) in I1_FD_ACTIONS:
             out[m.group(1)].append(None if m.group(4) else int(m.group(2)))
+    return out
+
+
+def i1_row(log):
+    """Whether the run holds the lab's row I1 (plan step 6: "in a lab run also lab_test's I1 descriptor report", D5.1
+    (a)): a `TEST I1 ` line in lab_test's section, or a section of any program named `<program>.I1`. Kept, not
+    judged."""
+    lab = (log.sections.get(evidence8.LAB_TEST) or {"lines": []})["lines"]
+    return any(l.startswith("TEST I1 ") for l in lab) or any(n.endswith(".I1") for n in log.sections)
+
+
+def load_policies(path=POLICIES):
+    """R394 item 9 (Q-D2 (a)): {blob: "line <n>: <text>"} of the committed enforcing lab policies, each with its one
+    line that limits /dev/sim/ctl to the runner's type; Refused when the list cannot be read or is malformed."""
+    try:
+        with open(path, "rb") as f:
+            t = json.loads(f.read().decode("utf-8"))
+        out = {}
+        for e in t["policies"]:
+            if not (re.fullmatch(r"[0-9a-f]{40}", e["blob"]) and re.fullmatch(r"[0-9a-f]{40}", e["commit"]) and
+                    whole(e["line"]) and e["line"] > 0 and e["text"] == CTL_RULE and e["blob"] not in out):
+                raise ValueError(e["blob"])
+            out[e["blob"]] = "line %d: %s" % (e["line"], e["text"])
+    except OSError:
+        raise Refused("the policy list cannot be read")
+    except (ValueError, KeyError, TypeError, AttributeError):
+        raise Refused("the policy list is malformed")
+    if not out:
+        raise Refused("the policy list is malformed")
     return out
 
 
@@ -892,7 +968,8 @@ def read_row(log, man_text, label, thresholds, fixtures_dirs=FIXTURE_DIRS):
             "rejects": s["rejects"], "controller_identity": identity, "lab_counts": lab_counts,
             "stalls": s["stalls"], "summary": summary, "constants": thresholds["constants"],
             "cycles": s["cycles"], "exit": exit_line, "manifest": manifest_identity(man_text),
-            "i1_report": i1_report(log)}
+            "secpol": image_secpol(man_text),
+            "i1_report": i1_report(log), "i1_row": i1_row(log)}
 
 
 def scenario_numbers(own):

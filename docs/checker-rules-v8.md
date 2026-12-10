@@ -808,7 +808,9 @@ the rules whose span holds a late cycle, as on any row. The lab's traced F7 rows
 Q-L4), named in each traced row's assumption list; a row whose capture drops buffers is withheld as R326 item 6 does.
 
 ## The doubts (D5.1, D5.2, D5.3, D5.4)
-D2.1's step 3. Plan section 2.6; coded at plan step 6. Until then checker-v8-pre prints `not yet (T-12b: section 5)`.
+D2.1's step 3. Plan section 2.6; coded at plan step 6, in `checker8/doubts.py`, with the run gate's ancestry answer
+(`host/a6_forms8.py --ancestry`) and the policy list `checker8/policies.json`; `check.py` calls it from plan step 9.
+Until then checker-v8-pre prints `not yet (T-12b: section 5)`.
 
 `docs/spec-v1.md` D5.1 (a), ruled by R255: seven doubts, each closed by a named record or open, each with its scope:
 
@@ -834,6 +836,24 @@ in its output and `checker8/` reads that answer and runs no git (R394 item 8, Q-
 to D5.4's table. The policy in force is the manifest's staged policy blob, which must be in a list frozen with the
 checker of the committed enforcing policies from T-03b on, each listed with its line that limits ctl to the runner's
 type; any other blob leaves the doubt open (R394 item 9, Q-D2 (a)).
+
+In detail (T-12b plan step 6):
+- With `--ancestry` the gate prints, after a run's rule 9 lines, `ancestry: run=<run> commit=<the manifest's
+  git_commit> d5aceed=yes|no e61bfbd=yes|no` (yes: the commit is that commit or descends from it), or `ancestry:
+  run=<run> no answer (<why>)`; without it the gate's output is a6's. "Made before `e61bfbd`" is read as
+  `e61bfbd=no`. checker8 takes the answer only from one such line that names its run, and only for the commit the
+  row's manifest names; otherwise "ran as root" and "inherited descriptor" stay open.
+- The list is `checker8/policies.json`: five blobs, each with the commit that committed it and its one rule
+  `allow default default:sim_ctl {`. A listed blob is in force only in an image built in the enforcing `--secpol`
+  mode (the manifest's one `mkqnximage_cmd` line); in open mode the policy is only the base of policy generation and
+  processes are unconstrained (`docs/evidence/S-02/q5/facts.md`, F-Q5-1), so the doubt stays open: "the lab policy
+  in force" read strictly.
+- In a run that holds the lab's row I1 (a `TEST I1` line, or a section named `<program>.I1`), the inherited
+  descriptor also needs lab_test's I1 descriptor report to be clean: no `fd_open` line, one `fd_scan rc=0`, one
+  `fd_scan_check` with rc 3 or more (`docs/isolation.md`).
+- R134's pairing is read both ways and one to one: at every tick as many motor-write CLIENT lines (of the
+  controller's pid, or from `N` on of the restarted controller) as WRITER opens, each CLIENT line with its WRITER's
+  uid, gid and type.
 
 D5.2 (a), ruled by R255: on a PASS, an open doubt in the rule's scope makes it INCONCLUSIVE, with the doubt named. On a
 FAIL the doubt is listed under "how this verdict could be wrong" and the FAIL stands; "simd late" is decided by the

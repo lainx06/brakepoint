@@ -12,7 +12,8 @@ Every checker8/*.py is parsed (never run) and must:
     RUN_GATE, the one place that starts it as a separate program (docstrings and comments may name it);
   - start a process only in evidence_in.py, with one subprocess.run call;
   - put only its own folder and host/ on sys.path, and load no code by name (no importlib, __import__, eval, exec);
-  - rules.py, report.py, geometry.py and gates.py open no file (gates.py, T-12b plan step 5, imports nothing).
+  - rules.py, report.py, geometry.py, gates.py and doubts.py open no file (gates.py, T-12b plan step 5, and doubts.py,
+    plan step 6, import nothing).
 The same checks are then shown failing, each with its own message, on copies with one change.
 
 Class FilesRead (R63): checker8/check.py is also run for real, in a child Python with an audit hook installed before
@@ -41,14 +42,16 @@ import unittest
 HERE = os.path.dirname(os.path.realpath(__file__))
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 CHECKER = os.path.join(REPO, "checker8")
-FILES = ("check.py", "evidence_in.py", "gates.py", "geometry.py", "report.py", "rules.py")
+FILES = ("check.py", "doubts.py", "evidence_in.py", "gates.py", "geometry.py", "report.py", "rules.py")
 STDLIB = {"check.py": {"argparse", "os", "re", "sys"},
           "evidence_in.py": {"hashlib", "json", "os", "re", "subprocess", "sys"},
+          "doubts.py": set(),
           "gates.py": set(),
           "geometry.py": {"math"},
           "report.py": {"json"},
           "rules.py": set()}
-OWN = {"check.py": {"evidence_in", "report", "rules"}, "evidence_in.py": {"evidence8"}, "gates.py": set(),
+OWN = {"check.py": {"evidence_in", "report", "rules"}, "doubts.py": set(), "evidence_in.py": {"evidence8"},
+       "gates.py": set(),
        "geometry.py": set(),
        "report.py": set(), "rules.py": {"geometry"}}
 FORBIDDEN_NAMES = ("sim_core", "sim_model", "sim_scenario", "sim_trace_read", "sim_replay", "sim_host", "lab_judge",
@@ -60,7 +63,7 @@ PATH_INSERTS = {"check.py": ["sys.path.insert(0, HERE)"],
 LOADERS = ("importlib", "__import__", "eval", "exec", "compile", "runpy", "imp")
 PROCESS_ATTRS = ("system", "popen", "execv", "execve", "execvp", "execl", "spawnv", "spawnl", "fork", "posix_spawn",
                  "startfile")
-NO_FILES = ("rules.py", "report.py", "geometry.py", "gates.py")
+NO_FILES = ("rules.py", "report.py", "geometry.py", "gates.py", "doubts.py")
 PREFIX = "checker-v8-pre (working name; not a tag, not frozen):"
 
 
@@ -207,9 +210,10 @@ class Independence(unittest.TestCase):
         with open(os.path.join(folder, "helper.py"), "w") as f:
             f.write("import socket\n")
         got = problems(folder)
-        # the file list spelled here holds gates.py since T-12b plan step 5 (FILES above)
-        for want in ("checker8/ holds check.py evidence_in.py gates.py geometry.py helper.py report.py rules.py, "
-                     "expected exactly check.py evidence_in.py gates.py geometry.py report.py rules.py",
+        # the file list spelled here holds gates.py since T-12b plan step 5 and doubts.py since step 6 (FILES above)
+        for want in ("checker8/ holds check.py doubts.py evidence_in.py gates.py geometry.py helper.py report.py "
+                     "rules.py, expected exactly check.py doubts.py evidence_in.py gates.py geometry.py report.py "
+                     "rules.py",
                      "helper.py imports socket, which is not on its allow-list"):
             self.assertIn(want, got, "T12-I-extra: %r not in %r" % (want, got))
 

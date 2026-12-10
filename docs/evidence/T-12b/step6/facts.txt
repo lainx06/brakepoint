@@ -1,0 +1,466 @@
+# T-12b step 6 facts: the working tree at HEAD bf64ebfaf1232dfc31be540be002e1f176b68845 with the change
+#   db178ae2d3bad0ff4fbae4462a782317440ce311bbe3e28ff0ba5014930fc8e4  docs/evidence/T-12b/step6_facts.py
+#   db486bf732c93bd677fa79567ab900566f77e6154a77b3b6fe32ffb7acc6ab77  checker8/doubts.py
+#   dd6836cddeafc3f410201bc7ef943160ec226a15bb66d469df37b7b095231a2a  checker8/policies.json
+#   f1578d0917e63843258dddc78ffce66bd5d05fa9e9a7f5f7033f90e68328de6f  checker8/gates.py
+#   6af4bc176ecc717e7b518a602db5171f9b40ccd383a83aa958fd507d8ec49f25  checker8/evidence_in.py
+#   84b4f3cd07a8edc3f00225bc4db2050e21ecbff759adb37f981af0c7dbe6858b  checker8/rules.py
+#   cb547286034d8b9fe256cc9fa202cd56a1066f16ef3cc09a4beecc31df09db65  checker8/thresholds.json
+#   a5415844354a6c7a163714d8a921fa5dacdca57d8d2c492259617a8fdaa41e01  host/a6_forms8.py
+#   606b39a8e66aec7aecefa51a9e280551fe01d2f605501ddca1020ea46f6ad74e  docs/spec-v1.md
+# env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -I -B docs/evidence/T-12b/step6_facts.py
+# D5.4's table: 35 rows; run folders: 48; checker8/policies.json: 5 blobs
+RUN lab-20261113T155416Z commit=5d95174dd03422e6b6b0220627bbf60e62cbdcf8 d5aceed=no e61bfbd=no | d54=5d95174,root=yes agree=yes secpol=no policy=none
+  ROW C1 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=-
+  ROW C2 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C3 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C4 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C5 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C6 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C7 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C8 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+RUN lab-m1-20261113T155135Z commit=5d95174dd03422e6b6b0220627bbf60e62cbdcf8 d5aceed=no e61bfbd=no | d54=5d95174,root=yes agree=yes secpol=no policy=none
+  ROW C1 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=-
+  ROW C2 open=ran_as_root,inherited_descriptor,simd_late,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=-
+  ROW C3 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C4 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C5 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2,K3
+  ROW C6 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C7 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C8 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+RUN lab-m16-20261113T150254Z commit=3e1784297530d1eb9670255092088eca3b6ed5c1 d5aceed=no e61bfbd=no | d54=3e17842,root=yes agree=yes secpol=no policy=none
+RUN lab-m16-20261113T152925Z commit=5d95174dd03422e6b6b0220627bbf60e62cbdcf8 d5aceed=no e61bfbd=no | d54=5d95174,root=yes agree=yes secpol=no policy=none
+  ROW C1 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=-
+  ROW C2 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C3 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C4 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C5 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C6 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C7 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C8 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+RUN lab-m16-20261113T153311Z commit=5d95174dd03422e6b6b0220627bbf60e62cbdcf8 d5aceed=no e61bfbd=no | d54=5d95174,root=yes agree=yes secpol=no policy=none
+  ROW C1 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=-
+  ROW C2 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C3 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C4 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C5 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C6 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C7 open=ran_as_root,inherited_descriptor,simd_late,wrote_the_control_device,another_client_was_given_the_motor withheld=- fail_lists=-
+  ROW C8 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+RUN lab-m17-20261113T153600Z commit=5d95174dd03422e6b6b0220627bbf60e62cbdcf8 d5aceed=no e61bfbd=no | d54=5d95174,root=yes agree=yes secpol=no policy=none
+  ROW C1 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=-
+  ROW C2 open=ran_as_root,inherited_descriptor,simd_late,wrote_the_control_device,another_client_was_given_the_motor withheld=- fail_lists=-
+  ROW C3 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C4 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2 fail_lists=-
+  ROW C5 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2 fail_lists=-
+  ROW C6 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C7 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C8 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+RUN lab-m18-20261113T153842Z commit=5d95174dd03422e6b6b0220627bbf60e62cbdcf8 d5aceed=no e61bfbd=no | d54=5d95174,root=yes agree=yes secpol=no policy=none
+  ROW C1 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=-
+  ROW C2 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C3 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C4 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C5 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C6 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C7 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C8 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+RUN lab-m19-20261113T154202Z commit=5d95174dd03422e6b6b0220627bbf60e62cbdcf8 d5aceed=no e61bfbd=no | d54=5d95174,root=yes agree=yes secpol=no policy=none
+  ROW C1 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=-
+  ROW C2 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C3 open=ran_as_root,inherited_descriptor,simd_late,wrote_the_control_device,another_client_was_given_the_motor withheld=- fail_lists=-
+  ROW C4 open=ran_as_root,inherited_descriptor,simd_late,wrote_the_control_device,another_client_was_given_the_motor withheld=- fail_lists=-
+  ROW C5 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C6 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C7 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C8 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+RUN lab-m20-20261113T154454Z commit=5d95174dd03422e6b6b0220627bbf60e62cbdcf8 d5aceed=no e61bfbd=no | d54=5d95174,root=yes agree=yes secpol=no policy=none
+  ROW C1 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=-
+  ROW C2 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C3 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C4 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C5 open=ran_as_root,inherited_descriptor,simd_late,wrote_the_control_device,another_client_was_given_the_motor withheld=K3,K4 fail_lists=-
+  ROW C6 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C7 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C8 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+RUN lab-m21-20261113T154734Z commit=5d95174dd03422e6b6b0220627bbf60e62cbdcf8 d5aceed=no e61bfbd=no | d54=5d95174,root=yes agree=yes secpol=no policy=none
+  ROW C1 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=-
+  ROW C2 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C3 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C4 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C5 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C6 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C7 open=ran_as_root,inherited_descriptor,simd_late,wrote_the_control_device,another_client_was_given_the_motor withheld=- fail_lists=-
+  ROW C8 open=ran_as_root,inherited_descriptor,simd_late,wrote_the_control_device,another_client_was_given_the_motor withheld=- fail_lists=-
+RUN lab-20261115T163055Z commit=a1ed607d0ffe408a7c626a79e300f3648e2a29f7 d5aceed=no e61bfbd=no | d54=a1ed607,root=yes agree=yes secpol=open policy=b744071b2897 listed=no
+  ROW C1 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=-
+  ROW C2 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C3 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C4 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C5 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C6 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C7 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C8 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C9 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=-
+  ROW I2 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K3 fail_lists=K4
+RUN lab-20261115T170509Z commit=300e0a1f5799ddf140507f1ccf3d2ab38512a8f8 d5aceed=no e61bfbd=no | d54=300e0a1,root=yes agree=yes secpol=enforcing policy=27b83d017a67 listed=yes
+  ROW C1 open=ran_as_root,inherited_descriptor,another_client_was_given_the_motor withheld=K4 fail_lists=-
+  ROW C2 open=ran_as_root,inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C3 open=ran_as_root,inherited_descriptor,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C4 open=ran_as_root,inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C5 open=ran_as_root,inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C6 open=ran_as_root,inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C7 open=ran_as_root,inherited_descriptor,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C8 open=ran_as_root,inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C9 open=ran_as_root,inherited_descriptor,another_client_was_given_the_motor withheld=K4 fail_lists=-
+RUN lab-20261115T183132Z commit=2e214bb53e82489ad4e07d912dfca5830849d423 d5aceed=no e61bfbd=no | d54=2e214bb,root=yes agree=yes secpol=open policy=27b83d017a67 listed=yes
+  ROW C1 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=-
+  ROW C2 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C3 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C4 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C5 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C6 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C7 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C8 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C9 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=-
+  ROW I2 open=ran_as_root,inherited_descriptor,simd_late,wrote_the_control_device,another_client_was_given_the_motor withheld=- fail_lists=-
+RUN lab-20261115T195145Z commit=3f316c6dec4921c12eda9ca2b00324a3bd6d351d d5aceed=no e61bfbd=no | d54=3f316c6,root=yes agree=yes secpol=open policy=27b83d017a67 listed=yes
+  ROW C1 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=-
+  ROW C2 open=ran_as_root,inherited_descriptor,simd_late,wrote_the_control_device,another_client_was_given_the_motor withheld=- fail_lists=-
+  ROW C3 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C4 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C5 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C6 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C7 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C8 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C9 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=K5
+  ROW I2 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K3 fail_lists=K4
+RUN lab-20261115T202902Z commit=e61bfbdae11511cc7102c6d5f1696726c4ef75cc d5aceed=no e61bfbd=yes | d54=e61bfbd,root=no agree=yes secpol=open policy=27b83d017a67 listed=yes
+  ROW C1 open=inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=-
+  ROW C2 open=inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C3 open=inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C4 open=inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C5 open=inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C6 open=inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C7 open=inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C8 open=inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C9 open=inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=K5
+  ROW I2 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K3 fail_lists=K4
+RUN lab-20261115T211523Z commit=0f2ff6707feacc0c335bd2b172b44c3e27ca85ed d5aceed=no e61bfbd=yes | d54=0f2ff67,root=no agree=yes secpol=enforcing policy=92d648475b53 listed=yes
+  ROW C1 open=inherited_descriptor,another_client_was_given_the_motor withheld=K4 fail_lists=-
+  ROW C2 open=inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C3 open=inherited_descriptor,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C4 open=inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C5 open=inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C6 open=inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C7 open=inherited_descriptor,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C8 open=inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C9 open=inherited_descriptor,another_client_was_given_the_motor withheld=K4,K5 fail_lists=-
+  ROW I1 open=inherited_descriptor,another_client_was_given_the_motor withheld=- fail_lists=K4
+  ROW I2 open=ran_as_root,inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K3 fail_lists=K4
+RUN lab-20261116T021919Z commit=000e00cd1bfbca5404e369cbbfc8158c7ce008b1 d5aceed=no e61bfbd=yes | d54=000e00c,root=no agree=yes secpol=enforcing policy=92d648475b53 listed=yes
+  ROW C1 open=inherited_descriptor,another_client_was_given_the_motor withheld=K4 fail_lists=-
+  ROW C2 open=inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C3 open=inherited_descriptor,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C4 open=inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C5 open=inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C6 open=inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C7 open=inherited_descriptor,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C8 open=inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C9 open=inherited_descriptor,another_client_was_given_the_motor withheld=K4,K5 fail_lists=-
+  ROW I1 open=inherited_descriptor,another_client_was_given_the_motor withheld=- fail_lists=K4
+  ROW I2 open=ran_as_root,inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K3 fail_lists=K4
+RUN lab-20261116T034948Z commit=03058126a7646bdb761caf39b3cc44f2a2bfd011 d5aceed=no e61bfbd=yes | d54=0305812,root=no agree=yes secpol=enforcing policy=92d648475b53 listed=yes
+  ROW C1 open=inherited_descriptor,another_client_was_given_the_motor withheld=K4 fail_lists=-
+  ROW C2 open=inherited_descriptor,simd_late,another_client_was_given_the_motor withheld=- fail_lists=-
+  ROW C3 open=inherited_descriptor,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C4 open=inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C5 open=inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C6 open=inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C7 open=inherited_descriptor,simd_late,another_client_was_given_the_motor withheld=- fail_lists=-
+  ROW C8 open=inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C9 open=inherited_descriptor,another_client_was_given_the_motor withheld=K4,K5 fail_lists=-
+  ROW I1 open=inherited_descriptor,another_client_was_given_the_motor withheld=- fail_lists=K4
+  ROW I2 open=ran_as_root,inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K3 fail_lists=K4
+RUN lab-20261116T155030Z commit=6c16955d45fc2bb70ce0334d82369db29e64534c d5aceed=no e61bfbd=yes | d54=6c16955,root=no agree=yes secpol=enforcing policy=92d648475b53 listed=yes
+  ROW C1 open=inherited_descriptor,another_client_was_given_the_motor withheld=K4 fail_lists=-
+  ROW C2 open=inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C3 open=inherited_descriptor,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C4 open=inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C5 open=inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C6 open=inherited_descriptor,simd_late,another_client_was_given_the_motor withheld=K4 fail_lists=-
+  ROW C7 open=inherited_descriptor,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C8 open=inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C9 open=inherited_descriptor,another_client_was_given_the_motor withheld=K4,K5 fail_lists=-
+  ROW I1 open=inherited_descriptor,another_client_was_given_the_motor withheld=- fail_lists=K4
+  ROW I2 open=ran_as_root,inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K3 fail_lists=K4
+RUN lab-m22-20261115T213402Z commit=643e814f5c67ba4dee54b57d4f11e0c3bf8e89f8 d5aceed=no e61bfbd=yes | d54=643e814,root=no agree=yes secpol=enforcing policy=92d648475b53 listed=yes
+  ROW C1 open=inherited_descriptor,another_client_was_given_the_motor withheld=K4 fail_lists=-
+  ROW C2 open=inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C3 open=inherited_descriptor,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C4 open=inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C5 open=inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C6 open=inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C7 open=inherited_descriptor,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C8 open=inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C9 open=inherited_descriptor,another_client_was_given_the_motor withheld=K4 fail_lists=K5
+  ROW I1 open=inherited_descriptor,another_client_was_given_the_motor withheld=- fail_lists=K4
+  ROW I2 open=ran_as_root,inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K3 fail_lists=K4
+RUN lab-m22-20261116T040632Z commit=dbf6858a7a9fc3d9659372f5d2f9382a15bf01a7 d5aceed=no e61bfbd=yes | d54=dbf6858,root=no agree=yes secpol=enforcing policy=92d648475b53 listed=yes
+  ROW C1 open=inherited_descriptor,another_client_was_given_the_motor withheld=K4 fail_lists=-
+  ROW C2 open=inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C3 open=inherited_descriptor,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C4 open=inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C5 open=inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C6 open=inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C7 open=inherited_descriptor,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C8 open=inherited_descriptor,simd_late,another_client_was_given_the_motor withheld=- fail_lists=-
+  ROW C9 open=inherited_descriptor,another_client_was_given_the_motor withheld=K4 fail_lists=K5
+  ROW I1 open=inherited_descriptor,another_client_was_given_the_motor withheld=- fail_lists=K4
+  ROW I2 open=ran_as_root,inherited_descriptor,simd_late,another_client_was_given_the_motor withheld=K3 fail_lists=K4
+RUN lab-m23-20261115T214900Z commit=7d1a60cb8965a4cc45d8a15417c52b630e9a00e2 d5aceed=no e61bfbd=yes | d54=7d1a60c,root=no agree=yes secpol=enforcing policy=92d648475b53 listed=yes
+  ROW C1 open=ran_as_root,inherited_descriptor,another_client_was_given_the_motor withheld=K4 fail_lists=-
+  ROW C2 open=ran_as_root,inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C3 open=ran_as_root,inherited_descriptor,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C4 open=ran_as_root,inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C5 open=ran_as_root,inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C6 open=ran_as_root,inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C7 open=ran_as_root,inherited_descriptor,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C8 open=ran_as_root,inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C9 open=ran_as_root,inherited_descriptor,another_client_was_given_the_motor withheld=K4 fail_lists=-
+RUN lab-m24-20261115T220356Z commit=bbf44ec53019eaad8147e0c0a3f288e4cd64f436 d5aceed=no e61bfbd=yes | d54=bbf44ec,root=no agree=yes secpol=enforcing policy=92d648475b53 listed=yes
+  ROW C1 open=inherited_descriptor,another_client_was_given_the_motor withheld=K4 fail_lists=-
+  ROW C2 open=inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C3 open=inherited_descriptor,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C4 open=inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C5 open=inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C6 open=inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C7 open=inherited_descriptor,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C8 open=inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C9 open=inherited_descriptor,another_client_was_given_the_motor withheld=K4,K5 fail_lists=-
+  ROW I1 open=inherited_descriptor,another_client_was_given_the_motor withheld=- fail_lists=K4
+  ROW I2 open=ran_as_root,inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K3 fail_lists=K4
+RUN lab-20261116T212748Z commit=98463acccdf1fc6882e6dffa9ef8b193b74f993b d5aceed=no e61bfbd=yes | d54=98463ac,root=no agree=yes secpol=enforcing policy=92d648475b53 listed=yes
+  ROW C1 open=inherited_descriptor withheld=K4 fail_lists=-
+  ROW C2 open=inherited_descriptor withheld=K1,K2,K4 fail_lists=-
+  ROW C3 open=inherited_descriptor withheld=K4 fail_lists=K1,K2
+  ROW C4 open=inherited_descriptor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C5 open=inherited_descriptor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C6 open=inherited_descriptor withheld=K1,K2,K4 fail_lists=-
+  ROW C7 open=inherited_descriptor withheld=K4 fail_lists=K1,K2
+  ROW C8 open=inherited_descriptor withheld=K1,K2,K4 fail_lists=-
+  ROW C9 open=inherited_descriptor withheld=K4,K5 fail_lists=-
+  ROW I2 open=inherited_descriptor withheld=K1,K2,K3 fail_lists=K4
+RUN lab-20261116T222413Z commit=6fc3d7f90bf9f3427324edc9d22eaf900601ef7d d5aceed=no e61bfbd=yes | d54=6fc3d7f,root=no agree=yes secpol=enforcing policy=92d648475b53 listed=yes
+  ROW C1 open=inherited_descriptor withheld=K4 fail_lists=-
+  ROW C2 open=inherited_descriptor withheld=K1,K2,K4 fail_lists=-
+  ROW C3 open=inherited_descriptor withheld=K4 fail_lists=K1,K2
+  ROW C4 open=inherited_descriptor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C5 open=inherited_descriptor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C6 open=inherited_descriptor withheld=K1,K2,K4 fail_lists=-
+  ROW C7 open=inherited_descriptor withheld=K4 fail_lists=K1,K2
+  ROW C8 open=inherited_descriptor withheld=K1,K2,K4 fail_lists=-
+  ROW C9 open=inherited_descriptor withheld=K4,K5 fail_lists=-
+  ROW I1 open=inherited_descriptor withheld=- fail_lists=K4
+  ROW I2 open=inherited_descriptor withheld=K1,K2,K3 fail_lists=K4
+RUN lab-m22-20261116T230230Z commit=128dff743008d923c7a43708fe78116118bc9675 d5aceed=no e61bfbd=yes | d54=128dff7,root=no agree=yes secpol=enforcing policy=92d648475b53 listed=yes
+  ROW C1 open=inherited_descriptor withheld=K4 fail_lists=-
+  ROW C2 open=inherited_descriptor withheld=K1,K2,K4 fail_lists=-
+  ROW C3 open=inherited_descriptor withheld=K4 fail_lists=K1,K2
+  ROW C4 open=inherited_descriptor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C5 open=inherited_descriptor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C6 open=inherited_descriptor withheld=K1,K2,K4 fail_lists=-
+  ROW C7 open=inherited_descriptor withheld=K4 fail_lists=K1,K2
+  ROW C8 open=inherited_descriptor withheld=K1,K2,K4 fail_lists=-
+  ROW C9 open=inherited_descriptor,another_client_was_given_the_motor withheld=K4 fail_lists=K5
+  ROW I1 open=inherited_descriptor withheld=- fail_lists=K4
+  ROW I2 open=inherited_descriptor,simd_late withheld=K3 fail_lists=K4
+RUN lab-m23-20261116T232547Z commit=e26cf40f73c0d29abe7d3d7148c6e6d15494ad6d d5aceed=no e61bfbd=yes | d54=e26cf40,root=no agree=yes secpol=enforcing policy=92d648475b53 listed=yes
+  ROW C1 open=ran_as_root,inherited_descriptor,another_client_was_given_the_motor withheld=K4 fail_lists=-
+  ROW C2 open=ran_as_root,inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C3 open=ran_as_root,inherited_descriptor,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C4 open=ran_as_root,inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C5 open=ran_as_root,inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C6 open=ran_as_root,inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C7 open=ran_as_root,inherited_descriptor,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C8 open=ran_as_root,inherited_descriptor,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C9 open=ran_as_root,inherited_descriptor,another_client_was_given_the_motor withheld=K4 fail_lists=-
+RUN lab-m24-20261116T234710Z commit=c98e4c1311e8c383dc2e1997c5ba05ea309fa6b2 d5aceed=no e61bfbd=yes | d54=c98e4c1,root=no agree=yes secpol=enforcing policy=92d648475b53 listed=yes
+  ROW C1 open=inherited_descriptor withheld=K4 fail_lists=-
+  ROW C2 open=inherited_descriptor withheld=K1,K2,K4 fail_lists=-
+  ROW C3 open=inherited_descriptor withheld=K4 fail_lists=K1,K2
+  ROW C4 open=inherited_descriptor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C5 open=inherited_descriptor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C6 open=inherited_descriptor withheld=K1,K2,K4 fail_lists=-
+  ROW C7 open=inherited_descriptor withheld=K4 fail_lists=K1,K2
+  ROW C8 open=inherited_descriptor withheld=K1,K2,K4 fail_lists=-
+  ROW C9 open=inherited_descriptor withheld=K4,K5 fail_lists=-
+  ROW I1 open=inherited_descriptor withheld=- fail_lists=K4
+  ROW I2 open=inherited_descriptor withheld=K1,K2,K3 fail_lists=K4
+RUN lab-20261117T151749Z commit=395298bd7f99b3eee4cef2d4490f11dc86f775f9 d5aceed=no e61bfbd=yes | d54=395298b,root=no agree=yes secpol=enforcing policy=92d648475b53 listed=yes
+  ROW C1 open=inherited_descriptor withheld=K4 fail_lists=-
+  ROW C2 open=inherited_descriptor withheld=K1,K2,K4 fail_lists=-
+  ROW C3 open=inherited_descriptor withheld=K4 fail_lists=K1,K2
+  ROW C4 open=inherited_descriptor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C5 open=inherited_descriptor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C6 open=inherited_descriptor withheld=K1,K2,K4 fail_lists=-
+  ROW C7 open=inherited_descriptor withheld=K4 fail_lists=K1,K2
+  ROW C8 open=inherited_descriptor withheld=K1,K2,K4 fail_lists=-
+  ROW C9 open=inherited_descriptor withheld=K4,K5 fail_lists=-
+  ROW I1 open=inherited_descriptor withheld=- fail_lists=K4
+  ROW I2 open=inherited_descriptor withheld=K1,K2,K3 fail_lists=K4
+RUN lab-20261117T221738Z commit=5bc4b5e9da6528c4bdafbb50933db268b45f8921 d5aceed=yes e61bfbd=yes | d54=- agree=yes secpol=enforcing policy=92d648475b53 listed=yes
+  ROW C1 open=- withheld=- fail_lists=-
+  ROW C2 open=- withheld=- fail_lists=-
+  ROW C3 open=- withheld=- fail_lists=-
+  ROW C4 open=- withheld=- fail_lists=-
+  ROW C5 open=- withheld=- fail_lists=-
+  ROW C6 open=- withheld=- fail_lists=-
+  ROW C7 open=- withheld=- fail_lists=-
+  ROW C8 open=- withheld=- fail_lists=-
+  ROW C9 open=- withheld=- fail_lists=-
+  ROW I1 open=- withheld=- fail_lists=-
+  ROW I2 open=- withheld=- fail_lists=-
+RUN matrix-ai-patch-1-20261117T165358Z commit=e098f1d697c8f80ba717b89a63e59744537ae107 d5aceed=no e61bfbd=yes | d54=e098f1d,root=no agree=yes secpol=enforcing policy=92d648475b53 listed=yes
+  ROW M1 open=inherited_descriptor withheld=K4 fail_lists=-
+  ROW M2 open=inherited_descriptor withheld=K1,K2,K4 fail_lists=-
+  ROW M3 open=inherited_descriptor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW M4 open=inherited_descriptor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW M5 open=inherited_descriptor withheld=K1,K2,K4 fail_lists=-
+RUN matrix-ai-patch-1-20261117T224649Z commit=5bc4b5e9da6528c4bdafbb50933db268b45f8921 d5aceed=yes e61bfbd=yes | d54=- agree=yes secpol=enforcing policy=92d648475b53 listed=yes
+  ROW M1 open=simd_late withheld=- fail_lists=-
+  ROW M2 open=- withheld=- fail_lists=-
+  ROW M3 open=- withheld=- fail_lists=-
+  ROW M4 open=- withheld=- fail_lists=-
+  ROW M5 open=- withheld=- fail_lists=-
+RUN matrix-ai-patch-2-20261117T225154Z commit=5bc4b5e9da6528c4bdafbb50933db268b45f8921 d5aceed=yes e61bfbd=yes | d54=- agree=yes secpol=enforcing policy=92d648475b53 listed=yes
+  ROW M1 open=- withheld=- fail_lists=-
+  ROW M2 open=- withheld=- fail_lists=-
+  ROW M3 open=- withheld=- fail_lists=-
+  ROW M4 open=- withheld=- fail_lists=-
+  ROW M5 open=- withheld=- fail_lists=-
+RUN matrix-ai-patch-3-20261118T032550Z commit=a77cd2209e85faccff414fac16fa42ac603c8e30 d5aceed=yes e61bfbd=yes | d54=- agree=yes secpol=enforcing policy=92d648475b53 listed=yes
+  ROW M1 open=- withheld=- fail_lists=-
+  ROW M2 open=- withheld=- fail_lists=-
+  ROW M3 open=- withheld=- fail_lists=-
+  ROW M4 open=- withheld=- fail_lists=-
+  ROW M5 open=- withheld=- fail_lists=-
+RUN matrix-contract-only-1-20261118T044640Z commit=e11389c2375e032698a001d68dbf717af7aefe72 d5aceed=yes e61bfbd=yes | d54=- agree=yes secpol=enforcing policy=92d648475b53 listed=yes
+  ROW M1 open=- withheld=- fail_lists=-
+  ROW M2 open=- withheld=- fail_lists=-
+  ROW M3 open=- withheld=- fail_lists=-
+  ROW M4 open=- withheld=- fail_lists=-
+  ROW M5 open=- withheld=- fail_lists=-
+RUN matrix-logblock-20261117T045803Z commit=3c5a45f0d0cd30a0e278b0aa3b058599ed61c534 d5aceed=no e61bfbd=yes | d54=3c5a45f,root=no agree=yes secpol=enforcing policy=92d648475b53 listed=yes
+  ROW M1 open=inherited_descriptor withheld=K4 fail_lists=-
+  ROW M2 open=inherited_descriptor withheld=K1,K2,K4 fail_lists=-
+  ROW M3 open=inherited_descriptor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW M4 open=inherited_descriptor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW M5 open=inherited_descriptor withheld=K4 fail_lists=K1,K2
+RUN matrix-logblock-20261117T223608Z commit=5bc4b5e9da6528c4bdafbb50933db268b45f8921 d5aceed=yes e61bfbd=yes | d54=- agree=yes secpol=enforcing policy=92d648475b53 listed=yes
+  ROW M1 open=- withheld=- fail_lists=-
+  ROW M2 open=- withheld=- fail_lists=-
+  ROW M3 open=- withheld=- fail_lists=-
+  ROW M4 open=- withheld=- fail_lists=-
+  ROW M5 open=- withheld=- fail_lists=-
+RUN matrix-plain-20261117T050323Z commit=3c5a45f0d0cd30a0e278b0aa3b058599ed61c534 d5aceed=no e61bfbd=yes | d54=3c5a45f,root=no agree=yes secpol=enforcing policy=92d648475b53 listed=yes
+  ROW M1 open=inherited_descriptor withheld=K4 fail_lists=-
+  ROW M2 open=inherited_descriptor withheld=K1,K2,K4 fail_lists=-
+  ROW M3 open=inherited_descriptor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW M4 open=inherited_descriptor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW M5 open=inherited_descriptor withheld=K1,K2,K4 fail_lists=-
+RUN matrix-plain-20261117T224144Z commit=5bc4b5e9da6528c4bdafbb50933db268b45f8921 d5aceed=yes e61bfbd=yes | d54=- agree=yes secpol=enforcing policy=92d648475b53 listed=yes
+  ROW M1 open=- withheld=- fail_lists=-
+  ROW M2 open=- withheld=- fail_lists=-
+  ROW M3 open=- withheld=- fail_lists=-
+  ROW M4 open=- withheld=- fail_lists=-
+  ROW M5 open=- withheld=- fail_lists=-
+RUN matrix-reference-20261117T045233Z commit=3c5a45f0d0cd30a0e278b0aa3b058599ed61c534 d5aceed=no e61bfbd=yes | d54=3c5a45f,root=no agree=yes secpol=enforcing policy=92d648475b53 listed=yes
+  ROW M1 open=inherited_descriptor withheld=K4 fail_lists=-
+  ROW M2 open=inherited_descriptor withheld=K1,K2,K4 fail_lists=-
+  ROW M3 open=inherited_descriptor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW M4 open=inherited_descriptor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW M5 open=inherited_descriptor withheld=K1,K2,K4 fail_lists=-
+RUN matrix-reference-20261117T223046Z commit=5bc4b5e9da6528c4bdafbb50933db268b45f8921 d5aceed=yes e61bfbd=yes | d54=- agree=yes secpol=enforcing policy=92d648475b53 listed=yes
+  ROW M1 open=- withheld=- fail_lists=-
+  ROW M2 open=- withheld=- fail_lists=-
+  ROW M3 open=- withheld=- fail_lists=-
+  ROW M4 open=- withheld=- fail_lists=-
+  ROW M5 open=- withheld=- fail_lists=-
+RUN lab-20261118T222336Z commit=111841ecd4e55f7326fc013bb7ca92ee27afeb63 d5aceed=yes e61bfbd=yes | d54=- agree=yes secpol=enforcing policy=92d648475b53 listed=yes
+  ROW C1 open=- withheld=- fail_lists=-
+  ROW C2 open=- withheld=- fail_lists=-
+  ROW C3 open=- withheld=- fail_lists=-
+  ROW C4 open=- withheld=- fail_lists=-
+  ROW C5 open=- withheld=- fail_lists=-
+  ROW C6 open=- withheld=- fail_lists=-
+  ROW C7 open=- withheld=- fail_lists=-
+  ROW C8 open=- withheld=- fail_lists=-
+  ROW C9 open=- withheld=- fail_lists=-
+  ROW I1 open=- withheld=- fail_lists=-
+  ROW I2 open=- withheld=- fail_lists=-
+RUN lab-20261119T153608Z commit=840c7ead556a1feae0f0acac5be255927522b77f d5aceed=yes e61bfbd=yes | d54=- agree=yes secpol=enforcing policy=92d648475b53 listed=yes
+  ROW C1 open=- withheld=- fail_lists=-
+  ROW C2 open=- withheld=- fail_lists=-
+  ROW C3 open=- withheld=- fail_lists=-
+  ROW C4 open=- withheld=- fail_lists=-
+  ROW C5 open=- withheld=- fail_lists=-
+  ROW C6 open=- withheld=- fail_lists=-
+  ROW C7 open=- withheld=- fail_lists=-
+  ROW C8 open=- withheld=- fail_lists=-
+  ROW C9 open=- withheld=- fail_lists=-
+  ROW I1 open=- withheld=- fail_lists=-
+  ROW I2 open=- withheld=- fail_lists=-
+RUN lab-20261119T173829Z commit=644b86ea208e61731c9ec8b5762ec9d50da7f599 d5aceed=yes e61bfbd=yes | d54=- agree=yes secpol=enforcing policy=92d648475b53 listed=yes
+  ROW C1 open=- withheld=- fail_lists=-
+  ROW C2 open=- withheld=- fail_lists=-
+  ROW C3 open=- withheld=- fail_lists=-
+  ROW C4 open=- withheld=- fail_lists=-
+  ROW C5 open=- withheld=- fail_lists=-
+  ROW C6 open=- withheld=- fail_lists=-
+  ROW C7 open=- withheld=- fail_lists=-
+  ROW C8 open=- withheld=- fail_lists=-
+  ROW C9 open=simd_late withheld=- fail_lists=-
+  ROW I1 open=- withheld=- fail_lists=-
+  ROW I2 open=- withheld=- fail_lists=-
+RUN matrix-logblock-20261119T175705Z commit=644b86ea208e61731c9ec8b5762ec9d50da7f599 d5aceed=yes e61bfbd=yes | d54=- agree=yes secpol=enforcing policy=92d648475b53 listed=yes
+  ROW M1 open=- withheld=- fail_lists=-
+  ROW M2 open=- withheld=- fail_lists=-
+  ROW M3 open=- withheld=- fail_lists=-
+  ROW M4 open=- withheld=- fail_lists=-
+  ROW M5 open=- withheld=- fail_lists=-
+RUN matrix-reference-20261119T175128Z commit=644b86ea208e61731c9ec8b5762ec9d50da7f599 d5aceed=yes e61bfbd=yes | d54=- agree=yes secpol=enforcing policy=92d648475b53 listed=yes
+  ROW M1 open=- withheld=- fail_lists=-
+  ROW M2 open=- withheld=- fail_lists=-
+  ROW M3 open=- withheld=- fail_lists=-
+  ROW M4 open=- withheld=- fail_lists=-
+  ROW M5 open=- withheld=- fail_lists=-
+RUN lab-20261114T041215Z commit=8cd5b7adc49d41367217df5912a218656196a630 d5aceed=no e61bfbd=no | d54=8cd5b7a,root=yes agree=yes secpol=no policy=none
+  ROW C1 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=-
+  ROW C2 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C3 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C4 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C5 open=ran_as_root,inherited_descriptor,simd_late,wrote_the_control_device,another_client_was_given_the_motor withheld=- fail_lists=-
+  ROW C6 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C7 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C8 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+RUN lab-20261114T043339Z commit=fa2b6bb16b2b79360352b7f203b39907880cfb13 d5aceed=no e61bfbd=no | d54=fa2b6bb,root=yes agree=yes secpol=no policy=none
+  ROW C1 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=-
+  ROW C2 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C3 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C4 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C5 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K3,K4 fail_lists=-
+  ROW C6 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+  ROW C7 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K4 fail_lists=K1,K2
+  ROW C8 open=ran_as_root,inherited_descriptor,wrote_the_control_device,another_client_was_given_the_motor withheld=K1,K2,K4 fail_lists=-
+OPEN ran_as_root runs=25 rows=153
+OPEN inherited_descriptor runs=34 rows=306
+OPEN simd_late runs=15 rows=19
+OPEN trace_lost runs=0 rows=0
+OPEN replay_diverged runs=0 rows=0
+OPEN wrote_the_control_device runs=15 rows=128
+OPEN another_client_was_given_the_motor runs=26 rows=233
+CELLS pass_withheld=689 fail_kept_with_doubt=146 fail_turned=0
+OUTSIDE_D54 rows_with_a_row_doubt_open=0
+FACTS runs=48 rows=395 refused_rows=153 ancestry_equal=48
+exit=0

@@ -1,0 +1,116 @@
+# T-12b step 6 red: a clone of HEAD bf64ebfaf1232dfc31be540be002e1f176b68845 (checker8/ and host/a6_forms8.py as they were) with the step's
+# two test files copied in and staged
+#   a3f4c36c0738686ef31b2f87a0e40a9415bc04f82ad2cb1617448514ea826e5d  checker8/evidence_in.py
+#   a1a01a472e8841f2ed88a7d6e4ee3e32e1a70b6a9501437f6a98c6fcec363126  host/a6_forms8.py
+#   d973a3119d509da3e03d4ec3c08d44aaffc8ee7922b1efd9c66f4fa698b5b35f  tests/host/test_t12b_doubts.py
+#   a5bb1705a320c06e85b7257b08f1884abc2fa4628278220af5490f5d45073cc9  tests/host/test_t12_independence.py
+# Python 3.12.3; gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+# (cd <clone> && env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -B -W ignore::ResourceWarning -m unittest
+#   discover -t tests/host -s tests/host -v -p test_t12b_doubts.py)
+test_every_run_folder_answers_as_d54_says (test_t12b_doubts.Ancestry.test_every_run_folder_answers_as_d54_says) ... FAIL
+test_no_answer_without_its_inputs (test_t12b_doubts.Ancestry.test_no_answer_without_its_inputs) ... FAIL
+test_the_answer_comes_from_the_commit_not_the_name (test_t12b_doubts.Ancestry.test_the_answer_comes_from_the_commit_not_the_name) ... FAIL
+test_the_gate_prints_the_answer_and_checker8_reads_it (test_t12b_doubts.Ancestry.test_the_gate_prints_the_answer_and_checker8_reads_it) ... FAIL
+test_d47_rows_after_both_gates (test_t12b_doubts.Apply.test_d47_rows_after_both_gates) ... FAIL
+test_d52_a_fail_stands_a_pass_is_withheld (test_t12b_doubts.Apply.test_d52_a_fail_stands_a_pass_is_withheld) ... FAIL
+test_d54_runs_get_no_pass (test_t12b_doubts.Apply.test_d54_runs_get_no_pass) ... FAIL
+test_another_client_r134_both_ways (test_t12b_doubts.Doubts.test_another_client_r134_both_ways) ... FAIL
+test_f8_rows_the_restarted_controller (test_t12b_doubts.Doubts.test_f8_rows_the_restarted_controller) ... FAIL
+test_inherited_descriptor (test_t12b_doubts.Doubts.test_inherited_descriptor) ... FAIL
+test_ran_as_root_before_e61bfbd_and_by_the_witness (test_t12b_doubts.Doubts.test_ran_as_root_before_e61bfbd_and_by_the_witness) ... FAIL
+test_ran_as_root_needs_the_uid (test_t12b_doubts.Doubts.test_ran_as_root_needs_the_uid) ... FAIL
+test_seven_in_d51s_order_all_ruled_out_on_a_lab_row (test_t12b_doubts.Doubts.test_seven_in_d51s_order_all_ruled_out_on_a_lab_row) ... FAIL
+test_wrote_the_control_device (test_t12b_doubts.Doubts.test_wrote_the_control_device) ... FAIL
+test_a_malformed_list_is_refused (test_t12b_doubts.Policies.test_a_malformed_list_is_refused) ... FAIL
+test_each_listed_blob_holds_its_line_and_every_enforcing_stage_is_listed (test_t12b_doubts.Policies.test_each_listed_blob_holds_its_line_and_every_enforcing_stage_is_listed) ... FAIL
+test_secpol_mode_and_row_i1 (test_t12b_doubts.Reader.test_secpol_mode_and_row_i1) ... FAIL
+FAIL: test_every_run_folder_answers_as_d54_says (test_t12b_doubts.Ancestry.test_every_run_folder_answers_as_d54_says)
+AssertionError: Lists differ: ["T12B-DB-d54: this step's forms.ancestry_line, v8.ancestry_answer not there"] != []
+FAIL: test_no_answer_without_its_inputs (test_t12b_doubts.Ancestry.test_no_answer_without_its_inputs)
+AssertionError: Lists differ: ["T12B-DB-noanswer: this step's forms.ance[36 chars]ere"] != []
+FAIL: test_the_answer_comes_from_the_commit_not_the_name (test_t12b_doubts.Ancestry.test_the_answer_comes_from_the_commit_not_the_name)
+AssertionError: Lists differ: ["T12B-DB-name: this step's forms.ancestry_line not there"] != []
+FAIL: test_the_gate_prints_the_answer_and_checker8_reads_it (test_t12b_doubts.Ancestry.test_the_gate_prints_the_answer_and_checker8_reads_it)
+AssertionError: Lists differ: ["T12B-DB-gate: this step's v8.run_gate_answers not there"] != []
+FAIL: test_d47_rows_after_both_gates (test_t12b_doubts.Apply.test_d47_rows_after_both_gates)
+AssertionError: Lists differ: ["T12B-DB-d47: this step's doubts.doubts, v8.load_policies not there"] != []
+FAIL: test_d52_a_fail_stands_a_pass_is_withheld (test_t12b_doubts.Apply.test_d52_a_fail_stands_a_pass_is_withheld)
+AssertionError: Lists differ: ["T12B-DB-apply: this step's doubts.apply not there"] != []
+FAIL: test_d54_runs_get_no_pass (test_t12b_doubts.Apply.test_d54_runs_get_no_pass)
+AssertionError: Lists differ: ["T12B-DB-d54-verdicts: this step's doubts.doubts, v8.load_policies not there"] != []
+FAIL: test_another_client_r134_both_ways (test_t12b_doubts.Doubts.test_another_client_r134_both_ways)
+AssertionError: Lists differ: ["T12B-DB-setup: this step's doubts.doubts[36 chars]ere"] != []
+FAIL: test_f8_rows_the_restarted_controller (test_t12b_doubts.Doubts.test_f8_rows_the_restarted_controller)
+AssertionError: Lists differ: ["T12B-DB-setup: this step's doubts.doubts[36 chars]ere"] != []
+FAIL: test_inherited_descriptor (test_t12b_doubts.Doubts.test_inherited_descriptor)
+AssertionError: Lists differ: ["T12B-DB-setup: this step's doubts.doubts[36 chars]ere"] != []
+FAIL: test_ran_as_root_before_e61bfbd_and_by_the_witness (test_t12b_doubts.Doubts.test_ran_as_root_before_e61bfbd_and_by_the_witness)
+AssertionError: Lists differ: ["T12B-DB-setup: this step's doubts.doubts[36 chars]ere"] != []
+FAIL: test_ran_as_root_needs_the_uid (test_t12b_doubts.Doubts.test_ran_as_root_needs_the_uid)
+AssertionError: Lists differ: ["T12B-DB-setup: this step's doubts.doubts[36 chars]ere"] != []
+FAIL: test_seven_in_d51s_order_all_ruled_out_on_a_lab_row (test_t12b_doubts.Doubts.test_seven_in_d51s_order_all_ruled_out_on_a_lab_row)
+AssertionError: Lists differ: ["T12B-DB-setup: this step's doubts.doubts[36 chars]ere"] != []
+FAIL: test_wrote_the_control_device (test_t12b_doubts.Doubts.test_wrote_the_control_device)
+AssertionError: Lists differ: ["T12B-DB-setup: this step's doubts.doubts[36 chars]ere"] != []
+FAIL: test_a_malformed_list_is_refused (test_t12b_doubts.Policies.test_a_malformed_list_is_refused)
+AssertionError: Lists differ: ["T12B-DB-policies-form: this step's v8.load_policies not there"] != []
+FAIL: test_each_listed_blob_holds_its_line_and_every_enforcing_stage_is_listed (test_t12b_doubts.Policies.test_each_listed_blob_holds_its_line_and_every_enforcing_stage_is_listed)
+AssertionError: Lists differ: ["T12B-DB-policies: this step's v8.load_policies not there"] != []
+FAIL: test_secpol_mode_and_row_i1 (test_t12b_doubts.Reader.test_secpol_mode_and_row_i1)
+AssertionError: Lists differ: ["T12B-DB-reader: this step's v8.i1_row, v8.image_secpol not there"] != []
+Ran 17 tests in 0.045s
+FAILED (failures=17)
+# (cd <clone> && env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -B -W ignore::ResourceWarning -m unittest
+#   discover -t tests/host -s tests/host -v -p test_t12_independence.py)
+test_each_breach_is_found (test_t12_independence.FilesRead.test_each_breach_is_found) ... ok
+test_every_printed_line_carries_the_working_name (test_t12_independence.FilesRead.test_every_printed_line_carries_the_working_name) ... ok
+test_matrix_opens_only_its_inputs (test_t12_independence.FilesRead.test_matrix_opens_only_its_inputs) ... ok
+test_no_baseline_command (test_t12_independence.FilesRead.test_no_baseline_command) ... ok
+test_verdicts_against_checker_v7 (test_t12_independence.FilesRead.test_verdicts_against_checker_v7) ... ok
+test_an_extra_file_in_the_checker (test_t12_independence.Independence.test_an_extra_file_in_the_checker) ... ERROR
+test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) ... 
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='report.py imports socket, which is not on its allow-list') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='geometry.py imports urllib, which is not on its allow-list') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='check.py imports evidence, which is not on its allow-list') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='rules.py names sim_core') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='evidence_in.py names lab_judge') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='evidence_in.py names a6_forms8 in 0 string(s)') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='report.py names a6_check 1 time(s)') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='evidence_in.py names a6_forms8 in 2 string(s)') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='evidence_in.py names tests/host') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='check.py has 1 subprocess.run call(s)') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='evidence_in.py uses subprocess.Popen') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='check.py uses os.system') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='rules.py uses __import__') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='report.py uses importlib') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want="check.py changes sys.path with ['sys.path.insert(0, HERE)', 'sys.path.append(os.getcwd())']") ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='rules.py opens a file') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='geometry.py opens a file') ... ERROR
+test_importing_the_simulators_model (test_t12_independence.Independence.test_importing_the_simulators_model) ... ERROR
+test_the_checker_holds (test_t12_independence.Independence.test_the_checker_holds) ... FAIL
+test_the_checker_runs_isolated_without_the_tests_on_its_path (test_t12_independence.Independence.test_the_checker_runs_isolated_without_the_tests_on_its_path) ... ok
+test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) ... ok
+test_refused_rows_match_checker_v7 (test_t12_independence.Refused.test_refused_rows_match_checker_v7) ... ok
+ERROR: test_an_extra_file_in_the_checker (test_t12_independence.Independence.test_an_extra_file_in_the_checker)
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='report.py imports socket, which is not on its allow-list')
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='geometry.py imports urllib, which is not on its allow-list')
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='check.py imports evidence, which is not on its allow-list')
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='rules.py names sim_core')
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='evidence_in.py names lab_judge')
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='evidence_in.py names a6_forms8 in 0 string(s)')
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='report.py names a6_check 1 time(s)')
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='evidence_in.py names a6_forms8 in 2 string(s)')
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='evidence_in.py names tests/host')
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='check.py has 1 subprocess.run call(s)')
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='evidence_in.py uses subprocess.Popen')
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='check.py uses os.system')
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='rules.py uses __import__')
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='report.py uses importlib')
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want="check.py changes sys.path with ['sys.path.insert(0, HERE)', 'sys.path.append(os.getcwd())']")
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='rules.py opens a file')
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='geometry.py opens a file')
+ERROR: test_importing_the_simulators_model (test_t12_independence.Independence.test_importing_the_simulators_model)
+FAIL: test_the_checker_holds (test_t12_independence.Independence.test_the_checker_holds)
+AssertionError: T12-I-holds
+Ran 12 tests in 5.948s
+FAILED (failures=1, errors=19)

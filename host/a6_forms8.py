@@ -7,6 +7,7 @@ host/a6_check.py is unchanged beside this file (the baseline guards it and check
 what the T-07, 2D and allowance forms change in its rules 8 and 10, and runs a6 with them:
 
     python3 -I host/a6_forms8.py RUNS_DIR [--only RUN] ...     (host/a6_check.py's arguments and output)
+    python3 -I host/a6_forms8.py RUNS_DIR [--only RUN] ... --ancestry   (and each run's ancestry line, T-12b step 6)
 
 That is a private copy of host/a6_check.py (its own globals; an import of host/a6_check.py elsewhere is not touched)
 whose `evidence` is host/evidence8.py and whose sim_section_problems, format_problems, stall_summary_problems and
@@ -70,6 +71,39 @@ def load_a6(name):
 
 
 A6 = load_a6("a6_check_v8pre_own")   # host/a6_check.py's own functions; nothing changes this copy
+
+# T-12b plan step 6 (R394 item 8, Q-D1 (a); docs/spec-v1.md D5.1 and D5.4): the doubts' ancestry question, asked here
+# with read-only git and answered in the gate's output; checker8/ reads the answer and runs no git. With --ancestry
+# the gate adds, after each run's rule 9 lines, `ancestry: run=<run> commit=<the manifest's git_commit> d5aceed=yes|no
+# e61bfbd=yes|no` (yes: the commit is that commit or descends from it), or `ancestry: run=<run> no answer (<why>)`.
+# Without --ancestry the output is a6's, unchanged.
+D5ACEED = "d5aceed405325655c1f96bab28acf377f8ed125f"   # T-04b R141: the runner refuses to spawn on a descriptor leak
+E61BFBD = "e61bfbdae11511cc7102c6d5f1696726c4ef75cc"   # T-03b: the controller runs as uid 1000, not 0
+ANCESTRY = False
+
+
+def descends(commit, ancestor):
+    """"yes" when `ancestor` is `commit` or one of its ancestors, "no" when not, None when git cannot tell."""
+    r = subprocess.run(["git", "--no-replace-objects", "-C", A6.REPO, "merge-base", "--is-ancestor", ancestor, commit],
+                       capture_output=True, env=A6.src_stamp.git_run_env(), timeout=120)
+    return {0: "yes", 1: "no"}.get(r.returncode)
+
+
+def ancestry_line(run_name, man_text):
+    """The gate's ancestry line for one run, from its manifest's one git_commit line (never from the run's name)."""
+    names = A6.src_stamp.git_env_names(os.environ)
+    if names:
+        return "ancestry: run=%s no answer (GIT_* variables are set: %s)" % (run_name, " ".join(names))
+    commits = re.findall(r"(?m)^git_commit=([0-9a-f]{40})\r?$", man_text)
+    if len(commits) != 1:
+        return "ancestry: run=%s no answer (the manifest has %d git_commit lines)" % (run_name, len(commits))
+    try:
+        answer = [descends(commits[0], c) for c in (D5ACEED, E61BFBD)]
+    except (OSError, subprocess.SubprocessError) as e:
+        return "ancestry: run=%s no answer (git could not be run: %s)" % (run_name, type(e).__name__)
+    if None in answer:
+        return "ancestry: run=%s no answer (git cannot place commit %s)" % (run_name, commits[0])
+    return "ancestry: run=%s commit=%s d5aceed=%s e61bfbd=%s" % (run_name, commits[0], answer[0], answer[1])
 
 
 def tokens_kv(line):
@@ -319,6 +353,8 @@ def replay_problems(run_name, sections, man_text, table=None, info=None):
             lines_info.append(A6.RULE9_INFO.pop(run_name))
     if new:
         p += replay_new(run_name, new, sections, man_text, table, lines_info)
+    if ANCESTRY:
+        lines_info.append(ancestry_line(run_name, man_text))
     if info is not None and lines_info:
         info[run_name] = "\n  ".join(lines_info)
     return p
@@ -401,7 +437,9 @@ def gate(name="a6_check_v8pre_gate"):
 
 
 def main(argv):
-    return gate().main(argv)
+    global ANCESTRY
+    ANCESTRY = "--ancestry" in argv
+    return gate().main([a for a in argv if a != "--ancestry"])
 
 
 if __name__ == "__main__":

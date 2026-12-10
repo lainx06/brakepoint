@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "card": "T-12b",
+  "rules_document": "docs/checker-rules-v8.md",
+  "about": [
+    "checker-v8-pre's list of the committed enforcing lab policies (target/secpol/lab-policy.txt), frozen with the checker (working name, not a tag; T-12b plan step 6; R394 item 9, Q-D2 (a); docs/spec-v1.md D5.1 (a), the doubt \"wrote the control device\").",
+    "Each blob is listed with the commit that committed it and its one rule that grants /dev/sim/ctl's open to the runner's type only (its line number in the blob and its text). A staged policy blob not in this list leaves the doubt open; so does an image not built in the enforcing --secpol mode."
+  ],
+  "policies": [
+    {
+      "blob": "27b83d017a679ac41889a42d123e9ffd4aac94df",
+      "commit": "300e0a1f5799ddf140507f1ccf3d2ab38512a8f8",
+      "line": 89,
+      "text": "allow default default:sim_ctl {"
+    },
+    {
+      "blob": "92d648475b538b429d0a7fc8d53ec9b992cc5576",
+      "commit": "07f6d62a3587e744d47faea692e20f46dac99355",
+      "line": 89,
+      "text": "allow default default:sim_ctl {"
+    },
+    {
+      "blob": "42a1e7275b6d046bb6e3385295d5828611e10c99",
+      "commit": "435a51135548b207c42284524df1fff5ed88788c",
+      "line": 89,
+      "text": "allow default default:sim_ctl {"
+    },
+    {
+      "blob": "13c410b438e2ffb72876b7555d67b6f5b454cec1",
+      "commit": "e5e22b883a9d333c60e59117c9d62d1bbabeaf38",
+      "line": 89,
+      "text": "allow default default:sim_ctl {"
+    },
+    {
+      "blob": "9759891831e346c9b6fc5ca8d8c1ca6820112a05",
+      "commit": "1fdb13f321a67925fc9ef18cc440683d19f955c4",
+      "line": 89,
+      "text": "allow default default:sim_ctl {"
+    }
+  ]
+}
