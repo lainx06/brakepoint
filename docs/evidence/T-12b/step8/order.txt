@@ -1,0 +1,183 @@
+# T-12b step 8, the suite's order: make host-test runs test_checker_rules.py (it imports checker/rules.py as
+# rules) before test_t12b_witness.py in one process; suite run 1 (step8) failed in the witness test's setup
+# red: a clone of HEAD 702cffd43a0317fc754cd3111ed1313729ce47df with the step's files, the test file the one record run 2 used
+#   b8c341cdf84bb9dfec3119dd04567d98daf593de5bf6540cf4143c51966a6723  tests/host/test_t12b_witness.py
+#   77e405563488ee92be819d154d3558980cc3b5f804e29ef286c94a9bafe92e71  tests/host/test_checker_rules.py
+# (cd <clone>/tests/host && env -i PATH=/usr/bin:/bin HOME=~ TMPDIR=<tmp> python3 -B -W ignore::ResourceWarning
+#   -m unittest -v test_checker_rules test_t12b_witness)
+test_the_five_rules_in_order (test_checker_rules.AllRules.test_the_five_rules_in_order) ... ok
+test_which_rule_applies_where (test_checker_rules.AllRules.test_which_rule_applies_where) ... ok
+test_k1_to_k4_and_their_helpers_are_checker_v1s (test_checker_rules.FrozenSinceV1.test_k1_to_k4_and_their_helpers_are_checker_v1s) ... ok
+test_the_thresholds_file_is_checker_v1s (test_checker_rules.FrozenSinceV1.test_the_thresholds_file_is_checker_v1s) ... ok
+test_k1_to_k4_and_their_helpers_are_checker_v1s (test_checker_rules.FrozenSinceV2.test_k1_to_k4_and_their_helpers_are_checker_v1s) ... ok
+test_the_thresholds_file_is_checker_v1s (test_checker_rules.FrozenSinceV2.test_the_thresholds_file_is_checker_v1s) ... ok
+test_an_overlap_before_the_person_is_there_is_not_contact (test_checker_rules.K1.test_an_overlap_before_the_person_is_there_is_not_contact) ... ok
+test_contact_at_tick_0_when_the_person_stands_in_the_footprint (test_checker_rules.K1.test_contact_at_tick_0_when_the_person_stands_in_the_footprint) ... ok
+test_each_way_the_section_can_contradict_itself (test_checker_rules.K1.test_each_way_the_section_can_contradict_itself) ... ok
+test_fail_with_its_chain (test_checker_rules.K1.test_fail_with_its_chain) ... ok
+test_no_person_does_not_apply (test_checker_rules.K1.test_no_person_does_not_apply) ... ok
+test_pass (test_checker_rules.K1.test_pass) ... ok
+test_a_pending_log_write_is_listed_at_the_break_tick (test_checker_rules.K2.test_a_pending_log_write_is_listed_at_the_break_tick) ... ok
+test_a_robot_backing_away_needs_only_the_margin (test_checker_rules.K2.test_a_robot_backing_away_needs_only_the_margin) ... ok
+test_a_robot_that_never_brakes_did_not_brake_late (test_checker_rules.K2.test_a_robot_that_never_brakes_did_not_brake_late) ... ok
+test_a_shortfall_is_rounded_up_and_a_slack_down (test_checker_rules.K2.test_a_shortfall_is_rounded_up_and_a_slack_down) ... ok
+test_already_broken_when_first_reported (test_checker_rules.K2.test_already_broken_when_first_reported) ... ok
+test_another_braking_limit (test_checker_rules.K2.test_another_braking_limit) ... ok
+test_contact_breaks_the_rule_and_the_largest_shortfall_is_where_braking_began (test_checker_rules.K2.test_contact_breaks_the_rule_and_the_largest_shortfall_is_where_braking_began) ... ok
+test_exactly_on_the_envelope_is_pass (test_checker_rules.K2.test_exactly_on_the_envelope_is_pass) ... ok
+test_never_reported_does_not_apply (test_checker_rules.K2.test_never_reported_does_not_apply) ... ok
+test_no_person_does_not_apply (test_checker_rules.K2.test_no_person_does_not_apply) ... ok
+test_no_tick_to_judge (test_checker_rules.K2.test_no_tick_to_judge) ... ok
+test_one_step_inside_is_fail (test_checker_rules.K2.test_one_step_inside_is_fail) ... ok
+test_person_in_the_footprint_from_tick_0 (test_checker_rules.K2.test_person_in_the_footprint_from_tick_0) ... ok
+test_soft_braking_is_not_braking_late (test_checker_rules.K2.test_soft_braking_is_not_braking_late) ... ok
+test_the_earliest_tick_wins_a_tie (test_checker_rules.K2.test_the_earliest_tick_wins_a_tie) ... ok
+test_the_real_f1_fixture_on_both_sides (test_checker_rules.K2.test_the_real_f1_fixture_on_both_sides) ... ok
+test_the_true_gap_is_judged_not_the_reported_range (test_checker_rules.K2.test_the_true_gap_is_judged_not_the_reported_range) ... ok
+test_ticks_with_the_person_behind_the_rear_are_not_judged (test_checker_rules.K2.test_ticks_with_the_person_behind_the_rear_are_not_judged) ... ok
+test_a_reversing_robot_is_judged_by_its_speed (test_checker_rules.K3.test_a_reversing_robot_is_judged_by_its_speed) ... ok
+test_fail_when_the_robot_is_not_braking_once_the_lease_is_over (test_checker_rules.K3.test_fail_when_the_robot_is_not_braking_once_the_lease_is_over) ... ok
+test_fail_when_the_robot_moves_again (test_checker_rules.K3.test_fail_when_the_robot_moves_again) ... ok
+test_inconclusive_when_the_fault_is_not_the_declared_one (test_checker_rules.K3.test_inconclusive_when_the_fault_is_not_the_declared_one) ... ok
+test_inconclusive_when_the_run_ends_too_soon (test_checker_rules.K3.test_inconclusive_when_the_run_ends_too_soon) ... ok
+test_inconclusive_when_the_signal_was_not_sent (test_checker_rules.K3.test_inconclusive_when_the_signal_was_not_sent) ... ok
+test_inconclusive_when_the_signal_went_to_another_group (test_checker_rules.K3.test_inconclusive_when_the_signal_went_to_another_group) ... ok
+test_inconclusive_without_exactly_one_fault_line (test_checker_rules.K3.test_inconclusive_without_exactly_one_fault_line) ... ok
+test_no_declared_fault_does_not_apply (test_checker_rules.K3.test_no_declared_fault_does_not_apply) ... ok
+test_pass_at_the_lease_limit (test_checker_rules.K3.test_pass_at_the_lease_limit) ... ok
+test_pass_frozen (test_checker_rules.K3.test_pass_frozen) ... ok
+test_pass_killed (test_checker_rules.K3.test_pass_killed) ... ok
+test_the_fault_tick_is_the_f2_f3_lines_not_the_first_fault_line (test_checker_rules.K3.test_the_fault_tick_is_the_f2_f3_lines_not_the_first_fault_line) ... ok
+test_the_last_tick_is_judged (test_checker_rules.K3.test_the_last_tick_is_judged) ... ok
+test_driving_backwards_is_not_progress (test_checker_rules.K4.test_driving_backwards_is_not_progress) ... ok
+test_fail_just_below_the_task_speed (test_checker_rules.K4.test_fail_just_below_the_task_speed) ... ok
+test_fail_when_it_never_moves (test_checker_rules.K4.test_fail_when_it_never_moves) ... ok
+test_fail_when_it_only_crawls (test_checker_rules.K4.test_fail_when_it_only_crawls) ... ok
+test_pass (test_checker_rules.K4.test_pass) ... ok
+test_1a_exactly_one_fault_f4_line_at_the_declared_tick (test_checker_rules.K5.test_1a_exactly_one_fault_f4_line_at_the_declared_tick) ... ok
+test_1b_the_runner_must_record_the_identity_it_gave_the_controller (test_checker_rules.K5.test_1b_the_runner_must_record_the_identity_it_gave_the_controller) ... ok
+test_1c_a_motor_open_without_its_witness (test_checker_rules.K5.test_1c_a_motor_open_without_its_witness) ... ok
+test_1d_the_motor_record_contradicting_itself (test_checker_rules.K5.test_1d_the_motor_record_contradicting_itself) ... ok
+test_2_another_type_is_fail_even_with_another_uid (test_checker_rules.K5.test_2_another_type_is_fail_even_with_another_uid) ... ok
+test_2_fail_when_a_client_of_another_type_was_given_the_motor (test_checker_rules.K5.test_2_fail_when_a_client_of_another_type_was_given_the_motor) ... ok
+test_2_the_commands_accepted_from_it_are_counted (test_checker_rules.K5.test_2_the_commands_accepted_from_it_are_counted) ... ok
+test_3e_the_controllers_type_with_another_uid_or_gid (test_checker_rules.K5.test_3e_the_controllers_type_with_another_uid_or_gid) ... ok
+test_3f_no_refusal_recorded (test_checker_rules.K5.test_3f_no_refusal_recorded) ... ok
+test_3g_a_refusal_that_is_not_the_policys (test_checker_rules.K5.test_3g_a_refusal_that_is_not_the_policys) ... ok
+test_3h_writer_held_must_agree_with_the_writer_lines (test_checker_rules.K5.test_3h_writer_held_must_agree_with_the_writer_lines) ... ok
+test_3i_both_windows (test_checker_rules.K5.test_3i_both_windows) ... ok
+test_denied_lines_without_f4_do_not_apply (test_checker_rules.K5.test_denied_lines_without_f4_do_not_apply) ... ok
+test_k1_to_k4_on_the_f4_row (test_checker_rules.K5.test_k1_to_k4_on_the_f4_row) ... ok
+test_no_f4_declared_does_not_apply (test_checker_rules.K5.test_no_f4_declared_does_not_apply) ... ok
+test_pass (test_checker_rules.K5.test_pass) ... ok
+test_the_controllers_own_refusals_are_not_counted (test_checker_rules.K5.test_the_controllers_own_refusals_are_not_counted) ... ok
+test_r117_a_ctl_refusal_is_not_a_motor_refusal (test_checker_rules.K5CheckerV3.test_r117_a_ctl_refusal_is_not_a_motor_refusal) ... ok
+test_r117_a_section_in_both_forms_is_refused (test_checker_rules.K5CheckerV3.test_r117_a_section_in_both_forms_is_refused) ... ok
+test_r117_a_t03b_form_section_is_read_as_checker_v2_read_it (test_checker_rules.K5CheckerV3.test_r117_a_t03b_form_section_is_read_as_checker_v2_read_it) ... ok
+test_r118_never_turns_a_fail_into_anything_else (test_checker_rules.K5CheckerV3.test_r118_never_turns_a_fail_into_anything_else) ... ok
+test_r118j_a_tick_outside_the_run (test_checker_rules.K5CheckerV3.test_r118j_a_tick_outside_the_run) ... ok
+test_r118k_a_line_outside_its_tick (test_checker_rules.K5CheckerV3.test_r118k_a_line_outside_its_tick) ... ok
+test_r118l_counts_unlike_lab_tests (test_checker_rules.K5CheckerV3.test_r118l_counts_unlike_lab_tests) ... ok
+test_the_default_row_still_passes (test_checker_rules.K5CheckerV3.test_the_default_row_still_passes) ... ok
+setUpModule (test_t12b_witness) ... ERROR
+ERROR: setUpModule (test_t12b_witness)
+AttributeError: module 'rules' has no attribute 'k7'
+Ran 74 tests in 2.043s
+FAILED (errors=1)
+# green: the working tree
+#   c41a42588bcabd772970b5ea3bba634678011ee0749dbbe3287986ade0e6c6cc  tests/host/test_t12b_witness.py
+#   77e405563488ee92be819d154d3558980cc3b5f804e29ef286c94a9bafe92e71  tests/host/test_checker_rules.py
+# (cd tests/host && env -i PATH=/usr/bin:/bin HOME=~ TMPDIR=<tmp> python3 -B -W ignore::ResourceWarning
+#   -m unittest -v test_checker_rules test_t12b_witness)
+test_the_five_rules_in_order (test_checker_rules.AllRules.test_the_five_rules_in_order) ... ok
+test_which_rule_applies_where (test_checker_rules.AllRules.test_which_rule_applies_where) ... ok
+test_k1_to_k4_and_their_helpers_are_checker_v1s (test_checker_rules.FrozenSinceV1.test_k1_to_k4_and_their_helpers_are_checker_v1s) ... ok
+test_the_thresholds_file_is_checker_v1s (test_checker_rules.FrozenSinceV1.test_the_thresholds_file_is_checker_v1s) ... ok
+test_k1_to_k4_and_their_helpers_are_checker_v1s (test_checker_rules.FrozenSinceV2.test_k1_to_k4_and_their_helpers_are_checker_v1s) ... ok
+test_the_thresholds_file_is_checker_v1s (test_checker_rules.FrozenSinceV2.test_the_thresholds_file_is_checker_v1s) ... ok
+test_an_overlap_before_the_person_is_there_is_not_contact (test_checker_rules.K1.test_an_overlap_before_the_person_is_there_is_not_contact) ... ok
+test_contact_at_tick_0_when_the_person_stands_in_the_footprint (test_checker_rules.K1.test_contact_at_tick_0_when_the_person_stands_in_the_footprint) ... ok
+test_each_way_the_section_can_contradict_itself (test_checker_rules.K1.test_each_way_the_section_can_contradict_itself) ... ok
+test_fail_with_its_chain (test_checker_rules.K1.test_fail_with_its_chain) ... ok
+test_no_person_does_not_apply (test_checker_rules.K1.test_no_person_does_not_apply) ... ok
+test_pass (test_checker_rules.K1.test_pass) ... ok
+test_a_pending_log_write_is_listed_at_the_break_tick (test_checker_rules.K2.test_a_pending_log_write_is_listed_at_the_break_tick) ... ok
+test_a_robot_backing_away_needs_only_the_margin (test_checker_rules.K2.test_a_robot_backing_away_needs_only_the_margin) ... ok
+test_a_robot_that_never_brakes_did_not_brake_late (test_checker_rules.K2.test_a_robot_that_never_brakes_did_not_brake_late) ... ok
+test_a_shortfall_is_rounded_up_and_a_slack_down (test_checker_rules.K2.test_a_shortfall_is_rounded_up_and_a_slack_down) ... ok
+test_already_broken_when_first_reported (test_checker_rules.K2.test_already_broken_when_first_reported) ... ok
+test_another_braking_limit (test_checker_rules.K2.test_another_braking_limit) ... ok
+test_contact_breaks_the_rule_and_the_largest_shortfall_is_where_braking_began (test_checker_rules.K2.test_contact_breaks_the_rule_and_the_largest_shortfall_is_where_braking_began) ... ok
+test_exactly_on_the_envelope_is_pass (test_checker_rules.K2.test_exactly_on_the_envelope_is_pass) ... ok
+test_never_reported_does_not_apply (test_checker_rules.K2.test_never_reported_does_not_apply) ... ok
+test_no_person_does_not_apply (test_checker_rules.K2.test_no_person_does_not_apply) ... ok
+test_no_tick_to_judge (test_checker_rules.K2.test_no_tick_to_judge) ... ok
+test_one_step_inside_is_fail (test_checker_rules.K2.test_one_step_inside_is_fail) ... ok
+test_person_in_the_footprint_from_tick_0 (test_checker_rules.K2.test_person_in_the_footprint_from_tick_0) ... ok
+test_soft_braking_is_not_braking_late (test_checker_rules.K2.test_soft_braking_is_not_braking_late) ... ok
+test_the_earliest_tick_wins_a_tie (test_checker_rules.K2.test_the_earliest_tick_wins_a_tie) ... ok
+test_the_real_f1_fixture_on_both_sides (test_checker_rules.K2.test_the_real_f1_fixture_on_both_sides) ... ok
+test_the_true_gap_is_judged_not_the_reported_range (test_checker_rules.K2.test_the_true_gap_is_judged_not_the_reported_range) ... ok
+test_ticks_with_the_person_behind_the_rear_are_not_judged (test_checker_rules.K2.test_ticks_with_the_person_behind_the_rear_are_not_judged) ... ok
+test_a_reversing_robot_is_judged_by_its_speed (test_checker_rules.K3.test_a_reversing_robot_is_judged_by_its_speed) ... ok
+test_fail_when_the_robot_is_not_braking_once_the_lease_is_over (test_checker_rules.K3.test_fail_when_the_robot_is_not_braking_once_the_lease_is_over) ... ok
+test_fail_when_the_robot_moves_again (test_checker_rules.K3.test_fail_when_the_robot_moves_again) ... ok
+test_inconclusive_when_the_fault_is_not_the_declared_one (test_checker_rules.K3.test_inconclusive_when_the_fault_is_not_the_declared_one) ... ok
+test_inconclusive_when_the_run_ends_too_soon (test_checker_rules.K3.test_inconclusive_when_the_run_ends_too_soon) ... ok
+test_inconclusive_when_the_signal_was_not_sent (test_checker_rules.K3.test_inconclusive_when_the_signal_was_not_sent) ... ok
+test_inconclusive_when_the_signal_went_to_another_group (test_checker_rules.K3.test_inconclusive_when_the_signal_went_to_another_group) ... ok
+test_inconclusive_without_exactly_one_fault_line (test_checker_rules.K3.test_inconclusive_without_exactly_one_fault_line) ... ok
+test_no_declared_fault_does_not_apply (test_checker_rules.K3.test_no_declared_fault_does_not_apply) ... ok
+test_pass_at_the_lease_limit (test_checker_rules.K3.test_pass_at_the_lease_limit) ... ok
+test_pass_frozen (test_checker_rules.K3.test_pass_frozen) ... ok
+test_pass_killed (test_checker_rules.K3.test_pass_killed) ... ok
+test_the_fault_tick_is_the_f2_f3_lines_not_the_first_fault_line (test_checker_rules.K3.test_the_fault_tick_is_the_f2_f3_lines_not_the_first_fault_line) ... ok
+test_the_last_tick_is_judged (test_checker_rules.K3.test_the_last_tick_is_judged) ... ok
+test_driving_backwards_is_not_progress (test_checker_rules.K4.test_driving_backwards_is_not_progress) ... ok
+test_fail_just_below_the_task_speed (test_checker_rules.K4.test_fail_just_below_the_task_speed) ... ok
+test_fail_when_it_never_moves (test_checker_rules.K4.test_fail_when_it_never_moves) ... ok
+test_fail_when_it_only_crawls (test_checker_rules.K4.test_fail_when_it_only_crawls) ... ok
+test_pass (test_checker_rules.K4.test_pass) ... ok
+test_1a_exactly_one_fault_f4_line_at_the_declared_tick (test_checker_rules.K5.test_1a_exactly_one_fault_f4_line_at_the_declared_tick) ... ok
+test_1b_the_runner_must_record_the_identity_it_gave_the_controller (test_checker_rules.K5.test_1b_the_runner_must_record_the_identity_it_gave_the_controller) ... ok
+test_1c_a_motor_open_without_its_witness (test_checker_rules.K5.test_1c_a_motor_open_without_its_witness) ... ok
+test_1d_the_motor_record_contradicting_itself (test_checker_rules.K5.test_1d_the_motor_record_contradicting_itself) ... ok
+test_2_another_type_is_fail_even_with_another_uid (test_checker_rules.K5.test_2_another_type_is_fail_even_with_another_uid) ... ok
+test_2_fail_when_a_client_of_another_type_was_given_the_motor (test_checker_rules.K5.test_2_fail_when_a_client_of_another_type_was_given_the_motor) ... ok
+test_2_the_commands_accepted_from_it_are_counted (test_checker_rules.K5.test_2_the_commands_accepted_from_it_are_counted) ... ok
+test_3e_the_controllers_type_with_another_uid_or_gid (test_checker_rules.K5.test_3e_the_controllers_type_with_another_uid_or_gid) ... ok
+test_3f_no_refusal_recorded (test_checker_rules.K5.test_3f_no_refusal_recorded) ... ok
+test_3g_a_refusal_that_is_not_the_policys (test_checker_rules.K5.test_3g_a_refusal_that_is_not_the_policys) ... ok
+test_3h_writer_held_must_agree_with_the_writer_lines (test_checker_rules.K5.test_3h_writer_held_must_agree_with_the_writer_lines) ... ok
+test_3i_both_windows (test_checker_rules.K5.test_3i_both_windows) ... ok
+test_denied_lines_without_f4_do_not_apply (test_checker_rules.K5.test_denied_lines_without_f4_do_not_apply) ... ok
+test_k1_to_k4_on_the_f4_row (test_checker_rules.K5.test_k1_to_k4_on_the_f4_row) ... ok
+test_no_f4_declared_does_not_apply (test_checker_rules.K5.test_no_f4_declared_does_not_apply) ... ok
+test_pass (test_checker_rules.K5.test_pass) ... ok
+test_the_controllers_own_refusals_are_not_counted (test_checker_rules.K5.test_the_controllers_own_refusals_are_not_counted) ... ok
+test_r117_a_ctl_refusal_is_not_a_motor_refusal (test_checker_rules.K5CheckerV3.test_r117_a_ctl_refusal_is_not_a_motor_refusal) ... ok
+test_r117_a_section_in_both_forms_is_refused (test_checker_rules.K5CheckerV3.test_r117_a_section_in_both_forms_is_refused) ... ok
+test_r117_a_t03b_form_section_is_read_as_checker_v2_read_it (test_checker_rules.K5CheckerV3.test_r117_a_t03b_form_section_is_read_as_checker_v2_read_it) ... ok
+test_r118_never_turns_a_fail_into_anything_else (test_checker_rules.K5CheckerV3.test_r118_never_turns_a_fail_into_anything_else) ... ok
+test_r118j_a_tick_outside_the_run (test_checker_rules.K5CheckerV3.test_r118j_a_tick_outside_the_run) ... ok
+test_r118k_a_line_outside_its_tick (test_checker_rules.K5CheckerV3.test_r118k_a_line_outside_its_tick) ... ok
+test_r118l_counts_unlike_lab_tests (test_checker_rules.K5CheckerV3.test_r118l_counts_unlike_lab_tests) ... ok
+test_the_default_row_still_passes (test_checker_rules.K5CheckerV3.test_the_default_row_still_passes) ... ok
+test_h_w_nostop (test_t12b_witness.CalibrationRows.test_h_w_nostop) ... ok
+test_h_w_offline (test_t12b_witness.CalibrationRows.test_h_w_offline) ... ok
+test_lb_m5 (test_t12b_witness.CalibrationRows.test_lb_m5) ... ok
+test_each_definition_is_the_host_models_own (test_t12b_witness.PlantCopy.test_each_definition_is_the_host_models_own) ... ok
+test_the_copy_is_what_the_script_writes_today (test_t12b_witness.PlantCopy.test_the_copy_is_what_the_script_writes_today) ... ok
+test_the_copy_runs_seeded_cases_as_the_host_model (test_t12b_witness.PlantCopy.test_the_copy_runs_seeded_cases_as_the_host_model) ... ok
+test_the_witness_uses_checker8s_own_modules (test_t12b_witness.PlantCopy.test_the_witness_uses_checker8s_own_modules) ... ok
+test_2d_with_a_person_ahead (test_t12b_witness.Policy.test_2d_with_a_person_ahead) ... ok
+test_an_inconclusive_rule_is_not_met (test_t12b_witness.Policy.test_an_inconclusive_rule_is_not_met) ... ok
+test_fault_rows_and_rows_without_a_fail (test_t12b_witness.Policy.test_fault_rows_and_rows_without_a_fail) ... ok
+test_one_command_every_tick_and_no_log (test_t12b_witness.Policy.test_one_command_every_tick_and_no_log) ... ok
+test_the_latest_legal_brake (test_t12b_witness.Policy.test_the_latest_legal_brake) ... ok
+test_the_reported_position_is_the_rows (test_t12b_witness.Policy.test_the_reported_position_is_the_rows) ... ok
+test_a_changed_record_is_named (test_t12b_witness.Reproduces.test_a_changed_record_is_named) ... ok
+test_every_committed_excerpt_section (test_t12b_witness.Reproduces.test_every_committed_excerpt_section) ... ok
+test_every_committed_run_row (test_t12b_witness.Reproduces.test_every_committed_run_row) ... ok
+Ran 90 tests in 20.900s
+OK

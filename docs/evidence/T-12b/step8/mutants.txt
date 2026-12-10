@@ -1,0 +1,24 @@
+# T-12b step 8 (the feasibility witness) mutants: a clone of HEAD 702cffd43a0317fc754cd3111ed1313729ce47df with the step's files copied in and
+# staged
+#   97b93047e27c4f54dae5dc316811c835275a8d1513389840c95fe49d59031323  checker8/plant.py
+#   a7c37566c66fea9a61f52f6ed3c37baffa6729e4c96fd6618cb98e32bb97369e  checker8/witness.py
+#   0db2a3276a5fae1b39b188eb1e24fad8ac77880e0a163b0c54507c91e00cd8e4  docs/evidence/T-12b/step8_plant.py
+#   cdfa79523d7b133a99303da86acc3feedd9acdc6dd555491489cd96397086625  docs/checker-rules-v8.md
+#   c41a42588bcabd772970b5ea3bba634678011ee0749dbbe3287986ade0e6c6cc  tests/host/test_t12b_witness.py
+#   778d4b6c1976851fe64344435afd27242125989b866818cacad4a7ed903d433f  tests/host/test_t12_independence.py
+#   71d287fa7a615fdf3bcaf31475a89f35e8db741f695745891f7d6b528add2b7f  docs/evidence/T-12b/step8_mutants.py
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12b/step8_mutants.py <clone> <tmp>
+MUTANT w-first-report file=checker8/witness.py test=test_t12b_witness.py exit=1 caught=YES named=T12B-W-latest failed=CalibrationRows.test_lb_m5,Policy.test_2d_with_a_person_ahead,Policy.test_the_latest_legal_brake tags=T12B-W-2d,T12B-W-latest,T12B-W-lb-m5
+MUTANT w-no-delay file=checker8/witness.py test=test_t12b_witness.py exit=1 caught=YES named=T12B-W-latest failed=CalibrationRows.test_lb_m5,Policy.test_2d_with_a_person_ahead,Policy.test_an_inconclusive_rule_is_not_met,Policy.test_the_latest_legal_brake tags=T12B-W-2d,T12B-W-latest,T12B-W-lb-m5,T12B-W-unsure
+MUTANT w-true-position file=checker8/witness.py test=test_t12b_witness.py exit=1 caught=YES named=T12B-W-reported failed=Policy.test_the_reported_position_is_the_rows tags=T12B-W-reported
+MUTANT w-model-check-skipped file=checker8/witness.py test=test_t12b_witness.py exit=1 caught=YES named=T12B-W-disagrees failed=Reproduces.test_a_changed_record_is_named tags=T12B-W-disagrees
+MUTANT w-fault-ignored file=checker8/witness.py test=test_t12b_witness.py exit=1 caught=YES named=T12B-W-fault failed=Policy.test_fault_rows_and_rows_without_a_fail tags=T12B-W-fault
+MUTANT w-f6-key-ignored file=checker8/witness.py test=test_t12b_witness.py exit=1 caught=YES named=T12B-W-fault failed=Policy.test_fault_rows_and_rows_without_a_fail tags=T12B-W-fault
+MUTANT w-inconclusive-met file=checker8/witness.py test=test_t12b_witness.py exit=1 caught=YES named=T12B-W-unsure failed=Policy.test_an_inconclusive_rule_is_not_met tags=T12B-W-unsure
+MUTANT w-goal-unchecked file=checker8/witness.py test=test_t12b_witness.py exit=1 caught=YES named=T12B-W-h-w-offline failed=CalibrationRows.test_h_w_offline tags=T12B-W-h-w-offline
+MUTANT w-2d-one-point file=checker8/witness.py test=test_t12b_witness.py exit=1 caught=YES named=T12B-W-2d failed=Policy.test_2d_with_a_person_ahead tags=T12B-W-2d
+MUTANT w-2d-yaw file=checker8/witness.py test=test_t12b_witness.py exit=1 caught=YES named=T12B-W-2d failed=Policy.test_2d_with_a_person_ahead tags=T12B-W-2d
+MUTANT plant-copy-drift file=checker8/plant.py test=test_t12b_witness.py exit=1 caught=YES named=T12B-W-copy failed=PlantCopy.test_each_definition_is_the_host_models_own,PlantCopy.test_the_copy_is_what_the_script_writes_today,PlantCopy.test_the_copy_runs_seeded_cases_as_the_host_model,Reproduces.test_every_committed_excerpt_section,Reproduces.test_every_committed_run_row tags=T12B-W-copy,T12B-W-excerpts,T12B-W-frozen,T12B-W-runs,T12B-W-same
+MUTANT test-second-rules file=tests/host/test_t12b_witness.py test=test_t12b_witness.py exit=1 caught=YES named=T12B-W-modules failed=PlantCopy.test_the_witness_uses_checker8s_own_modules tags=T12B-W-modules
+MUTANTS caught=12 of 12
+exit=0

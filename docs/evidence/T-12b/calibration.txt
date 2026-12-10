@@ -545,3 +545,10 @@ f7-person TG outside reference fixtures-t12b_F7_with_a_person F7(hog>40) target 
 # case (l) as its line says (step7a.md section 2).
 # From R398 on, each step's record checks these hashes (the header's, this addendum's in place of theirs)
 # against HEAD with docs/evidence/T-12b/cal_inputs.py and names any that moved.
+# Addendum 2026-12-10 (R399 item 3), appended by docs/evidence/T-12b/r399_addendum.py; the lines above are not
+# rewritten (Q-S1 (a)). t12-f8-after K8: its expected verdict, FAIL, stands; its stated R_regain is 505,
+# not 509. D2.8 (a) reads v at N + lease - 1 = 409, which the section's TRACE gives as 1920000 um/s (the
+# plan's last command is at 396, the first slower tick 406), so R_regain = 409 + ceil(1920000 / 20000) = 505
+# <= ticks_total 600; the line's 509 took v there as 2000000 (step7c.md section 2, finding 1). At HEAD
+# 702cffd43a03, tests/host/test_t12b_k8.py's T12B-K8-f8-after (checker8's k8() on the section: FAIL,
+# r_regain_tick 505) ran OK under this script.

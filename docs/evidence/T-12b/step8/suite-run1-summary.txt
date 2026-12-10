@@ -1,0 +1,20 @@
+suite run step8: host_start=2026-12-10T20:11:50Z host_end=2026-12-10T20:28:45Z hero_end=2026-12-10T20:28:53Z
+  r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+  make on PATH first: /usr/bin/make
+  check rc=0
+  r305: kernel log lines 468, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0
+  hash list: 23 files OK, 0 not
+  host: Ran 2106 tests in 1062.662s
+  host: FAILED (errors=1)
+  host: host-test: FAIL (0 failures, 1 errors)
+  host: host-test exit=2
+  host: result lines ending FAIL or ERROR: 1
+    setUpModule (test_t12b_witness) ... ERROR
+  hero: hero-test: nodejs v18.19.1
+  hero: hero-test: PASS (56 tests, 0 skipped)
+  hero: hero-test exit=0
+  803597dff8eca5667b8e3e58a401d43eea36b43de2e8c93bc18b56544924b1ae  suite-step8-host.txt  absolute-path lines 3, login-name words 3
+  a75df81c606a7e95ed460712be1bf8b56487769218e72f3a976130bce06c75d7  suite-step8-hero.txt  absolute-path lines 0, login-name words 0
+  c462bbc8d8e1cdfe8652878bb6bffda3dbdef8c510ead65a6177129c2ed14960  suite-step8-times.txt  absolute-path lines 0, login-name words 0
+  1bb6e8ec41eb820d7261f22296ca7703023041c723724d292b1fa7b3462690ff  step8-files.sha256  absolute-path lines 0, login-name words 0
+SUITE=FAIL

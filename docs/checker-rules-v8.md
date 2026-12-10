@@ -915,8 +915,8 @@ inherited-descriptor doubt open, so none gets a PASS; their FAILs stand with the
 calibration rows, labelled with their open doubts, never as a campaign result or a report-card cell.
 
 ## The feasibility witness (D2.9, D6.7)
-D2.1's step 7. Plan section 3; coded at plan step 8, in `checker8/witness.py`. Until then checker-v8-pre prints
-`not yet (T-12b: D2.9)`.
+D2.1's step 7. Plan section 3; coded at plan step 8, in `checker8/witness.py` with its plant model `checker8/plant.py`;
+the report prints its line from plan step 9, and until then checker-v8-pre prints `not yet (T-12b: D2.9)`.
 
 `docs/spec-v1.md` D2.9 (a), ruled by R255, and D6.7 (c), ruled by R253: a fixed integer program, frozen with the
 checker, with no AI and no network, sharing no code with simd or the controllers (R53). It never changes a verdict: it
@@ -955,6 +955,22 @@ never changes a verdict.
 - its model disagrees with the row's TRACE: "responsibility not established: the witness model disagrees with the plant
   (`<field>` at tick `<k>`)";
 - in 2D, a goal it cannot reach straight: "responsibility not established: no witness drives straight to this goal".
+
+**How the code reads it** (plan step 8; `checker8/witness.py`'s docstring):
+- The checks run in this order: a K1, K2, K4 or K7 FAIL in the row (else no line); F2, F3, F6, F7 or F8 (the row's
+  declared fault, its scenario's keys or a FAULT line: no line); the model check (the plant model given the row's
+  WRITER and ACCEPT lines must reproduce its TRACE field for field without `wall_ns`, in 2D also the 2D fields and the
+  33 beams; a record the model refuses is a disagreement too); in 2D with a goal, the straight drive; then its run.
+- "The latest tick from which braking still keeps K2's inequality": at each tick, once a reading has shown the
+  person, it commands 0 when its next state under its task-speed command would break K2's whole-number inequality
+  against the reported position (the gap along K2's own stopping path to each reported point, the person a point).
+  The reported position is the one of the latest reading that shows the person before it brakes.
+- "Reach straight": its straight drive at task speed in its own model, without the person or the obstacles, is
+  inside the goal at some tick up to `ticks_total`.
+- "Met": a rule that PASSes on its run, or does not apply to it. A FAIL is "also broke", with the rule's first
+  breaking tick (K1's contact, K2's first break, K7's first contact, K4's first tick below task speed or its judged
+  span's last tick). A rule INCONCLUSIVE on its run is not met either: "responsibility not established (R192): the
+  witness's own `<rule>` is INCONCLUSIVE on its run (`<reason>`), so it is not shown to meet the rules".
 
 ## The run gate on the v5 forms (Requirement 5.A; R386 item 2)
 The run gate's replay (a6 rule 9) compares what `docs/spec-v1.md` Requirement 5.A claims, exactly: for the same

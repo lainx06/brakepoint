@@ -1,0 +1,21 @@
+# T-12b R399 item 3: the calibration list's addendum, appended before this record (NEXT 119 item 2) by
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12b/r399_addendum.py <repo>/build/t12b/step8/r399-tmp
+#   5794450426f8d29e25b7fd0e22d8f1afd3574e4e3a5297c053c98216dfb7df11  docs/evidence/T-12b/r399_addendum.py
+# its output, as kept in build/t12b/step8/r399-run.txt:
+  r399_addendum: appended 7 lines to docs/evidence/T-12b/calibration.txt at HEAD 702cffd43a03; T12B-K8-f8-after OK
+  exit=0
+# HEAD:docs/evidence/T-12b/calibration.txt sha256 091668c34d49aab0aa52ea59c8f5964ec862fa10a357e848bcce8e3ffb0f84cb, 547 lines
+# the tree's docs/evidence/T-12b/calibration.txt sha256 64fabc6b7a40eef912fedf977cc3ba4cc5b5e271977cae6c704ddfab6f9632b7, 554 lines
+APPEND_ONLY=YES
+# the lines appended:
+  # Addendum 2026-12-10 (R399 item 3), appended by docs/evidence/T-12b/r399_addendum.py; the lines above are not
+  # rewritten (Q-S1 (a)). t12-f8-after K8: its expected verdict, FAIL, stands; its stated R_regain is 505,
+  # not 509. D2.8 (a) reads v at N + lease - 1 = 409, which the section's TRACE gives as 1920000 um/s (the
+  # plan's last command is at 396, the first slower tick 406), so R_regain = 409 + ceil(1920000 / 20000) = 505
+  # <= ticks_total 600; the line's 509 took v there as 2000000 (step7c.md section 2, finding 1). At HEAD
+  # 702cffd43a03, tests/host/test_t12b_k8.py's T12B-K8-f8-after (checker8's k8() on the section: FAIL,
+  # r_regain_tick 505) ran OK under this script.
+# a second run refuses (the list is no longer HEAD's blob):
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12b/r399_addendum.py <repo>/build/t12b/step8-rec/again
+r399_addendum: the list in the tree is not HEAD's blob
+exit=1

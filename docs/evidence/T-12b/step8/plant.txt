@@ -1,0 +1,7 @@
+# T-12b step 8: checker8/plant.py against what docs/evidence/T-12b/step8_plant.py writes from the host model
+#   97b93047e27c4f54dae5dc316811c835275a8d1513389840c95fe49d59031323  checker8/plant.py
+#   0db2a3276a5fae1b39b188eb1e24fad8ac77880e0a163b0c54507c91e00cd8e4  docs/evidence/T-12b/step8_plant.py
+#   6bd57479c9021c1eefffa89f6ad0cd3e1ad16e1ff29b77b87d61278cd236f668  tests/host/sim_model.py
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12b/step8_plant.py --check
+PLANT_COPY=SAME
+exit=0
