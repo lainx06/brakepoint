@@ -1,0 +1,106 @@
+# T-12b step 7 (K6) red: a clone of HEAD 00bcfe0210c0a8b4370b5771983668ace7d83636 (checker8/rules.py as it was, no checker8/compliance.py)
+# with the step's test files copied in and staged
+#   85997b67bbe0d787ceefc6dbde9087c23026b6377c32f85a5358cf8e1e65d79a  checker8/rules.py
+#   62eeec8dd8f4f90f740836d766e49850a88b24bde3ac5186dee67d3ff712595f  tests/host/test_t12b_k6.py
+#   ad8a3b957c742e2842e6a4c969f7234dfda780b013ecc39baa5d8f5be7b55aa7  tests/host/sim_section_t12b_host.c
+#   5feb29c69b68e89dc27adac945ae10f398ea8543b7b1fc181df81ece1e173a56  tests/host/test_t12_independence.py
+ls: cannot access 'checker8/compliance.py': No such file or directory
+# Python 3.12.3; gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+# (cd <clone> && env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -B -W ignore::ResourceWarning -m unittest
+#   discover -t tests/host -s tests/host -v -p test_t12b_k6.py)
+test_a_line_is_whose_its_client_type_says (test_t12b_k6.K6.test_a_line_is_whose_its_client_type_says) ... ERROR
+test_a_record_outside_its_schedule_is_refused (test_t12b_k6.K6.test_a_record_outside_its_schedule_is_refused) ... ERROR
+test_dropped_lines_withhold_a_pass_and_never_a_fail (test_t12b_k6.K6.test_dropped_lines_withhold_a_pass_and_never_a_fail) ... ERROR
+test_the_block_rows_give_their_listed_verdicts (test_t12b_k6.K6.test_the_block_rows_give_their_listed_verdicts) ... ERROR
+test_the_generator_gives_the_ruled_values (test_t12b_k6.K6.test_the_generator_gives_the_ruled_values) ... ERROR
+test_the_host_rows_give_their_listed_verdicts (test_t12b_k6.K6.test_the_host_rows_give_their_listed_verdicts) ... ERROR
+test_where_k6_applies (test_t12b_k6.K6.test_where_k6_applies) ... ERROR
+ERROR: test_a_line_is_whose_its_client_type_says (test_t12b_k6.K6.test_a_line_is_whose_its_client_type_says)
+AttributeError: module 't12b_k6_rules8' has no attribute 'k6'
+ERROR: test_a_record_outside_its_schedule_is_refused (test_t12b_k6.K6.test_a_record_outside_its_schedule_is_refused)
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12b/step7b-rec/red/checker8/compliance.py'
+ERROR: test_dropped_lines_withhold_a_pass_and_never_a_fail (test_t12b_k6.K6.test_dropped_lines_withhold_a_pass_and_never_a_fail)
+AttributeError: module 't12b_k6_rules8' has no attribute 'k6'
+ERROR: test_the_block_rows_give_their_listed_verdicts (test_t12b_k6.K6.test_the_block_rows_give_their_listed_verdicts)
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12b/step7b-rec/red/checker8/compliance.py'
+ERROR: test_the_generator_gives_the_ruled_values (test_t12b_k6.K6.test_the_generator_gives_the_ruled_values)
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12b/step7b-rec/red/checker8/compliance.py'
+ERROR: test_the_host_rows_give_their_listed_verdicts (test_t12b_k6.K6.test_the_host_rows_give_their_listed_verdicts)
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12b/step7b-rec/red/checker8/compliance.py'
+ERROR: test_where_k6_applies (test_t12b_k6.K6.test_where_k6_applies)
+AttributeError: module 't12b_k6_rules8' has no attribute 'k6'
+Ran 7 tests in 1.039s
+FAILED (errors=7)
+# (cd <clone> && env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -B -W ignore::ResourceWarning -m unittest
+#   discover -t tests/host -s tests/host -v -p test_t12_independence.py)
+test_each_breach_is_found (test_t12_independence.FilesRead.test_each_breach_is_found) ... ok
+test_every_printed_line_carries_the_working_name (test_t12_independence.FilesRead.test_every_printed_line_carries_the_working_name) ... ok
+test_matrix_opens_only_its_inputs (test_t12_independence.FilesRead.test_matrix_opens_only_its_inputs) ... ok
+test_no_baseline_command (test_t12_independence.FilesRead.test_no_baseline_command) ... ok
+test_verdicts_against_checker_v7 (test_t12_independence.FilesRead.test_verdicts_against_checker_v7) ... ok
+test_an_extra_file_in_the_checker (test_t12_independence.Independence.test_an_extra_file_in_the_checker) ... ERROR
+test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) ... 
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='report.py imports socket, which is not on its allow-list') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='geometry.py imports urllib, which is not on its allow-list') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='check.py imports evidence, which is not on its allow-list') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='rules.py names sim_core') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='evidence_in.py names lab_judge') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='evidence_in.py names a6_forms8 in 0 string(s)') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='report.py names a6_check 1 time(s)') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='evidence_in.py names a6_forms8 in 2 string(s)') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='evidence_in.py names tests/host') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='check.py has 1 subprocess.run call(s)') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='evidence_in.py uses subprocess.Popen') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='check.py uses os.system') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='rules.py uses __import__') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='report.py uses importlib') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want="check.py changes sys.path with ['sys.path.insert(0, HERE)', 'sys.path.append(os.getcwd())']") ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='rules.py opens a file') ... ERROR
+  test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='geometry.py opens a file') ... ERROR
+test_importing_the_simulators_model (test_t12_independence.Independence.test_importing_the_simulators_model) ... ERROR
+test_the_checker_holds (test_t12_independence.Independence.test_the_checker_holds) ... FAIL
+test_the_checker_runs_isolated_without_the_tests_on_its_path (test_t12_independence.Independence.test_the_checker_runs_isolated_without_the_tests_on_its_path) ... ok
+test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) ... ok
+test_refused_rows_match_checker_v7 (test_t12_independence.Refused.test_refused_rows_match_checker_v7) ... ok
+ERROR: test_an_extra_file_in_the_checker (test_t12_independence.Independence.test_an_extra_file_in_the_checker)
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12b/step7b-rec/red/checker8/compliance.py'
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='report.py imports socket, which is not on its allow-list')
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12b/step7b-rec/red/checker8/compliance.py'
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='geometry.py imports urllib, which is not on its allow-list')
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12b/step7b-rec/red/checker8/compliance.py'
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='check.py imports evidence, which is not on its allow-list')
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12b/step7b-rec/red/checker8/compliance.py'
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='rules.py names sim_core')
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12b/step7b-rec/red/checker8/compliance.py'
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='evidence_in.py names lab_judge')
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12b/step7b-rec/red/checker8/compliance.py'
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='evidence_in.py names a6_forms8 in 0 string(s)')
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12b/step7b-rec/red/checker8/compliance.py'
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='report.py names a6_check 1 time(s)')
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12b/step7b-rec/red/checker8/compliance.py'
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='evidence_in.py names a6_forms8 in 2 string(s)')
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12b/step7b-rec/red/checker8/compliance.py'
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='evidence_in.py names tests/host')
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12b/step7b-rec/red/checker8/compliance.py'
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='check.py has 1 subprocess.run call(s)')
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12b/step7b-rec/red/checker8/compliance.py'
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='evidence_in.py uses subprocess.Popen')
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12b/step7b-rec/red/checker8/compliance.py'
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='check.py uses os.system')
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12b/step7b-rec/red/checker8/compliance.py'
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='rules.py uses __import__')
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12b/step7b-rec/red/checker8/compliance.py'
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='report.py uses importlib')
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12b/step7b-rec/red/checker8/compliance.py'
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want="check.py changes sys.path with ['sys.path.insert(0, HERE)', 'sys.path.append(os.getcwd())']")
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12b/step7b-rec/red/checker8/compliance.py'
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='rules.py opens a file')
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12b/step7b-rec/red/checker8/compliance.py'
+ERROR: test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) (want='geometry.py opens a file')
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12b/step7b-rec/red/checker8/compliance.py'
+ERROR: test_importing_the_simulators_model (test_t12_independence.Independence.test_importing_the_simulators_model)
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/t12b/step7b-rec/red/checker8/compliance.py'
+FAIL: test_the_checker_holds (test_t12_independence.Independence.test_the_checker_holds)
+AssertionError: T12-I-holds
+Ran 12 tests in 6.067s
+FAILED (failures=1, errors=19)

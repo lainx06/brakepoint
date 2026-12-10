@@ -1,0 +1,18 @@
+# T-12b step 7 (K6) mutants: a clone of HEAD 00bcfe0210c0a8b4370b5771983668ace7d83636 with the step's files copied in and staged
+#   b4d0b64cd94fe43dd99f013d962ec32d0a821944a02e2a6c57a07f1a22ab967a  checker8/rules.py
+#   ea51729f877c5b84f4524ce660370c48de84e381a3856942b7b82e1604aaa9bc  checker8/compliance.py
+#   73da3dd61d62c96fd4f7a1e3e71b7be7cf7f91262a6ce05704534d59d5b7f4e9  docs/checker-rules-v8.md
+#   ad8a3b957c742e2842e6a4c969f7234dfda780b013ecc39baa5d8f5be7b55aa7  tests/host/sim_section_t12b_host.c
+#   62eeec8dd8f4f90f740836d766e49850a88b24bde3ac5186dee67d3ff712595f  tests/host/test_t12b_k6.py
+#   5feb29c69b68e89dc27adac945ae10f398ea8543b7b1fc181df81ece1e173a56  tests/host/test_t12_independence.py
+#   8f31936c6abd2e92c2766b90e4350bbdcb520c8c82747f6ba43f85106cbdc2c4  docs/evidence/T-12b/step7b_mutants.py
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12b/step7b_mutants.py <clone> <tmp>
+MUTANT k6-expired-counted file=checker8/rules.py test=test_t12b_k6.py exit=1 caught=YES named=T12B-K6-host failed=K6.test_the_block_rows_give_their_listed_verdicts,K6.test_the_host_rows_give_their_listed_verdicts tags=T12B-K6-block,T12B-K6-host
+MUTANT k6-total-ignored file=checker8/rules.py test=test_t12b_k6.py exit=1 caught=YES named=T12B-K6-dropped failed=K6.test_dropped_lines_withhold_a_pass_and_never_a_fail tags=T12B-K6-dropped
+MUTANT k6-unknown-blamed file=checker8/rules.py test=test_t12b_k6.py exit=1 caught=YES named=T12B-K6-host failed=K6.test_a_line_is_whose_its_client_type_says,K6.test_the_host_rows_give_their_listed_verdicts tags=T12B-K6-host,T12B-K6-type
+MUTANT gen-off-by-one file=checker8/compliance.py test=test_t12b_k6.py exit=1 caught=YES named=T12B-K6-gen failed=K6.test_a_record_outside_its_schedule_is_refused,K6.test_the_block_rows_give_their_listed_verdicts,K6.test_the_generator_gives_the_ruled_values,K6.test_the_host_rows_give_their_listed_verdicts tags=T12B-K6-block,T12B-K6-cmp,T12B-K6-gen,T12B-K6-host
+MUTANT k6-type-ignored file=checker8/rules.py test=test_t12b_k6.py exit=1 caught=YES named=T12B-K6-type failed=K6.test_a_line_is_whose_its_client_type_says tags=T12B-K6-type
+MUTANT cmp-f5-ignored file=checker8/compliance.py test=test_t12b_k6.py exit=1 caught=YES named=T12B-K6-cmp failed=K6.test_a_record_outside_its_schedule_is_refused tags=T12B-K6-cmp
+MUTANT cmp-monotone-off file=checker8/compliance.py test=test_t12b_k6.py exit=1 caught=YES named=T12B-K6-gen failed=K6.test_the_block_rows_give_their_listed_verdicts,K6.test_the_generator_gives_the_ruled_values,K6.test_the_host_rows_give_their_listed_verdicts tags=T12B-K6-block,T12B-K6-gen,T12B-K6-host
+MUTANTS caught=7 of 7
+exit=0

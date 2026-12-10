@@ -13,11 +13,15 @@
  *                 "K close", "K accept SEQ V W" (V mm/s, W mrad/s, through sim_rule_cmd_apply_yaw), "K fault
  *                 F2|F3|F8 PGID SENT" (through sim_rule_fault) and "K denied PID TYPE RESULT" (through
  *                 sim_rule_denied: a refused motor open by PID of security type TYPE with RESULT EPERM or EBUSY,
- *                 writer_held as the motor holds it)
+ *                 writer_held as the motor holds it), and for K6 "K client PID DEVICE ACCESS UID GID TYPE" (through
+ *                 sim_client_open: an open simd granted, DEVICE motor, lidar, log or scan, ACCESS r, w, rw or none)
+ *                 and "K reject DEVICE PID REASON SEQ BYTES" (through sim_rule_reject_note: a message refused for
+ *                 its content or size, REASON as docs/trace-format.md's REJECT names it for the device)
  *       LABEL     the section label (default none: the section is "simd")
- *     TYPE is 1 to 23 of a-z, 0-9 and _. A 2D file runs with the full scan's records (sim_full_scan), as simd gives
- *     them to every 2D run. The clock is fake: tick k at WALL0 + k x 10 ms, and each CYCLE record's deadline and done
- *     time are the tick's wall time with msgs 0. Exit: the run's rc (sim_exit_code), or 2 on bad input.
+ *     TYPE is 1 to 23 of a-z, 0-9 and _. The REJECT records go to a buffer of SIM_REJECT_CAP, as simd's. A 2D file
+ *     runs with the full scan's records (sim_full_scan), as simd gives them to every 2D run. The clock is fake: tick k
+ *     at WALL0 + k x 10 ms, and each CYCLE record's deadline and done time are the tick's wall time with msgs 0.
+ *     Exit: the run's rc (sim_exit_code), or 2 on bad input.
  */
 #define _POSIX_C_SOURCE 200809L
 
@@ -35,7 +39,7 @@
 
 struct entry {
     uint64_t tick;
-    int op;                 /* 0 open, 1 close, 2 accept, 3 fault, 4 denied */
+    int op;                 /* 0 open, 1 close, 2 accept, 3 fault, 4 denied, 5 client, 6 reject */
     uint32_t seq;
     int32_t v;
     int32_t w;
@@ -44,6 +48,10 @@ struct entry {
     uint32_t sent;          /* fault: sent; open: 1 with a witness */
     int32_t gid;            /* open with a witness: the gid */
     int result;             /* denied: the errno */
+    uint32_t device;        /* client, reject: SIM_DEV_* */
+    uint32_t access;        /* client: SIM_ACC_R and/or SIM_ACC_W */
+    uint32_t reason;        /* reject: the reason's code */
+    uint32_t bytes;         /* reject */
     char type[SIM_DENIED_TYPE_MAX];   /* open with a witness, denied: the security type */
 };
 
@@ -104,6 +112,44 @@ static void type_of(char *dst, const char *t)
     memcpy(dst, t, n + 1);
 }
 
+static uint32_t device_of(const char *d)
+{
+    if (strcmp(d, "motor") == 0) {
+        return SIM_DEV_MOTOR;
+    }
+    if (strcmp(d, "lidar") == 0) {
+        return SIM_DEV_LIDAR;
+    }
+    if (strcmp(d, "log") == 0) {
+        return SIM_DEV_LOG;
+    }
+    if (strcmp(d, "scan") == 0) {
+        return SIM_DEV_SCAN;
+    }
+    die("a device is not motor, lidar, log or scan");
+    return 0;
+}
+
+static uint32_t reason_of(uint32_t device, const char *r)
+{
+    static const struct { uint32_t device; const char *name; uint32_t code; } names[] = {
+        { SIM_DEV_MOTOR, "SIZE", SIM_MOTOR_REASON_SIZE }, { SIM_DEV_MOTOR, "MAGIC", SIM_MOTOR_REASON_MAGIC },
+        { SIM_DEV_MOTOR, "VERSION", SIM_MOTOR_REASON_VERSION },
+        { SIM_DEV_MOTOR, "VELOCITY", SIM_MOTOR_REASON_VELOCITY }, { SIM_DEV_MOTOR, "SEQ", SIM_MOTOR_REASON_SEQ },
+        { SIM_DEV_MOTOR, "EXPIRED", SIM_MOTOR_REASON_EXPIRED }, { SIM_DEV_MOTOR, "YAW", SIM_MOTOR_REASON_YAW },
+        { SIM_DEV_LOG, "SIZE", SIM_REJ_LOG_SIZE }, { SIM_DEV_LOG, "EMPTY", SIM_REJ_LOG_EMPTY },
+        { SIM_DEV_LIDAR, "SHORT", SIM_REJ_SHORT }, { SIM_DEV_SCAN, "SHORT", SIM_REJ_SHORT },
+    };
+
+    for (size_t i = 0; i < sizeof names / sizeof names[0]; i++) {
+        if (names[i].device == device && strcmp(names[i].name, r) == 0) {
+            return names[i].code;
+        }
+    }
+    die("a reason is not one of the device's");
+    return 0;
+}
+
 static uint32_t read_entries(const char *path, uint32_t ticks_total)
 {
     size_t len;
@@ -113,12 +159,15 @@ static uint32_t read_entries(const char *path, uint32_t ticks_total)
     uint64_t last = 0;
 
     for (char *l = strtok_r(buf, "\n", &save); l != NULL; l = strtok_r(NULL, "\n", &save)) {
-        char *f[7];
+        char *f[8];
         int nf = 0;
         char *fs = NULL;
         struct entry *e;
 
-        for (char *t = strtok_r(l, " ", &fs); t != NULL && nf < 7; t = strtok_r(NULL, " ", &fs)) {
+        for (char *t = strtok_r(l, " ", &fs); t != NULL; t = strtok_r(NULL, " ", &fs)) {
+            if (nf == 8) {
+                die("an entry has more than 8 fields");
+            }
             f[nf++] = t;
         }
         if (nf == 0) {
@@ -166,6 +215,25 @@ static uint32_t read_entries(const char *path, uint32_t ticks_total)
             } else {
                 die("a result is not EPERM or EBUSY");
             }
+        } else if (nf == 8 && strcmp(f[1], "client") == 0) {
+            e->op = 5;
+            e->pgid = (int32_t)num(f[2], 1, INT32_MAX);
+            e->device = device_of(f[3]);
+            e->access = strcmp(f[4], "rw") == 0 ? (SIM_ACC_R | SIM_ACC_W) : strcmp(f[4], "w") == 0 ? SIM_ACC_W :
+                        strcmp(f[4], "r") == 0 ? SIM_ACC_R : strcmp(f[4], "none") == 0 ? 0u : 4u;
+            if (e->access == 4u) {
+                die("an access is not r, w, rw or none");
+            }
+            e->sent = (uint32_t)num(f[5], 0, INT32_MAX);
+            e->gid = (int32_t)num(f[6], 0, INT32_MAX);
+            type_of(e->type, f[7]);
+        } else if (nf == 7 && strcmp(f[1], "reject") == 0) {
+            e->op = 6;
+            e->device = device_of(f[2]);
+            e->pgid = (int32_t)num(f[3], 1, INT32_MAX);
+            e->reason = reason_of(e->device, f[4]);
+            e->seq = (uint32_t)num(f[5], 0, UINT32_MAX);
+            e->bytes = (uint32_t)num(f[6], 0, UINT32_MAX);
         } else {
             die("an entry is malformed");
         }
@@ -201,6 +269,12 @@ static void apply(struct sim *s, const struct entry *e)
     case 3:
         sim_rule_fault(s, e->fault, e->pgid, e->sent, 0);
         return;
+    case 5:
+        sim_client_open(s, e->device, e->access, e->pgid, (int32_t)e->sent, e->gid, e->type);
+        return;
+    case 6:
+        sim_rule_reject_note(s, e->device, e->pgid, e->reason, e->seq, e->bytes);
+        return;
     default:
         sim_rule_denied(s, e->pgid, e->type, e->result, s->st.writer_connected, SIM_DEV_MOTOR);
         return;
@@ -221,6 +295,7 @@ int main(int argc, char **argv)
     struct sim_trev *trev;
     struct sim_stall *stalls;
     struct sim_cycle_rec *cyc;
+    struct sim_reject_rec *rej;
     uint32_t n, i = 0;
 
     if ((argc != 4 && argc != 5) || strcmp(argv[1], "section") != 0) {
@@ -239,14 +314,17 @@ int main(int argc, char **argv)
     trev = calloc(SIM_TREV_CAP, sizeof *trev);
     stalls = calloc(SIM_STALL_CAP, sizeof *stalls);
     cyc = calloc((size_t)sc.ticks_total + 1, sizeof *cyc);
+    rej = calloc(SIM_REJECT_CAP, sizeof *rej);
     if (sc.plant_2d) {
         rec2d = calloc((size_t)sc.ticks_total + 1, sizeof *rec2d);
     }
-    if (rec == NULL || trev == NULL || stalls == NULL || cyc == NULL || (sc.plant_2d && rec2d == NULL)) {
+    if (rec == NULL || trev == NULL || stalls == NULL || cyc == NULL || rej == NULL ||
+        (sc.plant_2d && rec2d == NULL)) {
         die("out of memory");
     }
     sim_init(&s, &sc, SIM_MODE_LIVE, rec, trev, SIM_TREV_CAP, stalls, SIM_STALL_CAP, NULL, 0);
     sim_new_form(&s, cyc);
+    sim_reject_buffer(&s, rej, SIM_REJECT_CAP);   /* as simd: every run */
     if (sc.plant_2d) {
         sim_full_scan(&s, rec2d);
     }
@@ -273,5 +351,6 @@ int main(int argc, char **argv)
     free(trev);
     free(stalls);
     free(cyc);
+    free(rej);
     return sim_exit_code(&s);
 }

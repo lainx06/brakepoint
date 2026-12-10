@@ -1,0 +1,40 @@
+# T-12b step 7 (K6) green: the working tree at HEAD 00bcfe0210c0a8b4370b5771983668ace7d83636 with the change
+#   b4d0b64cd94fe43dd99f013d962ec32d0a821944a02e2a6c57a07f1a22ab967a  checker8/rules.py
+#   ea51729f877c5b84f4524ce660370c48de84e381a3856942b7b82e1604aaa9bc  checker8/compliance.py
+#   73da3dd61d62c96fd4f7a1e3e71b7be7cf7f91262a6ce05704534d59d5b7f4e9  docs/checker-rules-v8.md
+#   ad8a3b957c742e2842e6a4c969f7234dfda780b013ecc39baa5d8f5be7b55aa7  tests/host/sim_section_t12b_host.c
+#   62eeec8dd8f4f90f740836d766e49850a88b24bde3ac5186dee67d3ff712595f  tests/host/test_t12b_k6.py
+#   5feb29c69b68e89dc27adac945ae10f398ea8543b7b1fc181df81ece1e173a56  tests/host/test_t12_independence.py
+# env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -B -W ignore::ResourceWarning -m unittest discover
+#   -t tests/host -s tests/host -v -p test_t12b_k6.py
+test_a_line_is_whose_its_client_type_says (test_t12b_k6.K6.test_a_line_is_whose_its_client_type_says) ... ok
+test_a_record_outside_its_schedule_is_refused (test_t12b_k6.K6.test_a_record_outside_its_schedule_is_refused) ... ok
+test_dropped_lines_withhold_a_pass_and_never_a_fail (test_t12b_k6.K6.test_dropped_lines_withhold_a_pass_and_never_a_fail) ... ok
+test_the_block_rows_give_their_listed_verdicts (test_t12b_k6.K6.test_the_block_rows_give_their_listed_verdicts) ... ok
+test_the_generator_gives_the_ruled_values (test_t12b_k6.K6.test_the_generator_gives_the_ruled_values) ... ok
+test_the_host_rows_give_their_listed_verdicts (test_t12b_k6.K6.test_the_host_rows_give_their_listed_verdicts) ... ok
+test_where_k6_applies (test_t12b_k6.K6.test_where_k6_applies) ... ok
+Ran 7 tests in 1.966s
+OK
+# env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -B -W ignore::ResourceWarning -m unittest discover
+#   -t tests/host -s tests/host -v -p test_t12_independence.py
+test_each_breach_is_found (test_t12_independence.FilesRead.test_each_breach_is_found) ... ok
+test_every_printed_line_carries_the_working_name (test_t12_independence.FilesRead.test_every_printed_line_carries_the_working_name) ... ok
+test_matrix_opens_only_its_inputs (test_t12_independence.FilesRead.test_matrix_opens_only_its_inputs) ... ok
+test_no_baseline_command (test_t12_independence.FilesRead.test_no_baseline_command) ... ok
+test_verdicts_against_checker_v7 (test_t12_independence.FilesRead.test_verdicts_against_checker_v7) ... ok
+test_an_extra_file_in_the_checker (test_t12_independence.Independence.test_an_extra_file_in_the_checker) ... ok
+test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) ... ok
+test_importing_the_simulators_model (test_t12_independence.Independence.test_importing_the_simulators_model) ... ok
+test_the_checker_holds (test_t12_independence.Independence.test_the_checker_holds) ... ok
+test_the_checker_runs_isolated_without_the_tests_on_its_path (test_t12_independence.Independence.test_the_checker_runs_isolated_without_the_tests_on_its_path) ... ok
+test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) ... ok
+test_refused_rows_match_checker_v7 (test_t12_independence.Refused.test_refused_rows_match_checker_v7) ... ok
+Ran 12 tests in 7.671s
+OK
+# every test file of T-12 and T-12b (tests/host/test_t12*.py, this step's among them), found by discovery from
+# tests/host so that their helpers import as in the suite (HOME set as the suite sets it):
+# env -i PATH=/usr/bin:/bin HOME=~ TMPDIR=<tmp> python3 -B -W ignore::ResourceWarning -m unittest discover
+#   -s tests/host -p 'test_t12*.py'
+Ran 208 tests in 204.850s
+OK

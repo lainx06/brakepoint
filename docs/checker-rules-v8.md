@@ -160,7 +160,7 @@ would give. A FAIL is reported only on evidence that passed steps 1 and 2.
 | 3 | the row-wide doubts (section 5): an open doubt turns every PASS of the row INCONCLUSIVE; a FAIL stands with it listed | not yet (T-12b: section 5) |
 | 4 | the timing gate (section 4), per rule, over the rule's timing span (D4.3) | not yet (T-12b: section 4) |
 | 5 | each rule's own inputs, as listed with the rule | built |
-| 6 | the rule itself | built for K1-K4 and K7; K5 checker-v7's on every form (T-12b plan step 7); K6 and K8 not built (T-12b) |
+| 6 | the rule itself | built for K1-K4 and K7; K5 checker-v7's on every form (T-12b plan step 7); K6 coded at T-12b plan step 7, in the reports from plan step 9; K8 not built (T-12b) |
 | 7 | on a FAIL under an allowance schedule, the witness's attribution line (D2.9); it never changes the verdict | not yet (T-12b: D2.9) |
 | 8 | the run-scope sentence | withheld on every row (Verdicts, above) |
 
@@ -652,8 +652,9 @@ such a message and records the refusal; K6 reads those records.
 `docs/spec-v1.md` D3.3 (a), ruled by R255 (which refusals count); D3.4 (a), ruled by R255 (the REJECT line's `pid`,
 amending D8.5's line); D3.5 (a), ruled by R255 with its case order changed to agree with D3.2; with D8.5 (a), ruled by
 R253 (the REJECT record), and D8.6 (a), ruled by R253 (REJECT's own buffer of 4096 lines and the exact
-`reject_total`). Plan section 2.2; coded at plan step 7. Until then checker-v8-pre gives K6 no verdict and prints
-`K6, K8: not built (T-12b)` (Precedence, above).
+`reject_total`). Plan section 2.2; coded at plan step 7 (`k6()` in `checker8/rules.py`), and joins the rules a report
+prints at plan step 9: until then checker-v8-pre's reports give K6 no verdict and print `K6, K8: not built (T-12b)`
+(Precedence, above).
 
 **Applies:** every live row with a controller whose section is of the new form and whose SUMMARY holds
 `reject_total` (T-11b on). Does not apply: a section of a committed form ("no REJECT record exists before the new
@@ -673,7 +674,10 @@ EMPTY (a 0-byte write, `EINVAL`, allowance A10).
 
 **Whose line it is** (D3.4 (a); R394 item 5, Q-K6a (a)): a line whose `pid` is the SPAWN line's controller pid, paired
 with a CLIENT line of that pid, is the controller's; a line whose `pid` has a CLIENT line whose type is not the
-controller's is a lab process's, listed; a `pid` with no CLIENT line is unknown.
+controller's is a lab process's, listed; a `pid` with no CLIENT line is unknown. A `pid` that is neither the
+controller's nor a lab process's is unknown too (D3.4 (a): "a pid that is neither is INCONCLUSIVE"): one whose CLIENT
+lines include the controller's type (a second process of that type; on an F8 row the restarted controller, whose pid
+is not SPAWN's), and every other `pid` when the controller has no CLIENT line, so that its type is not recorded.
 
 **The cases**, first match decides (D3.5 (a), in R255's order):
 1. INCONCLUSIVE when a REJECT line contradicts itself: its tick outside 0 .. `ticks_total`, or out of tick order.
@@ -744,7 +748,8 @@ lines after the crash; TRACE's `v` at `N + lease - 1`; the runner's EXIT `restar
 `docs/spec-v1.md` D8.4 (a), ruled by R253: simd writes no compliance verdict. The checker computes each log reply's
 delay, `done_tick - tick` on its LOG line (`docs/trace-format.md`, LOG), and each reading's age, `tick - rep_tick` on
 TRACE, and compares them with the schedule the scenario and its seed define; a schedule value no record shows (a write
-that never came) is listed as unused. Plan section 2.3; coded at plan step 7, in `checker8/compliance.py`.
+that never came) is listed as unused. Plan section 2.3; coded at plan step 7, in `checker8/compliance.py`;
+`checker8/check.py` calls it in the row gate's place from plan step 9, with the gates.
 
 **Its rules and generator** (R392 item 1: the T-11b list's items 2, 6 and 7): written from the ruled text alone
 (`docs/device-contract.md`, "Allowances: per-reply log delays and per-tick lidar ages" and "The allowance map";
@@ -756,9 +761,19 @@ run's bound in an allowance run (R374 item 11), an input of the witness; the F5 
 **Applies:** a section of the allowance form (any allowance key on SCENARIO, R374 item 1). A section of another form
 has no schedule to check.
 
+**What it compares**, in this order, the first record outside its schedule deciding (`docs/trace-format.md`, "REJECT
+and the allowance records"; `docs/scenario-format.md`, "Allowance keys"):
+1. The F5 line: a schedule that can delay a write (`log_delay_max` of 1 or more, or a `log_delay` override of 1 or
+   more) has one `FAULT 0 F5 delay_max=<n>`, n the larger of `log_delay_max` and the largest override; a schedule
+   that delays no write has no F5 line.
+2. The LOG lines, in file order the writes 1, 2, ...: for `replied` and `lost`, `done_tick - tick` is d_n; for
+   `unblocked` and `closed`, `tick <= done_tick < tick + d_n`; for `end`, `tick + d_n > ticks_total`.
+3. The TRACE lines outside F6 (from `f6_at_tick`, for `f6_ticks` ticks or to the end): with `rep_valid` 1,
+   `tick - rep_tick` is L_k; with `rep_valid` 0, k < L_k.
+
 **A record outside its own schedule** (R394 item 6, Q-C1 (a)): a row-gate refusal, every rule of the row INCONCLUSIVE,
-with the reason "the device's records do not match the allowance schedule": the plant broke its own contract, so no
-verdict rests on it.
+with the reason "the device's records do not match the allowance schedule" and the first such record: the plant broke
+its own contract, so no verdict rests on it.
 
 ## The timing gate (D4.1, D4.2, D4.3, D4.4, D4.7, D4.8; Requirement 4.A)
 D2.1's step 4. Plan section 2.5; coded at plan step 5, in `checker8/gates.py`; its limit joins

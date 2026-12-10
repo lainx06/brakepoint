@@ -3,7 +3,8 @@ tag, not frozen; engineering output, not published (R187).
 
 K1 (D2.2), K7 (D2.3), K2 (D2.4, D1.6), K3 (D2.5) and K4 (D2.6, D2.7, D1.7), with their margins (D2.11) and the
 after-the-end table (D2.10), as docs/checker-rules-v8.md states them; K5 is checker-v7's on every form (D3.1 (a);
-R394 item 4, T-12b plan step 7); K6 and K8 are not built (T-12b). On a 1D section K1, K2 and K3
+R394 item 4, T-12b plan step 7); K6 is k6() below (D3.3-D3.5; T-12b plan step 7), which joins RULES with the report at
+plan step 9; K8 is not built (T-12b). On a 1D section K1, K2 and K3
 are checker-v7's code (checker/rules.py, copied: their text in the rules document is checker-v7's, kept), with the
 margins added; K5 is checker-v7's code verbatim. Pure functions: a row that passed the gates
 (evidence_in.read_row) and the threshold values go in, one result per rule comes out. Nothing here reads a file,
@@ -959,6 +960,68 @@ def k5_v7(row, values):
                          "denied_of_controller_type": len(own), "denied_ctl": len(ctl_lines)})
 
 # K5_V7_END
+
+
+# --- K6 Refused messages (D3.3 (a), D3.4 (a), D3.5 (a) in R255's order; R394 item 5; T-12b plan step 7) -----------
+K6_COUNTED = {"motor": ("SIZE", "MAGIC", "VERSION", "VELOCITY", "SEQ", "YAW"), "log": ("SIZE",), "lidar": ("SHORT",),
+              "scan": ("SHORT",)}   # D3.3 (a); listed, not counted: motor EXPIRED, log EMPTY
+K6_MARGIN_NOTE = "not applicable: a discrete outcome"   # R185: K6 has no margin
+
+
+def k6(row, values):
+    """Refused messages: no message of the controller's that a device refused for its content or size, among the
+    REJECT lines of ticks 0 .. ticks_total. The first case that matches decides (docs/checker-rules-v8.md, K6)."""
+    if row["form"] == "committed":
+        return does_not_apply("K6", "a section of a committed form: no REJECT record exists before the new form "
+                                    "(D3.5 (a))")
+    total = (row["summary"] or {}).get("reject_total")
+    if total is None:
+        return does_not_apply("K6", "the section's SUMMARY holds no reject_total: made before T-11b (R374 item 2)")
+    total, ticks, rej = int(total), row["sc"]["ticks_total"], row["rejects"]
+    # 1. a REJECT line contradicts itself: a tick outside 0 .. ticks_total, or out of tick order
+    prev = 0
+    for r in rej:
+        if not 0 <= r["tick"] <= ticks or r["tick"] < prev:
+            return inconclusive("K6", "the REJECT line at tick %d is %s: the refusal record contradicts itself" % (
+                r["tick"], "outside the run's ticks 0 .. %d" % ticks if not 0 <= r["tick"] <= ticks else
+                "out of tick order (after a line at tick %d)" % prev))
+        prev = r["tick"]
+    # whose line it is (D3.4 (a), R394 item 5, Q-K6a (a)): the controller's, SPAWN's pid paired with a CLIENT line of
+    # that pid; a lab process's, a pid whose CLIENT lines all have a type that is not the controller's (listed); any
+    # other pid is neither, so unknown: no CLIENT line, a CLIENT line of the controller's type (a second process of
+    # that type, or on an F8 row the restarted controller), or the controller's type not recorded
+    pid = row["pgid"]
+    types = {}
+    for c in row["clients"]:
+        types.setdefault(c["pid"], set()).add(c["type"])
+    ctl_types = types.get(pid, set())
+    whose = {p: "controller" if p == pid else "lab" if ctl_types and not types[p] & ctl_types else "unknown"
+             for p in types}
+    mine = [r for r in rej if whose.get(r["pid"]) == "controller"]
+    counted = [r for r in mine if r["reason"] in K6_COUNTED[r["device"]]]
+    listed = sorted({"%s %s" % (r["device"], r["reason"]) for r in rej
+                     if not (whose.get(r["pid"]) == "controller" and r["reason"] in K6_COUNTED[r["device"]])})
+    facts = {"controller_pid": pid, "controller_types": sorted(ctl_types), "reject_lines": len(rej),
+             "reject_total": total, "counted": len(counted), "controller_lines": len(mine),
+             "lab_process_lines": len([r for r in rej if whose.get(r["pid"]) == "lab"]), "listed": listed}
+    # 2. FAIL: a counted line of the controller's
+    if counted:
+        first = counted[0]
+        return failed("K6", dict(facts, first_tick=first["tick"], first_device=first["device"],
+                                 first_reason=first["reason"], first_seq=first["seq"], first_bytes=first["bytes"]),
+                      None, note=K6_MARGIN_NOTE)
+    # 3. INCONCLUSIVE: a line whose client is unknown, or lines dropped (their clients unknown, D8.6 (a))
+    unknown = sorted({r["pid"] for r in rej if whose.get(r["pid"], "unknown") == "unknown"})
+    if unknown:
+        return inconclusive("K6", "REJECT line(s) of pid(s) %s, neither the controller's (SPAWN's pid with a CLIENT "
+                                  "line) nor a lab process's (CLIENT lines of a type not the controller's): whose "
+                                  "refused messages they are is not recorded (D3.4 (a), unknown_client)" %
+                            ", ".join(str(p) for p in unknown))
+    if total > len(rej):
+        return inconclusive("K6", "SUMMARY's reject_total is %d, over the %d REJECT lines kept: the dropped lines' "
+                                  "clients are unknown (D8.6 (a))" % (total, len(rej)))
+    # 4. PASS
+    return passed("K6", facts, note=K6_MARGIN_NOTE)
 
 
 RULES = (("K1", k1), ("K2", k2), ("K3", k3), ("K4", k4), ("K5", k5), ("K7", k7))
