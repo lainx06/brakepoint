@@ -1,0 +1,24 @@
+# T-12b R398 item 2 append: HEAD's list against the tree's
+# HEAD:docs/evidence/T-12b/calibration.txt sha256 1b1d52864c04a192a10be984f33f10e8e4d3ca6cb8f4554c927765a2cc3eefdd, 127564 bytes,
+#   530 lines
+# docs/evidence/T-12b/calibration.txt sha256 091668c34d49aab0aa52ea59c8f5964ec862fa10a357e848bcce8e3ffb0f84cb, 129068 bytes, 547 lines
+APPEND_ONLY=YES (HEAD's 127564 bytes are the tree's first)
+# the lines appended:
+# Addendum 2026-12-10 (R398 item 2), appended by docs/evidence/T-12b/r398_addendum.py; the lines above are not
+# rewritten (Q-S1 (a) froze the list, sha256 1b1d5286). Three inputs' blobs at HEAD 9b7f1ae4747d differ from the
+# header's; each one's sha256 at HEAD, then the commit that changed it from the header's blob:
+#   cb547286034d8b9fe256cc9fa202cd56a1066f16ef3cc09a4beecc31df09db65  checker8/thresholds.json
+#     changed by bf64ebf (plan step 5: the timing gate's max_lateness_ns and timing_limit_ns)
+#   606b39a8e66aec7aecefa51a9e280551fe01d2f605501ddca1020ea46f6ad74e  docs/spec-v1.md
+#     changed by e77be9c (R397's spec amendment items 4 and 5; the list, made in that commit, read the spec of its
+#     parent)
+#   9cfb9b75a49016a6049a02c89b6ba0c70ffd9e5c8d8b8cd71fe721c54ea0099b  tests/host/fixtures-t12/EXPECTED.txt
+#     changed by 00bcfe0 (plan step 7a: k5-new's reason, stated there)
+# Every row remakes the same: calibration_list.py run at HEAD 9b7f1ae4747d writes the rows above line for line
+# (CAL_ROWS_SAME=YES, 458 lines; CAL=PASS).
+# t12-k5-new K5: its expected verdict, INCONCLUSIVE, stands; its reason is checker-v7's case 1 (c) (the
+# motor's WRITER open carries no witness: k5-new's plan opens the motor through T-17's driver's open), not
+# case (l) as its line says (step7a.md section 2).
+# From R398 on, each step's record checks these hashes (the header's, this addendum's in place of theirs)
+# against HEAD with docs/evidence/T-12b/cal_inputs.py and names any that moved.
+# end

@@ -1,0 +1,69 @@
+# T-12b R398 item 2 planted: docs/evidence/T-12b/cal_inputs.py on copies of the tree's list (sha256 091668c34d49aab0aa52ea59c8f5964ec862fa10a357e848bcce8e3ffb0f84cb),
+# each with one change; then a clone of HEAD with the tree's list and docs/evidence/T-12b/cal_inputs.py copied in, an input staged changed
+# (INDEX), and --rev at a commit that lacks four inputs (MISSING). Expected: the named line, then the exit.
+## addendum-hash: 6f13bff37fb7fdec2fb15a2c8e598f5e60c10c097d3bd63709ab419e435bcb4a; expected a line holding 'MOVED checker8/thresholds.json', exit 1
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12b/cal_inputs.py --list <copy>
+MOVED checker8/thresholds.json listed=cb547286034d8b9fe256cc9fa202cd56a1066f16ef3cc09a4beecc31df09db61 at_rev=cb547286034d8b9fe256cc9fa202cd56a1066f16ef3cc09a4beecc31df09db65 changed_by=bf64ebf
+CAL_INPUTS=MOVED 1 of 68: checker8/thresholds.json
+exit=1
+PLANT addendum-hash SEEN
+## addendum-line-removed: 08513155dbabe58bac5d2c00bbb60fcd59d8f63c27196afbfe8f3084fa1eb42d; expected a line holding 'MOVED docs/spec-v1.md', exit 1
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12b/cal_inputs.py --list <copy>
+MOVED docs/spec-v1.md listed=e3576b26ef52fa43cf8c99e029ae58f2815b2d89945161baad0f5fad2e2fe5ab at_rev=606b39a8e66aec7aecefa51a9e280551fe01d2f605501ddca1020ea46f6ad74e changed_by=e77be9c
+CAL_INPUTS=MOVED 1 of 68: docs/spec-v1.md
+exit=1
+PLANT addendum-line-removed SEEN
+## malformed: 97e1d7dede6665f68d5ebf5a5041ce3f46d326b166a97355f0348bb76f7ef6d5; expected a line holding 'REFUSED (line 5: a malformed hash line)', exit 2
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12b/cal_inputs.py --list <copy>
+CAL_INPUTS=REFUSED (line 5: a malformed hash line)
+exit=2
+PLANT malformed SEEN
+## addendum-new-path: 9942440c8c40bcbf6c75827f9c2115554fbf7b0dfd2c53efb0fbd284196812ef; expected a line holding 'the addendum names checker8/thresholds.jsonx, which the header does not', exit 2
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12b/cal_inputs.py --list <copy>
+CAL_INPUTS=REFUSED (line 534: the addendum names checker8/thresholds.jsonx, which the header does not)
+exit=2
+PLANT addendum-new-path SEEN
+## header-twice: 2a48f52113f8dcb1ac6855b68b90bcce041c5a4d0fb4f2da97fdd7d6b404e169; expected a line holding 'REFUSED (the header names target/tests/fixtures/f0.scn twice)', exit 2
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12b/cal_inputs.py --list <copy>
+CAL_INPUTS=REFUSED (the header names target/tests/fixtures/f0.scn twice)
+exit=2
+PLANT header-twice SEEN
+## among-rows: f04909aa980650c14a2cbf3c3726871149ea03880b2e8d4f03f255a3b7ea58f2; expected a line holding 'REFUSED (line 74: a hash line outside', exit 2
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12b/cal_inputs.py --list <copy>
+CAL_INPUTS=REFUSED (line 74: a hash line outside the header's list and an addendum)
+exit=2
+PLANT among-rows SEEN
+## no-inputs-line: cf9ecf0d958b123e8b0152fffd93855183602751221e8dbc3bd87352e802de9f; expected a line holding 'REFUSED (no line `# Inputs', exit 2
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12b/cal_inputs.py --list <copy>
+CAL_INPUTS=REFUSED (no line `# Inputs (HEAD's blobs):`)
+exit=2
+PLANT no-inputs-line SEEN
+## empty: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855; expected a line holding 'REFUSED (the list is empty)', exit 2
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12b/cal_inputs.py --list <copy>
+CAL_INPUTS=REFUSED (the list is empty)
+exit=2
+PLANT empty SEEN
+## index: the clone's checker8/thresholds.json with one newline appended, staged; expected 'INDEX
+## checker8/thresholds.json staged=' and CAL_INPUTS=SAME, exit 0
+# (cd <clone> && env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12b/cal_inputs.py)
+INDEX checker8/thresholds.json staged=6133a601e7b97a6873d2741ac0072fe6d8bb6245a9a66e3cd226d37b83061596
+CAL_INPUTS=SAME (68 inputs)
+exit=0
+PLANT index SEEN
+## missing: --rev 04cbf6d (193fc88's parent, before R396 item 3's copies); expected 'MISSING
+## docs/evidence/T-12b/t07-records/' lines and CAL_INPUTS=MOVED, exit 1
+# (cd <clone> && env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12b/cal_inputs.py --rev 04cbf6d)
+MOVED checker8/thresholds.json listed=cb547286034d8b9fe256cc9fa202cd56a1066f16ef3cc09a4beecc31df09db65 at_rev=3de66e805ff157e6a6b8ed6984a1cc29083e4c4bf1ddf9a84c38c4632a39ade4 changed_by=c27dfbf
+INDEX checker8/thresholds.json staged=6133a601e7b97a6873d2741ac0072fe6d8bb6245a9a66e3cd226d37b83061596
+MISSING docs/evidence/T-12b/t07-records/t07b-build-t07b.txt
+MISSING docs/evidence/T-12b/t07-records/t07b-clone-ref-deploy-manifest.txt
+MISSING docs/evidence/T-12b/t07-records/t07bn-20261203T191251Z-run.txt
+MISSING docs/evidence/T-12b/t07-records/t07bt-20261203T191421Z-run.txt
+MOVED docs/spec-v1.md listed=606b39a8e66aec7aecefa51a9e280551fe01d2f605501ddca1020ea46f6ad74e at_rev=e3576b26ef52fa43cf8c99e029ae58f2815b2d89945161baad0f5fad2e2fe5ab changed_by=2e1d85e
+INDEX docs/spec-v1.md staged=606b39a8e66aec7aecefa51a9e280551fe01d2f605501ddca1020ea46f6ad74e
+MOVED tests/host/fixtures-t12/EXPECTED.txt listed=9cfb9b75a49016a6049a02c89b6ba0c70ffd9e5c8d8b8cd71fe721c54ea0099b at_rev=ca0c9070ab6087e14a6f5cd47567eb67d987bcb77b10720483ead7764e3ceb2a changed_by=1b54d8b
+INDEX tests/host/fixtures-t12/EXPECTED.txt staged=9cfb9b75a49016a6049a02c89b6ba0c70ffd9e5c8d8b8cd71fe721c54ea0099b
+CAL_INPUTS=MOVED 7 of 68: checker8/thresholds.json docs/evidence/T-12b/t07-records/t07b-build-t07b.txt docs/evidence/T-12b/t07-records/t07b-clone-ref-deploy-manifest.txt docs/evidence/T-12b/t07-records/t07bn-20261203T191251Z-run.txt docs/evidence/T-12b/t07-records/t07bt-20261203T191421Z-run.txt docs/spec-v1.md tests/host/fixtures-t12/EXPECTED.txt
+exit=1
+PLANT missing SEEN
+PLANTED seen=10 of 10

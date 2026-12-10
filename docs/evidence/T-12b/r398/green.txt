@@ -1,0 +1,78 @@
+# T-12b R398 item 2 green: the working tree at HEAD 9b7f1ae4747da452788390bbafaa54e6af231c91 with the addendum appended
+#   091668c34d49aab0aa52ea59c8f5964ec862fa10a357e848bcce8e3ffb0f84cb  docs/evidence/T-12b/calibration.txt
+#   6135fba67fffc7882beb61adff42e1d3ce63521a816cfe39ed3a8fc702337f60  docs/evidence/T-12b/cal_inputs.py
+#   2df9fccf942a30f67bfafa76961a5cc853e431473262b671135c834c03ba3f90  docs/evidence/T-12b/r398_addendum.py
+#   5ae82d172899c87a75bda889a5a32b74a7e0a9b39dfccbf762079dd3144593fb  docs/evidence/T-12b/r398_record.sh
+# Python 3.12.3; git version 2.43.0
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12b/cal_inputs.py
+# list docs/evidence/T-12b/calibration.txt sha256 091668c34d49aab0aa52ea59c8f5964ec862fa10a357e848bcce8e3ffb0f84cb; rev HEAD = 9b7f1ae4747da452788390bbafaa54e6af231c91
+SAME checker8/thresholds.json
+SAME docs/evidence/T-03a/runs/lab-m16-20261113T150254Z/serial.log
+SAME docs/evidence/T-03b/runs/lab-20261116T155030Z/serial.log
+SAME docs/evidence/T-03c/runs/lab-20261116T222413Z/deploy-manifest.txt
+SAME docs/evidence/T-03c/runs/lab-20261116T222413Z/serial.log
+SAME docs/evidence/T-04b/runs/matrix-ai-patch-1-20261117T165358Z/deploy-manifest.txt
+SAME docs/evidence/T-04b/runs/matrix-ai-patch-1-20261117T165358Z/serial.log
+SAME docs/evidence/T-04b/runs/matrix-ai-patch-1-20261117T224649Z/serial.log
+SAME docs/evidence/T-04b/runs/matrix-logblock-20261117T223608Z/deploy-manifest.txt
+SAME docs/evidence/T-04b/runs/matrix-logblock-20261117T223608Z/serial.log
+SAME docs/evidence/T-04b/runs/matrix-reference-20261117T223046Z/deploy-manifest.txt
+SAME docs/evidence/T-04b/runs/matrix-reference-20261117T223046Z/serial.log
+SAME docs/evidence/T-04b/verdicts/matrix-ai-patch-1-20261117T165358Z/matrix.json
+SAME docs/evidence/T-04c/verdicts/lab-20261114T043339Z/matrix.json
+SAME docs/evidence/T-04c/verdicts/lab-20261116T222413Z/matrix.json
+SAME docs/evidence/T-04c/verdicts/matrix-ai-patch-1-20261117T224649Z/matrix.json
+SAME docs/evidence/T-04c/verdicts/matrix-ai-patch-2-20261117T225154Z/matrix.json
+SAME docs/evidence/T-04c/verdicts/matrix-contract-only-1-20261118T044640Z/matrix.json
+SAME docs/evidence/T-04c/verdicts/matrix-logblock-20261117T223608Z/matrix.json
+SAME docs/evidence/T-04c/verdicts/matrix-reference-20261117T223046Z/matrix.json
+SAME docs/evidence/T-04d/runs/lab-20261119T173829Z/serial.log
+SAME docs/evidence/T-05/runs/lab-20261114T041215Z/serial.log
+SAME docs/evidence/T-05/runs/lab-20261114T043339Z/deploy-manifest.txt
+SAME docs/evidence/T-05/runs/lab-20261114T043339Z/serial.log
+SAME docs/evidence/T-07/readout/records/t07n-20261202T000504Z/serial-excerpt.txt
+SAME docs/evidence/T-07/scn/f7-p20t2.scn
+SAME docs/evidence/T-07/scn/f7-p33t2.scn
+SAME docs/evidence/T-07/scn/f7-p50t2.scn
+SAME docs/evidence/T-07b/stop3/run/excerpt-t07bn.txt
+SAME docs/evidence/T-07b/stop3/run/excerpt-t07bt.txt
+SAME docs/evidence/T-07b/stop3/scn/f8-120.scn
+SAME docs/evidence/T-07b/stop3/scn/f8-150.scn
+SAME docs/evidence/T-07b/stop3/scn/f8-180.scn
+SAME docs/evidence/T-11/runs/build/clone-m-ai-patch-1-deploy-manifest.txt
+SAME docs/evidence/T-11/runs/build/clone-m-ai-patch-2-deploy-manifest.txt
+SAME docs/evidence/T-11/runs/build/clone-m-contract-only-1-deploy-manifest.txt
+SAME docs/evidence/T-11/runs/build/clone-m-logblock-deploy-manifest.txt
+SAME docs/evidence/T-11/runs/build/clone-m-reference-deploy-manifest.txt
+SAME docs/evidence/T-11/runs/m-ai-patch-1-20261205T213444Z/run.txt
+SAME docs/evidence/T-11/runs/m-ai-patch-1-20261205T213444Z/serial-excerpt.txt
+SAME docs/evidence/T-11/runs/m-ai-patch-2-20261205T213817Z/run.txt
+SAME docs/evidence/T-11/runs/m-ai-patch-2-20261205T213817Z/serial-excerpt.txt
+SAME docs/evidence/T-11/runs/m-contract-only-1-20261205T213101Z/run.txt
+SAME docs/evidence/T-11/runs/m-contract-only-1-20261205T213101Z/serial-excerpt.txt
+SAME docs/evidence/T-11/runs/m-logblock-20261205T212713Z/run.txt
+SAME docs/evidence/T-11/runs/m-logblock-20261205T212713Z/serial-excerpt.txt
+SAME docs/evidence/T-11/runs/m-reference-20261205T212324Z/run.txt
+SAME docs/evidence/T-11/runs/m-reference-20261205T212324Z/serial-excerpt.txt
+SAME docs/evidence/T-11/runs/t11-2d-20261205T193121Z/serial-excerpt.txt
+SAME docs/evidence/T-11b/runs/build/clone-ref-deploy-manifest.txt
+SAME docs/evidence/T-11b/runs/t11b-20261207T205333Z/run.txt
+SAME docs/evidence/T-11b/runs/t11b-20261207T205333Z/serial-excerpt.txt
+SAME docs/evidence/T-12b/t07-records/t07b-build-t07b.txt
+SAME docs/evidence/T-12b/t07-records/t07b-clone-ref-deploy-manifest.txt
+SAME docs/evidence/T-12b/t07-records/t07bn-20261203T191251Z-run.txt
+SAME docs/evidence/T-12b/t07-records/t07bt-20261203T191421Z-run.txt
+SAME docs/spec-v1.md
+SAME target/tests/fixtures-t11b/b-1d.scn
+SAME target/tests/fixtures-t11b/b-2d.scn
+SAME target/tests/fixtures-t11b/b-flood.scn
+SAME target/tests/fixtures/f0.scn
+SAME target/tests/fixtures/f1.scn
+SAME target/tests/fixtures/f2.scn
+SAME target/tests/fixtures/f3.scn
+SAME target/tests/fixtures/f4.scn
+SAME target/tests/fixtures/f5.scn
+SAME target/tests/fixtures/s1.scn
+SAME tests/host/fixtures-t12/EXPECTED.txt
+CAL_INPUTS=SAME (68 inputs)
+exit=0

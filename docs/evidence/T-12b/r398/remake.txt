@@ -1,0 +1,12 @@
+# T-12b R398 item 2 remake: calibration_list.py at HEAD 9b7f1ae4747da452788390bbafaa54e6af231c91 into the scratch folder
+#   8d2d3699957474a45ee6cfa5ea4399f7ebc77aa5baa55aa2d8877ea4d50ba9e1  docs/evidence/T-12b/calibration_list.py
+#   091668c34d49aab0aa52ea59c8f5964ec862fa10a357e848bcce8e3ffb0f84cb  docs/evidence/T-12b/calibration.txt
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12b/calibration_list.py build/t12b/r398-rec/remake/calibration.txt
+CAL separable fault_after_T0: r-m3 r-m4 fd-m3 fd-m4 d47-c5 6a-ai-patch-1-m3 6a-ai-patch-1-m4 6a-ai-patch-2-m3 6a-ai-patch-2-m4 6a-contract-only-1-m3 6a-contract-only-1-m4 6a-logblock-m3 6a-logblock-m4 6a-reference-m3 6a-reference-m4
+CAL rows=168 lines=458
+CAL=PASS
+exit=0
+# remade sha256 523a0a2f97399c4146e83b00e11813c532a3ac8be72cd1f74db4ba86223bc2e6, 127564 bytes
+CAL_ROWS_SAME=YES (458 lines)
+# header lines of the remade list that the list (with its addendum) does not hold:
+# end

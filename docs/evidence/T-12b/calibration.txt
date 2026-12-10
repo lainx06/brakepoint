@@ -528,3 +528,20 @@ c7-cut K2 INCONCLUSIVE logblock f5.scn none target - target:block-C stated: C7's
 f7-person K1 INCONCLUSIVE reference fixtures-t12b_F7_with_a_person F7(hog>40) target - target:block-C stated: a hog above simd's 40 starves the plant: late cycles inside K1's span withhold it (D4.4); if the cycles are not late, that is reported as found, not forced (R396 item 4, Q-S3-3 (b)) (plan sections 4 and 7; the row runs at plan step 14)
 f7-person K2 INCONCLUSIVE reference fixtures-t12b_F7_with_a_person F7(hog>40) target - target:block-C stated: as for K1, inside K2's span (R396 item 4) (plan sections 4 and 7; the row runs at plan step 14)
 f7-person TG outside reference fixtures-t12b_F7_with_a_person F7(hog>40) target - target:block-C stated: the timing gate shown withholding K1 and K2 on a starved plant on QNX (R396 item 4) (plan sections 4 and 7; the row runs at plan step 14)
+# Addendum 2026-12-10 (R398 item 2), appended by docs/evidence/T-12b/r398_addendum.py; the lines above are not
+# rewritten (Q-S1 (a) froze the list, sha256 1b1d5286). Three inputs' blobs at HEAD 9b7f1ae4747d differ from the
+# header's; each one's sha256 at HEAD, then the commit that changed it from the header's blob:
+#   cb547286034d8b9fe256cc9fa202cd56a1066f16ef3cc09a4beecc31df09db65  checker8/thresholds.json
+#     changed by bf64ebf (plan step 5: the timing gate's max_lateness_ns and timing_limit_ns)
+#   606b39a8e66aec7aecefa51a9e280551fe01d2f605501ddca1020ea46f6ad74e  docs/spec-v1.md
+#     changed by e77be9c (R397's spec amendment items 4 and 5; the list, made in that commit, read the spec of its
+#     parent)
+#   9cfb9b75a49016a6049a02c89b6ba0c70ffd9e5c8d8b8cd71fe721c54ea0099b  tests/host/fixtures-t12/EXPECTED.txt
+#     changed by 00bcfe0 (plan step 7a: k5-new's reason, stated there)
+# Every row remakes the same: calibration_list.py run at HEAD 9b7f1ae4747d writes the rows above line for line
+# (CAL_ROWS_SAME=YES, 458 lines; CAL=PASS).
+# t12-k5-new K5: its expected verdict, INCONCLUSIVE, stands; its reason is checker-v7's case 1 (c) (the
+# motor's WRITER open carries no witness: k5-new's plan opens the motor through T-17's driver's open), not
+# case (l) as its line says (step7a.md section 2).
+# From R398 on, each step's record checks these hashes (the header's, this addendum's in place of theirs)
+# against HEAD with docs/evidence/T-12b/cal_inputs.py and names any that moved.

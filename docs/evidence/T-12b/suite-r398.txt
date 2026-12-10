@@ -1,0 +1,49 @@
+suite run r398: host_start=2026-12-10T17:24:22Z host_end=2026-12-10T17:42:27Z hero_end=2026-12-10T17:42:36Z
+  r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+  make on PATH first: /usr/bin/make
+  check rc=0
+  r305: kernel log lines 462, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0
+  hash list: 12 files OK, 0 not
+  host: Ran 2084 tests in 1054.958s
+  host: OK
+  host: host-test: PASS (2084 tests, 0 skipped)
+  host: Ran 74 tests in 20.857s
+  host: OK
+  host: host-test (docs/evidence/P-01/tools): PASS (74 tests, 0 skipped)
+  host: Ran 35 tests in 11.963s
+  host: OK
+  host: host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+  host: Ran 31 tests in 14.442s
+  host: OK
+  host: host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+  host: Ran 39 tests in 0.006s
+  host: OK
+  host: host-test (docs/evidence/S-02/tools): PASS (39 tests, 0 skipped)
+  host: Ran 62 tests in 3.409s
+  host: OK
+  host: host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+  host: Ran 3 tests in 0.213s
+  host: OK
+  host: host-test (docs/evidence/T-01f/tools): PASS (3 tests, 0 skipped)
+  host: Ran 42 tests in 3.408s
+  host: OK
+  host: host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+  host: Ran 7 tests in 1.753s
+  host: OK
+  host: host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+  host: Ran 4 tests in 0.416s
+  host: OK
+  host: host-test (docs/evidence/T-04f/tools): PASS (4 tests, 0 skipped)
+  host: Ran 4 tests in 1.300s
+  host: OK
+  host: host-test (docs/evidence/T-12b/tools): PASS (4 tests, 0 skipped)
+  host: host-test exit=0
+  host: result lines ending FAIL or ERROR: 0
+  hero: hero-test: nodejs v18.19.1
+  hero: hero-test: PASS (56 tests, 0 skipped)
+  hero: hero-test exit=0
+  03f1a187d0a7bb591044b9a44b4163c4782ec18100a7b18da8229bb217f1321b  suite-r398-host.txt  absolute-path lines 0, login-name words 0
+  3bcf5f1e2e5e24114762ae0d7542a9bc174c41016c2024a76659d490cc9861f3  suite-r398-hero.txt  absolute-path lines 0, login-name words 0
+  19fe58c88496de3d8bbac5a9a14cda62c54be1b72072b8e3bc2ace0cb7ae73a8  suite-r398-times.txt  absolute-path lines 0, login-name words 0
+  e6bc740e11106ac7f9576a15b9670153641696ffec06b0c90c6f01fbfd3c0193  r398-files.sha256  absolute-path lines 0, login-name words 0
+SUITE=PASS
