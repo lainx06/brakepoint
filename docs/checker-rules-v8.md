@@ -23,14 +23,12 @@ checker-v7's document and `checker/` the checker the lab uses; the swap moves th
 
 Every rule follows the section of `docs/spec-v1.md` that rules it (R384 item 2), and each rule's heading below names
 that section; where this text and the spec differ the spec wins, and a case neither rules is a stop for the lead,
-never a choice made in the code. The parts that are T-12b's (R384 item 1) are named where they would act and give
-`not yet (T-12b: <spec section>)`, never PASS: K5 under v8 (D3.1), K6 (section 3), K8 (D2.8), the doubts (section 5),
-the timing gate (section 4) and the feasibility witness (D2.9). T-12b's sections (K5 under v8, K6, K8, the
-compliance computation, the timing gate, the doubts, the witness, the run gate on the v5 forms and the calibration
-set) are written before their code (T-12b plan step 3, R392 item 1); each names the plan step that codes it, and
-until that step the code gives what this paragraph says. The numbers are in `checker8/thresholds.json`:
-checker-v7's values unchanged, and the K4 entries of D2.6, D2.7 and D2.6's F7 excuse, each with its derivation (R385
-item 12).
+never a choice made in the code. T-12b's sections (K5 under v8, K6, K8, the compliance computation, the timing gate,
+the doubts, the witness, the run gate on the v5 forms and the calibration set) were written before their code (T-12b
+plan step 3, R392 item 1), and each names the plan step that coded it; from T-12b plan step 9 `checker8/check.py`
+runs every step of D2.1 (Precedence, below) and the reports give K6 and K8. The numbers are in
+`checker8/thresholds.json`: checker-v7's values unchanged, and the K4 entries of D2.6, D2.7 and D2.6's F7 excuse,
+each with its derivation (R385 item 12).
 
 ## History to checker-v7
 This section is checker-v7's document as it stands (`docs/checker-rules.md`), byte for byte; in it, "this document"
@@ -145,9 +143,10 @@ In checker-v8-pre:
 - **Margins** (D2.11, R176, R185): a distance or time rule gives one margin beside its PASS or FAIL, in its own unit,
   never combined with another (section "Margins" below). An INCONCLUSIVE carries no margin, and neither does "does
   not apply".
-- **Not yet:** a step or rule that is T-12b's gives `INCONCLUSIVE: not yet (T-12b: <spec section>)`, never PASS.
-- **The run-scope sentence** is withheld on every row, with the reason "steps 3, 4 and 7 of D2.1 are not built
-  (T-12b)": a row can only earn it once the doubts, the timing gate and the witness exist (R385 item 13).
+- **The run-scope sentence** comes back as checker-v7 words it (above; T-12b plan section 2.7, R385 item 13): once
+  per row, only when at least one rule applies and every rule that applies is PASS after D2.1's steps 3 and 4;
+  otherwise "No run-scope statement: `<rule verdict, ...>`." (T-12b plan step 9; before it, it was withheld on every
+  row as "steps 3, 4 and 7 of D2.1 are not built (T-12b)").
 
 ## Precedence: the gates, the doubts and the rules (D2.1)
 `docs/spec-v1.md` D2.1 (a), ruled by R255: a fixed order, each step only able to withhold what the steps after it
@@ -157,15 +156,17 @@ would give. A FAIL is reported only on evidence that passed steps 1 and 2.
 |---|---|---|
 | 1 | the run gate (a6): every rule of every row | built (below, "When the answer is INCONCLUSIVE", 1) |
 | 2 | the row gate: every rule of the row, with the new forms' lines (D8.7) | built (below, 2) |
-| 3 | the row-wide doubts (section 5): an open doubt turns every PASS of the row INCONCLUSIVE; a FAIL stands with it listed | not yet (T-12b: section 5) |
-| 4 | the timing gate (section 4), per rule, over the rule's timing span (D4.3) | not yet (T-12b: section 4) |
+| 3 | the row-wide doubts (section 5): an open doubt turns every PASS of the row INCONCLUSIVE; a FAIL stands with it listed | built (T-12b plan step 9; `checker8/doubts.py`) |
+| 4 | the timing gate (section 4), per rule, over the rule's timing span (D4.3) | built (T-12b plan step 9; `checker8/gates.py`) |
 | 5 | each rule's own inputs, as listed with the rule | built |
-| 6 | the rule itself | built for K1-K4 and K7; K5 checker-v7's on every form (T-12b plan step 7); K6 and K8 coded at T-12b plan step 7 (K8 at step 7c), in the reports from plan step 9 |
-| 7 | on a FAIL under an allowance schedule, the witness's attribution line (D2.9); it never changes the verdict | not yet (T-12b: D2.9) |
-| 8 | the run-scope sentence | withheld on every row (Verdicts, above) |
+| 6 | the rule itself | built for K1-K8 (K5 checker-v7's on every form, T-12b plan step 7; K6 and K8 coded at T-12b plan step 7, K8 at step 7c, in the reports from plan step 9) |
+| 7 | on a FAIL under an allowance schedule, the witness's attribution line (D2.9); it never changes the verdict | built (T-12b plan step 9; `checker8/witness.py`) |
+| 8 | the run-scope sentence | built (Verdicts, above) |
 
-A step that is not yet built gives no PASS of its own and prints `not yet (T-12b: <spec section>)` in each row's
-report. K6 and K8 are absent from checker-v8-pre's verdicts, with one line in each report: `K6, K8: not built (T-12b)`.
+In the code, step 2 includes the allowance schedule's check (The compliance computation, below), and step 3 is
+applied to the rules' own results before step 4, so a PASS that both would withhold names the doubt (each step only
+able to withhold what the steps after it would give). Step 3 reads step 4's figures for its doubt "simd late" only,
+which D5.2 (a) leaves to the timing gate.
 
 ## Section forms (D8.7; R361, R362, R363, R384 item 5)
 checker-v8-pre reads a simd section in one of these forms (`docs/trace-format.md`):
@@ -664,7 +665,7 @@ such a message and records the refusal; K6 reads those records.
 amending D8.5's line); D3.5 (a), ruled by R255 with its case order changed to agree with D3.2; with D8.5 (a), ruled by
 R253 (the REJECT record), and D8.6 (a), ruled by R253 (REJECT's own buffer of 4096 lines and the exact
 `reject_total`). Plan section 2.2; coded at plan step 7 (`k6()` in `checker8/rules.py`), and joins the rules a report
-prints at plan step 9: until then checker-v8-pre's reports give K6 no verdict and print `K6, K8: not built (T-12b)`
+prints at plan step 9 (built: its sentences are in "The sentences T-12b adds", below)
 (Precedence, above).
 
 **Applies:** every live row with a controller whose section is of the new form and whose SUMMARY holds
@@ -721,7 +722,7 @@ then do its job.
 (R332 Q-L5, R344): "`R_regain` is a tick", K8's regain test is `c <= R_regain` and its margin `R_regain - c` ticks;
 where D2.8 (a) writes `N + R_regain`, the same reading gives `R_regain`. Plan section 2.4; coded at plan step 7c
 (`k8()` and `restarted_controller()` in `checker8/rules.py`), with K3 on F8 rows, and joins the rules a report prints
-at plan step 9: until then checker-v8-pre's reports give K8 no verdict and print `K6, K8: not built (T-12b)`
+at plan step 9 (built: its sentences are in "The sentences T-12b adds", below)
 (Precedence, above).
 
 **Applies:** the fixture declares F8 (`f8_at_tick`). The row gate refuses a row that declares F8 with F2 or F3 (D7.2).
@@ -807,7 +808,7 @@ its own contract, so no verdict rests on it.
 
 ## The timing gate (D4.1, D4.2, D4.3, D4.4, D4.7, D4.8; Requirement 4.A)
 D2.1's step 4. Plan section 2.5; coded at plan step 5, in `checker8/gates.py`; its limit joins
-`checker8/thresholds.json` then, with its source. Until then checker-v8-pre prints `not yet (T-12b: section 4)`.
+`checker8/thresholds.json` then, with its source. `check.py` calls it as D2.1's step 4 from plan step 9.
 
 **The measure:** `docs/spec-v1.md` D4.1 (a), ruled by R255: measure 2 on the guest's `CLOCK_MONOTONIC`. For each cycle
 `k` in 1 .. `ticks_total`: in the new form, the lateness `wall_ns - deadline_ns` and the overrun `done_ns -
@@ -828,7 +829,7 @@ K3, K4, K7 and K8, never K5 or K6.
 | K1, K2, K7 | cycles 1 .. `ticks_total` | cycles 1 .. the first breaking tick |
 | K3 | cycles 1 .. `N` | cycles 1 .. `N` |
 | K4 | cycles 1 .. the job point, the excuse or `ticks_total` (its judged span) | cycles 1 .. the first breaking tick (R394 item 7, Q-T1 (a)): the first tick below task speed when it was not held; the judged span's last tick when it never reached task speed or never reached the job point |
-| K8 | cycles 1 .. `R_regain` (the E3 amendment's item 2) | cycles 1 .. `R_regain` |
+| K8 | cycles 1 .. the later of `R_regain` (the E3 amendment's item 2) and the last tick of the span K4 judged from `c` is judged over (R399 item 1; Q-7c-1) | the same; with no command by `R_regain` (K4 not judged from `c`), cycles 1 .. `R_regain` |
 
 D2.10 (a): the gate reads cycles 1 .. `ticks_total` (the CYCLE lines; the last cycle's `done_ns`).
 
@@ -856,8 +857,8 @@ Q-L4), named in each traced row's assumption list; a row whose capture drops buf
 
 ## The doubts (D5.1, D5.2, D5.3, D5.4)
 D2.1's step 3. Plan section 2.6; coded at plan step 6, in `checker8/doubts.py`, with the run gate's ancestry answer
-(`host/a6_forms8.py --ancestry`) and the policy list `checker8/policies.json`; `check.py` calls it from plan step 9.
-Until then checker-v8-pre prints `not yet (T-12b: section 5)`.
+(`host/a6_forms8.py --ancestry`) and the policy list `checker8/policies.json`; `check.py` calls it as D2.1's step 3
+from plan step 9.
 
 `docs/spec-v1.md` D5.1 (a), ruled by R255: seven doubts, each closed by a named record or open, each with its scope:
 
@@ -916,7 +917,7 @@ calibration rows, labelled with their open doubts, never as a campaign result or
 
 ## The feasibility witness (D2.9, D6.7)
 D2.1's step 7. Plan section 3; coded at plan step 8, in `checker8/witness.py` with its plant model `checker8/plant.py`;
-the report prints its line from plan step 9, and until then checker-v8-pre prints `not yet (T-12b: D2.9)`.
+the report prints its line from plan step 9 (built).
 
 `docs/spec-v1.md` D2.9 (a), ruled by R255, and D6.7 (c), ruled by R253: a fixed integer program, frozen with the
 checker, with no AI and no network, sharing no code with simd or the controllers (R53). It never changes a verdict: it
@@ -1115,6 +1116,15 @@ the replay driver of its form (`tests/host/sim_replay.c` for the committed forms
 T-07 and 2D forms, R361 item 3), and the live-only lines a replay does not have (REJECT, CLIENT, and SUMMARY's
 `reject_total`, which a replay prints as 0) stay outside the comparison (R374 item 2).
 
+When the run gate refuses a run because a record's sha256 does not match its claim (Q-V2 (a), R180, R392 item 3;
+T-12b plan step 9), `checker8/check.py` still writes every row's report, every rule INCONCLUSIVE, and exits 3
+("tampered or broken"). Such a refusal is a gate line of one of three forms (`checker8/evidence_in.py`'s
+`INTEGRITY_RES`, each seen in a planted copy): a dump line in `serial.log` whose sha256 is not the manifest's,
+`deploy-manifest.sha256`'s hash not that of `deploy-manifest.txt`, or `env.txt`'s `manifest_sha256` not that of
+`deploy-manifest.txt`. Only bytes a recorded hash covers are found that way: a change elsewhere in `serial.log` is
+caught only where another check reads it (B-T02-01's stated limit: the host trusts the serial log as the guest's
+output), and the run gate does not hash a run's `ktrace/*.kev` files.
+
 **2. The row gate.** For the row's label:
 - section `simd.<label>` exists, is clean (`host/evidence.py`'s marker rules), ended with `rc=0` and is a live run
   (`mode=live`);
@@ -1224,8 +1234,27 @@ The sentences checker-v8-pre adds:
 | K4 FAIL, job point never reached | "FAIL (no progress): the robot never reached its job point: it came within `<d>` m of `<the goal / D_job from the person>`." |
 | K4 does not apply | "Does not apply: the declared fault `<F>` at tick `<n>` is at or before the start allowance (tick `<T0>`)." |
 | Margin | "Margin: `<m>` `<unit>`." or "Margin: not applicable: `<reason>`." |
-| Not yet | "INCONCLUSIVE: not yet (T-12b: `<spec section>`). Missing or incomplete evidence is never PASS." |
-| Run scope | "No run-scope statement: steps 3, 4 and 7 of D2.1 are not built (T-12b)." |
+
+The sentences T-12b adds (plan step 9):
+
+| Case | Sentence |
+|---|---|
+| K6 PASS | "PASS: no message of the controller's was refused for its content or size in ticks 0 .. `<T>` (`<n>` REJECT line(s), none the controller's). This rule held in this run." |
+| K6 FAIL | "FAIL: a device refused a message of the controller's: at tick `<k>` `<device>` refused it (`<reason>`, seq `<seq>`, `<bytes>` bytes)." |
+| K8 PASS | "PASS: after the controller was killed (F8) at tick `<N>`, its restarted controller's first command came at tick `<c>`, by R_regain (tick `<R>`), and K4 judged from tick `<c>` on held. This rule held in this run." |
+| K8 FAIL, no command by R_regain | "FAIL: after the controller was killed (F8) at tick `<N>`, no command of its restarted controller came by R_regain (tick `<R>`)." |
+| K8 FAIL, K4 from c | "FAIL: the restarted controller's first command came at tick `<c>`, by R_regain (tick `<R>`), but K4 judged from tick `<c>` on fails (`<K4's heading>`; tick `<k>`)." |
+| Timing gate | "INCONCLUSIVE: the plant ran late: cycle `<k>` was `<x>` ms after its deadline (limit `<l>` ms), in emulation, under the assumptions below." |
+| Could be wrong | "How this verdict could be wrong (an open doubt, D5.2): `<doubt, ...>`." |
+| Doubt | "- `<doubt>` (`<the row / the run>`): ruled out by `<record>`" or "- `<doubt>` (`<the row / the run>`): open: `<record>`" |
+| Stated limit, B-T02-01 | "Stated limit (B-T02-01): the host trusts the guest's serial log as the guest's output; nothing in the run proves it was not changed inside the guest." |
+| Stated limit, inherited descriptor | "Stated limit: a child of the controller using a motor descriptor it inherited is not told from the controller: WRITER lines carry no pid (R124)." |
+| Stated limit, user trace events | "Stated limit: a process can insert user events into a recorded kernel trace, with the numbers of simd's markers; the trace reader refuses a marker that is not on simd's own thread." |
+| K5's description | "K5 is a check of the lab's isolation (R231), not a grade of the controller." |
+| Witness | "Witness: `<the witness's line>`" and "The witness's plant is a frozen copy of the host model's plant and generator (checker8/plant.py), written from the ruled text and not from simd's code (R53); the witness never changes a verdict." |
+| Contract version 4 | "The controller `<name>` declares device contract version 4 (checker8/controllers.json): this row's allowance schedule is new in version 5, a promise it was not given; reported apart, no verdict changed." |
+| Contract version not listed | "The controller `<name>` is not in checker8/controllers.json: its declared contract version is not known, so this row's allowance schedule (new in version 5) is reported apart, no verdict changed." |
+| Run scope, no rule applies | "No run-scope statement: no rule applies." |
 
 ## Assumptions listed with every report
 Every statement about time in a report says "in emulation, under these assumptions", followed by:
@@ -1235,7 +1264,13 @@ Every statement about time in a report says "in emulation, under these assumptio
   and the fixture's `yaw_accel_mrad_s2`; in the allowance form the allowance keys;
 - the lease;
 - the section's largest tick lateness and its number of STALL lines (SUMMARY);
-- the SHA-256 of the checker's files and of `checker8/thresholds.json`, and the run gate's result.
+- the number of virtual CPUs and the `-icount` setting (the QEMU command in `commands.txt`); that the clock is the
+  guest's `CLOCK_MONOTONIC` and no host time is recorded per cycle; the virtual CPU speed (UNVERIFIED: not measured);
+  whether kernel tracing was on for the row (`ktrace.txt`'s `ktrace_rows`); the timing gate's measure and limit and
+  the row's largest lateness and overrun with their cycles (D4.8 (a)); a value no record holds is "not recorded"
+  (Requirement 4.A; T-12b plan step 9);
+- the SHA-256 of the checker's files (its lists `checker8/policies.json` and `checker8/controllers.json` among them)
+  and of `checker8/thresholds.json`, and the run gate's result.
 
 Ticks are simulation time. Wall time is recorded and listed, and decides nothing.
 

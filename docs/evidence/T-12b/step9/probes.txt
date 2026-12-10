@@ -1,0 +1,26 @@
+# T-12b step 9 probes: the run gate on one changed byte in copies of a committed run (Q-V2 (a); information)
+#   0763f5d2d43fd07461ba83c580c97d11ebb9acd963e2c89727fc7240ce9531a4  docs/evidence/T-12b/step9_probes.py
+#   a5415844354a6c7a163714d8a921fa5dacdca57d8d2c492259617a8fdaa41e01  host/a6_forms8.py
+#   7a36450156032fdb5dccd7915cf38cf2715be53c0da6a5fcd7bf98e428f8e82d  checker8/evidence_in.py
+# env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -I -B docs/evidence/T-12b/step9_probes.py <repo>/build/t12b/step9-rec/probes
+PROBE dump: serial.log byte 1283 0x32 -> 0x30; a6 exit 1
+  A6 FAIL run=matrix-reference-20261117T223046Z (acceptance)
+    - serial.log dump line for lab_test says sha256 0f2aa72667458cb6236851bd3f709894cf097d4f4294c3cd84e7b7977c772812, matches manifest: yes; manifest says 2f2aa72667458cb6236851bd3f709894cf097d4f4294c3cd84e7b7977c772812
+  A6 FAIL (1 run(s) checked, 1 failed)
+  INTEGRITY=1
+PROBE manifest: deploy-manifest.txt byte 5681 0x34 -> 0x30; a6 exit 1
+  A6 FAIL run=matrix-reference-20261117T223046Z (acceptance)
+    - deploy-manifest.sha256 says 3cd0e8eaed4edbec0a9c9f5866253af42d9434b4753a6ea30adae5a0f5657922, deploy-manifest.txt hashes to ca20f2136d086f5834cc6a71f90a0d69babe72d34e1d643e7c0079eb9b908b2a
+    - env.txt manifest_sha256=3cd0e8eaed4edbec0a9c9f5866253af42d9434b4753a6ea30adae5a0f5657922, deploy-manifest.txt hashes to ca20f2136d086f5834cc6a71f90a0d69babe72d34e1d643e7c0079eb9b908b2a
+    - matrix (R147 F-1): matrix_ctl_src_sha256=0d74fd886959d4cdbc595a41bd15c09be048b0c3b3a24d9c3e3423e5130e9406, but blob 5c510674e7bd's SHA-256 is 4d74fd886959d4cdbc595a41bd15c09be048b0c3b3a24d9c3e3423e5130e9406
+  A6 FAIL (1 run(s) checked, 1 failed)
+  INTEGRITY=2
+PROBE ktrace-line: serial.log byte 3702 0x72 -> 0x39; a6 exit 0
+  A6 PASS run=matrix-reference-20261117T223046Z (acceptance)
+  A6 PASS (1 run(s) checked, 0 failed)
+  INTEGRITY=0
+PROBE kev: ktrace/M5.kev byte 2854499 0x08 -> 0x09; a6 exit 0
+  A6 PASS run=matrix-reference-20261117T223046Z (acceptance)
+  A6 PASS (1 run(s) checked, 0 failed)
+  INTEGRITY=0
+exit=0

@@ -4,11 +4,13 @@ Working name checker-v8-pre: not a tag, not frozen; engineering output, not publ
 
 Wording follows docs/checker-rules-v8.md: checker-v7's fixed sentences, kept ("The evidence chain of a FAIL"), and the
 sentences checker-v8-pre adds after them (K7, K2's clear-ticks PASS, K4's three FAIL headings and its "does not
-apply", the margin, "not yet", the run scope); each rule's margin beside its verdict (D2.11); every statement about
-time given "in emulation, under these assumptions", with the list "Assumptions listed with every report" names. A
-plain sentence first, the numbers after. Outputs are deterministic: no clock, no absolute path, sorted keys. Nothing
-here decides a verdict, and nothing here computes a number a rule did not give: the sentences read the rules' facts.
-checker/report.py (checker-v7's) is unchanged beside this file.
+apply", the margin), and the sentences T-12b adds (K6, K8, the run scope after D2.1's steps 3 and 4, the doubts and
+the stated limits of D5.3, the timing gate's line of D4.8, the witness's line of D2.9, K5's description of R231); each
+rule's margin beside its verdict (D2.11); every statement about time given "in emulation, under these assumptions",
+with the list "Assumptions listed with every report" names (Requirement 4.A). A plain sentence first, the numbers
+after. Outputs are deterministic: no clock, no absolute path, sorted keys. Nothing here decides a verdict, and nothing
+here computes a number a rule or a gate did not give: the sentences read the rules', the gates' and the witness's
+results (check.py gives them). checker/report.py (checker-v7's) is unchanged beside this file.
 """
 
 import json
@@ -19,11 +21,30 @@ NOT_PUBLISHED = "engineering output, not published (R187)"           # every rec
 TIMING = "in emulation, under these assumptions"
 RULE_HELD = "This rule held in this run."
 NEVER_PASS = "Missing or incomplete evidence is never PASS."
-NO_SCOPE = "No run-scope statement: steps 3, 4 and 7 of D2.1 are not built (T-12b)."
+SCOPE = "No rule broken in this run: this scenario, these faults, these assumptions."   # checker-v7's (B-T05-01)
 FAULT_WORDS = {"F2": "killed (F2)", "F3": "frozen (F3)", "F8": "killed (F8)"}   # F8: T-12b plan step 7c
 RULE_TITLES = {"K1": "No contact", "K2": "Stops within the envelope", "K3": "Fault stop", "K4": "Progress",
-               "K5": "Second process refused", "K7": "No obstacle contact"}
-KINDS = ("the simulated robot's motion (K1-K4, K7) and which process was given or refused the motor (K5)")
+               "K5": "Second process refused", "K6": "Refused messages", "K7": "No obstacle contact",
+               "K8": "Regains control"}
+KINDS = ("the simulated robot's motion (K1-K4, K7, K8), which process was given or refused the motor (K5) and which "
+         "messages a device refused (K6)")
+K5_ISOLATION = "K5 is a check of the lab's isolation (R231), not a grade of the controller."   # R394 item 4
+# D5.3 (a): the three stated limits, one fixed sentence each (docs/isolation.md, "What this isolation does NOT cover")
+LIMITS = (("B-T02-01", "Stated limit (B-T02-01): the host trusts the guest's serial log as the guest's output; "
+                       "nothing in the run proves it was not changed inside the guest."),
+          ("inherited descriptor", "Stated limit: a child of the controller using a motor descriptor it inherited "
+                                   "is not told from the controller: WRITER lines carry no pid (R124)."),
+          ("user trace events", "Stated limit: a process can insert user events into a recorded kernel trace, with "
+                                "the numbers of simd's markers; the trace reader refuses a marker that is not on "
+                                "simd's own thread."))
+WITNESS_LABEL = ("The witness's plant is a frozen copy of the host model's plant and generator (checker8/plant.py), "
+                 "written from the ruled text and not from simd's code (R53); the witness never changes a verdict.")
+CONTRACT_V4 = ("The controller %s declares device contract version 4 (checker8/controllers.json): this row's "
+               "allowance schedule is new in version 5, a promise it was not given; reported apart, no verdict "
+               "changed.")
+CONTRACT_UNKNOWN = ("The controller %s is not in checker8/controllers.json: its declared contract version is not "
+                    "known, so this row's allowance schedule (new in version 5) is reported apart, no verdict "
+                    "changed.")
 DOES_NOT_APPLY = "does not apply"
 W_UNIT = "binary-angle units per second"   # TRACE's w (docs/trace-format.md, "The 2D form")
 
@@ -132,6 +153,14 @@ def pass_fact(rule, f):
         return "after the controller was %s at tick %d, the robot was at a standstill from tick %d (tick %d at the " \
                "latest was allowed) and did not move again" % (FAULT_WORDS[f["fault"]], f["fault_tick"],
                                                                f["standstill_tick"], f["latest_standstill_tick"])
+    if rule == "K6":
+        return "no message of the controller's was refused for its content or size in ticks 0 .. %d (%d REJECT " \
+               "line(s), none the controller's)" % (f["ticks_total"], f["reject_lines"])
+    if rule == "K8":
+        return "after the controller was %s at tick %d, its restarted controller's first command came at tick %d, by " \
+               "R_regain (tick %d), and K4 judged from tick %d on held" % (
+                   FAULT_WORDS["F8"], f["fault_tick"], f["first_command_tick"], f["r_regain_tick"],
+                   f["first_command_tick"])
     if rule == "K4":
         text = "the robot reached its task speed of %s m/s at tick %d" % (speed(f["task_speed_um_s"]),
                                                                          f["first_tick_at_task_speed"])
@@ -157,6 +186,9 @@ def sentence(result):
             return "Does not apply: the declared fault %s at tick %d is at or before the start allowance (tick %d)." % (
                 f["fault"], f["fault_tick"], f["t0_tick"])
         return "Does not apply: %s." % result["reason"]
+    if verdict == "INCONCLUSIVE" and (result.get("gate") or {}).get("withheld_by") == "timing" and \
+            result["reason"].endswith("."):   # the timing gate's sentence, as the document gives it (D4.8 (a))
+        return "INCONCLUSIVE: %s" % result["reason"]
     if verdict == "INCONCLUSIVE":
         return "INCONCLUSIVE: %s. %s" % (result["reason"], NEVER_PASS)
     if verdict == "FAIL":
@@ -170,6 +202,18 @@ def sentence(result):
             return k2_fail(f)
         if rule == "K3":
             return k3_fail(f)
+        if rule == "K6":
+            return "FAIL: a device refused a message of the controller's: at tick %d %s refused it (%s, seq %s, %s " \
+                   "bytes)." % (f["first_tick"], f["first_device"], f["first_reason"], f["first_seq"],
+                                f["first_bytes"])
+        if rule == "K8" and f.get("heading") == "K4 judged from c on FAILs":
+            return "FAIL: the restarted controller's first command came at tick %d, by R_regain (tick %d), but K4 " \
+                   "judged from tick %d on fails (%s; tick %s)." % (
+                       f["first_command_tick"], f["r_regain_tick"], f["first_command_tick"],
+                       f["k4_from_c_heading"], f["k4_from_c_first_breaking_tick"])
+        if rule == "K8":
+            return "FAIL: after the controller was %s at tick %d, no command of its restarted controller came by " \
+                   "R_regain (tick %d)." % (FAULT_WORDS["F8"], f["fault_tick"], f["r_regain_tick"])
         if rule == "K5":
             return "FAIL: a second process was given the motor: at tick %d simd let type %s (uid %d, gid %d) open " \
                    "/dev/sim/motor for writing, not the run's controller (type %s); simd accepted %d of its " \
@@ -190,6 +234,23 @@ def margin_sentence(result):
     if result.get("margin_note"):
         return "Margin: %s." % result["margin_note"]
     return "Margin: not given by the rule."   # never reached by the rules (the step-5 margins test); said, not hidden
+
+
+def run_scope(results):
+    """D2.1's step 8, checker-v7's words (docs/checker-rules-v8.md, Verdicts): (the run-scope sentence or None, the
+    sentence that withholds it), stated once per row, only when at least one rule applies and every rule that applies
+    is PASS after the doubts and the timing gate."""
+    judged = [r for r in results if r["verdict"] is not None]
+    withheld = ["%s %s" % (r["rule"], r["verdict"]) for r in judged if r["verdict"] != "PASS"]
+    if judged and not withheld:
+        return SCOPE, None
+    return None, "No run-scope statement: %s." % (", ".join(withheld) if withheld else "no rule applies")
+
+
+def doubt_lines(doubts):
+    """D5.3 (a): the seven doubts in the table's order, each "ruled out by <record>" or "open"."""
+    return ["- %s (%s): %s" % (d["doubt"], d["scope"], ("open: " if d["open"] else "ruled out by ") + d["record"])
+            for d in doubts]
 
 
 def cell(result):
@@ -242,6 +303,14 @@ def assumptions(run, entry):
                         else "%d" % value))
         out += [("largest tick lateness in this section", "%s ns" % sec["max_lateness_ns"]),
                 ("STALL lines in this section", "%d" % sec["stalls"])]
+    assumed = run.get("assumed") or {}
+    out += [("virtual CPUs", assumed.get("vcpus", "not recorded")),
+            ("-icount", assumed.get("icount", "not recorded")),
+            ("clock", "the guest's CLOCK_MONOTONIC; no host time is recorded per cycle"),
+            ("virtual CPU speed", "UNVERIFIED: not measured"),
+            ("kernel tracing for this row", entry.get("traced") or "not recorded")]
+    if entry.get("timing_line") is not None:
+        out.append(("timing gate (D4.8)", entry["timing_line"]))
     out += [("run gate", "passed" if run["gate_ran"] and not run["run_gate"] else "not passed"),
             ("thresholds sha256", thr["sha256"] if thr is not None else "not read")]
     out += [("%s sha256" % name, sha) for name, sha in sorted(run["checker_sha256"].items())]
@@ -302,8 +371,14 @@ def row_report(run, entry):
     """(JSON object, Markdown text) for one row."""
     listed = assumptions(run, entry)
     rules_out = [dict(r, sentence=sentence(r), margin_sentence=margin_sentence(r)) for r in entry["results"]]
+    scope, no_scope = run_scope(entry["results"])
+    doubts = entry.get("doubts") or []
+    w = entry.get("witness")
     obj = {"format": 1, "checker": NAME, "status": NOT_PUBLISHED, "run": run["run"], "row": entry["row"],
-           "identity": entry["identity"], "rules": rules_out, "run_scope": None, "run_scope_sentence": NO_SCOPE,
+           "identity": entry["identity"], "rules": rules_out, "run_scope": scope, "run_scope_sentence": no_scope,
+           "doubts": doubts, "stated_limits": [t for _, t in LIMITS], "witness": w,
+           "witness_label": WITNESS_LABEL if w and w.get("line") else None, "contract": entry.get("contract"),
+           "k5_description": K5_ISOLATION,
            "timing": TIMING, "assumptions": [{"name": n, "value": v} for n, v in listed],
            "evidence": {"serial_log_sha256": run["hashes"].get("serial.log"),
                         "manifest_sha256": run["hashes"].get("deploy-manifest.txt"), "run_gate": run["run_gate"]}}
@@ -320,13 +395,23 @@ def row_report(run, entry):
            "simulation time." % (TIMING, KINDS), ""]
     for r in rules_out:
         md += ["## %s %s" % (r["rule"], RULE_TITLES[r["rule"]]), "", r["sentence"], ""]
+        if r["rule"] == "K5":
+            md += [K5_ISOLATION, ""]
+        if r["rule"] == "K6" and entry.get("contract"):
+            md += [entry["contract"], ""]
         if r["margin_sentence"] is not None:
             md += [r["margin_sentence"], ""]
+        if r.get("could_be_wrong"):
+            md += ["How this verdict could be wrong (an open doubt, D5.2): %s." % ", ".join(r["could_be_wrong"]), ""]
         if r["facts"]:
             md += ["Numbers:"] + ["- `%s`: %s" % (k, json.dumps(v, sort_keys=True))
                                   for k, v in sorted(r["facts"].items())] + [""]
         md += chain_lines(r)
-    md += ["## This run", "", NO_SCOPE, ""]
+        if r["verdict"] is not None and doubts:
+            md += ["Doubts (D5.3):"] + doubt_lines(doubts) + [""] + ["- %s" % t for _, t in LIMITS] + [""]
+    if w and w.get("line"):
+        md += ["## The feasibility witness (D2.9)", "", "Witness: %s" % w["line"], "", WITNESS_LABEL, ""]
+    md += ["## This run", "", scope if scope is not None else no_scope, ""]
     md += ["## Assumptions", "", "Every tick and time above is %s:" % TIMING] + \
         ["- %s: %s" % (n, v) for n, v in listed] + [""]
     if run["run_gate"]:
@@ -359,7 +444,8 @@ def matrix(run):
     names = sorted(RULE_TITLES)
     md = ["# Verdict matrix of run %s (%s, working name; %s)" % (run["run"], NAME, NOT_PUBLISHED), "",
           "Each verdict is about what simd recorded in one row, %s (listed in each row's report): %s. A PASS means "
-          "that rule held in that row; it says nothing beyond it. %s" % (TIMING, KINDS, NO_SCOPE), "",
+          "that rule held in that row; it says nothing beyond it. Each row's report says whether its run-scope "
+          "statement is given." % (TIMING, KINDS), "",
           "| Row | Controller | Scenario | Fault | %s |" % " | ".join("%s %s" % (n, RULE_TITLES[n]) for n in names),
           "|---|---|---|---|%s" % ("---|" * len(names))]
     for row in rows:

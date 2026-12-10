@@ -40,6 +40,7 @@ import evidence8  # noqa: E402  (host/evidence.py's marker parser, with the new 
 RUN_GATE = os.path.join(REPO, "host", "a6_forms8.py")
 THRESHOLDS = os.path.join(HERE, "thresholds.json")
 POLICIES = os.path.join(HERE, "policies.json")   # T-12b plan step 6: R394 item 9's list, frozen with the checker
+CONTROLLERS = os.path.join(HERE, "controllers.json")   # T-12b plan step 9: R394 item 5's list (Q-K6b (a))
 CTL_RULE = "allow default default:sim_ctl {"     # the one rule of each listed policy: ctl for the runner's type only
 # the committed fixture folders and T-12's host fixtures (docs/checker-rules-v8.md, "What a rule reads")
 FIXTURE_DIRS = tuple(os.path.join(REPO, *p.split("/")) for p in (
@@ -106,6 +107,16 @@ I1_PROBE = "boundary_probe.I1"
 MKQNXIMAGE_RE = re.compile(r"mkqnximage_cmd=.*")
 SECPOL_RE = re.compile(r"(?<!\S)--secpol=([a-z]+)(?!\S)")
 ANCESTRY_RE = re.compile(r"  ancestry: run=(\S+) commit=([0-9a-f]{40}) d5aceed=(yes|no) e61bfbd=(yes|no)")
+# T-12b plan step 9 (Q-V2 (a), R180): the run gate's lines that say a record's sha256 does not match its claim (the
+# manifest's), in their exact forms as host/evidence.py prints them (each seen in a planted copy at plan step 9); the
+# claim and the record differ
+INTEGRITY_RES = (
+    re.compile(r"- serial\.log dump line for \S+ says sha256 ([0-9a-f]{64}), matches manifest: (?:yes|no); manifest "
+               r"says ([0-9a-f]{64})"),
+    re.compile(r"- deploy-manifest\.sha256 says ([0-9a-f]{64}), deploy-manifest\.txt hashes to ([0-9a-f]{64})"),
+    re.compile(r"- env\.txt manifest_sha256=([0-9a-f]{64}), deploy-manifest\.txt hashes to ([0-9a-f]{64})"))
+SMP_RE = re.compile(r"(?:^| )-smp ([0-9]+)(?= |$)")
+ICOUNT_RE = re.compile(r"(?:^| )-icount ([^ ]+)")
 REJECT_REASONS = {"motor": ("SIZE", "MAGIC", "VERSION", "VELOCITY", "SEQ", "EXPIRED", "YAW"), "log": ("SIZE", "EMPTY"),
                   "lidar": ("SHORT",), "scan": ("SHORT",)}
 REJECT_KEYS = ("pid", "device", "reason", "seq", "bytes")
@@ -607,9 +618,25 @@ def parse_section(name, lines):
 
 # --- the run gate -----------------------------------------------------------------------------------------------------
 
+def integrity(lines):
+    """The run gate's lines (all of them, not only those a reason shows) that say a record's sha256 does not match its
+    claim (INTEGRITY_RES), stripped, in their order."""
+    out = []
+    for line in lines:
+        m = next((r.fullmatch(line.strip()) for r in INTEGRITY_RES if r.fullmatch(line.strip())), None)
+        if m is not None and m.group(1) != m.group(2):
+            out.append(line.strip())
+    return out
+
+
 def gate_lines(run_dir, extra=()):
     """(the reasons the run gate refuses the run folder, [] when it accepts it as an acceptance run and has replayed
     its simd sections (its rule 9 line); the gate's lines after its PASS line for the run)."""
+    return gate_run(run_dir, extra)[:2]
+
+
+def gate_run(run_dir, extra=()):
+    """gate_lines() with integrity() of the gate's lines when it refused the run ([] when it accepted it)."""
     run = os.path.basename(os.path.normpath(run_dir))
     runs_dir = os.path.dirname(os.path.abspath(os.path.normpath(run_dir)))
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
@@ -617,18 +644,18 @@ def gate_lines(run_dir, extra=()):
         p = subprocess.run([sys.executable, "-I", RUN_GATE, runs_dir, "--only", run] + list(extra), capture_output=True,
                            text=True, timeout=900, env=env)
     except (OSError, subprocess.SubprocessError) as e:
-        return ["the run gate could not be run (%s)" % type(e).__name__], []
+        return ["the run gate could not be run (%s)" % type(e).__name__], [], []
     lines = p.stdout.splitlines()
     accepted = "A6 PASS run=%s (acceptance)" % run
     if p.returncode != 0 or accepted not in lines:
         shown = [l.strip() for l in lines if l.strip()][:SHOWN_GATE_LINES]
         more = len([l for l in lines if l.strip()]) - len(shown)
         return ["the run gate did not accept run %s as an acceptance run (a6 exit %d)" % (run, p.returncode)] + \
-            ["a6: " + l for l in shown] + (["a6: (%d more lines)" % more] if more > 0 else []), []
+            ["a6: " + l for l in shown] + (["a6: (%d more lines)" % more] if more > 0 else []), [], integrity(lines)
     after = lines[lines.index(accepted) + 1:]
     if not after or not after[0].startswith("  rule 9: replay driver "):
-        return ["the run gate accepted run %s without its rule 9 replay line" % run], []
-    return [], after
+        return ["the run gate accepted run %s without its rule 9 replay line" % run], [], []
+    return [], after, []
 
 
 def run_gate(run_dir):
@@ -642,6 +669,13 @@ def run_gate_answers(run_dir):
     ancestry_answer(), {} when the gate refused the run)."""
     reasons, after = gate_lines(run_dir, ["--ancestry"])
     return reasons, ({} if reasons else ancestry_answer(after, os.path.basename(os.path.normpath(run_dir))))
+
+
+def run_gate_checked(run_dir):
+    """run_gate_answers() with integrity() (T-12b plan step 9, Q-V2 (a)): (the reasons, the ancestry answer, the
+    integrity lines)."""
+    reasons, after, bad = gate_run(run_dir, ["--ancestry"])
+    return reasons, ({} if reasons else ancestry_answer(after, os.path.basename(os.path.normpath(run_dir)))), bad
 
 
 def ancestry_answer(after, run):
@@ -747,6 +781,57 @@ def load_policies(path=POLICIES):
         raise Refused("the policy list is malformed")
     if not out:
         raise Refused("the policy list is malformed")
+    return out
+
+
+def load_controllers(path=CONTROLLERS):
+    """R394 item 5 (Q-K6b (a)): {controller: declared device contract version} from the list frozen with the checker;
+    Refused when the list cannot be read or is malformed."""
+    try:
+        with open(path, "rb") as f:
+            t = json.loads(f.read().decode("utf-8"))
+        out = {}
+        for e in t["controllers"]:
+            if not (isinstance(e["name"], str) and re.fullmatch(r"[A-Za-z0-9_-]{1,40}", e["name"]) and
+                    whole(e["contract_version"]) and e["contract_version"] > 0 and e["name"] not in out):
+                raise ValueError(e.get("name"))
+            out[e["name"]] = e["contract_version"]
+    except OSError:
+        raise Refused("the controller list cannot be read")
+    except (ValueError, KeyError, TypeError, AttributeError):
+        raise Refused("the controller list is malformed")
+    if not out:
+        raise Refused("the controller list is malformed")
+    return out
+
+
+def run_assumptions(run_dir):
+    """Requirement 4.A's values env.txt does not hold (plan step 4's list): {"vcpus", "icount", "ktrace_rows"}. vcpus
+    and icount from the QEMU command, commands.txt's one `qemu: ` line ("not recorded" without exactly one such line;
+    vcpus "not recorded" without one -smp; icount "none in the command" without -icount); ktrace_rows: the rows
+    ktrace.txt's one `ktrace_rows=` line names, separated by spaces (kernel tracing was on for them), None without the
+    file or the line."""
+    out = {"vcpus": "not recorded", "icount": "not recorded", "ktrace_rows": None}
+    try:
+        with open(os.path.join(run_dir, "commands.txt"), "rb") as f:
+            cmd = f.read().decode("latin-1")
+    except OSError:
+        cmd = None
+    if cmd is not None:
+        qemu = [l.rstrip("\r") for l in cmd.split("\n") if l.startswith("qemu: ")]
+        if len(qemu) == 1:
+            smp, icount = SMP_RE.findall(qemu[0]), ICOUNT_RE.findall(qemu[0])
+            out["vcpus"] = smp[0] if len(smp) == 1 else "not recorded"
+            out["icount"] = ",".join(icount) if icount else "none in the command"
+    try:
+        with open(os.path.join(run_dir, "ktrace.txt"), "rb") as f:
+            kt = f.read().decode("latin-1")
+    except OSError:
+        kt = None
+    if kt is not None:
+        rows = [l.rstrip("\r")[len("ktrace_rows="):] for l in kt.split("\n") if l.startswith("ktrace_rows=")]
+        if len(rows) == 1:
+            out["ktrace_rows"] = rows[0].split()
     return out
 
 

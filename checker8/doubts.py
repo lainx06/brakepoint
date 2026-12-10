@@ -31,7 +31,8 @@ apply() is D5.2 (a): an open doubt of the row (ran as root, inherited descriptor
 client was given the motor) turns each PASS INCONCLUSIVE naming the doubts; a FAIL stands and lists them under
 "could_be_wrong"; any other result is returned as it came.
 
-This file imports nothing, opens no file and starts no process; check.py does not call it before plan step 9."""
+This file imports nothing, opens no file and starts no process; check.py calls doubts() and apply() as D2.1's step 3,
+before the timing gate (step 4), from T-12b plan step 9."""
 
 PASS, FAIL, INCONCLUSIVE = "PASS", "FAIL", "INCONCLUSIVE"   # checker8/rules.py's verdicts
 ROOT, INHERITED, LATE, LOST, REPLAY, CTL, MOTOR = (
@@ -223,7 +224,8 @@ def doubts(row, answers, policies, timing):
 
 
 def apply(results, ds):
-    """D5.2 (a) on one row's results (after the timing gate): the results after the doubts, in their order."""
+    """D5.2 (a) on one row's results (D2.1's step 3: the rules' own results, before the timing gate, step 4, so a PASS
+    both would withhold names the doubt): the results after the doubts, in their order."""
     shut = [d for d in ds if d["open"] and d["doubt"] in APPLIED]
     if not shut:
         return list(results)

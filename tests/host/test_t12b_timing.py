@@ -24,16 +24,19 @@ G = None
 ROWS = {}
 MS6 = 6000000
 # D4.7's table (docs/spec-v1.md, ruled by R255): run folder, row, the late cycle, its measure-2 figure in ms, and the
-# verdicts the timing gate alone gives (K1-K5, K7; None: the rule does not apply)
+# verdicts the timing gate alone gives (K1-K8 from T-12b plan step 9, when K6 and K8 joined RULES: neither applies on
+# these four committed rows, a committed form and no F8; None: the rule does not apply)
 D47 = (("T-04b/runs/matrix-ai-patch-1-20261117T224649Z", "M1", 317, "6.845",
-        {"K1": None, "K2": None, "K3": None, "K4": "INCONCLUSIVE", "K5": None, "K7": None}),
+        {"K1": None, "K2": None, "K3": None, "K4": "INCONCLUSIVE", "K5": None, "K6": None, "K7": None, "K8": None}),
        ("T-05/runs/lab-20261114T041215Z", "C5", 136, "6.706",
         {"K1": "INCONCLUSIVE", "K2": "INCONCLUSIVE", "K3": "INCONCLUSIVE", "K4": "INCONCLUSIVE", "K5": None,
-         "K7": None}),
+         "K6": None, "K7": None, "K8": None}),
        ("T-03b/runs/lab-20261116T155030Z", "C6", 598, "17.424",
-        {"K1": "INCONCLUSIVE", "K2": "INCONCLUSIVE", "K3": None, "K4": "PASS", "K5": None, "K7": None}),
+        {"K1": "INCONCLUSIVE", "K2": "INCONCLUSIVE", "K3": None, "K4": "PASS", "K5": None, "K6": None, "K7": None,
+         "K8": None}),
        ("T-04d/runs/lab-20261119T173829Z", "C9", 327, "14.365",
-        {"K1": None, "K2": None, "K3": None, "K4": "INCONCLUSIVE", "K5": "PASS", "K7": None}))
+        {"K1": None, "K2": None, "K3": None, "K4": "INCONCLUSIVE", "K5": "PASS", "K6": None, "K7": None,
+         "K8": None}))
 
 
 def setUpModule():

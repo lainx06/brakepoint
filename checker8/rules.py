@@ -4,7 +4,7 @@ tag, not frozen; engineering output, not published (R187).
 K1 (D2.2), K7 (D2.3), K2 (D2.4, D1.6), K3 (D2.5) and K4 (D2.6, D2.7, D1.7), with their margins (D2.11) and the
 after-the-end table (D2.10), as docs/checker-rules-v8.md states them; K5 is checker-v7's on every form (D3.1 (a);
 R394 item 4, T-12b plan step 7); K6 is k6() below (D3.3-D3.5; T-12b plan step 7) and K8 is k8() below (D2.8 (a);
-T-12b plan step 7c), which join RULES with the report at plan step 9. On a 1D section K1, K2 and K3
+T-12b plan step 7c), in RULES and the report from plan step 9. On a 1D section K1, K2 and K3
 are checker-v7's code (checker/rules.py, copied: their text in the rules document is checker-v7's, kept), with the
 margins added; K5 is checker-v7's code verbatim. Pure functions: a row that passed the gates
 (evidence_in.read_row) and the threshold values go in, one result per rule comes out. Nothing here reads a file,
@@ -24,7 +24,6 @@ PASS, FAIL, INCONCLUSIVE = "PASS", "FAIL", "INCONCLUSIVE"
 # TRACE fields, in the order evidence_in.parse_section keeps them; the 2D fields of trace2d
 TICK, X, V, CMD, STATE, RANGE_TRUE, RANGE_REP, REP_TICK, REP_VALID, PERSON, CONTACT, WALL = range(12)
 Y, HEADING, W, CMD_W, GOAL, BEAMS = range(6)
-NOT_YET = "not yet (T-12b: %s)"
 K5_MARGIN_NOTE = "not applicable: a discrete outcome"   # D2.11's table: K5 has no margin
 SUPERVISOR_TYPES = ("default__ham", "default__ham__run")   # R345 Q-S2-2
 Q30 = g.Q30
@@ -1068,7 +1067,7 @@ def k6(row, values):
     listed = sorted({"%s %s" % (r["device"], r["reason"]) for r in rej
                      if not (owner(r) == "controller" and r["reason"] in K6_COUNTED[r["device"]])})
     facts = {"controller_pid": pid, "controller_types": sorted(ctl_types), "reject_lines": len(rej),
-             "reject_total": total, "counted": len(counted), "controller_lines": len(mine),
+             "reject_total": total, "ticks_total": ticks, "counted": len(counted), "controller_lines": len(mine),
              "lab_process_lines": len([r for r in rej if owner(r) == "lab"]), "listed": listed}
     if again is not None:
         facts.update(restarted_pid=again[1], restarted_from_tick=again[0])
@@ -1153,6 +1152,19 @@ def restarted_controller(row):
     return {"n": n, "pid": pid, "open_tick": opens[0][1], "c": c}, ""
 
 
+def k4_span_last_tick(result, total):
+    """The last tick of the span K4's result is judged over (D4.3's K4 text, the rules document's timing table): a
+    PASS's job point (case 2), excuse (case 3) or the run's end (case 4); a FAIL's first tick below task speed when
+    task speed was not held, else its judged span's last tick; None for any other result. K8 keeps it for K4 judged
+    from c, whose span its own timing span covers (R399 item 1)."""
+    f = result["facts"]
+    if result["verdict"] == PASS:
+        return {2: f.get("job_tick"), 3: f.get("excuse_tick"), 4: total}.get(f.get("case"))
+    if result["verdict"] == FAIL:
+        return f.get("first_below_tick") if f.get("not_held") else f.get("judged_span_last_tick")
+    return None
+
+
 def k8(row, values):
     """Regains control (D2.8 (a)): after the crash N, the restarted controller's first accepted command c by R_regain,
     and K4 judged from c on neither FAIL nor INCONCLUSIVE (docs/checker-rules-v8.md, K8)."""
@@ -1189,7 +1201,8 @@ def k8(row, values):
         return failed("K8", dict(facts, heading="no command of the restarted controller by R_regain"),
                       evidence_chain(row, r_regain, n), note=K8_FAIL_NOTE)
     from_c = k4(row, values, start=c)
-    facts.update(k4_from_c=from_c["verdict"], k4_from_c_case=from_c["facts"].get("case"))
+    facts.update(k4_from_c=from_c["verdict"], k4_from_c_case=from_c["facts"].get("case"),
+                 k4_from_c_span_last_tick=k4_span_last_tick(from_c, total))
     if from_c["verdict"] == INCONCLUSIVE:
         return inconclusive("K8", "the restarted controller's first command came at c = %d <= R_regain = %d, but K4 "
                                   "judged from c on is INCONCLUSIVE: %s (R396 item 2)" % (c, r_regain,
@@ -1203,5 +1216,4 @@ def k8(row, values):
     return passed("K8", facts, {"value": r_regain - c, "unit": "ticks"})
 
 
-RULES = (("K1", k1), ("K2", k2), ("K3", k3), ("K4", k4), ("K5", k5), ("K7", k7))
-NOT_BUILT = "K6, K8: not built (T-12b)"
+RULES = (("K1", k1), ("K2", k2), ("K3", k3), ("K4", k4), ("K5", k5), ("K6", k6), ("K7", k7), ("K8", k8))

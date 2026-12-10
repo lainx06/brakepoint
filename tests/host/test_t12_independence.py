@@ -55,7 +55,8 @@ STDLIB = {"check.py": {"argparse", "os", "re", "sys"},
           "witness.py": set(),
           "report.py": {"json"},
           "rules.py": set()}
-OWN = {"check.py": {"evidence_in", "report", "rules"}, "compliance.py": set(), "doubts.py": set(),
+OWN = {"check.py": {"compliance", "doubts", "evidence_in", "gates", "report", "rules", "witness"},   # T-12b step 9
+       "compliance.py": set(), "doubts.py": set(),
        "evidence_in.py": {"evidence8"},
        "gates.py": set(),
        "geometry.py": set(),
@@ -276,8 +277,10 @@ ROWS = "C1,C2,C3,C4,C5,C6,C7,C8"
 def declared(writes=()):
     """(files, folders) checker8 may read, and the folders it may write; all real paths."""
     real = os.path.realpath
+    # T-12b plan step 9: check.py reads checker8's two frozen lists (the doubts' policies, K6's controller versions)
     files = [os.path.join(CHECKER, n) for n in MODULES] + [
-        os.path.join(CHECKER, "thresholds.json"), os.path.join(REPO, "host", "evidence8.py"),
+        os.path.join(CHECKER, "thresholds.json"), os.path.join(CHECKER, "policies.json"),
+        os.path.join(CHECKER, "controllers.json"), os.path.join(REPO, "host", "evidence8.py"),
         os.path.join(REPO, "host", "evidence.py")]
     folders = [os.path.join(REPO, *f.split("/")) for f in FIXTURE_FOLDERS] + [os.path.join(CHECKER, "__pycache__")] + \
         [sysconfig.get_path(k) for k in ("stdlib", "platstdlib")]
@@ -316,8 +319,26 @@ def breaches(events, run_dir, allowed, gate_call):
 
 
 def gate_call(run_dir):
+    """The one run gate call; with --ancestry from T-12b plan step 9 (the doubts' answer, R394 item 8)."""
     return [sys.executable, "-I", os.path.join(REPO, "host", "a6_forms8.py"), os.path.dirname(os.path.abspath(run_dir)),
-            "--only", os.path.basename(run_dir)]
+            "--only", os.path.basename(run_dir), "--ancestry"]
+
+
+def own_cells(out, m8):
+    """{(row, rule): (cell, withheld_by)}: matrix.json's cells, each cell D2.1's step 3 or 4 withheld (T-12b plan
+    step 9) given as the rule's own verdict, which the row report's gate record keeps; withheld_by None for the
+    others."""
+    cells = {}
+    for r in m8["rows"]:
+        with open(os.path.join(out, "%s.json" % r["row"]), encoding="utf-8") as f:
+            res = {x["rule"]: x for x in json.load(f)["rules"]}
+        for rule, cell in r["rules"].items():
+            g = res[rule].get("gate") or {}
+            if g.get("withheld_by") in ("doubts", "timing") and g.get("verdict") in ("PASS", "FAIL"):
+                cells[r["row"], rule] = ({"applies": True, "verdict": g["verdict"]}, g["withheld_by"])
+            else:
+                cells[r["row"], rule] = (cell, None)
+    return cells
 
 
 class FilesRead(unittest.TestCase):
@@ -375,15 +396,17 @@ class FilesRead(unittest.TestCase):
             m7 = json.load(f)
         self.assertEqual(m8["evidence"]["run_gate"], [], "T12-I-gate")
         self.assertEqual([r["row"] for r in m8["rows"]], ROWS.split(","), "T12-I-rows")
-        diff = []
+        # from T-12b plan step 9 the doubts and the timing gate can withhold a verdict: a cell they withheld is
+        # compared by the rule's own verdict, which its gate record keeps
+        own, diff = own_cells(self.out8, m8), []
         for r8, r7 in zip(m8["rows"], m7["rows"]):
             for rule in ("K1", "K2", "K3", "K4", "K5"):
-                if r8["rules"][rule] != r7["rules"][rule]:
-                    diff.append("%s %s: v8 %r, v7 %r" % (r8["row"], rule, r8["rules"][rule], r7["rules"][rule]))
+                if own[r8["row"], rule][0] != r7["rules"][rule]:
+                    diff.append("%s %s: v8 %r, v7 %r" % (r8["row"], rule, own[r8["row"], rule], r7["rules"][rule]))
             if r8["rules"]["K7"] != {"applies": False, "verdict": None}:
                 diff.append("%s K7: %r on a 1D row" % (r8["row"], r8["rules"]["K7"]))
         self.assertEqual(diff, [], "T12-I-v7-cells: %r" % diff)
-        verdicts = {r["rules"][k]["verdict"] for r in m8["rows"] for k in ("K1", "K2", "K3", "K4")}
+        verdicts = {own[r["row"], k][0]["verdict"] for r in m8["rows"] for k in ("K1", "K2", "K3", "K4")}
         self.assertTrue({"PASS", "FAIL"} <= verdicts, "T12-I-v7-cells: the lab run gives only %r" % verdicts)
 
     def test_no_baseline_command(self):
@@ -470,11 +493,12 @@ class Refused(unittest.TestCase):
         for name, _, refused in REFUSED_RUNS:
             m8, m7 = self.read(name, "v8", "matrix.json"), self.read(name, "v7", "matrix.json")
             self.assertEqual([r["row"] for r in m8["rows"]], [r["row"] for r in m7["rows"]], "T12-I-refused-rows")
+            own = own_cells(self.out[name, "v8"][1], m8)   # a cell the doubts or the timing gate withheld: as above
             for r8, r7 in zip(m8["rows"], m7["rows"]):
                 tag = "T12-I-refused-%s-%s" % (name, r8["row"])
                 with self.subTest(run=name, row=r8["row"]):
-                    self.assertEqual({k: r8["rules"][k] for k in r7["rules"]}, r7["rules"], "%s: v8 %r, v7 %r" % (
-                        tag, r8["rules"], r7["rules"]))
+                    mine = {k: own[r8["row"], k][0] for k in r7["rules"]}
+                    self.assertEqual(mine, r7["rules"], "%s: v8 %r, v7 %r" % (tag, mine, r7["rules"]))
                     k7 = {"applies": None, "verdict": "INCONCLUSIVE"} if r8["row"] in refused else \
                         {"applies": False, "verdict": None}
                     self.assertEqual(r8["rules"]["K7"], k7, "%s-K7: %r" % (tag, r8["rules"]["K7"]))
@@ -484,7 +508,8 @@ class Refused(unittest.TestCase):
             for row in refused:
                 rules = self.read(name, "v8", "%s.json" % row)["rules"]
                 tag = "T12-I-refused-result-%s-%s" % (name, row)
-                self.assertEqual([r["rule"] for r in rules], ["K1", "K2", "K3", "K4", "K5", "K7"], tag)
+                self.assertEqual([r["rule"] for r in rules], ["K1", "K2", "K3", "K4", "K5", "K6", "K7", "K8"],
+                                 tag)   # K6 and K8 in RULES from T-12b plan step 9
                 reasons = {r["reason"] for r in rules}
                 self.assertEqual(len(reasons), 1, "%s: %r" % (tag, reasons))
                 for r in rules:

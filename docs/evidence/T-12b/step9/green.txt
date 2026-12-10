@@ -1,0 +1,95 @@
+# T-12b step 9 (the report and the command) green: the working tree at HEAD eae94cb9ab407665573558ac47c720a775a2f337 with the change
+#   d29a9aefa5c66d5f5357a7f164e4ffc950deb7d71a11d4ed5e1e6b9d3c4f98d6  checker8/controllers.json
+#   f342e23e29554068445b12f42a5e179711a6b31e885fa835f32068bf4ed39b43  docs/evidence/T-12b/step9_controllers.py
+#   0763f5d2d43fd07461ba83c580c97d11ebb9acd963e2c89727fc7240ce9531a4  docs/evidence/T-12b/step9_probes.py
+#   f1d16c734d10efa1390ccff6c534ffb8d8e8c6a803d43b0002cb730bf687654c  checker8/check.py
+#   40998a82cf9a9c5986a0fa329452e1c4b524167be19d3328e66fff0e7ff35458  checker8/doubts.py
+#   7a36450156032fdb5dccd7915cf38cf2715be53c0da6a5fcd7bf98e428f8e82d  checker8/evidence_in.py
+#   4da62e7860c51cc98de5dd860e654f3f75e00ad404ce71b050dcd4582d30763e  checker8/gates.py
+#   3c27ab28eba5e3f9985313b47fdbde984de26b0e6ca6c1b59e1bed8eb9da3296  checker8/report.py
+#   589d7d7d5822c18cff0301c747e4ca26fd20ba9a8783b4a86e9f931f285f15a7  checker8/rules.py
+#   935116807263f6329e0adc783dc0c63c95a3ff4619421a6f1449e6b351057513  docs/checker-rules-v8.md
+#   06fbdf1a3320845027015a9ce37379cafed8b351cc802d4c652ea853135d0a52  tests/host/test_t12b_pipeline.py
+#   3443e00bdb609010e1f6d2b300d788edfce73102c9732a6aaa7667a886fa0ea4  tests/host/test_t12_rules.py
+#   ad3baec83a659c15a3c8f0a0352377973bb0d124027391ebee85c1c96802805c  tests/host/test_t12_independence.py
+#   8619bbd522debaf8f6d116f0e57dbe7973b388146ce7b8a952bad8569711d7f6  tests/host/test_t12b_timing.py
+# env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -B -W ignore::ResourceWarning -m unittest discover
+#   -t tests/host -s tests/host -v -p test_t12b_pipeline.py
+test_step1_the_run_gate_refuses_a_byte_edit (test_t12b_pipeline.Order.test_step1_the_run_gate_refuses_a_byte_edit) ... ok
+test_step2_the_row_gate_refuses_a_record_off_its_schedule (test_t12b_pipeline.Order.test_step2_the_row_gate_refuses_a_record_off_its_schedule) ... ok
+test_step3_an_open_doubt_withholds_a_pass (test_t12b_pipeline.Order.test_step3_an_open_doubt_withholds_a_pass) ... ok
+test_step4_a_late_cycle_withholds_a_pass (test_t12b_pipeline.Order.test_step4_a_late_cycle_withholds_a_pass) ... ok
+test_step5_a_rules_own_input (test_t12b_pipeline.Order.test_step5_a_rules_own_input) ... ok
+test_step8_the_run_scope (test_t12b_pipeline.Order.test_step8_the_run_scope) ... ok
+test_steps3_and_4_the_doubt_comes_first (test_t12b_pipeline.Order.test_steps3_and_4_the_doubt_comes_first) ... ok
+test_k8s_span_reaches_k4_from_c (test_t12b_pipeline.R399.test_k8s_span_reaches_k4_from_c) ... ok
+test_assumptions_from_the_runs_records (test_t12b_pipeline.Records.test_assumptions_from_the_runs_records) ... ok
+test_integrity_forms (test_t12b_pipeline.Records.test_integrity_forms) ... ok
+test_the_controller_list_is_read_strictly (test_t12b_pipeline.Records.test_the_controller_list_is_read_strictly) ... ok
+test_contract_line (test_t12b_pipeline.Report.test_contract_line) ... ok
+test_could_be_wrong_and_the_witness (test_t12b_pipeline.Report.test_could_be_wrong_and_the_witness) ... ok
+test_doubts_limits_scope_and_assumptions (test_t12b_pipeline.Report.test_doubts_limits_scope_and_assumptions) ... ok
+test_k6_and_k8_sentences (test_t12b_pipeline.Report.test_k6_and_k8_sentences) ... ok
+Ran 15 tests in 2.093s
+OK
+# env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -B -W ignore::ResourceWarning -m unittest discover
+#   -t tests/host -s tests/host -v -p test_t12_rules.py
+test_person_clearance (test_t12_rules.Clearance.test_person_clearance) ... ok
+test_polygon_clearance (test_t12_rules.Clearance.test_polygon_clearance) ... ok
+test_every_fixture_is_listed (test_t12_rules.Fixtures.test_every_fixture_is_listed) ... ok
+test_every_fixture_passes_the_row_gate (test_t12_rules.Fixtures.test_every_fixture_passes_the_row_gate) ... ok
+test_expected (test_t12_rules.Fixtures.test_expected) ... ok
+test_no_margin_without_a_verdict (test_t12_rules.Margins.test_no_margin_without_a_verdict) ... ok
+test_v7_results_on_1d_rows (test_t12_rules.OneD.test_v7_results_on_1d_rows) ... ok
+test_k5_on_committed_rows (test_t12_rules.Report.test_k5_on_committed_rows) ... ok
+test_kept_sentences_are_checker_v7s (test_t12_rules.Report.test_kept_sentences_are_checker_v7s) ... ok
+test_margin_sentences (test_t12_rules.Report.test_margin_sentences) ... ok
+test_row_report_and_matrix (test_t12_rules.Report.test_row_report_and_matrix) ... ok
+test_sentences_follow_the_document (test_t12_rules.Report.test_sentences_follow_the_document) ... ok
+test_on_seeded_turning_cases (test_t12_rules.Sweep.test_on_seeded_turning_cases) ... ok
+test_on_the_k2_fixtures (test_t12_rules.Sweep.test_on_the_k2_fixtures) ... ok
+Ran 14 tests in 63.201s
+OK
+# env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -B -W ignore::ResourceWarning -m unittest discover
+#   -t tests/host -s tests/host -v -p test_t12_independence.py
+test_each_breach_is_found (test_t12_independence.FilesRead.test_each_breach_is_found) ... ok
+test_every_printed_line_carries_the_working_name (test_t12_independence.FilesRead.test_every_printed_line_carries_the_working_name) ... ok
+test_matrix_opens_only_its_inputs (test_t12_independence.FilesRead.test_matrix_opens_only_its_inputs) ... ok
+test_no_baseline_command (test_t12_independence.FilesRead.test_no_baseline_command) ... ok
+test_verdicts_against_checker_v7 (test_t12_independence.FilesRead.test_verdicts_against_checker_v7) ... ok
+test_an_extra_file_in_the_checker (test_t12_independence.Independence.test_an_extra_file_in_the_checker) ... ok
+test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) ... ok
+test_importing_the_simulators_model (test_t12_independence.Independence.test_importing_the_simulators_model) ... ok
+test_the_checker_holds (test_t12_independence.Independence.test_the_checker_holds) ... ok
+test_the_checker_runs_isolated_without_the_tests_on_its_path (test_t12_independence.Independence.test_the_checker_runs_isolated_without_the_tests_on_its_path) ... ok
+test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) ... ok
+test_refused_rows_match_checker_v7 (test_t12_independence.Refused.test_refused_rows_match_checker_v7) ... ok
+Ran 12 tests in 7.901s
+OK
+# env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -B -W ignore::ResourceWarning -m unittest discover
+#   -t tests/host -s tests/host -v -p test_t12b_timing.py
+test_an_overrun_alone_is_late (test_t12b_timing.Measure.test_an_overrun_alone_is_late) ... ok
+test_cycle_0_is_not_judged (test_t12b_timing.Measure.test_cycle_0_is_not_judged) ... ok
+test_d47_rows (test_t12b_timing.Measure.test_d47_rows) ... ok
+test_steady_offset_is_late_by_measure_2 (test_t12b_timing.Measure.test_steady_offset_is_late_by_measure_2) ... ok
+test_the_limit_is_strict_and_comes_from_the_values (test_t12b_timing.Measure.test_the_limit_is_strict_and_comes_from_the_values) ... ok
+test_a_withheld_result_has_the_rules_shape_and_the_gates_record (test_t12b_timing.Record.test_a_withheld_result_has_the_rules_shape_and_the_gates_record) ... ok
+test_the_limit_is_in_the_thresholds_file (test_t12b_timing.Record.test_the_limit_is_in_the_thresholds_file) ... ok
+test_the_sentence_is_d48s (test_t12b_timing.Record.test_the_sentence_is_d48s) ... ok
+test_a_fail_span_ends_at_the_first_breaking_tick (test_t12b_timing.Spans.test_a_fail_span_ends_at_the_first_breaking_tick) ... ok
+test_a_pass_span_is_the_run (test_t12b_timing.Spans.test_a_pass_span_is_the_run) ... ok
+test_a_span_the_facts_do_not_give_is_inconclusive (test_t12b_timing.Spans.test_a_span_the_facts_do_not_give_is_inconclusive) ... ok
+test_cycles_that_cannot_be_read_withhold_every_gated_rule (test_t12b_timing.Spans.test_cycles_that_cannot_be_read_withhold_every_gated_rule) ... ok
+test_k3_span_ends_at_n (test_t12b_timing.Spans.test_k3_span_ends_at_n) ... ok
+test_k4_spans (test_t12b_timing.Spans.test_k4_spans) ... ok
+test_k5_and_k6_are_never_gated (test_t12b_timing.Spans.test_k5_and_k6_are_never_gated) ... ok
+test_k8_span_ends_at_r_regain (test_t12b_timing.Spans.test_k8_span_ends_at_r_regain) ... ok
+test_no_verdict_or_inconclusive_stays (test_t12b_timing.Spans.test_no_verdict_or_inconclusive_stays) ... ok
+Ran 17 tests in 4.645s
+OK
+# every test file of T-12 and T-12b (tests/host/test_t12*.py, this step's among them), found by discovery from
+# tests/host so that their helpers import as in the suite (HOME set as the suite sets it):
+# env -i PATH=/usr/bin:/bin HOME=~ TMPDIR=<tmp> python3 -B -W ignore::ResourceWarning -m unittest discover
+#   -s tests/host -p 'test_t12*.py'
+Ran 261 tests in 226.321s
+OK

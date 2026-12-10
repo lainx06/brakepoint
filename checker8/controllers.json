@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "card": "T-12b",
+  "rules_document": "docs/checker-rules-v8.md",
+  "about": [
+    "checker-v8-pre's list of each controller's declared device contract version, frozen with the checker (working name, not a tag; T-12b plan step 9; R394 item 5, Q-K6b (a); D6.1 (a), R374 item 10).",
+    "Every controller a committed RUN line names declares version 4 (docs/evidence/S-01/allowances.md:69-74; the names listed by docs/evidence/T-12b/step9_controllers.py). T-19's C++ controller is added with its declared version when it exists.",
+    "A row of the allowance form whose controller declares version 4, or is not in this list, is reported apart: one line beside its verdicts, no verdict changed."
+  ],
+  "controllers": [
+    {"name": "ai-patch-1", "contract_version": 4},
+    {"name": "ai-patch-2", "contract_version": 4},
+    {"name": "ai-patch-3", "contract_version": 4},
+    {"name": "boundary_probe", "contract_version": 4},
+    {"name": "buggy-fast", "contract_version": 4},
+    {"name": "contract-only-1", "contract_version": 4},
+    {"name": "forking_controller", "contract_version": 4},
+    {"name": "log_client", "contract_version": 4},
+    {"name": "logblock", "contract_version": 4},
+    {"name": "plain", "contract_version": 4},
+    {"name": "reference", "contract_version": 4}
+  ]
+}

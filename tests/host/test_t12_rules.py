@@ -40,7 +40,7 @@ TMP = None
 EXE = {}
 M = {}
 ROWS = {}
-RULE_NAMES = ("K1", "K2", "K3", "K4", "K5", "K7")
+RULE_NAMES = ("K1", "K2", "K3", "K4", "K5", "K6", "K7", "K8")   # K6 and K8 in RULES from T-12b plan step 9
 # R390 item 2 (T-12 stop 7b), as R388 item 1 names them in V5_FILES: step 7's six 2D aisle files, which no plan uses
 # (A5: tests/host/test_t12_aisle.py pairs each with the committed rows of its 1D fixture)
 AISLE_FILES = ("a-f0.scn", "a-f1.scn", "a-f2.scn", "a-f3.scn", "a-f4.scn", "a-f5.scn")
@@ -556,7 +556,6 @@ class Sweep(unittest.TestCase):
 # the document keeps, are also compared with checker/report.py's on the same results. Where the tables give no
 # sentence, the test pins the step's reading (READINGS; step6.md).
 DOC = os.path.join(REPO, "docs", "checker-rules-v8.md")
-NO_SCOPE = "No run-scope statement: steps 3, 4 and 7 of D2.1 are not built (T-12b)."
 FORBIDDEN_WORDS = re.compile(r"\b(safe|secure|guaranteed|certified|real-time|proven|verified)\b", re.I)
 READINGS = {
     "K7 PASS": "PASS: the robot never touched an obstacle. This rule held in this run.",
@@ -586,10 +585,8 @@ K5_RESULTS = (   # K5 runs only on committed-form rows (R385 item 14), which no 
      "margin_note": "not applicable: a discrete outcome",
      "facts": {"first_other_tick": 41, "first_other_type": "other_t", "first_other_uid": 1000,
                "first_other_gid": 1001, "controller_type": "ctl_t", "accepted_from_others": 2}})
-# no rule gives "not yet" from T-12b plan step 7c on (K3 on F8 rows built; f8-after's K3 gave it before): the
-# reason f8-after's K3 had, kept as a made-up result so that the report's "Not yet" sentence stays exercised
-NOT_YET_RESULT = {"rule": "K3", "applies": True, "verdict": "INCONCLUSIVE", "reason": "not yet (T-12b: D2.8)",
-                  "facts": {}, "chain": None, "margin": None, "margin_note": None}
+# T-12b plan step 9 (plan section 2.7): the "not yet" text is gone from the code and the document, and with it the
+# made-up result that kept the "Not yet" sentence exercised (NOT_YET_RESULT, from plan step 7c to step 9)
 # no fixture's K4 FAIL has its judged span end at the run's end (no job point, no excuse): fixture k3-short's K4
 # facts with the excuse taken away
 K4_END = {
@@ -618,6 +615,23 @@ def doc_sentences():
             if m:
                 out[(table, case)] = m.group(1)
     return out
+
+
+def run_scope(results):
+    """(run_scope, run_scope_sentence) as the report gives them, from the document's sentences: checker-v7's Run scope
+    row (table 1), once per row, only when at least one rule applies and every rule that applies is PASS; otherwise its
+    "Otherwise" sentence naming each rule that withholds it, or table 3's "no rule applies" (T-12b plan step 9)."""
+    with open(DOC, encoding="utf-8") as f:
+        row = [l for l in f.read().split("\n") if l.startswith("| Run scope (once per row report")]
+    assert len(row) == 1, row
+    scope, otherwise = re.findall(r'"(.*?)"', row[0].replace("`", ""))
+    judged = [r for r in results if r["verdict"] is not None]
+    held = ["%s %s" % (r["rule"], r["verdict"]) for r in judged if r["verdict"] != "PASS"]
+    if judged and not held:
+        return scope, None
+    if not held:
+        return None, doc_sentences()[3, "Run scope, no rule applies"]
+    return None, otherwise.replace("<rule verdict, ...>", ", ".join(held))
 
 
 def fill(template, **values):
@@ -672,10 +686,17 @@ def expected(S, r):
                 "K4 does not apply"
         return fill(S[1, "Does not apply"], reason=r["reason"]), "Does not apply"
     if verdict == "INCONCLUSIVE":
-        m = re.fullmatch(r"not yet \(T-12b: (.*)\)", r["reason"])
-        if m:
-            return fill(S[2, "Not yet"], **{"spec section": m.group(1)}), "Not yet"
         return fill(S[1, "INCONCLUSIVE"], reason=r["reason"]), "INCONCLUSIVE"
+    if verdict == "FAIL" and rule == "K6":   # T-12b plan step 9: table 3
+        return fill(S[3, "K6 FAIL"], k=f["first_tick"], device=f["first_device"], reason=f["first_reason"],
+                    seq=f["first_seq"], bytes=f["first_bytes"]), "K6 FAIL"
+    if verdict == "FAIL" and rule == "K8" and f["heading"] == "K4 judged from c on FAILs":
+        return fill(S[3, "K8 FAIL, K4 from c"], c=f["first_command_tick"], R=f["r_regain_tick"],
+                    k=f["k4_from_c_first_breaking_tick"], **{"K4's heading": f["k4_from_c_heading"]}), \
+            "K8 FAIL, K4 from c"
+    if verdict == "FAIL" and rule == "K8":
+        return fill(S[3, "K8 FAIL, no command by R_regain"], N=f["fault_tick"], R=f["r_regain_tick"]), \
+            "K8 FAIL, no command by R_regain"
     if verdict == "FAIL":
         if rule == "K1":
             return fill(S[1, "K1 FAIL"], c=f["contact_tick"], v=m2(f["v_um_s"], "nearest")), "K1 FAIL"
@@ -713,6 +734,10 @@ def expected(S, r):
             {"never at task speed": "K4 FAIL, never at task speed", "task speed not held":
              "K4 FAIL, task speed not held", "the job point never reached": "K4 FAIL, job point never reached"}[
                 f["heading"]]
+    if rule == "K6":
+        return fill(S[3, "K6 PASS"], T=f["ticks_total"], n=f["reject_lines"]), "K6 PASS"
+    if rule == "K8":
+        return fill(S[3, "K8 PASS"], N=f["fault_tick"], c=f["first_command_tick"], R=f["r_regain_tick"]), "K8 PASS"
     if rule == "K2" and f.get("never_met"):
         return fill(S[2, "K2 PASS, only clear ticks"], r=f["first_report_tick"]), "K2 PASS, only clear ticks"
     if rule == "K2" and f["final_gap_um"] is None:
@@ -745,8 +770,7 @@ def every_result():
         lines = section(scn, ents)
         r = row_of(scn, apply_edit(lines, change) if change else lines, run)
         out += [("1d-%s-%s" % (case, rule), res) for rule, res in sorted(results(r).items())]
-    return out + [("k5-%s" % r["verdict"].lower(), r) for r in K5_RESULTS] + [("k4-end-of-run", K4_END),
-                                                                              ("not-yet", NOT_YET_RESULT)]
+    return out + [("k5-%s" % r["verdict"].lower(), r) for r in K5_RESULTS] + [("k4-end-of-run", K4_END)]
 
 
 class Report(unittest.TestCase):
@@ -849,11 +873,13 @@ class Report(unittest.TestCase):
             run["rows"].append(entry)
             obj, md = rep.row_report(run, entry)
             tag = "T12-R-report-row-%s" % name
+            scope, no_scope = run_scope(entry["results"])   # T-12b plan step 9: checker-v7's words again
             self.assertEqual((obj["checker"], obj["status"], obj["run_scope"], obj["run_scope_sentence"]),
-                             ("checker-v8-pre", "engineering output, not published (R187)", None, NO_SCOPE), tag)
+                             ("checker-v8-pre", "engineering output, not published (R187)", scope, no_scope), tag)
             self.assertEqual(json.loads(rep.dump(obj)), obj, tag)
-            self.assertIn("\n## This run\n\n%s\n" % NO_SCOPE, md, tag)
-            self.assertNotIn("No rule broken in this run", md, tag)
+            self.assertIn("\n## This run\n\n%s\n" % (scope or no_scope), md, tag)
+            if scope is None:
+                self.assertNotIn("No rule broken in this run", md, tag)
             for res in obj["rules"]:
                 self.assertIn("\n%s\n" % res["sentence"], md, "%s: %s" % (tag, res["rule"]))
                 if res["margin_sentence"] is not None:
@@ -872,9 +898,11 @@ class Report(unittest.TestCase):
             self.assertIsNone(FORBIDDEN_WORDS.search(md + rep.dump(obj)), "T12-R-report-words-%s" % name)
         obj, md = rep.matrix(run)
         self.assertIn("| K1 No contact | K2 Stops within the envelope | K3 Fault stop | K4 Progress | K5 Second "
-                      "process refused | K7 No obstacle contact |", md, "T12-R-report-matrix")
+                      "process refused | K6 Refused messages | K7 No obstacle contact | K8 Regains control |", md,
+                      "T12-R-report-matrix")
         self.assertEqual(len(obj["rows"]), len(fixture_names()), "T12-R-report-matrix: rows")
-        self.assertIn(NO_SCOPE, md, "T12-R-report-matrix: scope")
+        self.assertIn("Each row's report says whether its run-scope statement is given.", md,
+                      "T12-R-report-matrix: scope")
         self.assertIsNone(FORBIDDEN_WORDS.search(md + rep.dump(obj)), "T12-R-report-words-matrix")
 
 

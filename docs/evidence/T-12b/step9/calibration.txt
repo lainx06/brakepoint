@@ -1,0 +1,18 @@
+# T-12b step 9 calibration list: remade at HEAD eae94cb9ab407665573558ac47c720a775a2f337 (calibration_list.py reads HEAD's blobs)
+#   8d2d3699957474a45ee6cfa5ea4399f7ebc77aa5baa55aa2d8877ea4d50ba9e1  docs/evidence/T-12b/calibration_list.py
+#   64fabc6b7a40eef912fedf977cc3ba4cc5b5e271977cae6c704ddfab6f9632b7  docs/evidence/T-12b/calibration.txt
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12b/calibration_list.py build/t12b/step9-rec/cal/calibration.txt
+CAL separable fault_after_T0: r-m3 r-m4 fd-m3 fd-m4 d47-c5 6a-ai-patch-1-m3 6a-ai-patch-1-m4 6a-ai-patch-2-m3 6a-ai-patch-2-m4 6a-contract-only-1-m3 6a-contract-only-1-m4 6a-logblock-m3 6a-logblock-m4 6a-reference-m3 6a-reference-m4
+CAL rows=168 lines=458
+CAL=PASS
+exit=0
+# remade sha256 62026a5d16bf263782d37b6f744b0a8a80a4ba37406cce418a122f5ea507d1c9, 127564 bytes
+CAL_ROWS_SAME=YES (458 lines)
+# R398 item 2: the list's input hashes (the header's, an addendum's in their place) against HEAD; a MOVED line
+# names an input a commit since the list changed; an INDEX line one this step stages with another blob
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12b/cal_inputs.py
+# list docs/evidence/T-12b/calibration.txt sha256 64fabc6b7a40eef912fedf977cc3ba4cc5b5e271977cae6c704ddfab6f9632b7; rev HEAD = eae94cb9ab407665573558ac47c720a775a2f337
+MOVED docs/spec-v1.md listed=606b39a8e66aec7aecefa51a9e280551fe01d2f605501ddca1020ea46f6ad74e at_rev=53ff05f112f090edf1dec3a75c21e1185c2d071a66e8376b9184636f56a0ad1f changed_by=d3337a3
+MOVED tests/host/fixtures-t12/EXPECTED.txt listed=9cfb9b75a49016a6049a02c89b6ba0c70ffd9e5c8d8b8cd71fe721c54ea0099b at_rev=77c66434b815d80b11d21a484a5f47f157ce6c0b4bc21eb077e478e2fb456818 changed_by=d3337a3
+CAL_INPUTS=MOVED 2 of 68: docs/spec-v1.md tests/host/fixtures-t12/EXPECTED.txt
+exit=1

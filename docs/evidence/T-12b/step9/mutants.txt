@@ -1,0 +1,38 @@
+# T-12b step 9 (the report and the command) mutants: a clone of HEAD eae94cb9ab407665573558ac47c720a775a2f337 with the step's files copied
+# in and staged
+#   d29a9aefa5c66d5f5357a7f164e4ffc950deb7d71a11d4ed5e1e6b9d3c4f98d6  checker8/controllers.json
+#   f342e23e29554068445b12f42a5e179711a6b31e885fa835f32068bf4ed39b43  docs/evidence/T-12b/step9_controllers.py
+#   0763f5d2d43fd07461ba83c580c97d11ebb9acd963e2c89727fc7240ce9531a4  docs/evidence/T-12b/step9_probes.py
+#   f1d16c734d10efa1390ccff6c534ffb8d8e8c6a803d43b0002cb730bf687654c  checker8/check.py
+#   40998a82cf9a9c5986a0fa329452e1c4b524167be19d3328e66fff0e7ff35458  checker8/doubts.py
+#   7a36450156032fdb5dccd7915cf38cf2715be53c0da6a5fcd7bf98e428f8e82d  checker8/evidence_in.py
+#   4da62e7860c51cc98de5dd860e654f3f75e00ad404ce71b050dcd4582d30763e  checker8/gates.py
+#   3c27ab28eba5e3f9985313b47fdbde984de26b0e6ca6c1b59e1bed8eb9da3296  checker8/report.py
+#   589d7d7d5822c18cff0301c747e4ca26fd20ba9a8783b4a86e9f931f285f15a7  checker8/rules.py
+#   935116807263f6329e0adc783dc0c63c95a3ff4619421a6f1449e6b351057513  docs/checker-rules-v8.md
+#   06fbdf1a3320845027015a9ce37379cafed8b351cc802d4c652ea853135d0a52  tests/host/test_t12b_pipeline.py
+#   3443e00bdb609010e1f6d2b300d788edfce73102c9732a6aaa7667a886fa0ea4  tests/host/test_t12_rules.py
+#   ad3baec83a659c15a3c8f0a0352377973bb0d124027391ebee85c1c96802805c  tests/host/test_t12_independence.py
+#   8619bbd522debaf8f6d116f0e57dbe7973b388146ce7b8a952bad8569711d7f6  tests/host/test_t12b_timing.py
+#   24c00d10e7f2754fafd7aea4f68fe86fc3924f8ccdfe68e10126c475509dc63d  docs/evidence/T-12b/step9_mutants.py
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12b/step9_mutants.py <clone> <tmp>
+MUTANT p-timing-first file=checker8/check.py test=test_t12b_pipeline.py exit=1 caught=YES named=T12B-P-step3-4 failed=Order.test_steps3_and_4_the_doubt_comes_first tags=T12B-P-step3-4
+MUTANT p-no-doubts file=checker8/check.py test=test_t12b_pipeline.py exit=1 caught=YES named=T12B-P-step3 failed=Order.test_step3_an_open_doubt_withholds_a_pass,Order.test_step8_the_run_scope,Order.test_steps3_and_4_the_doubt_comes_first,Report.test_could_be_wrong_and_the_witness tags=T12B-P-step3,T12B-P-step3-4,T12B-P-step8,T12B-P-witness
+MUTANT p-no-timing file=checker8/check.py test=test_t12b_pipeline.py exit=1 caught=YES named=T12B-P-step4 failed=Order.test_step4_a_late_cycle_withholds_a_pass,R399.test_k8s_span_reaches_k4_from_c tags=T12B-P-r399,T12B-P-step4
+MUTANT p-no-compliance file=checker8/check.py test=test_t12b_pipeline.py exit=1 caught=YES named=T12B-P-step2 failed=Order.test_step2_the_row_gate_refuses_a_record_off_its_schedule tags=T12B-P-step2
+MUTANT p-integrity-exit file=checker8/check.py test=test_t12b_pipeline.py exit=1 caught=YES named=T12B-P-step1 failed=Order.test_step1_the_run_gate_refuses_a_byte_edit tags=T12B-P-step1
+MUTANT p-integrity-search file=checker8/evidence_in.py test=test_t12b_pipeline.py exit=1 caught=YES named=T12B-P-integrity failed=Records.test_integrity_forms tags=T12B-P-integrity
+MUTANT p-integrity-equal file=checker8/evidence_in.py test=test_t12b_pipeline.py exit=1 caught=YES named=T12B-P-integrity failed=Records.test_integrity_forms tags=T12B-P-integrity
+MUTANT r399-regain-only file=checker8/gates.py test=test_t12b_pipeline.py exit=1 caught=YES named=T12B-P-r399 failed=R399.test_k8s_span_reaches_k4_from_c tags=T12B-P-r399
+MUTANT r399-fail-end file=checker8/rules.py test=test_t12b_pipeline.py exit=1 caught=YES named=T12B-P-r399 failed=R399.test_k8s_span_reaches_k4_from_c tags=T12B-P-r399
+MUTANT p-scope-fail-only file=checker8/report.py test=test_t12b_pipeline.py exit=1 caught=YES named=T12B-P-step8 failed=Order.test_step8_the_run_scope,Report.test_could_be_wrong_and_the_witness tags=T12B-P-step8,T12B-P-witness
+MUTANT p-open-doubts-only file=checker8/report.py test=test_t12b_pipeline.py exit=1 caught=YES named=T12B-P-report failed=Report.test_doubts_limits_scope_and_assumptions tags=T12B-P-report
+MUTANT p-limit-missing file=checker8/report.py test=test_t12b_pipeline.py exit=1 caught=YES named=T12B-P-report failed=Report.test_doubts_limits_scope_and_assumptions tags=T12B-P-report
+MUTANT p-contract-v4-silent file=checker8/check.py test=test_t12b_pipeline.py exit=1 caught=YES named=T12B-P-contract failed=Report.test_contract_line tags=T12B-P-contract
+MUTANT p-k6-fail-seq file=checker8/report.py test=test_t12b_pipeline.py exit=1 caught=YES named=T12B-P-sentences failed=Report.test_k6_and_k8_sentences tags=T12B-P-sentences
+MUTANT p-k8-pass-c file=checker8/report.py test=test_t12b_pipeline.py exit=1 caught=YES named=T12B-P-sentences failed=Report.test_k6_and_k8_sentences tags=T12B-P-sentences
+MUTANT p-traced-inverted file=checker8/check.py test=test_t12b_pipeline.py exit=1 caught=YES named=T12B-P-assumed failed=Records.test_assumptions_from_the_runs_records tags=T12B-P-assumed
+MUTANT p-icount-none file=checker8/evidence_in.py test=test_t12b_pipeline.py exit=1 caught=YES named=T12B-P-assumed failed=Records.test_assumptions_from_the_runs_records tags=T12B-P-assumed
+MUTANT p-controllers-twice file=checker8/evidence_in.py test=test_t12b_pipeline.py exit=1 caught=YES named=T12B-P-controllers failed=Records.test_the_controller_list_is_read_strictly tags=T12B-P-controllers
+MUTANTS caught=18 of 18
+exit=0

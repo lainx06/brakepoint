@@ -20,7 +20,9 @@ stays as it is. The spans, from each result's own facts (the rules document's ta
   K4          PASS: 1 .. the job point (case 2, job_tick), the excuse (case 3, excuse_tick) or ticks_total (case 4).
               FAIL (R394 item 7, Q-T1 (a)): 1 .. the first tick below task speed when task speed was not held
               (first_below_tick), else the judged span's last tick (judged_span_last_tick).
-  K8          either verdict: 1 .. R_regain (r_regain_tick).
+  K8          either verdict: 1 .. the later of R_regain (r_regain_tick) and the last tick of the span K4 judged from c
+              is judged over (k4_from_c_span_last_tick), when K4 was judged from c (R399 item 1, Q-7c-1): K8's PASS
+              rests on that K4; without K4 from c (no command by R_regain), 1 .. R_regain.
 A gated PASS or FAIL whose span its facts do not give is INCONCLUSIVE as well: no verdict passes the gate unjudged.
 
 A withheld rule's reason is D4.8 (a)'s sentence, naming the first late cycle in the rule's span and its larger
@@ -28,7 +30,7 @@ recorded figure (the lateness, or the overrun when that is larger), in ms to the
 prints them (half up); a figure that would print as the limit or less is printed to the nanosecond instead.
 
 This file imports nothing, opens no file and starts no process (T-12's independence test checks all three); check.py
-does not call it yet (plan step 9 puts D2.1's steps 3, 4 and 7 in place of the stubs)."""
+calls timing_gate() as D2.1's step 4 (plan step 9)."""
 
 PASS, FAIL, INCONCLUSIVE = "PASS", "FAIL", "INCONCLUSIVE"   # checker8/rules.py's verdicts
 TICK, WALL = 0, 11          # checker8/rules.py's TRACE fields: the tick, and wall_ns (docs/trace-format.md)
@@ -112,7 +114,12 @@ def span_end(result, total):
             return f.get("judged_span_last_tick")
         return None
     if rule == "K8":
-        return f.get("r_regain_tick")
+        if "k4_from_c" not in f:
+            return f.get("r_regain_tick")
+        r, k = f.get("r_regain_tick"), f.get("k4_from_c_span_last_tick")
+        if not all(isinstance(x, int) and not isinstance(x, bool) for x in (r, k)):
+            return None
+        return max(r, k)
     return None
 
 

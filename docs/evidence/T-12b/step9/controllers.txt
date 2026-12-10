@@ -1,0 +1,18 @@
+# T-12b step 9: checker8/controllers.json against the controller names of every committed RUN line
+#   f342e23e29554068445b12f42a5e179711a6b31e885fa835f32068bf4ed39b43  docs/evidence/T-12b/step9_controllers.py
+#   d29a9aefa5c66d5f5357a7f164e4ffc950deb7d71a11d4ed5e1e6b9d3c4f98d6  checker8/controllers.json
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12b/step9_controllers.py
+serial logs read: 134
+RUN controller=ai-patch-1 lines=10
+RUN controller=ai-patch-2 lines=5
+RUN controller=ai-patch-3 lines=5
+RUN controller=boundary_probe lines=18
+RUN controller=buggy-fast lines=37
+RUN controller=contract-only-1 lines=5
+RUN controller=forking_controller lines=25
+RUN controller=log_client lines=74
+RUN controller=logblock lines=89
+RUN controller=plain lines=10
+RUN controller=reference lines=225
+CONTROLLERS=SAME (11 names)
+exit=0
