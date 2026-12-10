@@ -90,6 +90,15 @@ SUMMARY_T07 = ("ticks", "trace", "accept", "writer", "stall", "log", "fault", "c
 SUMMARY_REJECT = SUMMARY_T07[:9] + ("reject_total",) + SUMMARY_T07[9:]   # T-11b: between max_lateness_ns and lost
 LAUNCH_RE = re.compile(r"LAUNCH prefix=(/\S*) contract=([45]) plant=(1d|2d)")
 CYCLE_RE = re.compile(r"CYCLE (0|[1-9][0-9]*) deadline_ns=([0-9]+) wall_ns=([0-9]+) done_ns=([0-9]+) msgs=([0-9]+)")
+# T-12b plan step 4: what the doubts read beside the sections (D5.1 (a); R394 items 8 and 9): the deploy manifest's
+# commit and the lab policy staged in the image, and lab_test's I1 descriptor report (T-04b R141 #2), its lines in
+# the boundary_probe section's form (docs/trace-format.md: `<action> rc=<n> errno=<n>` or `<action> not_attempted`)
+GIT_COMMIT_RE = re.compile(r"git_commit=([0-9a-f]{40})")
+POLICY_SOURCE = "target/secpol/lab-policy.txt"
+POLICY_RE = re.compile(r"stage_blob ([0-9a-f]{40}) target/secpol/lab-policy\.txt stage/policy\.txt ok")
+PROBE_LINE_RE = re.compile(r"([a-z0-9_]{1,23}) (?:rc=(-?[0-9]+) errno=([0-9]+)|(not_attempted))")
+I1_FD_ACTIONS = ("fd_open", "fd_scan", "fd_scan_check")
+I1_PROBE = "boundary_probe.I1"
 REJECT_REASONS = {"motor": ("SIZE", "MAGIC", "VERSION", "VELOCITY", "SEQ", "EXPIRED", "YAW"), "log": ("SIZE", "EMPTY"),
                   "lidar": ("SHORT",), "scan": ("SHORT",)}
 REJECT_KEYS = ("pid", "device", "reason", "seq", "bytes")
@@ -451,7 +460,7 @@ def parse_section(name, lines):
                         not in REPEATS),
            "head_tokens": lines[0].split(" ")[1:], "form": form, "launch": None, "trace": [], "trace2d": [],
            "contacts": [], "contacts2d": [], "faults": [], "accepts": [], "logs": [], "denied": [], "motor": [],
-           "clients": [], "rejects": [], "cycles": 0, "writers": 0, "stalls": 0, "summary": None,
+           "clients": [], "rejects": [], "cycles": [], "writers": 0, "stalls": 0, "summary": None,
            "denied_form": None}
     if new:
         m = LAUNCH_RE.fullmatch(lines[1])
@@ -484,7 +493,7 @@ def parse_section(name, lines):
                 m = CYCLE_RE.fullmatch(line)
                 if m is None or block is None or int(m.group(1)) != block or not lines[n - 2].startswith("TRACE "):
                     raise ValueError("a CYCLE line")
-                out["cycles"] += 1
+                out["cycles"].append(tuple(int(m.group(i)) for i in range(1, 6)))   # k, deadline, wall, done, msgs
             elif f[0] == "CONTACT" and len(f) == 4 and form != "2d":
                 out["contacts"].append(tuple(number(x) for x in f[1:]))
             elif f[0] == "CONTACT" and len(f) == 6 and form == "2d":
@@ -632,6 +641,39 @@ def manifest_fixture_sha(man_text, scenario):
     return got[0] if len(got) == 1 else None
 
 
+def manifest_identity(man_text):
+    """What the doubts read from the run's deploy manifest (D5.1 (a); R394 items 8 and 9; plan step 4): the commit the
+    image was built from (the manifest's one `git_commit=` line) and the lab policy staged in it (its one `stage_blob`
+    line for target/secpol/lab-policy.txt, staged as stage/policy.txt with status ok). Each is None unless exactly one
+    line of its kind exists and has the whole form; a doubt that needs it then stays open. Kept, not judged."""
+    lines = [l.rstrip("\r") for l in man_text.split("\n")]
+    commits = [l for l in lines if l.startswith("git_commit=")]
+    policies = [l for l in lines if l.split()[:1] == ["stage_blob"] and l.split()[2:3] == [POLICY_SOURCE]]
+    c = GIT_COMMIT_RE.fullmatch(commits[0]) if len(commits) == 1 else None
+    p = POLICY_RE.fullmatch(policies[0]) if len(policies) == 1 else None
+    return {"git_commit": c.group(1) if c else None, "policy_blob": p.group(1) if p else None}
+
+
+def i1_report(log):
+    """lab_test's I1 descriptor report (T-04b R141 #2; docs/trace-format.md, the boundary_probe section; plan step 4),
+    which the inherited-descriptor doubt reads in a lab run (D5.1 (a)): None when the run has no boundary_probe.I1
+    section; else {"clean": the section is clean by the marker rules and ended rc=0, "fd_open", "fd_scan",
+    "fd_scan_check": the rc of each line of that action in order (None for `not_attempted`), "other": the number of
+    lines not in the report form}. Kept, not judged."""
+    sec = log.sections.get(I1_PROBE)
+    if sec is None:
+        return None
+    out = {"clean": not log.section_problems(I1_PROBE) and bool(sec["ended"]) and sec["rc"] == 0, "other": 0}
+    out.update({a: [] for a in I1_FD_ACTIONS})
+    for line in sec["lines"]:
+        m = PROBE_LINE_RE.fullmatch(line.rstrip("\r"))
+        if m is None:
+            out["other"] += 1
+        elif m.group(1) in I1_FD_ACTIONS:
+            out[m.group(1)].append(None if m.group(4) else int(m.group(2)))
+    return out
+
+
 def clean_section(log, name):
     """The section's lines, if it exists, is clean by the lab's marker rules and ended with rc=0."""
     sec = log.sections.get(name)
@@ -728,8 +770,8 @@ def read_row(log, man_text, label, thresholds, fixtures_dirs=FIXTURE_DIRS):
     if wrong:
         raise Refused("%s: SUMMARY's %s does not match the section's lines" % (name, " ".join(wrong)))
     if s["form"] != "committed":
-        if s["cycles"] != total + 1:
-            raise Refused("%s: %d CYCLE lines, not one for each of ticks 0 .. %d" % (name, s["cycles"], total))
+        if len(s["cycles"]) != total + 1:
+            raise Refused("%s: %d CYCLE lines, not one for each of ticks 0 .. %d" % (name, len(s["cycles"]), total))
         if "reject_total" in summary:
             if int(summary["reject_total"]) < len(s["rejects"]):
                 raise Refused("%s: %d REJECT lines, more than SUMMARY's reject_total=%s (D3.5 (a) case (3))" % (
@@ -756,6 +798,7 @@ def read_row(log, man_text, label, thresholds, fixtures_dirs=FIXTURE_DIRS):
     if len(runs) != 1 or len(spawns) != 1:
         raise Refused("%s has %d RUN and %d SPAWN lines (one of each needed)" % (rname, len(runs), len(spawns)))
     run, spawn = runs[0], spawns[0]
+    exit_line = exits[0] if len(exits) == 1 else None   # plan step 4: kept whole for K8 and the doubts
     if any(x.get("restarted_pid") == "overflow" for x in exits):
         raise Refused("%s: EXIT restarted_pid=overflow: the launcher's records overflowed, so the row is not tied to "
                       "its records (R352 E1, R366 item 8)" % rname)
@@ -847,7 +890,9 @@ def read_row(log, man_text, label, thresholds, fixtures_dirs=FIXTURE_DIRS):
             "contacts": s["contacts"], "contacts2d": s["contacts2d"], "faults": s["faults"], "accepts": s["accepts"],
             "logs": s["logs"], "denied": s["denied"], "motor": s["motor"], "clients": s["clients"],
             "rejects": s["rejects"], "controller_identity": identity, "lab_counts": lab_counts,
-            "stalls": s["stalls"], "summary": summary, "constants": thresholds["constants"]}
+            "stalls": s["stalls"], "summary": summary, "constants": thresholds["constants"],
+            "cycles": s["cycles"], "exit": exit_line, "manifest": manifest_identity(man_text),
+            "i1_report": i1_report(log)}
 
 
 def scenario_numbers(own):

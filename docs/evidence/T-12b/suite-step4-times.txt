@@ -1,0 +1,15 @@
+host_start=2026-12-10T00:10:34Z host_end=2026-12-10T00:28:36Z hero_end=2026-12-10T00:28:44Z
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+checker8/evidence_in.py: OK
+tests/host/test_t12b_reader.py: OK
+docs/evidence/T-12b/step4_record.sh: OK
+docs/evidence/T-12b/step4_assumptions.py: OK
+docs/evidence/T-12b/step4.md: OK
+docs/evidence/T-12b/step4/red.txt: OK
+docs/evidence/T-12b/step4/green.txt: OK
+docs/evidence/T-12b/step4/a4.txt: OK
+docs/evidence/T-12b/step4/assumptions.txt: OK
+docs/evidence/T-12b/step4/lists.txt: OK
+check rc=0
+r305: kernel log lines 486, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0

@@ -1,0 +1,46 @@
+# T-12b step 4 red: a clone of HEAD e77be9c783fb1b5eef4588310cb83017ad18add2 (checker8/ as it was) with tests/host/test_t12b_reader.py copied in and staged
+#   eef4c5b54734e424767fea60a8a26070dcce06294b6cc6313b83212f3948a64d  checker8/evidence_in.py
+#   72aa3b9582ebaaa5c413111d9ece589f45a6db505883986ef0e8c418e6bbd5a2  tests/host/test_t12b_reader.py
+# Python 3.12.3; gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+# (cd <clone> && env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -B -W ignore::ResourceWarning -m unittest -v
+#   tests/host/test_t12b_reader.py)
+test_a_section_short_of_one_cycle_line_is_still_refused (tests.host.test_t12b_reader.Cycles.test_a_section_short_of_one_cycle_line_is_still_refused) ... ok
+test_red_a_changed_wall_ns_is_the_value_kept (tests.host.test_t12b_reader.Cycles.test_red_a_changed_wall_ns_is_the_value_kept) ... FAIL
+test_red_cycle_values_are_kept_as_printed (tests.host.test_t12b_reader.Cycles.test_red_cycle_values_are_kept_as_printed) ... FAIL
+test_red_the_exit_line_is_kept_whole (tests.host.test_t12b_reader.ExitLine.test_red_the_exit_line_is_kept_whole) ... FAIL
+test_red_two_exit_lines_keep_none (tests.host.test_t12b_reader.ExitLine.test_red_two_exit_lines_keep_none) ... FAIL
+test_red_not_attempted_is_kept_as_none_and_no_section_as_none (tests.host.test_t12b_reader.I1Report.test_red_not_attempted_is_kept_as_none_and_no_section_as_none) ... FAIL
+test_red_the_descriptor_report_is_kept (tests.host.test_t12b_reader.I1Report.test_red_the_descriptor_report_is_kept) ... FAIL
+test_red_commit_and_policy_are_kept (tests.host.test_t12b_reader.Manifest.test_red_commit_and_policy_are_kept) ... FAIL
+test_red_missing_repeated_or_malformed_lines_keep_none (tests.host.test_t12b_reader.Manifest.test_red_missing_repeated_or_malformed_lines_keep_none) ... 
+  test_red_missing_repeated_or_malformed_lines_keep_none (tests.host.test_t12b_reader.Manifest.test_red_missing_repeated_or_malformed_lines_keep_none) (case='none') ... FAIL
+  test_red_missing_repeated_or_malformed_lines_keep_none (tests.host.test_t12b_reader.Manifest.test_red_missing_repeated_or_malformed_lines_keep_none) (case='two commits') ... FAIL
+  test_red_missing_repeated_or_malformed_lines_keep_none (tests.host.test_t12b_reader.Manifest.test_red_missing_repeated_or_malformed_lines_keep_none) (case='short commit') ... FAIL
+  test_red_missing_repeated_or_malformed_lines_keep_none (tests.host.test_t12b_reader.Manifest.test_red_missing_repeated_or_malformed_lines_keep_none) (case='policy not ok') ... FAIL
+  test_red_missing_repeated_or_malformed_lines_keep_none (tests.host.test_t12b_reader.Manifest.test_red_missing_repeated_or_malformed_lines_keep_none) (case='two policies') ... FAIL
+FAIL: test_red_a_changed_wall_ns_is_the_value_kept (tests.host.test_t12b_reader.Cycles.test_red_a_changed_wall_ns_is_the_value_kept)
+AssertionError: T12B-R2: cycle 7 kept as []
+FAIL: test_red_cycle_values_are_kept_as_printed (tests.host.test_t12b_reader.Cycles.test_red_cycle_values_are_kept_as_printed)
+AssertionError: T12B-R1: the row keeps None
+FAIL: test_red_the_exit_line_is_kept_whole (tests.host.test_t12b_reader.ExitLine.test_red_the_exit_line_is_kept_whole)
+AssertionError: T12B-E1
+FAIL: test_red_two_exit_lines_keep_none (tests.host.test_t12b_reader.ExitLine.test_red_two_exit_lines_keep_none)
+AssertionError: T12B-E2: the row has no exit key
+FAIL: test_red_not_attempted_is_kept_as_none_and_no_section_as_none (tests.host.test_t12b_reader.I1Report.test_red_not_attempted_is_kept_as_none_and_no_section_as_none)
+AssertionError: T12B-I2: None
+FAIL: test_red_the_descriptor_report_is_kept (tests.host.test_t12b_reader.I1Report.test_red_the_descriptor_report_is_kept)
+AssertionError: T12B-I1: None
+FAIL: test_red_commit_and_policy_are_kept (tests.host.test_t12b_reader.Manifest.test_red_commit_and_policy_are_kept)
+AssertionError: T12B-M1
+FAIL: test_red_missing_repeated_or_malformed_lines_keep_none (tests.host.test_t12b_reader.Manifest.test_red_missing_repeated_or_malformed_lines_keep_none) (case='none')
+AssertionError: T12B-M2 none
+FAIL: test_red_missing_repeated_or_malformed_lines_keep_none (tests.host.test_t12b_reader.Manifest.test_red_missing_repeated_or_malformed_lines_keep_none) (case='two commits')
+AssertionError: T12B-M2 two commits
+FAIL: test_red_missing_repeated_or_malformed_lines_keep_none (tests.host.test_t12b_reader.Manifest.test_red_missing_repeated_or_malformed_lines_keep_none) (case='short commit')
+AssertionError: T12B-M2 short commit
+FAIL: test_red_missing_repeated_or_malformed_lines_keep_none (tests.host.test_t12b_reader.Manifest.test_red_missing_repeated_or_malformed_lines_keep_none) (case='policy not ok')
+AssertionError: T12B-M2 policy not ok
+FAIL: test_red_missing_repeated_or_malformed_lines_keep_none (tests.host.test_t12b_reader.Manifest.test_red_missing_repeated_or_malformed_lines_keep_none) (case='two policies')
+AssertionError: T12B-M2 two policies
+Ran 9 tests in 0.773s
+FAILED (failures=12)

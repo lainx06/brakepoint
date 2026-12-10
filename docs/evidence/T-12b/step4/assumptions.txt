@@ -1,0 +1,347 @@
+# base HEAD e77be9c783fb1b5eef4588310cb83017ad18add2
+#   4209e6e9da052289967a68f999c11b0e84262cabb0a1b1542da2d618e14f2cab  docs/evidence/T-12b/step4_assumptions.py
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12b/step4_assumptions.py
+RUN docs/evidence/T-03a/runs/lab-20261113T155416Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.54.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  not recorded
+RUN docs/evidence/T-03a/runs/lab-m1-20261113T155135Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.54.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  not recorded
+RUN docs/evidence/T-03a/runs/lab-m16-20261113T150254Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.54.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  not recorded
+RUN docs/evidence/T-03a/runs/lab-m16-20261113T152925Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.54.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  not recorded
+RUN docs/evidence/T-03a/runs/lab-m16-20261113T153311Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.54.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  not recorded
+RUN docs/evidence/T-03a/runs/lab-m17-20261113T153600Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.54.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  not recorded
+RUN docs/evidence/T-03a/runs/lab-m18-20261113T153842Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.54.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  not recorded
+RUN docs/evidence/T-03a/runs/lab-m19-20261113T154202Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.54.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  not recorded
+RUN docs/evidence/T-03a/runs/lab-m20-20261113T154454Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.54.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  not recorded
+RUN docs/evidence/T-03a/runs/lab-m21-20261113T154734Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.54.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  not recorded
+RUN docs/evidence/T-03b/runs/lab-20261115T163055Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  ktrace.txt: C6 C7
+RUN docs/evidence/T-03b/runs/lab-20261115T170509Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  ktrace.txt: C6 C7
+RUN docs/evidence/T-03b/runs/lab-20261115T183132Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  ktrace.txt: C6 C7
+RUN docs/evidence/T-03b/runs/lab-20261115T195145Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  ktrace.txt: C6 C7
+RUN docs/evidence/T-03b/runs/lab-20261115T202902Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  ktrace.txt: C6 C7
+RUN docs/evidence/T-03b/runs/lab-20261115T211523Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  ktrace.txt: C6 C7
+RUN docs/evidence/T-03b/runs/lab-20261116T021919Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  ktrace.txt: C6 C7
+RUN docs/evidence/T-03b/runs/lab-20261116T034948Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  ktrace.txt: C6 C7
+RUN docs/evidence/T-03b/runs/lab-20261116T155030Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  ktrace.txt: C6 C7
+RUN docs/evidence/T-03b/runs/lab-m22-20261115T213402Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  ktrace.txt: C6 C7
+RUN docs/evidence/T-03b/runs/lab-m22-20261116T040632Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  ktrace.txt: C6 C7
+RUN docs/evidence/T-03b/runs/lab-m23-20261115T214900Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  ktrace.txt: C6 C7
+RUN docs/evidence/T-03b/runs/lab-m24-20261115T220356Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  ktrace.txt: C6 C7
+RUN docs/evidence/T-03c/runs/lab-20261116T212748Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  ktrace.txt: C6 C7
+RUN docs/evidence/T-03c/runs/lab-20261116T222413Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  ktrace.txt: C6 C7
+RUN docs/evidence/T-03c/runs/lab-m22-20261116T230230Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  ktrace.txt: C6 C7
+RUN docs/evidence/T-03c/runs/lab-m23-20261116T232547Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  ktrace.txt: C6 C7
+RUN docs/evidence/T-03c/runs/lab-m24-20261116T234710Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  ktrace.txt: C6 C7
+RUN docs/evidence/T-04b/runs/lab-20261117T151749Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  ktrace.txt: C6 C7
+RUN docs/evidence/T-04b/runs/lab-20261117T221738Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  ktrace.txt: C6 C7
+RUN docs/evidence/T-04b/runs/matrix-ai-patch-1-20261117T165358Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  ktrace.txt: M5
+RUN docs/evidence/T-04b/runs/matrix-ai-patch-1-20261117T224649Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  ktrace.txt: M5
+RUN docs/evidence/T-04b/runs/matrix-ai-patch-2-20261117T225154Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  ktrace.txt: M5
+RUN docs/evidence/T-04b/runs/matrix-ai-patch-3-20261118T032550Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  ktrace.txt: M5
+RUN docs/evidence/T-04b/runs/matrix-contract-only-1-20261118T044640Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  ktrace.txt: M5
+RUN docs/evidence/T-04b/runs/matrix-logblock-20261117T045803Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  ktrace.txt: M5
+RUN docs/evidence/T-04b/runs/matrix-logblock-20261117T223608Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  ktrace.txt: M5
+RUN docs/evidence/T-04b/runs/matrix-plain-20261117T050323Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  ktrace.txt: M5
+RUN docs/evidence/T-04b/runs/matrix-plain-20261117T224144Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  ktrace.txt: M5
+RUN docs/evidence/T-04b/runs/matrix-reference-20261117T045233Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  ktrace.txt: M5
+RUN docs/evidence/T-04b/runs/matrix-reference-20261117T223046Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  ktrace.txt: M5
+RUN docs/evidence/T-04c/runs/lab-20261118T222336Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  ktrace.txt: C6 C7
+RUN docs/evidence/T-04d/runs/lab-20261119T153608Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  ktrace.txt: C6 C7
+RUN docs/evidence/T-04d/runs/lab-20261119T173829Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  ktrace.txt: C6 C7
+RUN docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  ktrace.txt: M5
+RUN docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  ktrace.txt: M5
+RUN docs/evidence/T-05/runs/lab-20261114T041215Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.54.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  ktrace.txt: C6 C7
+RUN docs/evidence/T-05/runs/lab-20261114T043339Z
+    qemu_version env.txt: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    accelerator  env.txt: tcg; commands.txt -accel tcg
+    vcpus        commands.txt -smp 2
+    host         env.txt: Ubuntu 24.04.5 LTS; Linux 6.18.54.1-microsoft-standard-WSL2 x86_64
+    icount       commands.txt: none in the command
+    ktrace_rows  ktrace.txt: C6 C7
+RECORDED qemu_version 48 of 48
+RECORDED accelerator 48 of 48
+RECORDED vcpus 48 of 48
+RECORDED host 48 of 48
+RECORDED icount 48 of 48
+RECORDED ktrace_rows 38 of 48
+ASSUMPTIONS folders=48
+exit=0
