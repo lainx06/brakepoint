@@ -2,8 +2,8 @@
 tag, not frozen; engineering output, not published (R187).
 
 K1 (D2.2), K7 (D2.3), K2 (D2.4, D1.6), K3 (D2.5) and K4 (D2.6, D2.7, D1.7), with their margins (D2.11) and the
-after-the-end table (D2.10), as docs/checker-rules-v8.md states them; K5 is checker-v7's on the committed forms and
-`not yet (T-12b: D3.1)` on the new ones (R385 item 14); K6 and K8 are not built (T-12b). On a 1D section K1, K2 and K3
+after-the-end table (D2.10), as docs/checker-rules-v8.md states them; K5 is checker-v7's on every form (D3.1 (a);
+R394 item 4, T-12b plan step 7); K6 and K8 are not built (T-12b). On a 1D section K1, K2 and K3
 are checker-v7's code (checker/rules.py, copied: their text in the rules document is checker-v7's, kept), with the
 margins added; K5 is checker-v7's code verbatim. Pure functions: a row that passed the gates
 (evidence_in.read_row) and the threshold values go in, one result per rule comes out. Nothing here reads a file,
@@ -805,18 +805,17 @@ def k4_closest(row, dj):
     return out
 
 
-# --- K5 Second process refused: checker-v7's on the committed forms (R385 item 14) ------------------------------------
+# --- K5 Second process refused: checker-v7's on every form (D3.1 (a); R394 item 4) --------------------------------
 
 def k5(row, values):
-    """checker-v7's K5 on a section of a committed form; `not yet (T-12b: D3.1)` on a section of a new form."""
+    """checker-v7's K5 on a section of every form (D3.1 (a): K5's rule text unchanged; T-12b plan step 7). A new
+    form's section holds the same FAULT F4, WRITER, DENIED and ACCEPT lines; its CLIENT lines are not read here."""
     if row["sc"]["f4_at_tick"] is None:
         stray = [f for f in row["faults"] if f[1] == "F4"]
         if stray:
             return inconclusive("K5", "the scenario declares no F4, but the section has FAULT F4 at tick %d" % (
                 stray[0][0]))
         return does_not_apply("K5", "the scenario declares no F4")
-    if row["form"] != "committed":
-        return inconclusive("K5", NOT_YET % "D3.1")
     out = k5_v7(row, values)
     if out["verdict"] in (PASS, FAIL):   # D2.11: K5 has no margin, so its PASS or FAIL says why (step 6)
         out["margin_note"] = K5_MARGIN_NOTE

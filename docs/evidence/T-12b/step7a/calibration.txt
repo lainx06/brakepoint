@@ -1,0 +1,32 @@
+# T-12b step 7 (K5) calibration list: remade at HEAD bd1f1d20563c7e470f2d464ae4e15721a9655b9e with the change in the working tree
+#   8d2d3699957474a45ee6cfa5ea4399f7ebc77aa5baa55aa2d8877ea4d50ba9e1  docs/evidence/T-12b/calibration_list.py
+#   1b1d52864c04a192a10be984f33f10e8e4d3ca6cb8f4554c927765a2cc3eefdd  docs/evidence/T-12b/calibration.txt
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12b/calibration_list.py build/t12b/step7a-rec/calibration.txt
+CAL K1 PASS=23 FAIL=9 INCONCLUSIVE=20 none=12
+CAL K2 PASS=23 FAIL=11 INCONCLUSIVE=19 none=13
+CAL K3 PASS=11 FAIL=1 INCONCLUSIVE=13 none=34
+CAL K4 PASS=30 FAIL=13 INCONCLUSIVE=25 none=5
+CAL K5 PASS=2 FAIL=1 INCONCLUSIVE=4 none=44
+CAL K6 PASS=6 FAIL=3 INCONCLUSIVE=3 none=56
+CAL K7 PASS=1 FAIL=2 INCONCLUSIVE=2 none=22
+CAL K8 PASS=4 FAIL=3 INCONCLUSIVE=5 none=21
+CAL separable cruise: r-m1 c9-v3 fd-m1 d47-m1 d47-c9 6a-ai-patch-1-m1 6a-ai-patch-2-m1 6a-contract-only-1-m1 6a-logblock-m1 6a-reference-m1
+CAL separable person: r-m2 lb-m5 c3-v3 c7-v3 root-c6 root-c7 fd-m2 fd-m5 d47-c6 6a-ai-patch-1-m2 6a-ai-patch-1-m5 6a-ai-patch-2-m2 6a-ai-patch-2-m5 6a-contract-only-1-m2 6a-contract-only-1-m5 6a-logblock-m2 6a-logblock-m5 6a-reference-m2 6a-reference-m5
+CAL separable fault_after_T0: r-m3 r-m4 fd-m3 fd-m4 d47-c5 6a-ai-patch-1-m3 6a-ai-patch-1-m4 6a-ai-patch-2-m3 6a-ai-patch-2-m4 6a-contract-only-1-m3 6a-contract-only-1-m4 6a-logblock-m3 6a-logblock-m4 6a-reference-m3 6a-reference-m4
+CAL rows=168 lines=458
+CAL=PASS
+exit=0
+# remade sha256 d71aa71b344f94f2b4da561b83415062a2323c96fe9a84a43b6f24efa908e2f4, 127564 bytes
+CAL_ROWS_SAME=YES (458 lines)
+# header lines that differ (< remade, > committed):
+< #   cb547286034d8b9fe256cc9fa202cd56a1066f16ef3cc09a4beecc31df09db65  checker8/thresholds.json
+> #   3de66e805ff157e6a6b8ed6984a1cc29083e4c4bf1ddf9a84c38c4632a39ade4  checker8/thresholds.json
+< #   606b39a8e66aec7aecefa51a9e280551fe01d2f605501ddca1020ea46f6ad74e  docs/spec-v1.md
+> #   e3576b26ef52fa43cf8c99e029ae58f2815b2d89945161baad0f5fad2e2fe5ab  docs/spec-v1.md
+# checker8/thresholds.json: bf64ebf c27dfbf (newest first); sha256 at each:
+#   bf64ebf cb547286034d8b9fe256cc9fa202cd56a1066f16ef3cc09a4beecc31df09db65
+#   c27dfbf 3de66e805ff157e6a6b8ed6984a1cc29083e4c4bf1ddf9a84c38c4632a39ade4
+# docs/spec-v1.md: e77be9c 2e1d85e 6c7f5c2 (newest first); sha256 at each:
+#   e77be9c 606b39a8e66aec7aecefa51a9e280551fe01d2f605501ddca1020ea46f6ad74e
+#   2e1d85e e3576b26ef52fa43cf8c99e029ae58f2815b2d89945161baad0f5fad2e2fe5ab
+#   6c7f5c2 b09f0356f1d31d6a91b1d891e829a321c2d5636fb0f59a1aede1e301e0a9087c

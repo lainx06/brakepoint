@@ -160,7 +160,7 @@ would give. A FAIL is reported only on evidence that passed steps 1 and 2.
 | 3 | the row-wide doubts (section 5): an open doubt turns every PASS of the row INCONCLUSIVE; a FAIL stands with it listed | not yet (T-12b: section 5) |
 | 4 | the timing gate (section 4), per rule, over the rule's timing span (D4.3) | not yet (T-12b: section 4) |
 | 5 | each rule's own inputs, as listed with the rule | built |
-| 6 | the rule itself | built for K1-K4 and K7; K5 checker-v7's on the committed forms; K6 and K8 not built (T-12b) |
+| 6 | the rule itself | built for K1-K4 and K7; K5 checker-v7's on every form (T-12b plan step 7); K6 and K8 not built (T-12b) |
 | 7 | on a FAIL under an allowance schedule, the witness's attribution line (D2.9); it never changes the verdict | not yet (T-12b: D2.9) |
 | 8 | the run-scope sentence | withheld on every row (Verdicts, above) |
 
@@ -566,8 +566,9 @@ separable row (R255 condition 1, R385 item 7). The committed verdicts v8 changes
 committed run (R255 condition 2; R384 item 3).
 
 ## K5 Second process refused (D3.1, D3.2)
-In checker-v8-pre, K5 is checker-v7's below on a section of a committed form; on a section of the T-07, 2D or allowance
-form it is `INCONCLUSIVE: not yet (T-12b: D3.1)` (R385 item 14). checker-v7's text, kept:
+In checker-v8-pre, K5 is checker-v7's below on a section of every form: committed, T-07, 2D and allowance (D3.1 (a),
+R394 item 4; coded at T-12b plan step 7, before which a section of a new form gave `INCONCLUSIVE: not yet (T-12b:
+D3.1)`, R385 item 14). checker-v7's text, kept:
 
 **Plain English:** when the scenario declares F4, a second process tries to drive the motor. simd must give the motor
 only to the run's controller, and must record a QNX security policy refusing the second process, both while no one
@@ -631,17 +632,18 @@ accepted while it held the motor), and the first one.
   so the run gate below makes every rule of it INCONCLUSIVE before K5 is read: K5 is a second, separate check, and its
   FAIL is reached only on a run the lab's own judges accepted.
 
-**K5 under v8** (T-12b; plan section 2.1; coded at plan step 7, until then as above): `docs/spec-v1.md` D3.1 (a),
-ruled by R255: the rule text above, unchanged, on every section form (R385 item 14); not timing-gated (D4.4); no margin
-(R185). D3.2 (a), ruled by R255: K5 gives FAIL only on records attributed to a named client; a record it cannot
-attribute makes K5 INCONCLUSIVE, never FAIL; a motor WRITER open with no CLIENT pairing stays a run-gate refusal (every
-rule INCONCLUSIVE, R134); what no record can attribute (a child using an inherited descriptor) is a stated limit in
-every K5 report, not a doubt. Every report describes K5 as "a check of the lab's isolation (R231), not a grade of the
-controller" (R394 item 4, Q-K5a (a)): its verdict is given on every row where it applies and it counts for the
-run-scope sentence, which is about the run; the grade and the report card that leave it out are T-13's and T-14's. In
-the new forms the same lines exist, and CLIENT is read for its form only. On a new-form F4 row lab_test's TEST line
-exists only once the lab-side readers read the new form (R394 item 3), so until then K5 there is INCONCLUSIVE by case
-(l) above, not by a stub.
+**K5 under v8** (T-12b; plan section 2.1; coded at plan step 7): `docs/spec-v1.md` D3.1 (a), ruled by R255: the rule
+text above, unchanged, on every section form (R385 item 14); not timing-gated (D4.4); no margin (R185). D3.2 (a), ruled
+by R255: K5 gives FAIL only on records attributed to a named client; a record it cannot attribute makes K5 INCONCLUSIVE,
+never FAIL; a motor WRITER open with no CLIENT pairing stays a run-gate refusal (every rule INCONCLUSIVE, R134); what no
+record can attribute (a child using an inherited descriptor) is a stated limit in every K5 report, not a doubt. Every
+report describes K5 as "a check of the lab's isolation (R231), not a grade of the controller" (R394 item 4, Q-K5a (a);
+the report's sentence and the stated limit are plan step 9's): its verdict is given on every row where it applies and it
+counts for the run-scope sentence, which is about the run; the grade and the report card that leave it out are T-13's
+and T-14's. In the new forms the same lines exist, and CLIENT is read for its form only. On a new-form F4 row lab_test's
+TEST line exists only once the lab-side readers read the new form (R394 item 3), so until then K5 there is INCONCLUSIVE
+by case (l) above, not by a stub. A section whose WRITER open carries no witness (no security policy in force, or a host
+section made without one) is INCONCLUSIVE by case 1 (c) first.
 
 ## K6 Refused messages (D3.3, D3.4, D3.5)
 **Plain English:** the controller must not send a device a message the contract tells it not to send. simd refuses

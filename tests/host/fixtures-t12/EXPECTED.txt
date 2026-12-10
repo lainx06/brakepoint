@@ -51,4 +51,7 @@ f8-after K3 INCONCLUSIVE reason=not_yet_(T-12b:_D2.8)
 f8-after K4 PASS margin=none case=3 excuse_tick=400
 f8-ham-edit K3 INCONCLUSIVE reason=the_supervisor_opened_the_motor
 f8-ham-edit K4 INCONCLUSIVE reason=the_supervisor_opened_the_motor
-k5-new K5 INCONCLUSIVE reason=not_yet_(T-12b:_D3.1)
+# T-12b plan step 7 (D3.1 (a), R394 item 4; T-12b plan section 4's table): k5-new's reason was
+# not_yet_(T-12b:_D3.1). K5 now runs on every form; k5-new's plan opens the motor through
+# tests/host/sim_section2d_host.c's `open`, which records no witness, so checker-v7's case 1 (c) decides.
+k5-new K5 INCONCLUSIVE reason=carries_no_uid/gid/type_witness

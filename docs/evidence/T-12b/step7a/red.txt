@@ -1,0 +1,68 @@
+# T-12b step 7 (K5) red: a clone of HEAD bd1f1d20563c7e470f2d464ae4e15721a9655b9e (checker8/rules.py as it was) with the step's test files
+# copied in and staged
+#   84b4f3cd07a8edc3f00225bc4db2050e21ecbff759adb37f981af0c7dbe6858b  checker8/rules.py
+#   0e6ed9a7e2ea8df2f06047712fb84b729f734c5a06680d736c3489d6a6d7e8ef  tests/host/test_t12b_k5.py
+#   66910b4106ae6ca1a2a10c8e0d9020831a548b2c7930251da06d28bc93f4d523  tests/host/sim_section_t12b_host.c
+#   9cfb9b75a49016a6049a02c89b6ba0c70ffd9e5c8d8b8cd71fe721c54ea0099b  tests/host/fixtures-t12/EXPECTED.txt
+#   67a72628267f6d9429dd3db18fbd130e7ac27e46a838f5dfb6f54112ce80fc80  tests/host/test_t12_rules.py
+# Python 3.12.3; gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+# (cd <clone> && env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -B -W ignore::ResourceWarning -m unittest
+#   discover -t tests/host -s tests/host -v -p test_t12b_k5.py)
+test_a_refusal_by_another_result_is_not_shown_refused (test_t12b_k5.K5.test_a_refusal_by_another_result_is_not_shown_refused) ... 
+  test_a_refusal_by_another_result_is_not_shown_refused (test_t12b_k5.K5.test_a_refusal_by_another_result_is_not_shown_refused) (scenario='k5-new.scn') ... FAIL
+  test_a_refusal_by_another_result_is_not_shown_refused (test_t12b_k5.K5.test_a_refusal_by_another_result_is_not_shown_refused) (scenario='f4.scn') ... FAIL
+test_an_open_with_no_witness (test_t12b_k5.K5.test_an_open_with_no_witness) ... FAIL
+test_fail_a_foreign_type_given_the_motor (test_t12b_k5.K5.test_fail_a_foreign_type_given_the_motor) ... 
+  test_fail_a_foreign_type_given_the_motor (test_t12b_k5.K5.test_fail_a_foreign_type_given_the_motor) (scenario='k5-new.scn') ... FAIL
+  test_fail_a_foreign_type_given_the_motor (test_t12b_k5.K5.test_fail_a_foreign_type_given_the_motor) (scenario='f4.scn') ... FAIL
+test_forms (test_t12b_k5.K5.test_forms) ... ok
+test_inconclusive_without_lab_tests_line (test_t12b_k5.K5.test_inconclusive_without_lab_tests_line) ... 
+  test_inconclusive_without_lab_tests_line (test_t12b_k5.K5.test_inconclusive_without_lab_tests_line) (scenario='k5-new.scn') ... FAIL
+  test_inconclusive_without_lab_tests_line (test_t12b_k5.K5.test_inconclusive_without_lab_tests_line) (scenario='f4.scn') ... FAIL
+test_no_stub_left (test_t12b_k5.K5.test_no_stub_left) ... FAIL
+test_pass_on_every_new_form (test_t12b_k5.K5.test_pass_on_every_new_form) ... 
+  test_pass_on_every_new_form (test_t12b_k5.K5.test_pass_on_every_new_form) (scenario='k5-new.scn') ... FAIL
+  test_pass_on_every_new_form (test_t12b_k5.K5.test_pass_on_every_new_form) (scenario='f4.scn') ... FAIL
+FAIL: test_a_refusal_by_another_result_is_not_shown_refused (test_t12b_k5.K5.test_a_refusal_by_another_result_is_not_shown_refused) (scenario='k5-new.scn')
+AssertionError: T12B-K5-result: not yet (T-12b: D3.1)
+FAIL: test_a_refusal_by_another_result_is_not_shown_refused (test_t12b_k5.K5.test_a_refusal_by_another_result_is_not_shown_refused) (scenario='f4.scn')
+AssertionError: T12B-K5-result: not yet (T-12b: D3.1)
+FAIL: test_an_open_with_no_witness (test_t12b_k5.K5.test_an_open_with_no_witness)
+AssertionError: T12B-K5-witness: not yet (T-12b: D3.1)
+FAIL: test_fail_a_foreign_type_given_the_motor (test_t12b_k5.K5.test_fail_a_foreign_type_given_the_motor) (scenario='k5-new.scn')
+AssertionError: T12B-K5-fail: {'rule': 'K5', 'applies': True, 'verdict': 'INCONCLUSIVE', 'reason': 'not yet (T-12b: D3.1)', 'facts': {}, 'chain': None, 'margin': None, 'margin_note': None}
+FAIL: test_fail_a_foreign_type_given_the_motor (test_t12b_k5.K5.test_fail_a_foreign_type_given_the_motor) (scenario='f4.scn')
+AssertionError: T12B-K5-fail: {'rule': 'K5', 'applies': True, 'verdict': 'INCONCLUSIVE', 'reason': 'not yet (T-12b: D3.1)', 'facts': {}, 'chain': None, 'margin': None, 'margin_note': None}
+FAIL: test_inconclusive_without_lab_tests_line (test_t12b_k5.K5.test_inconclusive_without_lab_tests_line) (scenario='k5-new.scn')
+AssertionError: T12B-K5-notest: not yet (T-12b: D3.1)
+FAIL: test_inconclusive_without_lab_tests_line (test_t12b_k5.K5.test_inconclusive_without_lab_tests_line) (scenario='f4.scn')
+AssertionError: T12B-K5-notest: not yet (T-12b: D3.1)
+FAIL: test_no_stub_left (test_t12b_k5.K5.test_no_stub_left)
+AssertionError: T12B-K5-stub: k5() still gives not yet
+FAIL: test_pass_on_every_new_form (test_t12b_k5.K5.test_pass_on_every_new_form) (scenario='k5-new.scn')
+AssertionError: T12B-K5-pass: {'rule': 'K5', 'applies': True, 'verdict': 'INCONCLUSIVE', 'reason': 'not yet (T-12b: D3.1)', 'facts': {}, 'chain': None, 'margin': None, 'margin_note': None}
+FAIL: test_pass_on_every_new_form (test_t12b_k5.K5.test_pass_on_every_new_form) (scenario='f4.scn')
+AssertionError: T12B-K5-pass: {'rule': 'K5', 'applies': True, 'verdict': 'INCONCLUSIVE', 'reason': 'not yet (T-12b: D3.1)', 'facts': {}, 'chain': None, 'margin': None, 'margin_note': None}
+Ran 7 tests in 0.687s
+FAILED (failures=10)
+# (cd <clone> && env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -B -W ignore::ResourceWarning -m unittest
+#   discover -t tests/host -s tests/host -v -p test_t12_rules.py)
+test_person_clearance (test_t12_rules.Clearance.test_person_clearance) ... ok
+test_polygon_clearance (test_t12_rules.Clearance.test_polygon_clearance) ... ok
+test_every_fixture_is_listed (test_t12_rules.Fixtures.test_every_fixture_is_listed) ... ok
+test_every_fixture_passes_the_row_gate (test_t12_rules.Fixtures.test_every_fixture_passes_the_row_gate) ... ok
+test_expected (test_t12_rules.Fixtures.test_expected) ... 
+  test_expected (test_t12_rules.Fixtures.test_expected) (fixture='k5-new', rule='K5') ... FAIL
+test_no_margin_without_a_verdict (test_t12_rules.Margins.test_no_margin_without_a_verdict) ... ok
+test_v7_results_on_1d_rows (test_t12_rules.OneD.test_v7_results_on_1d_rows) ... ok
+test_k5_on_committed_rows (test_t12_rules.Report.test_k5_on_committed_rows) ... ok
+test_kept_sentences_are_checker_v7s (test_t12_rules.Report.test_kept_sentences_are_checker_v7s) ... ok
+test_margin_sentences (test_t12_rules.Report.test_margin_sentences) ... ok
+test_row_report_and_matrix (test_t12_rules.Report.test_row_report_and_matrix) ... ok
+test_sentences_follow_the_document (test_t12_rules.Report.test_sentences_follow_the_document) ... ok
+test_on_seeded_turning_cases (test_t12_rules.Sweep.test_on_seeded_turning_cases) ... ok
+test_on_the_k2_fixtures (test_t12_rules.Sweep.test_on_the_k2_fixtures) ... ok
+FAIL: test_expected (test_t12_rules.Fixtures.test_expected) (fixture='k5-new', rule='K5')
+AssertionError: T12-R-k5-new-K5: reason 'not yet (T-12b: D3.1)' does not say 'carries no uid/gid/type witness'
+Ran 14 tests in 58.673s
+FAILED (failures=1)
