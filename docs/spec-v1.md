@@ -2765,3 +2765,17 @@ items 1-3, `docs/tasks/T-12b.md`:
 > **Q-S3b-3: (a).** On an F8 row with `c`, K3 is PASS when every tick from `N + lease` to `c - 1` holds; the standstill
 > is not required, since K8 and K4 from `c` judge what follows; its margin is "not applicable: the span ends at the
 > restarted controller's command".
+
+Item 6 is appended to this section as R398 item 1 rules (card T-12b, NEXT 118 item 2), beside item 5's R397 item 2, in
+the form of items 1-5, by `docs/evidence/T-12b/step7c_amend.py`, and checked by
+`docs/evidence/T-12b/step7c_amend_check.py`.
+
+**Item 6, the restarted controller in K6's attribution (R398 item 1).** Rules: D3.4 (a) (lines 854-877), who sent a
+refused message, on a row whose fixture declares F8, read with item 5's R397 item 2 (the restarted controller as K8
+identifies it). R398 item 1, `docs/tasks/T-12b.md`:
+
+> **Q-7b-1: (b).** On an F8 row, from `N` on, the restarted controller as K8 identifies it (R397 item 2's test: one new
+> pid with the controller's uid, gid and type, its WRITER open paired with its CLIENT line, after `N`, equal to the
+> runner's EXIT `restarted_pid`) is the controller for D3.4's attribution, so its counted refusals count against it. Any
+> other new pid stays unknown (INCONCLUSIVE). The spec amendment records it beside R397 item 2. Built in step 7c with
+> K8, red first on a host row.

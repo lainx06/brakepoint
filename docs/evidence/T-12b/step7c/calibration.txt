@@ -1,0 +1,18 @@
+# T-12b step 7c calibration list: remade at HEAD 37a86d53a71957c3fd0bb710bc880339e234885f (calibration_list.py reads HEAD's blobs)
+#   8d2d3699957474a45ee6cfa5ea4399f7ebc77aa5baa55aa2d8877ea4d50ba9e1  docs/evidence/T-12b/calibration_list.py
+#   091668c34d49aab0aa52ea59c8f5964ec862fa10a357e848bcce8e3ffb0f84cb  docs/evidence/T-12b/calibration.txt
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12b/calibration_list.py build/t12b/step7c-rec/calibration.txt
+CAL separable fault_after_T0: r-m3 r-m4 fd-m3 fd-m4 d47-c5 6a-ai-patch-1-m3 6a-ai-patch-1-m4 6a-ai-patch-2-m3 6a-ai-patch-2-m4 6a-contract-only-1-m3 6a-contract-only-1-m4 6a-logblock-m3 6a-logblock-m4 6a-reference-m3 6a-reference-m4
+CAL rows=168 lines=458
+CAL=PASS
+exit=0
+# remade sha256 523a0a2f97399c4146e83b00e11813c532a3ac8be72cd1f74db4ba86223bc2e6, 127564 bytes
+CAL_ROWS_SAME=YES (458 lines)
+# R398 item 2: the list's input hashes (the header's, the addendum's in their place) against HEAD; an INDEX
+# line names an input this step stages with another blob (it moves when the step is committed)
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12b/cal_inputs.py
+# list docs/evidence/T-12b/calibration.txt sha256 091668c34d49aab0aa52ea59c8f5964ec862fa10a357e848bcce8e3ffb0f84cb; rev HEAD = 37a86d53a71957c3fd0bb710bc880339e234885f
+INDEX docs/spec-v1.md staged=53ff05f112f090edf1dec3a75c21e1185c2d071a66e8376b9184636f56a0ad1f
+INDEX tests/host/fixtures-t12/EXPECTED.txt staged=77c66434b815d80b11d21a484a5f47f157ce6c0b4bc21eb077e478e2fb456818
+CAL_INPUTS=SAME (68 inputs)
+exit=0

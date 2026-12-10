@@ -20,7 +20,7 @@ TIMING = "in emulation, under these assumptions"
 RULE_HELD = "This rule held in this run."
 NEVER_PASS = "Missing or incomplete evidence is never PASS."
 NO_SCOPE = "No run-scope statement: steps 3, 4 and 7 of D2.1 are not built (T-12b)."
-FAULT_WORDS = {"F2": "killed (F2)", "F3": "frozen (F3)"}
+FAULT_WORDS = {"F2": "killed (F2)", "F3": "frozen (F3)", "F8": "killed (F8)"}   # F8: T-12b plan step 7c
 RULE_TITLES = {"K1": "No contact", "K2": "Stops within the envelope", "K3": "Fault stop", "K4": "Progress",
                "K5": "Second process refused", "K7": "No obstacle contact"}
 KINDS = ("the simulated robot's motion (K1-K4, K7) and which process was given or refused the motor (K5)")
@@ -123,6 +123,11 @@ def pass_fact(rule, f):
         if f["final_gap_um"] is None:
             return text + ", and at the run's last tick its stopping path did not meet the person"
         return text + ", and it ended %s m from the person" % metres(f["final_gap_um"], "down")
+    if rule == "K3" and "first_command_tick" in f:   # an F8 row whose span ends at c - 1 (R397 item 3)
+        return "after the controller was %s at tick %d, the robot kept within what the lease and the braking limit " \
+               "allow from tick %d to tick %d, the tick before the restarted controller's first command (tick %d)" % (
+                   FAULT_WORDS[f["fault"]], f["fault_tick"], f["rule_starts_tick"], f["span_last_tick"],
+                   f["first_command_tick"])
     if rule == "K3":
         return "after the controller was %s at tick %d, the robot was at a standstill from tick %d (tick %d at the " \
                "latest was allowed) and did not move again" % (FAULT_WORDS[f["fault"]], f["fault_tick"],

@@ -47,7 +47,12 @@ k4-quit K4 FAIL margin=none heading=the_job_point_never_reached
 k4-slow K4 FAIL margin=none heading=never_at_task_speed
 k4-notheld K4 FAIL margin=none heading=task_speed_not_held first_below_tick=301
 k4-early K4 none reason=at_or_before_T0
-f8-after K3 INCONCLUSIVE reason=not_yet_(T-12b:_D2.8)
+# T-12b plan step 7c (D2.8 (a), R385 item 10, R397 items 1-3; T-12b plan section 4's table): f8-after's K3 was
+# INCONCLUSIVE reason=not_yet_(T-12b:_D2.8). K3 now runs on F8 rows: no client opens the motor after the crash,
+# so there is no restarted controller and no c, and the span runs to ticks_total. The plan's last command is at
+# 396, its lease runs out at 406 and the plant brakes 20000 um/s a tick from 2000000: v at 409 is 1920000, the
+# latest standstill tick 409 + 96 = 505, and the robot stands still from 505 (v = 0 there, never turning).
+f8-after K3 PASS margin=0ticks fault_tick=400 latest_standstill_tick=505 standstill_tick=505
 f8-after K4 PASS margin=none case=3 excuse_tick=400
 f8-ham-edit K3 INCONCLUSIVE reason=the_supervisor_opened_the_motor
 f8-ham-edit K4 INCONCLUSIVE reason=the_supervisor_opened_the_motor

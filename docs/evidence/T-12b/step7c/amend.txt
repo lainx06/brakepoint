@@ -1,0 +1,20 @@
+# T-12b step 7c spec amendment (R398 item 1): docs/spec-v1.md in the working tree against its blob at HEAD
+#   53ff05f112f090edf1dec3a75c21e1185c2d071a66e8376b9184636f56a0ad1f  docs/spec-v1.md
+#   b8e61fc737adec6d08c8cfa51ef645e23d95ff1893b99a3035b5bac57b983be6  docs/evidence/T-12b/step7c_amend.py
+#   8b020e4cc5624f9e59ce9b91507acad09e15d6a7c7d67b714073d376089200e4  docs/evidence/T-12b/step7c_amend_check.py
+# HEAD:docs/spec-v1.md sha256 606b39a8e66aec7aecefa51a9e280551fe01d2f605501ddca1020ea46f6ad74e
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12b/step7c_amend_check.py --base HEAD --red
+step7c_amend_check: base 37a86d53a71957c3fd0bb710bc880339e234885f; doc docs/spec-v1.md (200320 bytes)
+BASE PASS: 199283 bytes of BASE's 199283 kept, 1037 appended
+PARTS PASS: 3 paragraphs, 3 expected
+ITEMS PASS: 1 item headings
+QUOTES PASS: 1 quotes word for word
+LINES PASS: appended lines over 120: none
+STEP7C_AMEND=PASS
+RED earlier-line: expected BASE FAIL; failed BASE,PARTS,ITEMS,QUOTES -> caught
+RED quote-word: expected QUOTES FAIL; failed QUOTES -> caught
+RED item-citation: expected ITEMS FAIL; failed PARTS,ITEMS -> caught
+RED joined-lines: expected LINES FAIL; failed LINES -> caught
+RED added-line: expected PARTS FAIL; failed PARTS -> caught
+RED 5/5
+exit=0

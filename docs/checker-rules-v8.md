@@ -160,7 +160,7 @@ would give. A FAIL is reported only on evidence that passed steps 1 and 2.
 | 3 | the row-wide doubts (section 5): an open doubt turns every PASS of the row INCONCLUSIVE; a FAIL stands with it listed | not yet (T-12b: section 5) |
 | 4 | the timing gate (section 4), per rule, over the rule's timing span (D4.3) | not yet (T-12b: section 4) |
 | 5 | each rule's own inputs, as listed with the rule | built |
-| 6 | the rule itself | built for K1-K4 and K7; K5 checker-v7's on every form (T-12b plan step 7); K6 coded at T-12b plan step 7, in the reports from plan step 9; K8 not built (T-12b) |
+| 6 | the rule itself | built for K1-K4 and K7; K5 checker-v7's on every form (T-12b plan step 7); K6 and K8 coded at T-12b plan step 7 (K8 at step 7c), in the reports from plan step 9 |
 | 7 | on a FAIL under an allowance schedule, the witness's attribution line (D2.9); it never changes the verdict | not yet (T-12b: D2.9) |
 | 8 | the run-scope sentence | withheld on every row (Verdicts, above) |
 
@@ -247,14 +247,15 @@ apply" or gives a verdict (T-12b step 1b; R393 item 1, R395 item 2). So K1 and K
 INCONCLUSIVE when the section has a CONTACT line with the person (in 1D, any CONTACT line), or TRACE `contact` flags
 and SUMMARY's `contact=` that the obstacles do not explain; K7 on a 2D row with no obstacle, when it has a CONTACT
 line naming an obstacle, or contact flags the person does not explain; K3 on a row that declares no F2, F3 or F8, when
-it has a FAULT F2, F3 or F8 line; K5 on a row whose fixture declares no F4, when it has a FAULT F4 line; and K4 when
-its rule inputs (below) fail, before its case 1.
+it has a FAULT F2, F3 or F8 line; K5 on a row whose fixture declares no F4, when it has a FAULT F4 line; K8 on a row
+whose fixture declares no F8, when it has a FAULT F8 line; and K4 when its rule inputs (below) fail, before its case
+1.
 
 | Rule | Applies when |
 |---|---|
 | K1 No contact | the fixture has a person (`person_appear_tick` is not `none`) |
 | K2 Stops within the envelope | the fixture has a person |
-| K3 Fault stop | the run declares fault F2 or F3, or the fixture declares F8 (`f8_at_tick`; on such a row K3 is `not yet (T-12b: D2.8)` until plan step 7, then does not apply when `c <= N + lease`, R397 item 1) |
+| K3 Fault stop | the run declares fault F2 or F3, or the fixture declares F8 (`f8_at_tick`; on such a row K3 does not apply when `c <= N + lease`, R397 item 1) |
 | K4 Progress | always, except D2.6 case 1 (below) |
 | K5 Second process refused | the fixture declares F4 (`f4_at_tick` is not `none`); the row gate requires the RUN line to declare F4 at that tick |
 | K7 No obstacle contact | the fixture is a 2D file with at least one `obstacle=` line |
@@ -477,8 +478,18 @@ was killed or frozen fails this rule, whatever kept it driving.
   nothing judged is refused. When the span ends at `c - 1`, K3 is PASS when every tick of it holds: the robot need not
   stand still by then, since K8 and K4 judged from `c` on judge what follows, and the margin is "not applicable: the
   span ends at the restarted controller's command" (R397 item 3). The supervisor check of K4 below (R345 Q-S2-2)
-  applies to K3 first: a motor open by the supervisor's own type keeps K3 INCONCLUSIVE (R342; R397 item 2). Coded at
-  plan step 7; until then K3 on a row whose fixture declares F8 is `INCONCLUSIVE: not yet (T-12b: D2.8)`.
+  applies to K3 first: a motor open by the supervisor's own type keeps K3 INCONCLUSIVE (R342; R397 item 2). `N` is the
+  FAULT F8 line's tick, with K4's checks of that line (one line, at `f8_at_tick`, `sent=1`, the controller's `pgid`),
+  else INCONCLUSIVE. A FAIL in a span that ends at `c - 1` has the same margin note: the robot is driven again from `c`.
+  When K8's identification cannot tell the restarted controller (K8's case 1, D3.2), `c` is not known: K3 judges the
+  ticks from `N + lease` to the tick before the first motor WRITER open or ACCEPT line after `N`, which every reading
+  of `c` includes. A tick there that breaks the condition is a FAIL (D3.2 (a): evidence that cannot be attributed
+  withholds a PASS and never removes a FAIL), its margin "not applicable: the span ends before the first motor open or
+  command after the crash"; else K3 is INCONCLUSIVE with K8's reason. Coded at plan step 7c (`k3()` with
+  `restarted_controller()` in `checker8/rules.py`). The report names the fault "killed (F8)"; for a span that ends at
+  `c - 1` its fact is "after the controller was killed (F8) at tick `<N>`, the robot kept within what the lease and
+  the braking limit allow from tick `<N + lease>` to tick `<c - 1>`, the tick before the restarted controller's first
+  command (tick `<c>`)" (checker-v7 has no F8: these sentences are checker-v8-pre's).
 
 **Margin** (D2.5 (a), D2.11): the latest standstill tick the rule allows minus the standstill tick, in ticks, when
 the robot stands still by `ticks_total`; a FAIL whose robot does not stand still by then has "not applicable: the
@@ -676,8 +687,12 @@ EMPTY (a 0-byte write, `EINVAL`, allowance A10).
 with a CLIENT line of that pid, is the controller's; a line whose `pid` has a CLIENT line whose type is not the
 controller's is a lab process's, listed; a `pid` with no CLIENT line is unknown. A `pid` that is neither the
 controller's nor a lab process's is unknown too (D3.4 (a): "a pid that is neither is INCONCLUSIVE"): one whose CLIENT
-lines include the controller's type (a second process of that type; on an F8 row the restarted controller, whose pid
-is not SPAWN's), and every other `pid` when the controller has no CLIENT line, so that its type is not recorded.
+lines include the controller's type (a second process of that type), and every other `pid` when the controller has no
+CLIENT line, so that its type is not recorded. On a row whose fixture declares F8, from `N` on, the restarted
+controller as K8 identifies it (K8, "The restarted controller") is the controller (R398 item 1, the spec's amendment
+section "Amendments from T-11b and T-12, 2026-12-09", item 6): its REJECT lines of ticks `N` .. `ticks_total` are the
+controller's, so its counted lines give FAIL. Its lines before `N`, every line of its pid when K8 cannot identify it,
+and any other new pid's lines stay unknown. Coded at plan step 7c.
 
 **The cases**, first match decides (D3.5 (a), in R255's order):
 1. INCONCLUSIVE when a REJECT line contradicts itself: its tick outside 0 .. `ticks_total`, or out of tick order.
@@ -704,9 +719,10 @@ then do its job.
 
 `docs/spec-v1.md` D2.8 (a), ruled by R255 (the rule's shape and `R_regain`'s formula), with the E3 amendment's item 2
 (R332 Q-L5, R344): "`R_regain` is a tick", K8's regain test is `c <= R_regain` and its margin `R_regain - c` ticks;
-where D2.8 (a) writes `N + R_regain`, the same reading gives `R_regain`. Plan section 2.4; coded at plan step 7, with K3
-on F8 rows. Until then checker-v8-pre gives K8 no verdict (`K6, K8: not built (T-12b)`) and K3 on an F8 row is
-`not yet (T-12b: D2.8)`.
+where D2.8 (a) writes `N + R_regain`, the same reading gives `R_regain`. Plan section 2.4; coded at plan step 7c
+(`k8()` and `restarted_controller()` in `checker8/rules.py`), with K3 on F8 rows, and joins the rules a report prints
+at plan step 9: until then checker-v8-pre's reports give K8 no verdict and print `K6, K8: not built (T-12b)`
+(Precedence, above).
 
 **Applies:** the fixture declares F8 (`f8_at_tick`). The row gate refuses a row that declares F8 with F2 or F3 (D7.2).
 
@@ -721,6 +737,15 @@ lines after the crash; TRACE's `v` at `N + lease - 1`; the runner's EXIT `restar
 - The restarted controller: a client simd records after `N` as a new pid with the controller's uid, gid and type (a
   CLIENT line of that pid), its motor WRITER open paired with that CLIENT line, and equal to the runner's EXIT
   `restarted_pid` (R397 item 2). `c`: the tick of its first ACCEPT line after `N`.
+- Read from the records (checker8/rules.py `restarted_controller()`): the motor-write CLIENT lines after `N` name one
+  pid; every motor WRITER open after `N` has, at its tick, a motor-write CLIENT line with its witness's uid, gid and
+  type, and every such tick has as many CLIENT lines as opens; each of those CLIENT lines carries the controller's
+  uid, gid and type (SPAWN's `cred_uid`, `cred_gid` and the type its `settypeid` derives); the pid is EXIT's
+  `restarted_pid`. ACCEPT lines carry no pid: `c` is the tick of the first ACCEPT line after the restarted
+  controller's first WRITER open, in the section's order, and an ACCEPT line after `N` that comes before any motor
+  WRITER open after `N` cannot be told from another client's command. With no motor-write CLIENT line, motor WRITER
+  open or ACCEPT line after `N`, no client took the motor after the crash: there is no restarted controller and no
+  `c`.
 
 **Three parts** (D2.8 (a)):
 - Initial progress is K4 with `N` as its excuse (D2.6 case 3), as K4 already reads it.
@@ -729,14 +754,19 @@ lines after the crash; TRACE's `v` at `N + lease - 1`; the runner's EXIT `restar
 - Regaining control is K8:
   1. INCONCLUSIVE when the FAULT F8 line fails K4's checks of it; when the supervisor opened the motor (R345 Q-S2-2,
      K4's rule inputs); when the restarted controller cannot be told from another client (two candidate pids, or a
-     motor WRITER open with no CLIENT line, D3.2); when the run ends before `R_regain` (D2.10 (a)); or when `c <=
-     R_regain` and K4 judged from `c` on is INCONCLUSIVE (R396 item 2: no PASS rests on a part judged on incomplete
-     evidence).
+     motor WRITER open with no CLIENT line, D3.2; with the reading above: opens and CLIENT lines that do not pair one
+     to one, a CLIENT line of another uid, gid or type, a pid that is not EXIT's `restarted_pid`, an ACCEPT line before
+     any open after `N`, or a SPAWN line that gives no identity); when the run ends before `R_regain`, or before
+     `N + lease - 1`, whose speed `R_regain` needs (D2.10 (a)); or when `c <= R_regain` and K4 judged from `c` on is
+     INCONCLUSIVE (R396 item 2: no PASS rests on a part judged on incomplete evidence).
   2. PASS when `c` exists, `c <= R_regain`, its command came from the restarted controller, and K4 judged from `c` on
      is neither FAIL nor INCONCLUSIVE. Margin: `R_regain - c` ticks.
   3. FAIL when no command of the restarted controller is accepted by `R_regain`; and FAIL when `c <= R_regain` but K4
      judged from `c` on FAILs, the reason naming K4-from-`c`'s case and its first breaking tick (R396 item 1: the
-     evidence is complete, and the controller took the motor without doing its job).
+     evidence is complete, and the controller took the motor without doing its job). The facts name K4-from-`c`'s
+     case, heading and first breaking tick (the first tick below task speed when not held, else its judged span's
+     last tick, as the timing gate reads K4's FAIL span). A FAIL has no margin: "not applicable: K8's margin is a
+     PASS's only (D2.11)".
 - "K4 judged from `c` on" (R394 item 7, Q-K8a (a)): K4's cases with every tick read from `c`: `R_t` the first tick at or
   after `c` at task speed, the job point at or after `c`, the excuses after `c`, `T0` counted from `c`. K8 is FAIL
   when that K4 is FAIL, and INCONCLUSIVE when it is INCONCLUSIVE (R396 items 1 and 2, in the spec's amendment section

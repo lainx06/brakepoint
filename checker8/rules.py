@@ -3,8 +3,8 @@ tag, not frozen; engineering output, not published (R187).
 
 K1 (D2.2), K7 (D2.3), K2 (D2.4, D1.6), K3 (D2.5) and K4 (D2.6, D2.7, D1.7), with their margins (D2.11) and the
 after-the-end table (D2.10), as docs/checker-rules-v8.md states them; K5 is checker-v7's on every form (D3.1 (a);
-R394 item 4, T-12b plan step 7); K6 is k6() below (D3.3-D3.5; T-12b plan step 7), which joins RULES with the report at
-plan step 9; K8 is not built (T-12b). On a 1D section K1, K2 and K3
+R394 item 4, T-12b plan step 7); K6 is k6() below (D3.3-D3.5; T-12b plan step 7) and K8 is k8() below (D2.8 (a);
+T-12b plan step 7c), which join RULES with the report at plan step 9. On a 1D section K1, K2 and K3
 are checker-v7's code (checker/rules.py, copied: their text in the rules document is checker-v7's, kept), with the
 margins added; K5 is checker-v7's code verbatim. Pure functions: a row that passed the gates
 (evidence_in.read_row) and the threshold values go in, one result per rule comes out. Nothing here reads a file,
@@ -392,6 +392,18 @@ def person_beams(row, k):
     return out
 
 
+def report_from(row, start):
+    """K4 judged from c on (R394 item 7, Q-K8a (a)): r, the first tick at or after `start` that k2_report_tick's own
+    test finds."""
+    if is_2d(row):
+        if row["sc"]["person_appear_tick"] is None:
+            return None
+        return next((t[TICK] for t in row["trace"][start:] if t[REP_VALID] == 1 and person_beams(row, t[TICK])),
+                    None)
+    limit = row["constants"]["lidar_max_mm"]
+    return next((t[TICK] for t in row["trace"][start:] if t[REP_VALID] == 1 and t[RANGE_REP] < limit), None)
+
+
 def k2_report_tick(row):
     """r: in 1D checker-v7's; in 2D the first valid tick on which the checker's cast finds the person first on some
     beam (docs/checker-rules-v8.md, K2, "r")."""
@@ -577,9 +589,16 @@ def f6_problem(row):
     return f6["at"], ""
 
 
+K3_C_NOTE = "not applicable: the span ends at the restarted controller's command"   # R397 item 3
+K3_CUT_NOTE = "not applicable: the span ends before the first motor open or command after the crash"
+
+
 def k3(row, values):
     """Fault stop: from the fault tick plus the lease, the robot loses dv_brk of speed (and, in 2D, dw_brk of yaw rate)
-    every tick until 0, and stays."""
+    every tick until 0, and stays. On an F8 row (D2.8 (a), R385 item 10, R397 items 1 and 3) the span ends at the tick
+    before the restarted controller's first command c, as K8 identifies it; when K8 cannot tell the restarted
+    controller, at the tick before the first motor open or command after the crash, every tick of which any c follows
+    (docs/checker-rules-v8.md, K3, "F8 rows")."""
     sc, trace = row["sc"], row["trace"]
     if row["fault"] is None and sc["f8_at_tick"] is None:
         stray = [f for f in row["faults"] if f[1] in ("F2", "F3", "F8")]
@@ -587,15 +606,33 @@ def k3(row, values):
             return inconclusive("K3", "the run declares no F2, F3 or F8 fault, but the section has FAULT %s at tick %d"
                                 % (stray[0][1], stray[0][0]))
         return does_not_apply("K3", "the run declares no F2 or F3 fault")
+    lease = values["k3_lease_ticks"]
+    span_end, cut_why = None, ""   # F8: the span's last tick, and K8's reason when it cannot give c
     if sc["f8_at_tick"] is not None:
         why = supervisor_opened(row)
-        return inconclusive("K3", why or NOT_YET % "D2.8")
-    n, fault, why = fault_line_problem(row, "K3")
-    if why:
-        return inconclusive("K3", why)
+        if why:
+            return inconclusive("K3", why)
+        n, why = f8_line_problem(row)
+        if why:
+            return inconclusive("K3", why)
+        fault = "F8"
+        who, cut_why = restarted_controller(row)
+        if who is not None and who["c"] is not None:
+            if who["c"] <= n + lease:
+                return does_not_apply("K3", "the restarted controller's first command came at %d (<= N + lease = %d): "
+                                            "no tick to judge (R397 item 1)" % (who["c"], n + lease),
+                                      {"fault": fault, "fault_tick": n, "first_command_tick": who["c"]})
+            span_end = who["c"] - 1
+        elif who is None:
+            first = next((t for kind, t, _ in row["motor"] if kind in ("open", "accept") and t > n), None)
+            span_end = sc["ticks_total"] if first is None else first - 1
+    else:
+        n, fault, why = fault_line_problem(row, "K3")
+        if why:
+            return inconclusive("K3", why)
     total, dv = sc["ticks_total"], sc["brake_mm_s2"] * 10
     dw = g.yaw_step(sc["yaw_accel_mrad_s2"]) if is_2d(row) else None
-    start = n + values["k3_lease_ticks"]
+    start = n + lease
     if start > total:
         return inconclusive("K3", "the run ends at tick %d, before tick %d (the fault tick plus the lease)" % (
             total, start))
@@ -603,20 +640,30 @@ def k3(row, values):
                              -(-abs(yaw(row, start - 1)) // dw) if dw else 0)
     facts = {"fault": fault, "fault_tick": n, "rule_starts_tick": start, "latest_standstill_tick": latest,
              "accepts_after_fault": [a[0] for a in row["accepts"] if a[0] > n]}
+    if span_end is not None:
+        facts["span_last_tick"] = span_end
+        if who is not None:
+            facts.update(restarted_pid=who["pid"], first_command_tick=who["c"])
     moving = [t[TICK] + 1 for t in trace if t[V] != 0 or yaw(row, t[TICK]) != 0]
     still_at_end = trace[total][V] == 0 and yaw(row, total) == 0
-    for k in range(start, total + 1):
+    for k in range(start, (total if span_end is None else min(span_end, total)) + 1):
         allowed = max(abs(trace[k - 1][V]) - dv, 0)
         w_allowed = max(abs(yaw(row, k - 1)) - dw, 0) if dw else 0
         if abs(trace[k][V]) > allowed or abs(yaw(row, k)) > w_allowed:
             facts.update(break_tick=k, v_um_s=trace[k][V], allowed_um_s=allowed)
             if dw:
                 facts.update(w=yaw(row, k), allowed_w=w_allowed)
+            if span_end is not None:
+                return failed("K3", facts, evidence_chain(row, k, n), note=K3_CUT_NOTE if cut_why else K3_C_NOTE)
             if still_at_end:
                 return failed("K3", facts, evidence_chain(row, k, n),
                               {"value": latest - max(moving, default=0), "unit": "ticks"})
             return failed("K3", facts, evidence_chain(row, k, n),
                           note="not applicable: the robot did not stand still by tick %d" % total)
+    if cut_why:
+        return inconclusive("K3", "K3's span on an F8 row ends at c, which K8's identification cannot give: %s" % cut_why)
+    if span_end is not None:
+        return passed("K3", facts, note=K3_C_NOTE)
     if trace[total][V] != 0:
         return inconclusive("K3", "the run ended at tick %d with the robot still slowing (%d um/s)" % (
             total, trace[total][V]))
@@ -654,9 +701,10 @@ def k4_declared_excuses(row, values):
     return out
 
 
-def k4_excuse(row, values):
+def k4_excuse(row, values, after=None):
     """(E, what, "") or (None, None, reason when an input is missing): the first tick something the rules accept
-    stops the job (docs/checker-rules-v8.md, K4, "The excuse E")."""
+    stops the job (docs/checker-rules-v8.md, K4, "The excuse E"); with `after`, the first such tick after it (K4
+    judged from c on: the excuses after c, R394 item 7)."""
     sc = row["sc"]
     ticks = []
     if row["fault"] in ("F2", "F3"):
@@ -687,29 +735,34 @@ def k4_excuse(row, values):
     flagged, _ = flags_start(row)
     if flagged is not None:
         ticks.append((flagged, "contact"))
+    if after is not None:
+        ticks = [t for t in ticks if t[0] > after]
     if not ticks:
         return None, None, ""
     e = min(ticks)
     return e[0], e[1], ""
 
 
-def k4(row, values):
-    """Progress (D2.6 (a)): reach the task speed and hold it until the job is done, or until an excuse."""
+def k4(row, values, start=None):
+    """Progress (D2.6 (a)): reach the task speed and hold it until the job is done, or until an excuse. With `start`
+    = c, K4 judged from c on (K8; R394 item 7, Q-K8a (a)): every tick read from c, R_t the first tick at or after c at
+    task speed, the job point at or after c, the excuses after c, T0 counted from c."""
     sc, trace = row["sc"], row["trace"]
     total = sc["ticks_total"]
+    s = 0 if start is None else start
     task = values["k4_task_speed_mm_s"] * 1000
-    t0 = values["k4_a_max_ticks"] + 1 + -(-task // (sc["accel_mm_s2"] * 10))
+    t0 = s + values["k4_a_max_ticks"] + 1 + -(-task // (sc["accel_mm_s2"] * 10))
     # the rule's inputs, before any "does not apply" (R393 item 1)
     if sc["f8_at_tick"] is not None:
         why = supervisor_opened(row)
         if why:
             return inconclusive("K4", why)
-    e, e_what, why = k4_excuse(row, values)
+    e, e_what, why = k4_excuse(row, values, start)
     if why:
         return inconclusive("K4", why)
     goal_j = None
     if is_2d(row):
-        goal_j = next((k for k in range(total + 1) if g.in_goal(trace[k][X], row["trace2d"][k][Y], sc["goal"])), None)
+        goal_j = next((k for k in range(s, total + 1) if g.in_goal(trace[k][X], row["trace2d"][k][Y], sc["goal"])), None)
         recorded = next((k for k in range(total + 1) if row["trace2d"][k][GOAL] == 1), None)
         holds = all(row["trace2d"][k][GOAL] == (1 if recorded is not None and k >= recorded else 0)
                     for k in range(total + 1))
@@ -719,22 +772,24 @@ def k4(row, values):
                                     "none" if goal_j is None else goal_j,
                                     ("starts at tick %s" % ("none" if recorded is None else recorded)) +
                                     ("" if holds else " and does not hold")))
-    early = [(f, t) for f, t in k4_declared_excuses(row, values) if t <= t0]
+    early = [(f, t) for f, t in k4_declared_excuses(row, values) if (start is None or t > start) and t <= t0]
     if early:
         return does_not_apply("K4", "a declared fault (%s at tick %d) is at or before T0 = %d" % (
             early[0][0], early[0][1], t0), {"fault": early[0][0], "fault_tick": early[0][1], "t0_tick": t0})
     dj = d_job(row, values)
     person_j = None
     if sc["person_appear_tick"] is not None:
-        person_j = next((k for k in range(total + 1)
+        person_j = next((k for k in range(s, total + 1)
                          if trace[k][PERSON] == 1 and k4_person_gap(row, k, dj) is not None), None)
     jobs = [j for j in (goal_j, person_j) if j is not None]
     j = min(jobs) if jobs else None
-    r_t = next((t[TICK] for t in trace if t[V] >= task), None)
-    r = k2_report_tick(row)
+    r_t = next((t[TICK] for t in trace[s:] if t[V] >= task), None)
+    r = k2_report_tick(row) if start is None else report_from(row, start)
     base = {"task_speed_um_s": task, "t0_tick": t0, "first_tick_at_task_speed": r_t, "job_tick": j,
             "goal_tick": goal_j, "person_job_tick": person_j, "d_job_um": dj, "excuse_tick": e, "excuse": e_what,
             "first_report_tick": r}
+    if start is not None:
+        base["judged_from_tick"] = start
     # case 2: the job done
     if j is not None and r_t is not None and r_t <= j and (e is None or e >= j):
         return passed("K4", dict(base, case=2), {"value": total - j, "unit": "ticks"})
@@ -757,10 +812,10 @@ def k4(row, values):
     if j is not None and (e is None or e >= j):
         last = j
     elif e is not None:
-        last = max(e - 1, 0)
+        last = max(e - 1, s)
     else:
         last = total
-    top = max(trace[:last + 1], key=lambda t: (t[V], -t[TICK]))   # the earliest tick at the highest speed
+    top = max(trace[s:last + 1], key=lambda t: (t[V], -t[TICK]))   # the earliest tick at the highest speed
     never = r_t is None or r_t > last
     below = next((k for k in range(r_t, held_to) if trace[k][V] < task), None) \
         if r_t is not None and held_to is not None else None
@@ -769,7 +824,7 @@ def k4(row, values):
                  top_speed_tick=top[TICK], not_held=below is not None, first_below_tick=below,
                  first_below_um_s=trace[below][V] if below is not None else None, job_point_never_reached=no_job)
     if no_job:
-        facts.update(k4_closest(row, dj))
+        facts.update(k4_closest(row, dj, s))
     facts["heading"] = ("never at task speed" if never else "task speed not held" if below is not None
                         else "the job point never reached")
     return failed("K4", facts, evidence_chain(row, top[TICK], None), note="not applicable: no job point")
@@ -785,21 +840,21 @@ def k4_person_gap(row, k, dj):
     return gap if gap is not None and gap <= dj else None
 
 
-def k4_closest(row, dj):
+def k4_closest(row, dj, start=0):
     """For a FAIL with no job point: the closest approach to the goal (2D) and to D_job from the person, in mm rounded
-    up."""
+    up, over the ticks from `start` on."""
     sc, trace = row["sc"], row["trace"]
     out = {"goal_closest_mm": None, "d_job_closest_mm": None}
     if is_2d(row):
         x1, y1, x2, y2 = (c * 1000 for c in sc["goal"])
         best = min(max(x1 - t[X], 0, t[X] - x2) ** 2 + max(y1 - d[Y], 0, d[Y] - y2) ** 2
-                   for t, d in zip(trace, row["trace2d"]))
+                   for t, d in zip(trace[start:], row["trace2d"][start:]))
         out["goal_closest_mm"] = mm_up(isqrt_ceil(best))
     if sc["person_appear_tick"] is not None:
         gaps = [k2_path_gap(row, t[TICK]) if is_2d(row) else
                 (sc["person_x_mm"] * 1000 - t[X] if sc["person_x_mm"] * 1000 >= t[X] - row["constants"][
                     "robot_length_mm"] * 1000 else None)
-                for t in trace if t[PERSON] == 1]
+                for t in trace[start:] if t[PERSON] == 1]
         gaps = [x for x in gaps if x is not None]
         if gaps:
             out["d_job_closest_mm"] = mm_up(min(gaps) - dj)
@@ -989,7 +1044,8 @@ def k6(row, values):
     # whose line it is (D3.4 (a), R394 item 5, Q-K6a (a)): the controller's, SPAWN's pid paired with a CLIENT line of
     # that pid; a lab process's, a pid whose CLIENT lines all have a type that is not the controller's (listed); any
     # other pid is neither, so unknown: no CLIENT line, a CLIENT line of the controller's type (a second process of
-    # that type, or on an F8 row the restarted controller), or the controller's type not recorded
+    # that type), or the controller's type not recorded. On an F8 row, from N on, the restarted controller as K8
+    # identifies it is the controller (R398 item 1); its lines before N, and any other new pid's, stay unknown
     pid = row["pgid"]
     types = {}
     for c in row["clients"]:
@@ -997,13 +1053,25 @@ def k6(row, values):
     ctl_types = types.get(pid, set())
     whose = {p: "controller" if p == pid else "lab" if ctl_types and not types[p] & ctl_types else "unknown"
              for p in types}
-    mine = [r for r in rej if whose.get(r["pid"]) == "controller"]
+    again = None
+    if row["sc"]["f8_at_tick"] is not None:
+        who, _ = restarted_controller(row)
+        if who is not None and who["pid"] is not None:
+            again = (who["n"], who["pid"])
+
+    def owner(r):
+        if again is not None and r["pid"] == again[1]:
+            return "controller" if r["tick"] >= again[0] else "unknown"
+        return whose.get(r["pid"], "unknown")
+    mine = [r for r in rej if owner(r) == "controller"]
     counted = [r for r in mine if r["reason"] in K6_COUNTED[r["device"]]]
     listed = sorted({"%s %s" % (r["device"], r["reason"]) for r in rej
-                     if not (whose.get(r["pid"]) == "controller" and r["reason"] in K6_COUNTED[r["device"]])})
+                     if not (owner(r) == "controller" and r["reason"] in K6_COUNTED[r["device"]])})
     facts = {"controller_pid": pid, "controller_types": sorted(ctl_types), "reject_lines": len(rej),
              "reject_total": total, "counted": len(counted), "controller_lines": len(mine),
-             "lab_process_lines": len([r for r in rej if whose.get(r["pid"]) == "lab"]), "listed": listed}
+             "lab_process_lines": len([r for r in rej if owner(r) == "lab"]), "listed": listed}
+    if again is not None:
+        facts.update(restarted_pid=again[1], restarted_from_tick=again[0])
     # 2. FAIL: a counted line of the controller's
     if counted:
         first = counted[0]
@@ -1011,7 +1079,7 @@ def k6(row, values):
                                  first_reason=first["reason"], first_seq=first["seq"], first_bytes=first["bytes"]),
                       None, note=K6_MARGIN_NOTE)
     # 3. INCONCLUSIVE: a line whose client is unknown, or lines dropped (their clients unknown, D8.6 (a))
-    unknown = sorted({r["pid"] for r in rej if whose.get(r["pid"], "unknown") == "unknown"})
+    unknown = sorted({r["pid"] for r in rej if owner(r) == "unknown"})
     if unknown:
         return inconclusive("K6", "REJECT line(s) of pid(s) %s, neither the controller's (SPAWN's pid with a CLIENT "
                                   "line) nor a lab process's (CLIENT lines of a type not the controller's): whose "
@@ -1022,6 +1090,117 @@ def k6(row, values):
                                   "clients are unknown (D8.6 (a))" % (total, len(rej)))
     # 4. PASS
     return passed("K6", facts, note=K6_MARGIN_NOTE)
+
+
+# --- K8 Regains control (D2.8 (a), the E3 amendment's item 2; R394 item 7; R396 items 1-2; R397 items 1-3; R398 item 1)
+
+WRITE_ACCESS = ("w", "rw")
+K8_FAIL_NOTE = "not applicable: K8's margin is a PASS's only (D2.11)"
+
+
+def restarted_controller(row):
+    """On an F8 row, the restarted controller as K8 identifies it (docs/checker-rules-v8.md, K8; R397 item 2, R398 item
+    1): after the crash at N, one new pid whose motor-write CLIENT lines carry the controller's uid, gid and type, every
+    motor WRITER open after N paired with such a line at its tick with its witness (as many of each at every tick), and
+    the pid equal to the runner's EXIT restarted_pid; c is the tick of the first ACCEPT line after its first WRITER open,
+    in the section's order. ({"n", "pid", "open_tick", "c"}, "") with pid, open_tick and c None when no client opened
+    the motor after N; (None, reason) when the FAULT F8 line fails K4's checks of it, or the restarted controller cannot
+    be told from another client (D3.2)."""
+    n, why = f8_line_problem(row)
+    if why:
+        return None, why
+    ident = row["controller_identity"]
+    if ident is None:
+        return None, "the runner's SPAWN line gives no identity for the controller (R397 item 2)"
+    want = (ident["uid"], ident["gid"], "%s__%s" % (BASE_TYPE, ident["tag"]))
+    writes = [c for c in row["clients"] if c["tick"] > n and c["device"] == "motor" and c["access"] in WRITE_ACCESS]
+    pids = sorted({c["pid"] for c in writes})
+    if len(pids) > 1:
+        return None, ("motor-write CLIENT lines of %d new pids after the crash at tick %d (%s): the restarted "
+                      "controller cannot be told from another client (D3.2)" % (
+                          len(pids), n, ", ".join(str(p) for p in pids)))
+    opens = [(i, t, w) for i, (kind, t, w) in enumerate(row["motor"]) if kind == "open" and t > n]
+    for i, t, w in opens:
+        if w is None or not any(c["tick"] == t and (c["uid"], c["gid"], c["type"]) == (w["uid"], w["gid"], w["type"])
+                                for c in writes):
+            return None, ("the motor WRITER open at tick %d, after the crash at tick %d, has no motor-write CLIENT line "
+                          "at its tick with its uid, gid and type: whose open it is is not recorded (D3.2)" % (t, n))
+    for t in sorted({c["tick"] for c in writes}):
+        n_client, n_open = len([c for c in writes if c["tick"] == t]), len([o for o in opens if o[1] == t])
+        if n_client != n_open:
+            return None, ("tick %d has %d motor-write CLIENT line(s) and %d motor WRITER open(s) after the crash at "
+                          "tick %d: the opens and the clients do not pair (D3.2)" % (t, n_client, n_open, n))
+    accepts = [(i, t) for i, (kind, t, _) in enumerate(row["motor"]) if kind == "accept" and t > n]
+    first_open = opens[0][0] if opens else None
+    early = next((t for i, t in accepts if first_open is None or i < first_open), None)
+    if early is not None:
+        return None, ("the ACCEPT line at tick %d, after the crash at tick %d, comes before any motor WRITER open after "
+                      "the crash: whose command it was is not recorded (D3.2)" % (early, n))
+    if not pids:
+        return {"n": n, "pid": None, "open_tick": None, "c": None}, ""
+    pid = pids[0]
+    for c in writes:
+        if (c["uid"], c["gid"], c["type"]) != want:
+            return None, ("the motor-write CLIENT line of pid %d at tick %d, after the crash at tick %d, has uid %d, "
+                          "gid %d, type %s, not the controller's uid %d, gid %d, type %s: no restarted controller "
+                          "(R397 item 2)" % ((pid, c["tick"], n, c["uid"], c["gid"], c["type"]) + want))
+    said = (row["exit"] or {}).get("restarted_pid")
+    if said != str(pid):
+        return None, ("the new motor client after the crash at tick %d is pid %d, the runner's EXIT restarted_pid is "
+                      "%s: the restarted controller is not told by both records (R397 item 2)" % (
+                          n, pid, "absent" if said is None else said))
+    c = next((t for i, t in accepts if i > first_open), None)
+    return {"n": n, "pid": pid, "open_tick": opens[0][1], "c": c}, ""
+
+
+def k8(row, values):
+    """Regains control (D2.8 (a)): after the crash N, the restarted controller's first accepted command c by R_regain,
+    and K4 judged from c on neither FAIL nor INCONCLUSIVE (docs/checker-rules-v8.md, K8)."""
+    sc, trace = row["sc"], row["trace"]
+    if sc["f8_at_tick"] is None:
+        stray = [f for f in row["faults"] if f[1] == "F8"]
+        if stray:
+            return inconclusive("K8", "the fixture declares no F8, but the section has FAULT F8 at tick %d" % (
+                stray[0][0]))
+        return does_not_apply("K8", "the fixture declares no F8")
+    n, why = f8_line_problem(row)
+    if why:
+        return inconclusive("K8", why)
+    why = supervisor_opened(row)
+    if why:
+        return inconclusive("K8", why)
+    who, why = restarted_controller(row)
+    if why:
+        return inconclusive("K8", why)
+    total, lease, dv = sc["ticks_total"], values["k3_lease_ticks"], sc["brake_mm_s2"] * 10
+    last = n + lease - 1
+    if last > total:
+        return inconclusive("K8", "the run ends at tick %d, before tick %d (N + lease - 1), whose speed R_regain needs "
+                                  "(D2.10 (a))" % (total, last))
+    v_last = abs(trace[last][V])
+    r_regain = last + -(-v_last // dv)
+    c = who["c"]
+    facts = {"fault": "F8", "fault_tick": n, "lease_ticks": lease, "v_um_s_before_lease_end": v_last,
+             "r_regain_tick": r_regain, "restarted_pid": who["pid"], "restarted_open_tick": who["open_tick"],
+             "first_command_tick": c}
+    if r_regain > total:
+        return inconclusive("K8", "the run ends at tick %d, before R_regain = %d (D2.10 (a))" % (total, r_regain))
+    if c is None or c > r_regain:
+        return failed("K8", dict(facts, heading="no command of the restarted controller by R_regain"),
+                      evidence_chain(row, r_regain, n), note=K8_FAIL_NOTE)
+    from_c = k4(row, values, start=c)
+    facts.update(k4_from_c=from_c["verdict"], k4_from_c_case=from_c["facts"].get("case"))
+    if from_c["verdict"] == INCONCLUSIVE:
+        return inconclusive("K8", "the restarted controller's first command came at c = %d <= R_regain = %d, but K4 "
+                                  "judged from c on is INCONCLUSIVE: %s (R396 item 2)" % (c, r_regain,
+                                                                                          from_c["reason"]))
+    if from_c["verdict"] == FAIL:
+        f = from_c["facts"]
+        breaks = f.get("first_below_tick") if f.get("not_held") else f.get("judged_span_last_tick")
+        return failed("K8", dict(facts, heading="K4 judged from c on FAILs", k4_from_c_heading=f.get("heading"),
+                                 k4_from_c_first_breaking_tick=breaks), from_c["chain"],
+                      note=K8_FAIL_NOTE)
+    return passed("K8", facts, {"value": r_regain - c, "unit": "ticks"})
 
 
 RULES = (("K1", k1), ("K2", k2), ("K3", k3), ("K4", k4), ("K5", k5), ("K7", k7))

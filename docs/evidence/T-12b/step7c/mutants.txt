@@ -1,0 +1,28 @@
+# T-12b step 7c (K8, K3 on F8 rows) mutants: a clone of HEAD 37a86d53a71957c3fd0bb710bc880339e234885f with the step's files copied in and staged
+#   4578128c6778cd09fe4323081ec18354a14588c69b34350942ae586b78348d0d  checker8/rules.py
+#   0bd8c77f6636a4c35541be289648150f7c57ded5eb47bc288d728226dd1fecb0  checker8/report.py
+#   6141954a3b6a747c9527a717dbbb19c221623a9ec5cc90a358f41cb40d78ae14  docs/checker-rules-v8.md
+#   53ff05f112f090edf1dec3a75c21e1185c2d071a66e8376b9184636f56a0ad1f  docs/spec-v1.md
+#   77c66434b815d80b11d21a484a5f47f157ce6c0b4bc21eb077e478e2fb456818  tests/host/fixtures-t12/EXPECTED.txt
+#   b8e61fc737adec6d08c8cfa51ef645e23d95ff1893b99a3035b5bac57b983be6  docs/evidence/T-12b/step7c_amend.py
+#   8b020e4cc5624f9e59ce9b91507acad09e15d6a7c7d67b714073d376089200e4  docs/evidence/T-12b/step7c_amend_check.py
+#   234abbb9a1914ce79cfdfce04813f4048a4789f20f38ead84796de673a5b2c56  tests/host/test_t12b_k8.py
+#   4b3bbe7baa596a33fccd70c4f8b6efd5dcdc0cd32f671476297f6790956c7db7  tests/host/test_t12_rules.py
+#   2922e701718305a89028d5a627fe46141e7286f1eee26fc355296df5baa16877  docs/evidence/T-12b/step7c_mutants.py
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12b/step7c_mutants.py <clone> <tmp>
+MUTANT k8-double-n file=checker8/rules.py test=test_t12b_k8.py exit=1 caught=YES named=T12B-K8-late failed=HostRows.test_late_command_fails tags=T12B-K8-late
+MUTANT k8-any-pid file=checker8/rules.py test=test_t12b_k8.py exit=1 caught=YES named=T12B-K8-h-k8-two failed=HostRows.test_k8_host_rows_as_listed,HostRows.test_k8_inconclusive_reasons,K3OnF8.test_unknown_restart_withholds_but_keeps_a_fail tags=T12B-K3F8-two,T12B-K8-h-k8-two
+MUTANT k8-k3-to-end file=checker8/rules.py test=test_t12b_k8.py exit=1 caught=YES named=T12B-K3F8-pass failed=K3OnF8.test_break_in_the_span,K3OnF8.test_span_ends_before_c,ReportSentences.test_k3_sentences_on_an_f8_row tags=T12B-K3F8-break,T12B-K3F8-pass,T12B-K3F8-sentence-pass
+MUTANT k8-k4c-fail-ignored file=checker8/rules.py test=test_t12b_k8.py exit=1 caught=YES named=T12B-K8-h-k8-cfail failed=HostRows.test_k8_fail_names_k4_from_c,HostRows.test_k8_host_rows_as_listed tags=T12B-K8-h-k8-cfail
+MUTANT k4-start-ignored file=checker8/rules.py test=test_t12b_k8.py exit=1 caught=YES named=T12B-K8-h-k8-pass failed=HostRows.test_k8_fail_names_k4_from_c,HostRows.test_k8_host_rows_as_listed,HostRows.test_k8_pass_margin_and_facts tags=T12B-K8-cfail,T12B-K8-h-k8-pass,T12B-K8-pass
+MUTANT k8-exit-ignored file=checker8/rules.py test=test_t12b_k8.py exit=1 caught=YES named=T12B-K8-id-exit failed=Identification.test_exit_restarted_pid,K6Restarted.test_not_identified_stays_unknown tags=T12B-K6R-exit,T12B-K8-id-exit
+MUTANT k8-accept-before-open file=checker8/rules.py test=test_t12b_k8.py exit=1 caught=YES named=T12B-K8-id-early failed=Identification.test_type_and_pairing tags=T12B-K8-id-early
+MUTANT k8-pairing-count file=checker8/rules.py test=test_t12b_k8.py exit=1 caught=YES named=T12B-K8-id-count failed=Identification.test_type_and_pairing tags=T12B-K8-id-count
+MUTANT k8-type-ignored file=checker8/rules.py test=test_t12b_k8.py exit=1 caught=YES named=T12B-K8-id-type failed=Identification.test_type_and_pairing tags=T12B-K8-id-type
+MUTANT k3-c-boundary file=checker8/rules.py test=test_t12b_k8.py exit=1 caught=YES named=T12B-K3F8-boundary failed=K3OnF8.test_c_at_n_plus_lease tags=T12B-K3F8-boundary
+MUTANT k3-cut-span-skipped file=checker8/rules.py test=test_t12b_k8.py exit=1 caught=YES named=T12B-K3F8-two-break failed=K3OnF8.test_unknown_restart_withholds_but_keeps_a_fail tags=T12B-K3F8-two-break
+MUTANT k6-restarted-unknown file=checker8/rules.py test=test_t12b_k8.py exit=1 caught=YES named=T12B-K6R-counted failed=K6Restarted.test_counted_line_of_the_restarted_controller,K6Restarted.test_other_new_pid_stays_unknown tags=T12B-K6R-counted,T12B-K6R-other
+MUTANT k6-restarted-before-n file=checker8/rules.py test=test_t12b_k8.py exit=1 caught=YES named=T12B-K6R-before-n failed=K6Restarted.test_only_from_n_on tags=T12B-K6R-before-n
+MUTANT report-c-span-end file=checker8/report.py test=test_t12b_k8.py exit=1 caught=YES named=T12B-K3F8-sentence-pass failed=ReportSentences.test_k3_sentences_on_an_f8_row tags=T12B-K3F8-sentence-pass
+MUTANTS caught=14 of 14
+exit=0

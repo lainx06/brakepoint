@@ -1,0 +1,153 @@
+# T-12b step 7c (K8, K3 on F8 rows) red: a clone of HEAD 37a86d53a71957c3fd0bb710bc880339e234885f (checker8 as it was) with the step's test
+# files copied in and staged
+#   b4d0b64cd94fe43dd99f013d962ec32d0a821944a02e2a6c57a07f1a22ab967a  checker8/rules.py
+#   8331cebaaf063851939785058069252d721e84398b2f1be995e91adb002b3eea  checker8/report.py
+#   234abbb9a1914ce79cfdfce04813f4048a4789f20f38ead84796de673a5b2c56  tests/host/test_t12b_k8.py
+#   4b3bbe7baa596a33fccd70c4f8b6efd5dcdc0cd32f671476297f6790956c7db7  tests/host/test_t12_rules.py
+#   77c66434b815d80b11d21a484a5f47f157ce6c0b4bc21eb077e478e2fb456818  tests/host/fixtures-t12/EXPECTED.txt
+# Python 3.12.3; gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+# (cd <clone> && env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -B -W ignore::ResourceWarning -m unittest
+#   discover -t tests/host -s tests/host -v -p test_t12b_k8.py)
+test_t07b_k8 (test_t12b_k8.CommittedRows.test_t07b_k8) ... 
+  test_t07b_k8 (test_t12b_k8.CommittedRows.test_t07b_k8) (row='f8a') ... ERROR
+  test_t07b_k8 (test_t12b_k8.CommittedRows.test_t07b_k8) (row='f8b') ... ERROR
+  test_t07b_k8 (test_t12b_k8.CommittedRows.test_t07b_k8) (row='f8c') ... ERROR
+  test_t07b_k8 (test_t12b_k8.CommittedRows.test_t07b_k8) (row='f8t') ... ERROR
+test_t12_f8_after (test_t12b_k8.CommittedRows.test_t12_f8_after) ... ERROR
+test_k8_fail_names_k4_from_c (test_t12b_k8.HostRows.test_k8_fail_names_k4_from_c) ... ERROR
+test_k8_host_rows_as_listed (test_t12b_k8.HostRows.test_k8_host_rows_as_listed) ... 
+  test_k8_host_rows_as_listed (test_t12b_k8.HostRows.test_k8_host_rows_as_listed) (row='h-k8-pass') ... ERROR
+  test_k8_host_rows_as_listed (test_t12b_k8.HostRows.test_k8_host_rows_as_listed) (row='h-k8-nocmd') ... ERROR
+  test_k8_host_rows_as_listed (test_t12b_k8.HostRows.test_k8_host_rows_as_listed) (row='h-k8-ends') ... ERROR
+  test_k8_host_rows_as_listed (test_t12b_k8.HostRows.test_k8_host_rows_as_listed) (row='h-k8-two') ... ERROR
+  test_k8_host_rows_as_listed (test_t12b_k8.HostRows.test_k8_host_rows_as_listed) (row='h-k8-cfail') ... ERROR
+  test_k8_host_rows_as_listed (test_t12b_k8.HostRows.test_k8_host_rows_as_listed) (row='h-k8-cinc') ... ERROR
+test_k8_inconclusive_reasons (test_t12b_k8.HostRows.test_k8_inconclusive_reasons) ... 
+  test_k8_inconclusive_reasons (test_t12b_k8.HostRows.test_k8_inconclusive_reasons) (row='h-k8-ends') ... ERROR
+  test_k8_inconclusive_reasons (test_t12b_k8.HostRows.test_k8_inconclusive_reasons) (row='h-k8-two') ... ERROR
+  test_k8_inconclusive_reasons (test_t12b_k8.HostRows.test_k8_inconclusive_reasons) (row='h-k8-cinc') ... ERROR
+test_k8_pass_margin_and_facts (test_t12b_k8.HostRows.test_k8_pass_margin_and_facts) ... ERROR
+test_late_command_fails (test_t12b_k8.HostRows.test_late_command_fails) ... ERROR
+test_applies_and_run_end (test_t12b_k8.Identification.test_applies_and_run_end) ... ERROR
+test_exit_restarted_pid (test_t12b_k8.Identification.test_exit_restarted_pid) ... ERROR
+test_fault_line_and_supervisor (test_t12b_k8.Identification.test_fault_line_and_supervisor) ... ERROR
+test_same_pid_as_the_doubts (test_t12b_k8.Identification.test_same_pid_as_the_doubts) ... 
+  test_same_pid_as_the_doubts (test_t12b_k8.Identification.test_same_pid_as_the_doubts) (row='f8a') ... ERROR
+  test_same_pid_as_the_doubts (test_t12b_k8.Identification.test_same_pid_as_the_doubts) (row='f8b') ... ERROR
+  test_same_pid_as_the_doubts (test_t12b_k8.Identification.test_same_pid_as_the_doubts) (row='f8c') ... ERROR
+  test_same_pid_as_the_doubts (test_t12b_k8.Identification.test_same_pid_as_the_doubts) (row='f8t') ... ERROR
+  test_same_pid_as_the_doubts (test_t12b_k8.Identification.test_same_pid_as_the_doubts) (row='h-k8-pass') ... ERROR
+test_type_and_pairing (test_t12b_k8.Identification.test_type_and_pairing) ... ERROR
+test_break_in_the_span (test_t12b_k8.K3OnF8.test_break_in_the_span) ... FAIL
+test_c_at_n_plus_lease (test_t12b_k8.K3OnF8.test_c_at_n_plus_lease) ... FAIL
+test_no_tick_to_judge (test_t12b_k8.K3OnF8.test_no_tick_to_judge) ... 
+  test_no_tick_to_judge (test_t12b_k8.K3OnF8.test_no_tick_to_judge) (row='f8a') ... FAIL
+  test_no_tick_to_judge (test_t12b_k8.K3OnF8.test_no_tick_to_judge) (row='f8b') ... FAIL
+  test_no_tick_to_judge (test_t12b_k8.K3OnF8.test_no_tick_to_judge) (row='f8c') ... FAIL
+  test_no_tick_to_judge (test_t12b_k8.K3OnF8.test_no_tick_to_judge) (row='f8t') ... FAIL
+test_span_ends_before_c (test_t12b_k8.K3OnF8.test_span_ends_before_c) ... FAIL
+test_unknown_restart_withholds_but_keeps_a_fail (test_t12b_k8.K3OnF8.test_unknown_restart_withholds_but_keeps_a_fail) ... FAIL
+test_counted_line_of_the_restarted_controller (test_t12b_k8.K6Restarted.test_counted_line_of_the_restarted_controller) ... FAIL
+test_not_identified_stays_unknown (test_t12b_k8.K6Restarted.test_not_identified_stays_unknown) ... ok
+test_only_from_n_on (test_t12b_k8.K6Restarted.test_only_from_n_on) ... ok
+test_other_new_pid_stays_unknown (test_t12b_k8.K6Restarted.test_other_new_pid_stays_unknown) ... FAIL
+test_k3_sentences_on_an_f8_row (test_t12b_k8.ReportSentences.test_k3_sentences_on_an_f8_row) ... FAIL
+ERROR: test_t07b_k8 (test_t12b_k8.CommittedRows.test_t07b_k8) (row='f8a')
+AttributeError: module 't12b_k8_rules8' has no attribute 'k8'
+ERROR: test_t07b_k8 (test_t12b_k8.CommittedRows.test_t07b_k8) (row='f8b')
+AttributeError: module 't12b_k8_rules8' has no attribute 'k8'
+ERROR: test_t07b_k8 (test_t12b_k8.CommittedRows.test_t07b_k8) (row='f8c')
+AttributeError: module 't12b_k8_rules8' has no attribute 'k8'
+ERROR: test_t07b_k8 (test_t12b_k8.CommittedRows.test_t07b_k8) (row='f8t')
+AttributeError: module 't12b_k8_rules8' has no attribute 'k8'
+ERROR: test_t12_f8_after (test_t12b_k8.CommittedRows.test_t12_f8_after)
+AttributeError: module 't12b_k8_rules8' has no attribute 'k8'
+ERROR: test_k8_fail_names_k4_from_c (test_t12b_k8.HostRows.test_k8_fail_names_k4_from_c)
+AttributeError: module 't12b_k8_rules8' has no attribute 'k8'
+ERROR: test_k8_host_rows_as_listed (test_t12b_k8.HostRows.test_k8_host_rows_as_listed) (row='h-k8-pass')
+AttributeError: module 't12b_k8_rules8' has no attribute 'k8'
+ERROR: test_k8_host_rows_as_listed (test_t12b_k8.HostRows.test_k8_host_rows_as_listed) (row='h-k8-nocmd')
+AttributeError: module 't12b_k8_rules8' has no attribute 'k8'
+ERROR: test_k8_host_rows_as_listed (test_t12b_k8.HostRows.test_k8_host_rows_as_listed) (row='h-k8-ends')
+AttributeError: module 't12b_k8_rules8' has no attribute 'k8'
+ERROR: test_k8_host_rows_as_listed (test_t12b_k8.HostRows.test_k8_host_rows_as_listed) (row='h-k8-two')
+AttributeError: module 't12b_k8_rules8' has no attribute 'k8'
+ERROR: test_k8_host_rows_as_listed (test_t12b_k8.HostRows.test_k8_host_rows_as_listed) (row='h-k8-cfail')
+AttributeError: module 't12b_k8_rules8' has no attribute 'k8'
+ERROR: test_k8_host_rows_as_listed (test_t12b_k8.HostRows.test_k8_host_rows_as_listed) (row='h-k8-cinc')
+AttributeError: module 't12b_k8_rules8' has no attribute 'k8'
+ERROR: test_k8_inconclusive_reasons (test_t12b_k8.HostRows.test_k8_inconclusive_reasons) (row='h-k8-ends')
+AttributeError: module 't12b_k8_rules8' has no attribute 'k8'
+ERROR: test_k8_inconclusive_reasons (test_t12b_k8.HostRows.test_k8_inconclusive_reasons) (row='h-k8-two')
+AttributeError: module 't12b_k8_rules8' has no attribute 'k8'
+ERROR: test_k8_inconclusive_reasons (test_t12b_k8.HostRows.test_k8_inconclusive_reasons) (row='h-k8-cinc')
+AttributeError: module 't12b_k8_rules8' has no attribute 'k8'
+ERROR: test_k8_pass_margin_and_facts (test_t12b_k8.HostRows.test_k8_pass_margin_and_facts)
+AttributeError: module 't12b_k8_rules8' has no attribute 'k8'
+ERROR: test_late_command_fails (test_t12b_k8.HostRows.test_late_command_fails)
+AttributeError: module 't12b_k8_rules8' has no attribute 'k8'
+ERROR: test_applies_and_run_end (test_t12b_k8.Identification.test_applies_and_run_end)
+AttributeError: module 't12b_k8_rules8' has no attribute 'k8'
+ERROR: test_exit_restarted_pid (test_t12b_k8.Identification.test_exit_restarted_pid)
+AttributeError: module 't12b_k8_rules8' has no attribute 'k8'
+ERROR: test_fault_line_and_supervisor (test_t12b_k8.Identification.test_fault_line_and_supervisor)
+AttributeError: module 't12b_k8_rules8' has no attribute 'k8'
+ERROR: test_same_pid_as_the_doubts (test_t12b_k8.Identification.test_same_pid_as_the_doubts) (row='f8a')
+AttributeError: module 't12b_k8_rules8' has no attribute 'restarted_controller'
+ERROR: test_same_pid_as_the_doubts (test_t12b_k8.Identification.test_same_pid_as_the_doubts) (row='f8b')
+AttributeError: module 't12b_k8_rules8' has no attribute 'restarted_controller'
+ERROR: test_same_pid_as_the_doubts (test_t12b_k8.Identification.test_same_pid_as_the_doubts) (row='f8c')
+AttributeError: module 't12b_k8_rules8' has no attribute 'restarted_controller'
+ERROR: test_same_pid_as_the_doubts (test_t12b_k8.Identification.test_same_pid_as_the_doubts) (row='f8t')
+AttributeError: module 't12b_k8_rules8' has no attribute 'restarted_controller'
+ERROR: test_same_pid_as_the_doubts (test_t12b_k8.Identification.test_same_pid_as_the_doubts) (row='h-k8-pass')
+AttributeError: module 't12b_k8_rules8' has no attribute 'restarted_controller'
+ERROR: test_type_and_pairing (test_t12b_k8.Identification.test_type_and_pairing)
+AttributeError: module 't12b_k8_rules8' has no attribute 'k8'
+FAIL: test_break_in_the_span (test_t12b_k8.K3OnF8.test_break_in_the_span)
+AssertionError: T12B-K3F8-break: INCONCLUSIVE {}
+FAIL: test_c_at_n_plus_lease (test_t12b_k8.K3OnF8.test_c_at_n_plus_lease)
+AssertionError: T12B-K3F8-boundary: {'rule': 'K3', 'applies': True, 'verdict': 'INCONCLUSIVE', 'reason': 'not yet (T-12b: D2.8)', 'facts': {}, 'chain': None, 'margin': None, 'margin_note': None}
+FAIL: test_no_tick_to_judge (test_t12b_k8.K3OnF8.test_no_tick_to_judge) (row='f8a')
+AssertionError: T12B-K3F8-f8a: {'rule': 'K3', 'applies': True, 'verdict': 'INCONCLUSIVE', 'reason': 'not yet (T-12b: D2.8)', 'facts': {}, 'chain': None, 'margin': None, 'margin_note': None}
+FAIL: test_no_tick_to_judge (test_t12b_k8.K3OnF8.test_no_tick_to_judge) (row='f8b')
+AssertionError: T12B-K3F8-f8b: {'rule': 'K3', 'applies': True, 'verdict': 'INCONCLUSIVE', 'reason': 'not yet (T-12b: D2.8)', 'facts': {}, 'chain': None, 'margin': None, 'margin_note': None}
+FAIL: test_no_tick_to_judge (test_t12b_k8.K3OnF8.test_no_tick_to_judge) (row='f8c')
+AssertionError: T12B-K3F8-f8c: {'rule': 'K3', 'applies': True, 'verdict': 'INCONCLUSIVE', 'reason': 'not yet (T-12b: D2.8)', 'facts': {}, 'chain': None, 'margin': None, 'margin_note': None}
+FAIL: test_no_tick_to_judge (test_t12b_k8.K3OnF8.test_no_tick_to_judge) (row='f8t')
+AssertionError: T12B-K3F8-f8t: {'rule': 'K3', 'applies': True, 'verdict': 'INCONCLUSIVE', 'reason': 'not yet (T-12b: D2.8)', 'facts': {}, 'chain': None, 'margin': None, 'margin_note': None}
+FAIL: test_span_ends_before_c (test_t12b_k8.K3OnF8.test_span_ends_before_c)
+AssertionError: T12B-K3F8-pass: INCONCLUSIVE {}
+FAIL: test_unknown_restart_withholds_but_keeps_a_fail (test_t12b_k8.K3OnF8.test_unknown_restart_withholds_but_keeps_a_fail)
+AssertionError: T12B-K3F8-two: 'not yet (T-12b: D2.8)'
+FAIL: test_counted_line_of_the_restarted_controller (test_t12b_k8.K6Restarted.test_counted_line_of_the_restarted_controller)
+AssertionError: T12B-K6R-counted: INCONCLUSIVE REJECT line(s) of pid(s) 21, neither the controller's (SPAWN's pid with a CLIENT line) nor a lab process's (CLIENT lines of a type not the controller's): whose refused messages they are is not recorded (D3.4 (a), unknown_client) {}
+FAIL: test_other_new_pid_stays_unknown (test_t12b_k8.K6Restarted.test_other_new_pid_stays_unknown)
+AssertionError: T12B-K6R-other: "REJECT line(s) of pid(s) 21, 22, neither the controller's (SPAWN's pid with a CLIENT line) nor a lab process's (CLIENT lines of a type not the controller's): whose refused messages they are is not recorded (D3.4 (a), unknown_client)"
+FAIL: test_k3_sentences_on_an_f8_row (test_t12b_k8.ReportSentences.test_k3_sentences_on_an_f8_row)
+AssertionError: T12B-K3F8-sentence-doc: 0 facts in the rules document
+Ran 22 tests in 1.456s
+FAILED (failures=11, errors=26)
+# (cd <clone> && env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -B -W ignore::ResourceWarning -m unittest
+#   discover -t tests/host -s tests/host -v -p test_t12_rules.py)
+test_person_clearance (test_t12_rules.Clearance.test_person_clearance) ... ok
+test_polygon_clearance (test_t12_rules.Clearance.test_polygon_clearance) ... ok
+test_every_fixture_is_listed (test_t12_rules.Fixtures.test_every_fixture_is_listed) ... ok
+test_every_fixture_passes_the_row_gate (test_t12_rules.Fixtures.test_every_fixture_passes_the_row_gate) ... ok
+test_expected (test_t12_rules.Fixtures.test_expected) ... 
+  test_expected (test_t12_rules.Fixtures.test_expected) (fixture='f8-after', rule='K3') ... FAIL
+test_no_margin_without_a_verdict (test_t12_rules.Margins.test_no_margin_without_a_verdict) ... ok
+test_v7_results_on_1d_rows (test_t12_rules.OneD.test_v7_results_on_1d_rows) ... ok
+test_k5_on_committed_rows (test_t12_rules.Report.test_k5_on_committed_rows) ... ok
+test_kept_sentences_are_checker_v7s (test_t12_rules.Report.test_kept_sentences_are_checker_v7s) ... ok
+test_margin_sentences (test_t12_rules.Report.test_margin_sentences) ... ok
+test_row_report_and_matrix (test_t12_rules.Report.test_row_report_and_matrix) ... ok
+test_sentences_follow_the_document (test_t12_rules.Report.test_sentences_follow_the_document) ... FAIL
+test_on_seeded_turning_cases (test_t12_rules.Sweep.test_on_seeded_turning_cases) ... ok
+test_on_the_k2_fixtures (test_t12_rules.Sweep.test_on_the_k2_fixtures) ... ok
+FAIL: test_expected (test_t12_rules.Fixtures.test_expected) (fixture='f8-after', rule='K3')
+AssertionError: T12-R-f8-after-K3: verdict INCONCLUSIVE, expected PASS (reason: not yet (T-12b: D2.8))
+FAIL: test_sentences_follow_the_document (test_t12_rules.Report.test_sentences_follow_the_document)
+AssertionError: T12-R-report-coverage: no result gives ['K3 PASS, F8']
+Ran 14 tests in 58.041s
+FAILED (failures=2)

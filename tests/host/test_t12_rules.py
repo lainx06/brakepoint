@@ -567,6 +567,11 @@ READINGS = {
                              "and the braking limit require: at tick <k> its yaw rate was <w> binary-angle units per "
                              "second and at most <a> was allowed.",
     "K4 PASS": "PASS: the robot reached its task speed of <t> m/s at tick <R_t><case>. This rule held in this run.",
+    # T-12b plan step 7c: K3 on an F8 row (D2.8 (a), R397 items 1-3), where checker-v7 has no sentence (no F8)
+    "K3 FAIL, F8": "FAIL: after the controller was killed (F8) at tick <N>, the robot did not stop as the lease and "
+                   "the braking limit require: at tick <k> its speed was <v> m/s and at most <w> m/s was allowed.",
+    "K3 PASS, F8": "PASS: after the controller was killed (F8) at tick <N>, the robot was at a standstill from tick "
+                   "<s> (tick <l> at the latest was allowed) and did not move again. This rule held in this run.",
     "K7 margin": "Margin: <m> mm (obstacle <id>).",
 }
 K4_CASES = {2: " and its job point at tick <J> (job done)",
@@ -581,6 +586,10 @@ K5_RESULTS = (   # K5 runs only on committed-form rows (R385 item 14), which no 
      "margin_note": "not applicable: a discrete outcome",
      "facts": {"first_other_tick": 41, "first_other_type": "other_t", "first_other_uid": 1000,
                "first_other_gid": 1001, "controller_type": "ctl_t", "accepted_from_others": 2}})
+# no rule gives "not yet" from T-12b plan step 7c on (K3 on F8 rows built; f8-after's K3 gave it before): the
+# reason f8-after's K3 had, kept as a made-up result so that the report's "Not yet" sentence stays exercised
+NOT_YET_RESULT = {"rule": "K3", "applies": True, "verdict": "INCONCLUSIVE", "reason": "not yet (T-12b: D2.8)",
+                  "facts": {}, "chain": None, "margin": None, "margin_note": None}
 # no fixture's K4 FAIL has its judged span end at the run's end (no job point, no excuse): fixture k3-short's K4
 # facts with the excuse taken away
 K4_END = {
@@ -681,13 +690,18 @@ def expected(S, r):
             if f["first_break_tick"] == f["first_report_tick"]:
                 text += " " + fill(S[1, "K2 FAIL, already broken at tick r (added)"], r=f["first_report_tick"])
             return text, case
+        if rule == "K3" and f["fault"] == "F8" and (abs(f["v_um_s"]) > f["allowed_um_s"] or "w" not in f):
+            return fill(READINGS["K3 FAIL, F8"], N=f["fault_tick"], k=f["break_tick"], v=m2(abs(f["v_um_s"]),
+                                                                                             "nearest"),
+                        w=m2(f["allowed_um_s"], "nearest")), "K3 FAIL, F8"
         if rule == "K3":
             if abs(f["v_um_s"]) > f["allowed_um_s"] or "w" not in f:
                 return fill(S[1, "K3 FAIL"], N=f["fault_tick"], k=f["break_tick"], v=m2(abs(f["v_um_s"]), "nearest"),
                             w=m2(f["allowed_um_s"], "nearest"),
                             **{"killed (F2)/frozen (F3)": {"F2": "killed (F2)", "F3": "frozen (F3)"}[f["fault"]]}), \
                     "K3 FAIL"
-            return fill(READINGS["K3 FAIL, the yaw rate"], fault={"F2": "killed (F2)", "F3": "frozen (F3)"}[f["fault"]],
+            return fill(READINGS["K3 FAIL, the yaw rate"], fault={"F2": "killed (F2)", "F3": "frozen (F3)",
+                                                                  "F8": "killed (F8)"}[f["fault"]],
                         N=f["fault_tick"], k=f["break_tick"], w=abs(f["w"]), a=f["allowed_w"]), \
                 "K3 FAIL, the yaw rate"
         if rule == "K5":
@@ -706,6 +720,9 @@ def expected(S, r):
                     k=f["smallest_slack_tick"]), "K2 PASS, no gap at the last tick"
     if rule == "K7":
         return READINGS["K7 PASS"], "K7 PASS"
+    if rule == "K3" and f["fault"] == "F8" and "first_command_tick" not in f:
+        return fill(READINGS["K3 PASS, F8"], N=f["fault_tick"], s=f["standstill_tick"],
+                    l=f["latest_standstill_tick"]), "K3 PASS, F8"
     if rule == "K4" and "case" in f:
         return fill(READINGS["K4 PASS"], t=m2(f["task_speed_um_s"], "nearest"), R_t=f["first_tick_at_task_speed"],
                     case=fill(K4_CASES[f["case"]], **({"J": f["job_tick"]} if f["case"] == 2 else
@@ -728,7 +745,8 @@ def every_result():
         lines = section(scn, ents)
         r = row_of(scn, apply_edit(lines, change) if change else lines, run)
         out += [("1d-%s-%s" % (case, rule), res) for rule, res in sorted(results(r).items())]
-    return out + [("k5-%s" % r["verdict"].lower(), r) for r in K5_RESULTS] + [("k4-end-of-run", K4_END)]
+    return out + [("k5-%s" % r["verdict"].lower(), r) for r in K5_RESULTS] + [("k4-end-of-run", K4_END),
+                                                                              ("not-yet", NOT_YET_RESULT)]
 
 
 class Report(unittest.TestCase):
@@ -756,7 +774,7 @@ class Report(unittest.TestCase):
         needed = {case for table, case in self.S if table == 2 and case not in ("Margin", "Run scope")} | {
             "K1 FAIL", "K2 FAIL, any other case", "K3 FAIL", "K5 FAIL", "K5's fact", "INCONCLUSIVE",
             "Does not apply", "PASS (checker-v7's fact)", "K3 FAIL, the yaw rate", "K2 PASS, no gap at the last tick",
-            "K7 PASS", "K4 PASS, case 2", "K4 PASS, case 3", "K4 PASS, case 4"}
+            "K7 PASS", "K4 PASS, case 2", "K4 PASS, case 3", "K4 PASS, case 4", "K3 PASS, F8"}
         self.assertEqual(sorted(needed - used), [], "T12-R-report-coverage: no result gives %r" % sorted(needed - used))
         self.assertEqual(sorted(SPAN_ENDS), ["the end of the run", "the excuse", "the job point"],
                          "T12-R-report-coverage: K4's span ends used: %r" % sorted(SPAN_ENDS))
@@ -767,7 +785,8 @@ class Report(unittest.TestCase):
             f = r["facts"]
             yaw_only = r["verdict"] == "FAIL" and r["rule"] == "K3" and "w" in f and \
                 abs(f["v_um_s"]) <= f["allowed_um_s"]
-            if r["rule"] not in ("K1", "K2", "K3", "K5") or yaw_only or (
+            f8 = r["rule"] == "K3" and f.get("fault") == "F8"   # checker-v7 has no F8 (T-12b plan step 7c)
+            if r["rule"] not in ("K1", "K2", "K3", "K5") or yaw_only or f8 or (
                     r["verdict"] == "PASS" and r["rule"] == "K2" and (f.get("never_met") or f["final_gap_um"] is None)):
                 continue
             n += 1
