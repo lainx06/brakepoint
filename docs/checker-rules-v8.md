@@ -948,7 +948,8 @@ An INCONCLUSIVE carries no margin, nor does "does not apply". Where a PASS or FA
 applicable" with the rule's reason. Each margin is computed in whole numbers from the rule's own facts.
 
 ## Thresholds
-The values in `checker8/thresholds.json` (R385 item 12): checker-v7's, unchanged, and three for K4. A host test
+The values in `checker8/thresholds.json` (R385 item 12): checker-v7's, unchanged, three for K4, and the timing gate's
+limit (D4.2 (a), ruled by R255; T-12b plan step 5). A host test
 (`tests/host/test_t12_thresholds.py`, a copy of `tests/host/test_checker_thresholds.py` for this file) recomputes each
 one from its inputs, checks each input against the document it cites, and checks this table against the file.
 
@@ -961,6 +962,7 @@ one from its inputs, checks each input against the document it cites, and checks
 | `k4_a_max_ticks` | 27 | ticks | `a_max_ticks` | K4 |
 | `k4_djob_brake_divisor` | 2 | ratio | `djob_brake_divisor` | K4 |
 | `k4_controller_priority` | 30 | priority | `controller_priority` | K4 |
+| `timing_limit_ns` | 5000000 | ns | `max_lateness_ns` | the timing gate |
 
 The inputs, each a constant quoted from a document:
 
@@ -975,6 +977,7 @@ The inputs, each a constant quoted from a document:
 | `a_max_ticks` | 27 | ticks | `docs/tasks/T-12.md`, R385 item 6 |
 | `djob_brake_divisor` | 2 | ratio | `docs/spec-v1.md`, D2.7 (a) |
 | `controller_priority` | 30 | priority | `docs/scenario-format.md`, "Keys new in v5" (`f7_priority`) |
+| `max_lateness_ns` | 5000000 | ns | `docs/spec-v1.md`, D4.2 (a) (R255) |
 
 checker-v7's reasons for its four values, kept:
 Why these values:

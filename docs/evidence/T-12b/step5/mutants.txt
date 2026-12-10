@@ -1,0 +1,17 @@
+# T-12b step 5 mutants: a clone of HEAD e428836117619d2c2c32643d4c4bdc41ff95d728 with the step's files copied in and staged
+#   f1578d0917e63843258dddc78ffce66bd5d05fa9e9a7f5f7033f90e68328de6f  checker8/gates.py
+#   cb547286034d8b9fe256cc9fa202cd56a1066f16ef3cc09a4beecc31df09db65  checker8/thresholds.json
+#   a3f4c36c0738686ef31b2f87a0e40a9415bc04f82ad2cb1617448514ea826e5d  checker8/evidence_in.py
+#   c42799a3524234a538f17bc97773f9fe6b6dcfb765354a450657b9d58c16c638  docs/checker-rules-v8.md
+#   be406d33af017dc91cabd575eba7fd2f969b77636b4877a766f330e71f57cddd  tests/host/test_t12b_timing.py
+#   f5945457a9d17c42d3967ef33b788248bfeae0ea4633bcc1755a804508ab510e  tests/host/test_t12_thresholds.py
+#   a9ed443e338f28651ba05949ba844a8753c2a01cd4bb8b7ddd48dd23fb6b42b5  tests/host/test_t12_independence.py
+#   df61bd649e02eb1ff7219d3b914c9179c01900f8dfa37b68e1315fdc528617c4  docs/evidence/T-12b/step5_mutants.py
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12b/step5_mutants.py <clone> <tmp>
+MUTANT tg-measure1 file=gates.py test=test_t12b_timing.py exit=1 caught=YES named=T12B-TG-m2 failed=Measure.test_cycle_0_is_not_judged,Measure.test_steady_offset_is_late_by_measure_2 tags=T12B-TG-m2,T12B-TG-tick0
+MUTANT tg-measure1-trace file=gates.py test=test_t12b_timing.py exit=1 caught=YES named=T12B-TG-d47 failed=Measure.test_d47_rows tags=T12B-TG-d47
+MUTANT tg-tick0 file=gates.py test=test_t12b_timing.py exit=1 caught=YES named=T12B-TG-tick0 failed=Measure.test_cycle_0_is_not_judged,Measure.test_steady_offset_is_late_by_measure_2 tags=T12B-TG-m2,T12B-TG-tick0
+MUTANT tg-fail-span-run file=gates.py test=test_t12b_timing.py exit=1 caught=YES named=T12B-TG-span-fail failed=Spans.test_a_fail_span_ends_at_the_first_breaking_tick,Spans.test_a_span_the_facts_do_not_give_is_inconclusive tags=T12B-TG-nospan,T12B-TG-span-fail
+MUTANT tg-k3-span file=gates.py test=test_t12b_timing.py exit=1 caught=YES named=T12B-TG-span-k3 failed=Spans.test_a_span_the_facts_do_not_give_is_inconclusive,Spans.test_k3_span_ends_at_n tags=T12B-TG-nospan,T12B-TG-span-k3
+MUTANTS caught=5 of 5
+exit=0

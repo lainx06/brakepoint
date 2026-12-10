@@ -1,0 +1,98 @@
+# T-12b step 5 green: the working tree at HEAD e428836117619d2c2c32643d4c4bdc41ff95d728 with the change
+#   f1578d0917e63843258dddc78ffce66bd5d05fa9e9a7f5f7033f90e68328de6f  checker8/gates.py
+#   cb547286034d8b9fe256cc9fa202cd56a1066f16ef3cc09a4beecc31df09db65  checker8/thresholds.json
+#   a3f4c36c0738686ef31b2f87a0e40a9415bc04f82ad2cb1617448514ea826e5d  checker8/evidence_in.py
+#   c42799a3524234a538f17bc97773f9fe6b6dcfb765354a450657b9d58c16c638  docs/checker-rules-v8.md
+#   be406d33af017dc91cabd575eba7fd2f969b77636b4877a766f330e71f57cddd  tests/host/test_t12b_timing.py
+#   f5945457a9d17c42d3967ef33b788248bfeae0ea4633bcc1755a804508ab510e  tests/host/test_t12_thresholds.py
+#   a9ed443e338f28651ba05949ba844a8753c2a01cd4bb8b7ddd48dd23fb6b42b5  tests/host/test_t12_independence.py
+# env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -B -W ignore::ResourceWarning -m unittest discover
+#   -t tests/host -s tests/host -v -p test_t12b_timing.py
+test_an_overrun_alone_is_late (test_t12b_timing.Measure.test_an_overrun_alone_is_late) ... ok
+test_cycle_0_is_not_judged (test_t12b_timing.Measure.test_cycle_0_is_not_judged) ... ok
+test_d47_rows (test_t12b_timing.Measure.test_d47_rows) ... ok
+test_steady_offset_is_late_by_measure_2 (test_t12b_timing.Measure.test_steady_offset_is_late_by_measure_2) ... ok
+test_the_limit_is_strict_and_comes_from_the_values (test_t12b_timing.Measure.test_the_limit_is_strict_and_comes_from_the_values) ... ok
+test_a_withheld_result_has_the_rules_shape_and_the_gates_record (test_t12b_timing.Record.test_a_withheld_result_has_the_rules_shape_and_the_gates_record) ... ok
+test_the_limit_is_in_the_thresholds_file (test_t12b_timing.Record.test_the_limit_is_in_the_thresholds_file) ... ok
+test_the_sentence_is_d48s (test_t12b_timing.Record.test_the_sentence_is_d48s) ... ok
+test_a_fail_span_ends_at_the_first_breaking_tick (test_t12b_timing.Spans.test_a_fail_span_ends_at_the_first_breaking_tick) ... ok
+test_a_pass_span_is_the_run (test_t12b_timing.Spans.test_a_pass_span_is_the_run) ... ok
+test_a_span_the_facts_do_not_give_is_inconclusive (test_t12b_timing.Spans.test_a_span_the_facts_do_not_give_is_inconclusive) ... ok
+test_cycles_that_cannot_be_read_withhold_every_gated_rule (test_t12b_timing.Spans.test_cycles_that_cannot_be_read_withhold_every_gated_rule) ... ok
+test_k3_span_ends_at_n (test_t12b_timing.Spans.test_k3_span_ends_at_n) ... ok
+test_k4_spans (test_t12b_timing.Spans.test_k4_spans) ... ok
+test_k5_and_k6_are_never_gated (test_t12b_timing.Spans.test_k5_and_k6_are_never_gated) ... ok
+test_k8_span_ends_at_r_regain (test_t12b_timing.Spans.test_k8_span_ends_at_r_regain) ... ok
+test_no_verdict_or_inconclusive_stays (test_t12b_timing.Spans.test_no_verdict_or_inconclusive_stays) ... ok
+Ran 17 tests in 4.574s
+OK
+# env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -B -W ignore::ResourceWarning -m unittest discover
+#   -t tests/host -s tests/host -v -p test_t12_thresholds.py
+test_citation_malformed (test_t12_thresholds.EachCheckFailsOnce.test_citation_malformed) ... ok
+test_citation_quote_not_in_the_document (test_t12_thresholds.EachCheckFailsOnce.test_citation_quote_not_in_the_document) ... ok
+test_cites_no_document (test_t12_thresholds.EachCheckFailsOnce.test_cites_no_document) ... ok
+test_each_input_is_tied_to_its_document (test_t12_thresholds.EachCheckFailsOnce.test_each_input_is_tied_to_its_document) ... ok
+test_each_threshold_is_tied_to_its_formula (test_t12_thresholds.EachCheckFailsOnce.test_each_threshold_is_tied_to_its_formula) ... ok
+test_format_changed (test_t12_thresholds.EachCheckFailsOnce.test_format_changed) ... ok
+test_formula_malformed (test_t12_thresholds.EachCheckFailsOnce.test_formula_malformed) ... ok
+test_formula_names_unknown_input (test_t12_thresholds.EachCheckFailsOnce.test_formula_names_unknown_input) ... ok
+test_formula_not_a_whole_number (test_t12_thresholds.EachCheckFailsOnce.test_formula_not_a_whole_number) ... ok
+test_heading_missing (test_t12_thresholds.EachCheckFailsOnce.test_heading_missing) ... ok
+test_input_keys (test_t12_thresholds.EachCheckFailsOnce.test_input_keys) ... ok
+test_input_value_changed (test_t12_thresholds.EachCheckFailsOnce.test_input_value_changed) ... ok
+test_input_value_not_a_whole_number (test_t12_thresholds.EachCheckFailsOnce.test_input_value_not_a_whole_number) ... ok
+test_input_without_unit (test_t12_thresholds.EachCheckFailsOnce.test_input_without_unit) ... ok
+test_no_derivation (test_t12_thresholds.EachCheckFailsOnce.test_no_derivation) ... ok
+test_no_formula_text (test_t12_thresholds.EachCheckFailsOnce.test_no_formula_text) ... ok
+test_no_ruling (test_t12_thresholds.EachCheckFailsOnce.test_no_ruling) ... ok
+test_number_not_in_quoted_text (test_t12_thresholds.EachCheckFailsOnce.test_number_not_in_quoted_text) ... ok
+test_quote_in_another_section (test_t12_thresholds.EachCheckFailsOnce.test_quote_in_another_section) ... ok
+test_quote_not_in_the_document (test_t12_thresholds.EachCheckFailsOnce.test_quote_not_in_the_document) ... ok
+test_reads_as_malformed (test_t12_thresholds.EachCheckFailsOnce.test_reads_as_malformed) ... ok
+test_reads_as_text_not_in_quote (test_t12_thresholds.EachCheckFailsOnce.test_reads_as_text_not_in_quote) ... ok
+test_rules_document_name (test_t12_thresholds.EachCheckFailsOnce.test_rules_document_name) ... ok
+test_rules_document_without_the_section (test_t12_thresholds.EachCheckFailsOnce.test_rules_document_without_the_section) ... ok
+test_rules_table_row_missing (test_t12_thresholds.EachCheckFailsOnce.test_rules_table_row_missing) ... ok
+test_rules_table_row_twice (test_t12_thresholds.EachCheckFailsOnce.test_rules_table_row_twice) ... ok
+test_rules_table_unit_differs (test_t12_thresholds.EachCheckFailsOnce.test_rules_table_unit_differs) ... ok
+test_rules_table_value_differs (test_t12_thresholds.EachCheckFailsOnce.test_rules_table_value_differs) ... ok
+test_scenario_format_line_missing (test_t12_thresholds.EachCheckFailsOnce.test_scenario_format_line_missing) ... ok
+test_scenario_line_not_printed (test_t12_thresholds.EachCheckFailsOnce.test_scenario_line_not_printed) ... ok
+test_source_missing (test_t12_thresholds.EachCheckFailsOnce.test_source_missing) ... ok
+test_the_document_changed_under_the_quote (test_t12_thresholds.EachCheckFailsOnce.test_the_document_changed_under_the_quote) ... ok
+test_threshold_added (test_t12_thresholds.EachCheckFailsOnce.test_threshold_added) ... ok
+test_threshold_keys (test_t12_thresholds.EachCheckFailsOnce.test_threshold_keys) ... ok
+test_threshold_removed (test_t12_thresholds.EachCheckFailsOnce.test_threshold_removed) ... ok
+test_threshold_rule (test_t12_thresholds.EachCheckFailsOnce.test_threshold_rule) ... ok
+test_threshold_value_changed (test_t12_thresholds.EachCheckFailsOnce.test_threshold_value_changed) ... ok
+test_threshold_without_unit (test_t12_thresholds.EachCheckFailsOnce.test_threshold_without_unit) ... ok
+test_top_level_key_missing (test_t12_thresholds.EachCheckFailsOnce.test_top_level_key_missing) ... ok
+test_a_fenced_comment_line_is_not_a_heading (test_t12_thresholds.SectionsReader.test_a_fenced_comment_line_is_not_a_heading) ... ok
+test_a_duplicate_key_is_refused (test_t12_thresholds.ThresholdsFile.test_a_duplicate_key_is_refused) ... ok
+test_the_file_is_strict_json_and_holds (test_t12_thresholds.ThresholdsFile.test_the_file_is_strict_json_and_holds) ... ok
+test_the_values_are_the_ruled_ones (test_t12_thresholds.ThresholdsFile.test_the_values_are_the_ruled_ones) ... ok
+Ran 43 tests in 1.401s
+OK
+# env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -B -W ignore::ResourceWarning -m unittest discover
+#   -t tests/host -s tests/host -v -p test_t12_independence.py
+test_each_breach_is_found (test_t12_independence.FilesRead.test_each_breach_is_found) ... ok
+test_every_printed_line_carries_the_working_name (test_t12_independence.FilesRead.test_every_printed_line_carries_the_working_name) ... ok
+test_matrix_opens_only_its_inputs (test_t12_independence.FilesRead.test_matrix_opens_only_its_inputs) ... ok
+test_no_baseline_command (test_t12_independence.FilesRead.test_no_baseline_command) ... ok
+test_verdicts_against_checker_v7 (test_t12_independence.FilesRead.test_verdicts_against_checker_v7) ... ok
+test_an_extra_file_in_the_checker (test_t12_independence.Independence.test_an_extra_file_in_the_checker) ... ok
+test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) ... ok
+test_importing_the_simulators_model (test_t12_independence.Independence.test_importing_the_simulators_model) ... ok
+test_the_checker_holds (test_t12_independence.Independence.test_the_checker_holds) ... ok
+test_the_checker_runs_isolated_without_the_tests_on_its_path (test_t12_independence.Independence.test_the_checker_runs_isolated_without_the_tests_on_its_path) ... ok
+test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) ... ok
+test_refused_rows_match_checker_v7 (test_t12_independence.Refused.test_refused_rows_match_checker_v7) ... ok
+Ran 12 tests in 7.204s
+OK
+# every test file of T-12 and T-12b (tests/host/test_t12*.py, this step's among them), found by discovery from
+# tests/host so that their helpers import as in the suite (HOME set as the suite sets it):
+# env -i PATH=/usr/bin:/bin HOME=~ TMPDIR=<tmp> python3 -B -W ignore::ResourceWarning -m unittest discover
+#   -s tests/host -p 'test_t12*.py'
+Ran 177 tests in 190.929s
+OK

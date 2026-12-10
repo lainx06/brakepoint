@@ -5,7 +5,8 @@
   "about": [
     "checker-v8-pre's numbers (working name, not a tag, not frozen; T-12, R385 item 12): checker-v7's file checker/thresholds.json, its values unchanged, plus the three K4 entries of docs/spec-v1.md D2.6 and D2.7.",
     "Each value is computed from the inputs below, and each input is a constant quoted from a document. a_max_ticks is measured from committed records, as D2.6 (a) rules, and the input quotes the ruling that fixed it (R385 item 6).",
-    "Engineering output until the freeze (R187): at the swap after T-12b this file becomes checker/thresholds.json, with the owner's approval of its SHA-256."
+    "Engineering output until the freeze (R187): at the swap after T-12b this file becomes checker/thresholds.json, with the owner's approval of its SHA-256.",
+    "T-12b (plan step 5) adds the timing gate's limit, timing_limit_ns, from the input max_lateness_ns: docs/spec-v1.md D4.2 (a), ruled by R255, the frozen 5 ms on measure 2."
   ],
   "inputs": {
     "tick_ns": {
@@ -87,6 +88,15 @@
       "section": "## Keys new in v5 (T-07: the contract version, F6 and F7; R326 item 2)",
       "quote": "never the controller's 30, the runner's 35 or simd's 40",
       "reads_as": {"text": "the controller's 30", "number": 30, "scale": 1},
+      "scenario_line": null
+    },
+    "max_lateness_ns": {
+      "value": 5000000,
+      "unit": "ns",
+      "source": "docs/spec-v1.md",
+      "section": "### D4.2 The threshold",
+      "quote": "Ruling: R255: (a), as proposed: the frozen 5 ms on measure 2.",
+      "reads_as": {"text": "the frozen 5 ms", "number": 5, "scale": 1000000},
       "scenario_line": null
     }
   },
@@ -211,6 +221,25 @@
          "quote": "the FAULT F7 line's `priority=` against the controller's documented 30"}
       ],
       "ruling": "R385 item 9 (Q-K4f (a))"
+    },
+    "timing_limit_ns": {
+      "value": 5000000,
+      "unit": "ns",
+      "rule": "timing gate",
+      "formula": {"multiply": ["max_lateness_ns"], "times": 1, "divide_by": 1},
+      "formula_text": "max_lateness_ns",
+      "derivation": [
+        "D4.2 (a), ruled by R255: the frozen 5 ms of R33a (host/a6_check.py:185-186), applied to measure 2 (D4.1 (a)): a cycle whose lateness wall_ns - deadline_ns or overrun done_ns - deadline_ns is over it is late, and a late cycle inside a rule's timing span makes that rule INCONCLUSIVE (D4.3 (a)).",
+        "Added by T-12b plan step 5; checker8/gates.py reads it. The rules document states it unchanged (R323)."
+      ],
+      "also_cited": [
+        {"source": "docs/spec-v1.md", "section": "### D4.1 The clock and the measure",
+         "quote": "Measure 2 on the guest's `CLOCK_MONOTONIC`: for each cycle k from 1 to `ticks_total`"},
+        {"source": "docs/checker-rules-v8.md",
+         "section": "## The timing gate (D4.1, D4.2, D4.3, D4.4, D4.7, D4.8; Requirement 4.A)",
+         "quote": "the frozen 5,000,000 ns (R33a, `host/a6_check.py:185-186`), unchanged (R323), on the lateness and on the overrun"}
+      ],
+      "ruling": "R255 (D4.2 (a))"
     }
   }
 }

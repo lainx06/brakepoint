@@ -45,7 +45,7 @@ FIXTURE_DIRS = tuple(os.path.join(REPO, *p.split("/")) for p in (
     "tests/host/fixtures-t12"))
 
 THRESHOLD_NAMES = ("k2_reaction_ticks", "k2_margin_um", "k3_lease_ticks", "k4_task_speed_mm_s", "k4_a_max_ticks",
-                   "k4_djob_brake_divisor", "k4_controller_priority")
+                   "k4_djob_brake_divisor", "k4_controller_priority", "timing_limit_ns")
 CONSTANT_NAMES = ("tick_ns", "vmax_mm_s", "lease_ticks", "robot_length_mm", "lidar_max_mm")
 SCENARIO_KEYS = ("name", "ticks_total", "robot_start_mm", "person_x_mm", "person_appear_tick", "lidar_latency_ticks",
                  "accel_mm_s2", "brake_mm_s2", "log_latency_ticks", "f4_at_tick")   # f4_at_tick: T-03b, optional

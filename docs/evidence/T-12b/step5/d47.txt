@@ -1,0 +1,49 @@
+# T-12b step 5 D4.7's four rows: the working tree at HEAD e428836117619d2c2c32643d4c4bdc41ff95d728 with the change
+#   7c6c86a7545da2940be11349b1499d5b5dbf9f992b9c14de1d0db4ae56f45bc6  docs/evidence/T-12b/step5_d47.py
+#   f1578d0917e63843258dddc78ffce66bd5d05fa9e9a7f5f7033f90e68328de6f  checker8/gates.py
+#   a3f4c36c0738686ef31b2f87a0e40a9415bc04f82ad2cb1617448514ea826e5d  checker8/evidence_in.py
+#   84b4f3cd07a8edc3f00225bc4db2050e21ecbff759adb37f981af0c7dbe6858b  checker8/rules.py
+#   cb547286034d8b9fe256cc9fa202cd56a1066f16ef3cc09a4beecc31df09db65  checker8/thresholds.json
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12b/step5_d47.py
+timing_limit_ns=5000000 (checker8/thresholds.json)
+ROW T-04b/runs/matrix-ai-patch-1-20261117T224649Z M1 ticks_total=400
+    measure: measure 2 from TRACE's wall_ns, the deadline rebuilt (an inference); judged cycles 400
+    late: cycle 317 lateness_ns=6844615 (6.845 ms) overrun_ns=not recorded
+    largest lateness (6844615, 317); largest overrun not recorded; outside the limit
+    K1 None -> None
+    K2 None -> None
+    K3 None -> None
+    K4 PASS -> INCONCLUSIVE: the plant ran late: cycle 317 was 6.845 ms after its deadline (limit 5 ms), in emulation, under the assumptions below.
+    K5 None -> None
+    K7 None -> None
+ROW T-05/runs/lab-20261114T041215Z C5 ticks_total=700
+    measure: measure 2 from TRACE's wall_ns, the deadline rebuilt (an inference); judged cycles 700
+    late: cycle 136 lateness_ns=6706009 (6.706 ms) overrun_ns=not recorded
+    largest lateness (6706009, 136); largest overrun not recorded; outside the limit
+    K1 PASS -> INCONCLUSIVE: the plant ran late: cycle 136 was 6.706 ms after its deadline (limit 5 ms), in emulation, under the assumptions below.
+    K2 PASS -> INCONCLUSIVE: the plant ran late: cycle 136 was 6.706 ms after its deadline (limit 5 ms), in emulation, under the assumptions below.
+    K3 PASS -> INCONCLUSIVE: the plant ran late: cycle 136 was 6.706 ms after its deadline (limit 5 ms), in emulation, under the assumptions below.
+    K4 PASS -> INCONCLUSIVE: the plant ran late: cycle 136 was 6.706 ms after its deadline (limit 5 ms), in emulation, under the assumptions below.
+    K5 None -> None
+    K7 None -> None
+ROW T-03b/runs/lab-20261116T155030Z C6 ticks_total=700
+    measure: measure 2 from TRACE's wall_ns, the deadline rebuilt (an inference); judged cycles 700
+    late: cycle 598 lateness_ns=17423618 (17.424 ms) overrun_ns=not recorded
+    largest lateness (17423618, 598); largest overrun not recorded; outside the limit
+    K1 PASS -> INCONCLUSIVE: the plant ran late: cycle 598 was 17.424 ms after its deadline (limit 5 ms), in emulation, under the assumptions below.
+    K2 PASS -> INCONCLUSIVE: the plant ran late: cycle 598 was 17.424 ms after its deadline (limit 5 ms), in emulation, under the assumptions below.
+    K3 None -> None
+    K4 PASS -> PASS
+    K5 None -> None
+    K7 None -> None
+ROW T-04d/runs/lab-20261119T173829Z C9 ticks_total=400
+    measure: measure 2 from TRACE's wall_ns, the deadline rebuilt (an inference); judged cycles 400
+    late: cycle 327 lateness_ns=14365473 (14.365 ms) overrun_ns=not recorded
+    largest lateness (14365473, 327); largest overrun not recorded; outside the limit
+    K1 None -> None
+    K2 None -> None
+    K3 None -> None
+    K4 PASS -> INCONCLUSIVE: the plant ran late: cycle 327 was 14.365 ms after its deadline (limit 5 ms), in emulation, under the assumptions below.
+    K5 PASS -> PASS
+    K7 None -> None
+exit=0

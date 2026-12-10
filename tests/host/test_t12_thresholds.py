@@ -22,10 +22,12 @@ TRACE_DOC = "docs/trace-format.md"
 TOP_KEYS = {"format", "card", "rules_document", "about", "inputs", "thresholds"}
 INPUT_KEYS = {"value", "unit", "source", "section", "quote", "reads_as", "scenario_line"}
 THRESHOLD_KEYS = {"value", "unit", "rule", "formula", "formula_text", "derivation", "also_cited", "ruling"}
-# R54, R58, and R385 item 12 (checker-v7's four, and K4's three of D2.6 and D2.7): exactly these thresholds; one added
-# or dropped without a ruling fails here
+# R54, R58, and R385 item 12 (checker-v7's four, and K4's three of D2.6 and D2.7), and the timing gate's limit (D4.2
+# (a), ruled by R255; added by T-12b plan step 5, as the plan ruled by R394 lists it): exactly these thresholds; one
+# added or dropped without a ruling fails here
 EXPECTED = {"k2_reaction_ticks": "K2", "k2_margin_um": "K2", "k3_lease_ticks": "K3", "k4_task_speed_mm_s": "K4",
-            "k4_a_max_ticks": "K4", "k4_djob_brake_divisor": "K4", "k4_controller_priority": "K4"}
+            "k4_a_max_ticks": "K4", "k4_djob_brake_divisor": "K4", "k4_controller_priority": "K4",
+            "timing_limit_ns": "timing gate"}
 ROW_RE = re.compile(r"^\| `([a-z0-9_]+)` \| (\d+) \| ([^|]+?) \| ")
 
 
@@ -213,14 +215,14 @@ class ThresholdsFile(unittest.TestCase):
         self.assertEqual(problems(t, read_repo), [])
 
     def test_the_values_are_the_ruled_ones(self):
-        # R58 Q2, Q3, Q6, Q7; R385 items 6 and 9, R255 on D2.7. A changed value needs a ruling and this line changed
-        # with a stated reason.
+        # R58 Q2, Q3, Q6, Q7; R385 items 6 and 9, R255 on D2.7, R255 on D4.2 (T-12b plan step 5's entry). A changed
+        # value needs a ruling and this line changed with a stated reason.
         t = load(read_repo(THRESHOLDS))
         self.assertEqual({k: (v["value"], v["unit"]) for k, v in t["thresholds"].items()},
                          {"k2_reaction_ticks": (1, "ticks"), "k2_margin_um": (20000, "um"),
                           "k3_lease_ticks": (10, "ticks"), "k4_task_speed_mm_s": (2000, "mm/s"),
                           "k4_a_max_ticks": (27, "ticks"), "k4_djob_brake_divisor": (2, "ratio"),
-                          "k4_controller_priority": (30, "priority")})
+                          "k4_controller_priority": (30, "priority"), "timing_limit_ns": (5000000, "ns")})
 
     def test_a_duplicate_key_is_refused(self):
         with self.assertRaisesRegex(ValueError, "duplicate key\\(s\\) value"):
