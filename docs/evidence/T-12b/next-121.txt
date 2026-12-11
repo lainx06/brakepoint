@@ -1,0 +1,17 @@
+number: 121
+date: 2026-12-10
+Card T-12b (docs/tasks/T-12b.md, with R392, R394-R400; R393). Builder: Opus 5.5 / xhigh, a fresh session (compgen check
+first; `/exit` the last one). HEAD is c732321 on plant-2d (steps 10a and 10b, accepted by the lead with no ruling
+needed). Before any step and after every compaction, re-read this NEXT's copy, the card's rulings and the whole resume
+note (R339). R317 item 3: copy this NEXT verbatim into docs/evidence/T-12b/next-121.txt in your next commit.
+1. Check `git branch --show-current` prints plant-2d, master is 2ac2596 and HEAD is c732321.
+2. Step 11 is split; tonight only its first part, step 11a: from `build/t12b/step11/design.md`, the committed script
+   that makes `v8b-list.txt` from the spec's rules alone, the list itself and its sha256, red then green as the plan
+   says; stage by path, record `index_matches_tree=YES`, run the suite; one commit. No v8 code runs on a committed
+   run before this commit. Every child process with a scratch TMPDIR under build/.
+3. If step 11a cannot reach its commit before the 23:40 warning, leave the tree clean (work kept under build/), note
+   where it stands in the resume note, and stop without a commit; a new NEXT continues tomorrow.
+4. If any result differs from the plan or a ruling, commit what is done, write the facts to
+   docs/evidence/T-12b/stop-<step>.md, hand it off and stop. Search the tests' lists before adding a committed file of a
+   listed kind (R388 item 2).
+At step 11a's commit, or at the 23:40 warning, hand off the last committed file (R218, R336).

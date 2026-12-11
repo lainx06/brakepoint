@@ -1,0 +1,42 @@
+# T-12b step 11a runs (information, not a check): per run of D5.4's table, the list's L1 cells, whether
+# checker-v7's matrix output (the green run's, under build/t12b/step11a-rec/green/v7/) refuses every row (every cell INCONCLUSIVE
+# with applies unknown; a recorded run says recorded), and step 6's withheld count (step6/facts.txt ROW lines)
+#   453a8df4600cbc8fa04382a84e22f2057898974928b1844576d675537c1f5d30  docs/evidence/T-12b/v8b-list.txt
+#   1296ca2ba917620aa88119a5e75d8eceb892d563c4a164b5efeeae285c01567a  docs/evidence/T-12b/step6/facts.txt
+D54RUN lab-20261113T155416Z l1_cells=20 v7_all_rows_refused=recorded step6_withheld=20
+D54RUN lab-m1-20261113T155135Z l1_cells=0 v7_all_rows_refused=yes step6_withheld=15
+D54RUN lab-m16-20261113T150254Z l1_cells=0 v7_all_rows_refused=yes step6_withheld=0
+D54RUN lab-m16-20261113T152925Z l1_cells=0 v7_all_rows_refused=yes step6_withheld=22
+D54RUN lab-m16-20261113T153311Z l1_cells=0 v7_all_rows_refused=yes step6_withheld=19
+D54RUN lab-m17-20261113T153600Z l1_cells=0 v7_all_rows_refused=yes step6_withheld=13
+D54RUN lab-m18-20261113T153842Z l1_cells=0 v7_all_rows_refused=yes step6_withheld=20
+D54RUN lab-m19-20261113T154202Z l1_cells=0 v7_all_rows_refused=yes step6_withheld=15
+D54RUN lab-m20-20261113T154454Z l1_cells=0 v7_all_rows_refused=yes step6_withheld=18
+D54RUN lab-m21-20261113T154734Z l1_cells=0 v7_all_rows_refused=yes step6_withheld=16
+D54RUN lab-20261114T041215Z l1_cells=20 v7_all_rows_refused=no step6_withheld=16
+D54RUN lab-20261114T043339Z l1_cells=4 v7_all_rows_refused=recorded step6_withheld=20
+D54RUN lab-20261115T163055Z l1_cells=0 v7_all_rows_refused=yes step6_withheld=24
+D54RUN lab-20261115T170509Z l1_cells=0 v7_all_rows_refused=yes step6_withheld=21
+D54RUN lab-20261115T183132Z l1_cells=0 v7_all_rows_refused=yes step6_withheld=21
+D54RUN lab-20261115T195145Z l1_cells=0 v7_all_rows_refused=yes step6_withheld=21
+D54RUN lab-20261115T202902Z l1_cells=0 v7_all_rows_refused=yes step6_withheld=24
+D54RUN lab-20261115T211523Z l1_cells=25 v7_all_rows_refused=no step6_withheld=25
+D54RUN lab-m22-20261115T213402Z l1_cells=0 v7_all_rows_refused=yes step6_withheld=24
+D54RUN lab-m23-20261115T214900Z l1_cells=0 v7_all_rows_refused=yes step6_withheld=21
+D54RUN lab-m24-20261115T220356Z l1_cells=0 v7_all_rows_refused=yes step6_withheld=25
+D54RUN lab-20261116T021919Z l1_cells=0 v7_all_rows_refused=yes step6_withheld=25
+D54RUN lab-20261116T034948Z l1_cells=0 v7_all_rows_refused=yes step6_withheld=21
+D54RUN lab-m22-20261116T040632Z l1_cells=0 v7_all_rows_refused=yes step6_withheld=19
+D54RUN lab-20261116T155030Z l1_cells=25 v7_all_rows_refused=no step6_withheld=23
+D54RUN lab-20261116T212748Z l1_cells=0 v7_all_rows_refused=yes step6_withheld=25
+D54RUN lab-20261116T222413Z l1_cells=25 v7_all_rows_refused=recorded step6_withheld=25
+D54RUN lab-m22-20261116T230230Z l1_cells=0 v7_all_rows_refused=yes step6_withheld=22
+D54RUN lab-m23-20261116T232547Z l1_cells=0 v7_all_rows_refused=yes step6_withheld=21
+D54RUN lab-m24-20261116T234710Z l1_cells=0 v7_all_rows_refused=yes step6_withheld=25
+D54RUN lab-20261117T151749Z l1_cells=25 v7_all_rows_refused=no step6_withheld=25
+D54RUN matrix-reference-20261117T045233Z l1_cells=15 v7_all_rows_refused=recorded step6_withheld=15
+D54RUN matrix-logblock-20261117T045803Z l1_cells=13 v7_all_rows_refused=recorded step6_withheld=13
+D54RUN matrix-plain-20261117T050323Z l1_cells=15 v7_all_rows_refused=recorded step6_withheld=15
+D54RUN matrix-ai-patch-1-20261117T165358Z l1_cells=15 v7_all_rows_refused=recorded step6_withheld=15
+D54RUNS runs=35 with_l1=11 without_l1=24 without_l1_all_refused=24
+exit=0

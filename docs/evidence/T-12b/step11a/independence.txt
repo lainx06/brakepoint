@@ -1,0 +1,15 @@
+# T-12b step 11a independence: the list maker runs no checker-v8 code
+#   d5cfbe44233f54922f39a4122c26e6ca7b673a0d579c83a134c9f70cb02e1312  docs/evidence/T-12b/v8b_list.py
+# grep -c checker8 docs/evidence/T-12b/v8b_list.py
+checker8_mentions=0
+# its import lines
+34:import argparse
+35:import hashlib
+36:import json
+37:import os
+38:import re
+39:import subprocess
+40:import sys
+382:    import copy
+IMPORTS argparse copy hashlib json os re subprocess sys
+NO_V8=YES

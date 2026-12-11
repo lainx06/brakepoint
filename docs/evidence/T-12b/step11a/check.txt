@@ -1,0 +1,12 @@
+# T-12b step 11a check: --check remakes the list and compares it byte for byte
+#   453a8df4600cbc8fa04382a84e22f2057898974928b1844576d675537c1f5d30  docs/evidence/T-12b/v8b-list.txt
+#   58c64d6382e2f0a77982346392c49318dba6c15f92a407178611169d97d595ca  build/t12b/step11a-rec/planted/v8b-list.txt
+# the list: 65386 bytes, 204 CELL lines; the planted copy: 65080 bytes, 203 CELL lines
+# env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -I -B docs/evidence/T-12b/v8b_list.py --v7-root build/t12b/step11a-rec/v7-clone --out build/t12b/step11a-rec/check
+#   --check docs/evidence/T-12b/v8b-list.txt
+CHECK SAME docs/evidence/T-12b/v8b-list.txt (65386 bytes, sha256 453a8df4600cbc8fa04382a84e22f2057898974928b1844576d675537c1f5d30)
+exit=0
+# the same on the planted copy (its first CELL line left out): DIFFERS asked
+CHECK only in a fresh list: CELL lab-20261113T155416Z C1 K4 from=applies=yes,verdict=PASS to=applies=yes,verdict=INCONCLUSIVE serial_sha256=4307a41a0f8bb925b659f1199d6cf82d6647f403446e4009be1a9a35b2b0
+CHECK DIFFERS build/t12b/step11a-rec/planted/v8b-list.txt
+exit=1

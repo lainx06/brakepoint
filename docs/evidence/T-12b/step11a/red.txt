@@ -1,0 +1,17 @@
+# T-12b step 11a red: v8b_list.py --red at HEAD c732321f8cfaff3adbe4a348d9223135a4709fa3 (nine planted inputs, in memory)
+# checker-v7 from the clone at checker-v7 (d416d11eb5cc2b6a2f17625928207ded5acaa909)
+#   d5cfbe44233f54922f39a4122c26e6ca7b673a0d579c83a134c9f70cb02e1312  docs/evidence/T-12b/v8b_list.py
+#   63dab5a9858605c979fb35b1df1708ddc42fd06c7b37f4f41b6eaa24c0ecea45  docs/evidence/T-12b/step11a_record.sh
+#   53ff05f112f090edf1dec3a75c21e1185c2d071a66e8376b9184636f56a0ad1f  docs/spec-v1.md
+# env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -I -B docs/evidence/T-12b/v8b_list.py --v7-root build/t12b/step11a-rec/v7-clone --out build/t12b/step11a-rec/red --red
+RED planted-doubt AS EXPECTED: changed lab-20261119T173829Z (LISTED 204 -> 228, 25 new CELL lines)
+RED d54-row-dropped AS EXPECTED: refused D5.4's table has 34 runs; its ruling says 35
+RED d47-measure AS EXPECTED: refused D4.7's row lab-20261119T173829Z C9 says T-04d, cycle 327 at 14.366 ms; its folder is under T-04d and its TRACE gives 327:14.365
+RED d47-not-late AS EXPECTED: refused D4.7's row matrix-ai-patch-1-20261117T224649Z M1 says T-04b, cycle 317 at 6.845 ms; its folder is under T-04b and its TRACE gives no late cycle
+RED d47-row-dropped AS EXPECTED: refused D4.7's table has 3 rows (its text names four)
+RED d47-ungated AS EXPECTED: refused D4.7's row lab-20261119T173829Z C9 names K5, which D4.4 does not gate
+RED fail-in-late AS EXPECTED: refused lab-20261114T041215Z C5 K1 is a FAIL in a late section: its span is not computed here
+RED late-unnamed AS EXPECTED: refused lab-20261119T173829Z C1 has a late cycle outside D5.4's runs and D4.7 does not name it
+RED other-doubt-card AS EXPECTED: refused lab-20261114T041215Z (T-05) is outside D5.4's runs, but D5.1 leaves its other doubts open
+RED 9 of 9 as expected
+exit=0

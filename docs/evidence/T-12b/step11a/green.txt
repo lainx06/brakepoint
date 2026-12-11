@@ -1,0 +1,12 @@
+# T-12b step 11a green: the list from the committed inputs at HEAD c732321f8cfaff3adbe4a348d9223135a4709fa3
+#   d5cfbe44233f54922f39a4122c26e6ca7b673a0d579c83a134c9f70cb02e1312  docs/evidence/T-12b/v8b_list.py
+#   63dab5a9858605c979fb35b1df1708ddc42fd06c7b37f4f41b6eaa24c0ecea45  docs/evidence/T-12b/step11a_record.sh
+#   53ff05f112f090edf1dec3a75c21e1185c2d071a66e8376b9184636f56a0ad1f  docs/spec-v1.md
+# env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -I -B docs/evidence/T-12b/v8b_list.py --v7-root build/t12b/step11a-rec/v7-clone --out build/t12b/step11a-rec/green
+#   > docs/evidence/T-12b/v8b-list.txt
+exit=0
+stderr_bytes=0
+RUNS folders=48 d54=35 others=13
+LISTED=204
+CELL lines by rule:  50 K1; 50 K2; 24 K3; 76 K4; 4 K5;
+CELL lines by reason: L1 only 196, L1 and L2 6, L2 only 2
