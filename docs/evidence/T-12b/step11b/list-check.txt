@@ -1,0 +1,29 @@
+# T-12b step 11b: the list remade from the committed inputs at HEAD 84b9ec717e735f10986f39329f40037afb65dd78 and compared byte for byte
+# checker-v7 from the clone at checker-v7 (d416d11eb5cc2b6a2f17625928207ded5acaa909)
+#   a4bf1504e38261d171de9805ff8becaba208d10ec9b8404bf83b14a90d9cdf7e  docs/evidence/T-12b/a4_v8b.py
+#   5f8827b7d9569bfb5f27433b30edb198e9397245ae4d412750d3f9ce872c7f5e  docs/evidence/T-12b/step11b_record.sh
+#   d5cfbe44233f54922f39a4122c26e6ca7b673a0d579c83a134c9f70cb02e1312  docs/evidence/T-12b/v8b_list.py
+#   453a8df4600cbc8fa04382a84e22f2057898974928b1844576d675537c1f5d30  docs/evidence/T-12b/v8b-list.txt
+#   2ee8cce9a8df0f300e95b13a8fe7dbc6a1c9d823c4d80c625db761049a3f4142  docs/evidence/T-12b/v8b-list.sha256
+#   f1d16c734d10efa1390ccff6c534ffb8d8e8c6a803d43b0002cb730bf687654c  checker8/check.py
+#   ea51729f877c5b84f4524ce660370c48de84e381a3856942b7b82e1604aaa9bc  checker8/compliance.py
+#   40998a82cf9a9c5986a0fa329452e1c4b524167be19d3328e66fff0e7ff35458  checker8/doubts.py
+#   7a36450156032fdb5dccd7915cf38cf2715be53c0da6a5fcd7bf98e428f8e82d  checker8/evidence_in.py
+#   4da62e7860c51cc98de5dd860e654f3f75e00ad404ce71b050dcd4582d30763e  checker8/gates.py
+#   7ea2fb67ac52f07fd00aebacac6e3e5b53b71d63e388bfb071f1f1bb59ae3229  checker8/geometry.py
+#   97b93047e27c4f54dae5dc316811c835275a8d1513389840c95fe49d59031323  checker8/plant.py
+#   3c27ab28eba5e3f9985313b47fdbde984de26b0e6ca6c1b59e1bed8eb9da3296  checker8/report.py
+#   589d7d7d5822c18cff0301c747e4ca26fd20ba9a8783b4a86e9f931f285f15a7  checker8/rules.py
+#   a7c37566c66fea9a61f52f6ed3c37baffa6729e4c96fd6618cb98e32bb97369e  checker8/witness.py
+#   d29a9aefa5c66d5f5357a7f164e4ffc950deb7d71a11d4ed5e1e6b9d3c4f98d6  checker8/controllers.json
+#   dd6836cddeafc3f410201bc7ef943160ec226a15bb66d469df37b7b095231a2a  checker8/policies.json
+#   cb547286034d8b9fe256cc9fa202cd56a1066f16ef3cc09a4beecc31df09db65  checker8/thresholds.json
+#   2c2cdee09322f163ee1a5a72a87d8af20d01fc2cb0fc57ba83694f0944187f1e  host/a6_forms8.py
+#   1c73646fe5182ccd1fdef03b8f186f83420a34154498af1873ca4379672267d0  host/a6_check.py
+#   b715811fae3567677658f9e24443a917209613bc9f84c707ac9b97a5fc1fd754  host/evidence8.py
+#   b0575398bb6220f4e2ae52bd7255b50433300b93719f307dde893a964564e555  host/evidence.py
+# Python 3.12.3
+# env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -I -B docs/evidence/T-12b/v8b_list.py --v7-root build/t12b/step11b-rec/v7-clone --out build/t12b/step11b-rec/check
+#   --check docs/evidence/T-12b/v8b-list.txt
+CHECK SAME docs/evidence/T-12b/v8b-list.txt (65386 bytes, sha256 453a8df4600cbc8fa04382a84e22f2057898974928b1844576d675537c1f5d30)
+exit=0

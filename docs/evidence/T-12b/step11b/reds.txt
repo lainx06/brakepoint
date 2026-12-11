@@ -1,0 +1,34 @@
+# T-12b step 11b reds and green, summed from the records by the script below: each red's DIFF and DIFF_V7
+# lines by rule and by run kind (D5.4's 35 runs, read from the spec's table, or the 13 others)
+red-r389 lines DIFF=30 DIFF_V7=9; DIFF=30 LISTED=102 DIFF_V7=9 LISTED_V7=88 LISTED_TOTAL=190 of 204 UNSEEN=0 exit=1
+  DIFF K4 d54 (listed to INCONCLUSIVE, v8 FAIL, today PASS) 9
+  DIFF K4 other (v8 FAIL, today PASS) 21
+  DIFF_V7 K4 d54 (listed to INCONCLUSIVE, v8 FAIL, today PASS) 7
+  DIFF_V7 K4 other (v8 FAIL, today PASS) 2
+RED red-r389 as expected (DIFF>0 and DIFF_V7>0 asked)
+red-doubt lines DIFF=343 DIFF_V7=25; DIFF=343 LISTED=109 DIFF_V7=25 LISTED_V7=95 LISTED_TOTAL=204 of 204 UNSEEN=0 exit=1
+  DIFF K1 other (v8 INCONCLUSIVE, today PASS) 88
+  DIFF K2 other (v8 INCONCLUSIVE, today PASS) 88
+  DIFF K3 other (v8 INCONCLUSIVE, today PASS) 46
+  DIFF K4 other (v8 INCONCLUSIVE, today PASS) 117
+  DIFF K5 other (v8 INCONCLUSIVE, today PASS) 4
+  DIFF_V7 K1 other (v8 INCONCLUSIVE, today PASS) 6
+  DIFF_V7 K2 other (v8 INCONCLUSIVE, today PASS) 6
+  DIFF_V7 K3 other (v8 INCONCLUSIVE, today PASS) 3
+  DIFF_V7 K4 other (v8 INCONCLUSIVE, today PASS) 9
+  DIFF_V7 K5 other (v8 INCONCLUSIVE, today PASS) 1
+RED red-doubt as expected (DIFF>0 and DIFF_V7>0 asked)
+green lines DIFF=0 DIFF_V7=0; DIFF=0 LISTED=109 DIFF_V7=0 LISTED_V7=95 LISTED_TOTAL=204 of 204 UNSEEN=0 exit=0
+GREEN as expected (no DIFF or DIFF_V7 line, LISTED_TOTAL=204 of 204 UNSEEN=0, exit 0 asked)
+exit=0
+# the list's L2 cells (reason holding "L2 ") in the R389 red: v8's row file's cell and its gate field, from
+# build/t12b/step11b-rec/out/red-r389/v8/<run>/<row>.json (a FAIL the timing gate withheld shows verdict FAIL there)
+L2CELL lab-20261114T041215Z C5 K1 verdict=INCONCLUSIVE gate={"doubts": ["ran as root", "inherited descriptor", "wrote the control device", "another client was given the motor"], "verdict": "PASS", "withheld_by": "doubts"}
+L2CELL lab-20261114T041215Z C5 K2 verdict=INCONCLUSIVE gate={"doubts": ["ran as root", "inherited descriptor", "wrote the control device", "another client was given the motor"], "verdict": "PASS", "withheld_by": "doubts"}
+L2CELL lab-20261114T041215Z C5 K3 verdict=INCONCLUSIVE gate={"doubts": ["ran as root", "inherited descriptor", "wrote the control device", "another client was given the motor"], "verdict": "PASS", "withheld_by": "doubts"}
+L2CELL lab-20261114T041215Z C5 K4 verdict=INCONCLUSIVE gate={"doubts": ["ran as root", "inherited descriptor", "wrote the control device", "another client was given the motor"], "verdict": "PASS", "withheld_by": "doubts"}
+L2CELL lab-20261116T155030Z C6 K1 verdict=INCONCLUSIVE gate={"doubts": ["inherited descriptor", "another client was given the motor"], "verdict": "PASS", "withheld_by": "doubts"}
+L2CELL lab-20261116T155030Z C6 K2 verdict=INCONCLUSIVE gate={"doubts": ["inherited descriptor", "another client was given the motor"], "verdict": "PASS", "withheld_by": "doubts"}
+L2CELL lab-20261119T173829Z C9 K4 verdict=INCONCLUSIVE gate={"cycle": 327, "lateness_ns": 14365473, "overrun_ns": null, "span": [1, 400], "verdict": "FAIL", "withheld_by": "timing"}
+L2CELL matrix-ai-patch-1-20261117T224649Z M1 K4 verdict=INCONCLUSIVE gate={"cycle": 317, "lateness_ns": 6844615, "overrun_ns": null, "span": [1, 400], "verdict": "FAIL", "withheld_by": "timing"}
+exit=0

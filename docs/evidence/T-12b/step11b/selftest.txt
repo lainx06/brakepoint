@@ -1,0 +1,28 @@
+# T-12b step 11b: the comparer's self-test (planted inputs in memory; no checker runs)
+#   a4bf1504e38261d171de9805ff8becaba208d10ec9b8404bf83b14a90d9cdf7e  docs/evidence/T-12b/a4_v8b.py
+# env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -I -B docs/evidence/T-12b/a4_v8b.py --selftest
+SELFTEST unlisted-same as expected (diff=0 listed=0)
+SELFTEST unlisted-changed as expected (diff=1 listed=0)
+SELFTEST listed-as-listed as expected (diff=0 listed=1)
+SELFTEST listed-kept as expected (diff=1 listed=0)
+SELFTEST listed-other-change as expected (diff=1 listed=0)
+SELFTEST listed-from-not-today as expected (diff=1 listed=0)
+SELFTEST listed-other-source as expected (diff=1 listed=0)
+SELFTEST no-cell-today as expected (diff=1 listed=0)
+SELFTEST listed-two-records-one-kept as expected (diff=1 listed=0)
+SELFTEST extra-refused-row as expected (refused)
+SELFTEST extra-read-row as expected (does not apply)
+SELFTEST extra-no-cells as expected (does not apply)
+SELFTEST list-count-wrong as expected (problems=1)
+SELFTEST list-no-count as expected (problems=1)
+SELFTEST list-repeated-key as expected (problems=1)
+SELFTEST list-k6-key as expected (problems=1)
+SELFTEST list-bad-line as expected (problems=2)
+SELFTEST list-good as expected (problems=0)
+SELFTEST check-good as expected (problems=0)
+SELFTEST check-source-two-holders as expected (problems=1)
+SELFTEST check-serial as expected (problems=1)
+SELFTEST check-unrecorded-source as expected (problems=1)
+SELFTEST check-no-folder as expected (problems=1)
+SELFTEST 23 of 23 as expected
+exit=0
