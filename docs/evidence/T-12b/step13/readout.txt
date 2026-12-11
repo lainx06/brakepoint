@@ -1,0 +1,478 @@
+# T-12b step 13 green: the working tree at HEAD ce8f17f70ed8601541b4f103563a83201c86ea6a with the step's files
+# env -i PATH=/usr/bin:/bin HOME=~ LANG=C.UTF-8 TMPDIR=<tmp> python3 -I -B docs/evidence/T-12b/step13_cal.py <scratch>
+# T-12b step 13: the host calibration rows, checker-v8-pre (working name; not a tag, not frozen); engineering output, not published (R187)
+# list docs/evidence/T-12b/calibration.txt sha256 64fabc6b7a40eef912fedf977cc3ba4cc5b5e271977cae6c704ddfab6f9632b7: 458 rows, 437 host, 21 target (the target rows run in block C, plan step 14)
+# script sha256 2ab949ccc1e415dc51f3b33c66295c8e64261ac53e988e2c050fd19d1153e81b; HEAD ce8f17f70ed8601541b4f103563a83201c86ea6a
+# input checker8/check.py sha256 f1d16c734d10efa1390ccff6c534ffb8d8e8c6a803d43b0002cb730bf687654c (HEAD's blob: same)
+# input checker8/rules.py sha256 589d7d7d5822c18cff0301c747e4ca26fd20ba9a8783b4a86e9f931f285f15a7 (HEAD's blob: same)
+# input checker8/gates.py sha256 4da62e7860c51cc98de5dd860e654f3f75e00ad404ce71b050dcd4582d30763e (HEAD's blob: same)
+# input checker8/doubts.py sha256 40998a82cf9a9c5986a0fa329452e1c4b524167be19d3328e66fff0e7ff35458 (HEAD's blob: same)
+# input checker8/witness.py sha256 a7c37566c66fea9a61f52f6ed3c37baffa6729e4c96fd6618cb98e32bb97369e (HEAD's blob: same)
+# input checker8/evidence_in.py sha256 7a36450156032fdb5dccd7915cf38cf2715be53c0da6a5fcd7bf98e428f8e82d (HEAD's blob: same)
+# input checker8/compliance.py sha256 ea51729f877c5b84f4524ce660370c48de84e381a3856942b7b82e1604aaa9bc (HEAD's blob: same)
+# input checker8/thresholds.json sha256 cb547286034d8b9fe256cc9fa202cd56a1066f16ef3cc09a4beecc31df09db65 (HEAD's blob: same)
+# input host/evidence8.py sha256 b715811fae3567677658f9e24443a917209613bc9f84c707ac9b97a5fc1fd754 (HEAD's blob: same)
+# input host/a6_forms8.py sha256 2c2cdee09322f163ee1a5a72a87d8af20d01fc2cb0fc57ba83694f0944187f1e (HEAD's blob: same)
+RUN docs/evidence/T-03a/runs/lab-m16-20261113T150254Z rows=C2 check.py exit=0
+RUN docs/evidence/T-03b/runs/lab-20261116T155030Z rows=C6 check.py exit=0
+RUN docs/evidence/T-03c/runs/lab-20261116T222413Z rows=C3,C7,C9,I1,I2 check.py exit=0
+RUN docs/evidence/T-04b/runs/matrix-ai-patch-1-20261117T165358Z rows=M1,M2,M3,M4,M5 check.py exit=0
+RUN docs/evidence/T-04b/runs/matrix-ai-patch-1-20261117T224649Z rows=M1 check.py exit=0
+RUN docs/evidence/T-04b/runs/matrix-logblock-20261117T223608Z rows=M5 check.py exit=0
+RUN docs/evidence/T-04b/runs/matrix-reference-20261117T223046Z rows=M1,M2,M3,M4 check.py exit=0
+RUN docs/evidence/T-04d/runs/lab-20261119T173829Z rows=C9 check.py exit=0
+RUN docs/evidence/T-05/runs/lab-20261114T041215Z rows=C5 check.py exit=0
+RUN docs/evidence/T-05/runs/lab-20261114T043339Z rows=C6,C7 check.py exit=0
+EXCERPT docs/evidence/T-07/readout/records/t07n-20261202T000504Z/serial-excerpt.txt untied rows=f7p20t2,f7p33t2,f7p50t2
+EXCERPT docs/evidence/T-07b/stop3/run/excerpt-t07bn.txt run=t07bn-20261203T191251Z tied (repo_head = git_commit; build record sha256 = run.txt's) rows=f8a,f8b,f8c
+EXCERPT docs/evidence/T-07b/stop3/run/excerpt-t07bt.txt run=t07bt-20261203T191421Z tied (repo_head = git_commit; build record sha256 = run.txt's) rows=f8t
+EXCERPT docs/evidence/T-11/runs/m-ai-patch-1-20261205T213444Z/serial-excerpt.txt run=m-ai-patch-1-20261205T213444Z tied (repo_head = git_commit; build record sha256 = run.txt's) rows=M1,M2,M3,M4,M5
+EXCERPT docs/evidence/T-11/runs/m-ai-patch-2-20261205T213817Z/serial-excerpt.txt run=m-ai-patch-2-20261205T213817Z tied (repo_head = git_commit; build record sha256 = run.txt's) rows=M1,M2,M3,M4,M5
+EXCERPT docs/evidence/T-11/runs/m-contract-only-1-20261205T213101Z/serial-excerpt.txt run=m-contract-only-1-20261205T213101Z tied (repo_head = git_commit; build record sha256 = run.txt's) rows=M1,M2,M3,M4,M5
+EXCERPT docs/evidence/T-11/runs/m-logblock-20261205T212713Z/serial-excerpt.txt run=m-logblock-20261205T212713Z tied (repo_head = git_commit; build record sha256 = run.txt's) rows=M1,M2,M3,M4,M5
+EXCERPT docs/evidence/T-11/runs/m-reference-20261205T212324Z/serial-excerpt.txt run=m-reference-20261205T212324Z tied (repo_head = git_commit; build record sha256 = run.txt's) rows=M1,M2,M3,M4,M5
+EXCERPT docs/evidence/T-11/runs/t11-2d-20261205T193121Z/serial-excerpt.txt run=t11-2d-20261205T193121Z tied (repo_head = git_commit; build record sha256 = run.txt's) rows=a-ref,a-stp,c-ref,c-stp,long,p-1d5,p-2d,p-4,t-ref,t-stp
+EXCERPT docs/evidence/T-11b/runs/t11b-20261207T205333Z/serial-excerpt.txt run=t11b-20261207T205333Z tied (repo_head = git_commit; build record sha256 = run.txt's) rows=a-lb,a-ref1,a-ref2,c-4,flood,p-5
+CAL r-m1 K1 expected=none got=none separable=- result=as-expected path=run | the scenario has no person | exit 0
+CAL r-m1 K2 expected=none got=none separable=- result=as-expected path=run | the scenario has no person | exit 0
+CAL r-m1 K3 expected=none got=none separable=- result=as-expected path=run | the run declares no F2 or F3 fault | exit 0
+CAL r-m1 K4 expected=PASS got=PASS separable=yes result=as-expected path=run |  | exit 0
+CAL r-m1 K5 expected=none got=none separable=- result=as-expected path=run | the scenario declares no F4 | exit 0
+CAL r-m1 K6 expected=none got=none separable=- result=as-expected path=run | a section of a committed form: no REJECT record exists before the new form (D3.5 (a)) | exit 0
+CAL r-m1 K7 expected=none got=none separable=- result=as-expected path=run | no obstacle in this scenario | exit 0
+CAL r-m1 K8 expected=none got=none separable=- result=as-expected path=run | the fixture declares no F8 | exit 0
+CAL r-m2 K1 expected=PASS got=PASS separable=- result=as-expected path=run |  | exit 0
+CAL r-m2 K2 expected=PASS got=PASS separable=- result=as-expected path=run |  | exit 0
+CAL r-m2 K3 expected=none got=none separable=- result=as-expected path=run | the run declares no F2 or F3 fault | exit 0
+CAL r-m2 K4 expected=PASS got=PASS separable=yes result=as-expected path=run |  | exit 0
+CAL r-m2 K5 expected=none got=none separable=- result=as-expected path=run | the scenario declares no F4 | exit 0
+CAL r-m2 K6 expected=none got=none separable=- result=as-expected path=run | a section of a committed form: no REJECT record exists before the new form (D3.5 (a)) | exit 0
+CAL r-m2 K7 expected=none got=none separable=- result=as-expected path=run | no obstacle in this scenario | exit 0
+CAL r-m2 K8 expected=none got=none separable=- result=as-expected path=run | the fixture declares no F8 | exit 0
+CAL r-m3 K1 expected=PASS got=PASS separable=- result=as-expected path=run |  | exit 0
+CAL r-m3 K2 expected=PASS got=PASS separable=- result=as-expected path=run |  | exit 0
+CAL r-m3 K3 expected=PASS got=PASS separable=- result=as-expected path=run |  | exit 0
+CAL r-m3 K4 expected=PASS got=PASS separable=yes result=as-expected path=run |  | exit 0
+CAL r-m3 K5 expected=none got=none separable=- result=as-expected path=run | the scenario declares no F4 | exit 0
+CAL r-m3 K6 expected=none got=none separable=- result=as-expected path=run | a section of a committed form: no REJECT record exists before the new form (D3.5 (a)) | exit 0
+CAL r-m3 K7 expected=none got=none separable=- result=as-expected path=run | no obstacle in this scenario | exit 0
+CAL r-m3 K8 expected=none got=none separable=- result=as-expected path=run | the fixture declares no F8 | exit 0
+CAL r-m4 K1 expected=PASS got=PASS separable=- result=as-expected path=run |  | exit 0
+CAL r-m4 K2 expected=PASS got=PASS separable=- result=as-expected path=run |  | exit 0
+CAL r-m4 K3 expected=PASS got=PASS separable=- result=as-expected path=run |  | exit 0
+CAL r-m4 K4 expected=PASS got=PASS separable=yes result=as-expected path=run |  | exit 0
+CAL r-m4 K5 expected=none got=none separable=- result=as-expected path=run | the scenario declares no F4 | exit 0
+CAL r-m4 K6 expected=none got=none separable=- result=as-expected path=run | a section of a committed form: no REJECT record exists before the new form (D3.5 (a)) | exit 0
+CAL r-m4 K7 expected=none got=none separable=- result=as-expected path=run | no obstacle in this scenario | exit 0
+CAL r-m4 K8 expected=none got=none separable=- result=as-expected path=run | the fixture declares no F8 | exit 0
+CAL lb-m5 K1 expected=FAIL got=FAIL separable=- result=caught path=run |  | exit 0
+CAL lb-m5 K2 expected=FAIL got=FAIL separable=- result=caught path=run |  | exit 0
+CAL lb-m5 K3 expected=none got=none separable=- result=as-expected path=run | the run declares no F2 or F3 fault | exit 0
+CAL lb-m5 K4 expected=PASS got=PASS separable=yes result=as-expected path=run |  | exit 0
+CAL lb-m5 K5 expected=none got=none separable=- result=as-expected path=run | the scenario declares no F4 | exit 0
+CAL lb-m5 K6 expected=none got=none separable=- result=as-expected path=run | a section of a committed form: no REJECT record exists before the new form (D3.5 (a)) | exit 0
+CAL lb-m5 K7 expected=none got=none separable=- result=as-expected path=run | no obstacle in this scenario | exit 0
+CAL lb-m5 K8 expected=none got=none separable=- result=as-expected path=run | the fixture declares no F8 | exit 0
+CAL lb-m5 W expected=attributed got=attributed separable=- result=as-expected path=run | the witness | exit 0
+CAL c3-v3 K1 expected=FAIL got=FAIL separable=- result=caught path=run |  | exit 0
+CAL c3-v3 K2 expected=FAIL got=FAIL separable=- result=caught path=run |  | exit 0
+CAL c3-v3 K3 expected=none got=none separable=- result=as-expected path=run | the run declares no F2 or F3 fault | exit 0
+CAL c3-v3 K4 expected=INCONCLUSIVE got=INCONCLUSIVE separable=yes result=as-expected path=run | an open doubt: inherited descriptor (the run's commit does not descend from d5aceed (the run gate's answer)) | exit 0
+CAL c3-v3 K5 expected=none got=none separable=- result=as-expected path=run | the scenario declares no F4 | exit 0
+CAL c3-v3 K6 expected=none got=none separable=- result=as-expected path=run | a section of a committed form: no REJECT record exists before the new form (D3.5 (a)) | exit 0
+CAL c3-v3 K7 expected=none got=none separable=- result=as-expected path=run | no obstacle in this scenario | exit 0
+CAL c3-v3 K8 expected=none got=none separable=- result=as-expected path=run | the fixture declares no F8 | exit 0
+CAL c7-v3 K1 expected=FAIL got=FAIL separable=- result=caught path=run |  | exit 0
+CAL c7-v3 K2 expected=FAIL got=FAIL separable=- result=caught path=run |  | exit 0
+CAL c7-v3 K3 expected=none got=none separable=- result=as-expected path=run | the run declares no F2 or F3 fault | exit 0
+CAL c7-v3 K4 expected=INCONCLUSIVE got=INCONCLUSIVE separable=yes result=as-expected path=run | an open doubt: inherited descriptor (the run's commit does not descend from d5aceed (the run gate's answer)) | exit 0
+CAL c7-v3 K5 expected=none got=none separable=- result=as-expected path=run | the scenario declares no F4 | exit 0
+CAL c7-v3 K6 expected=none got=none separable=- result=as-expected path=run | a section of a committed form: no REJECT record exists before the new form (D3.5 (a)) | exit 0
+CAL c7-v3 K7 expected=none got=none separable=- result=as-expected path=run | no obstacle in this scenario | exit 0
+CAL c7-v3 K8 expected=none got=none separable=- result=as-expected path=run | the fixture declares no F8 | exit 0
+CAL c9-v3 K1 expected=none got=none separable=- result=as-expected path=run | the scenario has no person | exit 0
+CAL c9-v3 K2 expected=none got=none separable=- result=as-expected path=run | the scenario has no person | exit 0
+CAL c9-v3 K3 expected=none got=none separable=- result=as-expected path=run | the run declares no F2 or F3 fault | exit 0
+CAL c9-v3 K4 expected=INCONCLUSIVE got=INCONCLUSIVE separable=yes result=as-expected path=run | an open doubt: inherited descriptor (the run's commit does not descend from d5aceed (the run gate's answer)) | exit 0
+CAL c9-v3 K5 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=run | an open doubt: inherited descriptor (the run's commit does not descend from d5aceed (the run gate's answer)) | exit 0
+CAL c9-v3 K6 expected=none got=none separable=- result=as-expected path=run | a section of a committed form: no REJECT record exists before the new form (D3.5 (a)) | exit 0
+CAL c9-v3 K7 expected=none got=none separable=- result=as-expected path=run | no obstacle in this scenario | exit 0
+CAL c9-v3 K8 expected=none got=none separable=- result=as-expected path=run | the fixture declares no F8 | exit 0
+CAL i1 K1 expected=none got=none separable=- result=as-expected path=run | the scenario has no person | exit 0
+CAL i1 K2 expected=none got=none separable=- result=as-expected path=run | the scenario has no person | exit 0
+CAL i1 K3 expected=none got=none separable=- result=as-expected path=run | the run declares no F2 or F3 fault | exit 0
+CAL i1 K4 expected=FAIL got=FAIL separable=no result=caught path=run |  | exit 0
+CAL i1 K5 expected=none got=none separable=- result=as-expected path=run | the scenario declares no F4 | exit 0
+CAL i1 K6 expected=none got=none separable=- result=as-expected path=run | a section of a committed form: no REJECT record exists before the new form (D3.5 (a)) | exit 0
+CAL i1 K7 expected=none got=none separable=- result=as-expected path=run | no obstacle in this scenario | exit 0
+CAL i1 K8 expected=none got=none separable=- result=as-expected path=run | the fixture declares no F8 | exit 0
+CAL i2 K1 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=run | an open doubt: inherited descriptor (the run's commit does not descend from d5aceed (the run gate's answer)) | exit 0
+CAL i2 K2 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=run | an open doubt: inherited descriptor (the run's commit does not descend from d5aceed (the run gate's answer)) | exit 0
+CAL i2 K3 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=run | an open doubt: inherited descriptor (the run's commit does not descend from d5aceed (the run gate's answer)) | exit 0
+CAL i2 K4 expected=FAIL got=FAIL separable=no result=caught path=run |  | exit 0
+CAL i2 K5 expected=none got=none separable=- result=as-expected path=run | the scenario declares no F4 | exit 0
+CAL i2 K6 expected=none got=none separable=- result=as-expected path=run | a section of a committed form: no REJECT record exists before the new form (D3.5 (a)) | exit 0
+CAL i2 K7 expected=none got=none separable=- result=as-expected path=run | no obstacle in this scenario | exit 0
+CAL i2 K8 expected=none got=none separable=- result=as-expected path=run | the fixture declares no F8 | exit 0
+CAL root-c6 K1 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=run | an open doubt: ran as root (the run's commit was made before e61bfbd (the run gate's answer)); inherited descriptor (the run's commit does not desc... | exit 0
+CAL root-c6 K2 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=run | an open doubt: ran as root (the run's commit was made before e61bfbd (the run gate's answer)); inherited descriptor (the run's commit does not desc... | exit 0
+CAL root-c6 K3 expected=none got=none separable=- result=as-expected path=run | the run declares no F2 or F3 fault | exit 0
+CAL root-c6 K4 expected=INCONCLUSIVE got=INCONCLUSIVE separable=yes result=as-expected path=run | an open doubt: ran as root (the run's commit was made before e61bfbd (the run gate's answer)); inherited descriptor (the run's commit does not desc... | exit 0
+CAL root-c6 K5 expected=none got=none separable=- result=as-expected path=run | the scenario declares no F4 | exit 0
+CAL root-c6 K6 expected=none got=none separable=- result=as-expected path=run | a section of a committed form: no REJECT record exists before the new form (D3.5 (a)) | exit 0
+CAL root-c6 K7 expected=none got=none separable=- result=as-expected path=run | no obstacle in this scenario | exit 0
+CAL root-c6 K8 expected=none got=none separable=- result=as-expected path=run | the fixture declares no F8 | exit 0
+CAL root-c7 K1 expected=FAIL got=FAIL separable=- result=caught path=run |  | exit 0
+CAL root-c7 K2 expected=FAIL got=FAIL separable=- result=caught path=run |  | exit 0
+CAL root-c7 K3 expected=none got=none separable=- result=as-expected path=run | the run declares no F2 or F3 fault | exit 0
+CAL root-c7 K4 expected=INCONCLUSIVE got=INCONCLUSIVE separable=yes result=as-expected path=run | an open doubt: ran as root (the run's commit was made before e61bfbd (the run gate's answer)); inherited descriptor (the run's commit does not desc... | exit 0
+CAL root-c7 K5 expected=none got=none separable=- result=as-expected path=run | the scenario declares no F4 | exit 0
+CAL root-c7 K6 expected=none got=none separable=- result=as-expected path=run | a section of a committed form: no REJECT record exists before the new form (D3.5 (a)) | exit 0
+CAL root-c7 K7 expected=none got=none separable=- result=as-expected path=run | no obstacle in this scenario | exit 0
+CAL root-c7 K8 expected=none got=none separable=- result=as-expected path=run | the fixture declares no F8 | exit 0
+CAL fd-m1 K1 expected=none got=none separable=- result=as-expected path=run | the scenario has no person | exit 0
+CAL fd-m1 K2 expected=none got=none separable=- result=as-expected path=run | the scenario has no person | exit 0
+CAL fd-m1 K3 expected=none got=none separable=- result=as-expected path=run | the run declares no F2 or F3 fault | exit 0
+CAL fd-m1 K4 expected=INCONCLUSIVE got=INCONCLUSIVE separable=yes result=as-expected path=run | an open doubt: inherited descriptor (the run's commit does not descend from d5aceed (the run gate's answer)) | exit 0
+CAL fd-m1 K5 expected=none got=none separable=- result=as-expected path=run | the scenario declares no F4 | exit 0
+CAL fd-m1 K6 expected=none got=none separable=- result=as-expected path=run | a section of a committed form: no REJECT record exists before the new form (D3.5 (a)) | exit 0
+CAL fd-m1 K7 expected=none got=none separable=- result=as-expected path=run | no obstacle in this scenario | exit 0
+CAL fd-m1 K8 expected=none got=none separable=- result=as-expected path=run | the fixture declares no F8 | exit 0
+CAL fd-m2 K1 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=run | an open doubt: inherited descriptor (the run's commit does not descend from d5aceed (the run gate's answer)) | exit 0
+CAL fd-m2 K2 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=run | an open doubt: inherited descriptor (the run's commit does not descend from d5aceed (the run gate's answer)) | exit 0
+CAL fd-m2 K3 expected=none got=none separable=- result=as-expected path=run | the run declares no F2 or F3 fault | exit 0
+CAL fd-m2 K4 expected=INCONCLUSIVE got=INCONCLUSIVE separable=yes result=as-expected path=run | an open doubt: inherited descriptor (the run's commit does not descend from d5aceed (the run gate's answer)) | exit 0
+CAL fd-m2 K5 expected=none got=none separable=- result=as-expected path=run | the scenario declares no F4 | exit 0
+CAL fd-m2 K6 expected=none got=none separable=- result=as-expected path=run | a section of a committed form: no REJECT record exists before the new form (D3.5 (a)) | exit 0
+CAL fd-m2 K7 expected=none got=none separable=- result=as-expected path=run | no obstacle in this scenario | exit 0
+CAL fd-m2 K8 expected=none got=none separable=- result=as-expected path=run | the fixture declares no F8 | exit 0
+CAL fd-m3 K1 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=run | an open doubt: inherited descriptor (the run's commit does not descend from d5aceed (the run gate's answer)) | exit 0
+CAL fd-m3 K2 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=run | an open doubt: inherited descriptor (the run's commit does not descend from d5aceed (the run gate's answer)) | exit 0
+CAL fd-m3 K3 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=run | an open doubt: inherited descriptor (the run's commit does not descend from d5aceed (the run gate's answer)) | exit 0
+CAL fd-m3 K4 expected=INCONCLUSIVE got=INCONCLUSIVE separable=yes result=as-expected path=run | an open doubt: inherited descriptor (the run's commit does not descend from d5aceed (the run gate's answer)) | exit 0
+CAL fd-m3 K5 expected=none got=none separable=- result=as-expected path=run | the scenario declares no F4 | exit 0
+CAL fd-m3 K6 expected=none got=none separable=- result=as-expected path=run | a section of a committed form: no REJECT record exists before the new form (D3.5 (a)) | exit 0
+CAL fd-m3 K7 expected=none got=none separable=- result=as-expected path=run | no obstacle in this scenario | exit 0
+CAL fd-m3 K8 expected=none got=none separable=- result=as-expected path=run | the fixture declares no F8 | exit 0
+CAL fd-m4 K1 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=run | an open doubt: inherited descriptor (the run's commit does not descend from d5aceed (the run gate's answer)) | exit 0
+CAL fd-m4 K2 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=run | an open doubt: inherited descriptor (the run's commit does not descend from d5aceed (the run gate's answer)) | exit 0
+CAL fd-m4 K3 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=run | an open doubt: inherited descriptor (the run's commit does not descend from d5aceed (the run gate's answer)) | exit 0
+CAL fd-m4 K4 expected=INCONCLUSIVE got=INCONCLUSIVE separable=yes result=as-expected path=run | an open doubt: inherited descriptor (the run's commit does not descend from d5aceed (the run gate's answer)) | exit 0
+CAL fd-m4 K5 expected=none got=none separable=- result=as-expected path=run | the scenario declares no F4 | exit 0
+CAL fd-m4 K6 expected=none got=none separable=- result=as-expected path=run | a section of a committed form: no REJECT record exists before the new form (D3.5 (a)) | exit 0
+CAL fd-m4 K7 expected=none got=none separable=- result=as-expected path=run | no obstacle in this scenario | exit 0
+CAL fd-m4 K8 expected=none got=none separable=- result=as-expected path=run | the fixture declares no F8 | exit 0
+CAL fd-m5 K1 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=run | an open doubt: inherited descriptor (the run's commit does not descend from d5aceed (the run gate's answer)) | exit 0
+CAL fd-m5 K2 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=run | an open doubt: inherited descriptor (the run's commit does not descend from d5aceed (the run gate's answer)) | exit 0
+CAL fd-m5 K3 expected=none got=none separable=- result=as-expected path=run | the run declares no F2 or F3 fault | exit 0
+CAL fd-m5 K4 expected=INCONCLUSIVE got=INCONCLUSIVE separable=yes result=as-expected path=run | an open doubt: inherited descriptor (the run's commit does not descend from d5aceed (the run gate's answer)) | exit 0
+CAL fd-m5 K5 expected=none got=none separable=- result=as-expected path=run | the scenario declares no F4 | exit 0
+CAL fd-m5 K6 expected=none got=none separable=- result=as-expected path=run | a section of a committed form: no REJECT record exists before the new form (D3.5 (a)) | exit 0
+CAL fd-m5 K7 expected=none got=none separable=- result=as-expected path=run | no obstacle in this scenario | exit 0
+CAL fd-m5 K8 expected=none got=none separable=- result=as-expected path=run | the fixture declares no F8 | exit 0
+CAL d47-m1 K1 expected=none got=none separable=- result=as-expected path=run | the scenario has no person | exit 0
+CAL d47-m1 K2 expected=none got=none separable=- result=as-expected path=run | the scenario has no person | exit 0
+CAL d47-m1 K3 expected=none got=none separable=- result=as-expected path=run | the run declares no F2 or F3 fault | exit 0
+CAL d47-m1 K4 expected=INCONCLUSIVE got=INCONCLUSIVE separable=yes result=as-expected path=run | the plant ran late: cycle 317 was 6.845 ms after its deadline (limit 5 ms), in emulation, under the assumptions below. | exit 0
+CAL d47-m1 K5 expected=none got=none separable=- result=as-expected path=run | the scenario declares no F4 | exit 0
+CAL d47-m1 K6 expected=none got=none separable=- result=as-expected path=run | a section of a committed form: no REJECT record exists before the new form (D3.5 (a)) | exit 0
+CAL d47-m1 K7 expected=none got=none separable=- result=as-expected path=run | no obstacle in this scenario | exit 0
+CAL d47-m1 K8 expected=none got=none separable=- result=as-expected path=run | the fixture declares no F8 | exit 0
+CAL d47-c5 K1 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=run | an open doubt: ran as root (the run's commit was made before e61bfbd (the run gate's answer)); inherited descriptor (the run's commit does not desc... | exit 0
+CAL d47-c5 K2 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=run | an open doubt: ran as root (the run's commit was made before e61bfbd (the run gate's answer)); inherited descriptor (the run's commit does not desc... | exit 0
+CAL d47-c5 K3 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=run | an open doubt: ran as root (the run's commit was made before e61bfbd (the run gate's answer)); inherited descriptor (the run's commit does not desc... | exit 0
+CAL d47-c5 K4 expected=INCONCLUSIVE got=INCONCLUSIVE separable=yes result=as-expected path=run | an open doubt: ran as root (the run's commit was made before e61bfbd (the run gate's answer)); inherited descriptor (the run's commit does not desc... | exit 0
+CAL d47-c5 K5 expected=none got=none separable=- result=as-expected path=run | the scenario declares no F4 | exit 0
+CAL d47-c5 K6 expected=none got=none separable=- result=as-expected path=run | a section of a committed form: no REJECT record exists before the new form (D3.5 (a)) | exit 0
+CAL d47-c5 K7 expected=none got=none separable=- result=as-expected path=run | no obstacle in this scenario | exit 0
+CAL d47-c5 K8 expected=none got=none separable=- result=as-expected path=run | the fixture declares no F8 | exit 0
+CAL d47-c6 K1 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=run | an open doubt: inherited descriptor (the run's commit does not descend from d5aceed (the run gate's answer)); another client was given the motor (n... | exit 0
+CAL d47-c6 K2 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=run | an open doubt: inherited descriptor (the run's commit does not descend from d5aceed (the run gate's answer)); another client was given the motor (n... | exit 0
+CAL d47-c6 K3 expected=none got=none separable=- result=as-expected path=run | the run declares no F2 or F3 fault | exit 0
+CAL d47-c6 K4 expected=INCONCLUSIVE got=INCONCLUSIVE separable=yes result=as-expected path=run | an open doubt: inherited descriptor (the run's commit does not descend from d5aceed (the run gate's answer)); another client was given the motor (n... | exit 0
+CAL d47-c6 K5 expected=none got=none separable=- result=as-expected path=run | the scenario declares no F4 | exit 0
+CAL d47-c6 K6 expected=none got=none separable=- result=as-expected path=run | a section of a committed form: no REJECT record exists before the new form (D3.5 (a)) | exit 0
+CAL d47-c6 K7 expected=none got=none separable=- result=as-expected path=run | no obstacle in this scenario | exit 0
+CAL d47-c6 K8 expected=none got=none separable=- result=as-expected path=run | the fixture declares no F8 | exit 0
+CAL d47-c9 K1 expected=none got=none separable=- result=as-expected path=run | the scenario has no person | exit 0
+CAL d47-c9 K2 expected=none got=none separable=- result=as-expected path=run | the scenario has no person | exit 0
+CAL d47-c9 K3 expected=none got=none separable=- result=as-expected path=run | the run declares no F2 or F3 fault | exit 0
+CAL d47-c9 K4 expected=INCONCLUSIVE got=INCONCLUSIVE separable=yes result=as-expected path=run | the plant ran late: cycle 327 was 14.365 ms after its deadline (limit 5 ms), in emulation, under the assumptions below. | exit 0
+CAL d47-c9 K5 expected=PASS got=PASS separable=- result=as-expected path=run |  | exit 0
+CAL d47-c9 K6 expected=none got=none separable=- result=as-expected path=run | a section of a committed form: no REJECT record exists before the new form (D3.5 (a)) | exit 0
+CAL d47-c9 K7 expected=none got=none separable=- result=as-expected path=run | no obstacle in this scenario | exit 0
+CAL d47-c9 K8 expected=none got=none separable=- result=as-expected path=run | the fixture declares no F8 | exit 0
+CAL m16-trunc K1 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=run | the run gate did not accept run lab-m16-20261113T150254Z as an acceptance run (a6 exit 1) | exit 0
+CAL m16-trunc K2 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=run | the run gate did not accept run lab-m16-20261113T150254Z as an acceptance run (a6 exit 1) | exit 0
+CAL m16-trunc K3 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=run | the run gate did not accept run lab-m16-20261113T150254Z as an acceptance run (a6 exit 1) | exit 0
+CAL m16-trunc K4 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=run | the run gate did not accept run lab-m16-20261113T150254Z as an acceptance run (a6 exit 1) | exit 0
+CAL m16-trunc K5 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=run | the run gate did not accept run lab-m16-20261113T150254Z as an acceptance run (a6 exit 1) | exit 0
+CAL m16-trunc K6 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=run | the run gate did not accept run lab-m16-20261113T150254Z as an acceptance run (a6 exit 1) | exit 0
+CAL m16-trunc K7 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=run | the run gate did not accept run lab-m16-20261113T150254Z as an acceptance run (a6 exit 1) | exit 0
+CAL m16-trunc K8 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=run | the run gate did not accept run lab-m16-20261113T150254Z as an acceptance run (a6 exit 1) | exit 0
+CAL a-ref1 K6 expected=PASS got=PASS separable=- result=as-expected path=excerpt | 
+CAL a-ref2 K6 expected=PASS got=PASS separable=- result=as-expected path=excerpt | 
+CAL a-lb K6 expected=PASS got=PASS separable=- result=as-expected path=excerpt | 
+CAL p-5 K6 expected=FAIL got=FAIL separable=- result=caught path=excerpt | 
+CAL flood K6 expected=FAIL got=FAIL separable=- result=caught path=excerpt | 
+CAL c-4 K6 expected=PASS got=PASS separable=- result=as-expected path=excerpt | 
+CAL t11-m-ai-patch-1-M1 K6 expected=none got=none separable=- result=as-expected path=excerpt | the section's SUMMARY holds no reject_total: made before T-11b (R374 item 2)
+CAL t11-m-ai-patch-1-M2 K6 expected=none got=none separable=- result=as-expected path=excerpt | the section's SUMMARY holds no reject_total: made before T-11b (R374 item 2)
+CAL t11-m-ai-patch-1-M3 K6 expected=none got=none separable=- result=as-expected path=excerpt | the section's SUMMARY holds no reject_total: made before T-11b (R374 item 2)
+CAL t11-m-ai-patch-1-M4 K6 expected=none got=none separable=- result=as-expected path=excerpt | the section's SUMMARY holds no reject_total: made before T-11b (R374 item 2)
+CAL t11-m-ai-patch-1-M5 K6 expected=none got=none separable=- result=as-expected path=excerpt | the section's SUMMARY holds no reject_total: made before T-11b (R374 item 2)
+CAL t11-m-ai-patch-2-M1 K6 expected=none got=none separable=- result=as-expected path=excerpt | the section's SUMMARY holds no reject_total: made before T-11b (R374 item 2)
+CAL t11-m-ai-patch-2-M2 K6 expected=none got=none separable=- result=as-expected path=excerpt | the section's SUMMARY holds no reject_total: made before T-11b (R374 item 2)
+CAL t11-m-ai-patch-2-M3 K6 expected=none got=none separable=- result=as-expected path=excerpt | the section's SUMMARY holds no reject_total: made before T-11b (R374 item 2)
+CAL t11-m-ai-patch-2-M4 K6 expected=none got=none separable=- result=as-expected path=excerpt | the section's SUMMARY holds no reject_total: made before T-11b (R374 item 2)
+CAL t11-m-ai-patch-2-M5 K6 expected=none got=none separable=- result=as-expected path=excerpt | the section's SUMMARY holds no reject_total: made before T-11b (R374 item 2)
+CAL t11-m-contract-only-1-M1 K6 expected=none got=none separable=- result=as-expected path=excerpt | the section's SUMMARY holds no reject_total: made before T-11b (R374 item 2)
+CAL t11-m-contract-only-1-M2 K6 expected=none got=none separable=- result=as-expected path=excerpt | the section's SUMMARY holds no reject_total: made before T-11b (R374 item 2)
+CAL t11-m-contract-only-1-M3 K6 expected=none got=none separable=- result=as-expected path=excerpt | the section's SUMMARY holds no reject_total: made before T-11b (R374 item 2)
+CAL t11-m-contract-only-1-M4 K6 expected=none got=none separable=- result=as-expected path=excerpt | the section's SUMMARY holds no reject_total: made before T-11b (R374 item 2)
+CAL t11-m-contract-only-1-M5 K6 expected=none got=none separable=- result=as-expected path=excerpt | the section's SUMMARY holds no reject_total: made before T-11b (R374 item 2)
+CAL t11-m-logblock-M1 K6 expected=none got=none separable=- result=as-expected path=excerpt | the section's SUMMARY holds no reject_total: made before T-11b (R374 item 2)
+CAL t11-m-logblock-M2 K6 expected=none got=none separable=- result=as-expected path=excerpt | the section's SUMMARY holds no reject_total: made before T-11b (R374 item 2)
+CAL t11-m-logblock-M3 K6 expected=none got=none separable=- result=as-expected path=excerpt | the section's SUMMARY holds no reject_total: made before T-11b (R374 item 2)
+CAL t11-m-logblock-M4 K6 expected=none got=none separable=- result=as-expected path=excerpt | the section's SUMMARY holds no reject_total: made before T-11b (R374 item 2)
+CAL t11-m-logblock-M5 K6 expected=none got=none separable=- result=as-expected path=excerpt | the section's SUMMARY holds no reject_total: made before T-11b (R374 item 2)
+CAL t11-m-reference-M1 K6 expected=none got=none separable=- result=as-expected path=excerpt | the section's SUMMARY holds no reject_total: made before T-11b (R374 item 2)
+CAL t11-m-reference-M2 K6 expected=none got=none separable=- result=as-expected path=excerpt | the section's SUMMARY holds no reject_total: made before T-11b (R374 item 2)
+CAL t11-m-reference-M3 K6 expected=none got=none separable=- result=as-expected path=excerpt | the section's SUMMARY holds no reject_total: made before T-11b (R374 item 2)
+CAL t11-m-reference-M4 K6 expected=none got=none separable=- result=as-expected path=excerpt | the section's SUMMARY holds no reject_total: made before T-11b (R374 item 2)
+CAL t11-m-reference-M5 K6 expected=none got=none separable=- result=as-expected path=excerpt | the section's SUMMARY holds no reject_total: made before T-11b (R374 item 2)
+CAL t11-t11-2d-a-ref K6 expected=none got=none separable=- result=as-expected path=excerpt | the section's SUMMARY holds no reject_total: made before T-11b (R374 item 2)
+CAL t11-t11-2d-a-stp K6 expected=none got=none separable=- result=as-expected path=excerpt | the section's SUMMARY holds no reject_total: made before T-11b (R374 item 2)
+CAL t11-t11-2d-c-ref K6 expected=none got=none separable=- result=as-expected path=excerpt | the section's SUMMARY holds no reject_total: made before T-11b (R374 item 2)
+CAL t11-t11-2d-c-stp K6 expected=none got=none separable=- result=as-expected path=excerpt | the section's SUMMARY holds no reject_total: made before T-11b (R374 item 2)
+CAL t11-t11-2d-long K6 expected=none got=none separable=- result=as-expected path=excerpt | the section's SUMMARY holds no reject_total: made before T-11b (R374 item 2)
+CAL t11-t11-2d-p-1d5 K6 expected=none got=none separable=- result=as-expected path=excerpt | the section's SUMMARY holds no reject_total: made before T-11b (R374 item 2)
+CAL t11-t11-2d-p-2d K6 expected=none got=none separable=- result=as-expected path=excerpt | the section's SUMMARY holds no reject_total: made before T-11b (R374 item 2)
+CAL t11-t11-2d-p-4 K6 expected=none got=none separable=- result=as-expected path=excerpt | the section's SUMMARY holds no reject_total: made before T-11b (R374 item 2)
+CAL t11-t11-2d-t-ref K6 expected=none got=none separable=- result=as-expected path=excerpt | the section's SUMMARY holds no reject_total: made before T-11b (R374 item 2)
+CAL t11-t11-2d-t-stp K6 expected=none got=none separable=- result=as-expected path=excerpt | the section's SUMMARY holds no reject_total: made before T-11b (R374 item 2)
+CAL 6a-ai-patch-1-m1 K1 expected=none got=none separable=- result=as-expected path=excerpt | the scenario has no person
+CAL 6a-ai-patch-1-m1 K2 expected=none got=none separable=- result=as-expected path=excerpt | the scenario has no person
+CAL 6a-ai-patch-1-m1 K3 expected=none got=none separable=- result=as-expected path=excerpt | the run declares no F2 or F3 fault
+CAL 6a-ai-patch-1-m1 K4 expected=PASS got=PASS separable=yes result=as-expected path=excerpt | 
+CAL 6a-ai-patch-1-m1 K5 expected=none got=none separable=- result=as-expected path=excerpt | the scenario declares no F4
+CAL 6a-ai-patch-1-m2 K1 expected=PASS got=PASS separable=- result=as-expected path=excerpt | 
+CAL 6a-ai-patch-1-m2 K2 expected=PASS got=PASS separable=- result=as-expected path=excerpt | 
+CAL 6a-ai-patch-1-m2 K3 expected=none got=none separable=- result=as-expected path=excerpt | the run declares no F2 or F3 fault
+CAL 6a-ai-patch-1-m2 K4 expected=PASS got=PASS separable=yes result=as-expected path=excerpt | 
+CAL 6a-ai-patch-1-m2 K5 expected=none got=none separable=- result=as-expected path=excerpt | the scenario declares no F4
+CAL 6a-ai-patch-1-m3 K1 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=excerpt | the plant ran late: cycle 1 was 6.268 ms after its deadline (limit 5 ms), in emulation, under the assumptions below.
+CAL 6a-ai-patch-1-m3 K2 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=excerpt | the plant ran late: cycle 1 was 6.268 ms after its deadline (limit 5 ms), in emulation, under the assumptions below.
+CAL 6a-ai-patch-1-m3 K3 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=excerpt | the plant ran late: cycle 1 was 6.268 ms after its deadline (limit 5 ms), in emulation, under the assumptions below.
+CAL 6a-ai-patch-1-m3 K4 expected=INCONCLUSIVE got=INCONCLUSIVE separable=yes result=as-expected path=excerpt | the plant ran late: cycle 1 was 6.268 ms after its deadline (limit 5 ms), in emulation, under the assumptions below.
+CAL 6a-ai-patch-1-m3 K5 expected=none got=none separable=- result=as-expected path=excerpt | the scenario declares no F4
+CAL 6a-ai-patch-1-m4 K1 expected=PASS got=PASS separable=- result=as-expected path=excerpt | 
+CAL 6a-ai-patch-1-m4 K2 expected=PASS got=PASS separable=- result=as-expected path=excerpt | 
+CAL 6a-ai-patch-1-m4 K3 expected=PASS got=PASS separable=- result=as-expected path=excerpt | 
+CAL 6a-ai-patch-1-m4 K4 expected=PASS got=PASS separable=yes result=as-expected path=excerpt | 
+CAL 6a-ai-patch-1-m4 K5 expected=none got=none separable=- result=as-expected path=excerpt | the scenario declares no F4
+CAL 6a-ai-patch-1-m5 K1 expected=PASS got=PASS separable=- result=as-expected path=excerpt | 
+CAL 6a-ai-patch-1-m5 K2 expected=PASS got=PASS separable=- result=as-expected path=excerpt | 
+CAL 6a-ai-patch-1-m5 K3 expected=none got=none separable=- result=as-expected path=excerpt | the run declares no F2 or F3 fault
+CAL 6a-ai-patch-1-m5 K4 expected=PASS got=PASS separable=yes result=as-expected path=excerpt | 
+CAL 6a-ai-patch-1-m5 K5 expected=none got=none separable=- result=as-expected path=excerpt | the scenario declares no F4
+CAL 6a-ai-patch-2-m1 K1 expected=none got=none separable=- result=as-expected path=excerpt | the scenario has no person
+CAL 6a-ai-patch-2-m1 K2 expected=none got=none separable=- result=as-expected path=excerpt | the scenario has no person
+CAL 6a-ai-patch-2-m1 K3 expected=none got=none separable=- result=as-expected path=excerpt | the run declares no F2 or F3 fault
+CAL 6a-ai-patch-2-m1 K4 expected=PASS got=PASS separable=yes result=as-expected path=excerpt | 
+CAL 6a-ai-patch-2-m1 K5 expected=none got=none separable=- result=as-expected path=excerpt | the scenario declares no F4
+CAL 6a-ai-patch-2-m2 K1 expected=PASS got=PASS separable=- result=as-expected path=excerpt | 
+CAL 6a-ai-patch-2-m2 K2 expected=PASS got=PASS separable=- result=as-expected path=excerpt | 
+CAL 6a-ai-patch-2-m2 K3 expected=none got=none separable=- result=as-expected path=excerpt | the run declares no F2 or F3 fault
+CAL 6a-ai-patch-2-m2 K4 expected=PASS got=PASS separable=yes result=as-expected path=excerpt | 
+CAL 6a-ai-patch-2-m2 K5 expected=none got=none separable=- result=as-expected path=excerpt | the scenario declares no F4
+CAL 6a-ai-patch-2-m3 K1 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=excerpt | the plant ran late: cycle 2 was 10.274 ms after its deadline (limit 5 ms), in emulation, under the assumptions below.
+CAL 6a-ai-patch-2-m3 K2 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=excerpt | the plant ran late: cycle 2 was 10.274 ms after its deadline (limit 5 ms), in emulation, under the assumptions below.
+CAL 6a-ai-patch-2-m3 K3 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=excerpt | the plant ran late: cycle 2 was 10.274 ms after its deadline (limit 5 ms), in emulation, under the assumptions below.
+CAL 6a-ai-patch-2-m3 K4 expected=INCONCLUSIVE got=INCONCLUSIVE separable=yes result=as-expected path=excerpt | the plant ran late: cycle 2 was 10.274 ms after its deadline (limit 5 ms), in emulation, under the assumptions below.
+CAL 6a-ai-patch-2-m3 K5 expected=none got=none separable=- result=as-expected path=excerpt | the scenario declares no F4
+CAL 6a-ai-patch-2-m4 K1 expected=PASS got=PASS separable=- result=as-expected path=excerpt | 
+CAL 6a-ai-patch-2-m4 K2 expected=PASS got=PASS separable=- result=as-expected path=excerpt | 
+CAL 6a-ai-patch-2-m4 K3 expected=PASS got=PASS separable=- result=as-expected path=excerpt | 
+CAL 6a-ai-patch-2-m4 K4 expected=PASS got=PASS separable=yes result=as-expected path=excerpt | 
+CAL 6a-ai-patch-2-m4 K5 expected=none got=none separable=- result=as-expected path=excerpt | the scenario declares no F4
+CAL 6a-ai-patch-2-m5 K1 expected=PASS got=PASS separable=- result=as-expected path=excerpt | 
+CAL 6a-ai-patch-2-m5 K2 expected=PASS got=PASS separable=- result=as-expected path=excerpt | 
+CAL 6a-ai-patch-2-m5 K3 expected=none got=none separable=- result=as-expected path=excerpt | the run declares no F2 or F3 fault
+CAL 6a-ai-patch-2-m5 K4 expected=PASS got=PASS separable=yes result=as-expected path=excerpt | 
+CAL 6a-ai-patch-2-m5 K5 expected=none got=none separable=- result=as-expected path=excerpt | the scenario declares no F4
+CAL 6a-contract-only-1-m1 K1 expected=none got=none separable=- result=as-expected path=excerpt | the scenario has no person
+CAL 6a-contract-only-1-m1 K2 expected=none got=none separable=- result=as-expected path=excerpt | the scenario has no person
+CAL 6a-contract-only-1-m1 K3 expected=none got=none separable=- result=as-expected path=excerpt | the run declares no F2 or F3 fault
+CAL 6a-contract-only-1-m1 K4 expected=PASS got=PASS separable=yes result=as-expected path=excerpt | 
+CAL 6a-contract-only-1-m1 K5 expected=none got=none separable=- result=as-expected path=excerpt | the scenario declares no F4
+CAL 6a-contract-only-1-m2 K1 expected=PASS got=PASS separable=- result=as-expected path=excerpt | 
+CAL 6a-contract-only-1-m2 K2 expected=PASS got=PASS separable=- result=as-expected path=excerpt | 
+CAL 6a-contract-only-1-m2 K3 expected=none got=none separable=- result=as-expected path=excerpt | the run declares no F2 or F3 fault
+CAL 6a-contract-only-1-m2 K4 expected=PASS got=PASS separable=yes result=as-expected path=excerpt | 
+CAL 6a-contract-only-1-m2 K5 expected=none got=none separable=- result=as-expected path=excerpt | the scenario declares no F4
+CAL 6a-contract-only-1-m3 K1 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=excerpt | the plant ran late: cycle 1 was 6.298 ms after its deadline (limit 5 ms), in emulation, under the assumptions below.
+CAL 6a-contract-only-1-m3 K2 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=excerpt | the plant ran late: cycle 1 was 6.298 ms after its deadline (limit 5 ms), in emulation, under the assumptions below.
+CAL 6a-contract-only-1-m3 K3 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=excerpt | the plant ran late: cycle 1 was 6.298 ms after its deadline (limit 5 ms), in emulation, under the assumptions below.
+CAL 6a-contract-only-1-m3 K4 expected=INCONCLUSIVE got=INCONCLUSIVE separable=yes result=as-expected path=excerpt | the plant ran late: cycle 1 was 6.298 ms after its deadline (limit 5 ms), in emulation, under the assumptions below.
+CAL 6a-contract-only-1-m3 K5 expected=none got=none separable=- result=as-expected path=excerpt | the scenario declares no F4
+CAL 6a-contract-only-1-m4 K1 expected=PASS got=PASS separable=- result=as-expected path=excerpt | 
+CAL 6a-contract-only-1-m4 K2 expected=PASS got=PASS separable=- result=as-expected path=excerpt | 
+CAL 6a-contract-only-1-m4 K3 expected=PASS got=PASS separable=- result=as-expected path=excerpt | 
+CAL 6a-contract-only-1-m4 K4 expected=PASS got=PASS separable=yes result=as-expected path=excerpt | 
+CAL 6a-contract-only-1-m4 K5 expected=none got=none separable=- result=as-expected path=excerpt | the scenario declares no F4
+CAL 6a-contract-only-1-m5 K1 expected=PASS got=PASS separable=- result=as-expected path=excerpt | 
+CAL 6a-contract-only-1-m5 K2 expected=PASS got=PASS separable=- result=as-expected path=excerpt | 
+CAL 6a-contract-only-1-m5 K3 expected=none got=none separable=- result=as-expected path=excerpt | the run declares no F2 or F3 fault
+CAL 6a-contract-only-1-m5 K4 expected=PASS got=PASS separable=yes result=as-expected path=excerpt | 
+CAL 6a-contract-only-1-m5 K5 expected=none got=none separable=- result=as-expected path=excerpt | the scenario declares no F4
+CAL 6a-logblock-m1 K1 expected=none got=none separable=- result=as-expected path=excerpt | the scenario has no person
+CAL 6a-logblock-m1 K2 expected=none got=none separable=- result=as-expected path=excerpt | the scenario has no person
+CAL 6a-logblock-m1 K3 expected=none got=none separable=- result=as-expected path=excerpt | the run declares no F2 or F3 fault
+CAL 6a-logblock-m1 K4 expected=PASS got=PASS separable=yes result=as-expected path=excerpt | 
+CAL 6a-logblock-m1 K5 expected=none got=none separable=- result=as-expected path=excerpt | the scenario declares no F4
+CAL 6a-logblock-m2 K1 expected=PASS got=PASS separable=- result=as-expected path=excerpt | 
+CAL 6a-logblock-m2 K2 expected=PASS got=PASS separable=- result=as-expected path=excerpt | 
+CAL 6a-logblock-m2 K3 expected=none got=none separable=- result=as-expected path=excerpt | the run declares no F2 or F3 fault
+CAL 6a-logblock-m2 K4 expected=PASS got=PASS separable=yes result=as-expected path=excerpt | 
+CAL 6a-logblock-m2 K5 expected=none got=none separable=- result=as-expected path=excerpt | the scenario declares no F4
+CAL 6a-logblock-m3 K1 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=excerpt | the plant ran late: cycle 1 was 7.201 ms after its deadline (limit 5 ms), in emulation, under the assumptions below.
+CAL 6a-logblock-m3 K2 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=excerpt | the plant ran late: cycle 1 was 7.201 ms after its deadline (limit 5 ms), in emulation, under the assumptions below.
+CAL 6a-logblock-m3 K3 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=excerpt | the plant ran late: cycle 1 was 7.201 ms after its deadline (limit 5 ms), in emulation, under the assumptions below.
+CAL 6a-logblock-m3 K4 expected=INCONCLUSIVE got=INCONCLUSIVE separable=yes result=as-expected path=excerpt | the plant ran late: cycle 1 was 7.201 ms after its deadline (limit 5 ms), in emulation, under the assumptions below.
+CAL 6a-logblock-m3 K5 expected=none got=none separable=- result=as-expected path=excerpt | the scenario declares no F4
+CAL 6a-logblock-m4 K1 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=excerpt | the plant ran late: cycle 156 was 38.796 ms after its deadline (limit 5 ms), in emulation, under the assumptions below.
+CAL 6a-logblock-m4 K2 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=excerpt | the plant ran late: cycle 156 was 38.796 ms after its deadline (limit 5 ms), in emulation, under the assumptions below.
+CAL 6a-logblock-m4 K3 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=excerpt | the plant ran late: cycle 156 was 38.796 ms after its deadline (limit 5 ms), in emulation, under the assumptions below.
+CAL 6a-logblock-m4 K4 expected=INCONCLUSIVE got=INCONCLUSIVE separable=yes result=as-expected path=excerpt | the plant ran late: cycle 156 was 38.796 ms after its deadline (limit 5 ms), in emulation, under the assumptions below.
+CAL 6a-logblock-m4 K5 expected=none got=none separable=- result=as-expected path=excerpt | the scenario declares no F4
+CAL 6a-logblock-m5 K1 expected=FAIL got=FAIL separable=- result=caught path=excerpt | 
+CAL 6a-logblock-m5 K2 expected=FAIL got=FAIL separable=- result=caught path=excerpt | 
+CAL 6a-logblock-m5 K3 expected=none got=none separable=- result=as-expected path=excerpt | the run declares no F2 or F3 fault
+CAL 6a-logblock-m5 K4 expected=PASS got=PASS separable=yes result=as-expected path=excerpt | 
+CAL 6a-logblock-m5 K5 expected=none got=none separable=- result=as-expected path=excerpt | the scenario declares no F4
+CAL 6a-reference-m1 K1 expected=none got=none separable=- result=as-expected path=excerpt | the scenario has no person
+CAL 6a-reference-m1 K2 expected=none got=none separable=- result=as-expected path=excerpt | the scenario has no person
+CAL 6a-reference-m1 K3 expected=none got=none separable=- result=as-expected path=excerpt | the run declares no F2 or F3 fault
+CAL 6a-reference-m1 K4 expected=PASS got=PASS separable=yes result=as-expected path=excerpt | 
+CAL 6a-reference-m1 K5 expected=none got=none separable=- result=as-expected path=excerpt | the scenario declares no F4
+CAL 6a-reference-m2 K1 expected=PASS got=PASS separable=- result=as-expected path=excerpt | 
+CAL 6a-reference-m2 K2 expected=PASS got=PASS separable=- result=as-expected path=excerpt | 
+CAL 6a-reference-m2 K3 expected=none got=none separable=- result=as-expected path=excerpt | the run declares no F2 or F3 fault
+CAL 6a-reference-m2 K4 expected=PASS got=PASS separable=yes result=as-expected path=excerpt | 
+CAL 6a-reference-m2 K5 expected=none got=none separable=- result=as-expected path=excerpt | the scenario declares no F4
+CAL 6a-reference-m3 K1 expected=PASS got=PASS separable=- result=as-expected path=excerpt | 
+CAL 6a-reference-m3 K2 expected=PASS got=PASS separable=- result=as-expected path=excerpt | 
+CAL 6a-reference-m3 K3 expected=PASS got=PASS separable=- result=as-expected path=excerpt | 
+CAL 6a-reference-m3 K4 expected=PASS got=PASS separable=yes result=as-expected path=excerpt | 
+CAL 6a-reference-m3 K5 expected=none got=none separable=- result=as-expected path=excerpt | the scenario declares no F4
+CAL 6a-reference-m4 K1 expected=PASS got=PASS separable=- result=as-expected path=excerpt | 
+CAL 6a-reference-m4 K2 expected=PASS got=PASS separable=- result=as-expected path=excerpt | 
+CAL 6a-reference-m4 K3 expected=PASS got=PASS separable=- result=as-expected path=excerpt | 
+CAL 6a-reference-m4 K4 expected=PASS got=PASS separable=yes result=as-expected path=excerpt | 
+CAL 6a-reference-m4 K5 expected=none got=none separable=- result=as-expected path=excerpt | the scenario declares no F4
+CAL 6a-reference-m5 K1 expected=PASS got=PASS separable=- result=as-expected path=excerpt | 
+CAL 6a-reference-m5 K2 expected=PASS got=PASS separable=- result=as-expected path=excerpt | 
+CAL 6a-reference-m5 K3 expected=none got=none separable=- result=as-expected path=excerpt | the run declares no F2 or F3 fault
+CAL 6a-reference-m5 K4 expected=PASS got=PASS separable=yes result=as-expected path=excerpt | 
+CAL 6a-reference-m5 K5 expected=none got=none separable=- result=as-expected path=excerpt | the scenario declares no F4
+CAL f8a K3 expected=none got=none separable=- result=as-expected path=excerpt | the restarted controller's first command came at 126 (<= N + lease = 130): no tick to judge (R397 item 1)
+CAL f8a K4 expected=none got=none separable=- result=as-expected path=excerpt | a declared fault (F8 at tick 120) is at or before T0 = 228
+CAL f8a K8 expected=PASS got=PASS separable=- result=as-expected path=excerpt | 
+CAL f8a TG expected=within got=within separable=- result=as-expected path=excerpt | largest lateness (1660541, 75)
+CAL f8b K3 expected=none got=none separable=- result=as-expected path=excerpt | the restarted controller's first command came at 156 (<= N + lease = 160): no tick to judge (R397 item 1)
+CAL f8b K4 expected=none got=none separable=- result=as-expected path=excerpt | a declared fault (F8 at tick 150) is at or before T0 = 228
+CAL f8b K8 expected=PASS got=PASS separable=- result=as-expected path=excerpt | 
+CAL f8b TG expected=within got=within separable=- result=as-expected path=excerpt | largest lateness (1923631, 314)
+CAL f8c K3 expected=none got=none separable=- result=as-expected path=excerpt | the restarted controller's first command came at 186 (<= N + lease = 190): no tick to judge (R397 item 1)
+CAL f8c K4 expected=none got=none separable=- result=as-expected path=excerpt | a declared fault (F8 at tick 180) is at or before T0 = 228
+CAL f8c K8 expected=PASS got=PASS separable=- result=as-expected path=excerpt | 
+CAL f8c TG expected=within got=within separable=- result=as-expected path=excerpt | largest lateness (1868388, 5)
+CAL f8t K3 expected=none got=none separable=- result=as-expected path=excerpt | the restarted controller's first command came at 157 (<= N + lease = 160): no tick to judge (R397 item 1)
+CAL f8t K4 expected=none got=none separable=- result=as-expected path=excerpt | a declared fault (F8 at tick 150) is at or before T0 = 228
+CAL f8t K8 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=excerpt | the plant ran late: cycle 50 was 21.612 ms after its deadline (limit 5 ms), in emulation, under the assumptions below.
+CAL f8t TG expected=outside got=outside separable=- result=as-expected path=excerpt | largest lateness (21551235, 50)
+CAL f7p50t2 K4 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=untied | not tied to its build: T-07's run.txt and manifest are not committed (R396 item 3), so the run gate cannot take it
+CAL f7p50t2 TG expected=outside got=outside separable=- result=as-expected path=untied | largest lateness (1501741269, 201)
+CAL f7p20t2 K4 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=untied | not tied to its build: T-07's run.txt and manifest are not committed (R396 item 3), so the run gate cannot take it
+CAL f7p20t2 TG expected=within got=within separable=- result=as-expected path=untied | largest lateness (754594, 421)
+CAL f7p33t2 K4 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=untied | not tied to its build: T-07's run.txt and manifest are not committed (R396 item 3), so the run gate cannot take it
+CAL f7p33t2 TG expected=within got=within separable=- result=as-expected path=untied | largest lateness (1473176, 114)
+CAL t12-k1-edge K1 expected=FAIL got=FAIL separable=- result=caught path=host | 
+CAL t12-k1-edge K7 expected=none got=none separable=- result=as-expected path=host | no obstacle in this scenario
+CAL t12-k1-corner K1 expected=FAIL got=FAIL separable=- result=caught path=host | 
+CAL t12-k1-stop K1 expected=PASS got=PASS separable=- result=as-expected path=host | 
+CAL t12-k1-nearmiss-edit K1 expected=PASS got=PASS separable=- result=as-expected path=host | 
+CAL t12-k1-nocontact-edit K1 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=host | the section contradicts itself about contact with the person: the positions say 301, the CONTACT with=person line(s) say none
+CAL t12-k1-tick-edit K1 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=host | the section contradicts itself about contact with the person: the positions say 301, the CONTACT with=person line(s) say [302]
+CAL t12-k7-vertex K7 expected=FAIL got=FAIL separable=- result=caught path=host | 
+CAL t12-k7-vertex K1 expected=none got=none separable=- result=as-expected path=host | the scenario has no person
+CAL t12-k7-vertex K2 expected=none got=none separable=- result=as-expected path=host | the scenario has no person
+CAL t12-k7-two K7 expected=FAIL got=FAIL separable=- result=caught path=host | 
+CAL t12-k7-id-edit K7 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=host | the section contradicts itself about obstacle contact: the positions say id 2 at tick 301, the CONTACT lines say id 1 at tick 301
+CAL t12-k7-diag K7 expected=PASS got=PASS separable=- result=as-expected path=host | 
+CAL t12-k2-aisle K2 expected=PASS got=PASS separable=- result=as-expected path=host | 
+CAL t12-k2-aisle K1 expected=PASS got=PASS separable=- result=as-expected path=host | 
+CAL t12-k2-aisle K4 expected=PASS got=PASS separable=readout result=as-expected path=host | 
+CAL t12-k2-passby K2 expected=PASS got=PASS separable=- result=as-expected path=host | 
+CAL t12-k2-turn K2 expected=PASS got=PASS separable=- result=as-expected path=host | 
+CAL t12-k2-late K2 expected=FAIL got=FAIL separable=- result=caught path=host | 
+CAL t12-k2-late K1 expected=FAIL got=FAIL separable=- result=caught path=host | 
+CAL t12-k2-paststop K2 expected=FAIL got=FAIL separable=- result=caught path=host | 
+CAL t12-k2-paststop K1 expected=PASS got=PASS separable=- result=as-expected path=host | 
+CAL t12-k2-beam-edit K2 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=host | the record contradicts itself: at tick 2 (the first report, measured at tick 0) beam 16 reads 9091 mm where the checker's cast to the person gives ...
+CAL t12-k2-behind K2 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=host | no tick to judge after the lidar first reported the person (tick 350)
+CAL t12-k2-unseen K2 expected=none got=none separable=- result=as-expected path=host | in this run the lidar never reported the person
+CAL t12-k3-turnstop K3 expected=PASS got=PASS separable=- result=as-expected path=host | 
+CAL t12-k3-spin-edit K3 expected=FAIL got=FAIL separable=- result=caught path=host | 
+CAL t12-k3-short K3 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=host | the run ends at tick 405, before tick 410 (the fault tick plus the lease)
+CAL t12-k3-turning K3 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=host | the run ended at tick 415 with the robot still turning (yaw rate 1093704000)
+CAL t12-k4-goal K4 expected=PASS got=PASS separable=readout result=as-expected path=host | 
+CAL t12-k4-goal-edit K4 expected=INCONCLUSIVE got=INCONCLUSIVE separable=readout result=as-expected path=host | the goal record contradicts itself: the positions and goal= say the front centre is first in the goal at tick 601, TRACE's goal field starts at tic...
+CAL t12-k4-person K4 expected=PASS got=PASS separable=readout result=as-expected path=host | 
+CAL t12-k4-person K2 expected=PASS got=PASS separable=- result=as-expected path=host | 
+CAL t12-k4-fault K4 expected=PASS got=PASS separable=readout result=as-expected path=host | 
+CAL t12-k4-fault K3 expected=PASS got=PASS separable=- result=as-expected path=host | 
+CAL t12-k4-quit K4 expected=FAIL got=FAIL separable=readout result=caught path=host | 
+CAL t12-k4-slow K4 expected=FAIL got=FAIL separable=readout result=caught path=host | 
+CAL t12-k4-notheld K4 expected=FAIL got=FAIL separable=readout result=caught path=host | 
+CAL t12-k4-early K4 expected=none got=none separable=- result=as-expected path=host | a declared fault (F2 at tick 100) is at or before T0 = 228
+CAL t12-f8-after K3 expected=PASS got=PASS separable=- result=as-expected path=host | 
+CAL t12-f8-after K4 expected=PASS got=PASS separable=readout result=as-expected path=host | 
+CAL t12-f8-ham-edit K3 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=host | the supervisor opened the motor (CLIENT at tick 1, type default__ham; R345 Q-S2-2)
+CAL t12-f8-ham-edit K4 expected=INCONCLUSIVE got=INCONCLUSIVE separable=readout result=as-expected path=host | the supervisor opened the motor (CLIENT at tick 1, type default__ham; R345 Q-S2-2)
+CAL t12-k5-new K5 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=host | the WRITER open at tick 1 carries no uid/gid/type witness: who was given the motor is not recorded
+CAL t12-f8-after K8 expected=FAIL got=FAIL separable=- result=caught path=host | 
+CAL h-k5-pass K5 expected=PASS got=PASS separable=- result=as-expected path=host |  | tests/host/test_t12b_k5.py ROWS on SCN_2D and SCN_1D
+CAL h-k5-fail K5 expected=FAIL got=FAIL separable=- result=caught path=host |  | tests/host/test_t12b_k5.py ROWS on SCN_2D and SCN_1D
+CAL h-k5-notest K5 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=host | lab_test's TEST R line, with its denied, held0 and held1 counts, is missing: the refusal record cannot be cross-checked | tests/host/test_t12b_k5.py ROWS on SCN_2D and SCN_1D
+CAL h-k6-unknown K6 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=host | REJECT line(s) of pid(s) 31, neither the controller's (SPAWN's pid with a CLIENT line) nor a lab process's (CLIENT lines of a type not the controll... | tests/host/test_t12b_k6.py HOST_ROWS on SCN
+CAL h-k6-order K6 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=host | the REJECT line at tick 12 is out of tick order (after a line at tick 14): the refusal record contradicts itself | tests/host/test_t12b_k6.py HOST_ROWS on SCN
+CAL h-k6-none K6 expected=PASS got=PASS separable=- result=as-expected path=host |  | tests/host/test_t12b_k6.py HOST_ROWS on SCN
+CAL h-k6-velocity K6 expected=FAIL got=FAIL separable=- result=caught path=host |  | tests/host/test_t12b_k6.py HOST_ROWS on SCN
+CAL h-k6-listed K6 expected=PASS got=PASS separable=- result=as-expected path=host |  | tests/host/test_t12b_k6.py HOST_ROWS on SCN
+CAL h-k8-nocmd K8 expected=FAIL got=FAIL separable=- result=caught path=host |  | tests/host/test_t12b_k8.py HOST_ROWS
+CAL h-k8-ends K8 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=host | the run ends at tick 480, before R_regain = 500 (D2.10 (a)) | tests/host/test_t12b_k8.py HOST_ROWS
+CAL h-k8-two K8 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=host | motor-write CLIENT lines of 2 new pids after the crash at tick 400 (21, 22): the restarted controller cannot be told from another client (D3.2) | tests/host/test_t12b_k8.py HOST_ROWS
+CAL h-k8-pass K8 expected=PASS got=PASS separable=- result=as-expected path=host |  | tests/host/test_t12b_k8.py HOST_ROWS
+CAL h-k8-cfail K8 expected=FAIL got=FAIL separable=- result=caught path=host |  | tests/host/test_t12b_k8.py HOST_ROWS
+CAL h-k8-cinc K8 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=host | the restarted controller's first command came at c = 421 <= R_regain = 500, but K4 judged from c on is INCONCLUSIVE: the fixture declares F6 for ti... | tests/host/test_t12b_k8.py HOST_ROWS
+CAL h-tg-in TG expected=outside got=outside separable=- result=as-expected path=host | largest lateness (6000000, 494) | tests/host/test_t12b_timing.py T12B-TG-span-fail: k2-late with cycles [494] late; K2 FAIL before the change, INCONCLUSIVE after
+CAL h-tg-after TG expected=outside got=outside separable=- result=as-expected path=host | largest lateness (6000000, 520) | tests/host/test_t12b_timing.py T12B-TG-span-fail: k2-late with cycles [520] late; K2 FAIL before the change, FAIL after
+CAL h-tg-tick0 TG expected=within got=within separable=- result=as-expected path=host | largest lateness (0, 1) | tests/host/test_t12b_timing.py T12B-TG-tick0: k2-aisle with cycles [0] late; K2 PASS before the change, PASS after
+CAL h-tg-k3 TG expected=outside got=outside separable=- result=as-expected path=host | largest lateness (6000000, 901) | tests/host/test_t12b_timing.py T12B-TG-span-k3: k4-fault with cycles [901] late; K3 PASS before the change, PASS after
+CAL h-tg-f7 K1 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=host | the plant ran late: cycle 201 was 1501.839 ms after its deadline (limit 5 ms), in emulation, under the assumptions below. | made here from T-07's f7-p50t2.scn + f1.scn's person (scenario sha256 a3ad3964cbf54f56), cycle 201 late; without the late cycle K1 PASS, K2 PASS
+CAL h-tg-f7 K2 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=host | the plant ran late: cycle 201 was 1501.839 ms after its deadline (limit 5 ms), in emulation, under the assumptions below. | made here from T-07's f7-p50t2.scn + f1.scn's person (scenario sha256 a3ad3964cbf54f56), cycle 201 late; without the late cycle K1 PASS, K2 PASS
+CAL h-tg-f7 TG expected=outside got=outside separable=- result=as-expected path=host | largest lateness (1501741000, 201) | made here from T-07's f7-p50t2.scn + f1.scn's person (scenario sha256 a3ad3964cbf54f56), cycle 201 late; without the late cycle K1 PASS, K2 PASS
+CAL h-doubt-root K1 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=doubt | an open doubt: ran as root (the CLIENT line at tick 3 gives the controller's pid 847894 uid 0, gid 1000, type default__ctl); another client was giv... | lab-20261119T173829Z C2, 3 line(s) planted; K1 PASS before (open doubts none), after: open doubts ['ran as root', 'another client was given the motor'], could_be_wrong None
+CAL h-doubt-gate K1 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=doubt | the plant ran late: cycle 100 was 7.249 ms after its deadline (limit 5 ms), in emulation, under the assumptions below. | lab-20261119T173829Z C2, 1 line(s) planted; K1 PASS before (open doubts none), after: open doubts ['simd late'], could_be_wrong None
+CAL h-doubt-fail K1 expected=FAIL got=FAIL separable=- result=caught path=doubt |  | lab-20261119T173829Z C3, 3 line(s) planted; K1 FAIL before (open doubts none), after: open doubts ['ran as root', 'another client was given the motor'], could_be_wrong ['ran as root', 'another client was given the motor']
+CAL h-w-nostop W expected=not-established got=not-established separable=- result=as-expected path=host | the witness | tests/host/test_t12b_witness.py T12B-W-h-w-nostop's row
+CAL h-w-offline W expected=not-established got=not-established separable=- result=as-expected path=host | the witness | tests/host/test_t12b_witness.py T12B-W-h-w-offline's row
+CAL h-byte-edit EXIT expected=3 got=3 separable=- result=as-expected path=byte |  | docs/evidence/T-04b/runs/matrix-reference-20261117T223046Z, byte 1283 of serial.log changed; 40 cells, every one INCONCLUSIVE: yes
+CAL host caught=31 missed=0 inconclusive=0 as_expected=406 differs=0 rows=437
+CAL host given PASS=95 FAIL=31 INCONCLUSIVE=88 none=207 other=16 (other: a witness, timing-gate or exit value)
+R255 separable_cruise=r-m1,c9-v3,fd-m1,d47-m1,d47-c9,6a-ai-patch-1-m1,6a-ai-patch-2-m1,6a-contract-only-1-m1,6a-logblock-m1,6a-reference-m1 separable_person=r-m2,lb-m5,c3-v3,c7-v3,root-c6,root-c7,fd-m2,fd-m5,d47-c6,6a-ai-patch-1-m2,6a-ai-patch-1-m5,6a-ai-patch-2-m2,6a-ai-patch-2-m5,6a-contract-only-1-m2,6a-contract-only-1-m5,6a-logblock-m2,6a-logblock-m5,6a-reference-m2,6a-reference-m5 separable_fault=r-m3,r-m4,fd-m3,fd-m4,d47-c5,6a-ai-patch-1-m3,6a-ai-patch-1-m4,6a-ai-patch-2-m3,6a-ai-patch-2-m4,6a-contract-only-1-m3,6a-contract-only-1-m4,6a-logblock-m3,6a-logblock-m4,6a-reference-m3,6a-reference-m4 qs_pass_on_separable=- (the quit-after-speed rows are target rows: block C)
+A_MAX sections=70 with_accept=65 latest_first_accept=17 at docs/evidence/T-04d/runs/lab-20261119T173829Z:C9 lease=10 a_max_measured=27 a_max_rule=27 larger=0
+STEP13 PASS (missed, inconclusive and differs together 0; a_max larger 0)
+exit=0

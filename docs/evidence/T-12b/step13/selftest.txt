@@ -1,0 +1,36 @@
+# T-12b step 13 self-test: step13_cal.py on planted inputs
+#   2ab949ccc1e415dc51f3b33c66295c8e64261ac53e988e2c050fd19d1153e81b  docs/evidence/T-12b/step13_cal.py
+# env -i PATH=/usr/bin:/bin HOME=~ LANG=C.UTF-8 TMPDIR=<tmp> python3 -I -B docs/evidence/T-12b/step13_cal.py --selftest
+SELFTEST classify FAIL/FAIL as expected
+SELFTEST classify FAIL/PASS as expected
+SELFTEST classify FAIL/INCONCLUSIVE as expected
+SELFTEST classify PASS/INCONCLUSIVE as expected
+SELFTEST classify PASS/PASS as expected
+SELFTEST classify INCONCLUSIVE/INCONCLUSIVE as expected
+SELFTEST classify none/none as expected
+SELFTEST classify PASS/FAIL as expected
+SELFTEST classify INCONCLUSIVE/PASS as expected
+SELFTEST classify INCONCLUSIVE/FAIL as expected
+SELFTEST classify none/PASS as expected
+SELFTEST classify PASS/none as expected
+SELFTEST classify FAIL/none as expected
+SELFTEST classify outside/within as expected
+SELFTEST classify attributed/attributed as expected
+SELFTEST classify 3/0 as expected
+SELFTEST first accept 17 as expected
+SELFTEST no accept as expected
+SELFTEST section CRLF as expected
+SELFTEST excerpt refuses an unnumbered line as expected
+SELFTEST excerpt gap as expected
+SELFTEST excerpt T-07b form as expected
+SELFTEST excerpt T-07 form as expected
+SELFTEST tie adds a staged file as expected
+SELFTEST tie refuses another repo_head as expected
+SELFTEST tie refuses another build record as expected
+SELFTEST list refuses a bad where as expected
+SELFTEST 27 of 27 as expected
+exit=0
+# step13_cal.py keeps one parse per serial text for its rows: checker8's reading path must write nothing into
+# the parsed log; the search for writes (no line printed: none found):
+# grep -n -E '<pattern>' checker8/evidence_in.py checker8/check.py checker8/compliance.py
+found=0

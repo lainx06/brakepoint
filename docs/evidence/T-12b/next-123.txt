@@ -1,0 +1,23 @@
+number: 123
+date: 2026-12-11
+Card T-12b (docs/tasks/T-12b.md, with R392, R394-R400; R393). Builder: Opus 5.5 / xhigh, a fresh session (compgen check
+first; `/exit` the last one). HEAD is ce8f17f on plant-2d (steps 11b and 12, accepted by the lead with no ruling
+needed). A long session: the owner may be away. Before any step and after every compaction, re-read this NEXT's copy,
+the card's rulings and the whole resume note (R339). R317 item 3: copy this NEXT verbatim into
+docs/evidence/T-12b/next-123.txt in your next commit.
+1. Check `git branch --show-current` prints plant-2d, master is 2ac2596 and HEAD is ce8f17f.
+2. Step 13: the host calibration rows, each row's verdict printed beside its expected one; caught, missed and
+   INCONCLUSIVE counted separately; `a_max` re-measured by T-12's derivation (a value above 27 is a stop, R385 item 6).
+   One commit, red then green; stage by path, record `index_matches_tree=YES`, run the suite; check the calibration
+   list's input hashes (R398 item 2); every child process with a scratch TMPDIR under build/.
+3. Step 14 up to its stop: the two mutants (R394 item 14), `target/tests/fixtures-t12b/`, the block scripts (blocks C
+   and L, with R396 item 4's starved-plant row in block C), tried in the sandbox and committed; then hand off with the
+   owner's build commands and each block file's sha256 for the lead to list, and wait. Do not touch target/ after
+   that commit.
+4. Step 12's finding on `docs/trace-format.md` ("the readers learn it in T-12") is the swap commit's to change, with
+   the rest of the documents the swap moves; leave it now.
+5. If any result differs from the plan or a ruling (a calibration row's verdict other than its expected one is
+   reported, never changed), commit what is done, write the facts to docs/evidence/T-12b/stop-<step>.md, hand it off
+   and stop. Search the tests' lists before adding a committed file of a listed kind (R388 item 2).
+If the context nears full or the 23:40 warning comes, stop at the next committed point and hand off the last committed
+file (R218, R336).

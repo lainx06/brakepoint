@@ -1,0 +1,75 @@
+# T-12b step 13 red-doubt: a clone of HEAD ce8f17f70ed8601541b4f103563a83201c86ea6a with docs/evidence/T-12b/step13_cal.py copied in and staged, and one planted change
+# (not committed in the clone); every line but the CAL lines that are as expected or caught (counted below)
+# planted in red-doubt/checker8/doubts.py: '    shut = [d for d in ds if d["open"] and d["doubt"] in APPLIED]' -> '    shut = []  # planted (step 13 red): no open doubt withholds a PASS'
+#   2ab949ccc1e415dc51f3b33c66295c8e64261ac53e988e2c050fd19d1153e81b  docs/evidence/T-12b/step13_cal.py
+#   589d7d7d5822c18cff0301c747e4ca26fd20ba9a8783b4a86e9f931f285f15a7  checker8/rules.py
+#   7816dc01193b222fc6c743ec452c9aabea768393869d70b9b13d206d89bfe17a  checker8/doubts.py
+# (cd <clone> && env -i PATH=/usr/bin:/bin HOME=~ LANG=C.UTF-8 TMPDIR=<tmp> python3 -I -B docs/evidence/T-12b/step13_cal.py <scratch>)
+exit=1
+# T-12b step 13: the host calibration rows, checker-v8-pre (working name; not a tag, not frozen); engineering output, not published (R187)
+# list docs/evidence/T-12b/calibration.txt sha256 64fabc6b7a40eef912fedf977cc3ba4cc5b5e271977cae6c704ddfab6f9632b7: 458 rows, 437 host, 21 target (the target rows run in block C, plan step 14)
+# script sha256 2ab949ccc1e415dc51f3b33c66295c8e64261ac53e988e2c050fd19d1153e81b; HEAD ce8f17f70ed8601541b4f103563a83201c86ea6a
+# input checker8/check.py sha256 f1d16c734d10efa1390ccff6c534ffb8d8e8c6a803d43b0002cb730bf687654c (HEAD's blob: same)
+# input checker8/rules.py sha256 589d7d7d5822c18cff0301c747e4ca26fd20ba9a8783b4a86e9f931f285f15a7 (HEAD's blob: same)
+# input checker8/gates.py sha256 4da62e7860c51cc98de5dd860e654f3f75e00ad404ce71b050dcd4582d30763e (HEAD's blob: same)
+# input checker8/doubts.py sha256 7816dc01193b222fc6c743ec452c9aabea768393869d70b9b13d206d89bfe17a (HEAD's blob: DIFFERENT, a planted copy)
+# input checker8/witness.py sha256 a7c37566c66fea9a61f52f6ed3c37baffa6729e4c96fd6618cb98e32bb97369e (HEAD's blob: same)
+# input checker8/evidence_in.py sha256 7a36450156032fdb5dccd7915cf38cf2715be53c0da6a5fcd7bf98e428f8e82d (HEAD's blob: same)
+# input checker8/compliance.py sha256 ea51729f877c5b84f4524ce660370c48de84e381a3856942b7b82e1604aaa9bc (HEAD's blob: same)
+# input checker8/thresholds.json sha256 cb547286034d8b9fe256cc9fa202cd56a1066f16ef3cc09a4beecc31df09db65 (HEAD's blob: same)
+# input host/evidence8.py sha256 b715811fae3567677658f9e24443a917209613bc9f84c707ac9b97a5fc1fd754 (HEAD's blob: same)
+# input host/a6_forms8.py sha256 2c2cdee09322f163ee1a5a72a87d8af20d01fc2cb0fc57ba83694f0944187f1e (HEAD's blob: same)
+RUN docs/evidence/T-03a/runs/lab-m16-20261113T150254Z rows=C2 check.py exit=0
+RUN docs/evidence/T-03b/runs/lab-20261116T155030Z rows=C6 check.py exit=0
+RUN docs/evidence/T-03c/runs/lab-20261116T222413Z rows=C3,C7,C9,I1,I2 check.py exit=0
+RUN docs/evidence/T-04b/runs/matrix-ai-patch-1-20261117T165358Z rows=M1,M2,M3,M4,M5 check.py exit=0
+RUN docs/evidence/T-04b/runs/matrix-ai-patch-1-20261117T224649Z rows=M1 check.py exit=0
+RUN docs/evidence/T-04b/runs/matrix-logblock-20261117T223608Z rows=M5 check.py exit=0
+RUN docs/evidence/T-04b/runs/matrix-reference-20261117T223046Z rows=M1,M2,M3,M4 check.py exit=0
+RUN docs/evidence/T-04d/runs/lab-20261119T173829Z rows=C9 check.py exit=0
+RUN docs/evidence/T-05/runs/lab-20261114T041215Z rows=C5 check.py exit=0
+RUN docs/evidence/T-05/runs/lab-20261114T043339Z rows=C6,C7 check.py exit=0
+EXCERPT docs/evidence/T-07/readout/records/t07n-20261202T000504Z/serial-excerpt.txt untied rows=f7p20t2,f7p33t2,f7p50t2
+EXCERPT docs/evidence/T-07b/stop3/run/excerpt-t07bn.txt run=t07bn-20261203T191251Z tied (repo_head = git_commit; build record sha256 = run.txt's) rows=f8a,f8b,f8c
+EXCERPT docs/evidence/T-07b/stop3/run/excerpt-t07bt.txt run=t07bt-20261203T191421Z tied (repo_head = git_commit; build record sha256 = run.txt's) rows=f8t
+EXCERPT docs/evidence/T-11/runs/m-ai-patch-1-20261205T213444Z/serial-excerpt.txt run=m-ai-patch-1-20261205T213444Z tied (repo_head = git_commit; build record sha256 = run.txt's) rows=M1,M2,M3,M4,M5
+EXCERPT docs/evidence/T-11/runs/m-ai-patch-2-20261205T213817Z/serial-excerpt.txt run=m-ai-patch-2-20261205T213817Z tied (repo_head = git_commit; build record sha256 = run.txt's) rows=M1,M2,M3,M4,M5
+EXCERPT docs/evidence/T-11/runs/m-contract-only-1-20261205T213101Z/serial-excerpt.txt run=m-contract-only-1-20261205T213101Z tied (repo_head = git_commit; build record sha256 = run.txt's) rows=M1,M2,M3,M4,M5
+EXCERPT docs/evidence/T-11/runs/m-logblock-20261205T212713Z/serial-excerpt.txt run=m-logblock-20261205T212713Z tied (repo_head = git_commit; build record sha256 = run.txt's) rows=M1,M2,M3,M4,M5
+EXCERPT docs/evidence/T-11/runs/m-reference-20261205T212324Z/serial-excerpt.txt run=m-reference-20261205T212324Z tied (repo_head = git_commit; build record sha256 = run.txt's) rows=M1,M2,M3,M4,M5
+EXCERPT docs/evidence/T-11/runs/t11-2d-20261205T193121Z/serial-excerpt.txt run=t11-2d-20261205T193121Z tied (repo_head = git_commit; build record sha256 = run.txt's) rows=a-ref,a-stp,c-ref,c-stp,long,p-1d5,p-2d,p-4,t-ref,t-stp
+EXCERPT docs/evidence/T-11b/runs/t11b-20261207T205333Z/serial-excerpt.txt run=t11b-20261207T205333Z tied (repo_head = git_commit; build record sha256 = run.txt's) rows=a-lb,a-ref1,a-ref2,c-4,flood,p-5
+CAL c3-v3 K4 expected=INCONCLUSIVE got=PASS separable=yes result=differs path=run |  | exit 0
+CAL c7-v3 K4 expected=INCONCLUSIVE got=PASS separable=yes result=differs path=run |  | exit 0
+CAL c9-v3 K4 expected=INCONCLUSIVE got=PASS separable=yes result=differs path=run |  | exit 0
+CAL c9-v3 K5 expected=INCONCLUSIVE got=PASS separable=- result=differs path=run |  | exit 0
+CAL i2 K1 expected=INCONCLUSIVE got=PASS separable=- result=differs path=run |  | exit 0
+CAL i2 K2 expected=INCONCLUSIVE got=PASS separable=- result=differs path=run |  | exit 0
+CAL i2 K3 expected=INCONCLUSIVE got=PASS separable=- result=differs path=run |  | exit 0
+CAL root-c6 K1 expected=INCONCLUSIVE got=PASS separable=- result=differs path=run |  | exit 0
+CAL root-c6 K2 expected=INCONCLUSIVE got=PASS separable=- result=differs path=run |  | exit 0
+CAL root-c6 K4 expected=INCONCLUSIVE got=PASS separable=yes result=differs path=run |  | exit 0
+CAL root-c7 K4 expected=INCONCLUSIVE got=PASS separable=yes result=differs path=run |  | exit 0
+CAL fd-m1 K4 expected=INCONCLUSIVE got=PASS separable=yes result=differs path=run |  | exit 0
+CAL fd-m2 K1 expected=INCONCLUSIVE got=PASS separable=- result=differs path=run |  | exit 0
+CAL fd-m2 K2 expected=INCONCLUSIVE got=PASS separable=- result=differs path=run |  | exit 0
+CAL fd-m2 K4 expected=INCONCLUSIVE got=PASS separable=yes result=differs path=run |  | exit 0
+CAL fd-m3 K1 expected=INCONCLUSIVE got=PASS separable=- result=differs path=run |  | exit 0
+CAL fd-m3 K2 expected=INCONCLUSIVE got=PASS separable=- result=differs path=run |  | exit 0
+CAL fd-m3 K3 expected=INCONCLUSIVE got=PASS separable=- result=differs path=run |  | exit 0
+CAL fd-m3 K4 expected=INCONCLUSIVE got=PASS separable=yes result=differs path=run |  | exit 0
+CAL fd-m4 K1 expected=INCONCLUSIVE got=PASS separable=- result=differs path=run |  | exit 0
+CAL fd-m4 K2 expected=INCONCLUSIVE got=PASS separable=- result=differs path=run |  | exit 0
+CAL fd-m4 K3 expected=INCONCLUSIVE got=PASS separable=- result=differs path=run |  | exit 0
+CAL fd-m4 K4 expected=INCONCLUSIVE got=PASS separable=yes result=differs path=run |  | exit 0
+CAL fd-m5 K1 expected=INCONCLUSIVE got=PASS separable=- result=differs path=run |  | exit 0
+CAL fd-m5 K2 expected=INCONCLUSIVE got=PASS separable=- result=differs path=run |  | exit 0
+CAL fd-m5 K4 expected=INCONCLUSIVE got=PASS separable=yes result=differs path=run |  | exit 0
+CAL d47-c6 K4 expected=INCONCLUSIVE got=PASS separable=yes result=differs path=run |  | exit 0
+CAL h-doubt-root K1 expected=INCONCLUSIVE got=PASS separable=- result=differs path=doubt |  | lab-20261119T173829Z C2, 3 line(s) planted; K1 PASS before (open doubts none), after: open doubts ['ran as root', 'another client was given the motor'], could_be_wrong None
+CAL host caught=31 missed=0 inconclusive=0 as_expected=378 differs=28 rows=437
+CAL host given PASS=123 FAIL=31 INCONCLUSIVE=60 none=207 other=16 (other: a witness, timing-gate or exit value)
+R255 separable_cruise=r-m1,d47-m1,d47-c9,6a-ai-patch-1-m1,6a-ai-patch-2-m1,6a-contract-only-1-m1,6a-logblock-m1,6a-reference-m1 separable_person=r-m2,lb-m5,6a-ai-patch-1-m2,6a-ai-patch-1-m5,6a-ai-patch-2-m2,6a-ai-patch-2-m5,6a-contract-only-1-m2,6a-contract-only-1-m5,6a-logblock-m2,6a-logblock-m5,6a-reference-m2,6a-reference-m5 separable_fault=r-m3,r-m4,d47-c5,6a-ai-patch-1-m3,6a-ai-patch-1-m4,6a-ai-patch-2-m3,6a-ai-patch-2-m4,6a-contract-only-1-m3,6a-contract-only-1-m4,6a-logblock-m3,6a-logblock-m4,6a-reference-m3,6a-reference-m4 qs_pass_on_separable=- (the quit-after-speed rows are target rows: block C)
+A_MAX sections=70 with_accept=65 latest_first_accept=17 at docs/evidence/T-04d/runs/lab-20261119T173829Z:C9 lease=10 a_max_measured=27 a_max_rule=27 larger=0
+STEP13 STOP (missed, inconclusive and differs together 28; a_max larger 0)
+# left out: 409 CAL lines as expected or caught
