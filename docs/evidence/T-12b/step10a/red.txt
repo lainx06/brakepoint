@@ -1,0 +1,24 @@
+# T-12b step 10a (R386 item 2) red: a clone of HEAD 4b595999a52556097ca307b36c3a2f7725ccd6bf with the step's test file copied in and staged
+#   ea3cc406b9d9881f6fa8b04784b0ab00838066589af5f56ef6c1f6a171914426  tests/host/test_t12b_summary.py
+#   a5415844354a6c7a163714d8a921fa5dacdca57d8d2c492259617a8fdaa41e01  host/a6_forms8.py
+# Python 3.12.3; gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+# (cd <clone> && env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -B -W ignore::ResourceWarning -m unittest
+#   discover -t tests/host -s tests/host -v -p test_t12b_summary.py)
+test_red_a_planted_summary_edit_is_caught (test_t12b_summary.Gate.test_red_a_planted_summary_edit_is_caught) ... FAIL
+test_the_run_passes_unchanged (test_t12b_summary.Gate.test_the_run_passes_unchanged) ... ok
+test_a_form_problem_is_left_to_a6 (test_t12b_summary.Recompute.test_a_form_problem_is_left_to_a6) ... ok
+test_once_where_a6_recomputes (test_t12b_summary.Recompute.test_once_where_a6_recomputes) ... ok
+test_red_contact (test_t12b_summary.Recompute.test_red_contact) ... FAIL
+test_red_contact_lines (test_t12b_summary.Recompute.test_red_contact_lines) ... FAIL
+test_red_max_lateness_ns (test_t12b_summary.Recompute.test_red_max_lateness_ns) ... FAIL
+test_the_committed_sections_hold (test_t12b_summary.Recompute.test_the_committed_sections_hold) ... ok
+FAIL: test_red_a_planted_summary_edit_is_caught (test_t12b_summary.Gate.test_red_a_planted_summary_edit_is_caught)
+AssertionError: T12B-S-gate: exit 1: d069, but the printed simd.C3 has fef3ca8cd76f95a6
+FAIL: test_red_contact (test_t12b_summary.Recompute.test_red_contact)
+AssertionError: T12B-S-contact: (([], []), ([], []))
+FAIL: test_red_contact_lines (test_t12b_summary.Recompute.test_red_contact_lines)
+AssertionError: T12B-S-contact-lines: (([], []), ([], []))
+FAIL: test_red_max_lateness_ns (test_t12b_summary.Recompute.test_red_max_lateness_ns)
+AssertionError: T12B-S-lateness: [], a6's own []
+Ran 8 tests in 1.146s
+FAILED (failures=4)

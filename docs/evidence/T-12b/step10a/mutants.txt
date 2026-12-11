@@ -1,0 +1,15 @@
+# T-12b step 10a (R386 item 2) mutants: a clone of HEAD 4b595999a52556097ca307b36c3a2f7725ccd6bf with the step's files copied in and staged
+#   1fda3c3c9761513e12212b11a753a2ae54e9b22a504b414d622b9892d286bbd1  host/a6_forms8.py
+#   efc8be55ff07fb30fdac97f69650e1cc4376033ec4245c8110d728fefcbb8852  docs/checker-rules-v8.md
+#   ea3cc406b9d9881f6fa8b04784b0ab00838066589af5f56ef6c1f6a171914426  tests/host/test_t12b_summary.py
+#   f84eacbc53b3c1b2b817d91d9ba99edbbf6a59c9b4c35609d7603fd8e20f7c84  docs/evidence/T-12b/step10a_mutants.py
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12b/step10a_mutants.py <clone> <tmp>
+MUTANT s-skip-kept file=host/a6_forms8.py test=test_t12b_summary.py exit=1 caught=YES named=T12B-S-lateness failed=Gate.test_red_a_planted_summary_edit_is_caught,Recompute.test_red_contact,Recompute.test_red_contact_lines,Recompute.test_red_max_lateness_ns tags=T12B-S-contact,T12B-S-contact-lines,T12B-S-gate,T12B-S-lateness
+MUTANT s-lone-line file=host/a6_forms8.py test=test_t12b_summary.py exit=1 caught=YES named=T12B-S-once failed=Recompute.test_once_where_a6_recomputes tags=T12B-S-once
+MUTANT s-whole-unchecked file=host/a6_forms8.py test=test_t12b_summary.py exit=1 caught=YES named=T12B-S-form failed=Recompute.test_a_form_problem_is_left_to_a6 tags=T12B-S-form
+MUTANT s-no-tick file=host/a6_forms8.py test=test_t12b_summary.py exit=1 caught=YES named=T12B-S-hold failed=Gate.test_red_a_planted_summary_edit_is_caught,Gate.test_the_run_passes_unchanged,Recompute.test_red_contact,Recompute.test_red_contact_lines,Recompute.test_red_max_lateness_ns,Recompute.test_the_committed_sections_hold tags=T12B-S-contact,T12B-S-contact-lines,T12B-S-gate,T12B-S-gate-hold,T12B-S-hold,T12B-S-lateness
+MUTANT s-no-contact file=host/a6_forms8.py test=test_t12b_summary.py exit=1 caught=YES named=T12B-S-contact failed=Recompute.test_red_contact tags=T12B-S-contact
+MUTANT s-no-contact-lines file=host/a6_forms8.py test=test_t12b_summary.py exit=1 caught=YES named=T12B-S-contact-lines failed=Recompute.test_red_contact_lines tags=T12B-S-contact-lines
+MUTANT s-gate-own-rule10 file=host/a6_forms8.py test=test_t12b_summary.py exit=1 caught=YES named=T12B-S-gate failed=Gate.test_red_a_planted_summary_edit_is_caught tags=T12B-S-gate
+MUTANTS caught=7 of 7
+exit=0

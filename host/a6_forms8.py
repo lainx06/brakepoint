@@ -12,8 +12,10 @@ what the T-07, 2D and allowance forms change in its rules 8 and 10, and runs a6 
 That is a private copy of host/a6_check.py (its own globals; an import of host/a6_check.py elsewhere is not touched)
 whose `evidence` is host/evidence8.py and whose sim_section_problems, format_problems, stall_summary_problems and
 replay_problems are this file's. On a section of a committed form each of the four is host/a6_check.py's own, called
-from a second private copy that nothing changes, so a committed-form section is judged exactly as a6 judges it. At the
-swap after T-12b host/a6_check.py takes these functions (plan section 1).
+from a second private copy that nothing changes, so a committed-form section is judged as a6 judges it, with one
+addition: rule 10's SUMMARY recompute, which a6 skips on every T-03a-form section, runs here (R386 item 2; T-12b
+step 10a; committed_summary_problems()). At the swap after T-12b host/a6_check.py takes these functions (plan
+section 1).
 
 The new forms, from docs/trace-format.md ("The T-07 form", "Faults new in v5 in the T-07 form", "F8, HAM and the
 runner", "The 2D form", "REJECT and the allowance records"):
@@ -24,7 +26,8 @@ runner", "The 2D form", "REJECT and the allowance records"):
   - rule 10: the forms of LAUNCH, CYCLE, REJECT, FAULT F5 (delay_max), F6, F7 and F8, and SUMMARY's keys (with
     reject_total between max_lateness_ns and lost, or without it); SCENARIO's repeated keys other than obstacle,
     log_delay and lidar_age (D7.7, the one exception); STALL against the TRACE gaps, and SUMMARY's max_lateness_ns and
-    contact recomputed, with the CONTACT lines (in 2D up to 17, the first at the contact tick, none before it);
+    contact recomputed, with the CONTACT lines (in 2D up to 17, the first at the contact tick, none before it); on
+    a committed-form section, a6's own rule 10 and, where a6 skipped it, its SUMMARY recompute (R386 item 2);
   - rule 9 (step 3): a T-07-form or 2D section is replayed by tests/host/sim_replay2d.c (T-17, R361 item 3), built at
     HEAD against the run commit's core like a6's driver, from the fixture blob the manifest's stage_blob line names
     (else <commit>:target/tests/fixtures/, as a6 reads it); the compared lines are a6's kinds and LAUNCH, with CYCLE
@@ -248,13 +251,49 @@ def summary_problems(name, line):
             if not re.fullmatch(A6.SUMMARY_VALUE.get(key, r"\d+"), v)]
 
 
+def committed_summary_problems(name, lines):
+    """R386 item 2 (F-S2-a; docs/tasks/T-12.md): host/a6_check.py's rule 10 checks a SUMMARY line's form with that
+    line alone (host/a6_check.py:342), and a T-03a-form SUMMARY (with log= and fault=) fails that check, so a6 skips its
+    recompute on every T-03a, T-03b and T-03c section; checker-v7's run gate skipped it. Where a6 skipped it and the
+    section's form, checked whole, has no problem, the same recompute runs here (host/a6_check.py:341-354): SUMMARY's
+    max_lateness_ns from the TRACE wall-time gaps less 10 ms, contact from the first 13-field TRACE with contact=1,
+    and the CONTACT lines exactly one at that tick. [] where a6's own recompute ran, or where a6 reports the section's
+    form or its TRACE lines (it reports those itself). Before this, docs/evidence/T-12b/step10_prescan.py ran it on
+    every committed section and refused none (step10/prescan.txt)."""
+    summary = [l for l in lines if l.startswith("SUMMARY ")]
+    if len(summary) != 1 or not A6.format_problems(name, summary) or A6.format_problems(name, lines):
+        return []
+    traces = [l.split() for l in lines if l.startswith("TRACE ")]
+    try:
+        w = [int(f[-1]) for f in traces]
+        ticks = [int(f[1]) for f in traces]
+    except (ValueError, IndexError):
+        return []
+    gaps = {ticks[i]: max(w[i] - w[i - 1], 0) for i in range(1, len(w))}
+    s = tokens_kv(summary[0])
+    p = []
+    late = max(g - A6.TICK_NS for g in gaps.values()) if gaps else None
+    if late is not None and int(s["max_lateness_ns"]) != late:
+        p.append("%s: SUMMARY max_lateness_ns=%s, recomputed from the TRACE wall times: %d" % (
+            name, s["max_lateness_ns"], late))
+    first = next((int(f[1]) for f in traces if len(f) == 13 and f[11] == "1"), None)
+    if s["contact"] != ("none" if first is None else str(first)):
+        p.append("%s: SUMMARY contact=%s, the first TRACE tick with contact=1 is %s" % (name, s["contact"], first))
+    contacts = [l.split()[1] for l in lines if l.startswith("CONTACT ")]
+    if contacts != ([] if first is None else [str(first)]):
+        p.append("%s: CONTACT lines %s, expected %s" % (name, contacts, "none" if first is None else
+                                                        "one at tick %s" % first))
+    return p
+
+
 def stall_summary_problems(name, lines):
-    """Rule 10, acceptance runs: a6's own on a committed form. On the new forms: STALL lines against the TRACE gaps,
-    and SUMMARY's max_lateness_ns and contact recomputed with the CONTACT lines (the SUMMARY line's form is checked with
-    the whole section, so that the recompute is not skipped)."""
+    """Rule 10, acceptance runs: a6's own on a committed form, with its SUMMARY recompute where a6 skips it (R386
+    item 2, committed_summary_problems()). On the new forms: STALL lines against the TRACE gaps, and SUMMARY's
+    max_lateness_ns and contact recomputed with the CONTACT lines (the SUMMARY line's form is checked with the whole
+    section, so that the recompute is not skipped)."""
     form, _ = evidence8.section_form(lines)
     if form not in ("t07", "2d"):
-        return A6.stall_summary_problems(name, lines)
+        return A6.stall_summary_problems(name, lines) + committed_summary_problems(name, lines)
     stalls_only = [l for l in lines if not l.startswith("SUMMARY ")]
     p = A6.stall_summary_problems(name, stalls_only)   # the STALL checks; it reads no SUMMARY line here
     traces = [l.split() for l in lines if l.startswith("TRACE ")]

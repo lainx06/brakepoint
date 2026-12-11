@@ -980,7 +980,11 @@ ACCEPT, LOG and FAULT F2/F3 lines equal the log; STALL lines, `wall_ns`, SUMMARY
 `mode`, the LAUNCH line, the CYCLE lines and the DENIED, CLIENT and REJECT lines may differ and are not part of the
 claim. R386 item 2: `host/a6_forms8.py` also runs rule 10's SUMMARY recompute on the committed forms (T-03a, T-03b and
 T-03c), which `host/a6_check.py:342` skips, after a script shows that no committed section fails it (any that would
-is a stop for the lead). Coded at plan step 10.
+is a stop for the lead). Coded at plan step 10. That script (`docs/evidence/T-12b/step10_prescan.py`) read 1334
+committed simd sections and refused none (`docs/evidence/T-12b/step10/prescan.txt`). Checker-v7's run gate skipped this
+recompute on every T-03a, T-03b and T-03c section; checker-v8's makes it (`host/a6_forms8.py`'s
+`committed_summary_problems()`, step 10a, R400 item 2), where a6 skipped it and the section's form, checked whole, has
+no problem.
 
 ## The calibration set (Requirement 2.A; R392 item 3)
 `docs/spec-v1.md` Requirement 2.A (R188, R196, R234) and R392 item 3: for every rule K1-K8, at least one row with

@@ -1,0 +1,22 @@
+# T-12b step 10a (R386 item 2) green: the working tree at HEAD 4b595999a52556097ca307b36c3a2f7725ccd6bf with the change
+#   1fda3c3c9761513e12212b11a753a2ae54e9b22a504b414d622b9892d286bbd1  host/a6_forms8.py
+#   efc8be55ff07fb30fdac97f69650e1cc4376033ec4245c8110d728fefcbb8852  docs/checker-rules-v8.md
+#   ea3cc406b9d9881f6fa8b04784b0ab00838066589af5f56ef6c1f6a171914426  tests/host/test_t12b_summary.py
+# env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -B -W ignore::ResourceWarning -m unittest discover
+#   -t tests/host -s tests/host -v -p test_t12b_summary.py
+test_red_a_planted_summary_edit_is_caught (test_t12b_summary.Gate.test_red_a_planted_summary_edit_is_caught) ... ok
+test_the_run_passes_unchanged (test_t12b_summary.Gate.test_the_run_passes_unchanged) ... ok
+test_a_form_problem_is_left_to_a6 (test_t12b_summary.Recompute.test_a_form_problem_is_left_to_a6) ... ok
+test_once_where_a6_recomputes (test_t12b_summary.Recompute.test_once_where_a6_recomputes) ... ok
+test_red_contact (test_t12b_summary.Recompute.test_red_contact) ... ok
+test_red_contact_lines (test_t12b_summary.Recompute.test_red_contact_lines) ... ok
+test_red_max_lateness_ns (test_t12b_summary.Recompute.test_red_max_lateness_ns) ... ok
+test_the_committed_sections_hold (test_t12b_summary.Recompute.test_the_committed_sections_hold) ... ok
+Ran 8 tests in 1.112s
+OK
+# every test file of T-12 and T-12b (tests/host/test_t12*.py, this step's among them), found by discovery from
+# tests/host so that their helpers import as in the suite (HOME set as the suite sets it):
+# env -i PATH=/usr/bin:/bin HOME=~ TMPDIR=<tmp> python3 -B -W ignore::ResourceWarning -m unittest discover
+#   -s tests/host -p 'test_t12*.py'
+Ran 269 tests in 233.931s
+OK
