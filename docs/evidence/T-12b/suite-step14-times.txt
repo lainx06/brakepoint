@@ -1,0 +1,36 @@
+host_start=2026-12-11T22:25:57Z host_end=2026-12-11T22:45:02Z hero_end=2026-12-11T22:45:10Z
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+docs/evidence/T-12b/next-124.txt: OK
+docs/evidence/T-12b/build-t12b-c.sh: OK
+docs/evidence/T-12b/t12b-c-run.sh: OK
+docs/evidence/T-12b/block-t12b-c.sh: OK
+docs/evidence/T-12b/t12b_c_autorun.sh: OK
+docs/evidence/T-12b/try-t12b-c.sh: OK
+docs/evidence/T-12b/step14_record.sh: OK
+docs/evidence/T-12b/step14.md: OK
+docs/evidence/T-12b/stop-14b.md: OK
+docs/evidence/T-12b/step14/sdp_stand_in_c.py: OK
+docs/evidence/T-12b/step14/guest_stand_in_c.py: OK
+docs/evidence/T-12b/step14/red-lists.txt: OK
+docs/evidence/T-12b/step14/red-mu.txt: OK
+docs/evidence/T-12b/step14/green.txt: OK
+docs/evidence/T-12b/step14/try-t12b-c.txt: OK
+docs/evidence/T-12b/step14/try-build-t12b-c.txt: OK
+docs/evidence/T-12b/step14/blocks.txt: OK
+docs/evidence/T-12b/step14/calibration.txt: OK
+docs/evidence/T-12b/step14/compactions.txt: OK
+docs/evidence/T-12b/step14/lists.txt: OK
+target/tests/mutants-t12b/quit_after_speed.c: OK
+target/tests/mutants-t12b/standstill.c: OK
+target/tests/fixtures-t12b/f7-person.scn: OK
+target/tests/fixtures-t12b/lb-d0.scn: OK
+target/tests/fixtures-t12b/lb-d100.scn: OK
+target/tests/fixtures-t12b/lb-d30.scn: OK
+target/tests/fixtures-t12b/lb-d60.scn: OK
+target/tests/fixtures-t12b/qs-2d.scn: OK
+tests/host/test_t11b_grammar.py: OK
+tests/host/test_t11b_unchanged.py: OK
+tests/host/test_t12b_mutants.py: OK
+check rc=0
+r305: kernel log lines 489, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0

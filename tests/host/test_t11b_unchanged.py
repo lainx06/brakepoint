@@ -4,8 +4,8 @@ by git into a scratch folder, as test_t11b_grammar.py's G3) and from the working
 drivers (tests/host/sim_section2d_host.c: a live run with the full scan; tests/host/sim_replay2d.c: a replay;
 tests/host/sim_host.c: the T-07 replay of a log with LOG writes). Each output must be the same bytes, exit codes
 included. A7-files: every committed .scn file with no allowance key, live with no client (a refused file's ERR line
-compared as well), and the five committed accept logs replayed; the files left out for an allowance key are the four
-LEFT_OUT names (R381 item 1). A7-random: 300 seeded cases of T-17's case maker
+compared as well), and the five committed accept logs replayed; the files left out for an allowance key are the
+LEFT_OUT names (R381 item 1; T-12b step 14's four block C files added). A7-random: 300 seeded cases of T-17's case maker
 (tests/host/t17_cases.py; 150 2D, 150 1D, contract 4 and 5), live with their entries. A7-log: 100 seeded 1D cases with
 LOG writes (sim_model.random_log_writes under one log latency) and armed F2/F3 faults, replayed. No field is left out
 of the comparison but SUMMARY's reject_total (T-11b step 4: without_reject_total). Each failure message starts with
@@ -32,7 +32,10 @@ DRIVERS = ("sim_section2d_host", "sim_replay2d", "sim_host")
 # so a fifth fails by name: S-02's two E6 scratch files (refused before and after, test_t11b_grammar.py's G3) and step
 # 5's two block fixtures (9e61a3c), allowance files by design.
 LEFT_OUT = ("docs/evidence/S-02/scratch/e6_hunt.scn", "docs/evidence/S-02/scratch/e6_min.scn",
-            "target/tests/fixtures-t11b/b-1d.scn", "target/tests/fixtures-t11b/b-2d.scn")
+            "target/tests/fixtures-t11b/b-1d.scn", "target/tests/fixtures-t11b/b-2d.scn",
+            # T-12b step 14 (NEXT 124 item 2; R388 item 2): block C's four log-delay files, allowance files by design
+            "target/tests/fixtures-t12b/lb-d0.scn", "target/tests/fixtures-t12b/lb-d100.scn",
+            "target/tests/fixtures-t12b/lb-d30.scn", "target/tests/fixtures-t12b/lb-d60.scn")
 SEEDS_2D = range(200000, 200150)
 SEEDS_1D = range(300000, 300150)
 SEEDS_LOG = range(400000, 400100)

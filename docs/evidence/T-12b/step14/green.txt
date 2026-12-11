@@ -1,0 +1,32 @@
+# T-12b step 14 green: the working tree (HEAD 17bfebcc0493b8fe4ae4c96237c37ea6d6391989 with the step's files staged)
+#   038e5b797b4e48e97f0c51ab7bdbc1bd0ee4975feaafe5d6fb41012dc36926b0  tests/host/test_t11b_grammar.py
+#   21a13833e3b99342d776eedc3db9daf85d7c13dc805e11866ac33310bff37815  tests/host/test_t11b_unchanged.py
+#   1585117f0ca6ff7e8d8f12c7dc0ba5c66dcd82a70b0528ce150a39ca608c524e  tests/host/test_t12b_mutants.py
+#   4b6f63345c116ff220ea466d51794a8aea24621cfabd3e1de1164f87a3a04224  target/tests/mutants-t12b/quit_after_speed.c
+#   814fe8fab88fb07daa15742170ba84c0b2d914f5bcd8cbdec824a86b1572555f  target/tests/mutants-t12b/standstill.c
+#   afac345bc5b6317b47d1430a789d360e612868f5fcb722214539eb57cb5b4667  target/tests/fixtures-t12b/lb-d0.scn
+#   50dc61fd6cb308d2235dc0237f1cc5e4565ccf22f65103ad0967216e23090ef7  target/tests/fixtures-t12b/lb-d30.scn
+#   255bdab0e25e59cd5d7230662b98872934fd9c6467113304bb0dc41e94f84c37  target/tests/fixtures-t12b/lb-d60.scn
+#   345e43ee3edd595b0f28567d673340fed3493e604e36d1857f0155e019e8df90  target/tests/fixtures-t12b/lb-d100.scn
+#   a5d5de4b6ae9510bfb91376381e422a4836104e06120776085f00111255039bc  target/tests/fixtures-t12b/qs-2d.scn
+#   7dac886052096187c887c95ec25d95ab3a1678b0e6fd079acd0d8122e2a4f922  target/tests/fixtures-t12b/f7-person.scn
+# env -i PATH HOME LANG TMPDIR python3 -B -W ignore::ResourceWarning -m unittest -v tests.host.test_t11b_grammar tests.host.test_t11b_unchanged tests.host.test_t12b_mutants
+test_g3_committed_files_as_before (tests.host.test_t11b_grammar.TestCommitted.test_g3_committed_files_as_before) ... ok
+test_g2_lists (tests.host.test_t11b_grammar.TestKeyLists.test_g2_lists) ... ok
+test_g1_as_an_older_key (tests.host.test_t11b_grammar.TestTable.test_g1_as_an_older_key) ... ok
+test_g1_every_word_and_rule_in_the_table (tests.host.test_t11b_grammar.TestTable.test_g1_every_word_and_rule_in_the_table) ... ok
+test_g1_table (tests.host.test_t11b_grammar.TestTable.test_g1_table) ... ok
+test_committed_files (tests.host.test_t11b_unchanged.TestUnchanged.test_committed_files) ... ok
+test_log_cases (tests.host.test_t11b_unchanged.TestUnchanged.test_log_cases) ... ok
+test_random_cases (tests.host.test_t11b_unchanged.TestUnchanged.test_random_cases) ... ok
+test_build (tests.host.test_t12b_mutants.TestMutants.test_build) ... ok
+test_compile (tests.host.test_t12b_mutants.TestMutants.test_compile) ... ok
+test_hunk (tests.host.test_t12b_mutants.TestMutants.test_hunk) ... ok
+test_planted (tests.host.test_t12b_mutants.TestMutants.test_planted) ... ok
+test_still (tests.host.test_t12b_mutants.TestMutants.test_still) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 8.838s
+
+OK
+exit=0

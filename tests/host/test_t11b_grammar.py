@@ -12,7 +12,7 @@ file with no contract_version line, each refused as the older v5 key f8_at_tick 
 rf_allow_key_names is sim_allow_key_names, the two allowance enums name the same keys in the same order, and the
 model's ALLOW_KEYS is the document's table's keys in its order. G3 every committed .scn file: simd and the runner print
 the same line as simd and the runner built from BEFORE's sources, and the model takes every file simd takes; the
-committed files that hold allowance keys are the four ALLOWANCE_FILES names, each reader's line named (R381 item 1):
+committed files that hold allowance keys are the ALLOWANCE_FILES names, each reader's line named (R381 item 1):
 S-02's two scratch files refused before and after, each reason named (R378 item 2), and step 5's two block fixtures
 refused by the build before T-11b and taken now; the contract-5 files without one that simd takes are the 18
 V5_FILES names (R381 item 1). Each failure message starts with its tag (CLAUDE.md, T-04c)."""
@@ -384,6 +384,21 @@ S02_LINES = (("old-simd", "ERR line 13: unknown key 'seed'"), ("simd", S02_NOW),
 # section 6 "The block"), allowance files by design: the build before T-11b refused each at its first allowance key
 # (line 11, seed), and today's simd and runner take each, and the model too. The lines are the ones R381's fix run
 # printed (docs/evidence/T-11b/r381/).
+# T-12b step 14 (NEXT 124 item 2; R388 item 2, as R381 item 1 rules): block C's four log-delay files
+# (target/tests/fixtures-t12b/lb-d0, -d30, -d60, -d100: f5.scn's person, each log write replied 0, 30, 60 or 100 ticks
+# late; plan sections 4 and 7), allowance files by design; the lines are the ones the readers print for them.
+
+
+def lb_lines(n):
+    return (("old-simd", "ERR line 10: unknown key 'log_delay_min'"),
+            ("old-runner", "ERR line 10: unknown key 'log_delay_min'"),
+            ("simd", "OK name=lb-d%d ticks_total=700 robot_start_mm=0 person_x_mm=9000 person_appear_tick=300 "
+                     "lidar_latency_ticks=0 accel_mm_s2=1000 brake_mm_s2=2000 log_latency_ticks=0 f4_at_tick=none "
+                     "contract_version=5 robot_length_mm=600 vmax_mm_s=2000 lidar_max_mm=10000 tick_ns=10000000 "
+                     "lease_ticks=10" % n),
+            ("runner", "OK"), ("model", None))
+
+
 ALLOWANCE_FILES = {
     "docs/evidence/S-02/scratch/e6_hunt.scn": S02_LINES,
     "docs/evidence/S-02/scratch/e6_min.scn": S02_LINES,
@@ -404,6 +419,10 @@ ALLOWANCE_FILES = {
                  "robot_length_mm=600 vmax_mm_s=2000 lidar_max_mm=10000 tick_ns=10000000 lease_ticks=10 "
                  "robot_width_mm=500 wmax_mrad_s=2000"),
         ("runner", "OK"), ("model", None)),
+    "target/tests/fixtures-t12b/lb-d0.scn": lb_lines(0),
+    "target/tests/fixtures-t12b/lb-d30.scn": lb_lines(30),
+    "target/tests/fixtures-t12b/lb-d60.scn": lb_lines(60),
+    "target/tests/fixtures-t12b/lb-d100.scn": lb_lines(100),
 }
 # R381 item 1: the committed contract-5 files without an allowance key that simd takes, by name (plan section 0 counted
 # 17; step 5 added b-flood.scn, a fixed-latency contract-5 file).
@@ -414,6 +433,9 @@ V5_FILES = (
     "docs/evidence/T-07b/stop3/scn/f8-120.scn", "docs/evidence/T-07b/stop3/scn/f8-150.scn",
     "docs/evidence/T-07b/stop3/scn/f8-180.scn", "target/tests/fixtures-t11/d-long.scn",
     "target/tests/fixtures-t11/v5-1d.scn", "target/tests/fixtures-t11b/b-flood.scn",
+    # T-12b step 14 (NEXT 124 item 2; R388 item 2): block C's two contract-5 files without an allowance key (plan
+    # sections 4 and 7): f7-person (R396 item 4) and qs-2d
+    "target/tests/fixtures-t12b/f7-person.scn", "target/tests/fixtures-t12b/qs-2d.scn",
     "target/tests/fixtures2d/d-aisle.scn", "target/tests/fixtures2d/d-contact.scn", "target/tests/fixtures2d/d-max.scn",
     "target/tests/fixtures2d/d-turn.scn",
     # R388 item 1 (T-12 stop 5), as R381 item 1 rules: T-12 step 5's 23 host fixtures, contract-5 files without an

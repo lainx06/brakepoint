@@ -1,0 +1,75 @@
+# T-12b step 14 red 2 (red-mu): a clone of HEAD (17bfebcc0493b8fe4ae4c96237c37ea6d6391989) with tests/host/test_t12b_mutants.py copied in and
+# staged, without target/tests/mutants-t12b/; wanted: every test fails, each with its tag
+#   1585117f0ca6ff7e8d8f12c7dc0ba5c66dcd82a70b0528ce150a39ca608c524e  tests/host/test_t12b_mutants.py
+# (cd <clone> && env -i PATH HOME LANG TMPDIR python3 -B -W ignore::ResourceWarning -m unittest -v tests.host.test_t12b_mutants)
+test_build (tests.host.test_t12b_mutants.TestMutants.test_build) ... FAIL
+test_compile (tests.host.test_t12b_mutants.TestMutants.test_compile) ... 
+  test_compile (tests.host.test_t12b_mutants.TestMutants.test_compile) (file='target/tests/mutants-t12b/quit_after_speed.c') ... FAIL
+  test_compile (tests.host.test_t12b_mutants.TestMutants.test_compile) (file='target/tests/mutants-t12b/standstill.c') ... FAIL
+test_hunk (tests.host.test_t12b_mutants.TestMutants.test_hunk) ... FAIL
+test_planted (tests.host.test_t12b_mutants.TestMutants.test_planted) ... FAIL
+test_still (tests.host.test_t12b_mutants.TestMutants.test_still) ... FAIL
+
+======================================================================
+FAIL: test_build (tests.host.test_t12b_mutants.TestMutants.test_build)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12b/step14-rec/red-mu/tests/host/test_t12b_mutants.py", line 153, in test_build
+    self.need("build", *[FOLDER + "/" + n + ".c" for n in NAMES])
+  File "<repo>/build/t12b/step14-rec/red-mu/tests/host/test_t12b_mutants.py", line 130, in need
+    self.assertTrue(os.path.isfile(os.path.join(REPO, rel)), "T12B-MU-%s: %s is missing" % (tag, rel))
+AssertionError: T12B-MU-build: target/tests/mutants-t12b/quit_after_speed.c is missing
+
+======================================================================
+FAIL: test_compile (tests.host.test_t12b_mutants.TestMutants.test_compile) (file='target/tests/mutants-t12b/quit_after_speed.c')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12b/step14-rec/red-mu/tests/host/test_t12b_mutants.py", line 150, in test_compile
+    self.assertEqual(r.returncode, 0, "T12B-MU-compile: %s: %s" % (rel, r.stderr.strip()[:300]))
+AssertionError: T12B-MU-compile: target/tests/mutants-t12b/quit_after_speed.c: cc1: fatal error: <repo>/build/t12b/step14-rec/red-mu/target/tests/mutants-t12b/quit_after_speed.c: No such file or directory
+compilation terminated.
+
+======================================================================
+FAIL: test_compile (tests.host.test_t12b_mutants.TestMutants.test_compile) (file='target/tests/mutants-t12b/standstill.c')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12b/step14-rec/red-mu/tests/host/test_t12b_mutants.py", line 150, in test_compile
+    self.assertEqual(r.returncode, 0, "T12B-MU-compile: %s: %s" % (rel, r.stderr.strip()[:300]))
+AssertionError: T12B-MU-compile: target/tests/mutants-t12b/standstill.c: cc1: fatal error: <repo>/build/t12b/step14-rec/red-mu/target/tests/mutants-t12b/standstill.c: No such file or directory
+compilation terminated.
+
+======================================================================
+FAIL: test_hunk (tests.host.test_t12b_mutants.TestMutants.test_hunk)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12b/step14-rec/red-mu/tests/host/test_t12b_mutants.py", line 133, in test_hunk
+    self.need("hunk", REFERENCE, FOLDER + "/quit_after_speed.c")
+  File "<repo>/build/t12b/step14-rec/red-mu/tests/host/test_t12b_mutants.py", line 130, in need
+    self.assertTrue(os.path.isfile(os.path.join(REPO, rel)), "T12B-MU-%s: %s is missing" % (tag, rel))
+AssertionError: T12B-MU-hunk: target/tests/mutants-t12b/quit_after_speed.c is missing
+
+======================================================================
+FAIL: test_planted (tests.host.test_t12b_mutants.TestMutants.test_planted)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12b/step14-rec/red-mu/tests/host/test_t12b_mutants.py", line 161, in test_planted
+    self.need("planted", REFERENCE, *[FOLDER + "/" + n + ".c" for n in NAMES])
+  File "<repo>/build/t12b/step14-rec/red-mu/tests/host/test_t12b_mutants.py", line 130, in need
+    self.assertTrue(os.path.isfile(os.path.join(REPO, rel)), "T12B-MU-%s: %s is missing" % (tag, rel))
+AssertionError: T12B-MU-planted: target/tests/mutants-t12b/quit_after_speed.c is missing
+
+======================================================================
+FAIL: test_still (tests.host.test_t12b_mutants.TestMutants.test_still)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12b/step14-rec/red-mu/tests/host/test_t12b_mutants.py", line 138, in test_still
+    self.need("still", FOLDER + "/standstill.c")
+  File "<repo>/build/t12b/step14-rec/red-mu/tests/host/test_t12b_mutants.py", line 130, in need
+    self.assertTrue(os.path.isfile(os.path.join(REPO, rel)), "T12B-MU-%s: %s is missing" % (tag, rel))
+AssertionError: T12B-MU-still: target/tests/mutants-t12b/standstill.c is missing
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.035s
+
+FAILED (failures=6)
+exit=1

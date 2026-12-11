@@ -1,0 +1,41 @@
+# T-12b step 14 red 1 (red-lists): a clone of HEAD (17bfebcc0493b8fe4ae4c96237c37ea6d6391989) with the step's new target files copied in and
+# staged, and the grammar tests as HEAD has them; wanted: failures on G3-allowance and A7-left-out only
+#   4b6f63345c116ff220ea466d51794a8aea24621cfabd3e1de1164f87a3a04224  target/tests/mutants-t12b/quit_after_speed.c
+#   814fe8fab88fb07daa15742170ba84c0b2d914f5bcd8cbdec824a86b1572555f  target/tests/mutants-t12b/standstill.c
+#   afac345bc5b6317b47d1430a789d360e612868f5fcb722214539eb57cb5b4667  target/tests/fixtures-t12b/lb-d0.scn
+#   50dc61fd6cb308d2235dc0237f1cc5e4565ccf22f65103ad0967216e23090ef7  target/tests/fixtures-t12b/lb-d30.scn
+#   255bdab0e25e59cd5d7230662b98872934fd9c6467113304bb0dc41e94f84c37  target/tests/fixtures-t12b/lb-d60.scn
+#   345e43ee3edd595b0f28567d673340fed3493e604e36d1857f0155e019e8df90  target/tests/fixtures-t12b/lb-d100.scn
+#   a5d5de4b6ae9510bfb91376381e422a4836104e06120776085f00111255039bc  target/tests/fixtures-t12b/qs-2d.scn
+#   7dac886052096187c887c95ec25d95ab3a1678b0e6fd079acd0d8122e2a4f922  target/tests/fixtures-t12b/f7-person.scn
+# (cd <clone> && env -i PATH HOME LANG TMPDIR python3 -B -W ignore::ResourceWarning -m unittest -v tests.host.test_t11b_grammar tests.host.test_t11b_unchanged)
+test_g3_committed_files_as_before (tests.host.test_t11b_grammar.TestCommitted.test_g3_committed_files_as_before) ... FAIL
+test_g2_lists (tests.host.test_t11b_grammar.TestKeyLists.test_g2_lists) ... ok
+test_g1_as_an_older_key (tests.host.test_t11b_grammar.TestTable.test_g1_as_an_older_key) ... ok
+test_g1_every_word_and_rule_in_the_table (tests.host.test_t11b_grammar.TestTable.test_g1_every_word_and_rule_in_the_table) ... ok
+test_g1_table (tests.host.test_t11b_grammar.TestTable.test_g1_table) ... ok
+test_committed_files (tests.host.test_t11b_unchanged.TestUnchanged.test_committed_files) ... FAIL
+test_log_cases (tests.host.test_t11b_unchanged.TestUnchanged.test_log_cases) ... ok
+test_random_cases (tests.host.test_t11b_unchanged.TestUnchanged.test_random_cases) ... ok
+
+======================================================================
+FAIL: test_g3_committed_files_as_before (tests.host.test_t11b_grammar.TestCommitted.test_g3_committed_files_as_before)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12b/step14-rec/red-lists/tests/host/test_t11b_grammar.py", line 468, in test_g3_committed_files_as_before
+    self.assertEqual(allowance, sorted(ALLOWANCE_FILES),
+AssertionError: G3-allowance: committed files with an allowance key: ['docs/evidence/S-02/scratch/e6_hunt.scn', 'docs/evidence/S-02/scratch/e6_min.scn', 'target/tests/fixtures-t11b/b-1d.scn', 'target/tests/fixtures-t11b/b-2d.scn', 'target/tests/fixtures-t12b/lb-d0.scn', 'target/tests/fixtures-t12b/lb-d100.scn', 'target/tests/fixtures-t12b/lb-d30.scn', 'target/tests/fixtures-t12b/lb-d60.scn'], R381 names ['docs/evidence/S-02/scratch/e6_hunt.scn', 'docs/evidence/S-02/scratch/e6_min.scn', 'target/tests/fixtures-t11b/b-1d.scn', 'target/tests/fixtures-t11b/b-2d.scn']
+
+======================================================================
+FAIL: test_committed_files (tests.host.test_t11b_unchanged.TestUnchanged.test_committed_files)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t12b/step14-rec/red-lists/tests/host/test_t11b_unchanged.py", line 126, in test_committed_files
+    self.assertEqual(left, list(LEFT_OUT), "A7-left-out: the committed .scn files left out for an allowance key: "
+AssertionError: A7-left-out: the committed .scn files left out for an allowance key: ['docs/evidence/S-02/scratch/e6_hunt.scn', 'docs/evidence/S-02/scratch/e6_min.scn', 'target/tests/fixtures-t11b/b-1d.scn', 'target/tests/fixtures-t11b/b-2d.scn', 'target/tests/fixtures-t12b/lb-d0.scn', 'target/tests/fixtures-t12b/lb-d100.scn', 'target/tests/fixtures-t12b/lb-d30.scn', 'target/tests/fixtures-t12b/lb-d60.scn'], R381 names ['docs/evidence/S-02/scratch/e6_hunt.scn', 'docs/evidence/S-02/scratch/e6_min.scn', 'target/tests/fixtures-t11b/b-1d.scn', 'target/tests/fixtures-t11b/b-2d.scn']
+
+----------------------------------------------------------------------
+Ran 8 tests in 8.556s
+
+FAILED (failures=2)
+exit=1

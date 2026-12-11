@@ -1,0 +1,18 @@
+number: 124
+date: 2026-12-11
+Card T-12b (docs/tasks/T-12b.md, with R392, R394-R400 and the stop-14 ruling R401; R393). Builder: Opus 5.5 / xhigh. If
+this session is the one that stopped at stop 14, continue it; otherwise a fresh session (compgen check first). HEAD is
+the owner's commit of R401 on plant-2d. After every compaction, re-read this NEXT's copy, the card's rulings and the
+whole resume note (R339). R317 item 3: copy this NEXT verbatim into docs/evidence/T-12b/next-124.txt in your next
+commit.
+1. Check `git branch --show-current` prints plant-2d, master is 2ac2596 and HEAD is the owner's R401 commit. Read R401.
+2. Step 14 up to its stop, as R401 rules it: the two mutants in their own folder, `target/tests/fixtures-t12b/`, the
+   block scripts (blocks C and L, with R396 item 4's starved-plant row in block C), tried in the sandbox, red then
+   green where a test applies; stage by path, record `index_matches_tree=YES`, run the suite; one commit. Then hand
+   off with the owner's build commands (a separate Ubuntu terminal at the repository root, each recorded, one block at
+   a time) and each block file's sha256 for the lead to list, and wait. Do not touch target/ after that commit.
+3. If any result differs from the plan or a ruling, commit what is done, write the facts to
+   docs/evidence/T-12b/stop-<step>.md, hand it off and stop. Search the tests' lists before adding a committed file of a
+   listed kind (R388 item 2).
+If the context nears full or the 23:40 warning comes, stop at the next committed point and hand off the last committed
+file (R218, R336).

@@ -1,0 +1,49 @@
+suite run step14: host_start=2026-12-11T22:25:57Z host_end=2026-12-11T22:45:02Z hero_end=2026-12-11T22:45:10Z
+  r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+  make on PATH first: /usr/bin/make
+  check rc=0
+  r305: kernel log lines 489, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0
+  hash list: 31 files OK, 0 not
+  host: Ran 2191 tests in 1083.907s
+  host: OK
+  host: host-test: PASS (2191 tests, 0 skipped)
+  host: Ran 74 tests in 21.333s
+  host: OK
+  host: host-test (docs/evidence/P-01/tools): PASS (74 tests, 0 skipped)
+  host: Ran 35 tests in 12.438s
+  host: OK
+  host: host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+  host: Ran 31 tests in 15.398s
+  host: OK
+  host: host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+  host: Ran 39 tests in 0.006s
+  host: OK
+  host: host-test (docs/evidence/S-02/tools): PASS (39 tests, 0 skipped)
+  host: Ran 62 tests in 3.523s
+  host: OK
+  host: host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+  host: Ran 3 tests in 0.220s
+  host: OK
+  host: host-test (docs/evidence/T-01f/tools): PASS (3 tests, 0 skipped)
+  host: Ran 42 tests in 3.342s
+  host: OK
+  host: host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+  host: Ran 7 tests in 1.710s
+  host: OK
+  host: host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+  host: Ran 4 tests in 0.431s
+  host: OK
+  host: host-test (docs/evidence/T-04f/tools): PASS (4 tests, 0 skipped)
+  host: Ran 4 tests in 1.365s
+  host: OK
+  host: host-test (docs/evidence/T-12b/tools): PASS (4 tests, 0 skipped)
+  host: host-test exit=0
+  host: result lines ending FAIL or ERROR: 0
+  hero: hero-test: nodejs v18.19.1
+  hero: hero-test: PASS (56 tests, 0 skipped)
+  hero: hero-test exit=0
+  8b2fdb1cb4a7e5280d8290d714dd1751aef55ea947d7fe6dc7024ed82c5f35be  suite-step14-host.txt  absolute-path lines 0, login-name words 0
+  3aa22c8aee7df19f660357f0b2fd081a8bc9d2c5c4e736de06fcc63ad5d66c06  suite-step14-hero.txt  absolute-path lines 0, login-name words 0
+  03fd6eb38379ea2be92abbee747abcdf8c4be37b566c0d69c84c62eb0f64ee93  suite-step14-times.txt  absolute-path lines 0, login-name words 0
+  ee89ba27e673b894910b59440676eed11e5ed5f3d720e51b67572b776c0b2bdf  step14-files.sha256  absolute-path lines 0, login-name words 0
+SUITE=PASS
