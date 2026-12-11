@@ -69,3 +69,12 @@ description. Devpost pages and the organiser's Reddit thread were not read in th
 
 No response changes the lab or the checker. Presentation only: the README's comparison section states each side's
 own description, side by side, with respect.
+
+## 2026-12-11 (lead): QNX agent-skills repositories
+- `qnx/qnx-agent-skills` (QNX's own): skills for an agent porting Alpine packages to QNX 8.0 over SSH to a target
+  (porting, packaging, patches, port reports). Not a fault-testing tool; no overlap with Brakepoint. QNX merged a
+  codelab about it into `qnx/codelabs` (PR #69, 2026-10-28): QNX values codelabs on developer tooling.
+- `CalicoNino/qnx-skill` (third party): a QNX 8.0 knowledge skill. It calls QPLMS the HAM replacement. UNVERIFIED
+  against QNX's documentation; Brakepoint's F8 uses `ham` on this SDP, measured in T-07b (CONTEXT.md F8 row). The
+  README's HAM note says how `ham` was obtained; the claim goes to the final reviewer round.
+- Neither is installed in the builder's setup before Dec 15 (their CLAUDE.md/AGENTS.md rules would compete with ours).
