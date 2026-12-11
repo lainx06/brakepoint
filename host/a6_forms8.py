@@ -12,10 +12,11 @@ what the T-07, 2D and allowance forms change in its rules 8 and 10, and runs a6 
 That is a private copy of host/a6_check.py (its own globals; an import of host/a6_check.py elsewhere is not touched)
 whose `evidence` is host/evidence8.py and whose sim_section_problems, format_problems, stall_summary_problems and
 replay_problems are this file's. On a section of a committed form each of the four is host/a6_check.py's own, called
-from a second private copy that nothing changes, so a committed-form section is judged as a6 judges it, with one
-addition: rule 10's SUMMARY recompute, which a6 skips on every T-03a-form section, runs here (R386 item 2; T-12b
-step 10a; committed_summary_problems()). At the swap after T-12b host/a6_check.py takes these functions (plan
-section 1).
+from a second private copy that nothing changes, so a committed-form section is judged as a6 judges it, with two
+additions: rule 10's SUMMARY recompute, which a6 skips on every T-03a-form section, runs here (R386 item 2; T-12b
+step 10a; committed_summary_problems()); and rule 9's replay under a perfect 10 ms clock compares the determinism
+claim's lines, claim(), where a6 compares the plant fields (R400 item 1; T-12b step 10b; a third private copy, A6R,
+whose plant() is claim()). At the swap after T-12b host/a6_check.py takes these functions (plan section 1).
 
 The new forms, from docs/trace-format.md ("The T-07 form", "Faults new in v5 in the T-07 form", "F8, HAM and the
 runner", "The 2D form", "REJECT and the allowance records"):
@@ -32,7 +33,13 @@ runner", "The 2D form", "REJECT and the allowance records"):
     HEAD against the run commit's core like a6's driver, from the fixture blob the manifest's stage_blob line names
     (else <commit>:target/tests/fixtures/, as a6 reads it); the compared lines are a6's kinds and LAUNCH, with CYCLE
     (the clock's), REJECT and CLIENT (live only) left out and SUMMARY compared without reject_total, which a replay
-    prints as 0 (R374 item 2); one rule 9 line per driver used.
+    prints as 0 (R374 item 2); one rule 9 line per driver used;
+  - rule 9's second replay (step 10b; R400 item 1), both forms: under a perfect 10 ms clock it compares exactly the
+    determinism claim's lines (docs/spec-v1.md Requirement 5.A; docs/trace-format.md's A2 claim, the same kinds, for
+    the committed forms): every TRACE field but wall_ns, every CONTACT and FAULT line, and the WRITER, ACCEPT and LOG
+    lines that with FAULT F2/F3 are the log's; STALL, wall_ns, SUMMARY (its max_lateness_ns among it), SCENARIO (its
+    mode among it), LAUNCH, CYCLE, DENIED, CLIENT and REJECT are left out. The first replay, under the run's recorded
+    wall times, is unchanged: it compares more than the claim (R400 item 1: it is never weakened).
 """
 
 import atexit
@@ -74,6 +81,23 @@ def load_a6(name):
 
 
 A6 = load_a6("a6_check_v8pre_own")   # host/a6_check.py's own functions; nothing changes this copy
+
+# T-12b step 10b (R400 item 1; docs/spec-v1.md Requirement 5.A): the kinds of rule 9's compared lines that the
+# determinism claim holds identical for the same scenario file and accept log
+CLAIM = ("TRACE ", "CONTACT ", "FAULT ", "WRITER ", "ACCEPT ", "LOG ")
+PERFECT_A6 = "'s plant fields are not what the core computes with a perfect 10 ms clock"
+PERFECT_8 = "'s determinism-claim lines are not what the core computes with a perfect 10 ms clock"
+
+
+def claim(lines):
+    """Rule 9's second comparison (R400 item 1): of the replay's compared lines, exactly the determinism claim's: each
+    TRACE without its last field (wall_ns), each CONTACT and FAULT line whole, and each WRITER (in its plain form, as
+    rule 9 reduces a live one), ACCEPT and LOG line whole; every other kind is left out."""
+    return [(" ".join(l.split()[:-1]) if l.startswith("TRACE ") else l) for l in lines if l.startswith(CLAIM)]
+
+
+A6R = load_a6("a6_check_v8pre_claim")   # a third copy: a6's own rule 9 with claim() as its perfect-clock comparison
+A6R.plant = claim
 
 # T-12b plan step 6 (R394 item 8, Q-D1 (a); docs/spec-v1.md D5.1 and D5.4): the doubts' ancestry question, asked here
 # with read-only git and answered in the gate's output; checker8/ reads the answer and runs no git. With --ancestry
@@ -381,15 +405,16 @@ def replayed(lines):
 def replay_problems(run_name, sections, man_text, table=None, info=None):
     """Rule 9 by form: a committed-form section is replayed by host/a6_check.py's own rule 9 (tests/host/sim_replay.c),
     a T-07-form or 2D section by tests/host/sim_replay2d.c, each built against the run commit's core; both compare
-    the run's lines with the replay's under the run's recorded wall times and the plant fields under a perfect clock.
+    the run's lines with the replay's under the run's recorded wall times, and the determinism claim's lines (claim())
+    under a perfect clock (R400 item 1: a6's own copy A6R, whose plant() is claim(), its line worded for the claim).
     The rule 9 lines go to info[run_name] (one per driver used)."""
     committed = {n: s for n, s in sections.items() if evidence8.section_form(s["lines"])[0] == "committed"}
     new = {n: s for n, s in sections.items() if n not in committed}
     p, lines_info = [], []
     if committed or not new:
-        p += A6.replay_problems(run_name, committed, man_text, table)
-        if run_name in A6.RULE9_INFO:
-            lines_info.append(A6.RULE9_INFO.pop(run_name))
+        p += [x.replace(PERFECT_A6, PERFECT_8) for x in A6R.replay_problems(run_name, committed, man_text, table)]
+        if run_name in A6R.RULE9_INFO:
+            lines_info.append(A6R.RULE9_INFO.pop(run_name))
     if new:
         p += replay_new(run_name, new, sections, man_text, table, lines_info)
     if ANCESTRY:
@@ -456,10 +481,9 @@ def replay_new(run_name, new, sections, man_text, table, lines_info):
                     p.append("rule 9: %s is not what the core computes from its scenario, its accept log and its "
                              "recorded wall times (replay rc=%d; %s)" % (name, r.returncode,
                                                                          A6.first_difference(run_lines, got)))
-                if what == "perfect" and (r.returncode != 0 or A6.plant(got) != A6.plant(run_lines)):
-                    p.append("rule 9: %s's plant fields are not what the core computes with a perfect 10 ms clock "
-                             "(replay rc=%d; %s)" % (name, r.returncode,
-                                                     A6.first_difference(A6.plant(run_lines), A6.plant(got))))
+                if what == "perfect" and (r.returncode != 0 or claim(got) != claim(run_lines)):
+                    p.append("rule 9: %s%s (replay rc=%d; %s)" % (name, PERFECT_8, r.returncode,
+                                                                 A6.first_difference(claim(run_lines), claim(got))))
     return p
 
 

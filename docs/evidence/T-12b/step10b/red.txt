@@ -1,0 +1,74 @@
+# T-12b step 10b (R400 item 1) red: a clone of HEAD 6483ab4becd4d3db3d1a47b6b69ca7558dd07085 with the step's test file copied in and staged
+#   29fb7fa139dfc9f9079ae91faa8c4e0e6acecde75bbf9fc5126345f3d6d7c04e  tests/host/test_t12b_claim.py
+#   4f08bb8bea7a63a9f42aad5c06e0dc309e4bdd8695d574ffada69aa0f071a855  tests/host/test_t12_rule9.py
+#   1fda3c3c9761513e12212b11a753a2ae54e9b22a504b414d622b9892d286bbd1  host/a6_forms8.py
+# Python 3.12.3; gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+# (cd <clone> && env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -B -W ignore::ResourceWarning -m unittest
+#   discover -t tests/host -s tests/host -v -p test_t12b_claim.py)
+test_a_stall_line_is_left_to_the_first_replay (test_t12b_claim.Gate.test_a_stall_line_is_left_to_the_first_replay) ... ok
+test_a_trace_field_is_worded_for_the_claim (test_t12b_claim.Gate.test_a_trace_field_is_worded_for_the_claim) ... FAIL
+test_red_committed_form_fault_line (test_t12b_claim.Gate.test_red_committed_form_fault_line) ... FAIL
+test_red_new_form_fault_line (test_t12b_claim.Gate.test_red_new_form_fault_line) ... FAIL
+test_the_sections_replay_unchanged (test_t12b_claim.Gate.test_the_sections_replay_unchanged) ... ok
+test_compared_accept (test_t12b_claim.Kinds.test_compared_accept) ... ERROR
+test_compared_contact (test_t12b_claim.Kinds.test_compared_contact) ... ERROR
+test_compared_fault (test_t12b_claim.Kinds.test_compared_fault) ... ERROR
+test_compared_log (test_t12b_claim.Kinds.test_compared_log) ... ERROR
+test_compared_trace (test_t12b_claim.Kinds.test_compared_trace) ... ERROR
+test_compared_writer (test_t12b_claim.Kinds.test_compared_writer) ... ERROR
+test_excluded_client (test_t12b_claim.Kinds.test_excluded_client) ... ERROR
+test_excluded_cycle (test_t12b_claim.Kinds.test_excluded_cycle) ... ERROR
+test_excluded_denied (test_t12b_claim.Kinds.test_excluded_denied) ... ERROR
+test_excluded_launch (test_t12b_claim.Kinds.test_excluded_launch) ... ERROR
+test_excluded_max_lateness_ns (test_t12b_claim.Kinds.test_excluded_max_lateness_ns) ... ERROR
+test_excluded_mode (test_t12b_claim.Kinds.test_excluded_mode) ... ERROR
+test_excluded_reject (test_t12b_claim.Kinds.test_excluded_reject) ... ERROR
+test_excluded_stall (test_t12b_claim.Kinds.test_excluded_stall) ... ERROR
+test_excluded_wall_ns (test_t12b_claim.Kinds.test_excluded_wall_ns) ... ERROR
+ERROR: test_compared_accept (test_t12b_claim.Kinds.test_compared_accept)
+AttributeError: module 't12b_claim_a6_forms8' has no attribute 'claim'
+ERROR: test_compared_contact (test_t12b_claim.Kinds.test_compared_contact)
+AttributeError: module 't12b_claim_a6_forms8' has no attribute 'claim'
+ERROR: test_compared_fault (test_t12b_claim.Kinds.test_compared_fault)
+AttributeError: module 't12b_claim_a6_forms8' has no attribute 'claim'
+ERROR: test_compared_log (test_t12b_claim.Kinds.test_compared_log)
+AttributeError: module 't12b_claim_a6_forms8' has no attribute 'claim'
+ERROR: test_compared_trace (test_t12b_claim.Kinds.test_compared_trace)
+AttributeError: module 't12b_claim_a6_forms8' has no attribute 'claim'
+ERROR: test_compared_writer (test_t12b_claim.Kinds.test_compared_writer)
+AttributeError: module 't12b_claim_a6_forms8' has no attribute 'claim'
+ERROR: test_excluded_client (test_t12b_claim.Kinds.test_excluded_client)
+AttributeError: module 't12b_claim_a6_forms8' has no attribute 'claim'
+ERROR: test_excluded_cycle (test_t12b_claim.Kinds.test_excluded_cycle)
+AttributeError: module 't12b_claim_a6_forms8' has no attribute 'claim'
+ERROR: test_excluded_denied (test_t12b_claim.Kinds.test_excluded_denied)
+AttributeError: module 't12b_claim_a6_forms8' has no attribute 'claim'
+ERROR: test_excluded_launch (test_t12b_claim.Kinds.test_excluded_launch)
+AttributeError: module 't12b_claim_a6_forms8' has no attribute 'claim'
+ERROR: test_excluded_max_lateness_ns (test_t12b_claim.Kinds.test_excluded_max_lateness_ns)
+AttributeError: module 't12b_claim_a6_forms8' has no attribute 'claim'
+ERROR: test_excluded_mode (test_t12b_claim.Kinds.test_excluded_mode)
+AttributeError: module 't12b_claim_a6_forms8' has no attribute 'claim'
+ERROR: test_excluded_reject (test_t12b_claim.Kinds.test_excluded_reject)
+AttributeError: module 't12b_claim_a6_forms8' has no attribute 'claim'
+ERROR: test_excluded_stall (test_t12b_claim.Kinds.test_excluded_stall)
+AttributeError: module 't12b_claim_a6_forms8' has no attribute 'claim'
+ERROR: test_excluded_wall_ns (test_t12b_claim.Kinds.test_excluded_wall_ns)
+AttributeError: module 't12b_claim_a6_forms8' has no attribute 'claim'
+FAIL: test_a_trace_field_is_worded_for_the_claim (test_t12b_claim.Gate.test_a_trace_field_is_worded_for_the_claim)
+AssertionError: T12B-C-gate-wording: ["rule 9: simd.C2 is not what the core computes from its scenario, its accept log and its recorded wall times (replay rc=0; line 199: the run has 'TRACE 100 465601 960000 2000 OK 10000 10000 98 1 0 0 63873201149', the replay 'TRACE 100 465600 960000 2000 OK 10000 10000 98 1 0 0 63873201149')", "rule 9: simd.C2's plant fields are not what the core computes with a perfect 10 ms clock (replay rc=0; line 101: the run has 'TRACE 100 465601 960000 2000 OK 10000 10000 98 1 0 0', the replay 'TRACE 100 465600 960000 2000 OK 10000 10000 98 1 0 0')"]
+FAIL: test_red_committed_form_fault_line (test_t12b_claim.Gate.test_red_committed_form_fault_line)
+AssertionError: T12B-C-gate-committed-fault: ["rule 9: simd.C2 is not what the core computes from its scenario, its accept log and its recorded wall times (replay rc=0; line 602: the run has 'FAULT 301 F1 person_x_mm=9000', the replay 'FAULT 300 F1 person_x_mm=9000')"]
+FAIL: test_red_new_form_fault_line (test_t12b_claim.Gate.test_red_new_form_fault_line)
+AssertionError: T12B-C-gate-new-fault: ["rule 9: simd.M2 is not what the core computes from its scenario, its accept log and its recorded wall times (replay rc=0; line 603: the run has 'FAULT 301 F1 person_x_mm=9000', the replay 'FAULT 300 F1 person_x_mm=9000')"]
+Ran 20 tests in 3.016s
+FAILED (failures=3, errors=15)
+# (cd <clone> && env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -B -W ignore::ResourceWarning -m unittest
+#   discover -t tests/host -s tests/host -v -p test_t12_rule9.py)
+test_each_rule9_fault_is_found (test_t12_rule9.Rule9ByForm.test_each_rule9_fault_is_found) ... FAIL
+test_every_new_form_section_of_the_committed_excerpts_replays_to_equality (test_t12_rule9.Rule9ByForm.test_every_new_form_section_of_the_committed_excerpts_replays_to_equality) ... ok
+test_host_made_new_form_sections_replay_to_equality (test_t12_rule9.Rule9ByForm.test_host_made_new_form_sections_replay_to_equality) ... ok
+FAIL: test_each_rule9_fault_is_found (test_t12_rule9.Rule9ByForm.test_each_rule9_fault_is_found)
+AssertionError: T12-A3-rule9-fault trace: ['rule 9: simd.c is not what the core computes from its scenario, its accept log and its recorded wall times (replay rc=0;', "rule 9: simd.c's plant fields are not what the core computes with a perfect 10 ms clock (replay rc=0; line 51: the run h"]
+Ran 3 tests in 14.584s
+FAILED (failures=1)

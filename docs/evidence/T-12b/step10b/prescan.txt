@@ -1,0 +1,42 @@
+# T-12b step 10b (R400 item 1) pre-scan: in the red clone (HEAD 6483ab4becd4d3db3d1a47b6b69ca7558dd07085, its host/a6_forms8.py), the script
+# copied in; R400 item 1: a section whose claim lines differ under the perfect clock is a stop
+#   0c6555c7169313b6e29f5b0c46a11058949da2f8098f95afccb24ed954bd029a  docs/evidence/T-12b/step10b_prescan.py
+#   1fda3c3c9761513e12212b11a753a2ae54e9b22a504b414d622b9892d286bbd1  host/a6_forms8.py
+#   1c73646fe5182ccd1fdef03b8f186f83420a34154498af1873ca4379672267d0  host/a6_check.py
+# the script's claim (CLAIM and claim()'s return line) against the tree's host/a6_forms8.py:
+CLAIM_SAME=YES
+# (cd <clone> && env -i PATH=/usr/bin:/bin HOME=~ TMPDIR=<tmp> python3 -I -B docs/evidence/T-12b/step10b_prescan.py)
+# HEAD 6483ab4becd4d3db3d1a47b6b69ca7558dd07085; 12 committed runs folders
+RUNS docs/evidence/T-01/runs SAME replayed_runs=0: A6 FAIL (6 run(s) checked, 6 failed)
+RUNS docs/evidence/T-01b/runs SAME replayed_runs=0: A6 PASS (11 run(s) checked, 0 failed)
+RUNS docs/evidence/T-02/runs SAME replayed_runs=4: A6 PASS (36 run(s) checked, 0 failed)
+RUNS docs/evidence/T-03a/runs SAME replayed_runs=2: A6 FAIL (11 run(s) checked, 2 failed)
+RUNS docs/evidence/T-03b/runs SAME replayed_runs=6: A6 FAIL (16 run(s) checked, 9 failed)
+RUNS docs/evidence/T-03c/runs SAME replayed_runs=3: A6 FAIL (6 run(s) checked, 1 failed)
+RUNS docs/evidence/T-04b/runs SAME replayed_runs=15: A6 PASS (15 run(s) checked, 0 failed)
+RUNS docs/evidence/T-04c/runs SAME replayed_runs=2: A6 PASS (2 run(s) checked, 0 failed)
+RUNS docs/evidence/T-04d/runs SAME replayed_runs=5: A6 PASS (5 run(s) checked, 0 failed)
+RUNS docs/evidence/T-05/runs SAME replayed_runs=3: A6 PASS (3 run(s) checked, 0 failed)
+RUNS docs/evidence/T-11/runs SAME replayed_runs=0: A6 FAIL: no target-test run found and no sim run found and no lab run found in <repo>/docs/evidence/
+RUNS docs/evidence/T-11b/runs SAME replayed_runs=0: A6 FAIL: no target-test run found and no sim run found and no lab run found in <repo>/docs/evidence/
+EXCERPT docs/evidence/T-07/readout/records/t07n-20261202T000504Z/serial-excerpt.txt sections=13 SAME
+EXCERPT docs/evidence/T-07/readout/records/t07t1-20261202T000711Z/serial-excerpt.txt sections=4 SAME
+EXCERPT docs/evidence/T-07/readout/records/t07t2-20261202T001724Z/serial-excerpt.txt sections=3 SAME
+EXCERPT docs/evidence/T-07b/e3/run/excerpt.txt sections=3 SAME
+EXCERPT docs/evidence/T-07b/e3a/run2/excerpt.txt sections=1 SAME
+EXCERPT docs/evidence/T-07b/stop3/run/excerpt-t07bn.txt sections=8 SAME
+EXCERPT docs/evidence/T-07b/stop3/run/excerpt-t07bt.txt sections=1 SAME
+EXCERPT docs/evidence/T-11/runs/m-ai-patch-1-20261205T213444Z/serial-excerpt.txt sections=5 SAME
+EXCERPT docs/evidence/T-11/runs/m-ai-patch-2-20261205T213817Z/serial-excerpt.txt sections=5 SAME
+EXCERPT docs/evidence/T-11/runs/m-contract-only-1-20261205T213101Z/serial-excerpt.txt sections=5 SAME
+EXCERPT docs/evidence/T-11/runs/m-logblock-20261205T212713Z/serial-excerpt.txt sections=5 SAME
+EXCERPT docs/evidence/T-11/runs/m-reference-20261205T212324Z/serial-excerpt.txt sections=5 SAME
+EXCERPT docs/evidence/T-11/runs/t11-2d-20261205T193121Z/serial-excerpt.txt sections=10 SAME
+EXCERPT docs/evidence/T-11b/runs/t11b-20261207T205333Z/serial-excerpt.txt sections=6 SAME
+CONTROL committed docs/evidence/T-03a/runs/lab-20261113T155416Z/simd.C2 (FAULT 300 F1 person_x_mm=9000) SEEN: rule 9: simd.C2's plant fields are not what the core computes with a perfect 10 ms clock (replay rc=0; line 602: the run has 'FAULT 301 F1 person_x_mm=9000', the replay 'FAULT 300 F1 person_x_mm=9000'
+CONTROL new form docs/evidence/T-07/readout/records/t07n-20261202T000504Z/serial-excerpt.txt simd.M2 (FAULT 300 F1 person_x_mm=9000) SEEN: rule 9: simd.M2's plant fields are not what the core computes with a perfect 10 ms clock (replay rc=0; line 602: the run has 'FAULT 301 F1 person_x_mm=9000', the replay 'FAULT 300 F1 person_x_mm=9000'
+CONTROLS seen=2 of 2
+PRESCAN10B runs_folders=12 replayed_runs=40 (a6's rule 9 replays a folder's acceptance runs only)
+PRESCAN10B excerpt_files=14 excerpt_sections=74 excerpt_fault_lines F1=22 F2=11 F3=7 F5=11 F6=8 F7=10 F8=4
+PRESCAN10B differs=0
+exit=0

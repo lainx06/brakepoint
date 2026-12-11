@@ -168,9 +168,11 @@ class Rule9ByForm(unittest.TestCase):
         wrong = man.replace(staged("target/tests/fixtures2d/d-aisle.scn"),
                             staged("target/tests/fixtures2d/d-turn.scn").replace("d-turn.scn ok", "d-aisle.scn ok"))
         cases = [
+            # R400 item 1 (T-12b step 10b): the perfect-clock comparison is the determinism claim's, and its line
+            # names the claim's lines; the case, a moved TRACE field found by both replays, is unchanged
             ("trace", (text, man, table, {"simd.c": moved}),
              ["rule 9: simd.c is not what the core computes from its scenario, its accept log and its recorded wall",
-              "rule 9: simd.c's plant fields are not what the core computes with a perfect 10 ms clock"]),
+              "rule 9: simd.c's determinism-claim lines are not what the core computes with a perfect 10 ms clock"]),
             ("accept", (text, man, table, {"simd.c": accepted}), ["rule 9: simd.c is not what the core computes"]),
             ("source", (text, man, other), ["rule 9: simd.c's accept-log lines are not its replay source a's"]),
             ("no fixture", (text, no_stage, table), ["rule 9: simd.c: no fixture d-aisle.scn"]),

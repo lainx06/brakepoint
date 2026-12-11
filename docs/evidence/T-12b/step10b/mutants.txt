@@ -1,0 +1,17 @@
+# T-12b step 10b (R400 item 1) mutants: a clone of HEAD 6483ab4becd4d3db3d1a47b6b69ca7558dd07085 with the step's files copied in and staged
+#   2c2cdee09322f163ee1a5a72a87d8af20d01fc2cb0fc57ba83694f0944187f1e  host/a6_forms8.py
+#   0fb2c5013f5691a211a882e1063ef6ab4b8d81e223bd4c26aa6b18555265e6c9  docs/checker-rules-v8.md
+#   29fb7fa139dfc9f9079ae91faa8c4e0e6acecde75bbf9fc5126345f3d6d7c04e  tests/host/test_t12b_claim.py
+#   4f08bb8bea7a63a9f42aad5c06e0dc309e4bdd8695d574ffada69aa0f071a855  tests/host/test_t12_rule9.py
+#   e5bb9765a80204f4e77a38908c76e75f66ca72a8303d963e59f08bf8960f9a28  docs/evidence/T-12b/step10b_mutants.py
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12b/step10b_mutants.py <clone> <tmp>
+MUTANT c-stall-compared file=host/a6_forms8.py test=test_t12b_claim.py exit=1 caught=YES named=T12B-C-excluded-STALL failed=Gate.test_a_stall_line_is_left_to_the_first_replay,Kinds.test_excluded_stall tags=T12B-C-excluded-STALL,T12B-C-gate-stall
+MUTANT c-fault-dropped file=host/a6_forms8.py test=test_t12b_claim.py exit=1 caught=YES named=T12B-C-compared-FAULT failed=Gate.test_red_committed_form_fault_line,Gate.test_red_new_form_fault_line,Kinds.test_compared_fault tags=T12B-C-compared-FAULT,T12B-C-gate-committed-fault,T12B-C-gate-new-fault
+MUTANT c-log-dropped file=host/a6_forms8.py test=test_t12b_claim.py exit=1 caught=YES named=T12B-C-compared-LOG failed=Kinds.test_compared_log tags=T12B-C-compared-LOG
+MUTANT c-summary-compared file=host/a6_forms8.py test=test_t12b_claim.py exit=1 caught=YES named=T12B-C-excluded-max-lateness-ns failed=Gate.test_a_stall_line_is_left_to_the_first_replay,Gate.test_the_sections_replay_unchanged,Kinds.test_excluded_max_lateness_ns tags=T12B-C-excluded-max-lateness-ns,T12B-C-gate-hold,T12B-C-gate-stall
+MUTANT c-wall-kept file=host/a6_forms8.py test=test_t12b_claim.py exit=1 caught=YES named=T12B-C-excluded-wall-ns failed=Gate.test_a_stall_line_is_left_to_the_first_replay,Gate.test_the_sections_replay_unchanged,Kinds.test_excluded_wall_ns tags=T12B-C-excluded-wall-ns,T12B-C-gate-hold,T12B-C-gate-stall
+MUTANT c-committed-plant file=host/a6_forms8.py test=test_t12b_claim.py exit=1 caught=YES named=T12B-C-gate-committed-fault failed=Gate.test_red_committed_form_fault_line tags=T12B-C-gate-committed-fault
+MUTANT c-new-plant file=host/a6_forms8.py test=test_t12b_claim.py exit=1 caught=YES named=T12B-C-gate-new-fault failed=Gate.test_red_new_form_fault_line tags=T12B-C-gate-new-fault
+MUTANT c-old-words file=host/a6_forms8.py test=test_t12b_claim.py exit=1 caught=YES named=T12B-C-gate-wording failed=Gate.test_a_trace_field_is_worded_for_the_claim,Gate.test_red_committed_form_fault_line tags=T12B-C-gate-committed-fault,T12B-C-gate-wording
+MUTANTS caught=8 of 8
+exit=0

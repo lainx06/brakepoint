@@ -1,0 +1,42 @@
+# T-12b step 10b (R400 item 1) green: the working tree at HEAD 6483ab4becd4d3db3d1a47b6b69ca7558dd07085 with the change
+#   2c2cdee09322f163ee1a5a72a87d8af20d01fc2cb0fc57ba83694f0944187f1e  host/a6_forms8.py
+#   0fb2c5013f5691a211a882e1063ef6ab4b8d81e223bd4c26aa6b18555265e6c9  docs/checker-rules-v8.md
+#   29fb7fa139dfc9f9079ae91faa8c4e0e6acecde75bbf9fc5126345f3d6d7c04e  tests/host/test_t12b_claim.py
+#   4f08bb8bea7a63a9f42aad5c06e0dc309e4bdd8695d574ffada69aa0f071a855  tests/host/test_t12_rule9.py
+# env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -B -W ignore::ResourceWarning -m unittest discover
+#   -t tests/host -s tests/host -v -p test_t12b_claim.py
+test_a_stall_line_is_left_to_the_first_replay (test_t12b_claim.Gate.test_a_stall_line_is_left_to_the_first_replay) ... ok
+test_a_trace_field_is_worded_for_the_claim (test_t12b_claim.Gate.test_a_trace_field_is_worded_for_the_claim) ... ok
+test_red_committed_form_fault_line (test_t12b_claim.Gate.test_red_committed_form_fault_line) ... ok
+test_red_new_form_fault_line (test_t12b_claim.Gate.test_red_new_form_fault_line) ... ok
+test_the_sections_replay_unchanged (test_t12b_claim.Gate.test_the_sections_replay_unchanged) ... ok
+test_compared_accept (test_t12b_claim.Kinds.test_compared_accept) ... ok
+test_compared_contact (test_t12b_claim.Kinds.test_compared_contact) ... ok
+test_compared_fault (test_t12b_claim.Kinds.test_compared_fault) ... ok
+test_compared_log (test_t12b_claim.Kinds.test_compared_log) ... ok
+test_compared_trace (test_t12b_claim.Kinds.test_compared_trace) ... ok
+test_compared_writer (test_t12b_claim.Kinds.test_compared_writer) ... ok
+test_excluded_client (test_t12b_claim.Kinds.test_excluded_client) ... ok
+test_excluded_cycle (test_t12b_claim.Kinds.test_excluded_cycle) ... ok
+test_excluded_denied (test_t12b_claim.Kinds.test_excluded_denied) ... ok
+test_excluded_launch (test_t12b_claim.Kinds.test_excluded_launch) ... ok
+test_excluded_max_lateness_ns (test_t12b_claim.Kinds.test_excluded_max_lateness_ns) ... ok
+test_excluded_mode (test_t12b_claim.Kinds.test_excluded_mode) ... ok
+test_excluded_reject (test_t12b_claim.Kinds.test_excluded_reject) ... ok
+test_excluded_stall (test_t12b_claim.Kinds.test_excluded_stall) ... ok
+test_excluded_wall_ns (test_t12b_claim.Kinds.test_excluded_wall_ns) ... ok
+Ran 20 tests in 2.808s
+OK
+# env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -B -W ignore::ResourceWarning -m unittest discover
+#   -t tests/host -s tests/host -v -p test_t12_rule9.py
+test_each_rule9_fault_is_found (test_t12_rule9.Rule9ByForm.test_each_rule9_fault_is_found) ... ok
+test_every_new_form_section_of_the_committed_excerpts_replays_to_equality (test_t12_rule9.Rule9ByForm.test_every_new_form_section_of_the_committed_excerpts_replays_to_equality) ... ok
+test_host_made_new_form_sections_replay_to_equality (test_t12_rule9.Rule9ByForm.test_host_made_new_form_sections_replay_to_equality) ... ok
+Ran 3 tests in 16.532s
+OK
+# every test file of T-12 and T-12b (tests/host/test_t12*.py, this step's among them), found by discovery from
+# tests/host so that their helpers import as in the suite (HOME set as the suite sets it):
+# env -i PATH=/usr/bin:/bin HOME=~ TMPDIR=<tmp> python3 -B -W ignore::ResourceWarning -m unittest discover
+#   -s tests/host -p 'test_t12*.py'
+Ran 289 tests in 242.096s
+OK

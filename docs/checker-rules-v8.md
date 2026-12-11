@@ -974,11 +974,17 @@ never changes a verdict.
   witness's own `<rule>` is INCONCLUSIVE on its run (`<reason>`), so it is not shown to meet the rules".
 
 ## The run gate on the v5 forms (Requirement 5.A; R386 item 2)
-The run gate's replay (a6 rule 9) compares what `docs/spec-v1.md` Requirement 5.A claims, exactly: for the same
-scenario file and accept log, every TRACE field except `wall_ns`, every CONTACT and FAULT line, and the replay's WRITER,
-ACCEPT, LOG and FAULT F2/F3 lines equal the log; STALL lines, `wall_ns`, SUMMARY's `max_lateness_ns`, SCENARIO's
-`mode`, the LAUNCH line, the CYCLE lines and the DENIED, CLIENT and REJECT lines may differ and are not part of the
-claim. R386 item 2: `host/a6_forms8.py` also runs rule 10's SUMMARY recompute on the committed forms (T-03a, T-03b and
+The run gate's replay (a6 rule 9) runs twice (R400 item 1). Under the run's recorded wall times it compares more than
+the claim: every replayed line, STALL, `wall_ns`, SUMMARY's `max_lateness_ns` and, on the T-07 and 2D forms, LAUNCH
+among them, because the run's own wall times determine them; that comparison is never weakened. Under a perfect 10 ms
+clock it compares what `docs/spec-v1.md` Requirement 5.A claims, exactly: for the same scenario file and accept log,
+every TRACE field except `wall_ns`, every CONTACT and FAULT line, and the replay's WRITER, ACCEPT, LOG and FAULT F2/F3
+lines equal the log; STALL lines, `wall_ns`, SUMMARY's `max_lateness_ns`, SCENARIO's `mode`, the LAUNCH line, the CYCLE
+lines and the DENIED, CLIENT and REJECT lines may differ and are left out (`host/a6_forms8.py`'s `claim()`, step 10b, on
+every form). Checker-v7's run gate compared only TRACE without `wall_ns` and CONTACT there;
+`docs/evidence/T-12b/step10b_prescan.py` found no committed section that the claim's comparison refuses
+(`docs/evidence/T-12b/step10b/prescan.txt`). R386 item 2: `host/a6_forms8.py` also runs rule 10's SUMMARY recompute on
+the committed forms (T-03a, T-03b and
 T-03c), which `host/a6_check.py:342` skips, after a script shows that no committed section fails it (any that would
 is a stop for the lead). Coded at plan step 10. That script (`docs/evidence/T-12b/step10_prescan.py`) read 1334
 committed simd sections and refused none (`docs/evidence/T-12b/step10/prescan.txt`). Checker-v7's run gate skipped this

@@ -1,0 +1,18 @@
+# T-12b step 10b: the run gate before and after the change on every committed runs folder (git's tree at HEAD
+# 6483ab4becd4d3db3d1a47b6b69ca7558dd07085): HEAD's host/a6_forms8.py (the red clone's) and the tree's, each run as
+# env -i PATH=/usr/bin:/bin HOME=~ TMPDIR=<tmp> python3 -I -B <gate> <repo>/<folder>
+#   1fda3c3c9761513e12212b11a753a2ae54e9b22a504b414d622b9892d286bbd1  host/a6_forms8.py
+#   2c2cdee09322f163ee1a5a72a87d8af20d01fc2cb0fc57ba83694f0944187f1e  host/a6_forms8.py
+GATE docs/evidence/T-01/runs exit_head=1 exit_tree=1 lines=67 SAME: A6 FAIL (6 run(s) checked, 6 failed)
+GATE docs/evidence/T-01b/runs exit_head=0 exit_tree=0 lines=12 SAME: A6 PASS (11 run(s) checked, 0 failed)
+GATE docs/evidence/T-02/runs exit_head=0 exit_tree=0 lines=41 SAME: A6 PASS (36 run(s) checked, 0 failed)
+GATE docs/evidence/T-03a/runs exit_head=1 exit_tree=1 lines=16 SAME: A6 FAIL (11 run(s) checked, 2 failed)
+GATE docs/evidence/T-03b/runs exit_head=1 exit_tree=1 lines=101 SAME: A6 FAIL (16 run(s) checked, 9 failed)
+GATE docs/evidence/T-03c/runs exit_head=1 exit_tree=1 lines=14 SAME: A6 FAIL (6 run(s) checked, 1 failed)
+GATE docs/evidence/T-04b/runs exit_head=0 exit_tree=0 lines=31 SAME: A6 PASS (15 run(s) checked, 0 failed)
+GATE docs/evidence/T-04c/runs exit_head=0 exit_tree=0 lines=5 SAME: A6 PASS (2 run(s) checked, 0 failed)
+GATE docs/evidence/T-04d/runs exit_head=0 exit_tree=0 lines=11 SAME: A6 PASS (5 run(s) checked, 0 failed)
+GATE docs/evidence/T-05/runs exit_head=0 exit_tree=0 lines=7 SAME: A6 PASS (3 run(s) checked, 0 failed)
+GATE docs/evidence/T-11/runs exit_head=1 exit_tree=1 lines=1 SAME: A6 FAIL: no target-test run found and no sim run found and no lab run found in <repo>/docs/evidence/T-11/runs (mutant runs alone are not acceptance evidence)
+GATE docs/evidence/T-11b/runs exit_head=1 exit_tree=1 lines=1 SAME: A6 FAIL: no target-test run found and no sim run found and no lab run found in <repo>/docs/evidence/T-11b/runs (mutant runs alone are not acceptance evidence)
+GATE_SAME=YES (12 folders)
