@@ -4,7 +4,10 @@
  *
  *   trace_read_host trace FILE LABEL   "OK rows=.. events=.. stalls=.. contacts=.. contact_tick=.. max_lateness=..
  *                                      logs=.. faults=.." then the plant text, a line "--", the accept log, a line
- *                                      "--", one line per parsed LOG and FAULT (T-03a) (exit 0); or "ERR why" (2)
+ *                                      "--", one line per parsed LOG and FAULT (T-03a); for a section in the T-07
+ *                                      form (T-12b) also "t07 contract=.. replay=.. cycles=.. max_late2=..
+ *                                      max_over2=.. rejects=.. reject_total=.." and one line per kept REJECT, and an
+ *                                      F6 or F7 line carries its other fields (exit 0); or "ERR why" (2)
  *   trace_read_host expect FILE        one line per parsed entry (exit 0), or "ERR" (2)
  */
 #define _POSIX_C_SOURCE 200809L
@@ -59,8 +62,25 @@ int main(int argc, char **argv)
                    t.logs[i].done);
         }
         for (size_t i = 0; i < t.nfaults; i++) {
-            printf("fault %llu F%d %lld %d\n", (unsigned long long)t.faults[i].tick, t.faults[i].kind,
-                   t.faults[i].value, t.faults[i].sent);
+            const struct tfault *f = &t.faults[i];
+
+            printf("fault %llu F%d %lld %d", (unsigned long long)f->tick, f->kind, f->value, f->sent);
+            if (f->kind == 6) {   /* T-12b */
+                printf(" %s %c", f->event == 1 ? "onset" : "end", f->variant);
+            } else if (f->kind == 7) {
+                printf(" threads=%lld ticks=%lld", f->threads, f->ticks);
+            }
+            printf("\n");
+        }
+        if (t.form == 1) {   /* T-12b: the T-07 form */
+            printf("t07 contract=%d replay=%d cycles=%zu max_late2=%lld max_over2=%lld rejects=%zu reject_total=%lld\n",
+                   t.contract, t.replay, t.ncycles, t.max_late2, t.max_over2, t.nrejects, t.reject_total);
+            for (size_t i = 0; i < t.nrejects; i++) {
+                const struct treject *r = &t.rejects[i];
+
+                printf("reject %llu %lld %s %s %u %u\n", (unsigned long long)r->tick, r->pid, r->device, r->reason,
+                       r->seq, r->bytes);
+            }
         }
         return 0;
     }

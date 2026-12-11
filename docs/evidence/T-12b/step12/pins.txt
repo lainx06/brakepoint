@@ -1,0 +1,173 @@
+# T-12b step 12: every line of a test, tool, target file or ruling that names the lab-side readers, their
+# harnesses or the reader's printed texts, listed from git's tree at HEAD 5782c83457da55340d03f143266671de0540fb03 (before the step)
+#   6a5611f4a41afde4eb51cb28bf74f4b609d888330b9e2047ef5b301005ac2175  docs/evidence/T-12b/step12_pins.py
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12b/step12_pins.py HEAD
+PIN docs/tasks/S-01.md:109 lab_judge.h | (`lab_judge.h:322-372`). By the builder's reading, the checker's progress rule K4 fails all five R rows. The spec
+PIN docs/tasks/T-04a.md:25 lab_judge.h | simulator code (`sim_core.h`, `sim_model.py`, `lab_judge.h`, a6's rule 11) and no controller code; a test enforces
+PIN docs/tasks/T-07.md:171 sim_trace_read | Read at d1e5b78 (mirror): `docs/evidence/T-07/plan.md` (`45cbced7…`) in full, and checked: `sim_trace_read.h:476`
+PIN docs/tasks/T-07.md:172 lab_judge.h | (`goto bad` for any line it does not know), `tests/baseline/verdicts.json` "guarded" (holds `lab_judge.h` and
+PIN docs/tasks/T-07.md:173 lab_judge.h | `sim_replay.c`), spec D13.1 (R256: (c), a `lab_judge.h` progress fact under a new owner baseline).
+PIN docs/tasks/T-07.md:176 sim_trace_read | - **Q-L1 (a).** `sim_trace_read.h` is not changed here. It joins R326 item 1's readers: T-12 teaches it the new form
+PIN docs/tasks/T-07.md:177 lab_judge.h | together with D13.1 (c)'s `lab_judge.h` change, under the owner's new baseline. Until then lab_test's and
+PIN docs/tasks/T-11.md:83 lab_judge.h | - Edit a CHECKER_PATHS file, `host/freeze_check.py`, `tests/baseline/`, the thresholds, `target/include/lab_judge.h`,
+PIN docs/tasks/T-11.md:84 sim_trace_read | `target/include/sim_trace_read.h`, `tests/host/sim_replay.c`, a committed fixture or run, another card's evidence,
+PIN docs/tasks/T-11b.md:76 lab_judge.h | - Edit a CHECKER_PATHS file, `host/freeze_check.py`, `tests/baseline/`, the thresholds, `target/include/lab_judge.h`,
+PIN docs/tasks/T-11b.md:77 sim_trace_read | `target/include/sim_trace_read.h`, `tests/host/sim_replay.c`, a committed fixture or run, another card's evidence,
+PIN docs/tasks/T-11b.md:206 sim_trace_read | and CYCLE), and `target/include/sim_trace_read.h:464-467` reads only the T-03a SUMMARY form. T-12's reader list
+PIN docs/tasks/T-11b.md:265 sim_trace_read | `sim_trace_read.h` read no REJECT line) and R374 item 1's spec amendment (OR2 and OR3 reach allowance files only).
+PIN docs/tasks/T-12.md:21 sim_trace_read | `host/evidence.py`, `host/a6_check.py`, `target/include/sim_trace_read.h`, `target/include/lab_judge.h`,
+PIN docs/tasks/T-12.md:21 lab_judge.h | `host/evidence.py`, `host/a6_check.py`, `target/include/sim_trace_read.h`, `target/include/lab_judge.h`,
+PIN docs/tasks/T-12.md:43 sim_trace_read | lab-side readers `sim_trace_read.h` and `lab_judge.h` (lab_test, sim_test) are listed in the plan with what each
+PIN docs/tasks/T-12.md:43 lab_judge.h | lab-side readers `sim_trace_read.h` and `lab_judge.h` (lab_test, sim_test) are listed in the plan with what each
+PIN docs/tasks/T-12b.md:17 sim_trace_read | `host/a6_forms8.py`, `verify.sh`, `docs/verify-runs.txt`, `target/include/sim_trace_read.h`,
+PIN docs/tasks/T-12b.md:18 lab_judge.h | `target/include/lab_judge.h`, `target/tests/lab_test.c`. Post a plan and wait.
+PIN docs/tasks/T-12b.md:70 sim_trace_read | - Q-P4 The lab-side readers: what `sim_trace_read.h` and `lab_judge.h` must read, and the block that shows it.
+PIN docs/tasks/T-12b.md:70 lab_judge.h | - Q-P4 The lab-side readers: what `sim_trace_read.h` and `lab_judge.h` must read, and the block that shows it.
+PIN docs/tasks/T-12b.md:109 sim_trace_read | 3. **Q-L1: (a).** `sim_trace_read.h` changes on `plant-2d`, shown by block L; `lab_judge.h`'s D13.1 (c) change is a
+PIN docs/tasks/T-12b.md:109 lab_judge.h | 3. **Q-L1: (a).** `sim_trace_read.h` changes on `plant-2d`, shown by block L; `lab_judge.h`'s D13.1 (c) change is a
+PIN docs/tasks/T-16.md:72 lab_judge.h | - Edit `tests/host/sim_replay.c`, the scenario parser's rules, `target/include/lab_judge.h`,
+PIN docs/tasks/T-16.md:73 sim_trace_read | `target/include/sim_trace_read.h`, a CHECKER_PATHS file, `host/freeze_check.py`, `tests/baseline/`, the thresholds,
+PIN docs/tasks/T-17.md:34 sim_trace_read | `target/include/sim_trace_read.h`, `target/include/lab_judge.h` and `tests/host/sim_replay.c` are not edited. A 2D
+PIN docs/tasks/T-17.md:34 lab_judge.h | `target/include/sim_trace_read.h`, `target/include/lab_judge.h` and `tests/host/sim_replay.c` are not edited. A 2D
+PIN docs/tasks/T-17.md:78 sim_trace_read | `tests/baseline/`, the thresholds, `target/include/sim_trace_read.h`, `target/include/lab_judge.h`,
+PIN docs/tasks/T-17.md:78 lab_judge.h | `tests/baseline/`, the thresholds, `target/include/sim_trace_read.h`, `target/include/lab_judge.h`,
+PIN host/a6_check.py:74 lab_judge.h | report in its boundary_probe section, judged as lab_judge.h's lj_i1_fds judges it (docs/isolation.md); a matrix run
+PIN host/a6_check.py:607 lab_judge.h | I1_TABLE_FILE = os.path.join(REPO, "target", "include", "lab_judge.h")
+PIN host/a6_check.py:613 lab_judge.h | # T-04b R141 #2 (finding F-3): the probe's report of the descriptors open at its start (docs/isolation.md; lab_judge.h,
+PIN host/a6_check.py:631 lab_judge.h | """R113: [(action, errno number, 0 for an action that must succeed)] from lab_judge.h, or None if the block is not
+PIN host/a6_check.py:717 lab_judge.h | boundary_probe.I1 section itself against lab_judge.h's table and requires simd's DENIED line for open_ctl."""
+PIN host/a6_check.py:725 lab_judge.h | return ["I1: the I1 table (LJ_I1_WANT in target/include/lab_judge.h) could not be read (R113)"]
+PIN host/baseline_gate.py:79 lab_judge.h | "target/include/lab_judge.h")   # T-03c R128 #1: a6 reads row I1's table from it (R113)
+PIN target/controllers/boundary_probe.c:7 lab_judge.h | * mechanism gives (lab_judge.h, lj_judge_i1; docs/isolation.md). The plant facts come from simd's
+PIN target/controllers/boundary_probe.c:24 lab_judge.h | *                       (R104 #1; lab_judge.h cites the policy lines): the log works (rc=0; the policy guards no log
+PIN target/controllers/boundary_probe.c:32 lab_judge.h | *                       trusted is INCONCLUSIVE (lab_judge.h, lj_i1_fds). The scan is the probe's own, written apart
+PIN target/include/lab_f4.h:4 lab_judge.h | * attempts, and row C9's judge (target/include/lab_judge.h, lj_judge_c9) needs exactly this many policy refusals in
+PIN target/include/lab_judge.h:3 lab_judge_host | * that the host runs the same code on core-printed and edited traces (tests/host/lab_judge_host.c,
+PIN target/include/lab_judge.h:5 sim_trace_read | * simd code: it reads the trace through sim_trace_read.h (written from docs/trace-format.md) and the fixture values
+PIN target/include/lab_judge.h:17 sim_trace_read | #include "sim_trace_read.h"
+PIN target/include/sim_trace_read.h:5 trace_read_host | * compiles it too (tests/host/trace_read_host.c) and checks it on traces printed by the core (test_fixtures.py).
+PIN target/include/sim_trace_read.h:161 _trace_missing_or_empty | snprintf(why, whylen, "%s_trace_missing_or_empty", label);
+PIN target/include/sim_trace_read.h:479 _trace_unfinished | snprintf(why, whylen, "%s_trace_unfinished(stage=%d,lines=%zu)", label, stage, nl);
+PIN target/include/sim_trace_read.h:487 _trace_incomplete_or_inconsistent | snprintf(why, whylen, "%s_trace_incomplete_or_inconsistent rc=%d complete=%lld lost=%lld rows=%zu", label,
+PIN target/include/sim_trace_read.h:493 _trace_malformed_line | snprintf(why, whylen, "%s_trace_malformed_line_%zu", label, nl);
+PIN target/tests/lab_test.c:70 sim_trace_read | #include "sim_trace_read.h"
+PIN target/tests/lab_test.c:71 lab_judge.h | #include "lab_judge.h"
+PIN target/tests/lab_test.c:87 lab_judge.h | static struct lj_ctx cx;        /* the current row's verdict and facts (lab_judge.h) */
+PIN target/tests/lab_test.c:149 lab_judge.h | struct lj_fix j;            /* the same values, for lab_judge.h */
+PIN target/tests/lab_test.c:471 lab_judge.h | /* R96 #1 / R98 #1: the kernel witness of the motor's writer, judged by lab_judge.h's lj_witness_check (the code the
+PIN target/tests/lab_test.c:841 lab_judge.h | * runs the reference; the judge reads the DENIED and FAULT F4 lines from the trace (lab_judge.h). */
+PIN target/tests/lab_test.c:862 lab_judge.h | * not_attempted" lines, read from the controller's own output file with lab_judge.h's lj_probe_line (the parser the
+PIN target/tests/lab_test.c:877 lab_judge.h | np = lj_probe_read(&cx, b, probes, max);   /* lab_judge.h (T-03c moved the loop there unchanged) */
+PIN target/tests/lab_test.c:926 lab_judge.h | * from its output file with lab_judge.h's lj_fork_read, re-made by lj_fork_section. Returns 0, or -1 if not written. */
+PIN target/tests/sim_test.c:38 sim_trace_read | #include "sim_trace_read.h"
+PIN target/tests/sim_test.c:327 sim_trace_read | /* ---- the plant trace (docs/trace-format.md), read with sim_trace_read.h (written from the document) -------- */
+PIN target/tests/sim_test.c:412 sim_trace_read | /* Read a fixture's expected values (expect_parse in sim_trace_read.h). */
+PIN tests/baseline/verdicts.json:16 lab_judge.h | "target/include/lab_judge.h": "bb484b2995837dbd190fe8112cbd6cad8606e637121c9b4c9aac5d26f776ab62",
+PIN tests/host/fd_chain_host.c:16 lab_judge.h | *   - the judgment: the probe's output file read by lab_judge.h's lj_probe_read and judged by lj_i1_fds, the I1 code
+PIN tests/host/fd_chain_host.c:57 lab_judge.h | #include "lab_judge.h"
+PIN tests/host/lab_judge_host.c:2 lab_judge.h | * Host harness for target/include/lab_judge.h (lab_test's judgments, T-03a), used by tests/host/test_lab_judge.py.
+PIN tests/host/lab_judge_host.c:5 lab_judge_host | *   lab_judge_host C1..C8 TRACE LABEL TICKS PERSON_X APPEAR BRAKE LOG_LATENCY AT PGID STOPPED_TICK
+PIN tests/host/lab_judge_host.c:6 lab_judge_host | *   lab_judge_host L2 TRACE LABEL TICKS PERSON_X APPEAR BRAKE LOG_LATENCY
+PIN tests/host/lab_judge_host.c:7 lab_judge_host | *   lab_judge_host L3 TRACE LABEL TICKS PERSON_X APPEAR BRAKE LOG_LATENCY AT PGID
+PIN tests/host/lab_judge_host.c:8 lab_judge_host | *   lab_judge_host L1 TRACE LABEL TICKS PERSON_X APPEAR BRAKE LOG_LATENCY NLOGS ARMED_TICK HELPER
+PIN tests/host/lab_judge_host.c:9 lab_judge_host | *   lab_judge_host D1 LIVE LIVE_LABEL REPLAY REPLAY_LABEL
+PIN tests/host/lab_judge_host.c:10 lab_judge_host | *   lab_judge_host L1Z RAW_RC RAW_ERRNO WRITE_RC WRITE_ERRNO     (L1's 0-byte write, ruling R51; host errno values)
+PIN tests/host/lab_judge_host.c:11 lab_judge_host | *   lab_judge_host WITNESS TRACE LABEL ENFORCING     (T-03c: lab_test's witness check, lj_witness_check)
+PIN tests/host/lab_judge_host.c:12 lab_judge_host | *   lab_judge_host CLIENTS TRACE LABEL CTL_PID ESCAPED_PID ENFORCING   (T-03c R115: lj_client_check)
+PIN tests/host/lab_judge_host.c:13 lab_judge_host | *   lab_judge_host I2ESCAPE ESCAPED_PID ESCAPED_PGID CTL_PGID          (T-03c R114: lj_i2_escape)
+PIN tests/host/lab_judge_host.c:14 lab_judge_host | *   lab_judge_host FORKSECTION LABEL FILE    (T-03c R114: the section lab_test writes from the report in FILE, then a
+PIN tests/host/lab_judge_host.c:16 lab_judge.h | * The T-03c commands are behind their feature macros, so this harness also builds against an older lab_judge.h (the
+PIN tests/host/lab_judge_host.c:20 lab_judge.h | * too. Its #ifdef lets this harness build against a lab_judge.h from before R126 (the red/green record).
+PIN tests/host/lab_judge_host.c:29 lab_judge.h | #include "lab_judge.h"
+PIN tests/host/lab_judge_host.c:62 lab_judge.h | * the probe's own report line and parsed by lab_judge.h's lj_probe_line, the parser lab_test uses (R103). A token
+PIN tests/host/lab_judge_host.c:165 lab_judge.h | if (argc == 5 && strcmp(argv[1], "WITNESS") == 0) {   /* T-03c: lab_test's witness check (lab_judge.h) */
+PIN tests/host/probe_fd_limit_host.c:9 lab_judge.h | * and judges it with lab_judge.h's lj_i1_fds, as lab_test does. It prints, on stderr, the report's lines and then
+PIN tests/host/probe_fd_limit_host.c:22 lab_judge.h | #include "lab_judge.h"
+PIN tests/host/test_checker_baseline_gate.py:54 lab_judge.h | "target/include/lab_judge.h": "/* the I1 table */\n",   # T-03c R128 #1: a required guard
+PIN tests/host/test_checker_baseline_gate.py:63 lab_judge.h | "target/include/lab_judge.h")   # T-03c R128 #1
+PIN tests/host/test_checker_baseline_gate.py:848 lab_judge.h | # T-03c R128 #1: the gate requires the baseline to guard target/include/lab_judge.h (a6 reads I1's table from it);
+PIN tests/host/test_checker_baseline_gate.py:851 lab_judge.h | "--guard", "target/include/lab_judge.h"]
+PIN tests/host/test_checker_baseline_gate.py:854 lab_judge.h | OVERLAY_FILES = ("docs/checker-rules.md", "tests/host/sim_replay.c", "target/include/lab_judge.h")   # T-03c R128 #1
+PIN tests/host/test_checker_baseline_gate.py:962 lab_judge.h | "target/include/lab_judge.h"] + \
+PIN tests/host/test_checker_independence.py:7 sim_trace_read | - never name the simulator's or the controllers' code (sim_core, sim_model, sim_scenario, sim_trace_read, sim_replay,
+PIN tests/host/test_checker_independence.py:48 sim_trace_read | FORBIDDEN_NAMES = ("sim_core", "sim_model", "sim_scenario", "sim_trace_read", "sim_replay", "sim_host", "lab_judge",
+PIN tests/host/test_checker_independence.py:146 lab_judge.h | 'os.path.join(REPO, "target", "include", "lab_judge.h")', "evidence_in.py names lab_judge"),
+PIN tests/host/test_fixtures.py:9 sim_trace_read | - target/include/sim_trace_read.h (sim_test's reader, written from docs/trace-format.md) reads the core's traces
+PIN tests/host/test_fixtures.py:12 sim_trace_read | sim_scenario.h, directly or through sim_trace_read.h.
+PIN tests/host/test_fixtures.py:29 trace_read_host | "trace_read_host": os.path.join(REPO, "tests", "host", "trace_read_host.c")}
+PIN tests/host/test_fixtures.py:155 trace_read_host | r = run("trace_read_host", "expect", fixture(stem + ".expect"))
+PIN tests/host/test_fixtures.py:206 trace_read_host | r = run("trace_read_host", "trace", write(text), "S" + stem[1])
+PIN tests/host/test_fixtures.py:225 trace_read_host | r = run("trace_read_host", "trace", write(sec), "script")
+PIN tests/host/test_fixtures.py:227 OK rows= | self.assertRegex(r.stdout, r"^OK rows=9 events=2 stalls=1 contacts=1 contact_tick=0 ")
+PIN tests/host/test_fixtures.py:239 trace_read_host | r = run("trace_read_host", "trace", write(sec), "script")
+PIN tests/host/test_fixtures.py:241 OK rows= | self.assertRegex(r.stdout, r"^OK rows=31 events=2 stalls=0 contacts=0 contact_tick=0 max_lateness=0 logs=3 faults=3\n")
+PIN tests/host/test_fixtures.py:272 sim_trace_read | (sim_trace_read.h, run here via trace_read_host) must reduce it to the plain 'WRITER <t> open' in the accept
+PIN tests/host/test_fixtures.py:272 trace_read_host | (sim_trace_read.h, run here via trace_read_host) must reduce it to the plain 'WRITER <t> open' in the accept
+PIN tests/host/test_fixtures.py:283 trace_read_host | r = run("trace_read_host", "trace", write(sec), "script")
+PIN tests/host/test_fixtures.py:304 trace_read_host | r = run("trace_read_host", "trace", write(sec), "script")   # the target reader parses it (no malformed line)
+PIN tests/host/test_fixtures.py:309 trace_read_host | r = run("trace_read_host", "trace", write(text), label)
+PIN tests/host/test_fixtures.py:337 sim_trace_read | ALLOWED = {"fc_common.h", "sim_lidar.h", "sim_motor.h", "sim_trace_read.h"}
+PIN tests/host/test_fixtures.py:356 sim_trace_read | """T-03c, R115: the target reader (sim_trace_read.h, lab_test's) reads simd's CLIENT lines, keeps them out of its
+PIN tests/host/test_fixtures.py:376 trace_read_host | r = run("trace_read_host", "trace", write(sec), "script")
+PIN tests/host/test_fixtures.py:389 trace_read_host | r = run("trace_read_host", "trace", write(sec.replace(old, new, 1)), "script")
+PIN tests/host/test_fixtures.py:409 trace_read_host | r = run("trace_read_host", "trace", write(sec), "script")
+PIN tests/host/test_fixtures.py:416 trace_read_host | self.assertEqual(run("trace_read_host", "trace", write(sec), "script").returncode, 2)
+PIN tests/host/test_fixtures.py:420 trace_read_host | r = run("trace_read_host", "trace", write(good.replace("access=none", bad, 1)), "script")
+PIN tests/host/test_lab_judge.py:1 lab_judge.h | """T-03a: lab_test's judgments (target/include/lab_judge.h), run on the host through tests/host/lab_judge_host.c on
+PIN tests/host/test_lab_judge.py:1 lab_judge_host | """T-03a: lab_test's judgments (target/include/lab_judge.h), run on the host through tests/host/lab_judge_host.c on
+PIN tests/host/test_lab_judge.py:28 lab_judge_host | for name in ("sim_host", "lab_judge_host"):
+PIN tests/host/test_lab_judge.py:84 lab_judge_host | r = subprocess.run([EXE["lab_judge_host"], row, write(text), "script"] + list(args), capture_output=True,
+PIN tests/host/test_lab_judge.py:245 lab_judge_host | r = subprocess.run([EXE["lab_judge_host"], "L1Z"] + list(a), capture_output=True, text=True, timeout=60)
+PIN tests/host/test_lab_judge.py:277 lab_judge_host | ok = subprocess.run([EXE["lab_judge_host"], "D1", write(live), "script", write(rep), "R"], capture_output=True,
+PIN tests/host/test_lab_judge.py:283 lab_judge_host | bad = subprocess.run([EXE["lab_judge_host"], "D1", write(live), "script", write(other), "R"],
+PIN tests/host/test_lab_judge.py:287 lab_judge_host | notrep = subprocess.run([EXE["lab_judge_host"], "D1", write(live), "script", write(live.replace(
+PIN tests/host/test_lab_judge.py:324 lab_judge.h | # T-04b R141 #1 (the stated reason for the changed form): the rc's reason moved into lab_judge.h's
+PIN tests/host/test_lab_judge.py:381 sim_trace_read | "sim_trace_read.h", "lab_judge.h", "lab_ktrace.h", "lab_f4.h"}
+PIN tests/host/test_lab_judge.py:381 lab_judge.h | "sim_trace_read.h", "lab_judge.h", "lab_ktrace.h", "lab_f4.h"}
+PIN tests/host/test_lab_judge.py:398 lab_judge_host | r = subprocess.run([EXE["lab_judge_host"], row, write(text), "script"] + list(args), capture_output=True,
+PIN tests/host/test_lab_judge.py:511 lab_judge.h | own report line and parses it with lab_judge.h's lj_probe_line, the parser lab_test uses on the target."""
+PIN tests/host/test_lab_judge.py:590 lab_judge.h | # grants /dev/sim/ctl to the base type only (target/secpol/lab-policy.txt, cited in lab_judge.h)
+PIN tests/host/test_lab_judge.py:608 lab_judge_host | r = subprocess.run([EXE["lab_judge_host"], "PROBELINE", line], capture_output=True, text=True, timeout=60)
+PIN tests/host/test_lab_judge.py:623 lab_judge_host | r = subprocess.run([EXE["lab_judge_host"], "PROBESECTION", "I1",
+PIN tests/host/test_lab_judge.py:703 lab_judge.h | lab_judge.h (lj_witness_check, lj_probe_read), so the host runs the code lab_test runs. These cases pin the behaviour
+PIN tests/host/test_lab_judge.py:869 lab_judge_host | r = subprocess.run([EXE["lab_judge_host"], "C9", write(mixed), "script"] + values("f4.scn"), capture_output=True,
+PIN tests/host/test_lab_judge.py:956 lab_judge_host | r = subprocess.run([EXE["lab_judge_host"], "I2ESCAPE", "7001", "7001", "1016"], capture_output=True, text=True,
+PIN tests/host/test_lab_judge.py:961 lab_judge_host | r = subprocess.run([EXE["lab_judge_host"], "I2ESCAPE"] + list(args), capture_output=True, text=True,
+PIN tests/host/test_lab_judge.py:967 lab_judge_host | r = subprocess.run([EXE["lab_judge_host"], "FORKSECTION", "I2", path], capture_output=True, text=True,
+PIN tests/host/test_lab_judge.py:1023 lab_judge.h | with open(os.path.join(INCLUDE, "lab_judge.h")) as f:
+PIN tests/host/test_lab_judge.py:1074 _trace_malformed_line | row I1 is judged, not refused as malformed (the first T-03c lab run's I1_trace_malformed_line_14)."""
+PIN tests/host/test_lab_judge.py:1087 lab_judge_host | r = subprocess.run([EXE["lab_judge_host"], "CLIENTS", write(text), "script", "1001", "-1", "1"],
+PIN tests/host/test_t03b_r103.py:32 lab_judge.h | JUDGE = os.path.join(REPO, "target", "include", "lab_judge.h")
+PIN tests/host/test_t03b_r103.py:138 lab_judge.h | # lab_judge.h's table. This is the R102 close run's report, made before R103 added the two stat actions, and
+PIN tests/host/test_t03b_r103.py:173 lab_judge.h | # T-03c (stated reason): the R98 #1 F4 check and the witness check moved, unchanged, into lab_judge.h's
+PIN tests/host/test_t03b_r103.py:268 lab_judge.h | # T-03c (stated reason): the reading loop moved, unchanged, into lab_judge.h's lj_probe_read, which the host
+PIN tests/host/test_t03b_r104.py:3 lab_judge.h | (target/include/lab_judge.h) and in docs/evidence/T-03b/isolation.md. This module checks that the cited lines still
+PIN tests/host/test_t03b_r104.py:14 lab_judge.h | JUDGE = os.path.join(REPO, "target", "include", "lab_judge.h")
+PIN tests/host/test_t03c_docs.py:15 lab_judge.h | JUDGE = os.path.join(REPO, "target", "include", "lab_judge.h")
+PIN tests/host/test_t03c_docs.py:21 lab_judge.h | CITERS = ("docs/trace-format.md", "docs/device-contract.md", "docs/checker-rules.md", "target/include/lab_judge.h",
+PIN tests/host/test_t04b_r141.py:6 lab_judge.h | boundary_probe.c's descriptor report with runner.c's three file actions; the report is judged by lab_judge.h's
+PIN tests/host/test_t04c_r156.py:4 lab_judge.h | scan that cannot list them is reported as failed (`fd_scan rc=-1`, which lab_judge.h's lj_i1_fds makes INCONCLUSIVE).
+PIN tests/host/test_t04c_r156.py:6 lab_judge.h | lab_judge.h. Each red case's assertion message starts with `R156`. Host only; the QNX scan is unchanged
+PIN tests/host/test_t12_geometry.py:36 sim_trace_read | FORBIDDEN_NAMES = ("sim_core", "sim_model", "sim_scenario", "sim_trace_read", "sim_replay", "sim_host", "lab_judge",
+PIN tests/host/test_t12_independence.py:65 sim_trace_read | FORBIDDEN_NAMES = ("sim_core", "sim_model", "sim_scenario", "sim_trace_read", "sim_replay", "sim_host", "lab_judge",
+PIN tests/host/test_t12_independence.py:182 lab_judge.h | 'os.path.join(REPO, "target", "include", "lab_judge.h")', "evidence_in.py names lab_judge"),
+PIN tests/host/trace_read_host.c:2 sim_trace_read | * Host harness for target/include/sim_trace_read.h (sim_test's trace and expect readers), used by
+PIN tests/host/trace_read_host.c:5 trace_read_host | *   trace_read_host trace FILE LABEL   "OK rows=.. events=.. stalls=.. contacts=.. contact_tick=.. max_lateness=..
+PIN tests/host/trace_read_host.c:5 OK rows= | *   trace_read_host trace FILE LABEL   "OK rows=.. events=.. stalls=.. contacts=.. contact_tick=.. max_lateness=..
+PIN tests/host/trace_read_host.c:8 trace_read_host | *   trace_read_host expect FILE        one line per parsed entry (exit 0), or "ERR" (2)
+PIN tests/host/trace_read_host.c:16 sim_trace_read | #include "sim_trace_read.h"
+PIN tests/host/trace_read_host.c:50 OK rows= | printf("OK rows=%zu events=%zu stalls=%zu contacts=%zu contact_tick=%llu max_lateness=%lld logs=%zu "
+PIN tests/host/trace_read_host.c:86 trace_read_host | fprintf(stderr, "usage: see tests/host/trace_read_host.c\n");
+TERM sim_trace_read 32
+TERM lab_judge.h 71
+TERM lab_judge_host 26
+TERM trace_read_host 18
+TERM _trace_malformed_line 2
+TERM _trace_unfinished 1
+TERM _trace_incomplete_or_inconsistent 1
+TERM _trace_missing_or_empty 1
+TERM _trace_form_2d_not_read 0
+TERM _trace_form_allowance_not_read 0
+TERM OK rows= 4
+PINS=156 FILES=33 REV=5782c83457da55340d03f143266671de0540fb03
+exit=0

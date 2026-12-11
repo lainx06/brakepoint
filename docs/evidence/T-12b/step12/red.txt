@@ -1,0 +1,75 @@
+# T-12b step 12 red: a clone of HEAD 5782c83457da55340d03f143266671de0540fb03 with the step's test file copied in and staged (HEAD's reader
+# and harness)
+#   44afa84d43d107be726fcfe73ecd81aefbdffe9010471a9747ae6845f85c32b9  tests/host/test_t12b_trace_read.py
+#   4b47a7ecffbea6fa077114200dc034a82a70ae08cfc45b56f461e49b67ae63f6  target/include/sim_trace_read.h
+#   30ca7edb3dfabdfafd3409543856337995452a2f62f3b1cd32de186515dff236  tests/host/trace_read_host.c
+# Python 3.12.3; gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+# (cd <clone> && env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -B -W ignore::ResourceWarning -m unittest
+#   discover -t tests/host -s tests/host -v -p test_t12b_trace_read.py)
+test_cycle_lateness_is_read (test_t12b_trace_read.TestReadsTheT07Form.test_cycle_lateness_is_read) ... FAIL
+test_f6_lines (test_t12b_trace_read.TestReadsTheT07Form.test_f6_lines) ... 
+  test_f6_lines (test_t12b_trace_read.TestReadsTheT07Form.test_f6_lines) (scn='f6a-100.scn') ... FAIL
+  test_f6_lines (test_t12b_trace_read.TestReadsTheT07Form.test_f6_lines) (scn='f6b-none.scn') ... FAIL
+test_f7_line (test_t12b_trace_read.TestReadsTheT07Form.test_f7_line) ... FAIL
+test_f8_line_is_accept_log_input (test_t12b_trace_read.TestReadsTheT07Form.test_f8_line_is_accept_log_input) ... FAIL
+test_long_scenario_line (test_t12b_trace_read.TestReadsTheT07Form.test_long_scenario_line) ... FAIL
+test_reject_buffer_keeps_4096 (test_t12b_trace_read.TestReadsTheT07Form.test_reject_buffer_keeps_4096) ... FAIL
+test_reject_lines (test_t12b_trace_read.TestReadsTheT07Form.test_reject_lines) ... FAIL
+test_replay_section (test_t12b_trace_read.TestReadsTheT07Form.test_replay_section) ... FAIL
+test_summary_without_reject_total (test_t12b_trace_read.TestReadsTheT07Form.test_summary_without_reject_total) ... FAIL
+test_v4_section_gives_the_committed_forms_facts (test_t12b_trace_read.TestReadsTheT07Form.test_v4_section_gives_the_committed_forms_facts) ... FAIL
+test_every_committed_new_form_section (test_t12b_trace_read.TestRealSections.test_every_committed_new_form_section) ... FAIL
+test_2d_section (test_t12b_trace_read.TestRefusesByName.test_2d_section) ... FAIL
+test_allowance_section (test_t12b_trace_read.TestRefusesByName.test_allowance_section) ... FAIL
+test_committed_form_takes_no_new_line (test_t12b_trace_read.TestRefusesTheBrokenForm.test_committed_form_takes_no_new_line) ... ok
+test_cycle (test_t12b_trace_read.TestRefusesTheBrokenForm.test_cycle) ... FAIL
+test_f6 (test_t12b_trace_read.TestRefusesTheBrokenForm.test_f6) ... FAIL
+test_f7 (test_t12b_trace_read.TestRefusesTheBrokenForm.test_f7) ... FAIL
+test_f8 (test_t12b_trace_read.TestRefusesTheBrokenForm.test_f8) ... FAIL
+test_launch (test_t12b_trace_read.TestRefusesTheBrokenForm.test_launch) ... FAIL
+test_reject (test_t12b_trace_read.TestRefusesTheBrokenForm.test_reject) ... FAIL
+test_reject_in_a_replay (test_t12b_trace_read.TestRefusesTheBrokenForm.test_reject_in_a_replay) ... FAIL
+FAIL: test_cycle_lateness_is_read (test_t12b_trace_read.TestReadsTheT07Form.test_cycle_lateness_is_read)
+AssertionError: T12B-TR-late: refused: ERR R_trace_malformed_line_3
+FAIL: test_f6_lines (test_t12b_trace_read.TestReadsTheT07Form.test_f6_lines) (scn='f6a-100.scn')
+AssertionError: T12B-TR-f6: refused: ERR R_trace_malformed_line_3
+FAIL: test_f6_lines (test_t12b_trace_read.TestReadsTheT07Form.test_f6_lines) (scn='f6b-none.scn')
+AssertionError: T12B-TR-f6: refused: ERR R_trace_malformed_line_3
+FAIL: test_f7_line (test_t12b_trace_read.TestReadsTheT07Form.test_f7_line)
+AssertionError: T12B-TR-f7: refused: ERR R_trace_malformed_line_3
+FAIL: test_f8_line_is_accept_log_input (test_t12b_trace_read.TestReadsTheT07Form.test_f8_line_is_accept_log_input)
+AssertionError: T12B-TR-f8: refused: ERR R_trace_malformed_line_3
+FAIL: test_long_scenario_line (test_t12b_trace_read.TestReadsTheT07Form.test_long_scenario_line)
+AssertionError: T12B-TR-scenario: refused: ERR R_trace_malformed_line_2
+FAIL: test_reject_buffer_keeps_4096 (test_t12b_trace_read.TestReadsTheT07Form.test_reject_buffer_keeps_4096)
+AssertionError: T12B-TR-buffer: refused: ERR R_trace_malformed_line_3
+FAIL: test_reject_lines (test_t12b_trace_read.TestReadsTheT07Form.test_reject_lines)
+AssertionError: T12B-TR-reject: refused: ERR R_trace_malformed_line_3
+FAIL: test_replay_section (test_t12b_trace_read.TestReadsTheT07Form.test_replay_section)
+AssertionError: T12B-TR-replay: the live section refused: ERR R_trace_malformed_line_3
+FAIL: test_summary_without_reject_total (test_t12b_trace_read.TestReadsTheT07Form.test_summary_without_reject_total)
+AssertionError: T12B-TR-summary: refused: ERR R_trace_malformed_line_3
+FAIL: test_v4_section_gives_the_committed_forms_facts (test_t12b_trace_read.TestReadsTheT07Form.test_v4_section_gives_the_committed_forms_facts)
+AssertionError: T12B-TR-v4: refused: ERR R_trace_malformed_line_3
+FAIL: test_every_committed_new_form_section (test_t12b_trace_read.TestRealSections.test_every_committed_new_form_section)
+AssertionError: T12B-TR-real: docs/evidence/T-07/readout/records/t07n-20261202T000504Z/serial-excerpt.txt M1: ERR M1_trace_malformed_line_3
+FAIL: test_2d_section (test_t12b_trace_read.TestRefusesByName.test_2d_section)
+AssertionError: T12B-TR-2d: ERR R_trace_malformed_line_3
+FAIL: test_allowance_section (test_t12b_trace_read.TestRefusesByName.test_allowance_section)
+AssertionError: T12B-TR-allow: ERR R_trace_malformed_line_3
+FAIL: test_cycle (test_t12b_trace_read.TestRefusesTheBrokenForm.test_cycle)
+AssertionError: T12B-TR-cycle-missing: ERR R_trace_malformed_line_3
+FAIL: test_f6 (test_t12b_trace_read.TestRefusesTheBrokenForm.test_f6)
+AssertionError: T12B-TR-f6-variant: ERR R_trace_malformed_line_3
+FAIL: test_f7 (test_t12b_trace_read.TestRefusesTheBrokenForm.test_f7)
+AssertionError: T12B-TR-f7-priority: ERR R_trace_malformed_line_3
+FAIL: test_f8 (test_t12b_trace_read.TestRefusesTheBrokenForm.test_f8)
+AssertionError: T12B-TR-f8-with-f2: ERR R_trace_malformed_line_3
+FAIL: test_launch (test_t12b_trace_read.TestRefusesTheBrokenForm.test_launch)
+AssertionError: T12B-TR-launch-twice: ERR R_trace_malformed_line_3
+FAIL: test_reject (test_t12b_trace_read.TestRefusesTheBrokenForm.test_reject)
+AssertionError: T12B-TR-reject-scan: ERR R_trace_malformed_line_3
+FAIL: test_reject_in_a_replay (test_t12b_trace_read.TestRefusesTheBrokenForm.test_reject_in_a_replay)
+AssertionError: T12B-TR-reject-replay: the live section refused: ERR R_trace_malformed_line_3
+Ran 21 tests in 2.270s
+FAILED (failures=21)

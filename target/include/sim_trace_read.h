@@ -5,6 +5,13 @@
  * compiles it too (tests/host/trace_read_host.c) and checks it on traces printed by the core (test_fixtures.py).
  * T-03a: lab_test uses it too; it reads the T-03a form (LOG and FAULT lines, SUMMARY with log= and fault=), the only
  * form the T-03a simd prints.
+ * T-12b (plan section 5, R394 item 3 = Q-L1 (a)): it reads the T-07 form in 1D too (docs/trace-format.md, "The T-07
+ * form", "Faults new in v5", "F8", "REJECT and the allowance records"): the LAUNCH line (plant=1d, contract 4 or 5),
+ * a CYCLE line right after each TRACE line, SUMMARY with or without reject_total, REJECT lines (kept, live runs
+ * only), FAULT F6, F7 and F8 (F8 is accept-log input, as F2 and F3 are), and a SCENARIO line of any length. It
+ * refuses by name what no lab_test or sim_test row gives it: a 2D section (<label>_trace_form_2d_not_read) and an
+ * allowance section (<label>_trace_form_allowance_not_read: a SCENARIO line holding lidar_age_min, which every
+ * allowance file holds, or FAULT 0 F5 delay_max).
  */
 #ifndef SIM_TRACE_READ_H
 #define SIM_TRACE_READ_H
@@ -17,6 +24,7 @@
 
 #define SIM_TR_TICK_NS 10000000LL   /* the nominal tick (docs/scenario-format.md) */
 #define SIM_TR_MAX_STALLS 64
+#define SIM_TR_REJECT_KEPT 4096     /* T-12b: simd keeps the first 4096 REJECT records (spec D8.6 (a)) */
 
 struct trow {
     int64_t x;
@@ -50,12 +58,28 @@ struct tlog {
     long long done;             /* the done tick, or -1 for none */
 };
 
-/* A FAULT line (T-03a; T-03b adds F4). */
+/* A FAULT line (T-03a; T-03b adds F4; T-12b reads F6, F7 and F8 of the T-07 form). */
 struct tfault {
     uint64_t tick;
-    int kind;                   /* 1, 2, 3, 4 or 5 (F1, F2, F3, F4, F5) */
-    long long value;            /* F1: person_x_mm; F4: at_tick; F5: log_latency_ticks; F2/F3: pgid */
-    int sent;                   /* F2/F3: 0 or 1; else -1 */
+    int kind;                   /* 1 .. 8 (F1 .. F8) */
+    long long value;            /* F1: person_x_mm; F4: at_tick; F5: log_latency_ticks; F2/F3/F8: pgid;
+                                 * F6: ticks (-1 for none; on the end line too, the onset's); F7: priority */
+    int sent;                   /* F2/F3/F8: 0 or 1; else -1 */
+    int event;                  /* T-12b: F6 1 onset, 2 end; else 0 */
+    char variant;               /* T-12b: F6 'a' or 'b'; else 0 */
+    long long threads;          /* T-12b: F7's threads; else -1 */
+    long long ticks;            /* T-12b: F7's ticks (-1 for none); else -1 */
+};
+
+/* A REJECT line (T-11b; read from T-12b): a message a device refused for its content or size. Recorded evidence;
+ * not an accept-log input and not a plant fact. */
+struct treject {
+    uint64_t tick;
+    long long pid;
+    char device[8];             /* motor, log or lidar (scan is the 2D plant's device) */
+    char reason[16];
+    unsigned seq;
+    unsigned bytes;
 };
 
 /* A DENIED line (T-03b): a policy-refused open. Recorded evidence; not an accept-log input and not a plant fact.
@@ -92,7 +116,7 @@ struct trace {
     size_t nstall;
     size_t ncontact;
     uint64_t contact_tick;
-    char scenario[800];         /* the SCENARIO line, with a trailing space */
+    char *scenario;             /* the SCENARIO line, with a trailing space (T-12b: on the heap, any length) */
     char *plant;                /* TRACE lines without wall_ns, each with "\n" */
     size_t plant_len;
     char *alog;                 /* WRITER, ACCEPT, LOG, FAULT F2/F3 lines, each with "\n" (the accept log) */
@@ -107,10 +131,21 @@ struct trace {
     struct tclient *clients;    /* T-03c (R115): CLIENT lines */
     size_t nclients;
     long long max_lateness;     /* largest (wall_k - wall_(k-1)) - 10 ms */
+    int form;                   /* T-12b: 0 the committed form, 1 the T-07 form (a LAUNCH line) */
+    int contract;               /* T-12b: the LAUNCH line's contract, 4 or 5; 0 in the committed form */
+    int replay;                 /* T-12b: 1 when the section has a REPLAY line */
+    size_t ncycles;             /* T-12b: CYCLE lines (the T-07 form: one per TRACE line) */
+    long long max_late2;        /* T-12b: largest wall_ns - deadline_ns of ticks 1 .. (spec D4.1 (a), measure 2) */
+    long long max_over2;        /* T-12b: largest done_ns - deadline_ns of ticks 1 .. */
+    struct treject *rejects;    /* T-12b: REJECT lines, at most SIM_TR_REJECT_KEPT */
+    size_t nrejects;
+    long long reject_total;     /* T-12b: SUMMARY's reject_total, or -1 when the line has none */
 };
 
 static inline void trace_free(struct trace *t)
 {
+    free(t->scenario);
+    free(t->rejects);
     free(t->rows);
     free(t->evs);
     free(t->plant);
@@ -137,6 +172,62 @@ static inline int trace_append(char **buf, size_t *len, const char *s, size_t n)
     return 0;
 }
 
+/* T-12b: a REJECT line's device and reason are a pair docs/trace-format.md lists for a 1D run, and its seq is 0 where
+ * the document says so (every device but the motor; the motor's SIZE and EXPIRED). 1 when they are, else 0. */
+static inline int trace_reject_ok(const char *dv, const char *rs, unsigned seq)
+{
+    static const char *const motor[] = {"SIZE", "MAGIC", "VERSION", "VELOCITY", "SEQ", "EXPIRED", "YAW"};
+
+    if (strcmp(dv, "motor") == 0) {
+        for (size_t i = 0; i < sizeof motor / sizeof motor[0]; i++) {
+            if (strcmp(rs, motor[i]) == 0) {
+                return (strcmp(rs, "SIZE") != 0 && strcmp(rs, "EXPIRED") != 0) || seq == 0;
+            }
+        }
+        return 0;
+    }
+    if (seq != 0) {
+        return 0;
+    }
+    if (strcmp(dv, "log") == 0) {
+        return strcmp(rs, "SIZE") == 0 || strcmp(rs, "EMPTY") == 0;
+    }
+    return strcmp(dv, "lidar") == 0 && strcmp(rs, "SHORT") == 0;
+}
+
+/* T-12b: a `<n|none>` field: 0 with *out the number (-1 for none), or -1 when it is neither. */
+static inline int trace_num_or_none(const char *s, long long *out)
+{
+    unsigned long long v = 0;
+
+    if (strcmp(s, "none") == 0) {
+        *out = -1;
+        return 0;
+    }
+    if (*s == '\0' || strlen(s) > 18) {   /* 18 digits fit a long long: no legal value is refused for its size */
+        return -1;
+    }
+    for (const char *p = s; *p != '\0'; p++) {
+        if (*p < '0' || *p > '9') {
+            return -1;
+        }
+        v = v * 10 + (unsigned long long)(*p - '0');
+    }
+    *out = (long long)v;
+    return 0;
+}
+
+/* T-12b: the SCENARIO text (with its trailing space) has a token that starts with `prefix` (a key and its '='). */
+static inline int trace_scen_has_prefix(const char *scen, const char *prefix)
+{
+    char tok[64];
+
+    snprintf(tok, sizeof tok, " %s", prefix);
+    return scen != NULL && strstr(scen, tok) != NULL;
+}
+
+static inline int trace_scen_has(const struct trace *t, const char *kv);
+
 /*
  * Parse one simd section held in buf[0 .. len) (modified in place: line ends become NULs). Every line must have the
  * documented form and order, and the section must be complete: SUMMARY complete=1 and lost=0 with counts equal to the
@@ -154,8 +245,14 @@ static inline int trace_parse(char *buf, size_t len, const char *label, struct t
     char s_contact[16] = "";
     size_t naccept = 0, nwriter = 0;
     int end_rc = -1;
+    long long s_reject = -1;    /* T-12b: SUMMARY's reject_total, -1 when the line has none */
+    int need_cycle = 0;         /* T-12b: the T-07 form's CYCLE line is due (the last line was a TRACE line) */
+    long long f6_on = -1, f6_len = -1;   /* T-12b: F6's onset tick and its ticks (-1: none) */
+    char f6_var = 0;
+    int f6_end = 0, f7_seen = 0, f8_seen = 0, f23_seen = 0;
 
     memset(t, 0, sizeof *t);
+    t->reject_total = -1;
     snprintf(want_begin, sizeof want_begin, "=== CRASHLAB BEGIN simd.%s", label);
     if (len == 0 || buf[len - 1] != '\n') {
         snprintf(why, whylen, "%s_trace_missing_or_empty", label);
@@ -170,6 +267,7 @@ static inline int trace_parse(char *buf, size_t len, const char *label, struct t
         int wuid = -1, wgid = -1;   /* R96 #1: WRITER open client uid/gid */
         char s16[16];
         char wtype[24] = "";
+        long long rt = -1;          /* T-12b: a SUMMARY line's reject_total */
 
         nl++;
         if (stage == 0) {
@@ -180,14 +278,74 @@ static inline int trace_parse(char *buf, size_t len, const char *label, struct t
             continue;
         }
         if (stage == 1) {
-            if (strncmp(l, "SCENARIO ", 9) != 0 || strlen(l) >= sizeof t->scenario - 1) {
+            size_t sl = strlen(l);
+
+            if (strncmp(l, "SCENARIO ", 9) != 0) {
                 goto bad;
             }
-            snprintf(t->scenario, sizeof t->scenario, "%s ", l);
+            t->scenario = (char *)malloc(sl + 2);
+            if (t->scenario == NULL) {
+                goto bad;
+            }
+            memcpy(t->scenario, l, sl);
+            t->scenario[sl] = ' ';
+            t->scenario[sl + 1] = '\0';
+            if (trace_scen_has_prefix(t->scenario, "lidar_age_min=")) {   /* T-12b: an allowance file's key */
+                snprintf(why, whylen, "%s_trace_form_allowance_not_read", label);
+                return -1;
+            }
             stage = 2;
             continue;
         }
-        if (stage == 2 && strncmp(l, "REPLAY ", 7) == 0 && t->nrows == 0) {
+        if (stage == 2 && strncmp(l, "REPLAY ", 7) == 0 && t->nrows == 0 && t->form == 0) {
+            t->replay = 1;
+            continue;
+        }
+        if (stage == 2 && strncmp(l, "LAUNCH ", 7) == 0) {   /* T-12b: the T-07 form's one LAUNCH line */
+            char pl[3] = "";
+            int ct = 0;
+            char cv[40];
+
+            n = 0;
+            if (nl != 3 + (size_t)t->replay || strncmp(l, "LAUNCH prefix=/", 15) != 0 ||
+                sscanf(l, "LAUNCH prefix=%*[^ ] contract=%d plant=%2[a-z0-9]%n", &ct, pl, &n) != 2 || n <= 0 ||
+                l[n] != '\0' || (ct != 4 && ct != 5)) {
+                goto bad;
+            }
+            if (strcmp(pl, "2d") == 0) {
+                snprintf(why, whylen, "%s_trace_form_2d_not_read", label);
+                return -1;
+            }
+            snprintf(cv, sizeof cv, "contract_version=%d", ct);
+            if (strcmp(pl, "1d") != 0 ||
+                (trace_scen_has_prefix(t->scenario, "contract_version=") && !trace_scen_has(t, cv))) {
+                goto bad;   /* a plant this reader does not know, or a contract the SCENARIO line contradicts */
+            }
+            t->form = 1;
+            t->contract = ct;
+            continue;
+        }
+        if (stage == 2 && need_cycle) {   /* T-12b: in the T-07 form the line right after a TRACE line is its CYCLE */
+            unsigned long long dl = 0, dn = 0;
+
+            n = 0;
+            if (sscanf(l, "CYCLE %llu deadline_ns=%llu wall_ns=%llu done_ns=%llu msgs=%u%n", &tk, &dl, &w, &dn, &u1,
+                       &n) != 5 || n <= 0 || l[n] != '\0' || tk != t->nrows - 1 || w != t->rows[t->nrows - 1].wall ||
+                (tk == 0 && dl != w)) {
+                goto bad;   /* not its tick's, not its TRACE line's wall_ns, or tick 0 not armed at its wall_ns */
+            }
+            if (tk >= 1) {
+                long long late = (long long)(w - dl), over = (long long)(dn - dl);
+
+                if (tk == 1 || late > t->max_late2) {
+                    t->max_late2 = late;
+                }
+                if (tk == 1 || over > t->max_over2) {
+                    t->max_over2 = over;
+                }
+            }
+            t->ncycles++;
+            need_cycle = 0;
             continue;
         }
         if (stage == 2 && sscanf(l, "TRACE %llu %lld %lld %d %15s %u %u %llu %u %u %u %llu%n", &tk, &x, &y, &i1, s16,
@@ -224,6 +382,7 @@ static inline int trace_parse(char *buf, size_t len, const char *label, struct t
                     t->max_lateness = late;
                 }
             }
+            need_cycle = t->form;
             continue;
         }
         if (stage == 2 && sscanf(l, "STALL %llu %llu.%3u%n", &tk, &a, &u1, &n) == 3 && n >= 4 && l[n] == '\0' &&
@@ -349,8 +508,13 @@ static inline int trace_parse(char *buf, size_t len, const char *label, struct t
             int pg = 0;
             int input = 0;
 
+            char fv[2] = "", fa[16] = "", fb[16] = "", ft[16] = "", kv[48];
+            long long nv = -1;
+
             memset(&fl, 0, sizeof fl);
             fl.sent = -1;
+            fl.threads = -1;
+            fl.ticks = -1;
             if (sscanf(l, "FAULT %llu F1 person_x_mm=%u%n", &tk, &u1, &n) == 2 && n > 0 && l[n] == '\0') {
                 fl.kind = 1;
                 fl.value = u1;
@@ -374,12 +538,90 @@ static inline int trace_parse(char *buf, size_t len, const char *label, struct t
                 fl.value = pg;
                 fl.sent = (int)u1;
                 input = 1;
+            } else if (t->form == 1 && sscanf(l, "FAULT %llu F5 delay_max=%u%n", &tk, &u1, &n) == 2 && n > 0 &&
+                       l[n] == '\0' && tk == 0 && u1 >= 1) {
+                /* T-12b: an allowance run's F5 (docs/trace-format.md, "REJECT and the allowance records"): read, then
+                 * refused by name, since no lab_test or sim_test row uses an allowance fixture (plan section 5) */
+                snprintf(why, whylen, "%s_trace_form_allowance_not_read", label);
+                return -1;
+            } else if (t->contract == 5 && f6_on < 0 &&
+                       sscanf(l, "FAULT %llu F6 event=onset variant=%1[ab] ticks=%15[a-z0-9]%n", &tk, fv, ft,
+                              &n) == 3 && n > 0 && l[n] == '\0' && trace_num_or_none(ft, &nv) == 0) {
+                /* T-12b: F6 is made from the scenario: its tick, variant and ticks are the SCENARIO line's */
+                snprintf(kv, sizeof kv, "f6_at_tick=%llu", tk);
+                if (!trace_scen_has(t, kv)) {
+                    goto bad;
+                }
+                snprintf(kv, sizeof kv, "f6_variant=%s", fv);
+                if (!trace_scen_has(t, kv)) {
+                    goto bad;
+                }
+                snprintf(kv, sizeof kv, "f6_ticks=%s", ft);
+                if (!trace_scen_has(t, kv)) {
+                    goto bad;
+                }
+                fl.kind = 6;
+                fl.event = 1;
+                fl.variant = fv[0];
+                fl.value = nv;
+                f6_on = (long long)tk;
+                f6_len = nv;
+                f6_var = fv[0];
+            } else if (f6_on >= 0 && !f6_end &&
+                       sscanf(l, "FAULT %llu F6 event=end variant=%1[ab]%n", &tk, fv, &n) == 2 && n > 0 &&
+                       l[n] == '\0' && (long long)tk == f6_on + f6_len && fv[0] == f6_var) {
+                fl.kind = 6;
+                fl.event = 2;
+                fl.variant = fv[0];
+                fl.value = f6_len;
+                f6_end = 1;
+            } else if (t->contract == 5 && !f7_seen &&
+                       sscanf(l, "FAULT %llu F7 priority=%15[0-9] threads=%15[0-9] ticks=%15[a-z0-9]%n", &tk, fa, fb,
+                              ft, &n) == 4 && n > 0 && l[n] == '\0' && trace_num_or_none(ft, &nv) == 0) {
+                /* T-12b: F7 is made from the scenario: its tick, priority, threads and ticks are the SCENARIO line's */
+                snprintf(kv, sizeof kv, "f7_at_tick=%llu", tk);
+                if (!trace_scen_has(t, kv)) {
+                    goto bad;
+                }
+                snprintf(kv, sizeof kv, "f7_priority=%s", fa);
+                if (!trace_scen_has(t, kv)) {
+                    goto bad;
+                }
+                snprintf(kv, sizeof kv, "f7_threads=%s", fb);
+                if (!trace_scen_has(t, kv)) {
+                    goto bad;
+                }
+                snprintf(kv, sizeof kv, "f7_ticks=%s", ft);
+                if (!trace_scen_has(t, kv)) {
+                    goto bad;
+                }
+                fl.kind = 7;
+                fl.value = strtoll(fa, NULL, 10);
+                fl.threads = strtoll(fb, NULL, 10);
+                fl.ticks = nv;
+                f7_seen = 1;
+            } else if (t->contract == 5 && !f8_seen &&
+                       sscanf(l, "FAULT %llu F8 signal=SIGKILL pgid=%d sent=%u%n", &tk, &pg, &u1, &n) == 3 && n > 0 &&
+                       l[n] == '\0' && pg > 1 && u1 <= 1) {
+                /* T-12b: F8 has F2's fields and is accept-log input as F2 and F3 are; simd delivers it at the
+                 * scenario's f8_at_tick, and a run that declares F8 never has an armed F2 or F3 */
+                snprintf(kv, sizeof kv, "f8_at_tick=%llu", tk);
+                if (!trace_scen_has(t, kv)) {
+                    goto bad;
+                }
+                fl.kind = 8;
+                fl.value = pg;
+                fl.sent = (int)u1;
+                input = 1;
+                f8_seen = 1;
             } else {
                 goto bad;
             }
-            if (t->nrows == 0 || tk != t->nrows - 1) {
+            if (t->nrows == 0 || tk != t->nrows - 1 || ((fl.kind == 2 || fl.kind == 3) && f8_seen) ||
+                (fl.kind == 8 && f23_seen)) {
                 goto bad;
             }
+            f23_seen |= fl.kind == 2 || fl.kind == 3;
             fl.tick = tk;
             fp = (struct tfault *)realloc(t->faults, (t->nfaults + 1) * sizeof *fp);
             if (fp == NULL) {
@@ -461,6 +703,44 @@ static inline int trace_parse(char *buf, size_t len, const char *label, struct t
             t->denied[t->ndenied++] = d;
             continue;
         }
+        if (stage == 2 && strncmp(l, "REJECT ", 7) == 0) {   /* T-12b: a refused message (recorded evidence) */
+            struct treject rj;
+            struct treject *rp;
+            char dv[8], rs[16];
+            unsigned long long sq = 0, by = 0;
+
+            memset(&rj, 0, sizeof rj);
+            n = 0;
+            if (t->form != 1 || t->replay ||
+                sscanf(l, "REJECT %llu pid=%lld device=%7[a-z] reason=%15[A-Z] seq=%llu bytes=%llu%n", &tk, &y, dv, rs,
+                       &sq, &by, &n) != 6 || n <= 0 || l[n] != '\0' || t->nrows == 0 || tk != t->nrows - 1 ||
+                sq > 4294967295ULL || by > 4294967295ULL || !trace_reject_ok(dv, rs, (unsigned)sq) ||
+                t->nrejects >= SIM_TR_REJECT_KEPT) {
+                goto bad;   /* not the form, a replay's, out of its tick's block, a 2D device, or past simd's buffer */
+            }
+            rj.tick = tk;
+            rj.pid = y;
+            snprintf(rj.device, sizeof rj.device, "%s", dv);
+            snprintf(rj.reason, sizeof rj.reason, "%s", rs);
+            rj.seq = (unsigned)sq;
+            rj.bytes = (unsigned)by;
+            rp = (struct treject *)realloc(t->rejects, (t->nrejects + 1) * sizeof *rp);
+            if (rp == NULL) {
+                goto bad;
+            }
+            t->rejects = rp;
+            t->rejects[t->nrejects++] = rj;
+            continue;
+        }
+        if (stage == 2 && t->form == 1 &&
+            sscanf(l, "SUMMARY ticks=%lld trace=%lld accept=%lld writer=%lld stall=%lld log=%lld fault=%lld "
+                      "contact=%15s max_lateness_ns=%lld reject_total=%lld lost=%lld complete=%lld%n", &s_ticks,
+                   &s_trace, &s_accept, &s_writer, &s_stall, &s_log, &s_fault, s_contact, &x, &rt, &s_lost,
+                   &s_complete, &n) == 12 && n > 0 && l[n] == '\0' && rt >= 0) {
+            s_reject = rt;   /* T-12b: the T-11b form's SUMMARY (reject_total between max_lateness_ns and lost) */
+            stage = 3;
+            continue;
+        }
         if (stage == 2 && sscanf(l, "SUMMARY ticks=%lld trace=%lld accept=%lld writer=%lld stall=%lld log=%lld "
                                  "fault=%lld contact=%15s max_lateness_ns=%lld lost=%lld complete=%lld%n", &s_ticks,
                                  &s_trace, &s_accept, &s_writer, &s_stall, &s_log, &s_fault, s_contact, &x, &s_lost,
@@ -483,11 +763,16 @@ static inline int trace_parse(char *buf, size_t len, const char *label, struct t
         s_ticks != (long long)t->nrows - 1 || s_accept != (long long)naccept || s_writer != (long long)nwriter ||
         s_stall != (long long)t->nstall || s_log != (long long)t->nlogs || s_fault != (long long)t->nfaults ||
         t->ncontact > 1 ||
-        (t->ncontact == 0 ? strcmp(s_contact, "none") != 0 : strtoull(s_contact, NULL, 10) != t->contact_tick)) {
+        (t->ncontact == 0 ? strcmp(s_contact, "none") != 0 : strtoull(s_contact, NULL, 10) != t->contact_tick) ||
+        (s_reject < 0 ? t->nrejects != 0 :
+         t->nrejects != (size_t)(s_reject < SIM_TR_REJECT_KEPT ? s_reject : SIM_TR_REJECT_KEPT)) ||
+        trace_scen_has_prefix(t->scenario, "f6_at_tick=") != (f6_on >= 0) || (f6_len >= 0 && !f6_end) ||
+        trace_scen_has_prefix(t->scenario, "f7_at_tick=") != f7_seen) {
         snprintf(why, whylen, "%s_trace_incomplete_or_inconsistent rc=%d complete=%lld lost=%lld rows=%zu", label,
                  end_rc, s_complete, s_lost, t->nrows);
         return -1;
     }
+    t->reject_total = s_reject;
     return 0;
 bad:
     snprintf(why, whylen, "%s_trace_malformed_line_%zu", label, nl);
@@ -500,7 +785,7 @@ static inline int trace_scen_has(const struct trace *t, const char *kv)
     char tok[96];
 
     snprintf(tok, sizeof tok, " %s ", kv);
-    return strstr(t->scenario, tok) != NULL;
+    return t->scenario != NULL && strstr(t->scenario, tok) != NULL;   /* T-12b: none before the SCENARIO line */
 }
 
 /* Expected values: "TICK k x v state", "RANGE k mm" and "CONTACT k" lines of a fixture (# comments). */

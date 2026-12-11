@@ -1,0 +1,52 @@
+# T-12b step 12 mutants: a clone of HEAD 5782c83457da55340d03f143266671de0540fb03 with the step's files copied in and staged
+#   a51d161b37f8cd37db7d500b961fb6bd0fb4dd3cf980be3e033e32194f8bee45  target/include/sim_trace_read.h
+#   96c3d873b96302d1d9a8fa20ab79d277000b75a70f1ae1abf7afd977b6eff214  tests/host/trace_read_host.c
+#   44afa84d43d107be726fcfe73ecd81aefbdffe9010471a9747ae6845f85c32b9  tests/host/test_t12b_trace_read.py
+#   98f9b78f3d358bcf4dc007218cfb39f5bfc689ae2bed9fb83daad9a91e1fa036  docs/evidence/T-12b/step12_mutants.py
+# env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-12b/step12_mutants.py <clone> <tmp>
+MUTANT r-cycle-anywhere file=target/include/sim_trace_read.h test=test_t12b_trace_read.py exit=1 caught=YES named=T12B-TR-cycle-missing failed=TestRefusesTheBrokenForm.test_cycle tags=T12B-TR-cycle-missing
+MUTANT r-cycle-tick file=target/include/sim_trace_read.h test=test_t12b_trace_read.py exit=1 caught=YES named=T12B-TR-cycle-tick failed=TestRefusesTheBrokenForm.test_cycle tags=T12B-TR-cycle-tick
+MUTANT r-cycle-wall file=target/include/sim_trace_read.h test=test_t12b_trace_read.py exit=1 caught=YES named=T12B-TR-cycle-wall failed=TestRefusesTheBrokenForm.test_cycle tags=T12B-TR-cycle-wall
+MUTANT r-cycle-tick0 file=target/include/sim_trace_read.h test=test_t12b_trace_read.py exit=1 caught=YES named=T12B-TR-cycle-tick0 failed=TestRefusesTheBrokenForm.test_cycle tags=T12B-TR-cycle-tick0
+MUTANT r-cycle-late file=target/include/sim_trace_read.h test=test_t12b_trace_read.py exit=1 caught=YES named=T12B-TR-late failed=TestReadsTheT07Form.test_cycle_lateness_is_read tags=T12B-TR-late
+MUTANT r-launch-place file=target/include/sim_trace_read.h test=test_t12b_trace_read.py exit=1 caught=YES named=T12B-TR-launch-late failed=TestRefusesTheBrokenForm.test_launch tags=T12B-TR-launch-late
+MUTANT r-launch-prefix file=target/include/sim_trace_read.h test=test_t12b_trace_read.py exit=1 caught=YES named=T12B-TR-launch-prefix failed=TestRefusesTheBrokenForm.test_launch tags=T12B-TR-launch-prefix
+MUTANT r-replay-after-launch file=target/include/sim_trace_read.h test=test_t12b_trace_read.py exit=1 caught=YES named=T12B-TR-replay-late failed=TestRefusesTheBrokenForm.test_launch tags=T12B-TR-replay-late
+MUTANT r-launch-contract file=target/include/sim_trace_read.h test=test_t12b_trace_read.py exit=1 caught=YES named=T12B-TR-launch-contract failed=TestRefusesTheBrokenForm.test_launch tags=T12B-TR-launch-contract
+MUTANT r-launch-plant file=target/include/sim_trace_read.h test=test_t12b_trace_read.py exit=1 caught=YES named=T12B-TR-launch-plant failed=TestRefusesTheBrokenForm.test_launch tags=T12B-TR-launch-plant
+MUTANT r-launch-scenario file=target/include/sim_trace_read.h test=test_t12b_trace_read.py exit=1 caught=YES named=T12B-TR-launch-scenario failed=TestRefusesTheBrokenForm.test_launch tags=T12B-TR-launch-scenario
+MUTANT r-2d-unnamed file=target/include/sim_trace_read.h test=test_t12b_trace_read.py exit=1 caught=YES named=T12B-TR-2d failed=TestRealSections.test_every_committed_new_form_section,TestRefusesByName.test_2d_section tags=T12B-TR-2d,T12B-TR-real
+MUTANT r-replay-unrecorded file=target/include/sim_trace_read.h test=test_t12b_trace_read.py exit=1 caught=YES named=T12B-TR-replay failed=TestReadsTheT07Form.test_replay_section,TestRefusesTheBrokenForm.test_reject_in_a_replay tags=T12B-TR-reject-replay,T12B-TR-replay
+MUTANT r-scenario-bound file=target/include/sim_trace_read.h test=test_t12b_trace_read.py exit=1 caught=YES named=T12B-TR-scenario failed=TestReadsTheT07Form.test_long_scenario_line tags=T12B-TR-scenario
+MUTANT r-allow-scenario file=target/include/sim_trace_read.h test=test_t12b_trace_read.py exit=1 caught=YES named=T12B-TR-allow failed=TestRealSections.test_every_committed_new_form_section,TestRefusesByName.test_allowance_section tags=T12B-TR-allow,T12B-TR-real
+MUTANT r-allow-f5 file=target/include/sim_trace_read.h test=test_t12b_trace_read.py exit=1 caught=YES named=T12B-TR-allow failed=TestRefusesByName.test_allowance_section tags=T12B-TR-allow
+MUTANT r-none-refused file=target/include/sim_trace_read.h test=test_t12b_trace_read.py exit=1 caught=YES named=T12B-TR-f6 failed=TestReadsTheT07Form.test_f6_lines,TestRealSections.test_every_committed_new_form_section tags=T12B-TR-f6,T12B-TR-real
+MUTANT r-f6-contract file=target/include/sim_trace_read.h test=test_t12b_trace_read.py exit=1 caught=YES named=T12B-TR-old-f6 failed=TestRefusesTheBrokenForm.test_committed_form_takes_no_new_line tags=T12B-TR-old-f6
+MUTANT r-f6-once file=target/include/sim_trace_read.h test=test_t12b_trace_read.py exit=1 caught=YES named=T12B-TR-f6-twice failed=TestRefusesTheBrokenForm.test_f6 tags=T12B-TR-f6-twice
+MUTANT r-f6-end-once file=target/include/sim_trace_read.h test=test_t12b_trace_read.py exit=1 caught=YES named=T12B-TR-f6-end-twice failed=TestRefusesTheBrokenForm.test_f6 tags=T12B-TR-f6-end-twice
+MUTANT r-f6-variant file=target/include/sim_trace_read.h test=test_t12b_trace_read.py exit=1 caught=YES named=T12B-TR-f6-variant failed=TestRefusesTheBrokenForm.test_f6 tags=T12B-TR-f6-variant
+MUTANT r-f6-end-tick file=target/include/sim_trace_read.h test=test_t12b_trace_read.py exit=1 caught=YES named=T12B-TR-f6-end-tick failed=TestRefusesTheBrokenForm.test_f6 tags=T12B-TR-f6-end-tick
+MUTANT r-f6-end-optional file=target/include/sim_trace_read.h test=test_t12b_trace_read.py exit=1 caught=YES named=T12B-TR-f6-no-end failed=TestRefusesTheBrokenForm.test_f6 tags=T12B-TR-f6-no-end
+MUTANT r-f7-contract file=target/include/sim_trace_read.h test=test_t12b_trace_read.py exit=1 caught=YES named=T12B-TR-old-f7 failed=TestRefusesTheBrokenForm.test_committed_form_takes_no_new_line tags=T12B-TR-old-f7
+MUTANT r-f7-once file=target/include/sim_trace_read.h test=test_t12b_trace_read.py exit=1 caught=YES named=T12B-TR-f7-twice failed=TestRefusesTheBrokenForm.test_f7 tags=T12B-TR-f7-twice
+MUTANT r-f7-priority file=target/include/sim_trace_read.h test=test_t12b_trace_read.py exit=1 caught=YES named=T12B-TR-f7-priority failed=TestRefusesTheBrokenForm.test_f7 tags=T12B-TR-f7-priority
+MUTANT r-f7-optional file=target/include/sim_trace_read.h test=test_t12b_trace_read.py exit=1 caught=YES named=T12B-TR-f7-missing failed=TestRefusesTheBrokenForm.test_f7 tags=T12B-TR-f7-missing
+MUTANT r-f8-tick file=target/include/sim_trace_read.h test=test_t12b_trace_read.py exit=1 caught=YES named=T12B-TR-f8-tick failed=TestRefusesTheBrokenForm.test_f8 tags=T12B-TR-f8-tick
+MUTANT r-f8-once file=target/include/sim_trace_read.h test=test_t12b_trace_read.py exit=1 caught=YES named=T12B-TR-f8-twice failed=TestRefusesTheBrokenForm.test_f8 tags=T12B-TR-f8-twice
+MUTANT r-f8-pgid file=target/include/sim_trace_read.h test=test_t12b_trace_read.py exit=1 caught=YES named=T12B-TR-f8-pgid failed=TestRefusesTheBrokenForm.test_f8 tags=T12B-TR-f8-pgid
+MUTANT r-f8-contract file=target/include/sim_trace_read.h test=test_t12b_trace_read.py exit=1 caught=YES named=T12B-TR-f8-contract4 failed=TestRefusesTheBrokenForm.test_f8 tags=T12B-TR-f8-contract4
+MUTANT r-f8-with-f2 file=target/include/sim_trace_read.h test=test_t12b_trace_read.py exit=1 caught=YES named=T12B-TR-f8-with-f2 failed=TestRefusesTheBrokenForm.test_f8 tags=T12B-TR-f8-with-f2
+MUTANT r-f8-not-input file=target/include/sim_trace_read.h test=test_t12b_trace_read.py exit=1 caught=YES named=T12B-TR-f8 failed=TestReadsTheT07Form.test_f8_line_is_accept_log_input tags=T12B-TR-f8
+MUTANT r-reject-replay file=target/include/sim_trace_read.h test=test_t12b_trace_read.py exit=1 caught=YES named=T12B-TR-reject-replay failed=TestRefusesTheBrokenForm.test_reject_in_a_replay tags=T12B-TR-reject-replay
+MUTANT r-reject-old-form file=target/include/sim_trace_read.h test=test_t12b_trace_read.py exit=1 caught=YES named=T12B-TR-old-reject failed=TestRefusesTheBrokenForm.test_committed_form_takes_no_new_line tags=T12B-TR-old-reject
+MUTANT r-reject-pairs file=target/include/sim_trace_read.h test=test_t12b_trace_read.py exit=1 caught=YES named=T12B-TR-reject-scan failed=TestRefusesTheBrokenForm.test_reject tags=T12B-TR-reject-scan
+MUTANT r-reject-seq file=target/include/sim_trace_read.h test=test_t12b_trace_read.py exit=1 caught=YES named=T12B-TR-reject-seq failed=TestRefusesTheBrokenForm.test_reject tags=T12B-TR-reject-seq
+MUTANT r-reject-reason file=target/include/sim_trace_read.h test=test_t12b_trace_read.py exit=1 caught=YES named=T12B-TR-reject-reason failed=TestRefusesTheBrokenForm.test_reject tags=T12B-TR-reject-reason
+MUTANT r-reject-u32 file=target/include/sim_trace_read.h test=test_t12b_trace_read.py exit=1 caught=YES named=T12B-TR-reject-bytes failed=TestRefusesTheBrokenForm.test_reject tags=T12B-TR-reject-bytes
+MUTANT r-reject-cap file=target/include/sim_trace_read.h test=test_t12b_trace_read.py exit=1 caught=YES named=T12B-TR-buffer failed=TestReadsTheT07Form.test_reject_buffer_keeps_4096 tags=T12B-TR-buffer
+MUTANT r-reject-total file=target/include/sim_trace_read.h test=test_t12b_trace_read.py exit=1 caught=YES named=T12B-TR-reject-total failed=TestRefusesTheBrokenForm.test_reject tags=T12B-TR-reject-total
+MUTANT r-reject-no-total file=target/include/sim_trace_read.h test=test_t12b_trace_read.py exit=1 caught=YES named=T12B-TR-summary failed=TestReadsTheT07Form.test_summary_without_reject_total tags=T12B-TR-summary
+MUTANT r-summary-negative file=target/include/sim_trace_read.h test=test_t12b_trace_read.py exit=1 caught=YES named=T12B-TR-summary-negative failed=TestRefusesTheBrokenForm.test_reject tags=T12B-TR-summary-negative
+MUTANT r-summary-old-form file=target/include/sim_trace_read.h test=test_t12b_trace_read.py exit=1 caught=YES named=T12B-TR-old-summary failed=TestRefusesTheBrokenForm.test_committed_form_takes_no_new_line tags=T12B-TR-old-summary
+MUTANTS caught=44 of 44
+exit=0

@@ -1,0 +1,26 @@
+# T-12b step 12 green: the working tree at HEAD 5782c83457da55340d03f143266671de0540fb03 with the change
+#   a51d161b37f8cd37db7d500b961fb6bd0fb4dd3cf980be3e033e32194f8bee45  target/include/sim_trace_read.h
+#   96c3d873b96302d1d9a8fa20ab79d277000b75a70f1ae1abf7afd977b6eff214  tests/host/trace_read_host.c
+#   44afa84d43d107be726fcfe73ecd81aefbdffe9010471a9747ae6845f85c32b9  tests/host/test_t12b_trace_read.py
+# env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -B -W ignore::ResourceWarning -m unittest discover
+#   -t tests/host -s tests/host -v -p test_t12b_trace_read.py
+Ran 21 tests in 2.692s
+OK
+# env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -B -W ignore::ResourceWarning -m unittest discover
+#   -t tests/host -s tests/host -v -p test_fixtures.py
+Ran 20 tests in 1.187s
+OK
+# env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -B -W ignore::ResourceWarning -m unittest discover
+#   -t tests/host -s tests/host -v -p test_lab_judge.py
+Ran 72 tests in 1.998s
+OK
+# env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -B -W ignore::ResourceWarning -m unittest discover
+#   -t tests/host -s tests/host -v -p test_checker_independence.py
+Ran 8 tests in 3.888s
+OK
+# every test file of T-12 and T-12b (tests/host/test_t12*.py, this step's among them), found by discovery from
+# tests/host so that their helpers import as in the suite (HOME set as the suite sets it):
+# env -i PATH=/usr/bin:/bin HOME=~ TMPDIR=<tmp> python3 -B -W ignore::ResourceWarning -m unittest discover
+#   -s tests/host -p 'test_t12*.py'
+Ran 310 tests in 260.884s
+OK
