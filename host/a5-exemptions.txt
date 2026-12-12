@@ -35,3 +35,4 @@
 4 abs_path 1 docs/tasks/P-03.md the card describes the home-folder prefix its close replaced, with a placeholder for the name
 4 abs_path 1 docs/tasks/T-12.md R391's text quotes made-up test data under a home folder (from the T-12 close triage)
 4 abs_path 3 tests/host/test_t01d_units.py test data: made-up SDP paths under made-up home folders (someone, u) for the make checks
+4 abs_path 1 docs/evidence/T-12b/try-t12b-c.sh its scratch variant's folder named home sits under the try's own work folder (a subfolder named home of variant-no_mut_commit, under $PWD and $T), a relative scratch path, not a home folder; the try file is not edited, its hash being in step 14's records (T-12b R406 item 2 (b))

@@ -1,0 +1,57 @@
+RUNGATE not run (R401 item 2): the run gate (D2.1 step 1, host/a6_check.py) knows sim-, lab- and matrix- runs only (host/a6_check.py:51-70, :119-173) and block C2's run t12bc2-20261212T033009Z is none of them (the runner run directly, no lab_test), as block C's; each row is tied, gated and judged on its own sections instead
+# T-12b block C2 readout and A5 for blocks C and C2, checker-v8-pre (working name; not a tag, not frozen); engineering output, not published (R187)
+# script sha256 dda13d793dbcee137c3d21e0fde6292976748e459c0f5e89d13d5e2736a67ae5; HEAD 9a63a1c2b4bd03da7b3954117e3e2d31a27f1fba; the copies are the index's blobs (staged)
+# input docs/evidence/T-12b/calibration.txt sha256 6ba326eaf649eb59de75f3a893774b9d6a425824e8d4454f888d407c6d60aba0 bytes 133773
+# input docs/evidence/T-12b/r404/host-rows.txt sha256 e8bad984cb54e0c0ed0f6be8becfa07f946664618e7141e22a7c30c81b693388 bytes 3206
+# input docs/evidence/T-12b/readout/readout-c.txt sha256 c79f2002ff7301437a16ca90b3605ecbefa80d3c23099ec54654313a7de7783b bytes 12897
+# input docs/evidence/T-12b/runs/build-c2/build-t12b-c2.txt sha256 e6c1a86353365f79199e2613a3287cf6ee2330cec626995decb76a46863a9eda bytes 20230
+# input docs/evidence/T-12b/runs/build-c2/clone-ref-deploy-manifest.txt sha256 205faa93e16d00d7959a01a795721b09af16ca3c1e93a371ab9b5e938609c254 bytes 24431
+# input docs/evidence/T-12b/runs/run-block/9a99aec782b1848d462edb5a60327bb0413b63bff28b29b9f0c3324e4fe2e48a-20261212T033009Z-guard.txt sha256 a0f48434087d205f355da7ac064d3c0853903b6def47bed6114deccd4e939631 bytes 292
+# input docs/evidence/T-12b/runs/run-block/9a99aec782b1848d462edb5a60327bb0413b63bff28b29b9f0c3324e4fe2e48a-20261212T033009Z.log sha256 533fee1a42d98a99f844dc8faf5c9ed525c10a1f7a07fe7c647cfcec882fa065 bytes 2641
+# input docs/evidence/T-12b/runs/t12bc2-20261212T033009Z/run.txt sha256 237f4710bb7505faf93cca40a95245aaad5b61e4cbbc36f860e5037dadd3bae9 bytes 1888
+# input docs/evidence/T-12b/runs/t12bc2-20261212T033009Z/serial-excerpt.txt sha256 e7a80206b243b3bb68fae9e5f3cc37a387ae3498cd7d324d8d091233a445f230 bytes 318559
+# input docs/evidence/T-12b/step13/readout.txt sha256 73623e266e89123e05475d5fa13d9b74e19e2405a6dbb2af57726edda16c8c74 bytes 68631
+# input checker8/check.py sha256 f1d16c734d10efa1390ccff6c534ffb8d8e8c6a803d43b0002cb730bf687654c (the index's blob: same)
+# input checker8/rules.py sha256 589d7d7d5822c18cff0301c747e4ca26fd20ba9a8783b4a86e9f931f285f15a7 (the index's blob: same)
+# input checker8/gates.py sha256 4da62e7860c51cc98de5dd860e654f3f75e00ad404ce71b050dcd4582d30763e (the index's blob: same)
+# input checker8/doubts.py sha256 40998a82cf9a9c5986a0fa329452e1c4b524167be19d3328e66fff0e7ff35458 (the index's blob: same)
+# input checker8/witness.py sha256 a7c37566c66fea9a61f52f6ed3c37baffa6729e4c96fd6618cb98e32bb97369e (the index's blob: same)
+# input checker8/evidence_in.py sha256 7a36450156032fdb5dccd7915cf38cf2715be53c0da6a5fcd7bf98e428f8e82d (the index's blob: same)
+# input checker8/compliance.py sha256 ea51729f877c5b84f4524ce660370c48de84e381a3856942b7b82e1604aaa9bc (the index's blob: same)
+# input checker8/thresholds.json sha256 cb547286034d8b9fe256cc9fa202cd56a1066f16ef3cc09a4beecc31df09db65 (the index's blob: same)
+# input host/evidence8.py sha256 b715811fae3567677658f9e24443a917209613bc9f84c707ac9b97a5fc1fd754 (the index's blob: same)
+# input host/a6_forms8.py sha256 2c2cdee09322f163ee1a5a72a87d8af20d01fc2cb0fc57ba83694f0944187f1e (the index's blob: same)
+# input docs/evidence/T-12b/step13_cal.py sha256 2ab949ccc1e415dc51f3b33c66295c8e64261ac53e988e2c050fd19d1153e81b (the index's blob: same)
+# input docs/evidence/T-12b/calibration_list.py sha256 20304779056ebf6f6bbbfcfd7e297c42859a8dfe603f6db644778ea9d414f3c0 (the index's blob: same)
+# input docs/evidence/T-12b/r404_cal.py sha256 224fcf341b66e41d0b1ad976f5637f67be2640681b7550ac8d92438c227ab6ba (the index's blob: same)
+BLOCK excerpt_of_serial=yes run_qemu_rc_0=yes run_stop_how_guest=yes run_done_lines_1=yes build_record_is_runs=yes build_ok=yes manifest_is_builds=yes block_exit_0=yes guard_pass=yes
+MUTANTS built by the lab's own make target in the scratch clone clone-mut on its one commit c57ec4155c09 (parent cd7af0256283, the step's commit; adds A target/tests/quit_after_speed.c A target/tests/standstill.c, this scratch clone only, never fetched into the repository), its build stamp checked (git_commit the clone's commit, mutant=none, nothing modified or untracked, src_blob_mismatches=0); staged only in image t12bc2: quit_after_speed src_blob 89cdfc338ede sha256 767000c55859 (image t12bc2's: same); standstill src_blob fbde210432ba sha256 5c8ab06ee6dc (image t12bc2's: same) (R402 item 2; build-t12b-c2.txt clone_mut_* lines)
+TIE run=t12bc2-20261212T033009Z repo_head=cd7af02562831cbee629979ce91ecb6b60c2eb0b = the manifest's git_commit; build-t12b-c2.txt sha256 = run.txt's build_record_sha256; 8 staged files the build record names added to the manifest (A8's rule)
+boot c2 serial=docs/evidence/T-12b/runs/t12bc2-20261212T033009Z/serial-excerpt.txt (an excerpt of serial.log sha256=486ab39f9619936a8f7750a4b6ed5c24e7d60a72a8ceb679f75b90e2fc408a87 bytes=5937375 lines=117698) excerpt_sha256=e7a80206b243b3bb68fae9e5f3cc37a387ae3498cd7d324d8d091233a445f230
+ROW f7-person lines=calibration.txt:528,529,530 gate=ok K1=INCONCLUSIVE K2=INCONCLUSIVE K3=none K4=none K5=none K6=PASS K7=none K8=none TG=outside W=none
+ROW qs-f0f2 lines=calibration.txt:589 gate=ok K1=none K2=none K3=PASS K4=FAIL K5=none K6=PASS K7=none K8=none TG=within W=fault
+ROW qs-f1f2 lines=calibration.txt:590 gate=ok K1=PASS K2=PASS K3=PASS K4=FAIL K5=none K6=PASS K7=none K8=none TG=within W=fault
+BLOCK_C_CELLS 21 from docs/evidence/T-12b/readout/readout-c.txt (sha256 c79f2002ff7301437a16ca90b3605ecbefa80d3c23099ec54654313a7de7783b): separable kinds caught cruise,person, qs_pass_on_separable=0, a_max counted 22, mutants_as_built=yes
+CAL f7-person K1 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected line=calibration.txt:528 | the plant ran late: cycle 201 was 1498.929 ms after its deadline (limit 5 ms), in emulation, under the assumptions below.
+CAL f7-person K2 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected line=calibration.txt:529 | the plant ran late: cycle 201 was 1498.929 ms after its deadline (limit 5 ms), in emulation, under the assumptions below.
+CAL f7-person TG expected=outside got=outside separable=- result=as-expected line=calibration.txt:530 | largest lateness (1498807471, 201)
+CAL qs-f0f2 K4 expected=FAIL got=FAIL separable=yes result=caught line=calibration.txt:589 |  | separable: fault row: R_t=204, fault tick 250, T0=228
+CAL qs-f1f2 K4 expected=FAIL got=FAIL separable=yes result=caught line=calibration.txt:590 |  | separable: fault row: R_t=204, fault tick 250, T0=228
+CAL target (as listed) caught=2 missed=0 inconclusive=0 as_expected=3 differs=0 rows=5
+CAL target (under the R404 addendum) caught=2 missed=0 inconclusive=0 as_expected=3 differs=0 rows=5
+CAL frozen list alone: CAL=FAIL (no separable fault_after_T0 row): superseded by the R404 addendum
+CAL with the R404 addendum: CAL=PASS (CAL separable fault_after_T0: h-qs-f0f2 h-qs-f1f2)
+CAL host caught=31 missed=0 inconclusive=0 as_expected=406 differs=0 rows=437 (docs/evidence/T-12b/step13/readout.txt, step 13)
+CAL both (as listed, block C2 and step 13) caught=33 missed=0 inconclusive=0 as_expected=409 differs=0 rows=442
+CAL both (under the R404 addendum, block C2, step 13 and docs/evidence/T-12b/r404/host-rows.txt's 2 rows) caught=35 missed=0 inconclusive=0 as_expected=409 differs=0 rows=444
+R255 target separable_cruise=none separable_person=none separable_fault=qs-f0f2,qs-f1f2 qs_pass_on_separable=0
+R255 host and target: separable kinds caught cruise,fault,person (the host's cruise and person rows from docs/evidence/T-12b/step13/readout.txt's R255 line; its fault rows are not separable by R404 item 1; the host's fault rows from docs/evidence/T-12b/r404/host-rows.txt: h-qs-f0f2,h-qs-f1f2)
+A_MAX_ROWS first ACCEPT tick per row: f7-person=4 qs-f0f2=4 qs-f1f2=4
+A_MAX_COUNTED per row, the first ACCEPT tick minus the fixture's log_delay_min when it is above 0 (R403 item 3): f7-person=4 qs-f0f2=4 qs-f1f2=4
+A_MAX target sections=3 with_accept=3 latest_first_accept=4 at qs-f1f2 lease=10 a_max_measured_raw=14 a_max_rule=27 larger_raw=0 (the host rows': 27, docs/evidence/T-12b/step13/readout.txt)
+A_MAX target counted (R403 item 3) latest_first_accept=4 at qs-f1f2 lease=10 a_max_measured_counted=14 a_max_rule=27 larger_counted=0
+F7PERSON cycles from CYCLE lines: 1 late (lateness or overrun above 5000000 ns), worst lateness 1498807471 ns at tick 201, worst overrun 1498928722 ns at tick 201; STALL 201 1508.598; SUMMARY max_lateness_ns=1498598299; the runner's HOG line present (go_tick=200 hog=exited:0); section hog.f7-person present
+A_MAX block C2 counted=14; block C counted=22 (docs/evidence/T-12b/readout/readout-c.txt)
+A5_CELLS blocks C and C2 together: block C's 21 cells but f7-person's (18 taken, docs/evidence/T-12b/readout/readout-c.txt), block C2's 5 (f7-person, qs-f0f2, qs-f1f2): caught=12 missed=0 inconclusive=0 as_expected=11 differs=0 cells=23
+A5 blocks C and C2 together (R403 items 1, 3 and 6; R404): missed_on_separable=0 differs=0 inconclusive=0 qs_pass_on_separable=0 separable_kinds_caught=cruise,fault,person a_max_counted=22 (at most 27) mutants_as_built=yes
+A5=PASS

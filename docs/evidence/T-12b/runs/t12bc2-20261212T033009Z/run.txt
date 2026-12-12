@@ -1,0 +1,20 @@
+t12b-c2-run: T-12b block C2 run record
+run=t12bc2-20261212T033009Z
+image=t12bc2
+start_utc=2026-12-12T03:30:09Z
+repo_head=cd7af02562831cbee629979ce91ecb6b60c2eb0b
+t12b_c2_run_sh_sha256=d74699d5cafecd36a71a4cb792f33aef61b5b15495a3c0bd707caa951d5d610b
+build_record_sha256=e6c1a86353365f79199e2613a3287cf6ee2330cec626995decb76a46863a9eda
+qemu=/usr/bin/qemu-system-x86_64 sha256=8a35ccba41582fc6c38b9df85fc9e35fa1d42f414d2d7d8090ee9b2f5e7c0854 version=QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+accel=tcg
+host_os=Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+file t12bc2_ifs ~/t12b-scratch/runs/t12bc2-20261212T033009Z/image/output/ifs.bin sha256=c4ae54147f2eb90f264d43f10e4a3fce9c3ff7798ba30f999dfed6f07d6d548e bytes=11007184
+file t12bc2_vmdk ~/t12b-scratch/runs/t12bc2-20261212T033009Z/image/output/disk-qemu.vmdk sha256=ce3d95ae00fe75862b849d8e80aa0394e9801ef5736d161ee85e4e100361d901 bytes=169
+file t12bc2_disk ~/t12b-scratch/runs/t12bc2-20261212T033009Z/image/output/disk-qemu sha256=fcda3eaa9edf34b52046ee22526bb8bfa88ea7abaf0e3ada0c7b4b4a77e34d33 bytes=156389888
+qemu_line=qemu: timeout --kill-after=10 3600 /usr/bin/qemu-system-x86_64 -smp 2 -m 1G -accel tcg -cpu max -drive file=~/t12b-scratch/runs/t12bc2-20261212T033009Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on -kernel ~/t12b-scratch/runs/t12bc2-20261212T033009Z/image/output/ifs.bin -nic none -no-reboot -pidfile ~/t12b-scratch/runs/t12bc2-20261212T033009Z/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/t12b-scratch/runs/t12bc2-20261212T033009Z/serial.log -monitor unix:~/t12b-scratch/runs/t12bc2-20261212T033009Z/mon.sock\,server\,nowait
+end_utc=2026-12-12T03:31:35Z
+qemu_rc=0
+stop_how=guest
+serial_sha256=486ab39f9619936a8f7750a4b6ed5c24e7d60a72a8ceb679f75b90e2fc408a87
+serial_bytes=5937375
+done_lines=1

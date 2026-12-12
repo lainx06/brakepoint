@@ -1,0 +1,17 @@
+# T-12b readout_c2_red.py sha256 f1bd5e31e184c95ff2c30d483d7b8e341410b30b04f065a4ba03f2d8597d746d; HEAD 9a63a1c2b4bd03da7b3954117e3e2d31a27f1fba; the clone holds HEAD plus the 17 files staged in the index
+# environment of each run: PATH=/usr/bin:/bin HOME=<HOME> TMPDIR=<OUT_DIR>/tmp LANG=C.UTF-8
+# input docs/evidence/T-12b/readout_c2.py sha256 dda13d793dbcee137c3d21e0fde6292976748e459c0f5e89d13d5e2736a67ae5 (the index's blob)
+# input docs/evidence/T-12b/readout/readout-c2.txt sha256 932e2bb7b21603ebcbc855599a73cca629ae03fa379ee698b949775ec7b14096 (the index's blob)
+# input docs/evidence/T-12b/readout/readout-c.txt sha256 c79f2002ff7301437a16ca90b3605ecbefa80d3c23099ec54654313a7de7783b (the index's blob)
+# input docs/evidence/T-12b/step13/readout.txt sha256 73623e266e89123e05475d5fa13d9b74e19e2405a6dbb2af57726edda16c8c74 (the index's blob)
+GREEN rc=0 last=A5=PASS output_sha256=932e2bb7b21603ebcbc855599a73cca629ae03fa379ee698b949775ec7b14096 same_as_docs/evidence/T-12b/readout/readout-c2.txt=yes as wanted
+RED missed planted in docs/evidence/T-12b/readout/readout-c.txt: rc=1 last=A5=FAIL (missed on separable rows: qs-f0 K4 (C)) | as wanted
+RED differs planted in docs/evidence/T-12b/readout/readout-c.txt: rc=1 last=A5=FAIL (differs=1) | as wanted
+RED inconclusive planted in docs/evidence/T-12b/readout/readout-c.txt: rc=1 last=A5=FAIL (inconclusive=1) | as wanted
+RED qs_pass planted in docs/evidence/T-12b/readout/readout-c.txt: rc=1 last=A5=FAIL (quit-after-speed PASSes K4 on separable rows (block C: 1) (R255)) | as wanted
+RED person planted in docs/evidence/T-12b/readout/readout-c.txt,docs/evidence/T-12b/step13/readout.txt: rc=1 last=A5=FAIL (no separable person row caught) | as wanted
+RED a_max planted in docs/evidence/T-12b/readout/readout-c.txt: rc=1 last=A5=FAIL (a_max counted 28 > 27) | as wanted
+RED mutants planted in docs/evidence/T-12b/readout/readout-c.txt: rc=1 last=A5=FAIL (a mutant in an image is not the one its clone-mut built) | as wanted
+RED readout_c planted in docs/evidence/T-12b/readout/readout-c.txt: rc=1 last=readout_c2: docs/evidence/T-12b/readout/readout-c.txt is not block C's readout as committed (cells 20) | as wanted
+GREEN_AGAIN rc=0 same_as_docs/evidence/T-12b/readout/readout-c2.txt=yes as wanted
+RED=PASS (10 of 10 runs as wanted)

@@ -1,0 +1,11 @@
+number: 128
+date: 2026-12-11
+T-12b (rulings R392-R406; R393), under WORKFLOW R405 and CLAUDE.md "Every NEXT". Opus 5.5 / xhigh. Continue the same
+session; HEAD is the owner's R406 commit. Block C2 ran: ~/t12b-scratch/runs/t12bc2-20261212T033009Z, record
+~/t12b-scratch/block-c2/records/build-t12b-c2.txt.
+1. Block C2's copies and readout, as block C's; then A5 for blocks C and C2 together under R403 items 1, 3 and 6 and
+   R404 (no missed cell on a separable row, differs=0, counted `a_max` <= 27), and R406 item 2 (b)'s exemption line.
+   One commit. If A5 is not PASS, stop.
+2. Block L as R402 item 1 rules it: L1 (lab image) and L2 (reference matrix image), each with build, run, block and a
+   try that judges every row through the readout. One commit; hand off with both blocks' sha256 and the owner's one
+   command for each, L1 first, and wait.
