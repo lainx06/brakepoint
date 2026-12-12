@@ -1,0 +1,36 @@
+# T-12b step 16: host/a5-check.sh on the staged tree, in the builder's sandbox (no SDP); command (repository root):
+#   env -i PATH=/usr/bin:/bin HOME=<HOME> LANG=C.UTF-8 bash --norc host/a5-check.sh   (exit 1)
+# the first check FAILs because the step's files are staged, not committed (the second PASSes: the step changes no file HEAD has); the SDP check FAILs without QNX_HOST (the owner's make a5-check covers it)
+git_env_removed=none
+FAIL  git status --porcelain is empty
+      A  docs/evidence/T-12b/step16.md
+      A  docs/evidence/T-12b/step16/a5-sandbox.txt
+      A  docs/evidence/T-12b/step16/lists.txt
+      A  docs/evidence/T-12b/step16/make-report.txt
+      A  docs/evidence/T-12b/step16/make_report.sh
+      A  docs/evidence/T-12b/step16/report-l1/C1.json
+      A  docs/evidence/T-12b/step16/report-l1/C1.md
+      A  docs/evidence/T-12b/step16/report-l1/C2.json
+      A  docs/evidence/T-12b/step16/report-l1/C2.md
+      A  docs/evidence/T-12b/step16/report-l1/C3.json
+      A  docs/evidence/T-12b/step16/report-l1/C3.md
+      A  docs/evidence/T-12b/step16/report-l1/C4.json
+      A  docs/evidence/T-12b/step16/report-l1/C4.md
+      A  docs/evidence/T-12b/step16/report-l1/C5.json
+      A  docs/evidence/T-12b/step16/report-l1/C5.md
+      A  docs/evidence/T-12b/step16/report-l1/C6.json
+      A  docs/evidence/T-12b/step16/report-l1/C6.md
+      A  docs/evidence/T-12b/step16/report-l1/C7.json
+      A  docs/evidence/T-12b/step16/report-l1/C7.md
+      A  docs/evidence/T-12b/step16/report-l1/C8.json
+PASS  every tracked file's content equals HEAD's blob (not via git status)
+      tracked_blob_files=7776
+PASS  LICENSE is MIT with a 2026 copyright holder line
+      first line: MIT License; holder lines: 1
+PASS  build/ is ignored, no image file is tracked, and a trace file only in a run's ktrace folder
+PASS  no absolute paths, login name or git e-mail in tracked files
+PASS  no home folder or login name in tracked trace files (read as bytes)
+FAIL  no tracked file is identical to an SDP file
+      QNX_HOST not set: source qnxsdp-env.sh and re-run
+PASS  no license or key file names tracked (name check only)
+A5 FAIL
