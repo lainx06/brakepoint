@@ -1,0 +1,72 @@
+# env -i PATH=/usr/bin:/bin HOME=<HOME> LANG=C.UTF-8 TMPDIR=<tmp> python3 -I -B docs/evidence/S-03/a2_red.py
+A2 a failing test: tests/host/test_a.py (passes) and tests/host/test_fail.py:
+    > class P(unittest.TestCase):
+    >     def test_planted(self):
+    >         self.assertEqual(1, 2)
+  $ python3 -I tools/loop/suite-par.py    # exit 1
+    | suite-par: module tests/host/test_a.py: exit=0 ran=1 failures=0 errors=0 skipped=0 seconds=0.05 phase=parallel
+    | suite-par: module tests/host/test_fail.py: exit=1 ran=1 failures=1 errors=0 skipped=0 seconds=0.05 phase=parallel FAIL: exit 1 (1 failures, 0 errors, 0 unexpected successes)
+    | host-test (tests/host): FAIL (1 failures, 0 errors; test_fail.py)
+    | suite-par: FAIL tests/host/test_fail.py
+    | host-test: FAIL (1 failures, 0 errors; tests/host: test_fail.py)
+  -> FAIL shown, exit not 0, module named: yes
+A2 an erroring test: tests/host/test_a.py (passes) and tests/host/test_error.py:
+    > class P(unittest.TestCase):
+    >     def test_planted(self):
+    >         raise RuntimeError('planted')
+  $ python3 -I tools/loop/suite-par.py    # exit 1
+    | suite-par: module tests/host/test_a.py: exit=0 ran=1 failures=0 errors=0 skipped=0 seconds=0.05 phase=parallel
+    | suite-par: module tests/host/test_error.py: exit=1 ran=1 failures=0 errors=1 skipped=0 seconds=0.05 phase=parallel FAIL: exit 1 (0 failures, 1 errors, 0 unexpected successes)
+    | host-test (tests/host): FAIL (0 failures, 1 errors; test_error.py)
+    | suite-par: FAIL tests/host/test_error.py
+    | host-test: FAIL (0 failures, 1 errors; tests/host: test_error.py)
+  -> FAIL shown, exit not 0, module named: yes
+A2 a module that fails to import: tests/host/test_a.py (passes) and tests/host/test_import.py:
+    > import s03_no_such_module
+    > class P(unittest.TestCase):
+    >     def test_planted(self):
+    >         pass
+  $ python3 -I tools/loop/suite-par.py    # exit 1
+    | suite-par: module tests/host/test_a.py: exit=0 ran=1 failures=0 errors=0 skipped=0 seconds=0.05 phase=parallel
+    | suite-par: module tests/host/test_import.py: exit=1 ran=1 failures=0 errors=1 skipped=0 seconds=0.05 phase=parallel FAIL: exit 1 (0 failures, 1 errors, 0 unexpected successes)
+    | host-test (tests/host): FAIL (0 failures, 1 errors; test_import.py)
+    | suite-par: FAIL tests/host/test_import.py
+    | host-test: FAIL (0 failures, 1 errors; tests/host: test_import.py)
+  -> FAIL shown, exit not 0, module named: yes
+A2 a module that hangs past its timeout: tests/host/test_a.py (passes) and tests/host/test_hang.py:
+    > import subprocess
+    > class P(unittest.TestCase):
+    >     def test_planted(self):
+    >         p = subprocess.Popen(['sleep', '600'])
+    >         with open(HOME + '/hang.pids', 'w') as f:
+    >             f.write('%d %d' % (os.getpid(), p.pid))
+    >         time.sleep(600)
+  $ python3 -I tools/loop/suite-par.py --timeout 3   # exit 1
+    | suite-par: module tests/host/test_a.py: exit=0 ran=1 failures=0 errors=0 skipped=0 seconds=0.05 phase=parallel
+    | suite-par: module tests/host/test_hang.py: exit=-9 ran=- failures=- errors=- skipped=- seconds=3.01 phase=parallel FAIL: TIMEOUT: still running after 3 s, killed
+    | host-test (tests/host): FAIL (0 failures, 0 errors; test_hang.py)
+    | suite-par: FAIL tests/host/test_hang.py
+    | host-test: FAIL (0 failures, 0 errors; tests/host: test_hang.py)
+  -> FAIL shown, exit not 0, module named: yes
+A2 an empty test set: tests/host/test_a.py (passes) and tests/host/test_empty.py:
+    > class NotATest:
+    >     def test_planted(self):
+    >         pass
+  $ python3 -I tools/loop/suite-par.py    # exit 1
+    | suite-par: module tests/host/test_a.py: exit=0 ran=1 failures=0 errors=0 skipped=0 seconds=0.05 phase=parallel
+    | suite-par: module tests/host/test_empty.py: exit=1 ran=- failures=- errors=- skipped=- seconds=0.05 phase=parallel FAIL: no tests
+    | suite-par: FAIL, no tests found in tests/host/test_empty.py (an empty test set never passes)
+    | host-test (tests/host): FAIL (0 failures, 0 errors; test_empty.py)
+    | suite-par: FAIL tests/host/test_empty.py
+    | host-test: FAIL (0 failures, 0 errors; tests/host: test_empty.py)
+  -> FAIL shown, exit not 0, module named: yes
+A2=PASS (5 of 5 plants: FAIL, a non-zero exit, the module named)
+A5 a stand-in process (a copy of /usr/bin/sleep named qemu-system-x86_64; /proc/<pid>/comm: qemu-system-x86), the system's pgrep:
+  $ python3 -I tools/loop/suite-par.py   # exit 2
+    | suite-par: REFUSED, a QEMU run is in progress (no suite beside a QNX block; S-03, R318): pgrep -x qemu-system-x86 finds 1 process(es); nothing was run
+  the stand-in ended, the same command again:   # exit 0
+    | suite-par: module tests/host/test_a.py: exit=0 ran=1 failures=0 errors=0 skipped=0 seconds=0.05 phase=parallel
+    | host-test (tests/host): PASS (1 tests, 0 skipped)
+    | host-test: PASS (1 tests, 0 skipped)
+A5=PASS (refused with the stand-in running, nothing run; runs once it has ended)
+# exit 0

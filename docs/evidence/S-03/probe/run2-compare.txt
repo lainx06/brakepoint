@@ -1,0 +1,28 @@
+# python3 -I build/s03/probe/compare.py docs/evidence/T-12b/suite-stop15b-host.txt build/s03/probe/run2/all.txt
+serial: result lines=2499 runner's Ran total=2499 folders=11 FAIL folders=0 unresolved=0 outcomes={'ok': 2499}
+  docs/evidence/P-01/tools           PASS ran=74 lines=74
+  docs/evidence/P-01b/tools          PASS ran=35 lines=35
+  docs/evidence/P-01c/tools          PASS ran=31 lines=31
+  docs/evidence/S-02/tools           PASS ran=39 lines=39
+  docs/evidence/SP-01/tools          PASS ran=62 lines=62
+  docs/evidence/T-01f/tools          PASS ran=3 lines=3
+  docs/evidence/T-04b/tools          PASS ran=42 lines=42
+  docs/evidence/T-04d/tools          PASS ran=7 lines=7
+  docs/evidence/T-04f/tools          PASS ran=4 lines=4
+  docs/evidence/T-12b/tools          PASS ran=4 lines=4
+  tests/host                         PASS ran=2198 lines=2198
+parallel: result lines=2499 runner's Ran total=2499 folders=11 FAIL folders=0 unresolved=0 outcomes={'ok': 2499}
+  docs/evidence/P-01/tools           PASS ran=74 lines=74
+  docs/evidence/P-01b/tools          PASS ran=35 lines=35
+  docs/evidence/P-01c/tools          PASS ran=31 lines=31
+  docs/evidence/S-02/tools           PASS ran=39 lines=39
+  docs/evidence/SP-01/tools          PASS ran=62 lines=62
+  docs/evidence/T-01f/tools          PASS ran=3 lines=3
+  docs/evidence/T-04b/tools          PASS ran=42 lines=42
+  docs/evidence/T-04d/tools          PASS ran=7 lines=7
+  docs/evidence/T-04f/tools          PASS ran=4 lines=4
+  docs/evidence/T-12b/tools          PASS ran=4 lines=4
+  tests/host                         PASS ran=2198 lines=2198
+only in serial: 0; only in parallel: 0
+SAME=YES
+# exit 0

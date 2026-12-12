@@ -1,0 +1,20 @@
+# env -i PATH=/usr/bin:/bin LANG=C.UTF-8 python3 -I -B docs/evidence/S-03/a1_compare.py build/s03 build/s03/a1   (the second run, on the outputs of a1-run.txt; a1_compare.py as fixed)
+serial suite-a1-serial-host.txt sha256 12aaea5853abbc52e4573d3c79342f6bf232a6c9772b924e798eaf7609e6fe51 bytes 293720
+       host suite: make host-test (serial); host_seconds=1160; exit line: host-test exit=0; hash list check: rc=0
+       result lines 2539 in 12 folders, outcomes {'ok': 2539}; folder lines PASS 12 FAIL 0
+       serial.ids.txt sha256 401be8cb89d3ab521e0b3cc634a75a80ed8190a99892422fe476489eea127798 lines 2552
+par1   suite-a1-par1-host.txt sha256 a158ae6adbde2610c0d4315bdc0071baacbf09133cfb9fef6ce6063fbf99b404 bytes 341871
+       host suite: tools/loop/suite-par.py (parallel); host_seconds=187; exit line: host-test exit=0; hash list check: rc=0
+       result lines 2539 in 12 folders, outcomes {'ok': 2539}; folder lines PASS 12 FAIL 0; total line PASS (2539 tests, 0 skipped)
+       par1.ids.txt sha256 401be8cb89d3ab521e0b3cc634a75a80ed8190a99892422fe476489eea127798 lines 2552
+par2   suite-a1-par2-host.txt sha256 f0e67a4dbb02d64c0632c7a80723876d5f0024509e22d7479fc2fec366dcac4e bytes 341871
+       host suite: tools/loop/suite-par.py (parallel); host_seconds=187; exit line: host-test exit=0; hash list check: rc=0
+       result lines 2539 in 12 folders, outcomes {'ok': 2539}; folder lines PASS 12 FAIL 0; total line PASS (2539 tests, 0 skipped)
+       par2.ids.txt sha256 401be8cb89d3ab521e0b3cc634a75a80ed8190a99892422fe476489eea127798 lines 2552
+diff -U0 serial.ids.txt par1.ids.txt: exit 0, 0 bytes
+diff -U0 serial.ids.txt par2.ids.txt: exit 0, 0 bytes
+diff.txt bytes 0
+PLANTED=seen (one outcome changed to FAIL and one test left out of a copy of par1.ids.txt, against serial.ids.txt: diff exit 1 with exactly those three lines)
+A1=PASS
+A3=PASS (serial 1160 s, parallel 187 s and 187 s; the slower is 16.1% of serial, the limit 50%)
+# exit 0

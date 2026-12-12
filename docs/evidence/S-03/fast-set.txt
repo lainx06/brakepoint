@@ -1,0 +1,22 @@
+# S-03 fast set (R405 item 4), by the runner itself: bash --norc docs/evidence/S-03/no_sdp_env.sh python3 -I tools/loop/suite-par.py --failfast --only test_a5_check test_p01b_forms test_loop_a5 test_loop_mirror test_t04b_r141 test_t04d_r165 test_t04d_r166_decoder test_markers test_t12_readers test_t12b_doubts test_t12b_witness test_s03_suite_par
+no_sdp_env: names removed: PYTHONDONTWRITEBYTECODE QNX_CONFIGURATION QNX_CONFIGURATION_EXCLUSIVE QNX_HOST QNX_TARGET; PATH parts left out: 4
+suite-par: jobs=8 timeout=900 s failfast=yes --only, NOT the full suite
+suite-par: module tests/host/test_a5_check.py: exit=0 ran=7 failures=0 errors=0 skipped=0 seconds=5.68 phase=parallel
+suite-par: module tests/host/test_markers.py: exit=0 ran=15 failures=0 errors=0 skipped=0 seconds=0.30 phase=parallel
+suite-par: module tests/host/test_t04b_r141.py: exit=0 ran=18 failures=0 errors=0 skipped=0 seconds=6.38 phase=parallel
+suite-par: module tests/host/test_t04d_r165.py: exit=0 ran=15 failures=0 errors=0 skipped=0 seconds=2.46 phase=parallel
+suite-par: module tests/host/test_t04d_r166_decoder.py: exit=0 ran=21 failures=0 errors=0 skipped=0 seconds=9.79 phase=parallel
+suite-par: module tests/host/test_t12_readers.py: exit=0 ran=20 failures=0 errors=0 skipped=0 seconds=23.92 phase=parallel
+suite-par: module tests/host/test_t12b_doubts.py: exit=0 ran=17 failures=0 errors=0 skipped=0 seconds=4.77 phase=parallel
+suite-par: module tests/host/test_t12b_witness.py: exit=0 ran=17 failures=0 errors=0 skipped=0 seconds=20.71 phase=parallel
+only (tests/host): PASS (130 tests, 0 skipped)
+suite-par: module docs/evidence/P-01/tools/test_loop_a5.py: exit=0 ran=2 failures=0 errors=0 skipped=0 seconds=1.05 phase=parallel
+suite-par: module docs/evidence/P-01/tools/test_loop_mirror.py: exit=0 ran=19 failures=0 errors=0 skipped=0 seconds=13.34 phase=parallel
+only (docs/evidence/P-01/tools): PASS (21 tests, 0 skipped)
+suite-par: module docs/evidence/P-01b/tools/test_p01b_forms.py: exit=0 ran=19 failures=0 errors=0 skipped=0 seconds=8.38 phase=parallel
+only (docs/evidence/P-01b/tools): PASS (19 tests, 0 skipped)
+suite-par: module docs/evidence/S-03/tools/test_s03_suite_par.py: exit=0 ran=40 failures=0 errors=0 skipped=0 seconds=11.63 phase=parallel
+only (docs/evidence/S-03/tools): PASS (40 tests, 0 skipped)
+suite-par: wall_seconds=24.03 jobs=8 modules=12 parallel=12 serial=0 sum_module_seconds=108.41
+only: PASS (210 tests, 0 skipped): 12 of 164 modules, NOT the full suite
+# exit 0

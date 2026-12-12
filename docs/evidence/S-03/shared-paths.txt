@@ -1,0 +1,43 @@
+# python3 -I -B docs/evidence/S-03/shared_paths.py
+# files read: 180
+ROOT docs/evidence/P-01/tools/loopkit.py:18: SCRATCH_TOP = os.path.join(ROOT, "build", "p01-tests")
+ROOT docs/evidence/P-01/tools/test_loop_a5.py:67: d = os.path.join(ROOT, "build", "p01-tests", "a5-seed")
+ROOT docs/evidence/P-01b/tools/p01bkit.py:24: SCRATCH_TOP = os.path.join(ROOT, "build", "p01b-tests")
+ROOT docs/evidence/P-01c/tools/p01ckit.py:30: SCRATCH_TOP = os.path.join(ROOT, "build", "p01c-tests")
+ROOT docs/evidence/P-01c/tools/test_p01c_s1_text.py:132: os.makedirs(os.path.join(ROOT, "build", "p01c"), exist_ok=True)
+ROOT docs/evidence/P-01c/tools/test_p01c_s1_text.py:133: with open(os.path.join(ROOT, "build", "p01c", "deferred-s01.txt"), "w") as f:
+ROOT tests/host/test_checker_independence.py:288: os.makedirs(os.path.join(REPO, "build", "host"), exist_ok=True)
+ROOT tests/host/test_checker_independence.py:289: cls.inside = tempfile.mkdtemp(dir=os.path.join(REPO, "build", "host"), prefix="t04a-audit-")
+ROOT tests/host/test_t04c_inconclusive_cells.py:19: OUT = os.path.join(REPO, "build", "inconclusive-test")
+ROOT tests/host/test_t04c_r157.py:27: OUT = os.path.join(REPO, "build", "r157-test")
+ROOT tests/host/test_t04c_report.py:30: OUT = os.path.join(REPO, "build", "r150-test")
+ROOT tests/host/test_t04d_r167.py:144: os.makedirs(os.path.join(REPO, "build"), exist_ok=True)
+ROOT tests/host/test_t04d_r167.py:145: cls._t = tempfile.mkdtemp(dir=os.path.join(REPO, "build"))
+ROOT tests/host/test_t04e_verify_reports.py:27: OUT = os.path.join(REPO, "build", "verify-test-t04e")
+ROOT tests/host/test_t04g_verify.py:31: OUT = os.path.join(REPO, "build", "verify-test-t04g")
+ROOT tests/host/test_t12b_a5.py:20: SCRATCH = os.path.join(REPO, "build", "t12b-tests", "a5")
+ROOT tests/host/test_verify_sh.py:29: OUT = os.path.join(REPO, "build", "verify-test")
+NAME a5                       files=3 test modules=3: tests/host/test_a5_check.py tests/host/test_t01f_build_chain.py tests/host/test_t12b_a5.py
+NAME a5-seed                  files=1 test modules=1: docs/evidence/P-01/tools/test_loop_a5.py
+NAME deferred-s01.txt         files=1 test modules=1: docs/evidence/P-01c/tools/test_p01c_s1_text.py
+NAME host                     files=133 test modules=127: docs/evidence/P-01/tools/test_loop_a5.py docs/evidence/P-01c/tools/test_p01c_s1_text.py docs/evidence/SP-01/tools/test_spec_check.py docs/evidence/T-04b/tools/package_check.py docs/evidence/T-04d/tools/plant_identity.py docs/evidence/T-04f/tools/test_t04f_package_check.py tests/host/checker_lab.py tests/host/run.py tests/host/scratch_repo.py tests/host/t17_cases.py tests/host/test_a5_check.py tests/host/test_a6_check.py tests/host/test_a6_lab.py tests/host/test_a6_matrix.py tests/host/test_a6_sim.py tests/host/test_check_run.py tests/host/test_checker_baseline_gate.py tests/host/test_checker_gates.py tests/host/test_checker_independence.py tests/host/test_checker_report.py tests/host/test_checker_rules.py tests/host/test_contract_doc.py tests/host/test_contract_v5.py tests/host/test_ctrl.py tests/host/test_features_table.py tests/host/test_fixtures.py tests/host/test_git_guard.py tests/host/test_ham_conf.py tests/host/test_hero_page.py tests/host/test_ktrace.py tests/host/test_ktrace_decode.py tests/host/test_l2_patch.py tests/host/test_lab_judge.py tests/host/test_lab_ktrace.py tests/host/test_markers.py tests/host/test_matrix_compare.py tests/host/test_matrix_target.py tests/host/test_plain.py tests/host/test_qemu_run.py tests/host/test_run_faults.py tests/host/test_runner_source.py tests/host/test_serial_dump.py tests/host/test_sim_core.py tests/host/test_sim_core2d.py tests/host/test_sim_image.py tests/host/test_sim_log.py tests/host/test_sim_model_2d.py tests/host/test_sim_replay.py tests/host/test_simd_source.py tests/host/test_t01c_build_chain.py tests/host/test_t01c_frozen_readers.py tests/host/test_t01d_build_inputs.py tests/host/test_t01d_makefile.py tests/host/test_t01d_units.py tests/host/test_t01e_build_chain.py tests/host/test_t01e_paste_sdp.py tests/host/test_t01e_units.py tests/host/test_t01f_build_chain.py tests/host/test_t01f_scrub.py tests/host/test_t01f_units.py tests/host/test_t01g_build_chain.py tests/host/test_t01g_units.py tests/host/test_t03b_r103.py tests/host/test_t04b_matrix_source.py tests/host/test_t04b_r134.py tests/host/test_t04b_r141.py tests/host/test_t04b_r142.py tests/host/test_t04c_inconclusive_cells.py tests/host/test_t04c_r147.py tests/host/test_t04c_r156.py tests/host/test_t04c_r157.py tests/host/test_t04c_report.py tests/host/test_t04d_r165.py tests/host/test_t04d_r166_decoder.py tests/host/test_t04d_r166_marks.py tests/host/test_t04d_r167.py tests/host/test_t04d_r206.py tests/host/test_t04e_verify_reports.py tests/host/test_t04g_verify.py tests/host/test_t07_f6.py tests/host/test_t07_form.py tests/host/test_t07_grammar.py tests/host/test_t07_hog.py tests/host/test_t07b_f8.py tests/host/test_t07b_image.py tests/host/test_t07b_policy_part.py tests/host/test_t07b_runner_report.py tests/host/test_t11_launch.py tests/host/test_t11_motor.py tests/host/test_t11_policy_part.py tests/host/test_t11_probes.py tests/host/test_t11_reader.py tests/host/test_t11_run_prefix.py tests/host/test_t11_simd_source.py tests/host/test_t11_snapshot.py tests/host/test_t11_spawn.py tests/host/test_t11b_allow.py tests/host/test_t11b_exit_order.py tests/host/test_t11b_gen.py tests/host/test_t11b_grammar.py tests/host/test_t11b_reject.py tests/host/test_t11b_simd_source.py tests/host/test_t11b_unchanged.py tests/host/test_t12_aisle.py tests/host/test_t12_cross.py tests/host/test_t12_geometry.py tests/host/test_t12_independence.py tests/host/test_t12_readers.py tests/host/test_t12_rule9.py tests/host/test_t12_rules.py tests/host/test_t12_thresholds.py tests/host/test_t12b_a5.py tests/host/test_t12b_claim.py tests/host/test_t12b_doubts.py tests/host/test_t12b_inputs.py tests/host/test_t12b_k5.py tests/host/test_t12b_k6.py tests/host/test_t12b_k8.py tests/host/test_t12b_mutants.py tests/host/test_t12b_pipeline.py tests/host/test_t12b_reader.py tests/host/test_t12b_summary.py tests/host/test_t12b_tie.py tests/host/test_t12b_timing.py tests/host/test_t12b_trace_read.py tests/host/test_t12b_witness.py tests/host/test_t15_float_check.py tests/host/test_t17_grammar.py tests/host/test_t17_replay.py tests/host/test_t17_sections.py tests/host/test_t17_simd_source.py tests/host/test_verify_sh.py tests/host/test_vmdk_extents.py
+NAME inconclusive-test        files=1 test modules=1: tests/host/test_t04c_inconclusive_cells.py
+NAME p01-tests                files=4 test modules=2: docs/evidence/P-01/tools/loopkit.py docs/evidence/P-01/tools/test_loop_a5.py docs/evidence/P-01b/tools/p01bkit.py docs/evidence/T-12b/tools/test_review_mirror.py
+NAME p01b-tests               files=1 test modules=0: docs/evidence/P-01b/tools/p01bkit.py
+NAME p01c                     files=1 test modules=1: docs/evidence/P-01c/tools/test_p01c_s1_text.py
+NAME p01c-tests               files=1 test modules=0: docs/evidence/P-01c/tools/p01ckit.py
+NAME r150-test                files=1 test modules=1: tests/host/test_t04c_report.py
+NAME r157-test                files=1 test modules=1: tests/host/test_t04c_r157.py
+NAME t04a-audit-              files=1 test modules=1: tests/host/test_checker_independence.py
+NAME verify-test              files=1 test modules=1: tests/host/test_verify_sh.py
+NAME verify-test-t04e         files=1 test modules=1: tests/host/test_t04e_verify_reports.py
+NAME verify-test-t04g         files=1 test modules=1: tests/host/test_t04g_verify.py
+SCRATCH passes its caller's name docs/evidence/P-01b/tools/p01bkit.py: Scratch(name)
+SCRATCH passes its caller's name docs/evidence/P-01c/tools/p01ckit.py: Scratch(name)
+SCRATCH passes its caller's name docs/evidence/P-01c/tools/p01ckit.py: mirror_scratch(name, files=None)
+SCRATCH passes its caller's name docs/evidence/P-01c/tools/p01ckit.py: Scratch(name)
+SCRATCH passes its caller's name docs/evidence/T-12b/tools/test_review_mirror.py: Scratch(name)
+SCRATCH not a literal (read the call) tests/host/test_t01c_frozen_readers.py: Scratch(t)
+SCRATCH literal names: 41, used twice: 0
+SHARED_PATHS hits=0 (a text search: see the limits in this script's head)
+# exit 0

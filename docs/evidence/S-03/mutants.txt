@@ -1,0 +1,40 @@
+# env -i PATH=/usr/bin:/bin HOME=<HOME> LANG=C.UTF-8 TMPDIR=<tmp> python3 -I -B docs/evidence/S-03/mutants.py 6
+# S-03 mutants of tools/loop/suite-par.py, sha256 6fb08c95b1d76f71d72b8ee675a1f92665cb40cdb8d1882933d17367baa7f116
+# docs/evidence/S-03/tools/s03kit.py sha256 47e73de296508ea70c4e9b95db24db3c6cade073bc55b5fbcda763f4f29c67a8
+# docs/evidence/S-03/tools/test_s03_suite_par.py sha256 98c81daea3142d2c5bf6b7df2f525eff1dd202fb09b3726d58164c723a198878
+BASELINE exit=0 tests=40 not ok=0 
+m01 CAUGHT: a module's exit status is not read; exit=1 tests=40; named: test_a2_exit_status_that_is_not_0_after_a_good_record=FAIL; others not ok: none
+m02 CAUGHT: a module's record need not say ok; exit=1 tests=40; named: test_a2_exit_status_0_after_a_failed_test=FAIL; others not ok: none
+m03 CAUGHT: a module without a result record passes; exit=1 tests=40; named: test_a2_process_that_ends_early_with_exit_0=FAIL; others not ok: none
+m04 CAUGHT: a module need not run every test it was given; exit=1 tests=40; named: test_a2_run_that_stops_before_its_last_test=FAIL; others not ok: none
+m05 CAUGHT: tests that belong to no module file are not counted; exit=1 tests=40; named: test_a2_tests_in_a_package_below_the_folder=FAIL; others not ok: none
+m06 CAUGHT: the modules' tests need not add up to the folder's; exit=1 tests=40; named: test_a2_modules_whose_tests_do_not_add_up_to_the_folders=FAIL; others not ok: none
+m07 CAUGHT: a module killed at its timeout is not failed; exit=1 tests=40; named: test_a2_module_that_hangs_past_its_timeout=FAIL; others not ok: none
+m08 CAUGHT: unittest's own verdict is not read; exit=1 tests=40; named: test_a2_failing_test=FAIL, test_a2_erroring_test=FAIL, test_a2_unexpected_success=FAIL; others not ok: test_a2_exit_status_0_after_a_failed_test test_a2_module_that_fails_to_import test_failfast_starts_nothing_after_the_first_failure test_only_fails_as_the_full_run_does test_two_jobs_run_two_modules_at_once_and_one_job_does_not
+m09 CAUGHT: a module file without tests is not refused; exit=1 tests=40; named: test_a2_empty_test_set_in_a_module=FAIL; others not ok: none
+m10 CAUGHT: a folder without a test module is not refused; exit=1 tests=40; named: test_a2_empty_folder=FAIL, test_a2_no_tests_at_all=FAIL; others not ok: none
+m11 CAUGHT: a folder's processes need not agree on its number of tests; exit=1 tests=40; named: test_a2_folder_whose_processes_count_differently=FAIL; others not ok: none
+m12 CAUGHT: only the module's own file is loaded (probe run 1's form); exit=1 tests=40; named: test_module_that_needs_a_siblings_import=FAIL; others not ok: test_a2_folder_whose_processes_count_differently test_a2_modules_whose_tests_do_not_add_up_to_the_folders test_a2_tests_in_a_package_below_the_folder test_class_imported_into_two_modules_counts_as_run_py_counts_it test_failfast_alone_changes_no_passing_run test_listed_modules_run_one_at_a_time_after_the_others test_pass_lines_and_totals test_two_jobs_run_two_modules_at_once_and_one_job_does_not
+m13 CAUGHT: a test belongs to the module that defines its class; exit=1 tests=40; named: test_class_imported_into_two_modules_counts_as_run_py_counts_it=FAIL; others not ok: none
+m14 CAUGHT: a failed contract_layout step is not read; exit=1 tests=40; named: test_contract_layout_step=FAIL; others not ok: none
+m15 CAUGHT: what a module leaves running is not killed; exit=1 tests=40; named: test_what_a_module_leaves_running_is_killed=FAIL; others not ok: none
+m16 CAUGHT: a signal does not stop the run; exit=1 tests=40; named: test_sigterm_kills_the_modules_and_fails=ERROR; others not ok: none
+m17 CAUGHT: --jobs does not limit the modules running at once; exit=1 tests=40; named: test_two_jobs_run_two_modules_at_once_and_one_job_does_not=FAIL; others not ok: test_failfast_starts_nothing_after_the_first_failure test_listed_modules_run_one_at_a_time_after_the_others
+m18 CAUGHT: the serial list's modules run with the others; exit=1 tests=40; named: test_listed_modules_run_one_at_a_time_after_the_others=FAIL; others not ok: none
+m19 CAUGHT: the serial phase runs --jobs modules at a time; exit=1 tests=40; named: test_listed_modules_run_one_at_a_time_after_the_others=FAIL; others not ok: none
+m20 CAUGHT: a list line that names no module is not refused; exit=1 tests=40; named: test_a_bad_list_is_refused=FAIL; others not ok: none
+m21 CAUGHT: pgrep's exit 0 is not read; exit=1 tests=40; named: test_a5_stand_in_process_with_qemus_name_is_refused=FAIL, test_a5_pgrep_answers=FAIL; others not ok: none
+m22 CAUGHT: pgrep's other exits are not read; exit=1 tests=40; named: test_a5_pgrep_answers=FAIL; others not ok: none
+m23 CAUGHT: a pgrep that cannot be run is not read; exit=1 tests=40; named: test_a5_pgrep_answers=FAIL; others not ok: none
+m24 CAUGHT: pgrep is asked for the full 18-character name; exit=1 tests=40; named: test_a5_stand_in_process_with_qemus_name_is_refused=FAIL, test_a5_pgrep_is_asked_for_the_15_character_name=FAIL; others not ok: test_a5_pgrep_answers
+m25 CAUGHT: active.pid is not read; exit=1 tests=40; named: test_a5_active_pid_file=FAIL; others not ok: none
+m26 CAUGHT: a block log without its exit line is not read; exit=1 tests=40; named: test_a5_block_log_without_its_exit_line=FAIL; others not ok: none
+m27 CAUGHT: a block log's exit line is not looked for; exit=1 tests=40; named: test_a5_block_log_without_its_exit_line=FAIL; others not ok: none
+m28 CAUGHT: a block without a readable time limit has none; exit=1 tests=40; named: test_a5_block_log_without_its_exit_line=FAIL; others not ok: none
+m29 CAUGHT: --only prints the full suite's result lines; exit=1 tests=40; named: test_only_runs_the_given_modules_and_never_prints_a_host_test_line=FAIL, test_only_fails_as_the_full_run_does=FAIL; others not ok: test_only_names
+m30 CAUGHT: --failfast does not stop the run; exit=1 tests=40; named: test_failfast_starts_nothing_after_the_first_failure=FAIL; others not ok: none
+m31 CAUGHT: the pins are not compared; exit=1 tests=40; named: test_changed_run_py_is_refused=FAIL, test_changed_recipe_is_refused_and_a_change_elsewhere_is_not=FAIL; others not ok: none
+m32 CAUGHT: a pin is not this tree's text; exit=1 tests=40; named: test_the_pins_are_this_trees_run_py_and_recipe=FAIL; others not ok: test_a2_class_set_up_that_fails test_a2_empty_folder test_a2_empty_test_set_in_a_module test_a2_erroring_test test_a2_exit_status_0_after_a_failed_test test_a2_exit_status_that_is_not_0_after_a_good_record test_a2_failing_test test_a2_folder_whose_processes_count_differently test_a2_module_that_fails_to_import test_a2_module_that_hangs_past_its_timeout test_a2_module_whose_set_up_skips_every_test test_a2_modules_whose_tests_do_not_add_up_to_the_folders test_a2_no_tests_at_all test_a2_process_that_ends_early_with_exit_0 test_a2_run_that_stops_before_its_last_test test_a2_tests_in_a_package_below_the_folder test_a2_unexpected_success test_a5_active_pid_file test_a5_block_log_without_its_exit_line test_a5_pgrep_answers test_a5_pgrep_is_asked_for_the_15_character_name test_a5_stand_in_process_with_qemus_name_is_refused test_a_bad_list_is_refused test_changed_recipe_is_refused_and_a_change_elsewhere_is_not test_class_imported_into_two_modules_counts_as_run_py_counts_it test_contract_layout_step test_failfast_alone_changes_no_passing_run test_failfast_starts_nothing_after_the_first_failure test_listed_modules_run_one_at_a_time_after_the_others test_module_that_needs_a_siblings_import test_only_fails_as_the_full_run_does test_only_names test_only_runs_the_given_modules_and_never_prints_a_host_test_line test_pass_lines_and_totals test_sigterm_kills_the_modules_and_fails test_two_jobs_run_two_modules_at_once_and_one_job_does_not test_what_a_module_leaves_running_is_killed
+m33 CAUGHT: a name in two folders is taken for --only; exit=1 tests=40; named: test_only_names=FAIL; others not ok: none
+MUTANTS=33/33 caught by their named tests, BASELINE=ok
+# exit 0

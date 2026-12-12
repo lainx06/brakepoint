@@ -1,0 +1,38 @@
+host_start=2026-12-12T23:04:39Z host_end=2026-12-12T23:07:46Z hero_end=2026-12-12T23:07:54Z
+host suite: tools/loop/suite-par.py (parallel); host_seconds=187
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+docs/evidence/S-03/a1.sh: OK
+docs/evidence/S-03/a1_compare.py: OK
+docs/evidence/S-03/a2-red.txt: OK
+docs/evidence/S-03/a2_red.py: OK
+docs/evidence/S-03/index_check.py: OK
+docs/evidence/S-03/mutants.py: OK
+docs/evidence/S-03/mutants.txt: OK
+docs/evidence/S-03/next-133.txt: OK
+docs/evidence/S-03/no_sdp_env.sh: OK
+docs/evidence/S-03/plan.md: OK
+docs/evidence/S-03/probe/compare.py: OK
+docs/evidence/S-03/probe/one.py: OK
+docs/evidence/S-03/probe/one2.py: OK
+docs/evidence/S-03/probe/par_probe.py: OK
+docs/evidence/S-03/probe/par_probe_run1.py: OK
+docs/evidence/S-03/probe/run1-clock.txt: OK
+docs/evidence/S-03/probe/run1-compare.txt: OK
+docs/evidence/S-03/probe/run1-stdout.txt: OK
+docs/evidence/S-03/probe/run1-times.txt: OK
+docs/evidence/S-03/probe/run2-all.txt: OK
+docs/evidence/S-03/probe/run2-clock.txt: OK
+docs/evidence/S-03/probe/run2-compare.txt: OK
+docs/evidence/S-03/probe/run2-stdout.txt: OK
+docs/evidence/S-03/probe/run2-times.txt: OK
+docs/evidence/S-03/probe/sha256.txt: OK
+docs/evidence/S-03/shared-paths.txt: OK
+docs/evidence/S-03/shared_paths.py: OK
+docs/evidence/S-03/suite.sh: OK
+docs/evidence/S-03/tools/s03kit.py: OK
+docs/evidence/S-03/tools/test_s03_suite_par.py: OK
+tools/loop/serial-modules.txt: OK
+tools/loop/suite-par.py: OK
+check rc=0
+r305: kernel log lines 495, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0

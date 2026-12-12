@@ -1,0 +1,7 @@
+# tools/loop/serial-modules.txt (S-03 scope 2): the test modules tools/loop/suite-par.py runs one at a time, after
+# the others. One line per module: `<folder>/<module file> <reason>`; a reason is required, and a line that names a
+# module the tree does not hold is refused. A module belongs here when it writes a shared path, or reads one another
+# module writes (the process list counts as one).
+#
+# None found at S-03 (2026-12-12): the search and the four parallel runs behind that are in
+# docs/evidence/S-03/report.md, with their limits.

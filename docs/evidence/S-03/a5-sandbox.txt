@@ -1,0 +1,37 @@
+# S-03: host/a5-check.sh on the staged tree, in the builder's sandbox; command (repository root):
+#   env -i PATH=/usr/bin:/bin HOME=<HOME> LANG=C.UTF-8 bash --norc host/a5-check.sh
+# the first check FAILs because the files are staged, not committed; the SDP check FAILs without QNX_HOST (the owner's make a5-check covers it)
+git_env_removed=none
+FAIL  git status --porcelain is empty
+      A  docs/evidence/S-03/a1.sh
+      A  docs/evidence/S-03/a1/a1-compare.txt
+      A  docs/evidence/S-03/a1/a1-run.txt
+      A  docs/evidence/S-03/a1/diff.txt
+      A  docs/evidence/S-03/a1/serial.ids.txt
+      A  docs/evidence/S-03/a1/suite-a1-par1-hero.txt
+      A  docs/evidence/S-03/a1/suite-a1-par1-host.txt
+      A  docs/evidence/S-03/a1/suite-a1-par1-times.txt
+      A  docs/evidence/S-03/a1/suite-a1-par2-hero.txt
+      A  docs/evidence/S-03/a1/suite-a1-par2-host.txt
+      A  docs/evidence/S-03/a1/suite-a1-par2-times.txt
+      A  docs/evidence/S-03/a1/suite-a1-serial-hero.txt
+      A  docs/evidence/S-03/a1/suite-a1-serial-host.txt
+      A  docs/evidence/S-03/a1/suite-a1-serial-times.txt
+      A  docs/evidence/S-03/a1_compare.py
+      A  docs/evidence/S-03/a2-red.txt
+      A  docs/evidence/S-03/a2_red.py
+      A  docs/evidence/S-03/a4.txt
+      A  docs/evidence/S-03/a5-sandbox.txt
+      A  docs/evidence/S-03/compactions.txt
+PASS  every tracked file's content equals HEAD's blob (not via git status)
+      tracked_blob_files=7861
+PASS  LICENSE is MIT with a 2026 copyright holder line
+      first line: MIT License; holder lines: 1
+PASS  build/ is ignored, no image file is tracked, and a trace file only in a run's ktrace folder
+PASS  no absolute paths, login name or git e-mail in tracked files
+PASS  no home folder or login name in tracked trace files (read as bytes)
+FAIL  no tracked file is identical to an SDP file
+      QNX_HOST not set: source qnxsdp-env.sh and re-run
+PASS  no license or key file names tracked (name check only)
+A5 FAIL
+# exit 1

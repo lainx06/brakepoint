@@ -1,0 +1,8 @@
+number: 133
+date: 2026-12-12
+S-03 (docs/tasks/S-03.md with R412). Fable / xhigh if Claude Code offers Fable, else Opus 5.5 / xhigh: say which in the
+record. Fresh session in a new terminal. HEAD: the owner's R412 commit.
+Goal: R412 item 2's probe, then, if it succeeds, the card's scope and acceptance A1-A5 in one commit.
+Done when: the probe's comparison with `suite-stop15b-host.txt` is recorded; on success A1-A5 each hold with its
+command and output, and the commit's own `make host-test` serves as A1's serial run.
+Stop and hand off: if the probe fails R412 item 2's test (with its findings), as R405 item 1 says, or after the commit.
