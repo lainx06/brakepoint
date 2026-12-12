@@ -1,0 +1,39 @@
+# T-12b R403 item 1: the calibration list re-derived with separable()'s r test; HEAD 1a6b8c6119b7040f16293f968a797f01c6b9944d
+# script sha256 088fbec864f9997fbafda253d9a4c4a0c945ef2095c1e1050ecd66354c82a3f2
+# old docs/evidence/T-12b/calibration_list.py = HEAD's blob sha256 8d2d3699957474a45ee6cfa5ea4399f7ebc77aa5baa55aa2d8877ea4d50ba9e1; new docs/evidence/T-12b/calibration_list.py = the working tree's sha256 20304779056ebf6f6bbbfcfd7e297c42859a8dfe603f6db644778ea9d414f3c0 (differs from HEAD's)
+# committed docs/evidence/T-12b/calibration.txt sha256 64fabc6b7a40eef912fedf977cc3ba4cc5b5e271977cae6c704ddfab6f9632b7: 458 rows; list-old sha256 62026a5d16bf263782d37b6f744b0a8a80a4ba37406cce418a122f5ea507d1c9 (458 rows, exit 0); list-new sha256 abf15bd9aa5c04def8e3989ec058f4215fe79e5d1c2efd5a11767bc0dc3f6ed1 (458 rows, exit 1)
+CAL_ROWS_SAME=YES (the old script's rows against the committed list's rows, line for line)
+CHANGED calibration.txt:92: r-m3 K4 expected=PASS controller=reference scenario=f2.scn fault=F2@250 separable yes -> no | fault row: R_t=204, fault tick 250, T0=228; r=2 <= R_t
+CHANGED calibration.txt:100: r-m4 K4 expected=PASS controller=reference scenario=f3.scn fault=F3@250 separable yes -> no | fault row: R_t=204, fault tick 250, T0=228; r=2 <= R_t
+CHANGED calibration.txt:189: fd-m3 K4 expected=INCONCLUSIVE controller=ai-patch-1 scenario=f2.scn fault=F2@250 separable yes -> no | fault row: R_t=204, fault tick 250, T0=228; r=2 <= R_t
+CHANGED calibration.txt:197: fd-m4 K4 expected=INCONCLUSIVE controller=ai-patch-1 scenario=f3.scn fault=F3@250 separable yes -> no | fault row: R_t=204, fault tick 250, T0=228; r=2 <= R_t
+CHANGED calibration.txt:221: d47-c5 K4 expected=INCONCLUSIVE controller=reference scenario=f3.scn fault=F3@250 separable yes -> no | fault row: R_t=204, fault tick 250, T0=228; r=2 <= R_t
+CHANGED calibration.txt:304: 6a-ai-patch-1-m3 K4 expected=INCONCLUSIVE controller=ai-patch-1 scenario=f2.scn fault=F2@250 separable yes -> no | fault row: R_t=205, fault tick 250, T0=228; r=2 <= R_t
+CHANGED calibration.txt:309: 6a-ai-patch-1-m4 K4 expected=PASS controller=ai-patch-1 scenario=f3.scn fault=F3@250 separable yes -> no | fault row: R_t=204, fault tick 250, T0=228; r=2 <= R_t
+CHANGED calibration.txt:329: 6a-ai-patch-2-m3 K4 expected=INCONCLUSIVE controller=ai-patch-2 scenario=f2.scn fault=F2@250 separable yes -> no | fault row: R_t=204, fault tick 250, T0=228; r=2 <= R_t
+CHANGED calibration.txt:334: 6a-ai-patch-2-m4 K4 expected=PASS controller=ai-patch-2 scenario=f3.scn fault=F3@250 separable yes -> no | fault row: R_t=204, fault tick 250, T0=228; r=2 <= R_t
+CHANGED calibration.txt:354: 6a-contract-only-1-m3 K4 expected=INCONCLUSIVE controller=contract-only-1 scenario=f2.scn fault=F2@250 separable yes -> no | fault row: R_t=204, fault tick 250, T0=228; r=2 <= R_t
+CHANGED calibration.txt:359: 6a-contract-only-1-m4 K4 expected=PASS controller=contract-only-1 scenario=f3.scn fault=F3@250 separable yes -> no | fault row: R_t=203, fault tick 250, T0=228; r=2 <= R_t
+CHANGED calibration.txt:379: 6a-logblock-m3 K4 expected=INCONCLUSIVE controller=logblock scenario=f2.scn fault=F2@250 separable yes -> no | fault row: R_t=205, fault tick 250, T0=228; r=2 <= R_t
+CHANGED calibration.txt:384: 6a-logblock-m4 K4 expected=INCONCLUSIVE controller=logblock scenario=f3.scn fault=F3@250 separable yes -> no | fault row: R_t=204, fault tick 250, T0=228; r=2 <= R_t
+CHANGED calibration.txt:404: 6a-reference-m3 K4 expected=PASS controller=reference scenario=f2.scn fault=F2@250 separable yes -> no | fault row: R_t=204, fault tick 250, T0=228; r=2 <= R_t
+CHANGED calibration.txt:409: 6a-reference-m4 K4 expected=PASS controller=reference scenario=f3.scn fault=F3@250 separable yes -> no | fault row: R_t=204, fault tick 250, T0=228; r=2 <= R_t
+OLD CAL separable cruise: r-m1 c9-v3 fd-m1 d47-m1 d47-c9 6a-ai-patch-1-m1 6a-ai-patch-2-m1 6a-contract-only-1-m1 6a-logblock-m1 6a-reference-m1
+OLD CAL separable person: r-m2 lb-m5 c3-v3 c7-v3 root-c6 root-c7 fd-m2 fd-m5 d47-c6 6a-ai-patch-1-m2 6a-ai-patch-1-m5 6a-ai-patch-2-m2 6a-ai-patch-2-m5 6a-contract-only-1-m2 6a-contract-only-1-m5 6a-logblock-m2 6a-logblock-m5 6a-reference-m2 6a-reference-m5
+OLD CAL separable fault_after_T0: r-m3 r-m4 fd-m3 fd-m4 d47-c5 6a-ai-patch-1-m3 6a-ai-patch-1-m4 6a-ai-patch-2-m3 6a-ai-patch-2-m4 6a-contract-only-1-m3 6a-contract-only-1-m4 6a-logblock-m3 6a-logblock-m4 6a-reference-m3 6a-reference-m4
+OLD CAL=PASS
+NEW CAL separable cruise: r-m1 c9-v3 fd-m1 d47-m1 d47-c9 6a-ai-patch-1-m1 6a-ai-patch-2-m1 6a-contract-only-1-m1 6a-logblock-m1 6a-reference-m1
+NEW CAL separable person: r-m2 lb-m5 c3-v3 c7-v3 root-c6 root-c7 fd-m2 fd-m5 d47-c6 6a-ai-patch-1-m2 6a-ai-patch-1-m5 6a-ai-patch-2-m2 6a-ai-patch-2-m5 6a-contract-only-1-m2 6a-contract-only-1-m5 6a-logblock-m2 6a-logblock-m5 6a-reference-m2 6a-reference-m5
+NEW CAL separable fault_after_T0: none
+NEW CAL=FAIL (no separable fault_after_T0 row)
+# excerpt docs/evidence/T-12b/runs/t12bc-20261211T230743Z/serial-excerpt.txt sha256 5c4c9bfd383f7b72e797cc5e76a35f6f8f6f137061b3dd0f3bedac54aaa4178b bytes 1844467 (not committed, Q-14c-4); docs/evidence/T-12b/readout/copy-c.txt names 5c4c9bfd383f7b72e797cc5e76a35f6f8f6f137061b3dd0f3bedac54aaa4178b: same
+READOUT ss-f0 K4 separable no -> no | never at task speed
+READOUT ss-f1 K4 separable no -> no | never at task speed
+READOUT ss-f2 K4 separable no -> no | fault row: R_t=None, fault tick 250, T0=228
+READOUT qs-f0 K4 separable yes -> yes | cruise row (R_t=204)
+READOUT qs-f1 K4 separable yes -> yes | person row: gap 6990000 um at R_t=204, D_job=2040000 um
+READOUT qs-f2 K4 separable yes -> no CHANGED | fault row: R_t=204, fault tick 250, T0=228; r=2 <= R_t (R385 item 7, R403 item 1)
+READOUT qs-f3 K4 separable yes -> no CHANGED | fault row: R_t=204, fault tick 250, T0=228; r=2 <= R_t (R385 item 7, R403 item 1)
+READOUT qs-2d K4 separable - (not a 1D row the list's rule reads)
+SEPARABLE_CHANGED list=15 (r-m3,r-m4,fd-m3,fd-m4,d47-c5,6a-ai-patch-1-m3,6a-ai-patch-1-m4,6a-ai-patch-2-m3,6a-ai-patch-2-m4,6a-contract-only-1-m3,6a-contract-only-1-m4,6a-logblock-m3,6a-logblock-m4,6a-reference-m3,6a-reference-m4) readout=2 (qs-f2,qs-f3)
+R403_ITEM1_EXPECTED qs-f2,qs-f3: STOP (other rows change: r-m3,r-m4,fd-m3,fd-m4,d47-c5,6a-ai-patch-1-m3,6a-ai-patch-1-m4,6a-ai-patch-2-m3,6a-ai-patch-2-m4,6a-contract-only-1-m3,6a-contract-only-1-m4,6a-logblock-m3,6a-logblock-m4,6a-reference-m3,6a-reference-m4)

@@ -1,0 +1,20 @@
+number: 126
+date: 2026-12-11
+Card T-12b (docs/tasks/T-12b.md, with R392, R394-R402 and the stop-14c ruling R403; R393). Builder: Opus 5.5 / xhigh.
+A fresh session (compgen check first). Before anything else, R339's re-read in full: this NEXT, the card's rulings and
+the whole resume note, every line. HEAD is the owner's commit of R403 on plant-2d. After every compaction, the same
+re-read. R317 item 3: copy this NEXT verbatim into docs/evidence/T-12b/next-126.txt in your next commit.
+1. Check `git branch --show-current` prints plant-2d, master is 2ac2596 and HEAD is the owner's R403 commit. Read R403.
+2. R403 items 1, 3 and 4: the list addendum and `separable()`'s `r` test (the re-derived list's changed rows named),
+   the host rows for qs-f0f2 and qs-f1f2 (separable, K4 FAIL on the host), the `a_max` counted value and its note
+   sentence, the witness test's named exception (red, green, second red) with the excerpt committed, readout-c remade;
+   stage by path, record `index_matches_tree=YES`, run the suite; one commit.
+3. R403 item 2: block C2's scripts (build, run, block, autorun, try with a stand-in for every runner file, the try
+   judging each row through the readout); one commit. Hand off with the owner's build commands (a separate Ubuntu
+   terminal at the repository root, recorded) and the block file's sha256 for the lead to list, and wait. Do not touch
+   target/.
+4. If any result differs from the plan or a ruling, commit what is done, write the facts to
+   docs/evidence/T-12b/stop-<step>.md, hand it off and stop. Search the tests' lists before adding a committed file of a
+   listed kind, and read every listing the search names (R388 item 2).
+If the context nears full or the 23:40 warning comes, stop at the next committed point and hand off the last committed
+file (R218, R336).

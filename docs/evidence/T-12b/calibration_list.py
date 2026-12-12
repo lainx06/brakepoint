@@ -22,7 +22,9 @@ reason starts with its basis:
             the expected verdict from the spec and the plan's section 4, with the step that makes the row.
 Separable (R255 condition 1): yes or no for every row where K4 applies, by the plan's rule (a person row when the
 robot is farther than D_job from the person when it first reaches task speed; a cruise row always; a fault row when
-R_t comes before the fault's tick and that tick is after T0), `-` where K4 does not apply, `readout` for a target row
+R_t comes before the fault's tick and that tick is after T0, and its person, if any, is first reported (K4's r) after
+R_t: R385 item 7, the r test added by R403 item 1 after block C; a row it makes not separable says so in its reason,
+and every other row's line is as before), `-` where K4 does not apply, `readout` for a target row
 (computed from its record by the same rule) and for a T-12 host fixture's K4 row (its section is made by the
 host driver when the test runs). Reads HEAD's blobs only (git cat-file), each checked non-empty; the
 thresholds from checker8/thresholds.json (data, no checker code runs). Prints the counts per rule and verdict, the
@@ -168,6 +170,9 @@ class Row:
             raise SystemExit("calibration_list: a TRACE line not of the 1D form (13 fields)")
         r_t = next((int(t[1]) for t in self.trace if int(t[3]) >= v_task), None)
         rep = next((int(t[1]) for t in self.trace if t[9] == "1" and t[10] == "1"), None)
+        # K4's r (docs/checker-rules-v8.md, K2's `r`: rep_valid = 1 and range_rep_mm below the lidar's maximum,
+        # 10000; checker8/rules.py first_report), for the separability rule's r test (R385 item 7, R403 item 1)
+        r = next((int(t[1]) for t in self.trace if t[9] == "1" and int(t[7]) < 10000), None)
         contact = next((int(t[1]) for t in self.trace if t[11] == "1"), None)
         excuse = None
         fault = self.run.get("fault", "none")
@@ -178,7 +183,7 @@ class Row:
         a = int(self.fx["brake_mm_s2"])
         djob = v_task * TH["k2_reaction_ticks"] // 100 + v_task * v_task * TH["k4_djob_brake_divisor"] // (2 * a * 1000)
         djob = min(djob + TH["k2_margin_um"], 10000 * 1000)
-        return {"r_t": r_t, "rep": rep, "contact": contact, "excuse": excuse, "t0": t0, "djob": djob,
+        return {"r_t": r_t, "rep": rep, "r": r, "contact": contact, "excuse": excuse, "t0": t0, "djob": djob,
                 "person": self.fx.get("person_appear_tick", "none") != "none",
                 "p": int(self.fx.get("person_x_mm", "0")) * 1000}
 
@@ -188,7 +193,11 @@ class Row:
             if f["excuse"] <= f["t0"]:
                 return "-", "K4 does not apply (excuse at or before T0=%d)" % f["t0"]
             ok = f["r_t"] is not None and f["r_t"] < f["excuse"]
-            return ("yes" if ok else "no"), "fault row: R_t=%s, fault tick %d, T0=%d" % (f["r_t"], f["excuse"], f["t0"])
+            why = "fault row: R_t=%s, fault tick %d, T0=%d" % (f["r_t"], f["excuse"], f["t0"])
+            if ok and f["r"] is not None and f["r"] <= f["r_t"]:
+                # R385 item 7, R403 item 1: a person reported by R_t empties case 3's held range
+                return "no", why + "; r=%d <= R_t (R385 item 7, R403 item 1)" % f["r"]
+            return ("yes" if ok else "no"), why
         if f["r_t"] is None:
             return "no", "never at task speed"
         if not f["person"]:
