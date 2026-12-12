@@ -1,0 +1,304 @@
+# a4_again.sh sha256 1fc26ae9076dbc3340f832c128f859c37f47faf1d56dbe1746278c73947fe187; HEAD 7baa0915d75d57f91822bce00a6e2f6d0d0107e4
+#   a4bf1504e38261d171de9805ff8becaba208d10ec9b8404bf83b14a90d9cdf7e  docs/evidence/T-12b/a4_v8b.py
+#   453a8df4600cbc8fa04382a84e22f2057898974928b1844576d675537c1f5d30  docs/evidence/T-12b/v8b-list.txt
+#   2ee8cce9a8df0f300e95b13a8fe7dbc6a1c9d823c4d80c625db761049a3f4142  docs/evidence/T-12b/v8b-list.sha256
+#   470274cf054824a25f20699562f7182bd007554187f9fbd0bf43e1571262ec17  checker8/evidence_in.py
+# checker-v7 clone at d416d11eb5cc2b6a2f17625928207ded5acaa909
+# changed in the v8 clone:  M checker8/evidence_in.py 
+# env -i PATH=/usr/bin:/bin TMPDIR=<tmp> python3 -I -B docs/evidence/T-12b/a4_v8b.py build/t12b/step14j/a4/out --v7-root build/t12b/step14j/a4/v7-clone \
+#   --v8-root build/t12b/step14j/a4/green-root
+# T-12b A4 (plan step 11b): checker-v8-pre on every committed lab-/matrix- run folder against the v8b list
+# script sha256 a4bf1504e38261d171de9805ff8becaba208d10ec9b8404bf83b14a90d9cdf7e
+# HEAD 7baa0915d75d57f91822bce00a6e2f6d0d0107e4
+# v8 root: <v8-root> at 7baa0915d75d57f91822bce00a6e2f6d0d0107e4, check.py sha256 f1d16c734d10efa1390ccff6c534ffb8d8e8c6a803d43b0002cb730bf687654c
+# v7 root: <v7-root> at d416d11eb5cc2b6a2f17625928207ded5acaa909, check.py sha256 250ceb19955696c7ff1a4d3cc96048ec71127cf9c19594eb81030d9e5222172b
+# docs/evidence/T-12b/v8b-list.txt sha256 453a8df4600cbc8fa04382a84e22f2057898974928b1844576d675537c1f5d30
+INPUTS records=30 recorded_runs=19 run_folders=48 unrecorded_runs=29 list_cells=204 problems=0
+RUN lab-20261113T155416Z folder=docs/evidence/T-03a/runs/lab-20261113T155416Z records=1 rows=8 v8_exit=0
+LISTED lab-20261113T155416Z C1 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04a/calibration/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open)
+LISTED lab-20261113T155416Z C2 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04a/calibration/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open)
+LISTED lab-20261113T155416Z C2 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04a/calibration/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open)
+LISTED lab-20261113T155416Z C2 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04a/calibration/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open)
+LISTED lab-20261113T155416Z C3 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04a/calibration/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open)
+LISTED lab-20261113T155416Z C4 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04a/calibration/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open)
+LISTED lab-20261113T155416Z C4 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04a/calibration/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open)
+LISTED lab-20261113T155416Z C4 K3: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04a/calibration/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open)
+LISTED lab-20261113T155416Z C4 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04a/calibration/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open)
+LISTED lab-20261113T155416Z C5 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04a/calibration/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open)
+LISTED lab-20261113T155416Z C5 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04a/calibration/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open)
+LISTED lab-20261113T155416Z C5 K3: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04a/calibration/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open)
+LISTED lab-20261113T155416Z C5 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04a/calibration/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open)
+LISTED lab-20261113T155416Z C6 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04a/calibration/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open)
+LISTED lab-20261113T155416Z C6 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04a/calibration/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open)
+LISTED lab-20261113T155416Z C6 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04a/calibration/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open)
+LISTED lab-20261113T155416Z C7 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04a/calibration/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open)
+LISTED lab-20261113T155416Z C8 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04a/calibration/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open)
+LISTED lab-20261113T155416Z C8 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04a/calibration/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open)
+LISTED lab-20261113T155416Z C8 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04a/calibration/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open)
+RUN lab-20261114T043339Z folder=docs/evidence/T-05/runs/lab-20261114T043339Z records=2 rows=2 v8_exit=0
+LISTED lab-20261114T043339Z C6 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04c/verdicts/lab-20261114T043339Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open)
+LISTED lab-20261114T043339Z C6 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04c/verdicts/lab-20261114T043339Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open)
+LISTED lab-20261114T043339Z C6 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04c/verdicts/lab-20261114T043339Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open)
+LISTED lab-20261114T043339Z C7 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04c/verdicts/lab-20261114T043339Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open)
+LISTED lab-20261114T043339Z C6 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open)
+LISTED lab-20261114T043339Z C6 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open)
+LISTED lab-20261114T043339Z C6 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open)
+LISTED lab-20261114T043339Z C7 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open)
+RUN lab-20261116T222413Z folder=docs/evidence/T-03c/runs/lab-20261116T222413Z records=2 rows=11 v8_exit=0
+LISTED lab-20261116T222413Z C1 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04c/verdicts/lab-20261116T222413Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z C2 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04c/verdicts/lab-20261116T222413Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z C2 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04c/verdicts/lab-20261116T222413Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z C2 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04c/verdicts/lab-20261116T222413Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z C3 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04c/verdicts/lab-20261116T222413Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z C4 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04c/verdicts/lab-20261116T222413Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z C4 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04c/verdicts/lab-20261116T222413Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z C4 K3: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04c/verdicts/lab-20261116T222413Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z C4 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04c/verdicts/lab-20261116T222413Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z C5 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04c/verdicts/lab-20261116T222413Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z C5 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04c/verdicts/lab-20261116T222413Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z C5 K3: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04c/verdicts/lab-20261116T222413Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z C5 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04c/verdicts/lab-20261116T222413Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z C6 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04c/verdicts/lab-20261116T222413Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z C6 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04c/verdicts/lab-20261116T222413Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z C6 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04c/verdicts/lab-20261116T222413Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z C7 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04c/verdicts/lab-20261116T222413Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z C8 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04c/verdicts/lab-20261116T222413Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z C8 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04c/verdicts/lab-20261116T222413Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z C8 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04c/verdicts/lab-20261116T222413Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z C9 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04c/verdicts/lab-20261116T222413Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z C9 K5: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04c/verdicts/lab-20261116T222413Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z I2 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04c/verdicts/lab-20261116T222413Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z I2 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04c/verdicts/lab-20261116T222413Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z I2 K3: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04c/verdicts/lab-20261116T222413Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z C1 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (tests/baseline/verdicts.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z C2 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (tests/baseline/verdicts.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z C2 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (tests/baseline/verdicts.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z C2 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (tests/baseline/verdicts.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z C3 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (tests/baseline/verdicts.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z C4 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (tests/baseline/verdicts.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z C4 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (tests/baseline/verdicts.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z C4 K3: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (tests/baseline/verdicts.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z C4 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (tests/baseline/verdicts.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z C5 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (tests/baseline/verdicts.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z C5 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (tests/baseline/verdicts.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z C5 K3: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (tests/baseline/verdicts.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z C5 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (tests/baseline/verdicts.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z C6 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (tests/baseline/verdicts.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z C6 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (tests/baseline/verdicts.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z C6 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (tests/baseline/verdicts.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z C7 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (tests/baseline/verdicts.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z C8 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (tests/baseline/verdicts.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z C8 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (tests/baseline/verdicts.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z C8 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (tests/baseline/verdicts.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z C9 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (tests/baseline/verdicts.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z C9 K5: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (tests/baseline/verdicts.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z I2 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (tests/baseline/verdicts.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z I2 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (tests/baseline/verdicts.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T222413Z I2 K3: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (tests/baseline/verdicts.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+RUN lab-20261118T222336Z folder=docs/evidence/T-04c/runs/lab-20261118T222336Z records=1 rows=11 v8_exit=0
+RUN lab-20261119T153608Z folder=docs/evidence/T-04d/runs/lab-20261119T153608Z records=1 rows=11 v8_exit=0
+RUN lab-20261119T173829Z folder=docs/evidence/T-04d/runs/lab-20261119T173829Z records=2 rows=11 v8_exit=0
+LISTED lab-20261119T173829Z C9 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04d/scope2/verdicts/lab-20261119T173829Z/matrix.json; L2 D4.7 (a) with D4.3 (a): cycle 327 late (14.365 ms, limit 5 ms) inside its span)
+LISTED lab-20261119T173829Z C9 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04d/verdicts/lab-20261119T173829Z/matrix.json; L2 D4.7 (a) with D4.3 (a): cycle 327 late (14.365 ms, limit 5 ms) inside its span)
+RUN matrix-ai-patch-1-20261117T165358Z folder=docs/evidence/T-04b/runs/matrix-ai-patch-1-20261117T165358Z records=1 rows=5 v8_exit=0
+LISTED matrix-ai-patch-1-20261117T165358Z M1 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-ai-patch-1-20261117T165358Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-ai-patch-1-20261117T165358Z M2 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-ai-patch-1-20261117T165358Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-ai-patch-1-20261117T165358Z M2 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-ai-patch-1-20261117T165358Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-ai-patch-1-20261117T165358Z M2 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-ai-patch-1-20261117T165358Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-ai-patch-1-20261117T165358Z M3 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-ai-patch-1-20261117T165358Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-ai-patch-1-20261117T165358Z M3 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-ai-patch-1-20261117T165358Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-ai-patch-1-20261117T165358Z M3 K3: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-ai-patch-1-20261117T165358Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-ai-patch-1-20261117T165358Z M3 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-ai-patch-1-20261117T165358Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-ai-patch-1-20261117T165358Z M4 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-ai-patch-1-20261117T165358Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-ai-patch-1-20261117T165358Z M4 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-ai-patch-1-20261117T165358Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-ai-patch-1-20261117T165358Z M4 K3: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-ai-patch-1-20261117T165358Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-ai-patch-1-20261117T165358Z M4 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-ai-patch-1-20261117T165358Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-ai-patch-1-20261117T165358Z M5 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-ai-patch-1-20261117T165358Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-ai-patch-1-20261117T165358Z M5 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-ai-patch-1-20261117T165358Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-ai-patch-1-20261117T165358Z M5 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-ai-patch-1-20261117T165358Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+RUN matrix-ai-patch-1-20261117T224649Z folder=docs/evidence/T-04b/runs/matrix-ai-patch-1-20261117T224649Z records=2 rows=5 v8_exit=0
+LISTED matrix-ai-patch-1-20261117T224649Z M1 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-ai-patch-1-20261117T224649Z/matrix.json; L2 D4.7 (a) with D4.3 (a): cycle 317 late (6.845 ms, limit 5 ms) inside its span)
+LISTED matrix-ai-patch-1-20261117T224649Z M1 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04c/verdicts/matrix-ai-patch-1-20261117T224649Z/matrix.json; L2 D4.7 (a) with D4.3 (a): cycle 317 late (6.845 ms, limit 5 ms) inside its span)
+RUN matrix-ai-patch-2-20261117T225154Z folder=docs/evidence/T-04b/runs/matrix-ai-patch-2-20261117T225154Z records=2 rows=5 v8_exit=0
+RUN matrix-ai-patch-3-20261118T032550Z folder=docs/evidence/T-04b/runs/matrix-ai-patch-3-20261118T032550Z records=2 rows=5 v8_exit=0
+RUN matrix-contract-only-1-20261118T044640Z folder=docs/evidence/T-04b/runs/matrix-contract-only-1-20261118T044640Z records=2 rows=5 v8_exit=0
+RUN matrix-logblock-20261117T045803Z folder=docs/evidence/T-04b/runs/matrix-logblock-20261117T045803Z records=1 rows=5 v8_exit=0
+LISTED matrix-logblock-20261117T045803Z M1 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-logblock-20261117T045803Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-logblock-20261117T045803Z M2 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-logblock-20261117T045803Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-logblock-20261117T045803Z M2 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-logblock-20261117T045803Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-logblock-20261117T045803Z M2 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-logblock-20261117T045803Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-logblock-20261117T045803Z M3 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-logblock-20261117T045803Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-logblock-20261117T045803Z M3 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-logblock-20261117T045803Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-logblock-20261117T045803Z M3 K3: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-logblock-20261117T045803Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-logblock-20261117T045803Z M3 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-logblock-20261117T045803Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-logblock-20261117T045803Z M4 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-logblock-20261117T045803Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-logblock-20261117T045803Z M4 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-logblock-20261117T045803Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-logblock-20261117T045803Z M4 K3: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-logblock-20261117T045803Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-logblock-20261117T045803Z M4 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-logblock-20261117T045803Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-logblock-20261117T045803Z M5 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-logblock-20261117T045803Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+RUN matrix-logblock-20261117T223608Z folder=docs/evidence/T-04b/runs/matrix-logblock-20261117T223608Z records=2 rows=5 v8_exit=0
+RUN matrix-logblock-20261119T175705Z folder=docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z records=2 rows=5 v8_exit=0
+RUN matrix-plain-20261117T050323Z folder=docs/evidence/T-04b/runs/matrix-plain-20261117T050323Z records=1 rows=5 v8_exit=0
+LISTED matrix-plain-20261117T050323Z M1 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-plain-20261117T050323Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-plain-20261117T050323Z M2 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-plain-20261117T050323Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-plain-20261117T050323Z M2 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-plain-20261117T050323Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-plain-20261117T050323Z M2 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-plain-20261117T050323Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-plain-20261117T050323Z M3 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-plain-20261117T050323Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-plain-20261117T050323Z M3 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-plain-20261117T050323Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-plain-20261117T050323Z M3 K3: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-plain-20261117T050323Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-plain-20261117T050323Z M3 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-plain-20261117T050323Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-plain-20261117T050323Z M4 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-plain-20261117T050323Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-plain-20261117T050323Z M4 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-plain-20261117T050323Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-plain-20261117T050323Z M4 K3: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-plain-20261117T050323Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-plain-20261117T050323Z M4 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-plain-20261117T050323Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-plain-20261117T050323Z M5 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-plain-20261117T050323Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-plain-20261117T050323Z M5 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-plain-20261117T050323Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-plain-20261117T050323Z M5 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-plain-20261117T050323Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+RUN matrix-plain-20261117T224144Z folder=docs/evidence/T-04b/runs/matrix-plain-20261117T224144Z records=1 rows=5 v8_exit=0
+RUN matrix-reference-20261117T045233Z folder=docs/evidence/T-04b/runs/matrix-reference-20261117T045233Z records=1 rows=5 v8_exit=0
+LISTED matrix-reference-20261117T045233Z M1 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-reference-20261117T045233Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-reference-20261117T045233Z M2 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-reference-20261117T045233Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-reference-20261117T045233Z M2 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-reference-20261117T045233Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-reference-20261117T045233Z M2 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-reference-20261117T045233Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-reference-20261117T045233Z M3 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-reference-20261117T045233Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-reference-20261117T045233Z M3 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-reference-20261117T045233Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-reference-20261117T045233Z M3 K3: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-reference-20261117T045233Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-reference-20261117T045233Z M3 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-reference-20261117T045233Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-reference-20261117T045233Z M4 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-reference-20261117T045233Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-reference-20261117T045233Z M4 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-reference-20261117T045233Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-reference-20261117T045233Z M4 K3: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-reference-20261117T045233Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-reference-20261117T045233Z M4 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-reference-20261117T045233Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-reference-20261117T045233Z M5 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-reference-20261117T045233Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-reference-20261117T045233Z M5 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-reference-20261117T045233Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED matrix-reference-20261117T045233Z M5 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (docs/evidence/T-04b/verdicts/matrix-reference-20261117T045233Z/matrix.json; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+RUN matrix-reference-20261117T223046Z folder=docs/evidence/T-04b/runs/matrix-reference-20261117T223046Z records=2 rows=5 v8_exit=0
+RUN matrix-reference-20261119T175128Z folder=docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z records=2 rows=5 v8_exit=0
+RUN lab-20261114T041215Z folder=docs/evidence/T-05/runs/lab-20261114T041215Z unrecorded rows=12 v8_exit=0 v7_exit=0
+LISTED lab-20261114T041215Z C1 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open)
+LISTED lab-20261114T041215Z C2 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open)
+LISTED lab-20261114T041215Z C2 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open)
+LISTED lab-20261114T041215Z C2 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open)
+LISTED lab-20261114T041215Z C3 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open)
+LISTED lab-20261114T041215Z C4 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open)
+LISTED lab-20261114T041215Z C4 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open)
+LISTED lab-20261114T041215Z C4 K3: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open)
+LISTED lab-20261114T041215Z C4 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open)
+LISTED lab-20261114T041215Z C5 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open; L2 D4.7 (a) with D4.3 (a): cycle 136 late (6.706 ms, limit 5 ms) inside its span)
+LISTED lab-20261114T041215Z C5 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open; L2 D4.7 (a) with D4.3 (a): cycle 136 late (6.706 ms, limit 5 ms) inside its span)
+LISTED lab-20261114T041215Z C5 K3: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open; L2 D4.7 (a) with D4.3 (a): cycle 136 late (6.706 ms, limit 5 ms) inside its span)
+LISTED lab-20261114T041215Z C5 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open; L2 D4.7 (a) with D4.3 (a): cycle 136 late (6.706 ms, limit 5 ms) inside its span)
+LISTED lab-20261114T041215Z C6 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open)
+LISTED lab-20261114T041215Z C6 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open)
+LISTED lab-20261114T041215Z C6 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open)
+LISTED lab-20261114T041215Z C7 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open)
+LISTED lab-20261114T041215Z C8 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open)
+LISTED lab-20261114T041215Z C8 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open)
+LISTED lab-20261114T041215Z C8 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open, ran as root open)
+RUN lab-20261115T163055Z folder=docs/evidence/T-03b/runs/lab-20261115T163055Z unrecorded rows=14 v8_exit=0 v7_exit=0
+RUN lab-20261115T170509Z folder=docs/evidence/T-03b/runs/lab-20261115T170509Z unrecorded rows=15 v8_exit=0 v7_exit=0
+RUN lab-20261115T183132Z folder=docs/evidence/T-03b/runs/lab-20261115T183132Z unrecorded rows=14 v8_exit=0 v7_exit=0
+RUN lab-20261115T195145Z folder=docs/evidence/T-03b/runs/lab-20261115T195145Z unrecorded rows=13 v8_exit=0 v7_exit=0
+RUN lab-20261115T202902Z folder=docs/evidence/T-03b/runs/lab-20261115T202902Z unrecorded rows=14 v8_exit=0 v7_exit=0
+RUN lab-20261115T211523Z folder=docs/evidence/T-03b/runs/lab-20261115T211523Z unrecorded rows=15 v8_exit=0 v7_exit=0
+LISTED lab-20261115T211523Z C1 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261115T211523Z C2 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261115T211523Z C2 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261115T211523Z C2 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261115T211523Z C3 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261115T211523Z C4 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261115T211523Z C4 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261115T211523Z C4 K3: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261115T211523Z C4 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261115T211523Z C5 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261115T211523Z C5 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261115T211523Z C5 K3: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261115T211523Z C5 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261115T211523Z C6 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261115T211523Z C6 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261115T211523Z C6 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261115T211523Z C7 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261115T211523Z C8 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261115T211523Z C8 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261115T211523Z C8 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261115T211523Z C9 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261115T211523Z C9 K5: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261115T211523Z I2 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261115T211523Z I2 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261115T211523Z I2 K3: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+RUN lab-20261116T021919Z folder=docs/evidence/T-03b/runs/lab-20261116T021919Z unrecorded rows=15 v8_exit=0 v7_exit=0
+RUN lab-20261116T034948Z folder=docs/evidence/T-03b/runs/lab-20261116T034948Z unrecorded rows=15 v8_exit=0 v7_exit=0
+RUN lab-20261116T155030Z folder=docs/evidence/T-03b/runs/lab-20261116T155030Z unrecorded rows=15 v8_exit=0 v7_exit=0
+LISTED lab-20261116T155030Z C1 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T155030Z C2 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T155030Z C2 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T155030Z C2 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T155030Z C3 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T155030Z C4 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T155030Z C4 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T155030Z C4 K3: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T155030Z C4 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T155030Z C5 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T155030Z C5 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T155030Z C5 K3: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T155030Z C5 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T155030Z C6 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open; L2 D4.7 (a) with D4.3 (a): cycle 598 late (17.424 ms, limit 5 ms) inside its span)
+LISTED lab-20261116T155030Z C6 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open; L2 D4.7 (a) with D4.3 (a): cycle 598 late (17.424 ms, limit 5 ms) inside its span)
+LISTED lab-20261116T155030Z C6 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T155030Z C7 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T155030Z C8 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T155030Z C8 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T155030Z C8 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T155030Z C9 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T155030Z C9 K5: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T155030Z I2 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T155030Z I2 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261116T155030Z I2 K3: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+RUN lab-20261116T212748Z folder=docs/evidence/T-03c/runs/lab-20261116T212748Z unrecorded rows=15 v8_exit=0 v7_exit=0
+RUN lab-20261117T151749Z folder=docs/evidence/T-04b/runs/lab-20261117T151749Z unrecorded rows=15 v8_exit=0 v7_exit=0
+LISTED lab-20261117T151749Z C1 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261117T151749Z C2 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261117T151749Z C2 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261117T151749Z C2 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261117T151749Z C3 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261117T151749Z C4 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261117T151749Z C4 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261117T151749Z C4 K3: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261117T151749Z C4 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261117T151749Z C5 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261117T151749Z C5 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261117T151749Z C5 K3: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261117T151749Z C5 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261117T151749Z C6 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261117T151749Z C6 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261117T151749Z C6 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261117T151749Z C7 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261117T151749Z C8 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261117T151749Z C8 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261117T151749Z C8 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261117T151749Z C9 K4: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261117T151749Z C9 K5: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261117T151749Z I2 K1: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261117T151749Z I2 K2: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+LISTED lab-20261117T151749Z I2 K3: applies=yes verdict=PASS -> applies=yes verdict=INCONCLUSIVE (checker-v7; L1 D5.4 (a) with D5.2 (a): inherited descriptor open)
+RUN lab-20261117T221738Z folder=docs/evidence/T-04b/runs/lab-20261117T221738Z unrecorded rows=15 v8_exit=0 v7_exit=0
+RUN lab-m1-20261113T155135Z folder=docs/evidence/T-03a/runs/lab-m1-20261113T155135Z unrecorded rows=12 v8_exit=0 v7_exit=0
+RUN lab-m16-20261113T150254Z folder=docs/evidence/T-03a/runs/lab-m16-20261113T150254Z unrecorded rows=11 v8_exit=0 v7_exit=0
+RUN lab-m16-20261113T152925Z folder=docs/evidence/T-03a/runs/lab-m16-20261113T152925Z unrecorded rows=12 v8_exit=0 v7_exit=0
+RUN lab-m16-20261113T153311Z folder=docs/evidence/T-03a/runs/lab-m16-20261113T153311Z unrecorded rows=12 v8_exit=0 v7_exit=0
+RUN lab-m17-20261113T153600Z folder=docs/evidence/T-03a/runs/lab-m17-20261113T153600Z unrecorded rows=12 v8_exit=0 v7_exit=0
+RUN lab-m18-20261113T153842Z folder=docs/evidence/T-03a/runs/lab-m18-20261113T153842Z unrecorded rows=12 v8_exit=0 v7_exit=0
+RUN lab-m19-20261113T154202Z folder=docs/evidence/T-03a/runs/lab-m19-20261113T154202Z unrecorded rows=12 v8_exit=0 v7_exit=0
+RUN lab-m20-20261113T154454Z folder=docs/evidence/T-03a/runs/lab-m20-20261113T154454Z unrecorded rows=12 v8_exit=0 v7_exit=0
+RUN lab-m21-20261113T154734Z folder=docs/evidence/T-03a/runs/lab-m21-20261113T154734Z unrecorded rows=12 v8_exit=0 v7_exit=0
+RUN lab-m22-20261115T213402Z folder=docs/evidence/T-03b/runs/lab-m22-20261115T213402Z unrecorded rows=15 v8_exit=0 v7_exit=0
+RUN lab-m22-20261116T040632Z folder=docs/evidence/T-03b/runs/lab-m22-20261116T040632Z unrecorded rows=15 v8_exit=0 v7_exit=0
+RUN lab-m22-20261116T230230Z folder=docs/evidence/T-03c/runs/lab-m22-20261116T230230Z unrecorded rows=15 v8_exit=0 v7_exit=0
+RUN lab-m23-20261115T214900Z folder=docs/evidence/T-03b/runs/lab-m23-20261115T214900Z unrecorded rows=15 v8_exit=0 v7_exit=0
+RUN lab-m23-20261116T232547Z folder=docs/evidence/T-03c/runs/lab-m23-20261116T232547Z unrecorded rows=15 v8_exit=0 v7_exit=0
+RUN lab-m24-20261115T220356Z folder=docs/evidence/T-03b/runs/lab-m24-20261115T220356Z unrecorded rows=15 v8_exit=0 v7_exit=0
+RUN lab-m24-20261116T234710Z folder=docs/evidence/T-03c/runs/lab-m24-20261116T234710Z unrecorded rows=15 v8_exit=0 v7_exit=0
+CELLS recorded=1262 unrecorded=3192
+DIFF=0 LISTED=109
+DIFF_V7=0 LISTED_V7=95
+LISTED_TOTAL=204 of 204 UNSEEN=0
+# exit 0

@@ -1,0 +1,34 @@
+# T-12b step 14j: host/a5-check.sh on the staged tree, in the builder's sandbox (no SDP); command (repository root):
+#   env -i PATH=/usr/bin:/bin HOME=<HOME> LANG=C.UTF-8 bash --norc host/a5-check.sh   (exit 1)
+# the first two checks FAIL because the step's files are staged, not committed; the SDP check FAILs without QNX_HOST (the owner's make a5-check covers it)
+git_env_removed=none
+FAIL  git status --porcelain is empty
+      M  checker8/evidence_in.py
+      A  docs/evidence/T-12b/next-131.txt
+      A  docs/evidence/T-12b/step14j.md
+      A  docs/evidence/T-12b/step14j/a4.txt
+      A  docs/evidence/T-12b/step14j/a4_again.sh
+      A  docs/evidence/T-12b/step14j/a5-sandbox.txt
+      A  docs/evidence/T-12b/step14j/compactions.txt
+      A  docs/evidence/T-12b/step14j/differences.py
+      A  docs/evidence/T-12b/step14j/differences.txt
+      A  docs/evidence/T-12b/step14j/evidence_in.diff
+      A  docs/evidence/T-12b/step14j/fast-set.txt
+      AM docs/evidence/T-12b/step14j/lists.txt
+      A  docs/evidence/T-12b/step14j/record.txt
+      A  docs/evidence/T-12b/step14j/step14j_record.sh
+      A  docs/evidence/T-12b/step14j/words.txt
+      A  tests/host/test_t12b_tie.py
+FAIL  every tracked file's content equals HEAD's blob (not via git status)
+      tracked_blob checker8/evidence_in.py DIFF
+      tracked_blob_files=7739
+      tracked_blob_mismatches=1
+PASS  LICENSE is MIT with a 2026 copyright holder line
+      first line: MIT License; holder lines: 1
+PASS  build/ is ignored, no image file is tracked, and a trace file only in a run's ktrace folder
+PASS  no absolute paths, login name or git e-mail in tracked files
+PASS  no home folder or login name in tracked trace files (read as bytes)
+FAIL  no tracked file is identical to an SDP file
+      QNX_HOST not set: source qnxsdp-env.sh and re-run
+PASS  no license or key file names tracked (name check only)
+A5 FAIL

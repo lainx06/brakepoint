@@ -1,0 +1,105 @@
+# step14j_record.sh sha256 6d3f617869378056939bad3bb0883a6f23e03bfc79fa890d3a21465317e69857; HEAD 7baa0915d75d57f91822bce00a6e2f6d0d0107e4
+# test_t12b_tie.py sha256 6a358758d4428a1823a6603ff6cc35f5b0bd189f3f9111333609ad7dd128650a
+# tree checker8/evidence_in.py sha256 470274cf054824a25f20699562f7182bd007554187f9fbd0bf43e1571262ec17
+== red: checker8/evidence_in.py sha256 7a36450156032fdb5dccd7915cf38cf2715be53c0da6a5fcd7bf98e428f8e82d
+   test_block_l1_copy_is_judged (test_t12b_tie.Tie.test_block_l1_copy_is_judged) ... FAIL
+     test_every_label_list_the_gate_can_print_is_taken (test_t12b_tie.Tie.test_every_label_list_the_gate_can_print_is_taken) (line='  rule 9 (M5): replay driver x') ... FAIL
+     test_every_label_list_the_gate_can_print_is_taken (test_t12b_tie.Tie.test_every_label_list_the_gate_can_print_is_taken) (line='  rule 9 (M1 M2 M3 M4 M5): replay driver x') ... FAIL
+     test_every_label_list_the_gate_can_print_is_taken (test_t12b_tie.Tie.test_every_label_list_the_gate_can_print_is_taken) (line='  rule 9 (): replay driver x') ... FAIL
+     test_every_label_list_the_gate_can_print_is_taken (test_t12b_tie.Tie.test_every_label_list_the_gate_can_print_is_taken) (line='  rule 9 ( C1 C2): replay driver x') ... FAIL
+     test_every_label_list_the_gate_can_print_is_taken (test_t12b_tie.Tie.test_every_label_list_the_gate_can_print_is_taken) (line='  rule 9 (a-Z9a-Z9a-Z9a-Z9a-Z9a-Z9): replay driver x') ... FAIL
+     test_every_label_list_the_gate_can_print_is_taken (test_t12b_tie.Tie.test_every_label_list_the_gate_can_print_is_taken) (line='  rule 9 (C7 C7-replay): replay driver x') ... FAIL
+   test_every_label_list_the_gate_can_print_is_taken (test_t12b_tie.Tie.test_every_label_list_the_gate_can_print_is_taken) ... FAIL
+   test_every_other_line_is_refused (test_t12b_tie.Tie.test_every_other_line_is_refused) ... ok
+   test_no_line_after_the_pass_line_is_refused (test_t12b_tie.Tie.test_no_line_after_the_pass_line_is_refused) ... ok
+   test_the_committed_form_is_taken (test_t12b_tie.Tie.test_the_committed_form_is_taken) ... ok
+   test_the_new_form_is_taken (test_t12b_tie.Tie.test_the_new_form_is_taken) ... FAIL
+   Ran 6 tests in 1.153s
+   FAILED (failures=9)
+   failing tags: T12B-TIE-l1-gate T12B-TIE-new T12B-TIE-new-l2 T12B-TIE-new-labels 
+RESULT red exit=1 wanted=a failure as_wanted=yes
+== green: checker8/evidence_in.py sha256 470274cf054824a25f20699562f7182bd007554187f9fbd0bf43e1571262ec17
+   test_block_l1_copy_is_judged (test_t12b_tie.Tie.test_block_l1_copy_is_judged) ... ok
+   test_every_label_list_the_gate_can_print_is_taken (test_t12b_tie.Tie.test_every_label_list_the_gate_can_print_is_taken) ... ok
+   test_every_other_line_is_refused (test_t12b_tie.Tie.test_every_other_line_is_refused) ... ok
+   test_no_line_after_the_pass_line_is_refused (test_t12b_tie.Tie.test_no_line_after_the_pass_line_is_refused) ... ok
+   test_the_committed_form_is_taken (test_t12b_tie.Tie.test_the_committed_form_is_taken) ... ok
+   test_the_new_form_is_taken (test_t12b_tie.Tie.test_the_new_form_is_taken) ... ok
+   Ran 6 tests in 1.273s
+   OK
+   failing tags: none
+RESULT green exit=0 wanted=all pass as_wanted=yes
+== m-old: checker8/evidence_in.py sha256 f6f0baabe732cb2c9db0f85061a92e82467e255f3caa7016d6e42e15309ce31e
+   | --- <tree>/checker8/evidence_in.py
+   | +++ <m-old>/checker8/evidence_in.py
+   | @@ -662 +662 @@
+   | -    if not after or not RULE9_RE.match(after[0]):
+   | +    if not after or not after[0].startswith("  rule 9: replay driver "):
+   test_block_l1_copy_is_judged (test_t12b_tie.Tie.test_block_l1_copy_is_judged) ... FAIL
+     test_every_label_list_the_gate_can_print_is_taken (test_t12b_tie.Tie.test_every_label_list_the_gate_can_print_is_taken) (line='  rule 9 (M5): replay driver x') ... FAIL
+     test_every_label_list_the_gate_can_print_is_taken (test_t12b_tie.Tie.test_every_label_list_the_gate_can_print_is_taken) (line='  rule 9 (M1 M2 M3 M4 M5): replay driver x') ... FAIL
+     test_every_label_list_the_gate_can_print_is_taken (test_t12b_tie.Tie.test_every_label_list_the_gate_can_print_is_taken) (line='  rule 9 (): replay driver x') ... FAIL
+     test_every_label_list_the_gate_can_print_is_taken (test_t12b_tie.Tie.test_every_label_list_the_gate_can_print_is_taken) (line='  rule 9 ( C1 C2): replay driver x') ... FAIL
+     test_every_label_list_the_gate_can_print_is_taken (test_t12b_tie.Tie.test_every_label_list_the_gate_can_print_is_taken) (line='  rule 9 (a-Z9a-Z9a-Z9a-Z9a-Z9a-Z9): replay driver x') ... FAIL
+     test_every_label_list_the_gate_can_print_is_taken (test_t12b_tie.Tie.test_every_label_list_the_gate_can_print_is_taken) (line='  rule 9 (C7 C7-replay): replay driver x') ... FAIL
+   test_every_label_list_the_gate_can_print_is_taken (test_t12b_tie.Tie.test_every_label_list_the_gate_can_print_is_taken) ... FAIL
+   test_every_other_line_is_refused (test_t12b_tie.Tie.test_every_other_line_is_refused) ... ok
+   test_no_line_after_the_pass_line_is_refused (test_t12b_tie.Tie.test_no_line_after_the_pass_line_is_refused) ... ok
+   test_the_committed_form_is_taken (test_t12b_tie.Tie.test_the_committed_form_is_taken) ... ok
+   test_the_new_form_is_taken (test_t12b_tie.Tie.test_the_new_form_is_taken) ... FAIL
+   Ran 6 tests in 1.166s
+   FAILED (failures=9)
+   failing tags: T12B-TIE-l1-gate T12B-TIE-new T12B-TIE-new-l2 T12B-TIE-new-labels 
+RESULT m-old exit=1 wanted=caught as_wanted=yes
+== m-loose: checker8/evidence_in.py sha256 4f15de988771e97ad3c551d80de673d9dddc5d8eeb6b2ff1b90ebeefa943fbae
+   | --- <tree>/checker8/evidence_in.py
+   | +++ <m-loose>/checker8/evidence_in.py
+   | @@ -662 +662 @@
+   | -    if not after or not RULE9_RE.match(after[0]):
+   | +    if not after or not after[0].startswith("  rule 9"):
+   test_block_l1_copy_is_judged (test_t12b_tie.Tie.test_block_l1_copy_is_judged) ... ok
+   test_every_label_list_the_gate_can_print_is_taken (test_t12b_tie.Tie.test_every_label_list_the_gate_can_print_is_taken) ... ok
+     test_every_other_line_is_refused (test_t12b_tie.Tie.test_every_other_line_is_refused) (line='  rule 9 C1: replay driver x') ... FAIL
+     test_every_other_line_is_refused (test_t12b_tie.Tie.test_every_other_line_is_refused) (line='  rule 9 ( ): replay driver x') ... FAIL
+     test_every_other_line_is_refused (test_t12b_tie.Tie.test_every_other_line_is_refused) (line='  rule 9 (C1  C2): replay driver x') ... FAIL
+     test_every_other_line_is_refused (test_t12b_tie.Tie.test_every_other_line_is_refused) (line='  rule 9 (  C1): replay driver x') ... FAIL
+     test_every_other_line_is_refused (test_t12b_tie.Tie.test_every_other_line_is_refused) (line='  rule 9 (C1 ): replay driver x') ... FAIL
+     test_every_other_line_is_refused (test_t12b_tie.Tie.test_every_other_line_is_refused) (line='  rule 9 (C1 , C2): replay driver x') ... FAIL
+     test_every_other_line_is_refused (test_t12b_tie.Tie.test_every_other_line_is_refused) (line='  rule 9 (C1):replay driver x') ... FAIL
+     test_every_other_line_is_refused (test_t12b_tie.Tie.test_every_other_line_is_refused) (line='  rule 9 (C1) : replay driver x') ... FAIL
+     test_every_other_line_is_refused (test_t12b_tie.Tie.test_every_other_line_is_refused) (line='  rule 9 (C1): replay drivers x') ... FAIL
+     test_every_other_line_is_refused (test_t12b_tie.Tie.test_every_other_line_is_refused) (line='  rule 99 (C1): replay driver x') ... FAIL
+     test_every_other_line_is_refused (test_t12b_tie.Tie.test_every_other_line_is_refused) (line='  rule 9 (C1/C2): replay driver x') ... FAIL
+     test_every_other_line_is_refused (test_t12b_tie.Tie.test_every_other_line_is_refused) (line='  rule 9 [C1]: replay driver x') ... FAIL
+     test_every_other_line_is_refused (test_t12b_tie.Tie.test_every_other_line_is_refused) (line='  rule 9 (C1_2): replay driver x') ... FAIL
+     test_every_other_line_is_refused (test_t12b_tie.Tie.test_every_other_line_is_refused) (line='  rule 9 (C1.2): replay driver x') ... FAIL
+     test_every_other_line_is_refused (test_t12b_tie.Tie.test_every_other_line_is_refused) (line='  rule 9 (aaaaaaaaaaaaaaaaaaaaaaaaa): replay driver x') ... FAIL
+     test_every_other_line_is_refused (test_t12b_tie.Tie.test_every_other_line_is_refused) (line='  rule 9: replay driver') ... FAIL
+     test_every_other_line_is_refused (test_t12b_tie.Tie.test_every_other_line_is_refused) (line='  rule 9 (C1): replay driver') ... FAIL
+   test_no_line_after_the_pass_line_is_refused (test_t12b_tie.Tie.test_no_line_after_the_pass_line_is_refused) ... ok
+   test_the_committed_form_is_taken (test_t12b_tie.Tie.test_the_committed_form_is_taken) ... ok
+   test_the_new_form_is_taken (test_t12b_tie.Tie.test_the_new_form_is_taken) ... ok
+   Ran 6 tests in 1.276s
+   FAILED (failures=17)
+   failing tags: T12B-TIE-other 
+RESULT m-loose exit=1 wanted=caught as_wanted=yes
+== m-draft: checker8/evidence_in.py sha256 4e889b11d5336b0534c5a5fd9f7fa3b33f7a0f86893e0ee7248f1ce4fb281958
+   | --- <tree>/checker8/evidence_in.py
+   | +++ <m-draft>/checker8/evidence_in.py
+   | @@ -115 +115 @@
+   | -RULE9_RE = re.compile(r"  rule 9(?: \((?:[A-Za-z0-9-]{1,24})?(?: [A-Za-z0-9-]{1,24})*\))?: replay driver ")
+   | +RULE9_RE = re.compile(r"  rule 9(?: \([A-Za-z0-9_.-]+(?: [A-Za-z0-9_.-]+)*\))?: replay driver ")
+   test_block_l1_copy_is_judged (test_t12b_tie.Tie.test_block_l1_copy_is_judged) ... ok
+     test_every_label_list_the_gate_can_print_is_taken (test_t12b_tie.Tie.test_every_label_list_the_gate_can_print_is_taken) (line='  rule 9 (): replay driver x') ... FAIL
+     test_every_label_list_the_gate_can_print_is_taken (test_t12b_tie.Tie.test_every_label_list_the_gate_can_print_is_taken) (line='  rule 9 ( C1 C2): replay driver x') ... FAIL
+     test_every_other_line_is_refused (test_t12b_tie.Tie.test_every_other_line_is_refused) (line='  rule 9 (C1_2): replay driver x') ... FAIL
+     test_every_other_line_is_refused (test_t12b_tie.Tie.test_every_other_line_is_refused) (line='  rule 9 (C1.2): replay driver x') ... FAIL
+     test_every_other_line_is_refused (test_t12b_tie.Tie.test_every_other_line_is_refused) (line='  rule 9 (aaaaaaaaaaaaaaaaaaaaaaaaa): replay driver x') ... FAIL
+   test_no_line_after_the_pass_line_is_refused (test_t12b_tie.Tie.test_no_line_after_the_pass_line_is_refused) ... ok
+   test_the_committed_form_is_taken (test_t12b_tie.Tie.test_the_committed_form_is_taken) ... ok
+   test_the_new_form_is_taken (test_t12b_tie.Tie.test_the_new_form_is_taken) ... ok
+   Ran 6 tests in 1.290s
+   FAILED (failures=5)
+   failing tags: T12B-TIE-new-labels T12B-TIE-other 
+RESULT m-draft exit=1 wanted=caught as_wanted=yes
+STEP14J_TIE=PASS (red, green, 3 mutants; 0 not as wanted)

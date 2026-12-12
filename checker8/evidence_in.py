@@ -107,6 +107,12 @@ I1_PROBE = "boundary_probe.I1"
 MKQNXIMAGE_RE = re.compile(r"mkqnximage_cmd=.*")
 SECPOL_RE = re.compile(r"(?<!\S)--secpol=([a-z]+)(?!\S)")
 ANCESTRY_RE = re.compile(r"  ancestry: run=(\S+) commit=([0-9a-f]{40}) d5aceed=(yes|no) e61bfbd=(yes|no)")
+# the run gate's rule-9 line after its PASS line, in its two forms and nothing else (R409 item 1): "  rule 9: replay
+# driver ..." for committed-form sections (the line the gate keeps from checker-v7's gate) and "  rule 9 (<labels>):
+# replay driver ..." for T-07-form and 2D sections (host/a6_forms8.py replay_new(): each section's name without
+# "simd.", sorted, joined by one space). A name is host/evidence.py's simd section name, so a label is
+# [A-Za-z0-9-]{1,24}, or empty for a section named simd alone (simd run without --label), which sorts first.
+RULE9_RE = re.compile(r"  rule 9(?: \((?:[A-Za-z0-9-]{1,24})?(?: [A-Za-z0-9-]{1,24})*\))?: replay driver ")
 # T-12b plan step 9 (Q-V2 (a), R180): the run gate's lines that say a record's sha256 does not match its claim (the
 # manifest's), in their exact forms as host/evidence.py prints them (each seen in a planted copy at plan step 9); the
 # claim and the record differ
@@ -653,7 +659,7 @@ def gate_run(run_dir, extra=()):
         return ["the run gate did not accept run %s as an acceptance run (a6 exit %d)" % (run, p.returncode)] + \
             ["a6: " + l for l in shown] + (["a6: (%d more lines)" % more] if more > 0 else []), [], integrity(lines)
     after = lines[lines.index(accepted) + 1:]
-    if not after or not after[0].startswith("  rule 9: replay driver "):
+    if not after or not RULE9_RE.match(after[0]):
         return ["the run gate accepted run %s without its rule 9 replay line" % run], [], []
     return [], after, []
 

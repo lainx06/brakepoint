@@ -1,0 +1,12 @@
+--- HEAD:checker8/evidence_in.py
++++ checker8/evidence_in.py
+@@ -109,0 +110,6 @@
++# the run gate's rule-9 line after its PASS line, in its two forms and nothing else (R409 item 1): "  rule 9: replay
++# driver ..." for committed-form sections (the line the gate keeps from checker-v7's gate) and "  rule 9 (<labels>):
++# replay driver ..." for T-07-form and 2D sections (host/a6_forms8.py replay_new(): each section's name without
++# "simd.", sorted, joined by one space). A name is host/evidence.py's simd section name, so a label is
++# [A-Za-z0-9-]{1,24}, or empty for a section named simd alone (simd run without --label), which sorts first.
++RULE9_RE = re.compile(r"  rule 9(?: \((?:[A-Za-z0-9-]{1,24})?(?: [A-Za-z0-9-]{1,24})*\))?: replay driver ")
+@@ -656 +662 @@
+-    if not after or not after[0].startswith("  rule 9: replay driver "):
++    if not after or not RULE9_RE.match(after[0]):
