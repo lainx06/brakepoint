@@ -1,0 +1,10 @@
+build-t12b-c: 1. clone-ref at 7b5a5e5f1ad7
+build-t12b-c: 2. make target, make image PROFILE=lab (clone-ref)
+build-t12b-c: 2b. the staged policy is target/secpol/lab-policy.txt at the commit, ending with T-11's part
+build-t12b-c: 3. the unchanged-image trial
+build-t12b-c: trial=SAME (listing same, image lines ok, files same, build.date ok, build files same, shadow ok)
+build-t12b-c: trial=SAME
+build-t12b-c: 3b. clone-mut: the two mutants by the lab's own make target
+build-t12b-c: 4. image t12bc
+build-t12b-c: done: trial=SAME; record ~/t12b-scratch/block-c/records/build-t12b-c.txt sha256 399e3164e1d5f4e5b81ba0a2505cfd16f9cfe1066137ee953a62333895a8cbc5
+exit=0

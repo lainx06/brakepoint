@@ -1,0 +1,20 @@
+suite run stop14c: host_start=2026-12-11T23:36:00Z host_end=2026-12-11T23:53:57Z hero_end=2026-12-11T23:54:05Z
+  r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+  make on PATH first: /usr/bin/make
+  check rc=0
+  r305: kernel log lines 492, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0
+  hash list: 19 files OK, 0 not
+  host: Ran 2191 tests in 1095.632s
+  host: FAILED (failures=1)
+  host: host-test: FAIL (1 failures, 0 errors)
+  host: host-test exit=2
+  host: result lines ending FAIL or ERROR: 1
+    test_every_committed_excerpt_section (test_t12b_witness.Reproduces.test_every_committed_excerpt_section) ... FAIL
+  hero: hero-test: nodejs v18.19.1
+  hero: hero-test: PASS (56 tests, 0 skipped)
+  hero: hero-test exit=0
+  ac63707a26e7f472976d034f2a6e89e070cd271d18593db1554faa44b14b6492  suite-stop14c-host.txt  absolute-path lines 1, login-name words 1
+  1342295f846abbacabd3b720b890228ad5cc3d258c5d19b4ea4d5913e32884db  suite-stop14c-hero.txt  absolute-path lines 0, login-name words 0
+  dc070eb73c2aaf4ff5e51d1bd21ce0493178699c832cefb1289206c5d8c4fcdf  suite-stop14c-times.txt  absolute-path lines 0, login-name words 0
+  7429de4747372c954e0c00da0434e6bb47220be06d23674a0c83fff3429d855e  stop14c-files.sha256  absolute-path lines 0, login-name words 0
+SUITE=FAIL

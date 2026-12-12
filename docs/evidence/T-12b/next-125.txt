@@ -1,0 +1,21 @@
+number: 125
+date: 2026-12-11
+Card T-12b (docs/tasks/T-12b.md, with R392, R394-R401 and the stop-14b ruling R402; R393). Builder: Opus 5.5 / xhigh.
+Continue the session that stopped at stop 14b if it is still open; otherwise a fresh session (compgen check first).
+HEAD is the owner's commit of R402 on plant-2d; the owner has built block C's image on it and run block C alone. After
+every compaction, re-read this NEXT's copy, the card's rulings and the whole resume note (R339). R317 item 3: copy
+this NEXT verbatim into docs/evidence/T-12b/next-125.txt in your next commit.
+1. Check `git branch --show-current` prints plant-2d, master is 2ac2596 and HEAD is the owner's R402 commit. Read R402.
+   Ask the owner for the block's console lines if you do not have them.
+2. Read the build record (`~/t12b-scratch/block-c/records/build-t12b-c.txt`, the console file) and block C's run folder.
+   Make block C's readout per section as R401 item 2 and R402 items 2 and 3 rule it, by a committed script; stage by
+   path, record `index_matches_tree=YES`, run the suite; one commit. If every row gave its listed result (c7-cut refused
+   by its own row gate; f7-person's cycles reported as found), go on to item 3; otherwise stop there (item 4).
+3. Block L as R402 item 1 rules it: scripts for L1 and L2 (build, run, block, try), tried in the sandbox, one commit.
+   Hand off with the owner's build commands for L1 (a separate Ubuntu terminal at the repository root, recorded) and
+   each block file's sha256 for the lead to list, and wait. Do not touch target/.
+4. If any result differs from the plan or a ruling, commit what is done, write the facts to
+   docs/evidence/T-12b/stop-<step>.md, hand it off and stop. Search the tests' lists before adding a committed file of a
+   listed kind (R388 item 2).
+If the context nears full or the 23:40 warning comes, stop at the next committed point and hand off the last committed
+file (R218, R336).

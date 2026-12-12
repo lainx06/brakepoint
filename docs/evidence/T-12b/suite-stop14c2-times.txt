@@ -1,0 +1,24 @@
+host_start=2026-12-11T23:56:26Z host_end=2026-12-12T00:15:27Z hero_end=2026-12-12T00:15:35Z
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+docs/evidence/T-12b/next-125.txt: OK
+docs/evidence/T-12b/copy_runs_c.py: OK
+docs/evidence/T-12b/readout_c.py: OK
+docs/evidence/T-12b/stop-14c.md: OK
+docs/evidence/T-12b/readout/readout-c.txt: OK
+docs/evidence/T-12b/readout/copy-c.txt: OK
+docs/evidence/T-12b/readout/copy-c-check.txt: OK
+docs/evidence/T-12b/readout/compactions-c.txt: OK
+docs/evidence/T-12b/readout/lists-c.txt: OK
+docs/evidence/T-12b/runs/t12bc-20261211T230743Z/run.txt: OK
+docs/evidence/T-12b/runs/t12bc-20261211T230743Z/qemu-line.txt: OK
+docs/evidence/T-12b/runs/t12bc-20261211T230743Z/ref-qemu.txt: OK
+docs/evidence/T-12b/runs/t12bc-20261211T230743Z/qemu-word-diff.txt: OK
+docs/evidence/T-12b/runs/build-c/build-t12b-c.txt: OK
+docs/evidence/T-12b/runs/build-c/clone-ref-deploy-manifest.txt: OK
+docs/evidence/T-12b/runs/build-c/build-t12b-c-console.txt: OK
+docs/evidence/T-12b/runs/run-block/903501c554b9361065adcbe0dfd35a629447d3dc390e97f64414b81b0e9ba1b4-20261211T230743Z.log: OK
+docs/evidence/T-12b/runs/run-block/903501c554b9361065adcbe0dfd35a629447d3dc390e97f64414b81b0e9ba1b4-20261211T230743Z-guard.txt: OK
+docs/evidence/T-12b/readout/suite-stop14c-run1-summary.txt: OK
+check rc=0
+r305: kernel log lines 492, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0
