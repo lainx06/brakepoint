@@ -300,3 +300,30 @@ says "compaction: auto at <step>" in its hand-off line, as R254 already asks. Fa
 compaction come from files it reads then, never from the summary. The stop marker and `time-guard.sh`'s use of it stay,
 for the owner's own stops. `tools/loop/hooks/compact-stop.sh` stays in the repository unused; its removal or rewrite is
 P-02's. Why: on 2026-12-01/02 the hook stopped six builder sessions about 30 minutes in, two with nothing committed.
+
+## Amendment R405: fewer stops, shorter prompts, faster checks (owner-approved 2026-12-11; wins where it differs)
+The owner's direction: fix the stops and make the loop faster and leaner. R317's rule holds: cut hops, not checks.
+1. **Two kinds of surprise.** A **stop** (commit what is done, write `stop-<step>.md`, hand off, wait) is only for: a
+   verdict that changes; a checker rule, threshold or the spec's reading; anything under `target/`, `checker/`,
+   `checker8/` or `tools/loop/`; a block or build that fails; a published or judge-facing claim that would change; a
+   ruling that cannot be followed as written. Any other difference from the plan or a ruling (a count, a list's
+   membership, a classification, a file's layout or name, a lead's prediction that was wrong) is a **note**: the
+   builder does what the ruling plainly intends, records the facts in the step's record under `Notes for the lead`, and
+   goes on; the lead reads every note at the next hand-off and may undo it.
+2. **Standing items live in CLAUDE.md "Every NEXT" (R405)**, not in each NEXT: the branch and master check, the NEXT
+   copy, the re-read after a compaction, the lists search, staging by path, `index_matches_tree`, the suite, one commit
+   per item, the 23:40 rule. A NEXT holds only its two header lines, the card, model and effort, the session, HEAD, and
+   the step's own work and stop points, in at most 12 lines.
+3. **The resume note has a `NOW` section** at its top, at most 60 lines, rewritten (not appended) at each commit; older
+   entries move to `~/crashlab-resume-archive.md`. R339's re-read is the NEXT's copy, the card's rulings and `NOW`; the
+   archive is read only when `NOW` points to it.
+4. **Fast tests first.** Before the full suite, the builder runs, stopping at the first failure, the test modules that
+   the lists search names for the commit's files and the card's own `test_<card>_*` modules. Then the full suite, once.
+   After a full-suite failure: fix, the failed module and the fast set again, then one full run.
+5. **The lead.** A ruling's prediction (a count, which rows change) is checked against the mirror before it is written,
+   or the ruling says "list every change" instead. A block is listed in `_lead/APPROVED.txt` in the ruling on the stop
+   that hands it off, so the owner's step is R317 item 2's one command: `bash <build> HEAD && tools/loop/run-block.sh
+   <block>`.
+6. **After T-12b closes, before the next card:** P-02 (`install-ruling.sh`, approved 2026-11-29, never built), then
+   S-03 (the suite's speed: time per test module, then modules run in parallel only where one serial and one parallel
+   run give the same pass list), each its own session, the owner's commit approving S-03's card.

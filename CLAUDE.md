@@ -270,3 +270,19 @@
   and the names they key on (`ktrace/`, `serial.log`, `deploy-manifest.txt`, `lab-` and `matrix-` folders) (T-11).
 - A device's error rules are checked on the target by a probe program in the block, not left to source tests (R366
   item 7: contract_probe).
+
+## Every NEXT (R405; the owner's addition)
+Do these for every NEXT without being told; a NEXT names only what differs.
+- First: `git branch --show-current` is plant-2d, master is the card's master commit, HEAD is the commit the NEXT names.
+- In your next commit: the NEXT copied verbatim to `docs/evidence/<card>/next-<N>.txt` (R317 item 3).
+- After a compaction: re-read the NEXT's copy, the card's rulings and the resume note's `NOW` section before the next
+  step; state facts from files, never from the summary; count each compaction in the hand-off line (R339).
+- Before staging: the lists search on the step's files, and read every listing it names (R388 item 2). Stage by path;
+  record `index_matches_tree=YES`.
+- Tests: the fast set first, stopping at the first failure, then the full suite once (R405 item 4). One commit per
+  item unless the NEXT says otherwise.
+- A difference from the plan or a ruling: a stop only in R405 item 1's cases; otherwise a note in the step's record
+  under `Notes for the lead`, and go on.
+- At a stop or the end of the NEXT: commit, `stop-<step>.md` or the step's record, hand off, wait. If the context nears
+  full or the 23:40 warning comes, stop at the next committed point and hand off the last committed file (R218, R336).
+- Keep the resume note's `NOW` section at most 60 lines, rewritten at each commit; older lines go to the archive.
