@@ -1,0 +1,271 @@
+try-t12b-c2: HEAD=537390ec896cf553ec5b6687b964591d0ef7653e; script sha256 bfc794f199a6f3bdba8da95f182bd530bc412ce301c90cb3b2c9a1c057ff1ec5
+   6d68777762d65f5636f434a5e88686818f73f8958129878a2f37240f2af539ba  docs/evidence/T-12b/build-t12b-c2.sh
+   37dae6ac05bd6a966474da9040463c637f7b2f3d3fb017cab0c046990ba821b1  docs/evidence/T-12b/t12b_c2_autorun.sh
+   4b6f63345c116ff220ea466d51794a8aea24621cfabd3e1de1164f87a3a04224  target/tests/mutants-t12b/quit_after_speed.c
+   814fe8fab88fb07daa15742170ba84c0b2d914f5bcd8cbdec824a86b1572555f  target/tests/mutants-t12b/standstill.c
+   afac345bc5b6317b47d1430a789d360e612868f5fcb722214539eb57cb5b4667  target/tests/fixtures-t12b/lb-d0.scn
+   50dc61fd6cb308d2235dc0237f1cc5e4565ccf22f65103ad0967216e23090ef7  target/tests/fixtures-t12b/lb-d30.scn
+   255bdab0e25e59cd5d7230662b98872934fd9c6467113304bb0dc41e94f84c37  target/tests/fixtures-t12b/lb-d60.scn
+   345e43ee3edd595b0f28567d673340fed3493e604e36d1857f0155e019e8df90  target/tests/fixtures-t12b/lb-d100.scn
+   a5d5de4b6ae9510bfb91376381e422a4836104e06120776085f00111255039bc  target/tests/fixtures-t12b/qs-2d.scn
+   7dac886052096187c887c95ec25d95ab3a1678b0e6fd079acd0d8122e2a4f922  target/tests/fixtures-t12b/f7-person.scn
+   3f1d70e05d42fabf77d674d45c175da314e8e1c26205d221fd418e08810e9ce3  target/secpol/lab-policy.txt
+   d74699d5cafecd36a71a4cb792f33aef61b5b15495a3c0bd707caa951d5d610b  docs/evidence/T-12b/t12b-c2-run.sh
+   9a99aec782b1848d462edb5a60327bb0413b63bff28b29b9f0c3324e4fe2e48a  docs/evidence/T-12b/block-t12b-c2.sh
+   93b09395f24d7f30c69c419fb7e387ed601f0774543fad0ce5522e1291ca70f4  docs/evidence/T-11/step4/sdp_stand_in.py
+   57788ad670836627d9b8d772ad6995057303f337ac315c0466a124cc42a163fd  docs/evidence/T-12b/step14/sdp_stand_in_c.py
+   b69c28c104dda92b4dbb9ba945e1c9eaa880d1e96a19ad388beb7b47d7a1ce4d  docs/evidence/T-12b/step14f/guest_stand_in_c2.py
+   9f1a089363cddf2c18d9ceebf8cdfaf587aa95dc07748429b887caddf622901f  docs/evidence/T-12b/c2_try_rows.py
+   3a1ff38bafe109d23f40228a7dd3e7433cbf5744322b85d2f2f8234c779bb5d0  docs/evidence/T-11b/step5/try-build-t11b.txt
+   a5a961872362140488301124afcffa54bb01748a369dc7fc362911521eb66924  docs/evidence/T-11b/build-t11b.sh
+   5ef33a2514db2b663cf403bd6c4b9f0c9758f5cb0016d5e90e551214c64d07b2  docs/evidence/T-11b/t11b-run.sh
+   the owner's ~/t12b-scratch at the start: present entries=33695 listing_sha256=7dd86731acafd1fdb59f638f64a8b51f47c8a1e8f7265dcfb760902ee47ccffa
+== part 1: the record, from build-t12b-c2.sh's own run with stand-ins for the SDP's programs
+   <trial-home>/repo at a commit of this clone only (HEAD + 10 step 14 files), status lines: 0
+   build-t12b-c2.sh HEAD (in <trial-home>/repo, env -i, the stand-ins): rc=0; its output:
+      build-t12b-c2: 1. clone-ref at bf2300332c99
+      build-t12b-c2: 2. make target, make image PROFILE=lab (clone-ref)
+      build-t12b-c2: 2b. the staged policy is target/secpol/lab-policy.txt at the commit, ending with T-11's part
+      build-t12b-c2: 3. the unchanged-image trial
+      build-t12b-c2: trial=SAME (listing same, image lines ok, files same, build.date ok, build files same, shadow ok)
+      build-t12b-c2: trial=SAME
+      build-t12b-c2: 3b. clone-mut: the two mutants by the lab's own make target
+      build-t12b-c2: 4. image t12bc2
+      build-t12b-c2: done: trial=SAME; record ~/t12b-scratch/block-c2/records/build-t12b-c2.txt sha256 cb8307da39c637013c7cfbcc1d14fd64ac25146b6e74324d4d0ea7c1134250bc
+   build_rc: want /^0$/ got [0] match=yes
+   build_last_line: want /^build_t12b_c2=OK$/ got [build_t12b_c2=OK] match=yes
+   record: 153 lines, sha256 cb8307da39c637013c7cfbcc1d14fd64ac25146b6e74324d4d0ea7c1134250bc; its trial_block, policy, manifest_stage, clone_mut, mutants, t12bc2 and trial lines:
+      4:trial_block=docs/evidence/S-02/q4b/build-q4b.sh lines 269-445 sha256=f9ac73a2f19768fb922b3e3a62c3527dc069322c60acd93fb6f9cf2bcd184451 (byte for byte)
+      27:manifest_stage_bin_simd=9845b9753d07335d234604e4b5d622c93047f0e5ba699ac9085f590505cd42a1
+      28:manifest_stage_bin_runner=70745f09bdbe9a40f23e94f2571987daaed3bf7e4fc65e396ef1fdf36afcbcf5
+      29:manifest_stage_bin_reference=d2aeb54169f54e16615d5645232ece98dc1a12350a856bdb7b0bc9ce3c31a685
+      30:manifest_stage_bin_logblock=bc0e264edfc1be97cb456ec320c25c01be979353c05c57a05767d477b38e401a
+      31:manifest_stage_bin_hog=100036d8b8fd093b65d15533c18ea415f8959142688095c844a3fd577dac5184
+      32:manifest_stage_autorun.sh=07099e7e48bf4f87c025a4393748dbea12116d6e6139d927fbbe91ad3f13f9a8
+      33:manifest_stage_policy.txt=3f1d70e05d42fabf77d674d45c175da314e8e1c26205d221fd418e08810e9ce3
+      34:manifest_stage_fixtures/f0.scn=5ca5b3775400acb8a8b07571ef05cc2ca3ffe958a9aa38917783e2f29ec7da14
+      35:manifest_stage_fixtures/f1.scn=327c699744e00c612546f546335edfc7e224c0409e174855b5ace79e739d2248
+      36:manifest_stage_fixtures/f2.scn=cf44c31971ae4fbca4baa6056db246d42e46591b66dc6213e45a075de3837fec
+      37:manifest_stage_fixtures/f3.scn=ba7e7d159c65ebe54bcfe7db75e2b7451c28799a13ef36945f383e33500ff402
+      38:manifest_stage_fixtures/f5.scn=b06ddda0d16997cbe9326eda4227992998826a9d654c54753d9715a30507959b
+      39:mkqnximage_args_ref=--noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=secure --policy=stage/policy.txt --users=ctl_user
+      40:policy_committed_sha256=3f1d70e05d42fabf77d674d45c175da314e8e1c26205d221fd418e08810e9ce3 (target/secpol/lab-policy.txt, the blob at the commit) policy_manifest_sha256=3f1d70e05d42fabf77d674d45c175da314e8e1c26205d221fd418e08810e9ce3 policy_staged_sha256=3f1d70e05d42fabf77d674d45c175da314e8e1c26205d221fd418e08810e9ce3 policy_equal=yes
+      41:policy_lines=552 policy_last_line=allow_attach default { /dev/sim/scan };
+      42:policy_compiled=yes (make-image-ref rc 0 with --secpol=secure --policy=stage/policy.txt)
+      68:trial_ref=SAME
+      69:trial=SAME
+      80:clone_mut_base=bf2300332c99f26cb2c59bacb1021d9040fb3b70 clone_mut_head=fef5faec70f4f2359fe7ce493e8fff1261b8429e clone_mut_commit_adds=A target/tests/quit_after_speed.c A target/tests/standstill.c (this scratch clone only)
+      84:clone_mut_stamp_quit_after_speed=src_blob 89cdfc338ede76936f186c5b08e9ce92e69498f0 target/tests/quit_after_speed.c ok (the blob of target/tests/mutants-t12b/quit_after_speed.c at bf2300332c99f26cb2c59bacb1021d9040fb3b70)
+      86:clone_mut_stamp_standstill=src_blob fbde210432ba412aa353b1e0074764e6c1485904 target/tests/standstill.c ok (the blob of target/tests/mutants-t12b/standstill.c at bf2300332c99f26cb2c59bacb1021d9040fb3b70)
+      88:mutants_built=yes (clone-mut, make-target-mut rc 0; its other programs are not used)
+      96:t12bc2_vs_clone_image=autorun.sh bin/quit_after_speed bin/standstill fixtures-t12b fixtures-t12b/f7-person.scn fixtures-t12b/lb-d0.scn fixtures-t12b/lb-d100.scn fixtures-t12b/lb-d30.scn fixtures-t12b/lb-d60.scn fixtures-t12b/qs-2d.scn + local/snippets/data_files.custom (every other file of stage/ and local/ equal to clone-ref's, by content, type and mode; output/ left out, made again)
+      131:t12bc2_staged_autorun_sha256=37dae6ac05bd6a966474da9040463c637f7b2f3d3fb017cab0c046990ba821b1
+      151:t12bc2_vmdk_extents=output/disk-qemu
+   trial_block_line: want /^1$/ got [1] match=yes
+   trial_same: want /^1 1$/ got [1 1] match=yes
+   policy_line: want /^1$/ got [1] match=yes
+   policy_last_line: want /^1$/ got [1] match=yes
+   policy_compiled: want /^1$/ got [1] match=yes
+   manifest_stage_bin: want /^5$/ got [5] match=yes
+   manifest_stage_fixtures: want /^5$/ got [5] match=yes
+   staged_autorun_line: want /^1 1$/ got [1 1] match=yes
+   clone_mut_line: want /^1$/ got [1] match=yes
+   clone_mut_parent: want /^yes$/ got [yes] match=yes
+   clone_mut_author: want /^t12b-block-c$/ got [t12b-block-c] match=yes
+   clone_mut_stamp_quit_after_speed: want /^1$/ got [1] match=yes
+   clone_mut_stamp_standstill: want /^1$/ got [1] match=yes
+   mutants_built: want /^1$/ got [1] match=yes
+   stamp_untracked: want /^1$/ got [1] match=yes
+   staged_autorun: want /^same$/ got [same] match=yes
+   staged_policy: want /^same$/ got [same] match=yes
+   staged_fixtures_f0: want /^same$/ got [same] match=yes
+   staged_fixtures_f1: want /^same$/ got [same] match=yes
+   staged_fixtures_f2: want /^same$/ got [same] match=yes
+   staged_fixtures_f3: want /^same$/ got [same] match=yes
+   staged_fixtures_f5: want /^same$/ got [same] match=yes
+   staged_fixtures-t12b_lb-d0: want /^same$/ got [same] match=yes
+   staged_fixtures-t12b_lb-d30: want /^same$/ got [same] match=yes
+   staged_fixtures-t12b_lb-d60: want /^same$/ got [same] match=yes
+   staged_fixtures-t12b_lb-d100: want /^same$/ got [same] match=yes
+   staged_fixtures-t12b_qs-2d: want /^same$/ got [same] match=yes
+   staged_fixtures-t12b_f7-person: want /^same$/ got [same] match=yes
+   staged_mutant_quit_after_speed: want /^same$/ got [same] match=yes
+   mutant_from_its_copy_quit_after_speed: want /^1$/ got [1] match=yes
+   lab_image_without_quit_after_speed: want /^absent 0$/ got [absent 0] match=yes
+   staged_mutant_standstill: want /^same$/ got [same] match=yes
+   mutant_from_its_copy_standstill: want /^1$/ got [1] match=yes
+   lab_image_without_standstill: want /^absent 0$/ got [absent 0] match=yes
+   other_bins_unchanged: want /^same$/ got [same] match=yes
+   data_files_tail: want /^same$/ got [same] match=yes
+   vs_clone_line: want /^1$/ got [1] match=yes
+   record_no_matrix: want /^0$/ got [0] match=yes
+   record_no_real_path: want /^0$/ got [0] match=yes
+   copied to docs/evidence/T-12b/step14f/try-build-t12b-c2.txt
+== part 2: t12b-c2-run.sh's checks on the record (lines found by their text)
+   settings 23-41, per-image settings 45-46, record checks 50-59, lock, disk, memory and image checks 60-73
+   run-all.sh: the settings, 'set -- t12bc2', the per-image settings, the checks and a last say; sha256 6535a6a372ea9b6168e8e09ca5baa32ef1aabd53eea27a5f2ab28e3b7a4de090
+      t12b-c2-run: t12bc2: free disk under ~/t12b-scratch/block-c2: 684 GiB; memory available: 18 GiB
+      t12b-c2-run: checks passed (all)
+      rc=0
+   run_all: want /^t12b-c2-run: checks passed \(all\)$/ got [t12b-c2-run: checks passed (all)] match=yes
+   run-rec-planted.sh: the settings, 'set -- t12bc2', the per-image settings, 'B=$PLANT', the record checks and a last say
+   run-all-planted.sh: the same with all the checks
+   planted_unchanged_copy: want /^t12b-c2-run: checks passed \(record\)$/ got [t12b-c2-run: checks passed (record)] match=yes
+   planted_build_t11b_last: want /STOPPED: the build record does not end with build_t12b_c2=OK$/ got [t12b-c2-run: STOPPED: the build record does not end with build_t12b_c2=OK] match=yes
+   planted_build_ok_not_last: want /STOPPED: build_t12b_c2=OK is not the build record.s last line$/ got [t12b-c2-run: STOPPED: build_t12b_c2=OK is not the build record's last line] match=yes
+   planted_trial_differs: want /STOPPED: the build record.s unchanged-image trial did not give trial=SAME/ got [t12b-c2-run: STOPPED: the build record's unchanged-image trial did not give trial=SAME: the scratch images are not trusted] match=yes
+   planted_trial_two: want /STOPPED: the build record has more than one trial= line$/ got [t12b-c2-run: STOPPED: the build record has more than one trial= line] match=yes
+   planted_commit_other: want /STOPPED: the build record is not of HEAD.s commit$/ got [t12b-c2-run: STOPPED: the build record is not of HEAD's commit] match=yes
+   planted_commit_two: want /STOPPED: the build record is not of HEAD.s commit$/ got [t12b-c2-run: STOPPED: the build record is not of HEAD's commit] match=yes
+   planted_autorun_other: want /STOPPED: the build record does not show t12bc2.s staged autorun as docs/evidence/T-12b/t12b_c2_autorun.sh at HEAD in one line$/ got [t12b-c2-run: STOPPED: the build record does not show t12bc2's staged autorun as docs/evidence/T-12b/t12b_c2_autorun.sh at HEAD in one line] match=yes
+   planted_autorun_two: want /STOPPED: the build record does not show t12bc2.s staged autorun as docs/evidence/T-12b/t12b_c2_autorun.sh at HEAD in one line$/ got [t12b-c2-run: STOPPED: the build record does not show t12bc2's staged autorun as docs/evidence/T-12b/t12b_c2_autorun.sh at HEAD in one line] match=yes
+   planted_autorun_missing: want /STOPPED: the build record does not show t12bc2.s staged autorun as docs/evidence/T-12b/t12b_c2_autorun.sh at HEAD in one line$/ got [t12b-c2-run: STOPPED: the build record does not show t12bc2's staged autorun as docs/evidence/T-12b/t12b_c2_autorun.sh at HEAD in one line] match=yes
+   planted_ifs_other: want /STOPPED: ~/t12b-scratch/block-c2/image-t12bc2/output/ifs.bin is not the file the build record names$/ got [t12b-c2-run: STOPPED: ~/t12b-scratch/block-c2/image-t12bc2/output/ifs.bin is not the file the build record names] match=yes
+   planted_vmdk_missing: want /STOPPED: the build record has no single file line for t12bc2_vmdk$/ got [t12b-c2-run: STOPPED: the build record has no single file line for t12bc2_vmdk] match=yes
+   planted_disk_other: want /STOPPED: ~/t12b-scratch/block-c2/image-t12bc2/output/disk-qemu is not the file the build record names$/ got [t12b-c2-run: STOPPED: ~/t12b-scratch/block-c2/image-t12bc2/output/disk-qemu is not the file the build record names] match=yes
+   planted_t11b_record: want /STOPPED: the build record does not end with build_t12b_c2=OK$/ got [t12b-c2-run: STOPPED: the build record does not end with build_t12b_c2=OK] match=yes
+== part 3: build-t12b-c2.sh's lines that T-11's try ran on planted inputs, against build-t11b.sh's
+   build-t11b.sh lines 218-245 and build-t12b-c2.sh lines 232-259 (mkqnximage_cmd .. policy_compiled): same; sha256 8b9b7e4130737a611a0af75a4d0ab66556d0a4e3895f6c9f2c677591fab7615e
+   build-t12b-c2.sh lines 261-437 (the trial block): sha256 f9ac73a2f19768fb922b3e3a62c3527dc069322c60acd93fb6f9cf2bcd184451, last line '}'
+   polcheck_lines_same: want /^same$/ got [same] match=yes
+   trial_block_bytes: want /^f9ac73a2f19768fb922b3e3a62c3527dc069322c60acd93fb6f9cf2bcd184451$/ got [f9ac73a2f19768fb922b3e3a62c3527dc069322c60acd93fb6f9cf2bcd184451] match=yes
+   trial_block_end: want /^}$/ got [}] match=yes
+   t11b_try_part3: want /^4 none$/ got [4 none] match=yes
+== part 4: scripts up to their first refusal, and the block
+   build_no_argument: want /^build-t12b-c2: STOPPED: usage: bash docs/evidence/T-12b/build-t12b-c2.sh <commit>$/ got [build-t12b-c2: STOPPED: usage: bash docs/evidence/T-12b/build-t12b-c2.sh <commit>] match=yes
+   build_head_dirty: want /^build-t12b-c2: STOPPED: the repository has changes: commit or remove them first$/ got [build-t12b-c2: STOPPED: the repository has changes: commit or remove them first] match=yes
+   variant_policy_no_t11_line: want /^build-t12b-c2: STOPPED: target/secpol/lab-policy.txt's last line is not T-11's part's statement$/ got [build-t12b-c2: STOPPED: target/secpol/lab-policy.txt's last line is not T-11's part's statement] match=yes
+   variant_policy_no_t11_line_home_empty: want /^0$/ got [0] match=yes
+   variant_fixtures_t12b_seven: want /^build-t12b-c2: STOPPED: target/tests/fixtures-t12b is not six files$/ got [build-t12b-c2: STOPPED: target/tests/fixtures-t12b is not six files] match=yes
+   variant_no_standstill: want /^build-t12b-c2: STOPPED: target/tests/mutants-t12b/standstill.c is not tracked at HEAD \(or is empty\)$/ got [build-t12b-c2: STOPPED: target/tests/mutants-t12b/standstill.c is not tracked at HEAD (or is empty)] match=yes
+   variant_standstill_in_group: want /^build-t12b-c2: STOPPED: target/tests/standstill.c exists: the lab.s build would compile it \(R401 item 1\)$/ got [build-t12b-c2: STOPPED: target/tests/standstill.c exists: the lab's build would compile it (R401 item 1)] match=yes
+   variant_no_mut_commit: want /^build-t12b-c2: STOPPED: make-target-mut failed \(rc 1; see ~/t12b-scratch/block-c2/records/build-t12b-c2-logs/make-target-mut.txt\)$/ got [build-t12b-c2: STOPPED: make-target-mut failed (rc 1; see ~/t12b-scratch/block-c2/records/build-t12b-c2-logs/make-target-mut.txt)] match=yes
+   variant_no_mut_commit_refusal: want /^refusing: 2 file\(s\) under target/ differ from HEAD.s blobs/ got [refusing: 2 file(s) under target/ differ from HEAD's blobs (T-01c scope 2; stand-in (T-12b step 14 try, not the SDP's)):] match=yes
+   variant_no_mut_commit_files: want /^target/tests/quit_after_speed.c EXTRA target/tests/standstill.c EXTRA $/ got [target/tests/quit_after_speed.c EXTRA target/tests/standstill.c EXTRA ] match=yes
+   run_wrong_image: want /^t12b-c2-run: STOPPED: usage: bash docs/evidence/T-12b/t12b-c2-run.sh t12bc2$/ got [t12b-c2-run: STOPPED: usage: bash docs/evidence/T-12b/t12b-c2-run.sh t12bc2] match=yes
+   run_no_record: want /^t12b-c2-run: STOPPED: no build record ~/t12b-scratch/block-c2/records/build-t12b-c2.txt \(run build-t12b-c2.sh first\)$/ got [t12b-c2-run: STOPPED: no build record ~/t12b-scratch/block-c2/records/build-t12b-c2.txt (run build-t12b-c2.sh first)] match=yes
+      block-t12b-c2: HEAD 537390e
+      t12b-c2-run: STOPPED: no build record ~/t12b-scratch/block-c2/records/build-t12b-c2.txt (run build-t12b-c2.sh first)
+      == block-t12b-c2 summary: t12b-c2-run 1:t12bc2 exit=1
+      == block-t12b-c2 end
+   block_refused: want /^== block-t12b-c2 summary: t12b-c2-run 1:t12bc2 exit=1$/ got [== block-t12b-c2 summary: t12b-c2-run 1:t12bc2 exit=1] match=yes
+   block_rc: want /^1$/ got [1] match=yes
+   empty_home_still_empty: want /^0$/ got [0] match=yes
+   the owner's ~/t12b-scratch now: present entries=33695 listing_sha256=7dd86731acafd1fdb59f638f64a8b51f47c8a1e8f7265dcfb760902ee47ccffa
+   owner_scratch_unchanged: want /^same$/ got [same] match=yes
+   block_uses_hash: want /^d74699d5cafecd36a71a4cb792f33aef61b5b15495a3c0bd707caa951d5d610b$/ got [d74699d5cafecd36a71a4cb792f33aef61b5b15495a3c0bd707caa951d5d610b] match=yes
+   block_uses_lines: want /^1$/ got [1] match=yes
+   block_timeout: want /^4000$/ got [4000] match=yes
+   run-block.sh --check-only docs/evidence/T-12b/block-t12b-c2.sh: rc=1
+     run-block: block ~/dev/crashlab/docs/evidence/T-12b/block-t12b-c2.sh sha256 9a99aec782b1848d462edb5a60327bb0413b63bff28b29b9f0c3324e4fe2e48a
+     REFUSED: sha256 9a99aec782b1848d462edb5a60327bb0413b63bff28b29b9f0c3324e4fe2e48a is not listed in _lead/APPROVED.txt
+     ok uses docs/evidence/T-12b/t12b-c2-run.sh sha256 d74699d5cafecd36a71a4cb792f33aef61b5b15495a3c0bd707caa951d5d610b
+     ok block line 31: runs docs/evidence/T-12b/t12b-c2-run.sh, a declared uses file
+     ok docs/evidence/T-12b/t12b-c2-run.sh line 34: inline Python (-c): in the approved text, not followed
+     ok docs/evidence/T-12b/t12b-c2-run.sh line 88: runs "$QEMU" (resolved to /usr/bin/qemu-system-x86_64; R8)
+     ok docs/evidence/T-12b/t12b-c2-run.sh line 114: runs /usr/bin/git, a system program (neither it nor its folder is the user's)
+     ok docs/evidence/T-12b/t12b-c2-run.sh line 121: runs "${qemu_cmd[@]}" (resolved to /usr/bin/qemu-system-x86_64; R8)
+     ok docs/evidence/T-12b/t12b-c2-run.sh line 129: inline Python (-c): in the approved text, not followed
+     run forms: 6 checked, 0 deferred to run time
+     icount values checked: 0
+     blockcheck: REFUSED
+     run-block: REFUSED, nothing was run
+   block_check_only_refusals: want /^1$/ got [1] match=yes
+   block_check_only_reason: want /is not listed in _lead/APPROVED.txt/ got [REFUSED: sha256 9a99aec782b1848d462edb5a60327bb0413b63bff28b29b9f0c3324e4fe2e48a is not listed in _lead/APPROVED.txt] match=yes
+== part 5: the autorun under dash, with stand-ins for the guest's programs
+   PREP f7-person files=hog,manifest,runner,simd,words simd_lines=1211
+   PREP qs-f0f2 files=manifest,runner,simd,words simd_lines=1055
+   PREP qs-f1f2 files=manifest,runner,simd,words simd_lines=1656
+   autorun-copy.sh: the staged autorun (sha256 37dae6ac05bd6a966474da9040463c637f7b2f3d3fb017cab0c046990ba821b1) with its line D=/data/crashlab as D=<guest>; sha256 of the copy not kept (it holds a path)
+   autorun_copy_diff: want /^1$/ got [1] match=yes
+   autorun-nohog.sh: autorun-copy.sh without its hog lines (block C's autorun printed no hog section: Q-14c-2)
+   autorun_nohog_diff: want /^5$/ got [5] match=yes
+   run 1 (every runner exits 0): exit=0; 4687 lines, sha256 of the output not kept (it holds paths)
+      done_lines==== CRASHLAB DONE rc=0
+      row_order=f7-person qs-f0f2 qs-f1f2
+      row_ends=f7-person:rc=0 qs-f0f2:rc=0 qs-f1f2:rc=0
+      simd_sections=3 3
+      hog_sections=hog.f7-person
+      section_order=t12bc2_row runner.f7-person simd.f7-person hog.f7-person t12bc2_row runner.qs-f0f2 simd.qs-f0f2 t12bc2_row runner.qs-f1f2 simd.qs-f1f2
+      fixture_dumps=fixtures-t12b/f7-person.scn fixtures-t12b/lb-d0.scn fixtures-t12b/lb-d100.scn fixtures-t12b/lb-d30.scn fixtures-t12b/lb-d60.scn fixtures-t12b/qs-2d.scn fixtures/f0.scn fixtures/f1.scn fixtures/f2.scn fixtures/f3.scn fixtures/f5.scn
+      fixture_dumps_bytes=same
+      bin_dumps=same
+      env_lines=1 3
+      last_line=STAND_IN_SHUTDOWN stand-in (T-12b block C2 try, not the guest's)
+   run1_exit: want /^0$/ got [0] match=yes
+   run1_done: want /^=== CRASHLAB DONE rc=0$/ got [=== CRASHLAB DONE rc=0] match=yes
+   run1_row_order: want /^f7-person qs-f0f2 qs-f1f2$/ got [f7-person qs-f0f2 qs-f1f2] match=yes
+   run1_row_ends: want /^f7-person:rc=0 qs-f0f2:rc=0 qs-f1f2:rc=0$/ got [f7-person:rc=0 qs-f0f2:rc=0 qs-f1f2:rc=0] match=yes
+   run1_simd_sections: want /^3 3$/ got [3 3] match=yes
+   run1_hog_sections: want /^hog\.f7-person$/ got [hog.f7-person] match=yes
+   run1_section_order: want /^t12bc2_row runner.f7-person simd.f7-person hog.f7-person t12bc2_row runner.qs-f0f2 simd.qs-f0f2 t12bc2_row runner.qs-f1f2 simd.qs-f1f2$/ got [t12bc2_row runner.f7-person simd.f7-person hog.f7-person t12bc2_row runner.qs-f0f2 simd.qs-f0f2 t12bc2_row runner.qs-f1f2 simd.qs-f1f2] match=yes
+   run1_fixture_dumps: want /^fixtures-t12b/f7-person.scn fixtures-t12b/lb-d0.scn fixtures-t12b/lb-d100.scn fixtures-t12b/lb-d30.scn fixtures-t12b/lb-d60.scn fixtures-t12b/qs-2d.scn fixtures/f0.scn fixtures/f1.scn fixtures/f2.scn fixtures/f3.scn fixtures/f5.scn$/ got [fixtures-t12b/f7-person.scn fixtures-t12b/lb-d0.scn fixtures-t12b/lb-d100.scn fixtures-t12b/lb-d30.scn fixtures-t12b/lb-d60.scn fixtures-t12b/qs-2d.scn fixtures/f0.scn fixtures/f1.scn fixtures/f2.scn fixtures/f3.scn fixtures/f5.scn] match=yes
+   run1_fixture_bytes: want /^same$/ got [same] match=yes
+   run1_bin_dumps: want /^same$/ got [same] match=yes
+   run1_env_lines: want /^1 3$/ got [1 3] match=yes
+   run1_last_line: want /^STAND_IN_SHUTDOWN / got [STAND_IN_SHUTDOWN stand-in (T-12b block C2 try, not the guest's)] match=yes
+   run1_committed_fixtures-t12b/f7-person.scn: want /^same$/ got [same] match=yes
+   run1_committed_fixtures-t12b/lb-d0.scn: want /^same$/ got [same] match=yes
+   run1_committed_fixtures-t12b/lb-d100.scn: want /^same$/ got [same] match=yes
+   run1_committed_fixtures-t12b/lb-d30.scn: want /^same$/ got [same] match=yes
+   run1_committed_fixtures-t12b/lb-d60.scn: want /^same$/ got [same] match=yes
+   run1_committed_fixtures-t12b/qs-2d.scn: want /^same$/ got [same] match=yes
+   run 1 judged through the readout's row path (c2_try_rows.py judge; made-up rows): exit=0
+      ROW f7-person sections=runner,simd,hog gate=ok K1=INCONCLUSIVE K2=INCONCLUSIVE K3=none K4=none K5=none K6=PASS K7=none K8=none TG=outside W=none
+        CAL f7-person K1 expected=INCONCLUSIVE got=INCONCLUSIVE (made-up data: information)
+        CAL f7-person K2 expected=INCONCLUSIVE got=INCONCLUSIVE (made-up data: information)
+        CAL f7-person TG expected=outside got=outside (made-up data: information)
+      ROW qs-f0f2 sections=runner,simd gate=ok K1=none K2=none K3=PASS K4=FAIL K5=none K6=PASS K7=none K8=none TG=within W=fault
+        CAL qs-f0f2 K4 expected=FAIL got=FAIL (made-up data: information)
+      ROW qs-f1f2 sections=runner,simd gate=ok K1=PASS K2=PASS K3=PASS K4=FAIL K5=none K6=PASS K7=none K8=none TG=within W=fault
+        CAL qs-f1f2 K4 expected=FAIL got=FAIL (made-up data: information)
+      EXCERPT live simd sections read: simd.f7-person,simd.qs-f0f2,simd.qs-f1f2; not read: none
+      TRY_ROWS=PASS (3 rows gated and judged; 3 live simd sections read)
+   run1_judge_exit: want /^0$/ got [0] match=yes
+   run1_judge_rows: want /^ROW f7-person sections=runner,simd,hog gate=ok / got [ROW f7-person sections=runner,simd,hog gate=ok K1=INCONCLUSIVE K2=INCONCLUSIVE K3=none K4=none K5=none K6=PASS K7=none K8=none TG=outside W=none] match=yes
+   run1_judge_qs0: want /^ROW qs-f0f2 sections=runner,simd gate=ok .* K4=FAIL / got [ROW qs-f0f2 sections=runner,simd gate=ok K1=none K2=none K3=PASS K4=FAIL K5=none K6=PASS K7=none K8=none TG=within W=fault] match=yes
+   run1_judge_qs1: want /^ROW qs-f1f2 sections=runner,simd gate=ok .* K4=FAIL / got [ROW qs-f1f2 sections=runner,simd gate=ok K1=PASS K2=PASS K3=PASS K4=FAIL K5=none K6=PASS K7=none K8=none TG=within W=fault] match=yes
+   run1_judge_excerpt: want /^EXCERPT live simd sections read: simd.f7-person,simd.qs-f0f2,simd.qs-f1f2; not read: none$/ got [EXCERPT live simd sections read: simd.f7-person,simd.qs-f0f2,simd.qs-f1f2; not read: none] match=yes
+   run1_try_rows: want /^TRY_ROWS=PASS / got [TRY_ROWS=PASS (3 rows gated and judged; 3 live simd sections read)] match=yes
+   run 2 (the planted copy without the hog lines, block C's form): exit=0; 4681 lines
+      done_lines==== CRASHLAB DONE rc=0
+      row_order=f7-person qs-f0f2 qs-f1f2
+      row_ends=f7-person:rc=0 qs-f0f2:rc=0 qs-f1f2:rc=0
+      simd_sections=3 3
+      hog_sections=none
+      section_order=t12bc2_row runner.f7-person simd.f7-person t12bc2_row runner.qs-f0f2 simd.qs-f0f2 t12bc2_row runner.qs-f1f2 simd.qs-f1f2
+      fixture_dumps=fixtures-t12b/f7-person.scn fixtures-t12b/lb-d0.scn fixtures-t12b/lb-d100.scn fixtures-t12b/lb-d30.scn fixtures-t12b/lb-d60.scn fixtures-t12b/qs-2d.scn fixtures/f0.scn fixtures/f1.scn fixtures/f2.scn fixtures/f3.scn fixtures/f5.scn
+      fixture_dumps_bytes=same
+      bin_dumps=same
+      env_lines=1 3
+      last_line=STAND_IN_SHUTDOWN stand-in (T-12b block C2 try, not the guest's)
+   run2_hog_sections: want /^none$/ got [none] match=yes
+   run 2 judged: exit=1
+      ROW f7-person sections=runner,simd refused by the row gate: the run has no section hog.f7-person
+      ROW qs-f0f2 sections=runner,simd gate=ok K1=none K2=none K3=PASS K4=FAIL K5=none K6=PASS K7=none K8=none TG=within W=fault
+        CAL qs-f0f2 K4 expected=FAIL got=FAIL (made-up data: information)
+      ROW qs-f1f2 sections=runner,simd gate=ok K1=PASS K2=PASS K3=PASS K4=FAIL K5=none K6=PASS K7=none K8=none TG=within W=fault
+        CAL qs-f1f2 K4 expected=FAIL got=FAIL (made-up data: information)
+      EXCERPT live simd sections read: simd.f7-person,simd.qs-f0f2,simd.qs-f1f2; not read: none
+      TRY_ROWS=FAIL (f7-person refused)
+   run2_judge_exit: want /^1$/ got [1] match=yes
+   run2_judge_f7: want /^ROW f7-person sections=runner,simd refused by the row gate: .*hog/ got [ROW f7-person sections=runner,simd refused by the row gate: the run has no section hog.f7-person] match=yes
+   run2_try_rows: want /^TRY_ROWS=FAIL \(f7-person refused\)$/ got [TRY_ROWS=FAIL (f7-person refused)] match=yes
+   run 3 (qs-f1f2's runner exits 1): exit=0; 4687 lines
+      done_lines==== CRASHLAB DONE rc=1
+      row_order=f7-person qs-f0f2 qs-f1f2
+      row_ends=f7-person:rc=0 qs-f0f2:rc=0 qs-f1f2:rc=1
+      simd_sections=3 3
+      hog_sections=hog.f7-person
+      section_order=t12bc2_row runner.f7-person simd.f7-person hog.f7-person t12bc2_row runner.qs-f0f2 simd.qs-f0f2 t12bc2_row runner.qs-f1f2 simd.qs-f1f2
+      fixture_dumps=fixtures-t12b/f7-person.scn fixtures-t12b/lb-d0.scn fixtures-t12b/lb-d100.scn fixtures-t12b/lb-d30.scn fixtures-t12b/lb-d60.scn fixtures-t12b/qs-2d.scn fixtures/f0.scn fixtures/f1.scn fixtures/f2.scn fixtures/f3.scn fixtures/f5.scn
+      fixture_dumps_bytes=same
+      bin_dumps=same
+      env_lines=1 3
+      last_line=STAND_IN_SHUTDOWN stand-in (T-12b block C2 try, not the guest's)
+   run3_done: want /^=== CRASHLAB DONE rc=1$/ got [=== CRASHLAB DONE rc=1] match=yes
+   run3_row_ends: want /^f7-person:rc=0 qs-f0f2:rc=0 qs-f1f2:rc=1$/ got [f7-person:rc=0 qs-f0f2:rc=0 qs-f1f2:rc=1] match=yes
+   run3_last_line: want /^STAND_IN_SHUTDOWN / got [STAND_IN_SHUTDOWN stand-in (T-12b block C2 try, not the guest's)] match=yes
+== summary
+   expectations not met: none
+try-t12b-c2: 114 of 114 tries gave the line they should
