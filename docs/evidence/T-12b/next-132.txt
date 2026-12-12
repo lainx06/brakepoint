@@ -1,0 +1,10 @@
+number: 132
+date: 2026-12-12
+T-12b (rulings R392-R410; R393), under WORKFLOW R405 and CLAUDE.md "Every NEXT". Opus 5.5 / xhigh. Continue the same
+session if it has room, else a fresh one. HEAD: the owner's R410 commit.
+Goal: step 15 as R410 rules it (swap.sh, the test patches, the planted list, verify.sh's patch), A7's dry run on a
+scratch clone, then step 17's close report.
+Done when: on the scratch clone after swap.sh, the suite passes and verify.sh on v8 exits 0 with the edit and cut rows
+giving their expected results; the close report lists every acceptance item with its command and result.
+Stop and hand off: as R405 item 1 says; otherwise with the close report, for the lead's close ruling and the owner's
+`make a5-check`.

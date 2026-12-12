@@ -1,0 +1,49 @@
+--- a/checker/doubts.py
++++ b/checker/doubts.py
+@@ -1,4 +1,4 @@
+-"""checker-v8-pre's doubts (working name, not a tag; T-12b plan step 6, plan section 2.6; docs/checker-rules-v8.md,
++"""checker-v8-pre's doubts (working name, not a tag; T-12b plan step 6, plan section 2.6; docs/checker-rules.md,
+ "The doubts"; docs/spec-v1.md D5.1, D5.2 and D5.4, each ruled (a) by R255, with R394 items 8 and 9 and R397 item 2;
+ D2.1's step 3): what in a row's records rules out each of the seven ways a verdict could be wrong, and what an open one
+ does to the row's verdicts.
+@@ -13,11 +13,11 @@
+                          its SPAWN line: the row gate requires one) and, in a run that holds the lab's row I1,
+                          lab_test's I1 descriptor report is clean: no fd_open line, one fd_scan rc=0, one
+                          fd_scan_check rc >= 3 (docs/isolation.md, the descriptor report).
+-  simd late              the timing gate's (checker8/gates.py), per rule span: apply() leaves it to the gate.
++  simd late              the timing gate's (checker/gates.py), per rule span: apply() leaves it to the gate.
+   trace lost             the row gate's (SUMMARY lost=0, complete=1, its counts equal to the lines); K6 reads
+                          reject_total against the REJECT lines itself.
+   replay diverged        the run gate's rule 9 (every simd section replayed through the run commit's core).
+-  wrote the control      ruled out when the manifest's staged lab policy is in checker8/policies.json (R394 item 9), the
++  wrote the control      ruled out when the manifest's staged lab policy is in checker/policies.json (R394 item 9), the
+   device                 image was built in the enforcing --secpol mode (a policy staged in an image built in open mode,
+                          policy generation, is not in force: docs/evidence/S-02/q5/facts.md F-Q5-1), and every FAULT F2
+                          or F3 line is the fault RUN declares, at its tick.
+@@ -34,7 +34,7 @@
+ This file imports nothing, opens no file and starts no process; check.py calls doubts() and apply() as D2.1's step 3,
+ before the timing gate (step 4), from T-12b plan step 9."""
+ 
+-PASS, FAIL, INCONCLUSIVE = "PASS", "FAIL", "INCONCLUSIVE"   # checker8/rules.py's verdicts
++PASS, FAIL, INCONCLUSIVE = "PASS", "FAIL", "INCONCLUSIVE"   # checker/rules.py's verdicts
+ ROOT, INHERITED, LATE, LOST, REPLAY, CTL, MOTOR = (
+     "ran as root", "inherited descriptor", "simd late", "trace lost", "replay diverged", "wrote the control device",
+     "another client was given the motor")
+@@ -132,7 +132,7 @@
+         return entry(CTL, True, "the manifest stages no lab policy (one stage_blob line of "
+                                 "target/secpol/lab-policy.txt needed)")
+     if blob not in policies:
+-        return entry(CTL, True, "the staged policy %s is not in checker8/policies.json's list" % blob)
++        return entry(CTL, True, "the staged policy %s is not in checker/policies.json's list" % blob)
+     if row["secpol"] != ENFORCING_MODE:
+         return entry(CTL, True, "the staged policy %s was not in force: the image was built with %s, not the "
+                                 "enforcing mode" % (blob[:12], "no --secpol mode recorded" if row["secpol"] is None
+@@ -142,7 +142,7 @@
+     if stray is not None:
+         return entry(CTL, True, "FAULT %s at tick %d is not the fault RUN declares (%s at tick %s)" % (
+             stray[1], stray[0], row["declared_fault"], row["declared_at_tick"]))
+-    return entry(CTL, False, "the staged policy %s, in force (the enforcing --secpol mode; checker8/policies.json, "
++    return entry(CTL, False, "the staged policy %s, in force (the enforcing --secpol mode; checker/policies.json, "
+                              "%s), and every FAULT F2 or F3 line is RUN's" % (blob[:12], policies[blob]))
+ 
+ 

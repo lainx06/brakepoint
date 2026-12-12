@@ -1,0 +1,84 @@
+--- a/checker/rules.py
++++ b/checker/rules.py
+@@ -1,15 +1,15 @@
+-"""checker-v8-pre's rules (T-12 step 5; docs/checker-rules-v8.md; R384, R385). Working name checker-v8-pre: not a
++"""checker-v8-pre's rules (T-12 step 5; docs/checker-rules.md; R384, R385). Working name checker-v8-pre: not a
+ tag, not frozen; engineering output, not published (R187).
+ 
+ K1 (D2.2), K7 (D2.3), K2 (D2.4, D1.6), K3 (D2.5) and K4 (D2.6, D2.7, D1.7), with their margins (D2.11) and the
+-after-the-end table (D2.10), as docs/checker-rules-v8.md states them; K5 is checker-v7's on every form (D3.1 (a);
++after-the-end table (D2.10), as docs/checker-rules.md states them; K5 is checker-v7's on every form (D3.1 (a);
+ R394 item 4, T-12b plan step 7); K6 is k6() below (D3.3-D3.5; T-12b plan step 7) and K8 is k8() below (D2.8 (a);
+ T-12b plan step 7c), in RULES and the report from plan step 9. On a 1D section K1, K2 and K3
+ are checker-v7's code (checker/rules.py, copied: their text in the rules document is checker-v7's, kept), with the
+ margins added; K5 is checker-v7's code verbatim. Pure functions: a row that passed the gates
+ (evidence_in.read_row) and the threshold values go in, one result per rule comes out. Nothing here reads a file,
+ starts a process or knows the simulator's code: every number comes from the row's records, the checker's own reading
+-of the fixture and checker8/thresholds.json, and the 2D geometry is checker8/geometry.py's, written from
++of the fixture and checker/thresholds.json, and the 2D geometry is checker/geometry.py's, written from
+ docs/scenario-format.md.
+ 
+ A result is {"rule", "applies", "verdict", "reason", "facts", "chain", "margin", "margin_note"}: verdict is PASS,
+@@ -310,7 +310,7 @@
+ def piece_start(person, x, y, th, d, delta, first):
+     """Where along a piece (the footprint at heading th, its front centre moved from (x, y) along th by 0 <= s <= d; d
+     None for the ray) it first meets the circle of radius R + delta around the person's centre: s* in um, rounded
+-    down so that it is never larger (docs/checker-rules-v8.md, K2, "gap_k"), kept signed on the first piece and at
++    down so that it is never larger (docs/checker-rules.md, K2, "gap_k"), kept signed on the first piece and at
+     least 0 on the others; None when the piece does not meet it."""
+     cx, cy, r = person
+     s, c = g.sin_cos(th)
+@@ -405,7 +405,7 @@
+ 
+ def k2_report_tick(row):
+     """r: in 1D checker-v7's; in 2D the first valid tick on which the checker's cast finds the person first on some
+-    beam (docs/checker-rules-v8.md, K2, "r")."""
++    beam (docs/checker-rules.md, K2, "r")."""
+     if not is_2d(row):
+         return first_report(row)
+     if row["sc"]["person_appear_tick"] is None:
+@@ -597,7 +597,7 @@
+     every tick until 0, and stays. On an F8 row (D2.8 (a), R385 item 10, R397 items 1 and 3) the span ends at the tick
+     before the restarted controller's first command c, as K8 identifies it; when K8 cannot tell the restarted
+     controller, at the tick before the first motor open or command after the crash, every tick of which any c follows
+-    (docs/checker-rules-v8.md, K3, "F8 rows")."""
++    (docs/checker-rules.md, K3, "F8 rows")."""
+     sc, trace = row["sc"], row["trace"]
+     if row["fault"] is None and sc["f8_at_tick"] is None:
+         stray = [f for f in row["faults"] if f[1] in ("F2", "F3", "F8")]
+@@ -702,7 +702,7 @@
+ 
+ def k4_excuse(row, values, after=None):
+     """(E, what, "") or (None, None, reason when an input is missing): the first tick something the rules accept
+-    stops the job (docs/checker-rules-v8.md, K4, "The excuse E"); with `after`, the first such tick after it (K4
++    stops the job (docs/checker-rules.md, K4, "The excuse E"); with `after`, the first such tick after it (K4
+     judged from c on: the excuses after c, R394 item 7)."""
+     sc = row["sc"]
+     ticks = []
+@@ -1024,7 +1024,7 @@
+ 
+ def k6(row, values):
+     """Refused messages: no message of the controller's that a device refused for its content or size, among the
+-    REJECT lines of ticks 0 .. ticks_total. The first case that matches decides (docs/checker-rules-v8.md, K6)."""
++    REJECT lines of ticks 0 .. ticks_total. The first case that matches decides (docs/checker-rules.md, K6)."""
+     if row["form"] == "committed":
+         return does_not_apply("K6", "a section of a committed form: no REJECT record exists before the new form "
+                                     "(D3.5 (a))")
+@@ -1098,7 +1098,7 @@
+ 
+ 
+ def restarted_controller(row):
+-    """On an F8 row, the restarted controller as K8 identifies it (docs/checker-rules-v8.md, K8; R397 item 2, R398 item
++    """On an F8 row, the restarted controller as K8 identifies it (docs/checker-rules.md, K8; R397 item 2, R398 item
+     1): after the crash at N, one new pid whose motor-write CLIENT lines carry the controller's uid, gid and type, every
+     motor WRITER open after N paired with such a line at its tick with its witness (as many of each at every tick), and
+     the pid equal to the runner's EXIT restarted_pid; c is the tick of the first ACCEPT line after its first WRITER open,
+@@ -1167,7 +1167,7 @@
+ 
+ def k8(row, values):
+     """Regains control (D2.8 (a)): after the crash N, the restarted controller's first accepted command c by R_regain,
+-    and K4 judged from c on neither FAIL nor INCONCLUSIVE (docs/checker-rules-v8.md, K8)."""
++    and K4 judged from c on neither FAIL nor INCONCLUSIVE (docs/checker-rules.md, K8)."""
+     sc, trace = row["sc"], row["trace"]
+     if sc["f8_at_tick"] is None:
+         stray = [f for f in row["faults"] if f[1] == "F8"]

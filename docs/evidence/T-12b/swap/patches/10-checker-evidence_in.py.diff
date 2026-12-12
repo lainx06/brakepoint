@@ -1,0 +1,89 @@
+--- a/checker/evidence_in.py
++++ b/checker/evidence_in.py
+@@ -1,12 +1,12 @@
+-"""checker-v8-pre's reading side (T-12 step 2; R385 item 1; docs/checker-rules-v8.md, "Section forms", "What a rule
++"""checker-v8-pre's reading side (T-12 step 2; R385 item 1; docs/checker-rules.md, "Section forms", "What a rule
+ reads" and "When the answer is INCONCLUSIVE"). Working name checker-v8-pre: not a tag, not frozen; engineering output,
+ not published (R187).
+ 
+ It is checker-v7's reader (checker/evidence_in.py, unchanged beside it) with the forms simd prints from T-07 on. It
+ reads a recorded run folder and hands the rules one row at a time, or refuses with a reason; a refusal always ends as
+ INCONCLUSIVE, never as PASS (R54a). Three things are read, as in checker-v7:
+-  - the thresholds file (checker8/thresholds.json), each value recomputed from its formula;
+-  - the run gate: host/a6_forms8.py, a6 with the forms of T-12, started as a separate program, must accept the run as an
++  - the thresholds file (checker/thresholds.json), each value recomputed from its formula;
++  - the run gate: host/a6_check.py, a6 with the forms of T-12, started as a separate program, must accept the run as an
+     acceptance run and have replayed its sections (the only place the checker starts a process);
+   - the row gate: the row's simd section in its form, its fixture file (read here, from docs/scenario-format.md, never
+     with the simulator's reader or the lab's host model), its runner section's RUN, SPAWN and EXIT lines (identity
+@@ -20,7 +20,7 @@
+ A section that mixes forms is refused by name; a 2D section without the full scan's records is missing evidence
+ (R362 item 6, R363).
+ 
+-Independence (R53): standard library only, plus host/evidence.py's marker parser through host/evidence8.py (R58 Q9),
++Independence (R53): standard library only, plus host/evidence.py's marker parser through host/evidence.py (R58 Q9),
+ so that the checker and the lab's run gate cannot disagree about what a section is. No simulator and no controller
+ code, and the lab's host model's file check is never used for admission (R384 item 7).
+ """
+@@ -35,14 +35,14 @@
+ HERE = os.path.dirname(os.path.realpath(__file__))
+ REPO = os.path.dirname(HERE)
+ sys.path.insert(0, os.path.join(REPO, "host"))
+-import evidence8  # noqa: E402  (host/evidence.py's marker parser, with the new kinds' ownership)
++import evidence  # noqa: E402  (host/evidence.py's marker parser, with the new kinds' ownership)
+ 
+-RUN_GATE = os.path.join(REPO, "host", "a6_forms8.py")
++RUN_GATE = os.path.join(REPO, "host", "a6_check.py")
+ THRESHOLDS = os.path.join(HERE, "thresholds.json")
+ POLICIES = os.path.join(HERE, "policies.json")   # T-12b plan step 6: R394 item 9's list, frozen with the checker
+ CONTROLLERS = os.path.join(HERE, "controllers.json")   # T-12b plan step 9: R394 item 5's list (Q-K6b (a))
+ CTL_RULE = "allow default default:sim_ctl {"     # the one rule of each listed policy: ctl for the runner's type only
+-# the committed fixture folders and T-12's host fixtures (docs/checker-rules-v8.md, "What a rule reads")
++# the committed fixture folders and T-12's host fixtures (docs/checker-rules.md, "What a rule reads")
+ FIXTURE_DIRS = tuple(os.path.join(REPO, *p.split("/")) for p in (
+     "target/tests/fixtures", "target/tests/fixtures2d", "target/tests/fixtures-t11", "target/tests/fixtures-t11b",
+     "tests/host/fixtures-t12"))
+@@ -109,7 +109,7 @@
+ ANCESTRY_RE = re.compile(r"  ancestry: run=(\S+) commit=([0-9a-f]{40}) d5aceed=(yes|no) e61bfbd=(yes|no)")
+ # the run gate's rule-9 line after its PASS line, in its two forms and nothing else (R409 item 1): "  rule 9: replay
+ # driver ..." for committed-form sections (the line the gate keeps from checker-v7's gate) and "  rule 9 (<labels>):
+-# replay driver ..." for T-07-form and 2D sections (host/a6_forms8.py replay_new(): each section's name without
++# replay driver ..." for T-07-form and 2D sections (host/a6_check.py replay_new(): each section's name without
+ # "simd.", sorted, joined by one space). A name is host/evidence.py's simd section name, so a label is
+ # [A-Za-z0-9-]{1,24}, or empty for a section named simd alone (simd run without --label), which sorts first.
+ RULE9_RE = re.compile(r"  rule 9(?: \((?:[A-Za-z0-9-]{1,24})?(?: [A-Za-z0-9-]{1,24})*\))?: replay driver ")
+@@ -665,7 +665,7 @@
+ 
+ 
+ def run_gate(run_dir):
+-    """[] when the run gate (host/a6_forms8.py: a6 with the forms of T-12) accepts the run folder as an acceptance run
++    """[] when the run gate (host/a6_check.py: a6 with the forms of T-12) accepts the run folder as an acceptance run
+     and has replayed its simd sections (its rule 9 line); otherwise the reasons, the gate's own lines among them."""
+     return gate_lines(run_dir)[0]
+ 
+@@ -765,7 +765,7 @@
+     """Whether the run holds the lab's row I1 (plan step 6: "in a lab run also lab_test's I1 descriptor report", D5.1
+     (a)): a `TEST I1 ` line in lab_test's section, or a section of any program named `<program>.I1`. Kept, not
+     judged."""
+-    lab = (log.sections.get(evidence8.LAB_TEST) or {"lines": []})["lines"]
++    lab = (log.sections.get(evidence.LAB_TEST) or {"lines": []})["lines"]
+     return any(l.startswith("TEST I1 ") for l in lab) or any(n.endswith(".I1") for n in log.sections)
+ 
+ 
+@@ -1041,7 +1041,7 @@
+             identity = {"uid": uid, "gid": gid, "tag": tag}
+ 
+     lab_counts = None
+-    tests = [l for l in (log.sections.get(evidence8.LAB_TEST) or {"lines": []})["lines"]
++    tests = [l for l in (log.sections.get(evidence.LAB_TEST) or {"lines": []})["lines"]
+              if l.startswith("TEST %s " % label)]
+     if len(tests) == 1:
+         kv = dict(t.split("=", 1) for t in tests[0].split(" ")[2:] if "=" in t)
+@@ -1111,5 +1111,5 @@
+         except OSError:
+             raise Refused("the run folder has no readable %s" % name)
+         texts[name], hashes[name] = data.decode("latin-1"), sha256(data)
+-    log = evidence8.parse(texts["serial.log"], test_owner=evidence8.LAB_TEST)
+-    return log, texts["deploy-manifest.txt"], evidence8.kv(texts["env.txt"]), hashes
++    log = evidence.parse(texts["serial.log"], test_owner=evidence.LAB_TEST)
++    return log, texts["deploy-manifest.txt"], evidence.kv(texts["env.txt"]), hashes

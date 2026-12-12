@@ -1,0 +1,70 @@
+# T-12b step 15 (plan section 6: each hunk with its reason): docs/evidence/T-12b/swap/patches/, hunk by hunk.
+# Reasons:
+#   paths = the working paths become the swapped ones (plan section 6, the checker/* row): checker8/ to checker/,
+#     docs/checker-rules-v8.md to docs/checker-rules.md, host/evidence8.py to host/evidence.py and host/a6_forms8.py
+#     to host/a6_check.py (merge_host.py), the module evidence8 to evidence
+#   name = the working name's PREFIX and NAME removed (plan section 6: checker8/report.py:16-17), with what printed
+#     or recorded them: the printed prefix, the records' "checker" key and the headings' "working name"
+#   baseline = the baseline command (plan section 6, the checker/check.py row: host/baseline_gate.py:278 runs it and
+#     the owner's v8 baseline needs it), from checker-v7's check.py and report.py, for K1-K8, with each row's
+#     fixture found in the fixture folders by name and SHA-256 (fixture_path)
+#   dup = CHECKER_FILES named host/evidence8.py and host/evidence.py
+#   after the merge they are one file, named once
+
+10-checker-check.py.diff hunk 1 @@ -2,19 +2,25 @@: paths, name, baseline
+10-checker-check.py.diff hunk 2 @@ -37,17 +43,19 @@: paths, name, baseline, dup
+10-checker-check.py.diff hunk 3 @@ -68,7 +76,7 @@: paths
+10-checker-check.py.diff hunk 4 @@ -191,11 +199,47 @@: paths, baseline
+10-checker-check.py.diff hunk 5 @@ -204,16 +248,40 @@: name, baseline
+10-checker-compliance.py.diff hunk 1 @@ -1,5 +1,5 @@: paths
+10-checker-compliance.py.diff hunk 2 @@ -10,7 +10,7 @@: paths
+10-checker-controllers.json.diff hunk 1 @@ -1,7 +1,7 @@: paths
+10-checker-doubts.py.diff hunk 1 @@ -1,4 +1,4 @@: paths
+10-checker-doubts.py.diff hunk 2 @@ -13,11 +13,11 @@: paths
+10-checker-doubts.py.diff hunk 3 @@ -34,7 +34,7 @@: paths
+10-checker-doubts.py.diff hunk 4 @@ -132,7 +132,7 @@: paths
+10-checker-doubts.py.diff hunk 5 @@ -142,7 +142,7 @@: paths
+10-checker-evidence_in.py.diff hunk 1 @@ -1,12 +1,12 @@: paths
+10-checker-evidence_in.py.diff hunk 2 @@ -20,7 +20,7 @@: paths
+10-checker-evidence_in.py.diff hunk 3 @@ -35,14 +35,14 @@: paths
+10-checker-evidence_in.py.diff hunk 4 @@ -109,7 +109,7 @@: paths
+10-checker-evidence_in.py.diff hunk 5 @@ -665,7 +665,7 @@: paths
+10-checker-evidence_in.py.diff hunk 6 @@ -765,7 +765,7 @@: paths
+10-checker-evidence_in.py.diff hunk 7 @@ -1041,7 +1041,7 @@: paths
+10-checker-evidence_in.py.diff hunk 8 @@ -1111,5 +1111,5 @@: paths
+10-checker-gates.py.diff hunk 1 @@ -1,4 +1,4 @@: paths
+10-checker-gates.py.diff hunk 2 @@ -8,7 +8,7 @@: paths
+10-checker-gates.py.diff hunk 3 @@ -32,8 +32,8 @@: paths
+10-checker-gates.py.diff hunk 4 @@ -124,7 +124,7 @@: paths
+10-checker-geometry.py.diff hunk 1 @@ -1,4 +1,4 @@: paths
+10-checker-geometry.py.diff hunk 2 @@ -228,7 +228,7 @@: paths
+10-checker-geometry.py.diff hunk 3 @@ -252,7 +252,7 @@: paths
+10-checker-plant.py.diff hunk 1 @@ -1,5 +1,5 @@: paths
+10-checker-policies.json.diff hunk 1 @@ -1,7 +1,7 @@: paths
+10-checker-report.py.diff hunk 1 @@ -2,7 +2,7 @@: paths
+10-checker-report.py.diff hunk 2 @@ -15,8 +15,6 @@: name
+10-checker-report.py.diff hunk 3 @@ -37,12 +35,12 @@: paths
+10-checker-report.py.diff hunk 4 @@ -60,7 +58,7 @@: paths
+10-checker-report.py.diff hunk 5 @@ -179,7 +177,7 @@: paths
+10-checker-report.py.diff hunk 6 @@ -237,7 +235,7 @@: paths
+10-checker-report.py.diff hunk 7 @@ -259,7 +257,7 @@: paths
+10-checker-report.py.diff hunk 8 @@ -273,7 +271,7 @@: paths
+10-checker-report.py.diff hunk 9 @@ -318,7 +316,7 @@: paths
+10-checker-report.py.diff hunk 10 @@ -374,7 +372,7 @@: name
+10-checker-report.py.diff hunk 11 @@ -383,7 +381,7 @@: name
+10-checker-report.py.diff hunk 12 @@ -435,14 +433,14 @@: name
+10-checker-report.py.diff hunk 13 @@ -460,5 +458,22 @@: baseline
+10-checker-rules.py.diff hunk 1 @@ -1,15 +1,15 @@: paths
+10-checker-rules.py.diff hunk 2 @@ -310,7 +310,7 @@: paths
+10-checker-rules.py.diff hunk 3 @@ -405,7 +405,7 @@: paths
+10-checker-rules.py.diff hunk 4 @@ -597,7 +597,7 @@: paths
+10-checker-rules.py.diff hunk 5 @@ -702,7 +702,7 @@: paths
+10-checker-rules.py.diff hunk 6 @@ -1024,7 +1024,7 @@: paths
+10-checker-rules.py.diff hunk 7 @@ -1098,7 +1098,7 @@: paths
+10-checker-rules.py.diff hunk 8 @@ -1167,7 +1167,7 @@: paths
+10-checker-thresholds.json.diff hunk 1 @@ -1,7 +1,7 @@: paths
+10-checker-thresholds.json.diff hunk 2 @@ -230,12 +230,12 @@: paths
+10-checker-witness.py.diff hunk 1 @@ -1,5 +1,5 @@: paths
+10-checker-witness.py.diff hunk 2 @@ -60,7 +60,7 @@: paths
+
+HUNKS 55

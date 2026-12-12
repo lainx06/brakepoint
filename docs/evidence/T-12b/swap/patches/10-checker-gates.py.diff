@@ -1,0 +1,37 @@
+--- a/checker/gates.py
++++ b/checker/gates.py
+@@ -1,4 +1,4 @@
+-"""checker-v8-pre's timing gate (T-12b plan step 5; docs/checker-rules-v8.md, "The timing gate"; docs/spec-v1.md D4.1,
++"""checker-v8-pre's timing gate (T-12b plan step 5; docs/checker-rules.md, "The timing gate"; docs/spec-v1.md D4.1,
+ D4.2, D4.3, D4.4, D4.7 and D4.8, each ruled (a) by R255; D2.1's step 4): how late the plant ran against the deadline
+ simd armed, cycle by cycle, and which rules' verdicts a late cycle withholds.
+ 
+@@ -8,7 +8,7 @@
+ d_(k+1) = d_k + one tick if that is after wall_k, else wall_k + one tick (docs/evidence/S-01/timing-records.md:61-63):
+ an inference, named as one in the result. Cycle 0 is the arm time and is not judged.
+ 
+-The limit (D4.2 (a)): timing_limit_ns of checker8/thresholds.json, the frozen 5 ms; a cycle whose lateness or overrun
++The limit (D4.2 (a)): timing_limit_ns of checker/thresholds.json, the frozen 5 ms; a cycle whose lateness or overrun
+ is over it is late.
+ 
+ What a late cycle withholds (D4.3 (a), D4.4 (a)): a PASS or a FAIL of K1, K2, K3, K4, K7 or K8 whose timing span holds a
+@@ -32,8 +32,8 @@
+ This file imports nothing, opens no file and starts no process (T-12's independence test checks all three); check.py
+ calls timing_gate() as D2.1's step 4 (plan step 9)."""
+ 
+-PASS, FAIL, INCONCLUSIVE = "PASS", "FAIL", "INCONCLUSIVE"   # checker8/rules.py's verdicts
+-TICK, WALL = 0, 11          # checker8/rules.py's TRACE fields: the tick, and wall_ns (docs/trace-format.md)
++PASS, FAIL, INCONCLUSIVE = "PASS", "FAIL", "INCONCLUSIVE"   # checker/rules.py's verdicts
++TICK, WALL = 0, 11          # checker/rules.py's TRACE fields: the tick, and wall_ns (docs/trace-format.md)
+ GATED = ("K1", "K2", "K3", "K4", "K7", "K8")                # D4.4 (a): never K5 or K6
+ MEASURE_CYCLE = "measure 2 from the CYCLE lines"
+ MEASURE_TRACE = "measure 2 from TRACE's wall_ns, the deadline rebuilt (an inference)"
+@@ -124,7 +124,7 @@
+ 
+ 
+ def withheld(result, reason, gate):
+-    """checker8/rules.py's INCONCLUSIVE result for the rule, with the gate's own record beside it."""
++    """checker/rules.py's INCONCLUSIVE result for the rule, with the gate's own record beside it."""
+     return {"rule": result["rule"], "applies": True, "verdict": INCONCLUSIVE, "reason": reason, "facts": {},
+             "chain": None, "margin": None, "margin_note": None, "gate": gate}
+ 

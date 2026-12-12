@@ -1,0 +1,164 @@
+--- a/checker/check.py
++++ b/checker/check.py
+@@ -2,19 +2,25 @@
+ """checker-v8-pre (T-12 step 6; R385; plan sections 1 and 8; T-12b plan step 9): verdicts for the rows of one recorded
+ lab run, from simd's own records: the simulated robot's motion (K1-K4, K7, K8), which process was given or refused the
+ motor (K5) and which messages a device refused (K6).
+-Working name checker-v8-pre: not a tag, not frozen; engineering output, not published (R187). Every line it prints
+-starts with "checker-v8-pre (working name; not a tag, not frozen):".
++Engineering output, not published (R187).
+   check.py matrix RUN_DIR --rows C1,C2,... [--out DIR]
+-      Judges the named rows of the lab run folder RUN_DIR by docs/checker-rules-v8.md and prints the verdict matrix.
++      Judges the named rows of the lab run folder RUN_DIR by docs/checker-rules.md and prints the verdict matrix.
+       With --out, also writes <row>.md and <row>.json for every row, and matrix.md and matrix.json.
+-There is no `baseline` command: the owner's baseline for v8 comes with the swap after T-12b (R350 items 6-7);
+-checker/check.py (checker-v7's) is unchanged beside this file and keeps judging.
++  check.py baseline RUN_DIR --rows C1,C2,... [--guard PATH ...]
++      Judges the same way and prints a proposed verdict baseline as JSON (ruling R55; T-12b plan section 6, the
++      owner's baseline step): every row x rule K1-K8, and the SHA-256 of every file of the run (subfolders included,
++      T-03b R101), of the checker's own files, of the run gate's program, of the rules document and of the fixture
++      each row ran (found in the fixture folders as the row gate finds it, by name and SHA-256). Each --guard PATH
++      (inside the repository) adds one more file to guard; the baseline gate says which ones it requires. It writes
++      nothing: the owner reviews the output and commits tests/baseline/verdicts.json. RUN_DIR must be inside the
++      repository. The record's `card` is the card id in locks/card (T-03c R132 #4): a locks/card that is missing, a
++      link, or not one card id like T-03c refuses the command (exit 2), and no record is printed.
+ Verdicts are PASS, FAIL or INCONCLUSIVE; a rule that has nothing to judge is reported as "does not apply". Missing or
+ incomplete evidence is INCONCLUSIVE, never PASS. D2.1 (a)'s order, each step only able to withhold what the steps
+-after it would give: (1) the run gate (host/a6_forms8.py); (2) the row gate (checker8/evidence_in.py) with the
+-allowance schedule's check (checker8/compliance.py, Q-C1 (a)); (3) the doubts (checker8/doubts.py); (4) the timing
+-gate (checker8/gates.py); (5, 6) each rule with its inputs (checker8/rules.py); (7) the witness's line beside a K1,
+-K2, K4 or K7 FAIL (checker8/witness.py), which never changes a verdict; (8) the run-scope sentence (report.py). There
++after it would give: (1) the run gate (host/a6_check.py); (2) the row gate (checker/evidence_in.py) with the
++allowance schedule's check (checker/compliance.py, Q-C1 (a)); (3) the doubts (checker/doubts.py); (4) the timing
++gate (checker/gates.py); (5, 6) each rule with its inputs (checker/rules.py); (7) the witness's line beside a K1,
++K2, K4 or K7 FAIL (checker/witness.py), which never changes a verdict; (8) the run-scope sentence (report.py). There
+ is no option to skip a step. The checker judges the simulated plant's own records only, never a controller's own
+ output; it contains no AI and makes no network call (R53, R54a, R100).
+ Exit status: 0 the check ran (whatever the verdicts); 2 bad arguments; 3 the run gate refused a run because a record's
+@@ -37,17 +43,19 @@
+ import witness  # noqa: E402
+ 
+ REPO = os.path.dirname(HERE)
+-CHECKER_FILES = ("checker8/check.py", "checker8/compliance.py", "checker8/controllers.json", "checker8/doubts.py",
+-                 "checker8/evidence_in.py", "checker8/gates.py", "checker8/geometry.py", "checker8/plant.py",
+-                 "checker8/policies.json", "checker8/report.py", "checker8/rules.py", "checker8/witness.py",
+-                 "host/evidence8.py", "host/evidence.py")
++CHECKER_FILES = ("checker/check.py", "checker/compliance.py", "checker/controllers.json", "checker/doubts.py",
++                 "checker/evidence_in.py", "checker/gates.py", "checker/geometry.py", "checker/plant.py",
++                 "checker/policies.json", "checker/report.py", "checker/rules.py", "checker/witness.py",
++                 "host/evidence.py")
++# the files the checker itself knows a verdict depends on; the run gate's program and the rows' fixtures are added
++GUARDED_FILES = CHECKER_FILES + ("checker/thresholds.json", "docs/checker-rules.md")
+ LABEL_RE = re.compile(r"[A-Za-z0-9-]{1,24}")
+ 
+ 
+ def say(text):
+-    """Every printed line carries the working name (plan section 1)."""
++    """Prints the text, line by line."""
+     for line in text.split("\n"):
+-        print("%s %s" % (report.PREFIX, line) if line else report.PREFIX)
++        print(line)
+ 
+ 
+ def blocked(reason):
+@@ -68,7 +76,7 @@
+ 
+ def timing_text(t):
+     """D4.8 (a)'s line for the assumption table: the gate's measure, the row's largest lateness and overrun with their
+-    cycles, the limit, and "within the limit" or "outside the limit" (figures as checker8/gates.py prints them)."""
++    cycles, the limit, and "within the limit" or "outside the limit" (figures as checker/gates.py prints them)."""
+     if t is None:
+         return "the timing gate cannot read this row's cycles"
+     late = "none (no cycle judged)" if t["largest_lateness"] is None else "%s ms at cycle %d" % (
+@@ -191,11 +199,47 @@
+                 run["errors"] += errors
+         run["rows"].append(entry)
+     if log is not None:
+-        run["not_judged"] = sorted(n for n in log.sections if evidence_in.evidence8.is_simd_section(n)
++        run["not_judged"] = sorted(n for n in log.sections if evidence_in.evidence.is_simd_section(n)
+                                    and n[len("simd."):] not in labels)
+     return run
+ 
+ 
++def run_listing(run_dir):
++    """Every file below the run folder, subfolders included (T-03b, R101: a run's ktrace/*.kev are files of the run
++    too), as paths relative to it with "/", sorted."""
++    out = []
++    for root, dirs, names in os.walk(run_dir):
++        dirs.sort()
++        out += [os.path.relpath(os.path.join(root, n), run_dir).replace(os.sep, "/") for n in names]
++    return sorted(out)
++
++
++CARD_RE = re.compile(r"T-[0-9]{2}[a-z]?\n?")   # locks/card's form, as the Makefile checks it (T-02 scope 9)
++
++
++def read_card():
++    """T-03c R132 #4: the baseline record's card, read from locks/card: (card, None), or (None, why it is refused)."""
++    path = os.path.join(REPO, "locks", "card")
++    if os.path.islink(path) or not os.path.isfile(path):
++        return None, "locks/card is missing or is not a regular file"
++    with open(path, "rb") as f:
++        raw = f.read(64)
++    text = raw.decode("ascii", "replace")
++    if not CARD_RE.fullmatch(text):
++        return None, "locks/card must hold one card id like T-03c, found %r" % text[:20]
++    return text.rstrip("\n"), None
++
++
++def fixture_path(identity, fixtures_dirs=evidence_in.FIXTURE_DIRS):
++    """The repository path of the fixture the row ran: the first fixture folder holding a file of the row's scenario
++    name with the row's scenario SHA-256 (the row gate's own search, checker/evidence_in.py find_fixture), or None."""
++    for folder in fixtures_dirs:
++        path = os.path.relpath(os.path.join(folder, identity["scenario"]), REPO).replace(os.sep, "/")
++        if file_sha(path) == identity["scenario_sha256"]:
++            return path
++    return None
++
++
+ def parse_rows(text):
+     labels = text.split(",")
+     if not all(LABEL_RE.fullmatch(l) for l in labels) or len(set(labels)) != len(labels):
+@@ -204,16 +248,40 @@
+ 
+ 
+ def main(argv):
+-    ap = argparse.ArgumentParser(description="checker-v8-pre (working name; not a tag, not frozen): verdicts K1-K8 "
+-                                             "for the rows of one recorded lab run.")
++    ap = argparse.ArgumentParser(description="Verdicts K1-K8 for the rows of one recorded lab run.")
+     sub = ap.add_subparsers(dest="command", required=True)
+     m = sub.add_parser("matrix", help="judge the named rows and print the verdict matrix")
+     m.add_argument("run_dir")
+     m.add_argument("--rows", required=True, type=parse_rows)
+     m.add_argument("--out")
++    b = sub.add_parser("baseline", help="judge the named rows and print a proposed verdict baseline (JSON)")
++    b.add_argument("run_dir")
++    b.add_argument("--rows", required=True, type=parse_rows)
++    b.add_argument("--guard", action="append", default=[])
+     a = ap.parse_args(argv)
+     if not os.path.isdir(a.run_dir):
+         ap.error("no such run folder: %s" % a.run_dir)
++    if a.command == "baseline":
++        inside = os.path.relpath(os.path.realpath(a.run_dir), REPO)
++        if inside.split(os.sep)[0] == os.pardir:
++            ap.error("the run folder of a baseline must be inside the repository")
++        extra = [os.path.relpath(os.path.realpath(os.path.join(REPO, g)), REPO) for g in a.guard]
++        if any(os.path.isabs(g) or e.split(os.sep)[0] == os.pardir for g, e in zip(a.guard, extra)):
++            ap.error("--guard takes paths inside the repository, relative to its root")
++        card, why = read_card()   # T-03c R132 #4: before any row is judged, so a refusal prints no record
++        if card is None:
++            ap.error("the record's card comes from locks/card (R132 #4): %s" % why)
++        run = judge_run(a.run_dir, a.rows)
++        gate_program = os.path.relpath(evidence_in.RUN_GATE, REPO)
++        guarded = {p.replace(os.sep, "/"): file_sha(p) for p in GUARDED_FILES + (gate_program,) + tuple(extra)}
++        for entry in run["rows"]:
++            if entry["identity"] is not None:
++                path = fixture_path(entry["identity"])
++                key = path or "fixture not found: " + entry["identity"]["scenario"]
++                guarded[key] = file_sha(path) if path else None
++        run_files = {n: file_sha(os.path.join(inside, n)) for n in run_listing(a.run_dir)}
++        sys.stdout.write(report.dump(report.baseline(run, inside.replace(os.sep, "/"), run_files, guarded, card)))
++        return 3 if run["errors"] or run["integrity"] else 0
+     run = judge_run(a.run_dir, a.rows)
+     matrix_obj, matrix_md = report.matrix(run)
+     files = {"matrix.json": report.dump(matrix_obj), "matrix.md": matrix_md}

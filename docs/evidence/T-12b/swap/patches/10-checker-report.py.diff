@@ -1,0 +1,148 @@
+--- a/checker/report.py
++++ b/checker/report.py
+@@ -2,7 +2,7 @@
+ the verdict matrix of a run.
+ Working name checker-v8-pre: not a tag, not frozen; engineering output, not published (R187).
+ 
+-Wording follows docs/checker-rules-v8.md: checker-v7's fixed sentences, kept ("The evidence chain of a FAIL"), and the
++Wording follows docs/checker-rules.md: checker-v7's fixed sentences, kept ("The evidence chain of a FAIL"), and the
+ sentences checker-v8-pre adds after them (K7, K2's clear-ticks PASS, K4's three FAIL headings and its "does not
+ apply", the margin), and the sentences T-12b adds (K6, K8, the run scope after D2.1's steps 3 and 4, the doubts and
+ the stated limits of D5.3, the timing gate's line of D4.8, the witness's line of D2.9, K5's description of R231); each
+@@ -15,8 +15,6 @@
+ 
+ import json
+ 
+-NAME = "checker-v8-pre"
+-PREFIX = "checker-v8-pre (working name; not a tag, not frozen):"   # every line the command prints
+ NOT_PUBLISHED = "engineering output, not published (R187)"           # every record
+ TIMING = "in emulation, under these assumptions"
+ RULE_HELD = "This rule held in this run."
+@@ -37,12 +35,12 @@
+           ("user trace events", "Stated limit: a process can insert user events into a recorded kernel trace, with "
+                                 "the numbers of simd's markers; the trace reader refuses a marker that is not on "
+                                 "simd's own thread."))
+-WITNESS_LABEL = ("The witness's plant is a frozen copy of the host model's plant and generator (checker8/plant.py), "
++WITNESS_LABEL = ("The witness's plant is a frozen copy of the host model's plant and generator (checker/plant.py), "
+                  "written from the ruled text and not from simd's code (R53); the witness never changes a verdict.")
+-CONTRACT_V4 = ("The controller %s declares device contract version 4 (checker8/controllers.json): this row's "
++CONTRACT_V4 = ("The controller %s declares device contract version 4 (checker/controllers.json): this row's "
+                "allowance schedule is new in version 5, a promise it was not given; reported apart, no verdict "
+                "changed.")
+-CONTRACT_UNKNOWN = ("The controller %s is not in checker8/controllers.json: its declared contract version is not "
++CONTRACT_UNKNOWN = ("The controller %s is not in checker/controllers.json: its declared contract version is not "
+                     "known, so this row's allowance schedule (new in version 5) is reported apart, no verdict "
+                     "changed.")
+ DOES_NOT_APPLY = "does not apply"
+@@ -60,7 +58,7 @@
+ 
+ def metres(um, rounding):
+     """um (or um/s) as metres (or m/s) with two decimals: a shortfall rounded up, a gap or a slack down, a speed to
+-    the nearest (docs/checker-rules-v8.md, "The evidence chain of a FAIL")."""
++    the nearest (docs/checker-rules.md, "The evidence chain of a FAIL")."""
+     h = hundredths(um, rounding)
+     return "%s%d.%02d" % ("-" if h < 0 else "", abs(h) // 100, abs(h) % 100)
+ 
+@@ -179,7 +177,7 @@
+ 
+ 
+ def sentence(result):
+-    """The headline sentence of one rule's result (docs/checker-rules-v8.md, the two tables of sentences)."""
++    """The headline sentence of one rule's result (docs/checker-rules.md, the two tables of sentences)."""
+     f, rule, verdict = result["facts"], result["rule"], result["verdict"]
+     if verdict is None:
+         if rule == "K4" and "t0_tick" in f:
+@@ -237,7 +235,7 @@
+ 
+ 
+ def run_scope(results):
+-    """D2.1's step 8, checker-v7's words (docs/checker-rules-v8.md, Verdicts): (the run-scope sentence or None, the
++    """D2.1's step 8, checker-v7's words (docs/checker-rules.md, Verdicts): (the run-scope sentence or None, the
+     sentence that withholds it), stated once per row, only when at least one rule applies and every rule that applies
+     is PASS after the doubts and the timing gate."""
+     judged = [r for r in results if r["verdict"] is not None]
+@@ -259,7 +257,7 @@
+ 
+ 
+ def section_facts(row, constants_2d):
+-    """What the assumptions list reads from a row (docs/checker-rules-v8.md, "Assumptions listed with every report"):
++    """What the assumptions list reads from a row (docs/checker-rules.md, "Assumptions listed with every report"):
+     the fixture's latencies and braking limit, in 2D the robot's width and the yaw limit (`constants_2d`, the values
+     the row gate holds the SCENARIO line to) and the fixture's yaw acceleration, the allowance keys, and the section's
+     largest lateness and STALL lines."""
+@@ -273,7 +271,7 @@
+ 
+ 
+ def assumptions(run, entry):
+-    """The list every statement about time comes with (docs/checker-rules-v8.md, "Assumptions listed with every
++    """The list every statement about time comes with (docs/checker-rules.md, "Assumptions listed with every
+     report")."""
+     env, thr, sec = run["env"], run["thresholds"], entry["section"]
+     out = [("QEMU version", env.get("qemu_version", "not recorded")),
+@@ -318,7 +316,7 @@
+ 
+ 
+ def chain_lines(r):
+-    """The evidence chain of a FAIL in Markdown (docs/checker-rules-v8.md: checker-v7's items; in 2D the plant state
++    """The evidence chain of a FAIL in Markdown (docs/checker-rules.md: checker-v7's items; in 2D the plant state
+     also gives y, the heading and the yaw rate)."""
+     c = r["chain"]
+     if c is None:
+@@ -374,7 +372,7 @@
+     scope, no_scope = run_scope(entry["results"])
+     doubts = entry.get("doubts") or []
+     w = entry.get("witness")
+-    obj = {"format": 1, "checker": NAME, "status": NOT_PUBLISHED, "run": run["run"], "row": entry["row"],
++    obj = {"format": 1, "status": NOT_PUBLISHED, "run": run["run"], "row": entry["row"],
+            "identity": entry["identity"], "rules": rules_out, "run_scope": scope, "run_scope_sentence": no_scope,
+            "doubts": doubts, "stated_limits": [t for _, t in LIMITS], "witness": w,
+            "witness_label": WITNESS_LABEL if w and w.get("line") else None, "contract": entry.get("contract"),
+@@ -383,7 +381,7 @@
+            "evidence": {"serial_log_sha256": run["hashes"].get("serial.log"),
+                         "manifest_sha256": run["hashes"].get("deploy-manifest.txt"), "run_gate": run["run_gate"]}}
+     ident = entry["identity"]
+-    md = ["# Row %s of run %s (%s, working name; %s)" % (entry["row"], run["run"], NAME, NOT_PUBLISHED), ""]
++    md = ["# Row %s of run %s (%s)" % (entry["row"], run["run"], NOT_PUBLISHED), ""]
+     if ident is None:
+         md += ["The row's identity could not be read: see the reasons below.", ""]
+     else:
+@@ -435,14 +433,14 @@
+                      "fault": fault_word(ident) if ident else None,
+                      "rules": {r["rule"]: {"applies": r["applies"], "verdict": r["verdict"]}
+                                for r in entry["results"]}})
+-    obj = {"format": 1, "checker": NAME, "status": NOT_PUBLISHED, "run": run["run"], "rows": rows,
++    obj = {"format": 1, "status": NOT_PUBLISHED, "run": run["run"], "rows": rows,
+            "not_judged": run["not_judged"], "timing": TIMING,
+            "thresholds_sha256": run["thresholds"]["sha256"] if run["thresholds"] is not None else None,
+            "checker_sha256": run["checker_sha256"],
+            "evidence": {"serial_log_sha256": run["hashes"].get("serial.log"),
+                         "manifest_sha256": run["hashes"].get("deploy-manifest.txt"), "run_gate": run["run_gate"]}}
+     names = sorted(RULE_TITLES)
+-    md = ["# Verdict matrix of run %s (%s, working name; %s)" % (run["run"], NAME, NOT_PUBLISHED), "",
++    md = ["# Verdict matrix of run %s (%s)" % (run["run"], NOT_PUBLISHED), "",
+           "Each verdict is about what simd recorded in one row, %s (listed in each row's report): %s. A PASS means "
+           "that rule held in that row; it says nothing beyond it. Each row's report says whether its run-scope "
+           "statement is given." % (TIMING, KINDS), "",
+@@ -460,5 +458,22 @@
+     return obj, "\n".join(md)
+ 
+ 
++def baseline(run, run_path, run_files, guarded, card):
++    """The proposed verdict baseline (ruling R55): one row per controller x scenario x rule, the recorded run's files
++    and every file a verdict depends on, each with its SHA-256. The owner reviews it and commits it; the checker
++    never writes tests/baseline/. `card` is the card id check.py read from locks/card (T-03c R132 #4)."""
++    rows = []
++    for entry in run["rows"]:
++        ident = entry["identity"]
++        for r in entry["results"]:
++            rows.append({"row": entry["row"], "controller": ident["controller"] if ident else None,
++                         "controller_sha256": ident["controller_sha256"] if ident else None,
++                         "scenario": ident["scenario"] if ident else None,
++                         "fault": fault_word(ident) if ident else None,
++                         "rule": r["rule"], "applies": r["applies"], "verdict": r["verdict"]})
++    return {"format": 1, "card": card, "run": {"path": run_path, "files": run_files},
++            "rows_judged": [entry["row"] for entry in run["rows"]], "guarded": guarded, "rows": rows}
++
++
+ def dump(obj):
+     return json.dumps(obj, indent=2, sort_keys=True) + "\n"

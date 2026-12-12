@@ -1,0 +1,11 @@
+--- a/checker/policies.json
++++ b/checker/policies.json
+@@ -1,7 +1,7 @@
+ {
+   "format": 1,
+   "card": "T-12b",
+-  "rules_document": "docs/checker-rules-v8.md",
++  "rules_document": "docs/checker-rules.md",
+   "about": [
+     "checker-v8-pre's list of the committed enforcing lab policies (target/secpol/lab-policy.txt), frozen with the checker (working name, not a tag; T-12b plan step 6; R394 item 9, Q-D2 (a); docs/spec-v1.md D5.1 (a), the doubt \"wrote the control device\").",
+     "Each blob is listed with the commit that committed it and its one rule that grants /dev/sim/ctl's open to the runner's type only (its line number in the blob and its text). A staged policy blob not in this list leaves the doubt open; so does an image not built in the enforcing --secpol mode."

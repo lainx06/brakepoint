@@ -1,0 +1,51 @@
+# T-12b stop 15b: the host suite on a scratch clone after swap.sh, before any test patch (information: the pins the
+# test patches must move). Clone: git clone --shared of 3b13e50 at build/t12b/step15/dry1, swap.sh and merge_host.py
+# and the 13 patches byte for byte the ones staged in docs/evidence/T-12b/swap/ (cmp), swap commit 596f73a (in the clone
+# only). Command, in the clone: env -i PATH=/usr/bin:/bin HOME=<HOME> LANG=C.UTF-8 TMPDIR=<tmp> make host-test
+# (exit 2); its log (not committed) sha256 dc973acb45462b6b04e698906ee542dfb49e409bffa965aca34d136df3e76481, listed by
+#   python3 -I -B docs/evidence/T-12b/stop15b/clone_suite_list.py <log>   (clone_suite_list.py sha256 a8dce8f2dce8)
+# make host-test stops at its first failing part, so the tests after it did not run (1825 ran; the tree's suite
+# runs 2198). The listing matches 210 result lines; make's count is 109 failures and 103 errors (212).
+Ran 1825 tests in 760.934s
+FAILED (failures=109, errors=103)
+host-test: FAIL (109 failures, 103 errors)
+host-test exit=2
+MODULES 38 RESULT_LINES 210
+test_a6_matrix 1: test_the_checker_judges_a_matrix_run FAIL
+test_a6_sim 1: test_codex_forged_copy_fails FAIL
+test_checker_baseline_gate 8: test_a_file_in_a_run_subfolder_is_hashed_and_guarded FAIL, test_a_guarded_file_that_is_not_there FAIL, test_codex_gcc_wrapper_changes_a_guarded_file_while_the_gate_runs FAIL, test_codex_rows_removed_from_the_working_copys_baseline FAIL, test_previous_records_of_an_earlier_checker FAIL, test_the_proposed_baseline FAIL, test_the_real_gate_passes_on_it_and_fails_on_each_move_toward_pass FAIL
+test_checker_independence 5: test_baseline_opens_only_its_inputs FAIL, test_each_other_breach FAIL, test_matrix_opens_only_its_inputs FAIL, test_the_checker_holds FAIL
+test_checker_recorded_run 2: test_a_scenario_line_with_a_repeated_key FAIL, test_the_checker_gives_every_cell_inconclusive_on_it FAIL
+test_checker_recorded_t03b 1: test_the_enforcing_run FAIL
+test_checker_report 25: test_a_fail_report_leads_with_the_sentence_and_carries_its_chain FAIL, test_a_row_that_is_not_there_and_a_row_that_is_not_a_controller_run FAIL, test_an_error_inside_a_rule_is_inconclusive_and_a_failing_exit ERROR, test_command_line_writes_deterministic_reports FAIL, test_corrupt_section FAIL, test_exit_0_and_the_matrix_on_stdout FAIL, test_fixture_changed_since_the_run ERROR, test_lost_records FAIL, test_missing_fault_line FAIL, test_replay_mismatch FAIL, test_run_folder_unreadable_after_the_gate FAIL, test_run_not_complete FAIL, test_the_fixed_sentences ERROR, test_the_k5_column_and_the_open
+test_checker_rules 11: setUpClass ERROR, test_k1_to_k4_and_their_helpers_are_checker_v1s FAIL, test_the_thresholds_file_is_checker_v1s FAIL
+test_checker_thresholds 41: test_citation_malformed FAIL, test_citation_quote_not_in_the_document FAIL, test_cites_no_document FAIL, test_each_input_is_tied_to_its_document FAIL, test_each_threshold_is_tied_to_its_formula FAIL, test_format_changed FAIL, test_formula_malformed FAIL, test_formula_names_unknown_input FAIL, test_formula_not_a_whole_number FAIL, test_heading_missing FAIL, test_input_keys FAIL, test_input_value_changed FAIL, test_input_value_not_a_whole_number FAIL, test_input_without_unit FAIL, test_no_derivation FAIL, test_no_formula_text FAIL, test_no_ruling FAIL, test_number_not_in_quoted_text FAIL, test_q
+test_lab_ktrace 1: test_a_traced_lab_run_is_accepted_and_judged FAIL
+test_t03c_docs 1: test_the_checker_reads_client_lines_for_their_form_only FAIL
+test_t04b_matrix_source 1: test_the_checker_is_the_tags FAIL
+test_t04e_verify_reports 10: test_t1_codex_report_json_mutation FAIL, test_t2_codex_report_md_fail_to_pass FAIL, test_t3_one_changed_scope_sentence FAIL, test_t4_the_unmodified_run_list_passes FAIL, test_t5_an_opening_line FAIL, test_t6a_a_missing_rule FAIL, test_t6b_a_missing_row FAIL, test_t7_a_changed_record FAIL, test_t8_the_generator_column_decides FAIL, test_t9_a_generator_that_refuses FAIL
+test_t04g_verify 4: test_g12_control_the_unmodified_run_list FAIL, test_g2_r1_a_command_that_reads_its_input FAIL, test_g4_r3_codex_a_placed_clone FAIL, test_g5_r3_a_changed_tracked_file_in_the_clone FAIL
+test_t12_aisle 1: setUpModule ERROR
+test_t12_cross 1: setUpModule ERROR
+test_t12_geometry 1: setUpModule ERROR
+test_t12_independence 24: setUpClass ERROR, test_an_extra_file_in_the_checker ERROR, test_each_other_breach ERROR, test_importing_the_simulators_model ERROR, test_refused_row_results FAIL, test_refused_rows_match_checker_v7 FAIL, test_the_checker_holds ERROR, test_the_checker_runs_isolated_without_the_tests_on_its_path FAIL
+test_t12_readers 1: setUpModule ERROR
+test_t12_rule9 3: test_each_rule9_fault_is_found FAIL, test_every_new_form_section_of_the_committed_excerpts_replays_to_equality FAIL, test_host_made_new_form_sections_replay_to_equality FAIL
+test_t12_rules 1: setUpModule ERROR
+test_t12_rules_doc 5: test_a2_passes_on_the_document FAIL, test_a2_refuses_a_copy_whose_heading_lacks_its_spec_section ERROR, test_a_changed_word_in_a_kept_block_is_seen ERROR, test_each_kept_block_stands_word_for_word ERROR, test_the_pinned_sentences_stand_in_the_copy ERROR
+test_t12_thresholds 41: test_citation_malformed ERROR, test_citation_quote_not_in_the_document ERROR, test_cites_no_document ERROR, test_each_input_is_tied_to_its_document ERROR, test_each_threshold_is_tied_to_its_formula ERROR, test_format_changed ERROR, test_formula_malformed ERROR, test_formula_names_unknown_input ERROR, test_formula_not_a_whole_number ERROR, test_heading_missing ERROR, test_input_keys ERROR, test_input_value_changed ERROR, test_input_value_not_a_whole_number ERROR, test_input_without_unit ERROR, test_no_derivation ERROR, test_no_formula_text ERROR, test_no_ruling ERROR, test_number_not_in_quoted_
+test_t12b_claim 1: setUpModule ERROR
+test_t12b_doubts 1: setUpModule ERROR
+test_t12b_inputs 1: setUpModule ERROR
+test_t12b_k5 1: setUpModule ERROR
+test_t12b_k6 1: setUpModule ERROR
+test_t12b_k8 1: setUpModule ERROR
+test_t12b_pipeline 1: setUpModule ERROR
+test_t12b_reader 1: setUpModule ERROR
+test_t12b_rules_doc 2: test_a2_passes_on_the_document FAIL, test_a2_refuses_a_copy_whose_k8_section_cites_no_ruling ERROR
+test_t12b_summary 1: setUpModule ERROR
+test_t12b_tie 1: setUpModule ERROR
+test_t12b_timing 1: setUpModule ERROR
+test_t12b_witness 1: setUpModule ERROR
+test_verify_sh 5: test_a_committed_run_gives_same_and_exit_0 FAIL, test_the_full_mode_is_not_built FAIL, test_the_summary_words FAIL, test_the_unchanged_copy_gives_same FAIL, test_without_a_qnx_environment_no_flag_is_the_evidence_only_mode FAIL
+unittest 1: test_checker_gates ERROR

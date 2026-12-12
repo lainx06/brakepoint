@@ -1,0 +1,34 @@
+host_start=2026-12-12T21:06:18Z host_end=2026-12-12T21:25:25Z hero_end=2026-12-12T21:25:33Z
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+docs/evidence/T-12b/next-132.txt: OK
+docs/evidence/T-12b/stop-15b.md: OK
+docs/evidence/T-12b/stop15b/a5-sandbox.txt: OK
+docs/evidence/T-12b/stop15b/clone-suite.txt: OK
+docs/evidence/T-12b/stop15b/clone_suite_list.py: OK
+docs/evidence/T-12b/stop15b/compactions.txt: OK
+docs/evidence/T-12b/stop15b/fast-set.txt: OK
+docs/evidence/T-12b/stop15b/lists.txt: OK
+docs/evidence/T-12b/stop15b/planted-probe.txt: OK
+docs/evidence/T-12b/stop15b/planted_probe.sh: OK
+docs/evidence/T-12b/stop15b/swap-identity.txt: OK
+docs/evidence/T-12b/stop15b/swap_identity.sh: OK
+docs/evidence/T-12b/stop15b/words.txt: OK
+docs/evidence/T-12b/swap/swap.sh: OK
+docs/evidence/T-12b/swap/merge_host.py: OK
+docs/evidence/T-12b/swap/reasons.txt: OK
+docs/evidence/T-12b/swap/patches/10-checker-check.py.diff: OK
+docs/evidence/T-12b/swap/patches/10-checker-compliance.py.diff: OK
+docs/evidence/T-12b/swap/patches/10-checker-controllers.json.diff: OK
+docs/evidence/T-12b/swap/patches/10-checker-doubts.py.diff: OK
+docs/evidence/T-12b/swap/patches/10-checker-evidence_in.py.diff: OK
+docs/evidence/T-12b/swap/patches/10-checker-gates.py.diff: OK
+docs/evidence/T-12b/swap/patches/10-checker-geometry.py.diff: OK
+docs/evidence/T-12b/swap/patches/10-checker-plant.py.diff: OK
+docs/evidence/T-12b/swap/patches/10-checker-policies.json.diff: OK
+docs/evidence/T-12b/swap/patches/10-checker-report.py.diff: OK
+docs/evidence/T-12b/swap/patches/10-checker-rules.py.diff: OK
+docs/evidence/T-12b/swap/patches/10-checker-thresholds.json.diff: OK
+docs/evidence/T-12b/swap/patches/10-checker-witness.py.diff: OK
+check rc=0
+r305: kernel log lines 489, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0

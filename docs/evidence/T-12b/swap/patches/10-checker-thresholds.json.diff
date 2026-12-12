@@ -1,0 +1,26 @@
+--- a/checker/thresholds.json
++++ b/checker/thresholds.json
+@@ -1,7 +1,7 @@
+ {
+   "format": 1,
+   "card": "T-12",
+-  "rules_document": "docs/checker-rules-v8.md",
++  "rules_document": "docs/checker-rules.md",
+   "about": [
+     "checker-v8-pre's numbers (working name, not a tag, not frozen; T-12, R385 item 12): checker-v7's file checker/thresholds.json, its values unchanged, plus the three K4 entries of docs/spec-v1.md D2.6 and D2.7.",
+     "Each value is computed from the inputs below, and each input is a constant quoted from a document. a_max_ticks is measured from committed records, as D2.6 (a) rules, and the input quotes the ruling that fixed it (R385 item 6).",
+@@ -230,12 +230,12 @@
+       "formula_text": "max_lateness_ns",
+       "derivation": [
+         "D4.2 (a), ruled by R255: the frozen 5 ms of R33a (host/a6_check.py:185-186), applied to measure 2 (D4.1 (a)): a cycle whose lateness wall_ns - deadline_ns or overrun done_ns - deadline_ns is over it is late, and a late cycle inside a rule's timing span makes that rule INCONCLUSIVE (D4.3 (a)).",
+-        "Added by T-12b plan step 5; checker8/gates.py reads it. The rules document states it unchanged (R323)."
++        "Added by T-12b plan step 5; checker/gates.py reads it. The rules document states it unchanged (R323)."
+       ],
+       "also_cited": [
+         {"source": "docs/spec-v1.md", "section": "### D4.1 The clock and the measure",
+          "quote": "Measure 2 on the guest's `CLOCK_MONOTONIC`: for each cycle k from 1 to `ticks_total`"},
+-        {"source": "docs/checker-rules-v8.md",
++        {"source": "docs/checker-rules.md",
+          "section": "## The timing gate (D4.1, D4.2, D4.3, D4.4, D4.7, D4.8; Requirement 4.A)",
+          "quote": "the frozen 5,000,000 ns (R33a, `host/a6_check.py:185-186`), unchanged (R323), on the lateness and on the overrun"}
+       ],
