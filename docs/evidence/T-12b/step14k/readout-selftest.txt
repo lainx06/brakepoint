@@ -1,0 +1,20 @@
+# readout_l.py sha256 ec033587f8dbad0ddc352366c1c039b2b623e31056804f7e1a49822dfbadb603
+# env -i PATH=/usr/bin:/bin HOME=<home> LANG=C.UTF-8 python3 -I -B docs/evidence/T-12b/readout_l.py --selftest
+SELFTEST tests ok
+SELFTEST total ok
+SELFTEST total-twice ok
+SELFTEST crlf ok
+SELFTEST kv ok
+SELFTEST tie-whole ok
+SELFTEST tie-prefix ok
+SELFTEST tie-other-line ok
+SELFTEST tie-other-mode ok
+SELFTEST tie-wrong-sha ok
+SELFTEST tie-no-ok ok
+SELFTEST v8-as-expected ok
+SELFTEST v8-cell-changed ok
+SELFTEST v8-unexplained ok
+SELFTEST v8-explained-not-seen ok
+SELFTEST v8-not-read ok
+SELFTEST 16 of 16 as expected
+# exit 0

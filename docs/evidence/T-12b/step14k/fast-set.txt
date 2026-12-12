@@ -1,0 +1,7 @@
+# T-12b step 14k fast set (R405 item 4), from tests/host:
+#   env -i PATH=/usr/bin:/bin HOME=<HOME> LANG=C.UTF-8 TMPDIR=<tmp> python3 -B -W ignore::ResourceWarning -m unittest -f test_a5_check test_t04c_r147 test_t12_aisle test_t12_cross test_t12_geometry test_t12_independence test_t12_readers test_t12_rule9 test_t12_rules test_t12_rules_doc test_t12_thresholds test_t12b_a5 test_t12b_claim test_t12b_doubts test_t12b_inputs test_t12b_k5 test_t12b_k6 test_t12b_k8 test_t12b_mutants test_t12b_pipeline test_t12b_reader test_t12b_rules_doc test_t12b_summary test_t12b_tie test_t12b_timing test_t12b_trace_read test_t12b_witness 
+----------------------------------------------------------------------
+Ran 382 tests in 263.618s
+
+OK
+# exit 0

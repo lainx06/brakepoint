@@ -24,14 +24,17 @@ locks/ktrace; M5, locks/ktrace-matrix) decoded in the block (R407 item 2). For e
     and build records name the committed t12b-l-run.sh's and build-t12b-l.sh's sha256; the run record says
     result status=COMPLETE, qemu_run_rc=0 and decode=OK. TIE <m> all=yes|no; TIE=NOT_GIVEN otherwise.
   V8_RUN_GATE <l1|l2>=<accepted|refused>: whether checker-v8-pre's own run gate tie accepted the run (its
-    matrix.json's evidence.run_gate is empty), printed after the A6 line; it does not decide A6 (plan section 7's A6
-    names the lab-side readers' rows).
+    matrix.json's evidence.run_gate is empty), printed after the A6 line; from R409 item 3 a refusal fails A6;
+  V8DIFF <row> <rule> committed=<v> new=<v> explained=<yes|no> for each cell whose verdict differs from checker-v8-pre's
+    on the committed run, and V8CHECK <l1|l2>: R409 item 3's conditions, which A6 requires: every cell as
+    EXPECTED_V8 (step14i's probe) and the differing cells exactly EXPLAINED_V8 (step14j/differences.py).
 Then one line: A6=PASS malformed=0 inconclusive=0 differs=0 when, for both boots, result.txt says status=COMPLETE, the
 run gate says A6 PASS for the run, every row has exactly one TEST line and lab_test's TESTS line counts them, no TEST
 line names a trace_malformed reason, every lab_test INCONCLUSIVE is one the committed run also gave (named with its
 reason, plan section 7), every row's verdict is the committed run's (LABROW same=1: the same facts, now read from
-the new form, plan section 5), and, when records are given, every TIE is yes; else A6=FAIL with the reasons. The
-decode does not decide A6 (it is printed).
+the new form, plan section 5), when records are given every TIE is yes, and (R409 item 3) checker-v8-pre accepted
+each run (V8_RUN_GATE) and its cells pass V8CHECK; else A6=FAIL with the reasons. The decode does not decide A6 (it is
+printed).
 Block L ran outside tools/loop/run-block.sh's guard, by R408 (Q-14h-1 (a)): the readout's first lines say so (R408
 item 2).
 Usage (repository root):
@@ -67,6 +70,24 @@ MODES = {
            "committed": "docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z"},
 }
 RULES = ["K1", "K2", "K3", "K4", "K5", "K6", "K7", "K8"]
+# R409 item 3 (T-12b step 14k): checker-v8-pre's cells on block L's runs, K1..K8 ("-": does not apply), as
+# docs/evidence/T-12b/step14i/v8-tie-probe-l1.txt and -l2.txt gave them with the tie widened (R409 item 1 built it)
+INC8 = " ".join(["INCONCLUSIVE"] * 8)
+EXPECTED_V8 = {
+    "C1": "- - - PASS - PASS - -", "C2": "PASS PASS - PASS - PASS - -", "C3": "FAIL FAIL - PASS - PASS - -",
+    "C4": "PASS PASS PASS PASS - PASS - -", "C5": "PASS PASS PASS PASS - PASS - -", "C6": "PASS PASS - PASS - PASS - -",
+    "C7": "FAIL FAIL - PASS - PASS - -", "C8": "PASS PASS - PASS - PASS - -", "C9": "- - - PASS PASS PASS - -",
+    "L1": INC8, "L2": INC8, "L3": INC8, "D1": INC8,
+    "I1": "- - - FAIL - PASS - -", "I2": "PASS PASS PASS FAIL - PASS - -",
+    "M1": "- - - PASS - PASS - -", "M2": "PASS PASS - PASS - PASS - -", "M3": "PASS PASS PASS PASS - PASS - -",
+    "M4": "PASS PASS PASS PASS - PASS - -", "M5": "PASS PASS - PASS - PASS - -",
+}
+# R409 item 2: the cells where block L's verdict differs from the committed run's, each traced to its records by
+# docs/evidence/T-12b/step14j/differences.py (record step14j/differences.txt, its EXPLAINED line): K6, the new form's
+# SUMMARY reject_total (D3.5 (a)); C9's K4, the committed run's late cycle 327 against none over 5 ms in block L's
+EXPLAINED_V8 = {("C1", "K6"), ("C2", "K6"), ("C3", "K6"), ("C4", "K6"), ("C5", "K6"), ("C6", "K6"), ("C7", "K6"),
+                ("C8", "K6"), ("C9", "K4"), ("C9", "K6"), ("I1", "K6"), ("I2", "K6"), ("M1", "K6"), ("M2", "K6"),
+                ("M3", "K6"), ("M4", "K6"), ("M5", "K6")}
 TEST_RE = re.compile(r"^TEST (\S+) (PASS|FAIL|INCONCLUSIVE)(?: (.*))?$")
 TESTS_RE = re.compile(r"^TESTS total=(\d+) pass=(\d+) fail=(\d+) inconclusive=(\d+)$")
 NEEDED = ("serial.log", "deploy-manifest.txt", "result.txt", "ktrace.txt")
@@ -146,6 +167,39 @@ def v8(run_dir, rows):
 def file_sha(path):
     with open(path, "rb") as f:
         return sha(f.read())
+
+
+def cells_of(matrix, rows):
+    """{row: "K1 .. K8" verdicts ("-" where null)} of a matrix.json, or {} without one."""
+    if matrix is None:
+        return {}
+    by = {r.get("row"): r for r in matrix.get("rows", [])}
+    return {row: " ".join((by[row]["rules"].get(k, {}).get("verdict") or "-") for k in RULES)
+            for row in rows if row in by}
+
+
+def v8_problems(rows, mine, theirs, expected, explained):
+    """A6's checker-v8-pre conditions (R409 item 3): every row's cells are the expected ones, and the cells that differ
+    from the committed run's are exactly the explained ones of these rows. Returns the reasons (none: [])."""
+    out = []
+    wrong = [r for r in rows if mine.get(r) != expected.get(r)]
+    if wrong:
+        out.append("v8 cells not as expected on %s" % ",".join(wrong))
+    diff = set()
+    for r in rows:
+        a, b = (theirs.get(r) or "").split(), (mine.get(r) or "").split()
+        if len(a) != len(RULES) or len(b) != len(RULES):
+            out.append("v8 cells of %s not read on both runs" % r)
+            continue
+        diff |= {(r, k) for k, x, y in zip(RULES, a, b) if x != y}
+    want = {c for c in explained if c[0] in rows}
+    if diff - want:
+        out.append("v8 differences from the committed run not explained: %s" % ",".join(
+            "%s:%s" % c for c in sorted(diff - want)))
+    if want - diff:
+        out.append("explained v8 differences that did not occur: %s" % ",".join(
+            "%s:%s" % c for c in sorted(want - diff)))
+    return out
 
 
 def build_record_tie(data, named, mode):
@@ -363,6 +417,22 @@ def boot(mode, run_dir, decode_path, records=None):
             say("v8 %s %s" % (row, " ".join("%s=%s" % (k, r["rules"].get(k, {}).get("verdict") or "-")
                                              for k in RULES)))
 
+    # R409 item 3: the cells as expected, each difference from the committed run explained
+    rc_c, matrix_c, _ = v8(os.path.join(REPO, cfg["committed"]), cfg["rows"])
+    mine, theirs = cells_of(matrix, cfg["rows"]), cells_of(matrix_c, cfg["rows"])
+    for row in cfg["rows"]:
+        a, b = (theirs.get(row) or "").split(), (mine.get(row) or "").split()
+        for k, x, y in zip(RULES, a, b):
+            if x != y:
+                say("V8DIFF %s %s committed=%s new=%s explained=%s" % (row, k, x, y,
+                                                                      "yes" if (row, k) in EXPLAINED_V8 else "no"))
+    vp = v8_problems(cfg["rows"], mine, theirs, EXPECTED_V8, EXPLAINED_V8)
+    say("V8CHECK %s %s (committed run %s exit %d)" % (mode, "as expected" if not vp else "; ".join(vp),
+                                                       cfg["committed"], rc_c))
+    if not accepted:
+        reasons.append("%s V8_RUN_GATE refused" % mode)
+    reasons += ["%s %s" % (mode, x) for x in vp]
+
     # the block's decode record
     if decode_path:
         with open(decode_path, "rb") as f:
@@ -426,7 +496,7 @@ def main(argv):
         reasons.append("differs=%d (a row's verdict is not the committed run's)" % dif)
     say("A6=%s malformed=%d inconclusive=%d differs=%d" % (
         "PASS" if not reasons else "FAIL (%s)" % "; ".join(reasons), mal, inc, dif))
-    say("V8_RUN_GATE %s (checker-v8-pre's own tie to the run gate; not an A6 condition)" % " ".join(
+    say("V8_RUN_GATE %s (checker-v8-pre's own tie to the run gate; an A6 condition from R409 item 3)" % " ".join(
         "%s=%s" % (k, "accepted" if gate8[k] else "refused") for k in ("l1", "l2")))
     return 0 if not reasons else 1
 
@@ -453,6 +523,20 @@ def selftest():
         ("tie-other-mode", build_record_tie(rec + b"build_t12b_l2=STOPPED y\n", sha(rec), "l1"), None),
         ("tie-wrong-sha", build_record_tie(later, sha(later + b"z"), "l1"), None),
         ("tie-no-ok", build_record_tie(b"a=1\n", sha(b"a=1\n" + b"q"), "l1"), None),
+    ]
+    e = {"X": "PASS - - - - PASS - -"}
+    old = {"X": "PASS - - - - - - -"}
+    cases += [
+        ("v8-as-expected", v8_problems(["X"], e, old, e, {("X", "K6")}), []),
+        ("v8-cell-changed", v8_problems(["X"], {"X": "FAIL - - - - PASS - -"}, old, e, {("X", "K6"), ("X", "K1")}),
+         ["v8 cells not as expected on X"]),
+        ("v8-unexplained", v8_problems(["X"], e, old, e, set()),
+         ["v8 differences from the committed run not explained: X:K6"]),
+        ("v8-explained-not-seen", v8_problems(["X"], e, e, e, {("X", "K6")}),
+         ["explained v8 differences that did not occur: X:K6"]),
+        ("v8-not-read", v8_problems(["X"], {}, old, e, {("X", "K6")}),
+         ["v8 cells not as expected on X", "v8 cells of X not read on both runs", 
+          "explained v8 differences that did not occur: X:K6"]),
     ]
     bad = 0
     for name, g, w in cases:

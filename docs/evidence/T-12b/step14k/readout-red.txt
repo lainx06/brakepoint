@@ -1,0 +1,16 @@
+# readout_red.sh sha256 7c0f70796cac8179d8c05ec8e35b240fcb4e67f6906d7c18860038d75a736e76; HEAD dbbc579da508d0891361db6f563d079522273ea8
+# readout_l.py (tree) sha256 ec033587f8dbad0ddc352366c1c039b2b623e31056804f7e1a49822dfbadb603
+# clone checker8/evidence_in.py sha256 f6f0baabe732cb2c9db0f85061a92e82467e255f3caa7016d6e42e15309ce31e (HEAD's: 470274cf054824a25f20699562f7182bd007554187f9fbd0bf43e1571262ec17); the plant:
+#   --- HEAD:checker8/evidence_in.py
+#   +++ <clone>/checker8/evidence_in.py
+#   @@ -662 +662 @@
+#   -    if not after or not RULE9_RE.match(after[0]):
+#   +    if not after or not after[0].startswith("  rule 9: replay driver "):
+   V8 l1 exit 0 run lab-20261212T170149Z run_gate_problems=1 (the run gate accepted run lab-20261212T170149Z without its rule 9 replay line)
+   V8CHECK l1 v8 cells not as expected on C1,C2,C3,C4,C5,C6,C7,C8,C9,I1,I2; v8 differences from the committed run not explained: C1:K1,C1:K2,C1:K3,C1:K4,C1:K5,C1:K7,C1:K8,C2:K1,C2:K2,C2:K3,C2:K4,C2:K5,C2:K7,C2:K8,C3:K1,C3:K2,C3:K3,C3:K4,C3:K5,C3:K7,C3:K8,C4:K1,C4:K2,C4:K3,C4:K4,C4:K5,C4:K7,C4:K8,C5:K1,
+   V8 l2 exit 0 run matrix-reference-20261212T171023Z run_gate_problems=1 (the run gate accepted run matrix-reference-20261212T171023Z without its rule 9 replay line)
+   V8CHECK l2 v8 cells not as expected on M1,M2,M3,M4,M5; v8 differences from the committed run not explained: M1:K1,M1:K2,M1:K3,M1:K4,M1:K5,M1:K7,M1:K8,M2:K1,M2:K2,M2:K3,M2:K4,M2:K5,M2:K7,M2:K8,M3:K1,M3:K2,M3:K3,M3:K4,M3:K5,M3:K7,M3:K8,M4:K1,M4:K2,M4:K3,M4:K4,M4:K5,M4:K7,M4:K8,M5:K1,M5:K2,M5:K3,M5:K4,
+   A6=FAIL (l1 V8_RUN_GATE refused; l1 v8 cells not as expected on C1,C2,C3,C4,C5,C6,C7,C8,C9,I1,I2; l1 v8 differences from the committed run not explained: C1:K1,C1:K2,C1:K3,C1:K4,C1:K5,C1:K7,C1:K8,C2:K1,C2:K2,C2:K3,C2:K4,C2:K5,C2:K7,C2:K8,C3:K1,C3:K2,C3:K3,C3:K4,C3:K5,C3:K7,C3:K8,C4:K1,C4:K2,C4:K3,C4
+   V8_RUN_GATE l1=refused l2=refused (checker-v8-pre's own tie to the run gate; an A6 condition from R409 item 3)
+RESULT exit=1 A6=FAIL V8_RUN_GATE l1=refused l2=refused wanted=exit 1, A6=FAIL, both refusals named as_wanted=yes
+READOUT_RED=PASS

@@ -1,0 +1,12 @@
+# step 14i's docs/evidence/T-12b/step14i/readout_reds.sh (unchanged, bd3326ba) run on the step-14k readout_l.py, as information (R409 item 3 widened A6; its two TIE reds still caught). Command (repository root):
+#   timeout 3000 bash --norc docs/evidence/T-12b/step14i/readout_reds.sh > build/t12b/step14k/readout-reds-again.txt 2>&1   (exit 0; copied here)
+# readout_reds.sh sha256 bd3326ba10f081fd72d1df2aafd9cf251af2bd3865274e1133ee4c4d84614bf6; readout_l.py sha256 ec033587f8dbad0ddc352366c1c039b2b623e31056804f7e1a49822dfbadb603
+RED run-id exit=1 caught=yes
+  TIE l1 run_id=no (run record lab-20261212T999999Z, folder lab-20261212T170149Z)
+  TIE l1 all=no (run_id)
+  A6=FAIL (l1 records do not tie to the run folder (run_id)) malformed=0 inconclusive=0 differs=0
+RED build-extra exit=1 caught=yes
+  TIE l1 build_record=no (the run record names fe3ef989b34b; no match)
+  TIE l1 all=no (build_record)
+  A6=FAIL (l1 records do not tie to the run folder (build_record)) malformed=0 inconclusive=0 differs=0
+READOUT_REDS=PASS (2 planted, 2 caught by their own TIE line)
