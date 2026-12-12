@@ -1,0 +1,36 @@
+git_env_removed=none
+FAIL  git status --porcelain is empty
+      A  docs/evidence/T-12b/block-l/l1/console/l1-build.txt
+      A  docs/evidence/T-12b/block-l/l1/console/l1-run.txt
+      A  docs/evidence/T-12b/block-l/l1/lab-20261212T170149Z/commands.txt
+      A  docs/evidence/T-12b/block-l/l1/lab-20261212T170149Z/deploy-manifest.sha256
+      A  docs/evidence/T-12b/block-l/l1/lab-20261212T170149Z/deploy-manifest.txt
+      A  docs/evidence/T-12b/block-l/l1/lab-20261212T170149Z/dumps.txt
+      A  docs/evidence/T-12b/block-l/l1/lab-20261212T170149Z/env.txt
+      A  docs/evidence/T-12b/block-l/l1/lab-20261212T170149Z/image-check.txt
+      A  docs/evidence/T-12b/block-l/l1/lab-20261212T170149Z/ktrace.txt
+      A  docs/evidence/T-12b/block-l/l1/lab-20261212T170149Z/ktrace/C6.kev
+      A  docs/evidence/T-12b/block-l/l1/lab-20261212T170149Z/ktrace/C7.kev
+      A  docs/evidence/T-12b/block-l/l1/lab-20261212T170149Z/qemu.stdout
+      A  docs/evidence/T-12b/block-l/l1/lab-20261212T170149Z/result.txt
+      A  docs/evidence/T-12b/block-l/l1/lab-20261212T170149Z/serial-log.txt
+      A  docs/evidence/T-12b/block-l/l1/lab-20261212T170149Z/serial-raw.sha256
+      A  docs/evidence/T-12b/block-l/l1/records/build-t12b-l1-logs/checkout.txt
+      A  docs/evidence/T-12b/block-l/l1/records/build-t12b-l1-logs/clone.txt
+      A  docs/evidence/T-12b/block-l/l1/records/build-t12b-l1-logs/make-target.txt
+      A  docs/evidence/T-12b/block-l/l1/records/build-t12b-l1.txt
+      A  docs/evidence/T-12b/block-l/l1/records/clone-deploy-manifest.txt
+FAIL  every tracked file's content equals HEAD's blob (not via git status)
+      tracked_blob docs/evidence/T-12b/readout_l.py DIFF
+      tracked_blob host/a5-exemptions.txt DIFF
+      tracked_blob_files=7667
+      tracked_blob_mismatches=2
+PASS  LICENSE is MIT with a 2026 copyright holder line
+      first line: MIT License; holder lines: 1
+PASS  build/ is ignored, no image file is tracked, and a trace file only in a run's ktrace folder
+PASS  no absolute paths, login name or git e-mail in tracked files
+PASS  no home folder or login name in tracked trace files (read as bytes)
+FAIL  no tracked file is identical to an SDP file
+      QNX_HOST not set: source qnxsdp-env.sh and re-run
+PASS  no license or key file names tracked (name check only)
+A5 FAIL

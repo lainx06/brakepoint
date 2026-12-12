@@ -13,6 +13,9 @@
 3 trace 1 docs/evidence/T-04f/a7/run/ktrace/C7.kev T-04f A7's owner run keeps its run folder as a7/run, not runs/<run> (R295, R296)
 3 trace 1 docs/evidence/T-04f/a7-run1/run/ktrace/C6.kev T-04f A7's first owner run keeps its run folder as a7-run1/run (R295)
 3 trace 1 docs/evidence/T-04f/a7-run1/run/ktrace/C7.kev T-04f A7's first owner run keeps its run folder as a7-run1/run (R295)
+3 trace 1 docs/evidence/T-12b/block-l/l1/lab-20261212T170149Z/ktrace/C6.kev T-12b block L's copy keeps the lab's run folder outside any runs/ folder, so the walkers of every card's runs/ do not take it (R407 item 4; docs/evidence/T-12b/stop-14i.md)
+3 trace 1 docs/evidence/T-12b/block-l/l1/lab-20261212T170149Z/ktrace/C7.kev T-12b block L's copy keeps the lab's run folder outside any runs/ folder, so the walkers of every card's runs/ do not take it (R407 item 4; docs/evidence/T-12b/stop-14i.md)
+3 trace 1 docs/evidence/T-12b/block-l/l2/matrix-reference-20261212T171023Z/ktrace/M5.kev T-12b block L's copy keeps the lab's run folder outside any runs/ folder, so the walkers of every card's runs/ do not take it (R407 item 4; docs/evidence/T-12b/stop-14i.md)
 4 abs_path 1 docs/evidence/P-01b/triage-p01b-r1.md the lead's triage quotes the home-folder search patterns it ran over the raw files
 4 abs_path 1 docs/evidence/S-02/q3b/compare-try.sh a made-up passwd line gives the target's ctl_user a home folder under the target's data folder
 4 abs_path 2 docs/evidence/T-07b/stop1b-fix/secpolcompile-try.txt a scratch copy of the target's scratch tree under build/t07b holds a folder named home

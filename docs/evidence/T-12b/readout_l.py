@@ -15,17 +15,35 @@ locks/ktrace; M5, locks/ktrace-matrix) decoded in the block (R407 item 2). For e
     does not apply, decided by the verdict being null), and the run gate's problems as the checker saw them;
   DECODE <l1|l2>: the block's decode record (the Makefile's ktrace-decode lines), when given: each row, usable,
     second_pass=identical, the rows against the manifest's ktrace_rows; DECODE=NOT_GIVEN otherwise.
+  TIE <l1|l2> <name>=<yes|no> (T-12b step 14i, NEXT 130; stricter than the plan): when --records-<m> is given, the
+    block's records tied to the run folder: the run record's run_id is the folder's name; its repo_head and
+    clone_head, the build record's commit and the manifest's git_commit are one commit; the build record's clone
+    manifest sha256 is the run folder's deploy-manifest.txt's; the run record names the build record's sha256 (the
+    whole file, or its lines up to its build_t12b_<m>=OK line when every line after that is a later start's
+    build_t12b_<m>=STOPPED line: printed as build_record=prefix), the QEMU record's and the decode record's; the run
+    and build records name the committed t12b-l-run.sh's and build-t12b-l.sh's sha256; the run record says
+    result status=COMPLETE, qemu_run_rc=0 and decode=OK. TIE <m> all=yes|no; TIE=NOT_GIVEN otherwise.
+  V8_RUN_GATE <l1|l2>=<accepted|refused>: whether checker-v8-pre's own run gate tie accepted the run (its
+    matrix.json's evidence.run_gate is empty), printed after the A6 line; it does not decide A6 (plan section 7's A6
+    names the lab-side readers' rows).
 Then one line: A6=PASS malformed=0 inconclusive=0 differs=0 when, for both boots, result.txt says status=COMPLETE, the
 run gate says A6 PASS for the run, every row has exactly one TEST line and lab_test's TESTS line counts them, no TEST
 line names a trace_malformed reason, every lab_test INCONCLUSIVE is one the committed run also gave (named with its
-reason, plan section 7), and every row's verdict is the committed run's (LABROW same=1: the same facts, now read from
-the new form, plan section 5); else A6=FAIL with the reasons. The decode does not decide A6 (it is printed).
+reason, plan section 7), every row's verdict is the committed run's (LABROW same=1: the same facts, now read from
+the new form, plan section 5), and, when records are given, every TIE is yes; else A6=FAIL with the reasons. The
+decode does not decide A6 (it is printed).
+Block L ran outside tools/loop/run-block.sh's guard, by R408 (Q-14h-1 (a)): the readout's first lines say so (R408
+item 2).
 Usage (repository root):
   python3 -I -B docs/evidence/T-12b/readout_l.py --l1 RUNS/lab-<UTC> --l2 RUNS/matrix-reference-<UTC>
-      [--decode-l1 FILE] [--decode-l2 FILE]
+      [--decode-l1 FILE] [--decode-l2 FILE] [--records-l1 DIR] [--records-l2 DIR]
   python3 -I -B docs/evidence/T-12b/readout_l.py --selftest
-Each run folder is read where it is (a run's own layout: serial.log, deploy-manifest.txt, result.txt, ktrace.txt);
-both tools run under env -i with PATH, HOME and LANG. Nothing here is published (R187). stdlib only; no network; writes
+Each run folder is read where it is (a run's own layout: serial.log, deploy-manifest.txt, result.txt, ktrace.txt),
+except a committed copy (docs/evidence/T-12b/copy_runs_l.py), whose serial.log is named serial-log.txt (tests list
+every docs/evidence/*serial.log): such a folder is first remade under build/t12b/readout-l/<l1|l2>/<run id>/ (that
+fixed folder emptied first) with serial-log.txt as serial.log, every file compared byte for byte with the copy, and a
+REMADE line says so; the run gate and checker-v8-pre then read the remade folder. Both tools run under env -i with
+PATH, HOME and LANG. Nothing here is published (R187). stdlib only; no network; writes
 only a temporary folder under build/t12b/ (checker-v8-pre's --out), removed at the end. Exit 0 on A6=PASS, 1 on A6=FAIL,
 2 on misuse or a missing input.
 """
@@ -125,10 +143,110 @@ def v8(run_dir, rows):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
-def boot(mode, run_dir, decode_path):
-    """Prints one boot's lines; returns (reasons, counts) for the A6 line."""
+def file_sha(path):
+    with open(path, "rb") as f:
+        return sha(f.read())
+
+
+def build_record_tie(data, named, mode):
+    """'whole' when the build record's sha256 is the one the run record names; 'prefix' when the named sha256 is that
+    of its lines up to and including its build_t12b_<m>=OK line and every line after them is a later start's
+    build_t12b_<m>=STOPPED line; else None."""
+    if sha(data) == named:
+        return "whole"
+    lines = data.split(b"\n")
+    ok = ("build_t12b_%s=OK" % mode).encode()
+    stopped = ("build_t12b_%s=STOPPED " % mode).encode()
+    if ok not in lines:
+        return None
+    i = lines.index(ok) + 1
+    rest = [l for l in lines[i:] if l != b""]
+    if sha(b"\n".join(lines[:i]) + b"\n") == named and all(l.startswith(stopped) for l in rest):
+        return "prefix"
+    return None
+
+
+def ties(mode, run_dir, records, man):
+    """[(name, yes|no, detail)] tying the block's records (the folder --records-<m> names) to the run folder."""
+    rid = os.path.basename(os.path.normpath(run_dir))
+    out = []
+    paths = {k: os.path.join(records, n % mode) for k, n in (("run", "run-%s.txt"), ("build", "build-t12b-%s.txt"),
+                                                             ("qemu", "qemu-run-%s.txt"), ("decode", "decode-%s.txt"))}
+    data = {}
+    for k, path in paths.items():
+        if not os.path.isfile(path):
+            return [("records", "no", "%s is missing" % shown(path))]
+        with open(path, "rb") as f:
+            data[k] = f.read()
+        say("# input %s %s sha256 %s bytes %d" % (mode, shown(path), sha(data[k]), len(data[k])))
+    rr = kv(lines_of(data["run"]))
+    br = kv(lines_of(data["build"]))
+    man_sha = file_sha(os.path.join(run_dir, "deploy-manifest.txt"))
+    bm = re.search(r"(?m)^file clone_manifest clone/build/deploy-manifest\.txt sha256=([0-9a-f]{64}) ",
+                   data["build"].decode("latin-1"))
+    head = man.get("git_commit")
+    out.append(("run_id", rr.get("run_id") == rid, "run record %s, folder %s" % (rr.get("run_id"), rid)))
+    out.append(("commit", bool(head) and rr.get("repo_head") == head and br.get("commit") == head and
+                rr.get("clone") is not None and ("clone_head=" + head) in data["run"].decode("latin-1"),
+                "manifest git_commit %s, run record repo_head %s, build record commit %s" % (
+                    head, rr.get("repo_head"), br.get("commit"))))
+    out.append(("manifest", bm is not None and bm.group(1) == man_sha,
+                "build record clone_manifest %s, run folder's deploy-manifest.txt %s" % (
+                    bm.group(1)[:12] if bm else None, man_sha[:12])))
+    how = build_record_tie(data["build"], rr.get("build_record_sha256"), mode)
+    out.append(("build_record", how is not None, "the run record names %s; %s" % (
+        (rr.get("build_record_sha256") or "none")[:12], "build_record=%s" % how if how else "no match")))
+    for k, key in (("qemu", "qemu_run_output"), ("decode", "decode_output")):
+        named = (rr.get(key) or "").rsplit(" sha256=", 1)[-1]
+        out.append((k + "_record", named == sha(data[k]), "the run record names %s, the file is %s" % (
+            named[:12], sha(data[k])[:12])))
+    for k, key, script in (("run_script", "t12b_l_run_sh_sha256", "t12b-l-run.sh"),
+                           ("build_script", "script_sha256", "build-t12b-l.sh")):
+        want = file_sha(os.path.join(REPO, "docs", "evidence", "T-12b", script))
+        got = (rr if k == "run_script" else br).get(key)
+        out.append((k, got == want, "named %s, the committed %s is %s" % ((got or "none")[:12], script, want[:12])))
+    out.append(("result", rr.get("result status") == "COMPLETE" and rr.get("qemu_run_rc") == "0" and
+                rr.get("decode") == "OK", "result status=%s qemu_run_rc=%s decode=%s" % (
+                    rr.get("result status"), rr.get("qemu_run_rc"), rr.get("decode"))))
+    return [(n, "yes" if ok is True else ("no" if ok in (False, None) else ok), d) for n, ok, d in out]
+
+
+def remake(mode, run_dir):
+    """The folder to read: run_dir itself, or for a committed copy (serial-log.txt, no serial.log) the remade folder."""
+    if os.path.isfile(os.path.join(run_dir, "serial.log")) or not os.path.isfile(os.path.join(run_dir,
+                                                                                            "serial-log.txt")):
+        return run_dir
+    rid = os.path.basename(os.path.normpath(run_dir))
+    root = os.path.join(REPO, "build", "t12b", "readout-l", mode)
+    if os.path.isdir(root):
+        shutil.rmtree(root)
+    dest = os.path.join(root, rid)
+    shutil.copytree(run_dir, dest)
+    os.rename(os.path.join(dest, "serial-log.txt"), os.path.join(dest, "serial.log"))
+    n = 0
+    for top, _, files in os.walk(run_dir):
+        for name in files:
+            a = os.path.join(top, name)
+            rel = os.path.relpath(a, run_dir)
+            b = os.path.join(dest, "serial.log" if rel == "serial-log.txt" else rel)
+            with open(a, "rb") as f, open(b, "rb") as g:
+                if f.read() != g.read():
+                    raise SystemExit("readout_l: the remade %s differs from the copy %s" % (shown(b), shown(a)))
+            n += 1
+    if sorted(os.path.relpath(os.path.join(t, x), dest) for t, _, fs in os.walk(dest) for x in fs) != sorted(
+            "serial.log" if os.path.relpath(os.path.join(t, x), run_dir) == "serial-log.txt" else
+            os.path.relpath(os.path.join(t, x), run_dir) for t, _, fs in os.walk(run_dir) for x in fs):
+        raise SystemExit("readout_l: the remade %s holds other files than the copy" % shown(dest))
+    say("REMADE %s %s -> %s: %d files, serial-log.txt as serial.log, each the copy's bytes" % (
+        mode, shown(run_dir), shown(dest), n))
+    return dest
+
+
+def boot(mode, run_dir, decode_path, records=None):
+    """Prints one boot's lines; returns (reasons, counts, v8 run gate accepted) for the A6 line."""
     cfg = MODES[mode]
     reasons = []
+    run_dir = remake(mode, run_dir)
     rid = os.path.basename(os.path.normpath(run_dir))
     if not re.match(cfg["re"], rid):
         raise SystemExit("readout_l: --%s %s is not a %s run folder (%s)" % (mode, rid, cfg["profile"], cfg["re"]))
@@ -157,6 +275,25 @@ def boot(mode, run_dir, decode_path):
         mode, man.get("profile"), man.get("ktrace_rows"), cfg["lock"], lock_rows, man.get("git_commit")))
     if man.get("profile") != cfg["profile"]:
         reasons.append("%s manifest profile=%s" % (mode, man.get("profile")))
+
+    # the block's records tied to the run folder (stricter than the plan)
+    if records:
+        tl = ties(mode, run_dir, records, man)
+        for n, v, d in tl:
+            say("TIE %s %s=%s (%s)" % (mode, n, v, d))
+        if any(n == "build_record" and d.endswith("build_record=prefix") for n, v, d in tl):
+            say("NOTE %s build record: the line after build_t12b_%s=OK is a later start's build_t12b_%s=STOPPED line, "
+                "from an accidental repeat of the build command after the run, which the build script refused (its "
+                "scratch folder existed) before anything was built; the record up to that line is the one the run "
+                "record names; the owner's build console build/t12b/%s-build.txt (copied to console/) is the "
+                "repeat's, the first build's console was overwritten (the lead's note with NEXT 130)" % (
+                    mode, mode, mode, mode))
+        bad = [n for n, v, _ in tl if v != "yes"]
+        say("TIE %s all=%s" % (mode, "no (%s)" % ",".join(bad) if bad else "yes"))
+        if bad:
+            reasons.append("%s records do not tie to the run folder (%s)" % (mode, ",".join(bad)))
+    else:
+        say("TIE=NOT_GIVEN %s" % mode)
 
     # the run gate (D2.1 step 1)
     ok, rc, text = run_gate(run_dir)
@@ -209,6 +346,7 @@ def boot(mode, run_dir, decode_path):
 
     # checker-v8-pre's verdicts
     rc8, matrix, out8 = v8(run_dir, cfg["rows"])
+    accepted = matrix is not None and not matrix.get("evidence", {}).get("run_gate", [])
     if matrix is None:
         say("V8 %s exit %d, no matrix.json: %s" % (mode, rc8, out8.strip().split("\n")[-1][:300]))
     else:
@@ -243,14 +381,14 @@ def boot(mode, run_dir, decode_path):
             kv(dl).get("run")))
     else:
         say("DECODE=NOT_GIVEN %s" % mode)
-    return reasons, (len(malformed), len(inconc), len(differs), differs)
+    return reasons, (len(malformed), len(inconc), len(differs), differs), accepted
 
 
 def main(argv):
     args = {}
     it = iter(argv)
     for a in it:
-        if a in ("--l1", "--l2", "--decode-l1", "--decode-l2"):
+        if a in ("--l1", "--l2", "--decode-l1", "--decode-l2", "--records-l1", "--records-l2"):
             v = next(it, None)
             if v is None or a in args:
                 print("readout_l: %s needs one value" % a)
@@ -260,18 +398,24 @@ def main(argv):
             print("readout_l: unknown argument %s" % a)
             return 2
     if "--l1" not in args or "--l2" not in args:
-        print("usage: readout_l.py --l1 RUN_DIR --l2 RUN_DIR [--decode-l1 FILE] [--decode-l2 FILE] | --selftest")
+        print("usage: readout_l.py --l1 RUN_DIR --l2 RUN_DIR [--decode-l1 FILE] [--decode-l2 FILE] [--records-l1 DIR] "
+              "[--records-l2 DIR] | --selftest")
         return 2
     say("# T-12b block L readout, checker-v8-pre (working name; not a tag, not frozen); engineering output, not "
         "published (R187)")
     say("# the lab's own trace rows (R402 item 1): C6 and C7 (locks/ktrace) in block L1, M5 (locks/ktrace-matrix) in "
         "block L2, each run a real lab- or matrix- run of host/qemu-run.sh (R407 item 1), its traces decoded in the "
         "block (R407 item 2)")
+    say("# block L ran outside tools/loop/run-block.sh's guard, by R408 (Q-14h-1 (a)): the owner's one command per "
+        "block in a separate Ubuntu terminal with the SDP loaded, the lab's own host/qemu-run.sh unchanged, wrapped by "
+        "t12b-l-run.sh and t12b-l-decode.sh after build-t12b-l.sh; no execguard trace and no run-block log exist for "
+        "it, and block-t12b-l1.sh and block-t12b-l2.sh were not run (R408 item 1)")
     with open(os.path.abspath(__file__), "rb") as f:
         say("# script sha256 %s" % sha(f.read()))
-    reasons, mal, inc, dif = [], 0, 0, 0
+    reasons, mal, inc, dif, gate8 = [], 0, 0, 0, {}
     for mode in ("l1", "l2"):
-        r, (m, i, d, _) = boot(mode, args["--" + mode], args.get("--decode-" + mode))
+        r, (m, i, d, _), gate8[mode] = boot(mode, args["--" + mode], args.get("--decode-" + mode),
+                                            args.get("--records-" + mode))
         reasons += r
         mal, inc, dif = mal + m, inc + i, dif + d
     if mal:
@@ -282,6 +426,8 @@ def main(argv):
         reasons.append("differs=%d (a row's verdict is not the committed run's)" % dif)
     say("A6=%s malformed=%d inconclusive=%d differs=%d" % (
         "PASS" if not reasons else "FAIL (%s)" % "; ".join(reasons), mal, inc, dif))
+    say("V8_RUN_GATE %s (checker-v8-pre's own tie to the run gate; not an A6 condition)" % " ".join(
+        "%s=%s" % (k, "accepted" if gate8[k] else "refused") for k in ("l1", "l2")))
     return 0 if not reasons else 1
 
 
@@ -297,6 +443,16 @@ def selftest():
         ("total-twice", tests(["TESTS total=0 pass=0 fail=0 inconclusive=0"] * 2)[1], "twice"),
         ("crlf", lines_of(b"a\r\nb\n"), ["a", "b", ""]),
         ("kv", kv(["status=COMPLETE", "x", "status=later", "a=b=c"]), {"status": "COMPLETE", "a": "b=c"}),
+    ]
+    rec = b"a=1\nbuild_t12b_l1=OK\n"
+    later = rec + b"build_t12b_l1=STOPPED ~/x exists already\n"
+    cases += [
+        ("tie-whole", build_record_tie(rec, sha(rec), "l1"), "whole"),
+        ("tie-prefix", build_record_tie(later, sha(rec), "l1"), "prefix"),
+        ("tie-other-line", build_record_tie(rec + b"x=2\n", sha(rec), "l1"), None),
+        ("tie-other-mode", build_record_tie(rec + b"build_t12b_l2=STOPPED y\n", sha(rec), "l1"), None),
+        ("tie-wrong-sha", build_record_tie(later, sha(later + b"z"), "l1"), None),
+        ("tie-no-ok", build_record_tie(b"a=1\n", sha(b"a=1\n" + b"q"), "l1"), None),
     ]
     bad = 0
     for name, g, w in cases:

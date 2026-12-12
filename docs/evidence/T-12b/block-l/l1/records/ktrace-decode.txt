@@ -1,0 +1,15 @@
+run=lab-20261212T170149Z
+traceprinter=~/qnx800/host/linux/x86_64/usr/bin/traceprinter
+traceprinter_sha256=dfbda5858d4438ef1b7bc9b9eb9edcf99ba5ce46be3a249b4887dfae74d34a0c
+row=C6 usable=yes
+kev=docs/evidence/T-12b/runs/lab-20261212T170149Z/ktrace/C6.kev kev_bytes=6208215 kev_sha256=31bfdf97352ffb2881e93cbdcf3840e3f5f890952926036f8cfc1a70500ad646
+text=build/ktrace/lab-20261212T170149Z/C6.txt text_bytes=20848468 text_sha256=4731f3b4954d2997202c6ee3140633f3adceaca7083207f077702f1c48c716db second_pass=identical
+command=timeout 300 ~/qnx800/host/linux/x86_64/usr/bin/traceprinter -f docs/evidence/T-12b/runs/lab-20261212T170149Z/ktrace/C6.kev -o build/ktrace/lab-20261212T170149Z/C6.txt
+text_head=TRACEPRINTER version 1.02|TRACEPARSER LIBRARY version 1.02|
+console_bytes=0
+row=C7 usable=yes
+kev=docs/evidence/T-12b/runs/lab-20261212T170149Z/ktrace/C7.kev kev_bytes=6044279 kev_sha256=1566a7be7a6736f1c18b1bda4a8962ccbdedccdbf93d5abeeb3402d0de866f21
+text=build/ktrace/lab-20261212T170149Z/C7.txt text_bytes=20346984 text_sha256=9caed0a1f6dd88cc88570f3a56f7751660236bbe783b4c01a01f0415da2f1570 second_pass=identical
+command=timeout 300 ~/qnx800/host/linux/x86_64/usr/bin/traceprinter -f docs/evidence/T-12b/runs/lab-20261212T170149Z/ktrace/C7.kev -o build/ktrace/lab-20261212T170149Z/C7.txt
+text_head=TRACEPRINTER version 1.02|TRACEPARSER LIBRARY version 1.02|
+console_bytes=0

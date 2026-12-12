@@ -1,0 +1,5 @@
+t12b-l-run: l1: free disk under ~/t12b-scratch/block-l1: 672 GiB; memory available: 18 GiB
+t12b-l-run: l1: running host/qemu-run.sh --mode headless --accel tcg --runs-dir docs/evidence/T-12b/runs --suite lab --timeout 1200 in the clone (QEMU under its own timeout, 1200 s)
+t12b-l-run: l1: qemu-run.sh exit 0; run lab-20261212T170149Z; status=COMPLETE reason=end marker seen; guest shut QEMU down; all dumps match the manifest 
+t12b-l-run: l1: decode exit 0; decoded rows: C6 C7 (lock: C6 C7)
+t12b-l-run: l1: the run folder stays in the clone; the copies and the readout come after the block, in the builder's sandbox

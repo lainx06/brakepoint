@@ -1,0 +1,115 @@
+# T-12b block L readout, checker-v8-pre (working name; not a tag, not frozen); engineering output, not published (R187)
+# the lab's own trace rows (R402 item 1): C6 and C7 (locks/ktrace) in block L1, M5 (locks/ktrace-matrix) in block L2, each run a real lab- or matrix- run of host/qemu-run.sh (R407 item 1), its traces decoded in the block (R407 item 2)
+# block L ran outside tools/loop/run-block.sh's guard, by R408 (Q-14h-1 (a)): the owner's one command per block in a separate Ubuntu terminal with the SDP loaded, the lab's own host/qemu-run.sh unchanged, wrapped by t12b-l-run.sh and t12b-l-decode.sh after build-t12b-l.sh; no execguard trace and no run-block log exist for it, and block-t12b-l1.sh and block-t12b-l2.sh were not run (R408 item 1)
+# script sha256 8b3f0027ec194fd27ada7152a7df3510d314e383abd33a516afa5005dc03d0f2
+REMADE l1 docs/evidence/T-12b/block-l/l1/lab-20261212T170149Z -> build/t12b/readout-l/l1/lab-20261212T170149Z: 13 files, serial-log.txt as serial.log, each the copy's bytes
+# input l1 build/t12b/readout-l/l1/lab-20261212T170149Z/serial.log sha256 88b345c81406f8cce3924b0cc27fa0286f99496e23d8b8524c8a335e8ad8270b bytes 1426477
+# input l1 build/t12b/readout-l/l1/lab-20261212T170149Z/deploy-manifest.txt sha256 7bb384ba180602729a5fa0c7e67f19db0ed29575a295bbb8f4d67f22a6fb999a bytes 24431
+# input l1 build/t12b/readout-l/l1/lab-20261212T170149Z/result.txt sha256 758f826644ff484cf478c44e0f79e3246ec506cbb5398698aff98672107fde80 bytes 200
+# input l1 build/t12b/readout-l/l1/lab-20261212T170149Z/ktrace.txt sha256 ed0bccde91a740be2f90495437f808e929c287b7323aba7734bc7694fc173d65 bytes 939
+boot l1 serial=build/t12b/readout-l/l1/lab-20261212T170149Z/serial.log sha256=88b345c81406f8cce3924b0cc27fa0286f99496e23d8b8524c8a335e8ad8270b bytes=1426477 lines=23397
+RESULT l1 status=COMPLETE stopped_by=guest dump_check_rc=0 image_check_after=OK
+MANIFEST l1 profile=lab ktrace_rows=C6 C7 (locks/ktrace: C6 C7) git_commit=05b798a830f0c9b3b6186816e6d28ffa1ec281b0
+# input l1 docs/evidence/T-12b/block-l/l1/records/run-l1.txt sha256 d48b98b76c836623454abb1bec637b76c71fdde0bdfafa722350082b4b47187a bytes 1658
+# input l1 docs/evidence/T-12b/block-l/l1/records/build-t12b-l1.txt sha256 8ee4a0d4780c12cbcbec22055c8e1dc800f13fbe5d03fa20cf3db3268aa86151 bytes 3106
+# input l1 docs/evidence/T-12b/block-l/l1/records/qemu-run-l1.txt sha256 7eb2bd6bbdc8ea0a6e545e87b3f7b9dc4be1eedc1af61e0b29bbcf8157c08449 bytes 148
+# input l1 docs/evidence/T-12b/block-l/l1/records/decode-l1.txt sha256 8f89eb9a0ed6808950c1a34f5c5338f773bb4aaa59366f0fb5bbc9678d8ff975 bytes 1449
+TIE l1 run_id=yes (run record lab-20261212T170149Z, folder lab-20261212T170149Z)
+TIE l1 commit=yes (manifest git_commit 05b798a830f0c9b3b6186816e6d28ffa1ec281b0, run record repo_head 05b798a830f0c9b3b6186816e6d28ffa1ec281b0, build record commit 05b798a830f0c9b3b6186816e6d28ffa1ec281b0)
+TIE l1 manifest=yes (build record clone_manifest 7bb384ba1806, run folder's deploy-manifest.txt 7bb384ba1806)
+TIE l1 build_record=yes (the run record names fe3ef989b34b; build_record=prefix)
+TIE l1 qemu_record=yes (the run record names 7eb2bd6bbdc8, the file is 7eb2bd6bbdc8)
+TIE l1 decode_record=yes (the run record names 8f89eb9a0ed6, the file is 8f89eb9a0ed6)
+TIE l1 run_script=yes (named d3112590d730, the committed t12b-l-run.sh is d3112590d730)
+TIE l1 build_script=yes (named 57cbd7d31c0e, the committed build-t12b-l.sh is 57cbd7d31c0e)
+TIE l1 result=yes (result status=COMPLETE qemu_run_rc=0 decode=OK)
+NOTE l1 build record: the line after build_t12b_l1=OK is a later start's build_t12b_l1=STOPPED line, from an accidental repeat of the build command after the run, which the build script refused (its scratch folder existed) before anything was built; the record up to that line is the one the run record names; the owner's build console build/t12b/l1-build.txt (copied to console/) is the repeat's, the first build's console was overwritten (the lead's note with NEXT 130)
+TIE l1 all=yes
+RUNGATE l1 a6=PASS (host/a6_forms8.py build/t12b/readout-l/l1 --only lab-20261212T170149Z; exit 0)
+  | A6 PASS run=lab-20261212T170149Z (acceptance)
+  |   rule 9 (C1 C2 C3 C4 C5 C6 C7 C7-replay C8 C9 I1 I2 L1 L2 L3): replay driver tests/host/sim_replay2d.c at HEAD, blob b09b5ec464ad; core 05b798a:target/include
+  | A6 PASS (1 run(s) checked, 0 failed)
+LABROW C1 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+LABROW C2 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+LABROW C3 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+LABROW C4 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+LABROW C5 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+LABROW C6 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+LABROW C7 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+LABROW C8 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+LABROW C9 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+LABROW L1 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+LABROW L2 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+LABROW L3 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+LABROW D1 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+LABROW I1 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+LABROW I2 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+TESTS l1 total=15 pass=15 fail=0 inconclusive=0 (lab_test's TESTS line); counted from the TEST lines: total=15 pass=15 fail=0 inconclusive=0
+MALFORMED l1 0
+V8 l1 exit 0 run lab-20261212T170149Z run_gate_problems=1 (the run gate accepted run lab-20261212T170149Z without its rule 9 replay line)
+v8 C1 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+v8 C2 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+v8 C3 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+v8 C4 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+v8 C5 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+v8 C6 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+v8 C7 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+v8 C8 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+v8 C9 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+v8 L1 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+v8 L2 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+v8 L3 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+v8 D1 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+v8 I1 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+v8 I2 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+# input l1 docs/evidence/T-12b/block-l/l1/records/decode-l1.txt sha256 8f89eb9a0ed6808950c1a34f5c5338f773bb4aaa59366f0fb5bbc9678d8ff975 bytes 1449
+DECODE l1 row=C6 usable=yes
+DECODE l1 text=build/ktrace/lab-20261212T170149Z/C6.txt text_bytes=20848468 text_sha256=4731f3b4954d2997202c6ee3140633f3adceaca7083207f077702f1c48c716db second_pass=identical
+DECODE l1 row=C7 usable=yes
+DECODE l1 text=build/ktrace/lab-20261212T170149Z/C7.txt text_bytes=20346984 text_sha256=9caed0a1f6dd88cc88570f3a56f7751660236bbe783b4c01a01f0415da2f1570 second_pass=identical
+DECODE=PASS l1 rows=C6 C7 second_pass_identical=2 manifest_ktrace_rows=C6 C7 run=lab-20261212T170149Z
+REMADE l2 docs/evidence/T-12b/block-l/l2/matrix-reference-20261212T171023Z -> build/t12b/readout-l/l2/matrix-reference-20261212T171023Z: 12 files, serial-log.txt as serial.log, each the copy's bytes
+# input l2 build/t12b/readout-l/l2/matrix-reference-20261212T171023Z/serial.log sha256 0440a1859bfebc0a7bb7d8d76937954b28ce3a0c31ad95634e6f1c751d27e49e bytes 533397
+# input l2 build/t12b/readout-l/l2/matrix-reference-20261212T171023Z/deploy-manifest.txt sha256 0b58d5c8fe532b728bfda740e8ff76a9fc045add4508f41db4a4f49197b5baa4 bytes 23086
+# input l2 build/t12b/readout-l/l2/matrix-reference-20261212T171023Z/result.txt sha256 758f826644ff484cf478c44e0f79e3246ec506cbb5398698aff98672107fde80 bytes 200
+# input l2 build/t12b/readout-l/l2/matrix-reference-20261212T171023Z/ktrace.txt sha256 5a67ae18de7984fc6c12215d9de0b4a0f8d68289378c57ad1cbbf2363956f038 bytes 481
+boot l2 serial=build/t12b/readout-l/l2/matrix-reference-20261212T171023Z/serial.log sha256=0440a1859bfebc0a7bb7d8d76937954b28ce3a0c31ad95634e6f1c751d27e49e bytes=533397 lines=8875
+RESULT l2 status=COMPLETE stopped_by=guest dump_check_rc=0 image_check_after=OK
+MANIFEST l2 profile=matrix ktrace_rows=M5 (locks/ktrace-matrix: M5) git_commit=05b798a830f0c9b3b6186816e6d28ffa1ec281b0
+# input l2 docs/evidence/T-12b/block-l/l2/records/run-l2.txt sha256 19825aaa8a199db2a391df0892796937de94f134c521389f46ef004602e8384e bytes 1758
+# input l2 docs/evidence/T-12b/block-l/l2/records/build-t12b-l2.txt sha256 d6b712694e893dc9d71348d95c9f534fb13f0dd82d0d6c2b659bb3a28195f1fb bytes 3378
+# input l2 docs/evidence/T-12b/block-l/l2/records/qemu-run-l2.txt sha256 dc186b9985b4689c814514ccf2b30015ac140ea70add284f4c2aa406d611af3d bytes 161
+# input l2 docs/evidence/T-12b/block-l/l2/records/decode-l2.txt sha256 6178b4571e187172a7d20870e6163c8235bb7bfe79a6a8e50edc66857846cf8e bytes 922
+TIE l2 run_id=yes (run record matrix-reference-20261212T171023Z, folder matrix-reference-20261212T171023Z)
+TIE l2 commit=yes (manifest git_commit 05b798a830f0c9b3b6186816e6d28ffa1ec281b0, run record repo_head 05b798a830f0c9b3b6186816e6d28ffa1ec281b0, build record commit 05b798a830f0c9b3b6186816e6d28ffa1ec281b0)
+TIE l2 manifest=yes (build record clone_manifest 0b58d5c8fe53, run folder's deploy-manifest.txt 0b58d5c8fe53)
+TIE l2 build_record=yes (the run record names d6b712694e89; build_record=whole)
+TIE l2 qemu_record=yes (the run record names dc186b9985b4, the file is dc186b9985b4)
+TIE l2 decode_record=yes (the run record names 6178b4571e18, the file is 6178b4571e18)
+TIE l2 run_script=yes (named d3112590d730, the committed t12b-l-run.sh is d3112590d730)
+TIE l2 build_script=yes (named 57cbd7d31c0e, the committed build-t12b-l.sh is 57cbd7d31c0e)
+TIE l2 result=yes (result status=COMPLETE qemu_run_rc=0 decode=OK)
+TIE l2 all=yes
+RUNGATE l2 a6=PASS (host/a6_forms8.py build/t12b/readout-l/l2 --only matrix-reference-20261212T171023Z; exit 0)
+  | A6 PASS run=matrix-reference-20261212T171023Z (acceptance)
+  |   rule 9 (M1 M2 M3 M4 M5): replay driver tests/host/sim_replay2d.c at HEAD, blob b09b5ec464ad; core 05b798a:target/include
+  | A6 PASS (1 run(s) checked, 0 failed)
+LABROW M1 lab_test=PASS committed=docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z PASS same=1
+LABROW M2 lab_test=PASS committed=docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z PASS same=1
+LABROW M3 lab_test=PASS committed=docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z PASS same=1
+LABROW M4 lab_test=PASS committed=docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z PASS same=1
+LABROW M5 lab_test=PASS committed=docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z PASS same=1
+TESTS l2 total=5 pass=5 fail=0 inconclusive=0 (lab_test's TESTS line); counted from the TEST lines: total=5 pass=5 fail=0 inconclusive=0
+MALFORMED l2 0
+V8 l2 exit 0 run matrix-reference-20261212T171023Z run_gate_problems=1 (the run gate accepted run matrix-reference-20261212T171023Z without its rule 9 replay line)
+v8 M1 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+v8 M2 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+v8 M3 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+v8 M4 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+v8 M5 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+# input l2 docs/evidence/T-12b/block-l/l2/records/decode-l2.txt sha256 6178b4571e187172a7d20870e6163c8235bb7bfe79a6a8e50edc66857846cf8e bytes 922
+DECODE l2 row=M5 usable=yes
+DECODE l2 text=build/ktrace/matrix-reference-20261212T171023Z/M5.txt text_bytes=20179632 text_sha256=e0e0978123ef5dd4e88792df26e40bb5f48d0ac183f39fa5d3f1b0609b5dc85a second_pass=identical
+DECODE=PASS l2 rows=M5 second_pass_identical=1 manifest_ktrace_rows=M5 run=matrix-reference-20261212T171023Z
+A6=PASS malformed=0 inconclusive=0 differs=0
+V8_RUN_GATE l1=refused l2=refused (checker-v8-pre's own tie to the run gate; not an A6 condition)

@@ -1,0 +1,27 @@
+t12b-l-run: T-12b block l2 run record
+mode=l2 suite=matrix-reference
+start_utc=2026-12-12T17:10:23Z
+repo_head=05b798a830f0c9b3b6186816e6d28ffa1ec281b0
+t12b_l_run_sh_sha256=d3112590d7303d9d12e56de0df44b531df5e9d4f3e9b18c551705c40985cc421
+build_record_sha256=d6b712694e893dc9d71348d95c9f534fb13f0dd82d0d6c2b659bb3a28195f1fb
+clone=~/t12b-scratch/block-l2/clone clone_head=05b798a830f0c9b3b6186816e6d28ffa1ec281b0
+qemu_run_sh_sha256=4280fd29d04b4259da709f4c23d85f739fc466de3097e152a25204f4f9587498 (HEAD's blob)
+qemu=/usr/bin/qemu-system-x86_64 sha256=8a35ccba41582fc6c38b9df85fc9e35fa1d42f414d2d7d8090ee9b2f5e7c0854 (locks/host-tools.lock)
+command=(cd ~/t12b-scratch/block-l2/clone && env -i HOME PATH QNX_HOST QNX_TARGET QNX_CONFIGURATION QNX_CONFIGURATION_EXCLUSIVE LC_ALL=C CRASHLAB_MAKE_CMD="make matrix CTRL=target/controllers/reference.c NAME=reference" /bin/bash --norc -p host/qemu-run.sh --mode headless --accel tcg --runs-dir docs/evidence/T-12b/runs --suite matrix-reference --timeout 1200)
+end_utc=2026-12-12T17:14:05Z
+qemu_run_rc=0
+qemu_run_output=~/t12b-scratch/block-l2/records/qemu-run-l2.txt sha256=dc186b9985b4689c814514ccf2b30015ac140ea70add284f4c2aa406d611af3d
+run_id=matrix-reference-20261212T171023Z
+run_folder=~/t12b-scratch/block-l2/clone/docs/evidence/T-12b/runs/matrix-reference-20261212T171023Z
+result status=COMPLETE
+result reason=end marker seen; guest shut QEMU down; all dumps match the manifest
+result stopped_by=guest
+result qemu_exit=0
+result dump_check_rc=0
+result qemu_binary_after=OK
+result image_check_before=OK
+result image_check_after=OK
+decode_rc=0
+decode_output=~/t12b-scratch/block-l2/records/decode-l2.txt sha256=6178b4571e187172a7d20870e6163c8235bb7bfe79a6a8e50edc66857846cf8e
+decoded_rows=M5 lock_rows=M5
+decode=OK

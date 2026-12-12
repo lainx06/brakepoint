@@ -1,0 +1,10 @@
+# readout_reds.sh sha256 bd3326ba10f081fd72d1df2aafd9cf251af2bd3865274e1133ee4c4d84614bf6; readout_l.py sha256 8b3f0027ec194fd27ada7152a7df3510d314e383abd33a516afa5005dc03d0f2
+RED run-id exit=1 caught=yes
+  TIE l1 run_id=no (run record lab-20261212T999999Z, folder lab-20261212T170149Z)
+  TIE l1 all=no (run_id)
+  A6=FAIL (l1 records do not tie to the run folder (run_id)) malformed=0 inconclusive=0 differs=0
+RED build-extra exit=1 caught=yes
+  TIE l1 build_record=no (the run record names fe3ef989b34b; no match)
+  TIE l1 all=no (build_record)
+  A6=FAIL (l1 records do not tie to the run folder (build_record)) malformed=0 inconclusive=0 differs=0
+READOUT_REDS=PASS (2 planted, 2 caught by their own TIE line)
