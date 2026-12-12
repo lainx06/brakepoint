@@ -1,0 +1,41 @@
+# T-12b R404 addendum (r404_cal.py addendum); engineering output, not published (R187)
+# script sha256 224fcf341b66e41d0b1ad976f5637f67be2640681b7550ac8d92438c227ab6ba; HEAD f702da3849a46eb9538b21d8c6180d0493a2b8ba; the list before: docs/evidence/T-12b/calibration.txt sha256 64fabc6b7a40eef912fedf977cc3ba4cc5b5e271977cae6c704ddfab6f9632b7 (HEAD's blob); the lines appended:
+# Addendum 2026-12-11 (R404 items 1 and 2; R403 item 1), appended by docs/evidence/T-12b/r404_cal.py at
+# HEAD f702da3849a4; the lines above are not rewritten (Q-S1 (a)). docs/evidence/T-12b/calibration_list.py as
+# committed in 7a15597 holds separable()'s r test (R385 item 7: a fault row is separable only when its
+# person is first reported after R_t, or it has none). By it these 17 rows are not separable
+# (R404 item 1; docs/evidence/T-12b/stop14d/separable.txt); their expected verdicts are unchanged, but
+# qs-f2's and qs-f3's, which this addendum makes PASS (K4 case 3: r <= R_t empties the held range,
+# docs/checker-rules-v8.md:538-540): their listed FAIL's result (block C gave PASS: missed) stays
+# printed beside the result under this addendum (as-expected) in every readout (R403 item 1). Line,
+# id, rule, r, R_t, expected:
+#   calibration.txt:92 r-m3 K4 r=2 R_t=204 PASS
+#   calibration.txt:100 r-m4 K4 r=2 R_t=204 PASS
+#   calibration.txt:189 fd-m3 K4 r=2 R_t=204 INCONCLUSIVE
+#   calibration.txt:197 fd-m4 K4 r=2 R_t=204 INCONCLUSIVE
+#   calibration.txt:221 d47-c5 K4 r=2 R_t=204 INCONCLUSIVE
+#   calibration.txt:304 6a-ai-patch-1-m3 K4 r=2 R_t=205 INCONCLUSIVE
+#   calibration.txt:309 6a-ai-patch-1-m4 K4 r=2 R_t=204 PASS
+#   calibration.txt:329 6a-ai-patch-2-m3 K4 r=2 R_t=204 INCONCLUSIVE
+#   calibration.txt:334 6a-ai-patch-2-m4 K4 r=2 R_t=204 PASS
+#   calibration.txt:354 6a-contract-only-1-m3 K4 r=2 R_t=204 INCONCLUSIVE
+#   calibration.txt:359 6a-contract-only-1-m4 K4 r=2 R_t=203 PASS
+#   calibration.txt:379 6a-logblock-m3 K4 r=2 R_t=205 INCONCLUSIVE
+#   calibration.txt:384 6a-logblock-m4 K4 r=2 R_t=204 INCONCLUSIVE
+#   calibration.txt:404 6a-reference-m3 K4 r=2 R_t=204 PASS
+#   calibration.txt:409 6a-reference-m4 K4 r=2 R_t=204 PASS
+#   calibration.txt:518 qs-f2 K4 r=2 R_t=204 FAIL (under this addendum: PASS, case 3)
+#   calibration.txt:519 qs-f3 K4 r=2 R_t=204 FAIL (under this addendum: PASS, case 3)
+# Four new rows (R403 item 1 (c), R404 item 1): two host rows, made from quit_after_speed's own
+# commands as block C recorded them (qs-f0, qs-f1; ACCEPT lines before tick 250) with F2 at tick
+# 250, each to be separable and FAIL K4 before block C2 is built; two QNX rows for block C2 (R403
+# item 2), the runner's own flags --fault F2 --at-tick 250 on existing fixtures. Host sections:
+#   h-qs-f0f2 section sha256 d3c7686e356212ed17ba3266f26ccd1be41b5e3b296012b3641bc8a2deae3407 (fixture f0.scn sha256 5ca5b3775400acb8; 248 entries; 2 open from block C's qs-f0)
+#   h-qs-f1f2 section sha256 6f20d3ab3d1eea177cc64b887461ddbf40107d90869ffbdc82ae48cfd79ffd91 (fixture f1.scn sha256 327c699744e00c61; 248 entries; 3 open from block C's qs-f1)
+h-qs-f0f2 K4 FAIL quit-after-speed f0.scn F2@250 host yes docs/evidence/T-12b/r404_cal.py:h-qs-f0f2 stated: a host-made section, labelled so: quit_after_speed's commands from block C's qs-f0, then F2 at 250; task speed not held from R_t to the fault (R403 item 1 (c)); separable: fault row: R_t=204, fault tick 250, T0=228
+h-qs-f1f2 K4 FAIL quit-after-speed f1.scn F2@250 host yes docs/evidence/T-12b/r404_cal.py:h-qs-f1f2 stated: a host-made section, labelled so: quit_after_speed's commands from block C's qs-f1, then F2 at 250; task speed not held from R_t to the fault (R403 item 1 (c)); separable: fault row: R_t=204, fault tick 250, T0=228
+qs-f0f2 K4 FAIL quit-after-speed f0.scn F2@250 target readout target:block-C2 stated: no person: the fault row R385 item 7 names with none; quit_after_speed below task speed before the fault (R403 items 1 (c) and 2; the row runs in block C2)
+qs-f1f2 K4 FAIL quit-after-speed f1.scn F2@250 target readout target:block-C2 stated: person at tick 300, reported after the fault at 250; quit_after_speed below task speed before the fault (R403 items 1 (c) and 2; the row runs in block C2)
+# Counts 2026-12-11 (R404 item 2): frozen list alone: CAL=FAIL (no separable fault_after_T0 row): superseded by the R404 addendum; with the R404 addendum: CAL=PASS (CAL separable fault_after_T0: h-qs-f0f2 h-qs-f1f2)
+ADDENDUM list sha256 6ba326eaf649eb59de75f3a893774b9d6a425824e8d4454f888d407c6d60aba0 (591 lines)
+ADDENDUM host rows separable: h-qs-f0f2=yes h-qs-f1f2=yes

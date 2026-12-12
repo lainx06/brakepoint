@@ -1,0 +1,26 @@
+# T-12b R404 witness exception red/green (R403 item 4); engineering output, not published (R187)
+# script sha256 93a9fdd9d9b4dfdc5c17b4e29dc92f4ca0a8ff574b31c6a77eb94c1c57387765; HEAD f702da3849a46eb9538b21d8c6180d0493a2b8ba; python 3.12.3
+# input docs/evidence/T-12b/runs/t12bc-20261211T230743Z/serial-excerpt.txt sha256 5c4c9bfd383f7b72e797cc5e76a35f6f8f6f137061b3dd0f3bedac54aaa4178b bytes 1844467 (the index's blob)
+# input tests/host/test_t12b_witness.py sha256 5eac35562f580d0c265b2b921bea96bc4f901eacc237cac8bf5a9a7c3e7e8540 (the index's blob); HEAD's blob sha256 c41a42588bcabd772970b5ea3bba634678011ee0749dbbe3287986ade0e6c6cc
+# environment of each run: PATH=/usr/bin:/bin HOME=<HOME> TMPDIR=<OUT_DIR>/<clone>-tmp LANG=C.UTF-8
+RUN red test_file=HEAD's planted=none tests=test_every_committed_excerpt_section rc=1
+  test_every_committed_excerpt_section (test_t12b_witness.Reproduces.test_every_committed_excerpt_section) ... FAIL
+  tag: -   "controller=reference scenario=fixtures-t12b/f7'")] : T12B-W-excerpts: live sections the reader does not read
+  RED AS_EXPECTED
+RUN green test_file=staged planted=none tests=test_every_committed_excerpt_section,test_the_cut_section_is_refused_and_the_next_row_is_read rc=0
+  test_every_committed_excerpt_section (test_t12b_witness.Reproduces.test_every_committed_excerpt_section) ... ok
+  test_the_cut_section_is_refused_and_the_next_row_is_read (test_t12b_witness.Reproduces.test_the_cut_section_is_refused_and_the_next_row_is_read) ... ok
+  GREEN AS_EXPECTED
+RUN red2 test_file=staged planted=docs/evidence/S-02/e2/records-q/e2-crash/serial-excerpt.txt simd.M1 cut (208 lines removed, its END line included) tests=test_every_committed_excerpt_section,test_the_cut_section_is_refused_and_the_next_row_is_read rc=1
+  test_every_committed_excerpt_section (test_t12b_witness.Reproduces.test_every_committed_excerpt_section) ... FAIL
+  test_the_cut_section_is_refused_and_the_next_row_is_read (test_t12b_witness.Reproduces.test_the_cut_section_is_refused_and_the_next_row_is_read) ... ok
+  tag: self.assertEqual(bad, [], "T12B-W-excerpts: sections not reproduced: %r" % (bad,))
+  tag: AssertionError: T12B-W-excerpts: sections not reproduced: [('docs/evidence/S-02/e2/records-q/e2-crash/serial-excerpt.txt', 'simd.M1', ('the number of TRACE lines', 195))]
+  RED2 AS_EXPECTED
+RUN red3 test_file=staged planted=docs/evidence/T-12b/runs/t12bc-20261211T230743Z/serial-excerpt.txt simd.qs-f0 cut (608 lines removed, its END line included) tests=test_every_committed_excerpt_section,test_the_cut_section_is_refused_and_the_next_row_is_read rc=1
+  test_every_committed_excerpt_section (test_t12b_witness.Reproduces.test_every_committed_excerpt_section) ... FAIL
+  test_the_cut_section_is_refused_and_the_next_row_is_read (test_t12b_witness.Reproduces.test_the_cut_section_is_refused_and_the_next_row_is_read) ... ok
+  tag: self.assertEqual(unread, [], "T12B-W-excerpts: live sections the reader does not read: %r" % (unread,))
+  tag: AssertionError: T12B-W-excerpts: live sections the reader does not read: [('docs/evidence/T-12b/runs/t12bc-20261211T230743Z/serial-excerpt.txt', 'simd.qs-f0', "simd.qs-f0: line 606 is not a plant-trace line as documented: 'row=qs-f1 controller=quit_after_speed scenario=fixtures/f1.s'")]
+  RED3 AS_EXPECTED
+RG=PASS (red, green, red2, red3 as listed)

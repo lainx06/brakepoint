@@ -26,7 +26,17 @@ row's first ACCEPT tick (A_MAX_ROWS); F7PERSON:
 the f7-person row's cycles as simd recorded them (R396 item 4: reported as found); last `A5=PASS|FAIL (<reasons>)`:
 PASS when every target cell is as-expected or caught, no qs row PASSes K4 on a separable row, R255's three separable
 kinds exist (host and target together) and a_max is not larger than k4_a_max_ticks. Nothing here is published (R187).
-stdlib only; no network; writes nothing. Exit 0 on A5=PASS, 1 on A5=FAIL, 2 on misuse.
+Since R403 and R404 (NEXT 127 item 1): only the list's rows whose source is target:block-C are block C's (block C2's
+rows are target:block-C2); each CAL line also gives the result under the R404 addendum where the addendum changes the
+expected verdict (qs-f2, qs-f3: PASS by case 3), the listed result kept beside it, and the target counts are printed
+both ways; the list's two counts follow, labelled (R404 item 2, docs/evidence/T-12b/r404_cal.py's counts()); R255's
+host fault kind comes from the R404 host rows' record (docs/evidence/T-12b/r404/host-rows.txt), not from step 13's
+R255 line, whose fault rows R404 item 1 re-classified; a_max is printed raw and counted (R403 item 3: a row whose
+fixture declares log_delay_min = N > 0 counts its first ACCEPT tick minus N, N read from the fixture); and A5 is not
+judged here (R403 item 6: blocks C and C2 together, after C2's readout): the last line says so and states block C's
+part under R403 items 1 and 3.
+stdlib only; no network; writes only a temporary folder under build/ (the counts' re-derived list), removed at the
+end. Exit 0 when the readout ran to its end, 1 when a record of the block does not hold, 2 on misuse.
 Usage (repository root): python3 -I -B docs/evidence/T-12b/readout_c.py > docs/evidence/T-12b/readout/readout-c.txt
                          python3 -I -B docs/evidence/T-12b/readout_c.py --selftest
 """
@@ -36,6 +46,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
 E = "docs/evidence/T-12b"
@@ -50,6 +61,8 @@ RBLOG = E + "/runs/run-block/" + BLK + ".log"
 GUARD = E + "/runs/run-block/" + BLK + "-guard.txt"
 LIST = E + "/calibration.txt"
 HOSTREC = E + "/step13/readout.txt"
+HOSTREC2 = E + "/r404/host-rows.txt"
+BLOCK = "target:block-C"
 FIXDIRS = ("target/tests/fixtures", "target/tests/fixtures-t12b")
 MUTANTS = ("quit_after_speed", "standstill")
 MARK = "=== CRASHLAB "
@@ -126,7 +139,7 @@ def list_rows(text):
     for n, line in enumerate(text.split("\n"), 1):
         if line and not line.startswith("#"):
             f = tuple(line.split(" ", 9))
-            if len(f) == 10 and f[6] == "target":
+            if len(f) == 10 and f[6] == "target" and f[8] == BLOCK:
                 out.append((n, f))
     return out
 
@@ -155,15 +168,16 @@ def readout():
         "published (R187)")
     say("# script sha256 %s; HEAD %s; the copies are the index's blobs (staged)" % (
         sha(open(os.path.abspath(__file__), "rb").read()), git("rev-parse", "HEAD").decode().strip()))
-    data = {p: staged(p) for p in (EXC, RUNTXT, BUILD, MAN, CONSOLE, RBLOG, GUARD, LIST, HOSTREC)}
+    data = {p: staged(p) for p in (EXC, RUNTXT, BUILD, MAN, CONSOLE, RBLOG, GUARD, LIST, HOSTREC, HOSTREC2)}
     for p in sorted(data):
         say("# input %s sha256 %s bytes %d" % (p, sha(data[p]), len(data[p])))
     for name in ("checker8/check.py", "checker8/rules.py", "checker8/gates.py", "checker8/doubts.py",
                  "checker8/witness.py", "checker8/evidence_in.py", "checker8/compliance.py", "checker8/thresholds.json",
-                 "host/evidence8.py", "host/a6_forms8.py", E + "/step13_cal.py", E + "/calibration_list.py"):
+                 "host/evidence8.py", "host/a6_forms8.py", E + "/step13_cal.py", E + "/calibration_list.py",
+                 E + "/r404_cal.py"):
         b = open(os.path.join(REPO, name), "rb").read()
-        say("# input %s sha256 %s (HEAD's blob: %s)" % (name, sha(b), "same" if b == git(
-            "cat-file", "blob", "HEAD:" + name) else "DIFFERENT"))
+        say("# input %s sha256 %s (the index's blob: %s)" % (name, sha(b), "same" if b == git(
+            "cat-file", "blob", ":" + name) else "DIFFERENT"))
 
     # the records
     run = s13.kv(data[RUNTXT].decode("latin-1"))
@@ -241,7 +255,11 @@ def readout():
 
     # the cells
     counts = {"caught": 0, "missed": 0, "inconclusive": 0, "as-expected": 0, "differs": 0}
-    sep_ok, qs_pass = {}, []
+    counts_add = dict(counts)
+    sep_ok, qs_pass, missed_sep = {}, [], []
+    under = {(m.group(1), m.group(2)): m.group(3) for m in re.finditer(
+        r"(?m)^#   calibration\.txt:\d+ (\S+) (K\d) r=\d+ R_t=\d+ \S+ \(under this addendum: (PASS|FAIL), case \d\)$",
+        data[LIST].decode("utf-8"))}
     for n, (rid, rule, exp, ctl, scn, fault, where, sep, src, reason) in listed:
         res, ex = judged[rid]
         if rule in s13.RULES8:
@@ -264,17 +282,33 @@ def readout():
                 sep, sep_why = cl.Row(simd, runner, cl.fixture(fx.split("\n"))).separable()
         result = s13.classify(exp, got)
         counts[result] += 1
+        result_add = s13.classify(under[(rid, rule)], got) if (rid, rule) in under else result
+        counts_add[result_add] += 1
         if rule == "K4" and sep == "yes":
             kind = sep_why.split(" row", 1)[0]
-            if result == "caught":
+            if result_add == "caught":
                 sep_ok.setdefault(kind, []).append(rid)
+            if result_add == "missed":
+                missed_sep.append(rid)
             if ctl == "quit-after-speed" and got == "PASS":
                 qs_pass.append(rid)
-        say("CAL %s %s expected=%s got=%s separable=%s result=%s line=calibration.txt:%d | %s%s" % (
-            rid, rule, exp, got, sep, result, n, s13.short(why), (" | separable: " + sep_why) if sep_why else ""))
+        add = (" under_R404_addendum: expected=%s result=%s" % (under[(rid, rule)], result_add)
+               if (rid, rule) in under else "")
+        say("CAL %s %s expected=%s got=%s separable=%s result=%s%s line=calibration.txt:%d | %s%s" % (
+            rid, rule, exp, got, sep, result, add, n, s13.short(why), (" | separable: " + sep_why) if sep_why else ""))
     target = (counts["caught"], counts["missed"], counts["inconclusive"], counts["as-expected"], counts["differs"],
               sum(counts.values()))
-    say("CAL target caught=%d missed=%d inconclusive=%d as_expected=%d differs=%d rows=%d" % target)
+    say("CAL target (as listed) caught=%d missed=%d inconclusive=%d as_expected=%d differs=%d rows=%d" % target)
+    target_add = (counts_add["caught"], counts_add["missed"], counts_add["inconclusive"], counts_add["as-expected"],
+                  counts_add["differs"], sum(counts_add.values()))
+    say("CAL target (under the R404 addendum) caught=%d missed=%d inconclusive=%d as_expected=%d differs=%d rows=%d"
+        % target_add)
+    r404 = load("readout_c_r404", E + "/r404_cal.py")
+    os.makedirs(os.path.join(REPO, "build"), exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=os.path.join(REPO, "build")) as tmp:
+        both, _ = r404.counts(data[LIST].decode("utf-8"), tmp)
+    for line in both:
+        say(line)
     hl = [l for l in data[HOSTREC].decode("utf-8").split("\n") if l.startswith("CAL host caught=")]
     hm = re.fullmatch(r"CAL host caught=(\d+) missed=(\d+) inconclusive=(\d+) as_expected=(\d+) differs=(\d+) "
                       r"rows=(\d+)", hl[0]) if len(hl) == 1 else None
@@ -283,28 +317,54 @@ def readout():
     host = tuple(int(x) for x in hm.groups())
     say("CAL host caught=%d missed=%d inconclusive=%d as_expected=%d differs=%d rows=%d (%s, step 13)" % (
         host + (HOSTREC,)))
-    say("CAL both caught=%d missed=%d inconclusive=%d as_expected=%d differs=%d rows=%d" % tuple(
-        a + b for a, b in zip(target, host)))
+    hr2 = [l for l in data[HOSTREC2].decode("utf-8").split("\n") if re.match(r"CAL h-qs-f[01]f2 K4 ", l)]
+    host2 = [l.split(" ")[1] for l in hr2 if " got=FAIL separable=yes result=caught " in l]
+    say("CAL both (as listed, block C and step 13) caught=%d missed=%d inconclusive=%d as_expected=%d differs=%d "
+        "rows=%d" % tuple(a + b for a, b in zip(target, host)))
+    say("CAL both (under the R404 addendum, block C, step 13 and %s's %d rows) caught=%d missed=%d inconclusive=%d "
+        "as_expected=%d differs=%d rows=%d" % ((HOSTREC2, len(hr2)) + tuple(
+            a + b + c for a, b, c in zip(target_add, host, (len(host2), 0, 0, 0, len(hr2) - len(host2), len(hr2))))))
     hr = [l for l in data[HOSTREC].decode("utf-8").split("\n") if l.startswith("R255 ")]
-    host_kinds = {k for k in ("cruise", "person", "fault") if hr and not re.search(r"separable_%s=none\b" % k, hr[0])}
+    host_kinds = {k for k in ("cruise", "person") if hr and not re.search(r"separable_%s=none\b" % k, hr[0])}
+    if host2:
+        host_kinds.add("fault")
     say("R255 target separable_cruise=%s separable_person=%s separable_fault=%s qs_pass_on_separable=%d%s" % (
         ",".join(sep_ok.get("cruise", [])) or "none", ",".join(sep_ok.get("person", [])) or "none",
         ",".join(sep_ok.get("fault", [])) or "none", len(qs_pass), (" (%s)" % ",".join(qs_pass)) if qs_pass else ""))
     kinds = host_kinds | {k for k in ("cruise", "person", "fault") if sep_ok.get(k)}
-    say("R255 host and target: separable kinds caught %s (host's from %s's R255 line)" % (
-        ",".join(sorted(kinds)) or "none", HOSTREC))
+    say("R255 host and target: separable kinds caught %s (the host's cruise and person rows from %s's R255 line; its "
+        "fault rows are not separable by R404 item 1; the host's fault rows from %s: %s)" % (
+            ",".join(sorted(kinds)) or "none", HOSTREC, HOSTREC2, ",".join(host2) or "none"))
 
     # a_max
     lease, rule_amax = s13.M["values"]["k3_lease_ticks"], s13.M["values"]["k4_a_max_ticks"]
-    firsts = [(s13.first_accept(section(lines, "simd." + rid) or []), rid) for rid in order]
+    firsts, counted = [], []
+    for rid in order:
+        first = s13.first_accept(section(lines, "simd." + rid) or [])
+        runner = section(lines, "runner." + rid) or []
+        runl = s13.kv("\n".join(l.replace(" ", "\n") for l in runner if l.startswith("RUN ")))
+        fx = find_fixture(runl.get("scenario", ""), runl.get("scenario_sha256", ""))
+        delay = int(cl.fixture(fx.split("\n")).get("log_delay_min", "0")) if fx is not None else None
+        firsts.append((first, rid))
+        counted.append((None if first is None else first - delay if delay else first, rid, delay))
     seen = [f for f in firsts if f[0] is not None]
     top = max(seen)
     measured = top[0] + lease
+    cseen = [(c, r) for c, r, _ in counted if c is not None]
+    ctop = max(cseen)
+    cmeasured = ctop[0] + lease
     say("A_MAX_ROWS first ACCEPT tick per row: %s" % " ".join("%s=%s" % (r, "none" if f is None else f)
                                                              for f, r in firsts))
-    say("A_MAX target sections=%d with_accept=%d latest_first_accept=%d at %s lease=%d a_max_measured=%d a_max_rule=%d "
-        "larger=%d (the host rows': 27, %s)" % (len(firsts), len(seen), top[0], top[1], lease, measured, rule_amax,
-                                               1 if measured > rule_amax else 0, HOSTREC))
+    say("A_MAX_COUNTED per row, the first ACCEPT tick minus the fixture's log_delay_min when it is above 0 (R403 item "
+        "3): %s" % " ".join("%s=%s%s" % (r, "none" if c is None else c, "" if not d else "(-%d)" % d if d is not None
+                                          else "(fixture not found: raw)") for c, r, d in counted))
+    say("A_MAX target sections=%d with_accept=%d latest_first_accept=%d at %s lease=%d a_max_measured_raw=%d "
+        "a_max_rule=%d larger_raw=%d (the host rows': 27, %s)" % (
+            len(firsts), len(seen), top[0], top[1], lease, measured, rule_amax, 1 if measured > rule_amax else 0,
+            HOSTREC))
+    say("A_MAX target counted (R403 item 3) latest_first_accept=%d at %s lease=%d a_max_measured_counted=%d "
+        "a_max_rule=%d larger_counted=%d" % (ctop[0], ctop[1], lease, cmeasured, rule_amax,
+                                             1 if cmeasured > rule_amax else 0))
 
     # f7-person's cycles, as found (R396 item 4)
     runner, simd = section(lines, "runner.f7-person") or [], section(lines, "simd.f7-person") or []
@@ -322,22 +382,13 @@ def readout():
                                               s13.kv("\n".join(hog.split())).get("hog"))) if hog else "absent",
             "present" if (MARK + "BEGIN hog.f7-person") in lines else "absent from the serial log"))
 
-    reasons = []
-    for k, v in (("missed", counts["missed"]), ("inconclusive", counts["inconclusive"]),
-                 ("differs", counts["differs"])):
-        if v:
-            reasons.append("%s=%d" % (k, v))
-    if qs_pass:
-        reasons.append("quit-after-speed PASSes K4 on separable rows %s (R255)" % ",".join(qs_pass))
-    for k in ("cruise", "person", "fault"):
-        if k not in kinds:
-            reasons.append("no separable %s row caught" % k)
-    if measured > rule_amax:
-        reasons.append("a_max_measured %d > %d" % (measured, rule_amax))
-    if not same:
-        reasons.append("a mutant in the image is not the one clone-mut built")
-    say("A5=%s" % ("PASS" if not reasons else "FAIL (%s)" % "; ".join(reasons)))
-    return 0 if not reasons else 1
+    say("A5 not judged here: blocks C and C2 together, after C2's readout (R403 item 6). Block C under R403 items 1 "
+        "and 3: missed_on_separable=%d%s differs=%d inconclusive=%d qs_pass_on_separable=%d a_max_counted=%d (at "
+        "most %d: %s) mutants_as_built=%s" % (
+            len(missed_sep), (" (%s)" % ",".join(missed_sep)) if missed_sep else "", counts_add["differs"],
+            counts_add["inconclusive"], len(qs_pass), cmeasured, rule_amax, "yes" if cmeasured <= rule_amax else "no",
+            "yes" if same else "NO"))
+    return 0
 
 
 def selftest():

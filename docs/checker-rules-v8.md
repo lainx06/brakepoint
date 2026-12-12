@@ -1095,7 +1095,8 @@ Why the new values:
   committed verdict record is 17 (`lab-20261116T222413Z` C9, a run whose manifest says `mutant=none`, as R300 reads
   "the lab's own committed records"), plus the lease of 10 (`docs/evidence/T-12/q-p1-facts.txt`, by
   `docs/evidence/T-12/q_p1_facts.py`; the same over all 505 live sections). T-12b re-measures it on the calibration
-  set, and a larger value goes to the lead.
+  set, and a larger value goes to the lead. In that re-measure a row whose fixture declares `log_delay_min = N > 0`
+  counts its first ACCEPT tick minus N, the plant's declared delay read from the fixture, not the trace (R403 item 3).
 - **The `D_job` divisor, 2** (D2.7 (a), "with half the scenario's brake (`v²/(2 × a/2)`)"; R255: "with the factor one
   half"). It uses only K2's inputs and the plant's brake.
 - **The controller's priority, 30** (D2.6 (a): F7 is an excuse "when its recorded priority is above the controller's";

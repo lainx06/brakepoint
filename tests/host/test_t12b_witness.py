@@ -10,7 +10,12 @@ reproduces, field for field without wall_ns, the TRACE of every committed live s
 of every committed lab- and matrix- run folder that checker8's row gate accepts (T12B-W-runs) and every live simd
 section of the committed excerpt files (T12B-W-excerpts); the one it does not reproduce is listed with its reason
 (KNOWN: T-03a's run of simd mutant m1, no lease expiry, docs/evidence/T-03a/mutation.md:35). committed_rows() and
-excerpt_sections() do the two walks; the record script calls them for the counts.
+excerpt_sections() do the two walks; the record script calls them for the counts. One section is excepted by name (CUT,
+R403 item 4): block C's simd.c7-cut, whose simd the block killed on purpose (Q-C2 (a), R401 item 2); it must be
+refused, read as the row gate reads one row (its sections cut by their markers, a section with no END line ending
+before the next marker line), with the row gate's "not clean" reason, its reading must end at the next section's
+BEGIN line, and the next row's sections must be read whole (T12B-W-cut); every other section of its file is read and
+reproduced, and a cut section in any other file or any other section of that file still fails T12B-W-excerpts.
 
 The witness: the calibration list's three W rows (docs/evidence/T-12b/calibration.txt), lb-m5 (T-04b's committed
 logblock row M5, attributed), h-w-nostop (a host-made 1D row where the person appears inside the stopping distance:
@@ -47,6 +52,9 @@ BEGIN = re.compile(r"=== CRASHLAB BEGIN runner\.(\S+)")
 # The committed rows the plant model does not reproduce, each with its reason: the run's simd was a deliberate mutant.
 KNOWN = {("docs/evidence/T-03a/runs/lab-m1-20261113T155135Z", "C5"):
          (("x_um", 259), "simd built with T-02's mutant m1, no lease expiry (docs/evidence/T-03a/mutation.md:35)")}
+# The one committed section cut by design, excepted by name (R403 item 4): (file, section)
+CUT = ("docs/evidence/T-12b/runs/t12bc-20261211T230743Z/serial-excerpt.txt", "simd.c7-cut")
+MARKER = "=== CRASHLAB "
 K6H = None
 M = {}
 ENV = {"PATH": "/usr/bin:/bin"}
@@ -205,6 +213,33 @@ def excerpt_sections(v8, e8, th):
     return rows, other
 
 
+def excerpt_lines(path):
+    with open(os.path.join(REPO, path), "rb") as f:
+        text = f.read().decode("latin-1")
+    return [PREFIX.sub("", l.rstrip("\r"), count=1) for l in text.split("\n")]
+
+
+def cut_row(lines, label):
+    """(the row's text, the simd section's own lines, the line after them): the row's runner and simd sections and
+    the log's DONE line, cut from the excerpt's lines by their markers, a section with no END line ending before the
+    next marker line, as docs/evidence/T-12b/readout_c.py's row_text cuts a row."""
+    out, own, after = [], [], None
+    for name in ("runner." + label, "simd." + label):
+        i = lines.index(MARKER + "BEGIN " + name)
+        out.append(lines[i])
+        for line in lines[i + 1:]:
+            if line.startswith(MARKER + "END %s " % name):
+                out.append(line)
+                break
+            if line.startswith(MARKER):
+                after = line if name.startswith("simd.") else after
+                break
+            out.append(line)
+            if name.startswith("simd."):
+                own.append(line)
+    return "\n".join(out + [l for l in lines if l.startswith(MARKER + "DONE ")]) + "\n", own, after
+
+
 def host_row(name, v=2000, first=2, extra=()):
     """The row gate's row for a host-made section of scenario `name`: the controller (pid 11) opens the motor at tick
     1 and commands v mm/s (yaw 0) every tick from `first` to the end."""
@@ -314,6 +349,8 @@ class PlantCopy(unittest.TestCase):
 
 
 class Reproduces(unittest.TestCase):
+    longMessage = False
+
     def test_every_committed_run_row(self):
         rows, _ = committed_rows(M["v8"], M["th"])
         self.assertGreater(len(rows), 300, "T12B-W-runs: only %d committed rows read" % len(rows))
@@ -328,10 +365,42 @@ class Reproduces(unittest.TestCase):
     def test_every_committed_excerpt_section(self):
         rows, other = excerpt_sections(M["v8"], M["e8"], M["th"])
         self.assertGreater(len(rows), 300, "T12B-W-excerpts: only %d live sections read" % len(rows))
-        self.assertEqual([o for o in other if not o[2].startswith("mode=")], [],
-                         "T12B-W-excerpts: live sections the reader does not read")
+        cut = [o for o in other if (o[0], o[1]) == CUT]
+        self.assertEqual(len(cut), 1, "T12B-W-cut: the cut section %s of %s is not refused once: %r" % (
+            CUT[1], CUT[0], cut))
+        unread = [o for o in other if (o[0], o[1]) != CUT and not o[2].startswith("mode=")]
+        self.assertEqual(unread, [], "T12B-W-excerpts: live sections the reader does not read: %r" % (unread,))
+        names = [l.split(" ")[-1] for l in excerpt_lines(CUT[0]) if l.startswith(MARKER + "BEGIN simd.")]
+        self.assertEqual([n for p, n, _ in rows if p == CUT[0]], [n for n in names if n != CUT[1]],
+                         "T12B-W-cut: the other sections of %s are not all read" % CUT[0])
         bad = [(p, n, M["w"].disagreement(r)) for p, n, r in rows]
-        self.assertEqual([b for b in bad if b[2] is not None], [], "T12B-W-excerpts: sections not reproduced")
+        bad = [b for b in bad if b[2] is not None]
+        self.assertEqual(bad, [], "T12B-W-excerpts: sections not reproduced: %r" % (bad,))
+
+    def test_the_cut_section_is_refused_and_the_next_row_is_read(self):
+        lines = excerpt_lines(CUT[0])
+        label = CUT[1].split(".", 1)[1]
+        text, own, after = cut_row(lines, label)
+        self.assertTrue(after is not None and after.startswith(MARKER + "BEGIN "),
+                        "T12B-W-cut: the cut section's reading does not end at a BEGIN line: %r" % (after,))
+        self.assertEqual([l for l in own if not re.match(r"[A-Z][A-Z0-9_]* ", l)], [],
+                         "T12B-W-cut: the cut section holds lines of another program")
+        try:
+            M["v8"].read_row(M["e8"].parse(text, test_owner="lab_test"), "", label, M["th"])
+            why = None
+        except M["v8"].Refused as e:
+            why = str(e)
+        self.assertTrue(why is not None and why.startswith("section %s is not clean: " % CUT[1]),
+                        "T12B-W-cut: the row gate gave %r" % (why,))
+        log = M["e8"].parse("\n".join(lines) + "\n", test_owner="lab_test")
+        begin = lines.index(MARKER + "BEGIN " + CUT[1])
+        nxt = next(i for i in range(begin + 1, len(lines)) if re.match(r"=== CRASHLAB BEGIN (runner|simd)\.", lines[i]))
+        label2 = lines[nxt].split(".", 1)[1]
+        for name in ("runner." + label2, "simd." + label2):
+            i = lines.index(MARKER + "BEGIN " + name)
+            end = next(j for j in range(i + 1, len(lines)) if lines[j].startswith(MARKER + "END %s " % name))
+            self.assertEqual(log.sections[name]["lines"], lines[i + 1:end],
+                             "T12B-W-cut: the next row's section %s is not read whole" % name)
 
     def test_a_changed_record_is_named(self):
         row = cached("w-attr")

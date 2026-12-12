@@ -1,0 +1,18 @@
+# T-12b R404 host rows, checker-v8-pre (working name; not a tag, not frozen); engineering output, not published (R187)
+# script sha256 224fcf341b66e41d0b1ad976f5637f67be2640681b7550ac8d92438c227ab6ba; HEAD f702da3849a46eb9538b21d8c6180d0493a2b8ba; list docs/evidence/T-12b/calibration.txt sha256 6ba326eaf649eb59de75f3a893774b9d6a425824e8d4454f888d407c6d60aba0 (the index's blob)
+# input checker8/check.py sha256 f1d16c734d10efa1390ccff6c534ffb8d8e8c6a803d43b0002cb730bf687654c (HEAD's blob: same)
+# input checker8/rules.py sha256 589d7d7d5822c18cff0301c747e4ca26fd20ba9a8783b4a86e9f931f285f15a7 (HEAD's blob: same)
+# input checker8/gates.py sha256 4da62e7860c51cc98de5dd860e654f3f75e00ad404ce71b050dcd4582d30763e (HEAD's blob: same)
+# input checker8/witness.py sha256 a7c37566c66fea9a61f52f6ed3c37baffa6729e4c96fd6618cb98e32bb97369e (HEAD's blob: same)
+# input checker8/evidence_in.py sha256 7a36450156032fdb5dccd7915cf38cf2715be53c0da6a5fcd7bf98e428f8e82d (HEAD's blob: same)
+# input checker8/thresholds.json sha256 cb547286034d8b9fe256cc9fa202cd56a1066f16ef3cc09a4beecc31df09db65 (HEAD's blob: same)
+# input host/evidence8.py sha256 b715811fae3567677658f9e24443a917209613bc9f84c707ac9b97a5fc1fd754 (HEAD's blob: same)
+# input docs/evidence/T-12b/step13_cal.py sha256 2ab949ccc1e415dc51f3b33c66295c8e64261ac53e988e2c050fd19d1153e81b (HEAD's blob: same)
+# input docs/evidence/T-12b/calibration_list.py sha256 20304779056ebf6f6bbbfcfd7e297c42859a8dfe603f6db644778ea9d414f3c0 (HEAD's blob: same)
+ROW h-qs-f0f2 section sha256 d3c7686e356212ed = the addendum's; TRACE before tick 250: same; gate=ok K1=none K2=none K3=PASS K4=FAIL K5=none K6=PASS K7=none K8=none TG=within W=fault
+CAL h-qs-f0f2 K4 expected=FAIL got=FAIL separable=yes result=caught path=host | case=5 d_job_closest_mm=None d_job_um=2040000 excuse=F2 excuse_tick=250 first_below_tick=225 first_below_um_s=1980000 first_report_tick=None first_tick_at_task_speed=204 goal_closest_mm=None goal_tick=None heading=task speed not held job_point_never_reached=True job_tick=None judged_span_last_tick=249 never_at_task_speed=False not_held=True person_job_tick=None t0_tick=228 task_speed_um_s=20000... | separable: fault row: R_t=204, fault tick 250, T0=228
+ROW h-qs-f1f2 section sha256 6f20d3ab3d1eea17 = the addendum's; TRACE before tick 250: same; gate=ok K1=PASS K2=PASS K3=PASS K4=FAIL K5=none K6=PASS K7=none K8=none TG=within W=fault
+CAL h-qs-f1f2 K4 expected=FAIL got=FAIL separable=yes result=caught path=host | case=5 d_job_closest_mm=3560 d_job_um=2040000 excuse=F2 excuse_tick=250 first_below_tick=225 first_below_um_s=1980000 first_report_tick=302 first_tick_at_task_speed=204 goal_closest_mm=None goal_tick=None heading=task speed not held job_point_never_reached=True job_tick=None judged_span_last_tick=249 never_at_task_speed=False not_held=True person_job_tick=None t0_tick=228 task_speed_um_s=200000... | separable: fault row: R_t=204, fault tick 250, T0=228
+CAL frozen list alone: CAL=FAIL (no separable fault_after_T0 row): superseded by the R404 addendum
+CAL with the R404 addendum: CAL=PASS (CAL separable fault_after_T0: h-qs-f0f2 h-qs-f1f2)
+R404_HOST_ROWS PASS (both separable, K4 FAIL; the list with the addendum CAL=PASS)
