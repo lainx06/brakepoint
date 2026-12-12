@@ -1,0 +1,30 @@
+git_env_removed=none
+FAIL  git status --porcelain is empty
+      A  docs/evidence/T-12b/block-t12b-l1.sh
+      A  docs/evidence/T-12b/block-t12b-l2.sh
+      A  docs/evidence/T-12b/build-t12b-l.sh
+      A  docs/evidence/T-12b/l_try.py
+      A  docs/evidence/T-12b/next-129.txt
+      A  docs/evidence/T-12b/readout_l.py
+      A  docs/evidence/T-12b/step14h/compactions.txt
+      A  docs/evidence/T-12b/step14h/guard-demo.txt
+      A  docs/evidence/T-12b/step14h/guard_demo.sh
+      A  docs/evidence/T-12b/step14h/lists.txt
+      A  docs/evidence/T-12b/step14h/try-build-t12b-l1.txt
+      A  docs/evidence/T-12b/step14h/try-build-t12b-l2.txt
+      A  docs/evidence/T-12b/step14h/try-t12b-l.txt
+      A  docs/evidence/T-12b/stop-14h.md
+      A  docs/evidence/T-12b/t12b-l-decode.sh
+      A  docs/evidence/T-12b/t12b-l-run.sh
+      A  docs/evidence/T-12b/try-t12b-l.sh
+PASS  every tracked file's content equals HEAD's blob (not via git status)
+      tracked_blob_files=7643
+PASS  LICENSE is MIT with a 2026 copyright holder line
+      first line: MIT License; holder lines: 1
+PASS  build/ is ignored, no image file is tracked, and a trace file only in a run's ktrace folder
+PASS  no absolute paths, login name or git e-mail in tracked files
+PASS  no home folder or login name in tracked trace files (read as bytes)
+FAIL  no tracked file is identical to an SDP file
+      QNX_HOST not set: source qnxsdp-env.sh and re-run
+PASS  no license or key file names tracked (name check only)
+A5 FAIL

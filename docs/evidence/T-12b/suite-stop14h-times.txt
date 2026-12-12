@@ -1,0 +1,23 @@
+host_start=2026-12-12T16:31:00Z host_end=2026-12-12T16:49:36Z hero_end=2026-12-12T16:49:45Z
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+docs/evidence/T-12b/block-t12b-l1.sh: OK
+docs/evidence/T-12b/block-t12b-l2.sh: OK
+docs/evidence/T-12b/build-t12b-l.sh: OK
+docs/evidence/T-12b/l_try.py: OK
+docs/evidence/T-12b/next-129.txt: OK
+docs/evidence/T-12b/readout_l.py: OK
+docs/evidence/T-12b/step14h/a5-sandbox.txt: OK
+docs/evidence/T-12b/step14h/compactions.txt: OK
+docs/evidence/T-12b/step14h/guard-demo.txt: OK
+docs/evidence/T-12b/step14h/guard_demo.sh: OK
+docs/evidence/T-12b/step14h/lists.txt: OK
+docs/evidence/T-12b/step14h/try-build-t12b-l1.txt: OK
+docs/evidence/T-12b/step14h/try-build-t12b-l2.txt: OK
+docs/evidence/T-12b/step14h/try-t12b-l.txt: OK
+docs/evidence/T-12b/stop-14h.md: OK
+docs/evidence/T-12b/t12b-l-decode.sh: OK
+docs/evidence/T-12b/t12b-l-run.sh: OK
+docs/evidence/T-12b/try-t12b-l.sh: OK
+check rc=0
+r305: kernel log lines 470, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0

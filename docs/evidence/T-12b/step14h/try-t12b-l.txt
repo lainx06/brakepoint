@@ -1,0 +1,458 @@
+try-t12b-l: HEAD=a6c7b56a541a635ad9810dd4d0c41f65d9a9ea68; script sha256 fd4dcdc11f409b8ccb5ec02ef0d025c934af13e8b213eb7dbdacd35df2f346b4
+   57cbd7d31c0e0fdc8a23faf95fba44bc833cde4ddadc0b7576549289adb4e386  docs/evidence/T-12b/build-t12b-l.sh
+   d3112590d7303d9d12e56de0df44b531df5e9d4f3e9b18c551705c40985cc421  docs/evidence/T-12b/t12b-l-run.sh
+   3f39a5a080233dce1e2d65b1bab7fd18ce4988f73710e9bc3c7da2254f15a7e6  docs/evidence/T-12b/t12b-l-decode.sh
+   d95106465fbc44752dd492f47c57fa5f5acca415d1a53109cfbb665eb386f35a  docs/evidence/T-12b/block-t12b-l1.sh
+   d59e6e7da6d81922df0163d1a4f5401934b5a58d16773cc1708095ce456645e6  docs/evidence/T-12b/block-t12b-l2.sh
+   cf8b0596c6c930d6afcc7cba7e02a6b1dab10cf263f04cd06987fd76077d3afb  docs/evidence/T-12b/readout_l.py
+   8f784fd964be7e561ba66fb965f4a0812736ec342fdabc1d08d127aeb47045d4  docs/evidence/T-12b/l_try.py
+   93b09395f24d7f30c69c419fb7e387ed601f0774543fad0ce5522e1291ca70f4  docs/evidence/T-11/step4/sdp_stand_in.py
+   57788ad670836627d9b8d772ad6995057303f337ac315c0466a124cc42a163fd  docs/evidence/T-12b/step14/sdp_stand_in_c.py
+   the owner's ~/t12b-scratch at the start: present entries=67897 listing_sha256=9bc207ff3d7a457793cbc5c8d28da89ff067d6a8cb4379a3992eec90fb681f79
+== part 1: the records, from build-t12b-l.sh's own runs with stand-ins for the SDP's programs
+   <trial-home>/repo at a commit of this clone only (HEAD + 7 block L files + the stand-in host/qemu-run.sh), status lines: 0
+   build-t12b-l.sh l1 HEAD (in <trial-home>/repo, env -i, the stand-ins): rc=0; its output:
+      build-t12b-l: l1: 1. clone at b610917c043b
+      build-t12b-l: l1: 2. make target, make image PROFILE=lab (make deploy PROFILE=lab's two steps)
+      build-t12b-l: l1: done: record ~/t12b-scratch/block-l1/records/build-t12b-l1.txt sha256 2787779695fe02fb7aea4f7644706b975bf2fee3da4f433a8dfc2957aeaf3d13
+   build_l1_rc: want /^0$/ got [0] match=yes
+   build_l1_last_line: want /^build_t12b_l1=OK$/ got [build_t12b_l1=OK] match=yes
+   build_l1_stamp_line: want /^clone_stamp_lines=git_commit=[0-9a-f]{40} mutant=none git_modified_tracked_files=0 git_untracked_target_files=0 src_blob_mismatches=0$/ got [clone_stamp_lines=git_commit=b610917c043bced61d32e2622360184a05fed48e mutant=none git_modified_tracked_files=0 git_untracked_target_files=0 src_blob_mismatches=0] match=yes
+   build_l1_manifest: want /^manifest_profile=lab manifest_ktrace_rows=C6 C7$/ got [manifest_profile=lab manifest_ktrace_rows=C6 C7] match=yes
+   build_l1_makes: want /^make-target make-image $/ got [make-target make-image ] match=yes
+   record copied to docs/evidence/T-12b/step14h/try-build-t12b-l1.txt (sha256 2787779695fe02fb7aea4f7644706b975bf2fee3da4f433a8dfc2957aeaf3d13)
+   build-t12b-l.sh l2 HEAD (in <trial-home>/repo, env -i, the stand-ins): rc=0; its output:
+      build-t12b-l: l2: 1. clone at b610917c043b
+      build-t12b-l: l2: 2. make target, make matrix-ctl CTRL=target/controllers/reference.c NAME=reference, make image PROFILE=matrix
+      build-t12b-l: l2: done: record ~/t12b-scratch/block-l2/records/build-t12b-l2.txt sha256 c8c4ad28903ca23857d5cd32efac454c2a2b11e265a3d1aa82a3c0537319a44f
+   build_l2_rc: want /^0$/ got [0] match=yes
+   build_l2_last_line: want /^build_t12b_l2=OK$/ got [build_t12b_l2=OK] match=yes
+   build_l2_stamp_line: want /^clone_stamp_lines=git_commit=[0-9a-f]{40} mutant=none git_modified_tracked_files=0 git_untracked_target_files=0 src_blob_mismatches=0$/ got [clone_stamp_lines=git_commit=b610917c043bced61d32e2622360184a05fed48e mutant=none git_modified_tracked_files=0 git_untracked_target_files=0 src_blob_mismatches=0] match=yes
+   build_l2_manifest: want /^manifest_profile=matrix manifest_ktrace_rows=M5$/ got [manifest_profile=matrix manifest_ktrace_rows=M5] match=yes
+   build_l2_makes: want /^make-target make-matrix-ctl make-image $/ got [make-target make-matrix-ctl make-image ] match=yes
+   build_l2_ctl: want /^manifest_matrix_ctl_src_blob=5c510674e7bd1848a3c6fe53fa74ddca8f5a87ce$/ got [manifest_matrix_ctl_src_blob=5c510674e7bd1848a3c6fe53fa74ddca8f5a87ce] match=yes
+   build_l2_matrix_ctl_cmd: want /matrix-ctl CTRL=target/controllers/reference.c NAME=reference\)$/ got [cmd make-matrix-ctl: (cd ~/t12b-scratch/block-l2/clone && [env:sdp] ~/sdp/host/linux/x86_64/usr/bin/make matrix-ctl CTRL=target/controllers/reference.c NAME=reference)] match=yes
+   record copied to docs/evidence/T-12b/step14h/try-build-t12b-l2.txt (sha256 c8c4ad28903ca23857d5cd32efac454c2a2b11e265a3d1aa82a3c0537319a44f)
+== part 2: the runs, t12b-l-run.sh with the stand-in host/qemu-run.sh and traceprinter
+   t12b-l-run.sh l1 (in <trial-home>/repo, env -i): rc=0; its output:
+      t12b-l-run: l1: free disk under ~/t12b-scratch/block-l1: 673 GiB; memory available: 18 GiB
+      t12b-l-run: l1: running host/qemu-run.sh --mode headless --accel tcg --runs-dir docs/evidence/T-12b/runs --suite lab --timeout 1200 in the clone (QEMU under its own timeout, 1200 s)
+      t12b-l-run: l1: qemu-run.sh exit 0; run lab-20261212T162503Z; status=COMPLETE reason=stand-in (T-12b step 14h try, not the lab's runner, not QEMU) 
+      t12b-l-run: l1: decode exit 0; decoded rows: C6 C7 (lock: C6 C7)
+      t12b-l-run: l1: the run folder stays in the clone; the copies and the readout come after the block, in the builder's sandbox
+   its record run-l1.txt:
+      t12b-l-run: T-12b block l1 run record
+      mode=l1 suite=lab
+      start_utc=2026-12-12T16:25:03Z
+      repo_head=b610917c043bced61d32e2622360184a05fed48e
+      t12b_l_run_sh_sha256=d3112590d7303d9d12e56de0df44b531df5e9d4f3e9b18c551705c40985cc421
+      build_record_sha256=2787779695fe02fb7aea4f7644706b975bf2fee3da4f433a8dfc2957aeaf3d13
+      clone=~/t12b-scratch/block-l1/clone clone_head=b610917c043bced61d32e2622360184a05fed48e
+      qemu_run_sh_sha256=ac473617c3d08dec7e6bd0747df2339361db0c3eb73de4100b2ad02a20b9ad0c (HEAD's blob)
+      qemu=/usr/bin/qemu-system-x86_64 sha256=8a35ccba41582fc6c38b9df85fc9e35fa1d42f414d2d7d8090ee9b2f5e7c0854 (locks/host-tools.lock)
+      command=(cd ~/t12b-scratch/block-l1/clone && env -i HOME PATH QNX_HOST QNX_TARGET QNX_CONFIGURATION QNX_CONFIGURATION_EXCLUSIVE LC_ALL=C CRASHLAB_MAKE_CMD="make lab" /bin/bash --norc -p host/qemu-run.sh --mode headless --accel tcg --runs-dir docs/evidence/T-12b/runs --suite lab --timeout 1200)
+      end_utc=2026-12-12T16:25:03Z
+      qemu_run_rc=0
+      qemu_run_output=~/t12b-scratch/block-l1/records/qemu-run-l1.txt sha256=f8a1ee0a7ecfba83f75cfcaafb656fba065863b14ce4297e2caa6ed8ca7b5791
+      run_id=lab-20261212T162503Z
+      run_folder=~/t12b-scratch/block-l1/clone/docs/evidence/T-12b/runs/lab-20261212T162503Z
+      result status=COMPLETE
+      result reason=stand-in (T-12b step 14h try, not the lab's runner, not QEMU)
+      result stopped_by=guest
+      result qemu_exit=0
+      result dump_check_rc=0
+      decode_rc=0
+      decode_output=~/t12b-scratch/block-l1/records/decode-l1.txt sha256=b517f4ddc3e513840ac2e355225c665f678a75d2018b9523da33fb3f2d40b5e5
+      decoded_rows=C6 C7 lock_rows=C6 C7
+      decode=OK
+   run_l1_rc: want /^0$/ got [0] match=yes
+   run_l1_decode: want /^decode=OK$/ got [decode=OK] match=yes
+   run_l1_rows: want /^decoded_rows=C6 C7 lock_rows=C6 C7$/ got [decoded_rows=C6 C7 lock_rows=C6 C7] match=yes
+   run_l1_id: want /^run_id=lab-[0-9]{8}T[0-9]{6}Z$/ got [run_id=lab-20261212T162503Z] match=yes
+   run_l1_status: want /^result status=COMPLETE$/ got [result status=COMPLETE] match=yes
+   the stand-in run's files: commands.txt deploy-manifest.sha256 deploy-manifest.txt dumps.txt env.txt image-check.txt ktrace.txt ktrace/C6.kev ktrace/C7.kev qemu.stdout result.txt serial-raw.sha256 serial.log 
+   run_l1_layout_names: want /^commands[.]txt deploy-manifest[.]sha256 deploy-manifest[.]txt dumps[.]txt env[.]txt image-check[.]txt ktrace[.]txt ktrace/C6[.]kev ktrace/C7[.]kev qemu[.]stdout result[.]txt serial-raw[.]sha256 serial[.]log $/ got [commands.txt deploy-manifest.sha256 deploy-manifest.txt dumps.txt env.txt image-check.txt ktrace.txt ktrace/C6.kev ktrace/C7.kev qemu.stdout result.txt serial-raw.sha256 serial.log ] match=yes
+   run_l1_decode_record: want /^decoded rows: / got [decoded rows: C6 C7; record: build/ktrace/lab-20261212T162503Z/decode.txt] match=yes
+   t12b-l-run.sh l2 (in <trial-home>/repo, env -i): rc=0; its output:
+      t12b-l-run: l2: free disk under ~/t12b-scratch/block-l2: 673 GiB; memory available: 18 GiB
+      t12b-l-run: l2: running host/qemu-run.sh --mode headless --accel tcg --runs-dir docs/evidence/T-12b/runs --suite matrix-reference --timeout 1200 in the clone (QEMU under its own timeout, 1200 s)
+      t12b-l-run: l2: qemu-run.sh exit 0; run matrix-reference-20261212T162503Z; status=COMPLETE reason=stand-in (T-12b step 14h try, not the lab's runner, not QEMU) 
+      t12b-l-run: l2: decode exit 0; decoded rows: M5 (lock: M5)
+      t12b-l-run: l2: the run folder stays in the clone; the copies and the readout come after the block, in the builder's sandbox
+   its record run-l2.txt:
+      t12b-l-run: T-12b block l2 run record
+      mode=l2 suite=matrix-reference
+      start_utc=2026-12-12T16:25:03Z
+      repo_head=b610917c043bced61d32e2622360184a05fed48e
+      t12b_l_run_sh_sha256=d3112590d7303d9d12e56de0df44b531df5e9d4f3e9b18c551705c40985cc421
+      build_record_sha256=c8c4ad28903ca23857d5cd32efac454c2a2b11e265a3d1aa82a3c0537319a44f
+      clone=~/t12b-scratch/block-l2/clone clone_head=b610917c043bced61d32e2622360184a05fed48e
+      qemu_run_sh_sha256=ac473617c3d08dec7e6bd0747df2339361db0c3eb73de4100b2ad02a20b9ad0c (HEAD's blob)
+      qemu=/usr/bin/qemu-system-x86_64 sha256=8a35ccba41582fc6c38b9df85fc9e35fa1d42f414d2d7d8090ee9b2f5e7c0854 (locks/host-tools.lock)
+      command=(cd ~/t12b-scratch/block-l2/clone && env -i HOME PATH QNX_HOST QNX_TARGET QNX_CONFIGURATION QNX_CONFIGURATION_EXCLUSIVE LC_ALL=C CRASHLAB_MAKE_CMD="make matrix CTRL=target/controllers/reference.c NAME=reference" /bin/bash --norc -p host/qemu-run.sh --mode headless --accel tcg --runs-dir docs/evidence/T-12b/runs --suite matrix-reference --timeout 1200)
+      end_utc=2026-12-12T16:25:03Z
+      qemu_run_rc=0
+      qemu_run_output=~/t12b-scratch/block-l2/records/qemu-run-l2.txt sha256=4a5eeaf30e235b4b13a2207d5e843d36eb7972ed50eaa85a2e434fe9f6c189e9
+      run_id=matrix-reference-20261212T162503Z
+      run_folder=~/t12b-scratch/block-l2/clone/docs/evidence/T-12b/runs/matrix-reference-20261212T162503Z
+      result status=COMPLETE
+      result reason=stand-in (T-12b step 14h try, not the lab's runner, not QEMU)
+      result stopped_by=guest
+      result qemu_exit=0
+      result dump_check_rc=0
+      decode_rc=0
+      decode_output=~/t12b-scratch/block-l2/records/decode-l2.txt sha256=d1cc678e622af7c82020b485c0f8a71bc9f8fb3850735e84dc82f7021703be2b
+      decoded_rows=M5 lock_rows=M5
+      decode=OK
+   run_l2_rc: want /^0$/ got [0] match=yes
+   run_l2_decode: want /^decode=OK$/ got [decode=OK] match=yes
+   run_l2_rows: want /^decoded_rows=M5 lock_rows=M5$/ got [decoded_rows=M5 lock_rows=M5] match=yes
+   run_l2_id: want /^run_id=matrix-reference-[0-9]{8}T[0-9]{6}Z$/ got [run_id=matrix-reference-20261212T162503Z] match=yes
+   run_l2_status: want /^result status=COMPLETE$/ got [result status=COMPLETE] match=yes
+   the stand-in run's files: commands.txt deploy-manifest.sha256 deploy-manifest.txt dumps.txt env.txt image-check.txt ktrace.txt ktrace/M5.kev qemu.stdout result.txt serial-raw.sha256 serial.log 
+   run_l2_layout_names: want /^commands[.]txt deploy-manifest[.]sha256 deploy-manifest[.]txt dumps[.]txt env[.]txt image-check[.]txt ktrace[.]txt ktrace/M5[.]kev qemu[.]stdout result[.]txt serial-raw[.]sha256 serial[.]log $/ got [commands.txt deploy-manifest.sha256 deploy-manifest.txt dumps.txt env.txt image-check.txt ktrace.txt ktrace/M5.kev qemu.stdout result.txt serial-raw.sha256 serial.log ] match=yes
+   run_l2_decode_record: want /^decoded rows: / got [decoded rows: M5; record: build/ktrace/matrix-reference-20261212T162503Z/decode.txt] match=yes
+== part 3: the run gate and the readout on the two stand-in folders, with their decode records
+   readout_l.py on the stand-in folders: rc=1; its lines:
+      # T-12b block L readout, checker-v8-pre (working name; not a tag, not frozen); engineering output, not published (R187)
+      # the lab's own trace rows (R402 item 1): C6 and C7 (locks/ktrace) in block L1, M5 (locks/ktrace-matrix) in block L2, each run a real lab- or matrix- run of host/qemu-run.sh (R407 item 1), its traces decoded in the block (R407 item 2)
+      # script sha256 cf8b0596c6c930d6afcc7cba7e02a6b1dab10cf263f04cd06987fd76077d3afb
+      # input l1 build/t12b/try-t12b-l/trial/t12b-scratch/block-l1/clone/docs/evidence/T-12b/runs/lab-20261212T162503Z/serial.log sha256 1ef898f9d9a3f53ef5e1a79e8725f269b4c0c373c0495ad7a8540172f22b21cb bytes 4652
+      # input l1 build/t12b/try-t12b-l/trial/t12b-scratch/block-l1/clone/docs/evidence/T-12b/runs/lab-20261212T162503Z/deploy-manifest.txt sha256 cfd016e5c99b5d96ae77f6c5be93646c7ee8bce8eb2980585af0063027ec584e bytes 7022
+      # input l1 build/t12b/try-t12b-l/trial/t12b-scratch/block-l1/clone/docs/evidence/T-12b/runs/lab-20261212T162503Z/result.txt sha256 7542001380607e29227f37b5b5cb8ab1167dce6041b9152de97a1587646b24e7 bytes 130
+      # input l1 build/t12b/try-t12b-l/trial/t12b-scratch/block-l1/clone/docs/evidence/T-12b/runs/lab-20261212T162503Z/ktrace.txt sha256 2fb65cb235ad60fa46c079a903459c999368865eb49e44e3bbef685caf422f2b bytes 509
+      boot l1 serial=build/t12b/try-t12b-l/trial/t12b-scratch/block-l1/clone/docs/evidence/T-12b/runs/lab-20261212T162503Z/serial.log sha256=1ef898f9d9a3f53ef5e1a79e8725f269b4c0c373c0495ad7a8540172f22b21cb bytes=4652 lines=17
+      RESULT l1 status=COMPLETE stopped_by=guest dump_check_rc=0 image_check_after=None
+      MANIFEST l1 profile=lab ktrace_rows=C6 C7 (locks/ktrace: C6 C7) git_commit=None
+      RUNGATE l1 a6=FAIL (host/a6_forms8.py build/t12b/try-t12b-l/trial/t12b-scratch/block-l1/clone/docs/evidence/T-12b/runs --only lab-20261212T162503Z; exit 1)
+        | A6 FAIL run=lab-20261212T162503Z (acceptance)
+        |   - env.txt manifest_sha256=None, deploy-manifest.txt hashes to cfd016e5c99b5d96ae77f6c5be93646c7ee8bce8eb2980585af0063027ec584e
+        |   - env.txt run_id=None, folder is lab-20261212T162503Z
+        |   - env.txt suite=None, folder lab-20261212T162503Z says lab
+        |   - env.txt profile=None, folder lab-20261212T162503Z says lab
+        |   - env.txt mutant=None, folder lab-20261212T162503Z says none
+        |   - deploy-manifest.txt has 0 mutant= lines (R20: exactly 1)
+        |   - env.txt accelerator=None, card lock says tcg
+        |   - env.txt qemu_identity=None, the lock pins sha256=8a35ccba41582fc6c38b9df85fc9e35fa1d42f414d2d7d8090ee9b2f5e7c0854 version=QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18) (T-01b scope 4)
+        |   - env.txt qemu_version=None, the lock pins QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+        |   - result.txt image_check_before=None (OK needed: QEMU must boot unchanged copies of the checked image, T-01b scope 5)
+        |   - result.txt image_check_after=None (OK needed: QEMU must boot unchanged copies of the checked image, T-01b scope 5)
+        |   - image-check.txt 'before launch:' does not list the manifest's image files with their hashes
+        |   - image-check.txt 'after the run:' does not list the manifest's image files with their hashes
+        |   - result.txt qemu_binary_after=None (OK needed: the QEMU that ran must still be the pinned one)
+        |   - dumps.txt overall=None (OK needed)
+        |   - dumps.txt raw_serial_log_sha256=None, serial-raw.sha256 says 1ef898f9d9a3f53ef5e1a79e8725f269b4c0c373c0495ad7a8540172f22b21cb
+        |   - serial.log has 0 dump lines for boundary_probe (exactly 1 needed)
+        |   - serial.log has 0 dump lines for buggy-fast (exactly 1 needed)
+        |   - serial.log has 0 dump lines for contract_probe (exactly 1 needed)
+        |   - serial.log has 0 dump lines for fc_disconnect (exactly 1 needed)
+        |   - serial.log has 0 dump lines for fc_msgpass (exactly 1 needed)
+        |   - serial.log has 0 dump lines for fc_prio (exactly 1 needed)
+        |   - serial.log has 0 dump lines for fc_procdeath (exactly 1 needed)
+        |   - serial.log has 0 dump lines for fc_resmgr (exactly 1 needed)
+        |   - serial.log has 0 dump lines for fc_secpol (exactly 1 needed)
+        |   - serial.log has 0 dump lines for fc_sigstop (exactly 1 needed)
+        |   - serial.log has 0 dump lines for fc_timer (exactly 1 needed)
+        |   - serial.log has 0 dump lines for fc_trace (exactly 1 needed)
+        |   - serial.log has 0 dump lines for forking_controller (exactly 1 needed)
+        |   - serial.log has 0 dump lines for ham_launch (exactly 1 needed)
+        |   - serial.log has 0 dump lines for ham_setup (exactly 1 needed)
+        |   - serial.log has 0 dump lines for hello (exactly 1 needed)
+        |   - serial.log has 0 dump lines for hog (exactly 1 needed)
+        |   - serial.log has 0 dump lines for lab_test (exactly 1 needed)
+        |   - serial.log has 0 dump lines for log_client (exactly 1 needed)
+        |   - serial.log has 0 dump lines for logblock (exactly 1 needed)
+        |   - serial.log has 0 dump lines for mono_ns (exactly 1 needed)
+        |   - serial.log has 0 dump lines for plain (exactly 1 needed)
+        |   - serial.log has 0 dump lines for prio_break (exactly 1 needed)
+        | ... 95 more lines
+      LABROW C1 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+      LABROW C2 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+      LABROW C3 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+      LABROW C4 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+      LABROW C5 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+      LABROW C6 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+      LABROW C7 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+      LABROW C8 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+      LABROW C9 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+      LABROW L1 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+      LABROW L2 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+      LABROW L3 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+      LABROW D1 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+      LABROW I1 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+      LABROW I2 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+      TESTS l1 total=15 pass=15 fail=0 inconclusive=0 (lab_test's TESTS line); counted from the TEST lines: total=15 pass=15 fail=0 inconclusive=0
+      MALFORMED l1 0
+      V8 l1 exit 0 run lab-20261212T162503Z run_gate_problems=10 (the run gate did not accept run lab-20261212T162503Z as an acceptance run (a6 exit 1); a6: A6 FAIL run=lab-20261212T162503Z (acceptance); a6: - env.txt manifest_sha256=None, deploy-manifest.txt hashes to cfd016e5c99b5d96ae77f6c5be93646c7ee8bce8eb2980585af006)
+      v8 C1 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+      v8 C2 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+      v8 C3 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+      v8 C4 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+      v8 C5 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+      v8 C6 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+      v8 C7 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+      v8 C8 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+      v8 C9 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+      v8 L1 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+      v8 L2 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+      v8 L3 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+      v8 D1 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+      v8 I1 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+      v8 I2 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+      # input l1 build/t12b/try-t12b-l/trial/t12b-scratch/block-l1/clone/build/ktrace/lab-20261212T162503Z/decode.txt sha256 16e2df616e48a05da0bc502c615c0851b1a338d06c605bd6551de28ece67719e bytes 1572
+      DECODE l1 row=C6 usable=yes
+      DECODE l1 text=build/ktrace/lab-20261212T162503Z/C6.txt text_bytes=169 text_sha256=1d38dfff79ae6b522e8f778263e5d246a2cd3e9744ae90e47af96f883e088096 second_pass=identical
+      DECODE l1 row=C7 usable=yes
+      DECODE l1 text=build/ktrace/lab-20261212T162503Z/C7.txt text_bytes=169 text_sha256=8cb5246efccb3e0f09271f193fd2868f0ef95ce395cfe062163df7592e781f00 second_pass=identical
+      DECODE=PASS l1 rows=C6 C7 second_pass_identical=2 manifest_ktrace_rows=C6 C7 run=lab-20261212T162503Z
+      # input l2 build/t12b/try-t12b-l/trial/t12b-scratch/block-l2/clone/docs/evidence/T-12b/runs/matrix-reference-20261212T162503Z/serial.log sha256 dd0c3c5423ea6a34f2104f5d930f7821e1223782bb382a2f3c19be73b111c2f6 bytes 1534
+      # input l2 build/t12b/try-t12b-l/trial/t12b-scratch/block-l2/clone/docs/evidence/T-12b/runs/matrix-reference-20261212T162503Z/deploy-manifest.txt sha256 8b2b3401c4e8c2da21fadc9f28cc1ac3544a65700872e5296cebe9531fc08765 bytes 5145
+      # input l2 build/t12b/try-t12b-l/trial/t12b-scratch/block-l2/clone/docs/evidence/T-12b/runs/matrix-reference-20261212T162503Z/result.txt sha256 7542001380607e29227f37b5b5cb8ab1167dce6041b9152de97a1587646b24e7 bytes 130
+      # input l2 build/t12b/try-t12b-l/trial/t12b-scratch/block-l2/clone/docs/evidence/T-12b/runs/matrix-reference-20261212T162503Z/ktrace.txt sha256 77a49226c0c133b96c5f103253cb787a282ad4606fee750ff9b0069dff159406 bytes 266
+      boot l2 serial=build/t12b/try-t12b-l/trial/t12b-scratch/block-l2/clone/docs/evidence/T-12b/runs/matrix-reference-20261212T162503Z/serial.log sha256=dd0c3c5423ea6a34f2104f5d930f7821e1223782bb382a2f3c19be73b111c2f6 bytes=1534 lines=7
+      RESULT l2 status=COMPLETE stopped_by=guest dump_check_rc=0 image_check_after=None
+      MANIFEST l2 profile=matrix ktrace_rows=M5 (locks/ktrace-matrix: M5) git_commit=None
+      RUNGATE l2 a6=FAIL (host/a6_forms8.py build/t12b/try-t12b-l/trial/t12b-scratch/block-l2/clone/docs/evidence/T-12b/runs --only matrix-reference-20261212T162503Z; exit 1)
+        | A6 FAIL run=matrix-reference-20261212T162503Z (acceptance)
+        |   - env.txt manifest_sha256=None, deploy-manifest.txt hashes to 8b2b3401c4e8c2da21fadc9f28cc1ac3544a65700872e5296cebe9531fc08765
+        |   - env.txt run_id=None, folder is matrix-reference-20261212T162503Z
+        |   - env.txt suite=None, folder matrix-reference-20261212T162503Z says matrix-reference
+        |   - env.txt profile=None, folder matrix-reference-20261212T162503Z says matrix
+        |   - env.txt mutant=None, folder matrix-reference-20261212T162503Z says none
+        |   - deploy-manifest.txt has 0 mutant= lines (R20: exactly 1)
+        |   - env.txt accelerator=None, card lock says tcg
+        |   - env.txt qemu_identity=None, the lock pins sha256=8a35ccba41582fc6c38b9df85fc9e35fa1d42f414d2d7d8090ee9b2f5e7c0854 version=QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18) (T-01b scope 4)
+        |   - env.txt qemu_version=None, the lock pins QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+        |   - result.txt image_check_before=None (OK needed: QEMU must boot unchanged copies of the checked image, T-01b scope 5)
+        |   - result.txt image_check_after=None (OK needed: QEMU must boot unchanged copies of the checked image, T-01b scope 5)
+        |   - image-check.txt 'before launch:' does not list the manifest's image files with their hashes
+        |   - image-check.txt 'after the run:' does not list the manifest's image files with their hashes
+        |   - result.txt qemu_binary_after=None (OK needed: the QEMU that ran must still be the pinned one)
+        |   - dumps.txt overall=None (OK needed)
+        |   - dumps.txt raw_serial_log_sha256=None, serial-raw.sha256 says dd0c3c5423ea6a34f2104f5d930f7821e1223782bb382a2f3c19be73b111c2f6
+        |   - serial.log has 0 dump lines for ham_launch (exactly 1 needed)
+        |   - serial.log has 0 dump lines for ham_setup (exactly 1 needed)
+        |   - serial.log has 0 dump lines for hog (exactly 1 needed)
+        |   - serial.log has 0 dump lines for lab_test (exactly 1 needed)
+        |   - serial.log has 0 dump lines for reference (exactly 1 needed)
+        |   - serial.log has 0 dump lines for runner (exactly 1 needed)
+        |   - serial.log has 0 dump lines for simd (exactly 1 needed)
+        |   - built from a tree with modified tracked files (None) (R21)
+        |   - built with untracked files in target/ (None)
+        |   - deploy-manifest.txt src_blob_mismatches=None (T-01b scope 1: 0 needed)
+        |   - deploy-manifest.txt stage_blob_mismatches=None (T-01b scope 1: 0 needed)
+        |   - deploy-manifest.txt src_blob_files=None (T-01b scope 1: at least 1 needed)
+        |   - matrix: the manifest needs exactly one matrix_ctl_src_sha256= line
+        |   - matrix: the manifest needs exactly one matrix_ctl_bin_sha256= line
+        |   - matrix: the manifest needs exactly one lab_freeze= line
+        |   - matrix: the manifest needs exactly one lab_freeze_changed_files= line
+        |   - matrix: the manifest needs exactly one checker_v4= line
+        |   - matrix: the manifest needs exactly one checker_v4_changed_files= line
+        |   - matrix: the manifest's matrix_ctl_src_blob / matrix_ctl_src_sha256 are not a git blob and a SHA-256
+        |   - matrix: the manifest's matrix_ctl_bin_sha256 is not its stage/bin/reference hash
+        |   - matrix: lab_freeze= lab_freeze_changed_files= (none and none, or a commit and 0)
+        |   - matrix: checker_v4= checker_v4_changed_files= (none and none, or a commit and 0)
+        |   - matrix (R147 F-1, F-8): git_commit= is not a commit of this repository
+        | ... 38 more lines
+      LABROW M1 lab_test=PASS committed=docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z PASS same=1
+      LABROW M2 lab_test=PASS committed=docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z PASS same=1
+      LABROW M3 lab_test=PASS committed=docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z PASS same=1
+      LABROW M4 lab_test=PASS committed=docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z PASS same=1
+      LABROW M5 lab_test=PASS committed=docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z PASS same=1
+      TESTS l2 total=5 pass=5 fail=0 inconclusive=0 (lab_test's TESTS line); counted from the TEST lines: total=5 pass=5 fail=0 inconclusive=0
+      MALFORMED l2 0
+      V8 l2 exit 0 run matrix-reference-20261212T162503Z run_gate_problems=10 (the run gate did not accept run matrix-reference-20261212T162503Z as an acceptance run (a6 exit 1); a6: A6 FAIL run=matrix-reference-20261212T162503Z (acceptance); a6: - env.txt manifest_sha256=None, deploy-manifest.txt hashes to 8b2b3401c4e8c2da21fadc9f28cc1ac3544a65700872e5296cebe9)
+      v8 M1 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+      v8 M2 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+      v8 M3 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+      v8 M4 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+      v8 M5 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+      # input l2 build/t12b/try-t12b-l/trial/t12b-scratch/block-l2/clone/build/ktrace/matrix-reference-20261212T162503Z/decode.txt sha256 4dea3298dd4a8c95c7018adbde448a4a95273421162877bdbc97790aee57f1b5 bytes 935
+      DECODE l2 row=M5 usable=yes
+      DECODE l2 text=build/ktrace/matrix-reference-20261212T162503Z/M5.txt text_bytes=169 text_sha256=be9fc6ecc16f40390a9f8a3460ce198f09067edc8de5b1ca911377aeb329ae65 second_pass=identical
+      DECODE=PASS l2 rows=M5 second_pass_identical=1 manifest_ktrace_rows=M5 run=matrix-reference-20261212T162503Z
+      A6=FAIL (l1 run gate a6=FAIL; l2 run gate a6=FAIL) malformed=0 inconclusive=0 differs=0
+   standin_readout_rc: want /^1$/ got [1] match=yes
+   standin_rungate: want /^RUNGATE l1 a6=FAIL .*RUNGATE l2 a6=FAIL / got [RUNGATE l1 a6=FAIL (host/a6_forms8.py build/t12b/try-t12b-l/trial/t12b-scratch/block-l1/clone/docs/evidence/T-12b/runs --only lab-20261212T162503Z; exit 1) RUNGATE l2 a6=FAIL (host/a6_forms8.py build/t12b/try-t12b-l/trial/t12b-scratch/block-l2/clone/docs/evidence/T-12b/runs --only matrix-reference-20261212T162503Z; exit 1) ] match=yes
+   standin_labrows: want /^20$/ got [20] match=yes
+   standin_decode: want /^DECODE=PASS l1 .*DECODE=PASS l2 / got [DECODE=PASS l1 rows=C6 C7 second_pass_identical=2 manifest_ktrace_rows=C6 C7 run=lab-20261212T162503Z DECODE=PASS l2 rows=M5 second_pass_identical=1 manifest_ktrace_rows=M5 run=matrix-reference-20261212T162503Z ] match=yes
+   standin_a6: want /^A6=FAIL \(l1 run gate a6=FAIL; l2 run gate a6=FAIL\) malformed=0 inconclusive=0 differs=0$/ got [A6=FAIL (l1 run gate a6=FAIL; l2 run gate a6=FAIL) malformed=0 inconclusive=0 differs=0] match=yes
+== part 4: the readout on the committed runs, then one planted fault at a time
+   readout_l.py on the committed runs: rc=0; its lines but the gate's own and the inputs:
+      # T-12b block L readout, checker-v8-pre (working name; not a tag, not frozen); engineering output, not published (R187)
+      # the lab's own trace rows (R402 item 1): C6 and C7 (locks/ktrace) in block L1, M5 (locks/ktrace-matrix) in block L2, each run a real lab- or matrix- run of host/qemu-run.sh (R407 item 1), its traces decoded in the block (R407 item 2)
+      # script sha256 cf8b0596c6c930d6afcc7cba7e02a6b1dab10cf263f04cd06987fd76077d3afb
+      boot l1 serial=docs/evidence/T-04d/runs/lab-20261119T173829Z/serial.log sha256=68667ffefb9a1b63145bcc6e6d7f32ee74c1e707a5cdfb21bab5f92a5d08715d bytes=705368 lines=14755
+      RESULT l1 status=COMPLETE stopped_by=guest dump_check_rc=0 image_check_after=OK
+      MANIFEST l1 profile=lab ktrace_rows=C6 C7 (locks/ktrace: C6 C7) git_commit=644b86ea208e61731c9ec8b5762ec9d50da7f599
+      RUNGATE l1 a6=PASS (host/a6_forms8.py docs/evidence/T-04d/runs --only lab-20261119T173829Z; exit 0)
+      LABROW C1 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+      LABROW C2 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+      LABROW C3 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+      LABROW C4 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+      LABROW C5 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+      LABROW C6 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+      LABROW C7 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+      LABROW C8 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+      LABROW C9 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+      LABROW L1 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+      LABROW L2 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+      LABROW L3 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+      LABROW D1 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+      LABROW I1 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+      LABROW I2 lab_test=PASS committed=docs/evidence/T-04d/runs/lab-20261119T173829Z PASS same=1
+      TESTS l1 total=15 pass=15 fail=0 inconclusive=0 (lab_test's TESTS line); counted from the TEST lines: total=15 pass=15 fail=0 inconclusive=0
+      MALFORMED l1 0
+      V8 l1 exit 0 run lab-20261119T173829Z run_gate_problems=0
+      v8 C1 K1=- K2=- K3=- K4=PASS K5=- K6=- K7=- K8=-
+      v8 C2 K1=PASS K2=PASS K3=- K4=PASS K5=- K6=- K7=- K8=-
+      v8 C3 K1=FAIL K2=FAIL K3=- K4=PASS K5=- K6=- K7=- K8=-
+      v8 C4 K1=PASS K2=PASS K3=PASS K4=PASS K5=- K6=- K7=- K8=-
+      v8 C5 K1=PASS K2=PASS K3=PASS K4=PASS K5=- K6=- K7=- K8=-
+      v8 C6 K1=PASS K2=PASS K3=- K4=PASS K5=- K6=- K7=- K8=-
+      v8 C7 K1=FAIL K2=FAIL K3=- K4=PASS K5=- K6=- K7=- K8=-
+      v8 C8 K1=PASS K2=PASS K3=- K4=PASS K5=- K6=- K7=- K8=-
+      v8 C9 K1=- K2=- K3=- K4=INCONCLUSIVE K5=PASS K6=- K7=- K8=-
+      v8 L1 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+      v8 L2 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+      v8 L3 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+      v8 D1 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+      v8 I1 K1=- K2=- K3=- K4=FAIL K5=- K6=- K7=- K8=-
+      v8 I2 K1=PASS K2=PASS K3=PASS K4=FAIL K5=- K6=- K7=- K8=-
+      DECODE l1 row=C6 usable=yes
+      DECODE l1 text=build/ktrace/x/C6.txt text_bytes=64 text_sha256=4463c0d2d8b26fff0a9aa60a9becdc6f4c4ba3b44536c67de522bd3ee7658b9d second_pass=identical
+      DECODE l1 row=C7 usable=yes
+      DECODE l1 text=build/ktrace/x/C7.txt text_bytes=64 text_sha256=2feb8b4eb9dc8af9956de2010cdac7a00f67e792369af223d0023eb15d83f629 second_pass=identical
+      DECODE=PASS l1 rows=C6 C7 second_pass_identical=2 manifest_ktrace_rows=C6 C7 run=lab-20261119T173829Z
+      boot l2 serial=docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z/serial.log sha256=3fb4b6ce612802b6c6ca5e5ccc65f65d21520913adec3937be14e0b3e23f1aa7 bytes=270391 lines=5661
+      RESULT l2 status=COMPLETE stopped_by=guest dump_check_rc=0 image_check_after=OK
+      MANIFEST l2 profile=matrix ktrace_rows=M5 (locks/ktrace-matrix: M5) git_commit=644b86ea208e61731c9ec8b5762ec9d50da7f599
+      RUNGATE l2 a6=PASS (host/a6_forms8.py docs/evidence/T-04d/runs --only matrix-reference-20261119T175128Z; exit 0)
+      LABROW M1 lab_test=PASS committed=docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z PASS same=1
+      LABROW M2 lab_test=PASS committed=docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z PASS same=1
+      LABROW M3 lab_test=PASS committed=docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z PASS same=1
+      LABROW M4 lab_test=PASS committed=docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z PASS same=1
+      LABROW M5 lab_test=PASS committed=docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z PASS same=1
+      TESTS l2 total=5 pass=5 fail=0 inconclusive=0 (lab_test's TESTS line); counted from the TEST lines: total=5 pass=5 fail=0 inconclusive=0
+      MALFORMED l2 0
+      V8 l2 exit 0 run matrix-reference-20261119T175128Z run_gate_problems=0
+      v8 M1 K1=- K2=- K3=- K4=PASS K5=- K6=- K7=- K8=-
+      v8 M2 K1=PASS K2=PASS K3=- K4=PASS K5=- K6=- K7=- K8=-
+      v8 M3 K1=PASS K2=PASS K3=PASS K4=PASS K5=- K6=- K7=- K8=-
+      v8 M4 K1=PASS K2=PASS K3=PASS K4=PASS K5=- K6=- K7=- K8=-
+      v8 M5 K1=PASS K2=PASS K3=- K4=PASS K5=- K6=- K7=- K8=-
+      DECODE l2 row=M5 usable=yes
+      DECODE l2 text=build/ktrace/x/M5.txt text_bytes=64 text_sha256=8b228d0981a7b76e3207bee7837fb8a0637f44e79f89771edb1bfdfa162b0052 second_pass=identical
+      DECODE=PASS l2 rows=M5 second_pass_identical=1 manifest_ktrace_rows=M5 run=matrix-reference-20261119T175128Z
+      A6=PASS malformed=0 inconclusive=0 differs=0
+   green_rc: want /^0$/ got [0] match=yes
+   green_a6: want /^A6=PASS malformed=0 inconclusive=0 differs=0$/ got [A6=PASS malformed=0 inconclusive=0 differs=0] match=yes
+   green_decode: want /^DECODE=PASS l1 rows=C6 C7 .*DECODE=PASS l2 rows=M5 / got [DECODE=PASS l1 rows=C6 C7 second_pass_identical=2 manifest_ktrace_rows=C6 C7 run=lab-20261119T173829Z DECODE=PASS l2 rows=M5 second_pass_identical=1 manifest_ktrace_rows=M5 run=matrix-reference-20261119T175128Z ] match=yes
+   green_v8_rows: want /^20$/ got [20] match=yes
+   red_none: want /^rc=0 A6=PASS malformed=0 inconclusive=0 differs=0$/ got [rc=0 A6=PASS malformed=0 inconclusive=0 differs=0] match=yes
+   red_no_test: want /^rc=1 A6=FAIL \(.*l1 row C3 has no TEST line.*\) .*differs=1$/ got [rc=1 A6=FAIL (l1 run gate a6=FAIL; l1 row C3 has no TEST line; differs=1 (a row's verdict is not the committed run's)) malformed=0 inconclusive=0 differs=1] match=yes
+   red_malformed: want /^rc=1 A6=FAIL \(.*malformed=1.*\) malformed=1 / got [rc=1 A6=FAIL (malformed=1) malformed=1 inconclusive=0 differs=0] match=yes
+   red_inconclusive: want /^rc=1 A6=FAIL \(.*inconclusive=1 \(not given by the committed run\).*\) malformed=0 inconclusive=1 differs=1$/ got [rc=1 A6=FAIL (l1 run gate a6=FAIL; inconclusive=1 (not given by the committed run); differs=1 (a row's verdict is not the committed run's)) malformed=0 inconclusive=1 differs=1] match=yes
+   red_differs: want /^rc=1 A6=FAIL \(.*differs=1 \(a row.s verdict is not the committed run.s\).*\) malformed=0 inconclusive=0 differs=1$/ got [rc=1 A6=FAIL (l1 run gate a6=FAIL; differs=1 (a row's verdict is not the committed run's)) malformed=0 inconclusive=0 differs=1] match=yes
+   red_tests_line: want /^rc=1 A6=FAIL \(.*l1 lab_test.s TESTS line does not count its TEST lines.*\)/ got [rc=1 A6=FAIL (l1 run gate a6=FAIL; l1 lab_test's TESTS line does not count its TEST lines) malformed=0 inconclusive=0 differs=0] match=yes
+   red_result: want /^rc=1 A6=FAIL \(.*l1 result status=INCONCLUSIVE.*\)/ got [rc=1 A6=FAIL (l1 result status=INCONCLUSIVE; l1 run gate a6=FAIL) malformed=0 inconclusive=0 differs=0] match=yes
+   red_decode_missing_row: want /^rc=0 DECODE=FAIL l1 rows=C6 second_pass_identical=1 manifest_ktrace_rows=C6 C7 / got [rc=0 DECODE=FAIL l1 rows=C6 second_pass_identical=1 manifest_ktrace_rows=C6 C7 run=lab-20261119T173829Z] match=yes
+   red_decode_a6_not_decided: want /^A6=PASS / got [A6=PASS malformed=0 inconclusive=0 differs=0] match=yes
+== part 5: scripts up to their first refusal, and the blocks
+   build_unknown_mode: want /^build-t12b-l: STOPPED: usage: bash docs/evidence/T-12b/build-t12b-l.sh l1\|l2 <commit>$/ got [build-t12b-l: STOPPED: usage: bash docs/evidence/T-12b/build-t12b-l.sh l1|l2 <commit>] match=yes
+   run_usage: want /^t12b-l-run: STOPPED: usage: bash docs/evidence/T-12b/t12b-l-run.sh l1\|l2$/ got [t12b-l-run: STOPPED: usage: bash docs/evidence/T-12b/t12b-l-run.sh l1|l2] match=yes
+   run_no_record: want /^t12b-l-run: STOPPED: no build record ~/t12b-scratch/block-l1/records/build-t12b-l1.txt \(run build-t12b-l.sh l1 first\)$/ got [t12b-l-run: STOPPED: no build record ~/t12b-scratch/block-l1/records/build-t12b-l1.txt (run build-t12b-l.sh l1 first)] match=yes
+      block-t12b-l1: HEAD a6c7b56
+      t12b-l-run: STOPPED: QNX_HOST is not set: load the SDP first (the decode runs the SDP's traceprinter, R407 item 2)
+      == block-t12b-l1 summary: t12b-l-run 1:l1 exit=1
+      == block-t12b-l1 end
+   block_l1_refused: want /^== block-t12b-l1 summary: t12b-l-run 1:l1 exit=1$/ got [== block-t12b-l1 summary: t12b-l-run 1:l1 exit=1] match=yes
+   block_l1_no_sdp: want /^t12b-l-run: STOPPED: QNX_HOST is not set/ got [t12b-l-run: STOPPED: QNX_HOST is not set: load the SDP first (the decode runs the SDP's traceprinter, R407 item 2)] match=yes
+   block_l1_rc: want /^1$/ got [1] match=yes
+   block_l1_uses_files: want /^docs/evidence/T-12b/t12b-l-run.sh docs/evidence/T-12b/t12b-l-decode.sh host/qemu-run.sh host/serial_dump.py host/vmdk_extents.py host/build_tools.py $/ got [docs/evidence/T-12b/t12b-l-run.sh docs/evidence/T-12b/t12b-l-decode.sh host/qemu-run.sh host/serial_dump.py host/vmdk_extents.py host/build_tools.py ] match=yes
+   block_l1_uses_hashes: want /^0$/ got [0] match=yes
+   block_l1_timeout: want /^3000$/ got [3000] match=yes
+   run-block.sh --check-only docs/evidence/T-12b/block-t12b-l1.sh: rc=1
+     run-block: block ~/dev/crashlab/docs/evidence/T-12b/block-t12b-l1.sh sha256 d95106465fbc44752dd492f47c57fa5f5acca415d1a53109cfbb665eb386f35a
+     REFUSED: sha256 d95106465fbc44752dd492f47c57fa5f5acca415d1a53109cfbb665eb386f35a is not listed in _lead/APPROVED.txt
+     ok uses docs/evidence/T-12b/t12b-l-run.sh sha256 d3112590d7303d9d12e56de0df44b531df5e9d4f3e9b18c551705c40985cc421
+     ok uses docs/evidence/T-12b/t12b-l-decode.sh sha256 3f39a5a080233dce1e2d65b1bab7fd18ce4988f73710e9bc3c7da2254f15a7e6
+     ok uses host/qemu-run.sh sha256 4280fd29d04b4259da709f4c23d85f739fc466de3097e152a25204f4f9587498
+     ok uses host/serial_dump.py sha256 8f19ed367a6609ed3679ac0e8962e00eaf0ee7bef6e32b3ee22ceae2d048df6b
+     ok uses host/vmdk_extents.py sha256 994f0d81cd3d99e8d755d8180b56d3d86ebddfd1da61b3a96e039ea9444c834c
+     ok uses host/build_tools.py sha256 fe9ff7765ac86b97cff11c24a59448f78cd841c805c3f7c5d139f58b2441a6c5
+     ok block line 39: runs docs/evidence/T-12b/t12b-l-run.sh, a declared uses file
+     ok docs/evidence/T-12b/t12b-l-run.sh line 52: inline Python (-c): in the approved text, not followed
+     deferred docs/evidence/T-12b/t12b-l-run.sh line 117: runs "HOME=$HOME" after env (an assignment or a command named by a variable): checked at run time
+     deferred docs/evidence/T-12b/t12b-l-run.sh line 140: runs "HOME=$HOME" after env (an assignment or a command named by a variable): checked at run time
+     ok docs/evidence/T-12b/t12b-l-decode.sh line 21: runs host/build_tools.py, a declared uses file
+     deferred docs/evidence/T-12b/t12b-l-decode.sh line 38: runs "$tp" (resolved to <unknown>/traceprinter; R8): checked at run time
+     ok docs/evidence/T-12b/t12b-l-decode.sh line 56: runs host/build_tools.py, a declared uses file
+     ok host/qemu-run.sh line 87: inline Python (-c): in the approved text, not followed
+     REFUSED: host/qemu-run.sh line 155: runs "$qemu_bin": this file sources /etc/os-release, which may set qemu_bin (R8): refused
+     REFUSED: host/qemu-run.sh line 183: runs ../../host/vmdk_extents.py, which is not a declared uses file
+     ok host/qemu-run.sh line 280: inline Python (-c): in the approved text, not followed
+     REFUSED: host/qemu-run.sh line 320: sources /etc/os-release, which is not a declared uses file
+     ok host/qemu-run.sh line 355: inline Python (-c): in the approved text, not followed
+     deferred host/qemu-run.sh line 395: runs "$repo_root/host/vmdk_extents.py" (Python's option or file named by a variable or expansion): checked at run time
+     deferred host/qemu-run.sh line 414: runs "${qemu_cmd[@]}", exec'ed by the program before it (this file sources /etc/os-release, which may set qemu_cmd): checked at run time
+     deferred host/qemu-run.sh line 417: runs "${qemu_cmd[@]}", exec'ed by the program before it (this file sources /etc/os-release, which may set qemu_cmd): checked at run time
+     ok host/qemu-run.sh line 468: runs host/serial_dump.py, a declared uses file
+     run forms: 11 checked, 6 deferred to run time
+     icount values checked: 0
+     blockcheck: REFUSED
+     run-block: REFUSED, nothing was run
+   block_l1_check_only_refusals: want /^1$/ got [4] match=no
+   block_l1_check_only_reason: want /is not listed in _lead/APPROVED.txt/ got [REFUSED: sha256 d95106465fbc44752dd492f47c57fa5f5acca415d1a53109cfbb665eb386f35a is not listed in _lead/APPROVED.txt
+REFUSED: host/qemu-run.sh line 155: runs "$qemu_bin": this file sources /etc/os-release, which may set qemu_bin (R8): refused
+REFUSED: host/qemu-run.sh line 183: runs ../../host/vmdk_extents.py, which is not a declared uses file
+REFUSED: host/qemu-run.sh line 320: sources /etc/os-release, which is not a declared uses file] match=yes
+      block-t12b-l2: HEAD a6c7b56
+      t12b-l-run: STOPPED: QNX_HOST is not set: load the SDP first (the decode runs the SDP's traceprinter, R407 item 2)
+      == block-t12b-l2 summary: t12b-l-run 1:l2 exit=1
+      == block-t12b-l2 end
+   block_l2_refused: want /^== block-t12b-l2 summary: t12b-l-run 1:l2 exit=1$/ got [== block-t12b-l2 summary: t12b-l-run 1:l2 exit=1] match=yes
+   block_l2_no_sdp: want /^t12b-l-run: STOPPED: QNX_HOST is not set/ got [t12b-l-run: STOPPED: QNX_HOST is not set: load the SDP first (the decode runs the SDP's traceprinter, R407 item 2)] match=yes
+   block_l2_rc: want /^1$/ got [1] match=yes
+   block_l2_uses_files: want /^docs/evidence/T-12b/t12b-l-run.sh docs/evidence/T-12b/t12b-l-decode.sh host/qemu-run.sh host/serial_dump.py host/vmdk_extents.py host/build_tools.py $/ got [docs/evidence/T-12b/t12b-l-run.sh docs/evidence/T-12b/t12b-l-decode.sh host/qemu-run.sh host/serial_dump.py host/vmdk_extents.py host/build_tools.py ] match=yes
+   block_l2_uses_hashes: want /^0$/ got [0] match=yes
+   block_l2_timeout: want /^3000$/ got [3000] match=yes
+   run-block.sh --check-only docs/evidence/T-12b/block-t12b-l2.sh: rc=1
+     run-block: block ~/dev/crashlab/docs/evidence/T-12b/block-t12b-l2.sh sha256 d59e6e7da6d81922df0163d1a4f5401934b5a58d16773cc1708095ce456645e6
+     REFUSED: sha256 d59e6e7da6d81922df0163d1a4f5401934b5a58d16773cc1708095ce456645e6 is not listed in _lead/APPROVED.txt
+     ok uses docs/evidence/T-12b/t12b-l-run.sh sha256 d3112590d7303d9d12e56de0df44b531df5e9d4f3e9b18c551705c40985cc421
+     ok uses docs/evidence/T-12b/t12b-l-decode.sh sha256 3f39a5a080233dce1e2d65b1bab7fd18ce4988f73710e9bc3c7da2254f15a7e6
+     ok uses host/qemu-run.sh sha256 4280fd29d04b4259da709f4c23d85f739fc466de3097e152a25204f4f9587498
+     ok uses host/serial_dump.py sha256 8f19ed367a6609ed3679ac0e8962e00eaf0ee7bef6e32b3ee22ceae2d048df6b
+     ok uses host/vmdk_extents.py sha256 994f0d81cd3d99e8d755d8180b56d3d86ebddfd1da61b3a96e039ea9444c834c
+     ok uses host/build_tools.py sha256 fe9ff7765ac86b97cff11c24a59448f78cd841c805c3f7c5d139f58b2441a6c5
+     ok block line 40: runs docs/evidence/T-12b/t12b-l-run.sh, a declared uses file
+     ok docs/evidence/T-12b/t12b-l-run.sh line 52: inline Python (-c): in the approved text, not followed
+     deferred docs/evidence/T-12b/t12b-l-run.sh line 117: runs "HOME=$HOME" after env (an assignment or a command named by a variable): checked at run time
+     deferred docs/evidence/T-12b/t12b-l-run.sh line 140: runs "HOME=$HOME" after env (an assignment or a command named by a variable): checked at run time
+     ok docs/evidence/T-12b/t12b-l-decode.sh line 21: runs host/build_tools.py, a declared uses file
+     deferred docs/evidence/T-12b/t12b-l-decode.sh line 38: runs "$tp" (resolved to <unknown>/traceprinter; R8): checked at run time
+     ok docs/evidence/T-12b/t12b-l-decode.sh line 56: runs host/build_tools.py, a declared uses file
+     ok host/qemu-run.sh line 87: inline Python (-c): in the approved text, not followed
+     REFUSED: host/qemu-run.sh line 155: runs "$qemu_bin": this file sources /etc/os-release, which may set qemu_bin (R8): refused
+     REFUSED: host/qemu-run.sh line 183: runs ../../host/vmdk_extents.py, which is not a declared uses file
+     ok host/qemu-run.sh line 280: inline Python (-c): in the approved text, not followed
+     REFUSED: host/qemu-run.sh line 320: sources /etc/os-release, which is not a declared uses file
+     ok host/qemu-run.sh line 355: inline Python (-c): in the approved text, not followed
+     deferred host/qemu-run.sh line 395: runs "$repo_root/host/vmdk_extents.py" (Python's option or file named by a variable or expansion): checked at run time
+     deferred host/qemu-run.sh line 414: runs "${qemu_cmd[@]}", exec'ed by the program before it (this file sources /etc/os-release, which may set qemu_cmd): checked at run time
+     deferred host/qemu-run.sh line 417: runs "${qemu_cmd[@]}", exec'ed by the program before it (this file sources /etc/os-release, which may set qemu_cmd): checked at run time
+     ok host/qemu-run.sh line 468: runs host/serial_dump.py, a declared uses file
+     run forms: 11 checked, 6 deferred to run time
+     icount values checked: 0
+     blockcheck: REFUSED
+     run-block: REFUSED, nothing was run
+   block_l2_check_only_refusals: want /^1$/ got [4] match=no
+   block_l2_check_only_reason: want /is not listed in _lead/APPROVED.txt/ got [REFUSED: sha256 d59e6e7da6d81922df0163d1a4f5401934b5a58d16773cc1708095ce456645e6 is not listed in _lead/APPROVED.txt
+REFUSED: host/qemu-run.sh line 155: runs "$qemu_bin": this file sources /etc/os-release, which may set qemu_bin (R8): refused
+REFUSED: host/qemu-run.sh line 183: runs ../../host/vmdk_extents.py, which is not a declared uses file
+REFUSED: host/qemu-run.sh line 320: sources /etc/os-release, which is not a declared uses file] match=yes
+   empty_home_still_empty: want /^0$/ got [0] match=yes
+   the owner's ~/t12b-scratch now: present entries=67897 listing_sha256=9bc207ff3d7a457793cbc5c8d28da89ff067d6a8cb4379a3992eec90fb681f79
+   owner_scratch_unchanged: want /^same$/ got [same] match=yes
+TRY=FAIL (63 of 65 as wanted; not as wanted: block_l1_check_only_refusals block_l2_check_only_refusals)

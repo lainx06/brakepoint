@@ -1,0 +1,47 @@
+guard_demo: HEAD=a6c7b56a541a635ad9810dd4d0c41f65d9a9ea68; script sha256 fa16316f624eb0ed0fbfe3cc1aa11a3be435001d045a617843dc9c4b1dea24cd
+   e36ec53b1cc4e78861666db52b47cad29f37bf106d0d46094390787bd2c21510  tools/loop/run-block.sh   (HEAD blob d50724413bfe0a0d1fc90b9f2afd4df747295214)
+   db77a724e5b95304407f9cce24aeb5cc53de51aab6b46b09f9ca9cdc4c02d18b  tools/loop/blockcheck.py   (HEAD blob 63512943a911589524e419eb7243bb15bc77ca59)
+   96bc55bc193870b825bbc4f603875cca7792177d16a90d959b8ae2430e6bb0f1  tools/loop/execguard.py   (HEAD blob 4c95917946becb4e6bd485220c1e1fd47c2077a7)
+   4280fd29d04b4259da709f4c23d85f739fc466de3097e152a25204f4f9587498  host/qemu-run.sh   (HEAD blob 51e7e5d6ba3dae0ac8ddd16555b7fda8dbeb7b3d)
+   d95106465fbc44752dd492f47c57fa5f5acca415d1a53109cfbb665eb386f35a  docs/evidence/T-12b/block-t12b-l1.sh   (HEAD blob none)
+== part 1: run-block.sh --check-only docs/evidence/T-12b/block-t12b-l1.sh (host/qemu-run.sh declared)
+   rc=1
+   run-block: block ~/dev/crashlab/docs/evidence/T-12b/block-t12b-l1.sh sha256 d95106465fbc44752dd492f47c57fa5f5acca415d1a53109cfbb665eb386f35a
+   REFUSED: sha256 d95106465fbc44752dd492f47c57fa5f5acca415d1a53109cfbb665eb386f35a is not listed in _lead/APPROVED.txt
+   deferred docs/evidence/T-12b/t12b-l-run.sh line 117: runs "HOME=$HOME" after env (an assignment or a command named by a variable): checked at run time
+   deferred docs/evidence/T-12b/t12b-l-run.sh line 140: runs "HOME=$HOME" after env (an assignment or a command named by a variable): checked at run time
+   deferred docs/evidence/T-12b/t12b-l-decode.sh line 38: runs "$tp" (resolved to <unknown>/traceprinter; R8): checked at run time
+   REFUSED: host/qemu-run.sh line 155: runs "$qemu_bin": this file sources /etc/os-release, which may set qemu_bin (R8): refused
+   REFUSED: host/qemu-run.sh line 183: runs ../../host/vmdk_extents.py, which is not a declared uses file
+   REFUSED: host/qemu-run.sh line 320: sources /etc/os-release, which is not a declared uses file
+   deferred host/qemu-run.sh line 395: runs "$repo_root/host/vmdk_extents.py" (Python's option or file named by a variable or expansion): checked at run time
+   deferred host/qemu-run.sh line 414: runs "${qemu_cmd[@]}", exec'ed by the program before it (this file sources /etc/os-release, which may set qemu_cmd): checked at run time
+   deferred host/qemu-run.sh line 417: runs "${qemu_cmd[@]}", exec'ed by the program before it (this file sources /etc/os-release, which may set qemu_cmd): checked at run time
+   run forms: 11 checked, 6 deferred to run time
+   icount values checked: 0
+   blockcheck: REFUSED
+   run-block: REFUSED, nothing was run
+   refusals naming host/qemu-run.sh: 3
+== part 2: the same block without its host/qemu-run.sh uses line
+   27d26
+   < # uses: host/qemu-run.sh 4280fd29d04b4259da709f4c23d85f739fc466de3097e152a25204f4f9587498
+   rc=1
+   run-block: block ~/dev/crashlab/build/t12b/l/guard-demo/block-undeclared.sh sha256 8196f2e2b17e2a31dc1c7550a5cb2b1505bd5baa9ea99594c60ba57b4fd53904
+   REFUSED: sha256 8196f2e2b17e2a31dc1c7550a5cb2b1505bd5baa9ea99594c60ba57b4fd53904 is not listed in _lead/APPROVED.txt
+   deferred docs/evidence/T-12b/t12b-l-run.sh line 117: runs "HOME=$HOME" after env (an assignment or a command named by a variable): checked at run time
+   deferred docs/evidence/T-12b/t12b-l-run.sh line 140: runs "HOME=$HOME" after env (an assignment or a command named by a variable): checked at run time
+   deferred docs/evidence/T-12b/t12b-l-decode.sh line 38: runs "$tp" (resolved to <unknown>/traceprinter; R8): checked at run time
+   run forms: 4 checked, 3 deferred to run time
+   icount values checked: 0
+   blockcheck: REFUSED
+   run-block: REFUSED, nothing was run
+== part 3: execguard.py on a stand-in block that starts an undeclared script as t12b-l-run.sh starts qemu-run.sh
+   | #!/bin/bash
+   | # block: guard demo stand-in (T-12b stop 14h)
+   | # timeout: 60
+   | set -u
+   | env -i PATH=/usr/bin:/bin /bin/bash --norc -p build/t12b/l/guard-demo/inner.sh
+   | echo "inner rc=$?"
+   execguard: REFUSED at run time: pid 81 exe /usr/bin/bash argv ['/bin/bash', '--norc', '-p', 'build/t12b/l/guard-demo/inner.sh']: script build/t12b/l/guard-demo/inner.sh (sha256 900aece6904a4ecc1270830923c325fc8885618a6d9bff9f60f8aa221cdd4ee9) is not the block or a declared uses file
+   rc=125; inner-ran printed: 0
+GUARD_DEMO=REFUSED_BOTH_WAYS (declared: 3 static refusals in host/qemu-run.sh; undeclared: refused at exec, rc 125)
