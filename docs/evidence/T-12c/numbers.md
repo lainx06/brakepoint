@@ -72,10 +72,32 @@ of the eight runs of `docs/verify-runs.txt`, committed as `docs/verify-v8/` and 
 - Row D1, K8 as every rule of the row: `f1/verdicts/D1.md:39`: `INCONCLUSIVE: the run has no section simd.D1. Missing or incomplete evidence is never PASS.`
 - So the fresh lab run has no row K8 gives a verdict other than INCONCLUSIVE: 11 rows declare no F8, and
   the other 4 are rows the checker's row gate refuses whole (the lines above), in every rule.
-- So, read as written, this part's answer is a count of 0 and no margin. Records with F8 rows judged by
-  checker-v8 exist outside A4's cells and outside this run (T-07b's F8 rows, T-12b's block C); whether the
-  README and the video should cite one of them is asked of the lead in `step3.md` (Q-137-1). No number from
-  them is given here.
+
+### The F8 line (R420 item 3: T-07b's F8 rows as checker-v8 judges them, from the A4 records)
+- T-07b's F8 row f8a, as T-12b's calibration list names it: `docs/evidence/T-12b/calibration.txt:418`: `f8a K8 PASS reference f8-120.scn F8@120 host - docs/evidence/T-07b/stop3/run/excerpt-t07bn.txt:f8a computed: c = 126 <= R_regain = 120 + 10 - 1 + ceil(1070000 / 20000) =`
+- T-07b's F8 row f8b, as T-12b's calibration list names it: `docs/evidence/T-12b/calibration.txt:422`: `f8b K8 PASS reference f8-150.scn F8@150 host - docs/evidence/T-07b/stop3/run/excerpt-t07bn.txt:f8b computed: c = 156 <= R_regain = 150 + 10 - 1 + ceil(1370000 / 20000) =`
+- T-07b's F8 row f8c, as T-12b's calibration list names it: `docs/evidence/T-12b/calibration.txt:426`: `f8c K8 PASS reference f8-180.scn F8@180 host - docs/evidence/T-07b/stop3/run/excerpt-t07bn.txt:f8c computed: c = 186 <= R_regain = 180 + 10 - 1 + ceil(1670000 / 20000) =`
+- T-07b's F8 row f8t, as T-12b's calibration list names it: `docs/evidence/T-12b/calibration.txt:430`: `f8t K8 INCONCLUSIVE reference f8-150.scn F8@150 host - docs/evidence/T-07b/stop3/run/excerpt-t07bt.txt:f8t computed: the plant ran late: cycle 50, 21.612 ms over its dead`
+- **The A4 records hold no K8 cell of these rows.** The card's A4 is the eight runs above (`docs/verify-v8/`,
+  no row with F8). T-12's A4 as T-12c ran it through the fixed checker (`fix/identity.txt`, A1's
+  `DIFF=0 LISTED=204`) lists cells of these rules only:
+  K1 50, K2 50, K3 24, K4 76, K5 4, K6, K7 and K8 0 (its `LISTED <run> <row> <rule>:` lines, one cell once however many records
+  print it, counted by rule: 204 cells, as `fix/identity.txt:249`: `LISTED_TOTAL=204 of 204 UNSEEN=0`). Its runs are committed matrix records; T-07b's F8 rows are
+  excerpts with no run folder, which no A4 record reads.
+- Where a checker's K8 verdict on them is printed: `docs/evidence/T-12b/step13/readout.txt:381`: `CAL f8a K8 expected=PASS got=PASS separable=- result=as-expected path=excerpt |`
+- Where a checker's K8 verdict on them is printed: `docs/evidence/T-12b/step13/readout.txt:385`: `CAL f8b K8 expected=PASS got=PASS separable=- result=as-expected path=excerpt |`
+- Where a checker's K8 verdict on them is printed: `docs/evidence/T-12b/step13/readout.txt:389`: `CAL f8c K8 expected=PASS got=PASS separable=- result=as-expected path=excerpt |`
+- Where a checker's K8 verdict on them is printed: `docs/evidence/T-12b/step13/readout.txt:393`: `CAL f8t K8 expected=INCONCLUSIVE got=INCONCLUSIVE separable=- result=as-expected path=excerpt | the plant ran late: cycle 50 was 21.612 ms after its deadline (limit 5 ms), in emulation, under the assu`
+  That is T-12b's calibration readout (its A5, not an A4), made by checker-v8-pre (its working name for
+  `checker8/` at `ce8f17f`, not a tag) before the swap and before R415's F2 changed K8's restarted controller
+  (`013d2b5`); it prints no margin. The margins 57, 72 and 87 in the calibration list are the list's own
+  expectations, computed by `calibration_list.py` before the rows ran. Neither is checker-v8's judgment.
+- The runs they come from: `docs/evidence/T-07b/stop3/run/excerpt-t07bn.txt:1`: `# excerpt.py: serial.log of run t07bn-20261203T191251Z (the F8 block, stop 3b), sha256=81c6c0baf7e38933b66e7f8`
+- The runs they come from: `docs/evidence/T-07b/stop3/run/excerpt-t07bt.txt:1`: `# excerpt.py: serial.log of run t07bt-20261203T191421Z (the F8 block, stop 3b), sha256=0682894cc08797ea072d14e`
+  Those runs were made on 2026-12-03, before the clock check (`clock_check.py`, 2026-12-13, R417 item 3)
+  existed: whether their boots had a steady clock is UNVERIFIED.
+- **So: no F8 count and no F8 margin under checker-v8 from the A4 records; the video's L19 loses its count**
+  (R420 item 3: "If A4 holds no K8 cell for them, the line says so and the video's L19 loses its count").
 
 ## The assumptions (each row's own list, from its checker-v8 report)
 

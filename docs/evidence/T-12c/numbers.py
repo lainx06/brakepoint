@@ -184,10 +184,52 @@ def main(argv):
     w("- So the fresh lab run has no row K8 gives a verdict other than INCONCLUSIVE: %d rows declare no F8, and"
       % len(none))
     w("  the other %d are rows the checker's row gate refuses whole (the lines above), in every rule." % len(other))
-    w("- So, read as written, this part's answer is a count of 0 and no margin. Records with F8 rows judged by")
-    w("  checker-v8 exist outside A4's cells and outside this run (T-07b's F8 rows, T-12b's block C); whether the")
-    w("  README and the video should cite one of them is asked of the lead in `step3.md` (Q-137-1). No number from")
-    w("  them is given here.")
+    w("")
+    w("### The F8 line (R420 item 3: T-07b's F8 rows as checker-v8 judges them, from the A4 records)")
+    cal = "docs/evidence/T-12b/calibration.txt"
+    f8 = []
+    for row in ("f8a", "f8b", "f8c", "f8t"):
+        n, l, m = find(cal, r"^%s K8 (PASS|FAIL|INCONCLUSIVE) .* (docs/evidence/T-07b/\S+):%s " % (row, row))
+        f8.append((row, m.group(2)))
+        w("- T-07b's F8 row %s, as T-12b's calibration list names it: %s" % (row, cite(cal, n, l[:170])))
+    w("- **The A4 records hold no K8 cell of these rows.** The card's A4 is the eight runs above (`docs/verify-v8/`,")
+    w("  no row with F8). T-12's A4 as T-12c ran it through the fixed checker (`fix/identity.txt`, A1's")
+    w("  `DIFF=0 LISTED=204`) lists cells of these rules only:")
+    ident = E + "/fix/identity.txt"
+    keys = set()
+    for l in lines(ident):
+        m = re.match(r"^LISTED (\S+) (\S+) (K[0-9]):", l)
+        if m:
+            keys.add(m.groups())
+    by = {}
+    for _, _, k in keys:
+        by[k] = by.get(k, 0) + 1
+    n, total, _ = find(ident, r"^LISTED_TOTAL=([0-9]+) of ")
+    if not by or any(k in by for k in ("K6", "K7", "K8")) or "LISTED_TOTAL=%d " % len(keys) not in total:
+        sys.stderr.write("numbers.py: fix/identity.txt's listed cells are not its LISTED_TOTAL, or not K1-K5 only\n")
+        sys.exit(1)
+    w("  %s, K6, K7 and K8 0 (its `LISTED <run> <row> <rule>:` lines, one cell once however many records"
+      % ", ".join("%s %d" % kv for kv in sorted(by.items())))
+    w("  print it, counted by rule: %d cells, as %s). Its runs are committed matrix records; T-07b's F8 rows are"
+      % (len(keys), cite(ident, n, total)))
+    w("  excerpts with no run folder, which no A4 record reads.")
+    readout = "docs/evidence/T-12b/step13/readout.txt"
+    for row in ("f8a", "f8b", "f8c", "f8t"):
+        n, l, _ = find(readout, r"^CAL %s K8 " % row)
+        w("- Where a checker's K8 verdict on them is printed: %s" % cite(readout, n, l[:200]))
+    w("  That is T-12b's calibration readout (its A5, not an A4), made by checker-v8-pre (its working name for")
+    w("  `checker8/` at `ce8f17f`, not a tag) before the swap and before R415's F2 changed K8's restarted controller")
+    w("  (`013d2b5`); it prints no margin. The margins 57, 72 and 87 in the calibration list are the list's own")
+    w("  expectations, computed by `calibration_list.py` before the rows ran. Neither is checker-v8's judgment.")
+    runs = sorted({re.search(r"excerpt-(t07b[nt])\.txt", p).group(1) for _, p in f8})
+    for name in runs:
+        p = "docs/evidence/T-07b/stop3/run/excerpt-%s.txt" % name
+        n, l, _ = find(p, r"^# excerpt\.py: serial\.log of run ")
+        w("- The runs they come from: %s" % cite(p, n, l[:110]))
+    w("  Those runs were made on 2026-12-03, before the clock check (`clock_check.py`, 2026-12-13, R417 item 3)")
+    w("  existed: whether their boots had a steady clock is UNVERIFIED.")
+    w("- **So: no F8 count and no F8 margin under checker-v8 from the A4 records; the video's L19 loses its count**")
+    w("  (R420 item 3: \"If A4 holds no K8 cell for them, the line says so and the video's L19 loses its count\").")
     w("")
     w("## The assumptions (each row's own list, from its checker-v8 report)")
     for row, rep in (("C6", c6), ("C7", c7)):
