@@ -1,0 +1,144 @@
+test_log_opened_by_another_pid_only (test_t13a_diff.Facts.test_log_opened_by_another_pid_only) ... ERROR
+test_log_opened_by_the_controller (test_t13a_diff.Facts.test_log_opened_by_the_controller) ... ERROR
+test_not_recorded (test_t13a_diff.Facts.test_not_recorded) ... ERROR
+test_a3_ai_patch_pair (test_t13a_diff.RealChecker.test_a3_ai_patch_pair) ... ERROR
+test_cells_side_by_side (test_t13a_diff.StandIn.test_cells_side_by_side) ... ERROR
+test_committed_copy_is_remade (test_t13a_diff.StandIn.test_committed_copy_is_remade) ... ERROR
+test_default_rows_a_then_b (test_t13a_diff.StandIn.test_default_rows_a_then_b) ... ERROR
+test_exit3_bad_arguments (test_t13a_diff.StandIn.test_exit3_bad_arguments) ... 
+  test_exit3_bad_arguments (test_t13a_diff.StandIn.test_exit3_bad_arguments) (why='one run') ... FAIL
+  test_exit3_bad_arguments (test_t13a_diff.StandIn.test_exit3_bad_arguments) (why='no such run') ... FAIL
+  test_exit3_bad_arguments (test_t13a_diff.StandIn.test_exit3_bad_arguments) (why='bad rows') ... FAIL
+test_exit3_when_a_run_is_not_judged (test_t13a_diff.StandIn.test_exit3_when_a_run_is_not_judged) ... 
+  test_exit3_when_a_run_is_not_judged (test_t13a_diff.StandIn.test_exit3_when_a_run_is_not_judged) (why='exit 3') ... ERROR
+  test_exit3_when_a_run_is_not_judged (test_t13a_diff.StandIn.test_exit3_when_a_run_is_not_judged) (why='no matrix.json') ... ERROR
+  test_exit3_when_a_run_is_not_judged (test_t13a_diff.StandIn.test_exit3_when_a_run_is_not_judged) (why='exit 1') ... ERROR
+
+======================================================================
+ERROR: test_log_opened_by_another_pid_only (test_t13a_diff.Facts.test_log_opened_by_another_pid_only)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_diff.py", line 166, in test_log_opened_by_another_pid_only
+    f = self.facts(["CLIENT 1 device=log access=w pid=5 uid=0 gid=0 type=default",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_diff.py", line 146, in facts
+    return dict(C.module().device_facts(C.module().sections(os.path.join(d, "serial.log")), "R1"))
+                ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'brakepoint' has no attribute 'device_facts'
+
+======================================================================
+ERROR: test_log_opened_by_the_controller (test_t13a_diff.Facts.test_log_opened_by_the_controller)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_diff.py", line 151, in test_log_opened_by_the_controller
+    f = self.facts(["CLIENT 1 device=log access=w pid=5 uid=0 gid=0 type=default",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_diff.py", line 146, in facts
+    return dict(C.module().device_facts(C.module().sections(os.path.join(d, "serial.log")), "R1"))
+                ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'brakepoint' has no attribute 'device_facts'
+
+======================================================================
+ERROR: test_not_recorded (test_t13a_diff.Facts.test_not_recorded)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_diff.py", line 173, in test_not_recorded
+    f = self.facts(["CLIENT 1 device=log access=w pid=7"])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_diff.py", line 146, in facts
+    return dict(C.module().device_facts(C.module().sections(os.path.join(d, "serial.log")), "R1"))
+                ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'brakepoint' has no attribute 'device_facts'
+
+======================================================================
+ERROR: test_a3_ai_patch_pair (test_t13a_diff.RealChecker.test_a3_ai_patch_pair)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_diff.py", line 189, in test_a3_ai_patch_pair
+    code, out, _ = quiet(C.module().diff, C.AI1, C.AI2, C.REFERENCE_ROWS)
+                         ^^^^^^^^^^^^^^^
+AttributeError: module 'brakepoint' has no attribute 'diff'
+
+======================================================================
+ERROR: test_cells_side_by_side (test_t13a_diff.StandIn.test_cells_side_by_side)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_diff.py", line 80, in test_cells_side_by_side
+    code, out, _ = quiet(C.module().diff, a, b, None, chk, 60)
+                         ^^^^^^^^^^^^^^^
+AttributeError: module 'brakepoint' has no attribute 'diff'
+
+======================================================================
+ERROR: test_committed_copy_is_remade (test_t13a_diff.StandIn.test_committed_copy_is_remade)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_diff.py", line 129, in test_committed_copy_is_remade
+    code, out, _ = quiet(C.module().diff, a, b, None, chk, 60)
+                         ^^^^^^^^^^^^^^^
+AttributeError: module 'brakepoint' has no attribute 'diff'
+
+======================================================================
+ERROR: test_default_rows_a_then_b (test_t13a_diff.StandIn.test_default_rows_a_then_b)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_diff.py", line 108, in test_default_rows_a_then_b
+    code, out, _ = quiet(C.module().diff, a, b, None, chk, 60)
+                         ^^^^^^^^^^^^^^^
+AttributeError: module 'brakepoint' has no attribute 'diff'
+
+======================================================================
+ERROR: test_exit3_when_a_run_is_not_judged (test_t13a_diff.StandIn.test_exit3_when_a_run_is_not_judged) (why='exit 3')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_diff.py", line 96, in test_exit3_when_a_run_is_not_judged
+    code, out, _ = quiet(C.module().diff, a, b, None, chk, 60)
+                         ^^^^^^^^^^^^^^^
+AttributeError: module 'brakepoint' has no attribute 'diff'
+
+======================================================================
+ERROR: test_exit3_when_a_run_is_not_judged (test_t13a_diff.StandIn.test_exit3_when_a_run_is_not_judged) (why='no matrix.json')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_diff.py", line 96, in test_exit3_when_a_run_is_not_judged
+    code, out, _ = quiet(C.module().diff, a, b, None, chk, 60)
+                         ^^^^^^^^^^^^^^^
+AttributeError: module 'brakepoint' has no attribute 'diff'
+
+======================================================================
+ERROR: test_exit3_when_a_run_is_not_judged (test_t13a_diff.StandIn.test_exit3_when_a_run_is_not_judged) (why='exit 1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_diff.py", line 96, in test_exit3_when_a_run_is_not_judged
+    code, out, _ = quiet(C.module().diff, a, b, None, chk, 60)
+                         ^^^^^^^^^^^^^^^
+AttributeError: module 'brakepoint' has no attribute 'diff'
+
+======================================================================
+FAIL: test_exit3_bad_arguments (test_t13a_diff.StandIn.test_exit3_bad_arguments) (why='one run')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_diff.py", line 122, in test_exit3_bad_arguments
+    self.assertIn(said, err, "D7: %s: the message does not name the problem: %r" % (why, err))
+AssertionError: D7: one run: the message does not name the problem: "brakepoint: argument command: invalid choice: 'diff' (choose from 'grade')\nusage: brakepoint [-h] {grade} ...\n"
+
+======================================================================
+FAIL: test_exit3_bad_arguments (test_t13a_diff.StandIn.test_exit3_bad_arguments) (why='no such run')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_diff.py", line 122, in test_exit3_bad_arguments
+    self.assertIn(said, err, "D7: %s: the message does not name the problem: %r" % (why, err))
+AssertionError: D7: no such run: the message does not name the problem: "brakepoint: argument command: invalid choice: 'diff' (choose from 'grade')\nusage: brakepoint [-h] {grade} ...\n"
+
+======================================================================
+FAIL: test_exit3_bad_arguments (test_t13a_diff.StandIn.test_exit3_bad_arguments) (why='bad rows')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_diff.py", line 122, in test_exit3_bad_arguments
+    self.assertIn(said, err, "D7: %s: the message does not name the problem: %r" % (why, err))
+AssertionError: D7: bad rows: the message does not name the problem: "brakepoint: argument command: invalid choice: 'diff' (choose from 'grade')\nusage: brakepoint [-h] {grade} ...\n"
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.019s
+
+FAILED (failures=3, errors=10)
+exit=1

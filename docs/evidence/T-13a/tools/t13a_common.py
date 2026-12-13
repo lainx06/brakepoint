@@ -44,18 +44,20 @@ def matrix_md(rules=RULES):
     return "| Row | Controller | Scenario | Fault | %s |\n" % " | ".join("%s %s" % (k, TITLES[k]) for k in rules)
 
 
-def stand_in(folder, matrix_obj=None, exit_code=0, said="", write=True, record=None, sleep=0):
+def stand_in(folder, matrix_obj=None, exit_code=0, said="", write=True, record=None, sleep=0, by_run=None):
     """A stand-in checker script in folder: it writes matrix_obj as matrix.json (and a matrix.md header) into its
     --out, prints said, records its argv, environment names, flags and the judged folder's listing into record, and
-    exits with exit_code."""
+    exits with exit_code. by_run, {run folder name: (matrix_obj, exit_code)}, sets both per run judged."""
     path = os.path.join(folder, "stand_in_check.py")
     spec = {"matrix": matrix_obj, "exit": exit_code, "said": said, "write": write, "record": record,
-            "md": matrix_md(), "sleep": sleep}
+            "md": matrix_md(), "sleep": sleep, "by_run": by_run}
     with open(path, "w", encoding="utf-8") as f:
         f.write("import json, os, sys, time\n"
                 "spec = json.loads(%r)\n"
                 "a = sys.argv[1:]\n"
                 "out = a[a.index('--out') + 1]\n"
+                "if spec['by_run']:\n"
+                "    spec['matrix'], spec['exit'] = spec['by_run'][os.path.basename(a[1])]\n"
                 "if spec['record']:\n"
                 "    run = a[1]\n"
                 "    with open(spec['record'], 'w') as f:\n"

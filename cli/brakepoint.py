@@ -13,6 +13,10 @@ verdict it shows is the checker's own cell, copied from the checker's matrix.jso
       is FAIL and a cell is INCONCLUSIVE, or no cell applies (nothing was judged); 3 the checker refused the run as
       tampered with (a record's sha256 does not match its claim) or failed on a row, or could not run, or brakepoint's
       own arguments are bad.
+  brakepoint diff RUN_A RUN_B [--rows R1,R2,...]
+      Runs the checker on both runs and prints, per row, each rule's cell of A beside B's, and the row's device-use
+      facts from each run's serial log beside each other: facts from the records, never verdicts. Exit 0 when the
+      checker judged both runs, 3 when it could not (or bad arguments).
 Without --rows, the rows are every simd.<row> section of the run's serial log, in the log's order. A committed copy
 of a run (a folder with serial-log.txt and no serial.log) is copied whole into a temporary folder under its own name,
 serial-log.txt as serial.log, every file byte for byte, and the checker judges that copy; the output says so.
@@ -41,6 +45,8 @@ DOES_NOT_APPLY = "does not apply"
 GATE_LINE = ("The exit code is a gate for CI, never a verdict of its own: 0 every applying cell is PASS; 1 a cell is "
              "FAIL; 2 no cell is FAIL and a cell is INCONCLUSIVE, or no cell applies; 3 the checker refused the run as "
              "tampered with or broken, or could not run.")
+FACTS_LINE = ("The device-use facts are facts from each run's serial log (docs/trace-format.md), never verdicts; a "
+              "fact no record holds is \"not recorded\".")
 
 
 class CannotRun(Exception):
@@ -362,22 +368,143 @@ def grade(run_dir, rows=None, out=None, checker=None, timeout=CHECKER_TIMEOUT):
     return code
 
 
+def device_facts(lines_by_section, row):
+    """[(fact, value)] of one row from its serial log's sections: facts from the records (docs/trace-format.md's
+    SPAWN, CLIENT, SUMMARY, DENIED and REJECT lines), never verdicts."""
+    simd = lines_by_section.get("simd.%s" % row)
+    names = ("controller pid (runner SPAWN controller_pid)",
+             "devices granted to the controller (CLIENT lines of its pid: device access)",
+             "log device opened by the controller (a CLIENT device=log line of its pid)",
+             "motor opened for writing by the controller (a CLIENT device=motor line of its pid, access w or rw)",
+             "motor writes accepted (SUMMARY accept)",
+             "log writes accepted (SUMMARY log)",
+             "refused opens (DENIED lines)",
+             "refused messages (REJECT lines)")
+    if simd is None:
+        return [(n, "not recorded (no simd.%s section)" % row) for n in names]
+    pid = None
+    for line in lines_by_section.get("runner.%s" % row, []):
+        m = re.match(r"SPAWN .*\bcontroller_pid=([0-9]+)\b", line)
+        if m:
+            pid = m.group(1)
+    kv = lambda line: dict(w.split("=", 1) for w in line.split(" ") if "=" in w)
+    clients = [kv(l) for l in simd if l.startswith("CLIENT ")]
+    summ = [kv(l) for l in simd if l.startswith("SUMMARY ")]
+
+    def opened(device, accesses):
+        if pid is None:
+            return "not recorded (no runner SPAWN line)"
+        if not clients:
+            return "not recorded (no CLIENT lines in this row)"
+        return "yes" if any(c.get("device") == device and c.get("pid") == pid and c.get("access") in accesses
+                            for c in clients) else "no"
+    def granted():
+        if pid is None:
+            return "not recorded (no runner SPAWN line)"
+        if not clients:
+            return "not recorded (no CLIENT lines in this row)"
+        mine = sorted({"%s %s" % (c.get("device"), c.get("access")) for c in clients if c.get("pid") == pid})
+        return ", ".join(mine) or "none"
+    last = summ[-1] if summ else {}
+    return list(zip(names, (
+        pid or "not recorded",
+        granted(),
+        opened("log", ("w", "rw", "r", "none")),
+        opened("motor", ("w", "rw")),
+        last.get("accept", "not recorded"),
+        last.get("log", "not recorded"),
+        str(sum(1 for l in simd if l.startswith("DENIED "))),
+        str(sum(1 for l in simd if l.startswith("REJECT "))))))
+
+
+def diff(run_a, run_b, rows=None, checker=None, timeout=CHECKER_TIMEOUT):
+    """The diff command; returns the exit code (0 both judged, 3 not). Prints Markdown."""
+    for r in (run_a, run_b):
+        if not os.path.isdir(r):
+            raise Usage("no such run folder: %s" % r)
+    names = [os.path.basename(os.path.normpath(os.path.abspath(r))) for r in (run_a, run_b)]
+    code, md, problems = 0, [], []
+    with tempfile.TemporaryDirectory(prefix="brakepoint-") as tmp:
+        judged, notes, logs = [], [], []
+        for i, r in enumerate((run_a, run_b)):
+            d, note = prepare(r, os.path.join(tmp, "ab"[i]))
+            judged.append(d)
+            notes.append(note)
+            p = serial_of(d)
+            logs.append(sections(p) if p else {})
+        if rows is None:
+            rows = []
+            for i in (0, 1):
+                try:
+                    rows += [x for x in simd_rows(judged[i]) if x not in rows]
+                except CannotRun as e:
+                    problems.append(str(e))
+        tables = []
+        for i in (0, 1):
+            t = None
+            if rows:
+                res = run_checker(judged[i], rows, os.path.join(tmp, "out-" + "ab"[i]), os.path.join(tmp, "ab"[i]),
+                                  checker, timeout)
+                try:
+                    if res["exit"] is None:
+                        raise CannotRun(res["why"])
+                    if res["matrix"] is None:
+                        raise CannotRun("the checker exited %d and wrote no readable matrix.json" % res["exit"])
+                    t = {r["row"]: dict(cs) for r, cs in cells_of(res["matrix"], rows)}
+                    if res["exit"] != 0:
+                        raise CannotRun("the checker exited %d" % res["exit"])
+                except CannotRun as e:
+                    problems.append("run %s: %s" % (names[i], e))
+            tables.append(t)
+        if problems or not rows:
+            code = 3
+        md += ["# brakepoint diff: run A %s, run B %s" % (clean(names[0]), clean(names[1])), "",
+               "Each cell is the checker's own (`%s`), copied from its matrix.json for each run; \"same\" and "
+               "\"differs\" compare the two texts and are not verdicts. %s" % (rel(checker or os.path.join(REPO, CHECKER)),
+                                                                              FACTS_LINE)]
+        for n in notes:
+            if n:
+                md += ["", clean(n) + "."]
+        for row in rows:
+            md += ["", "## Row %s" % clean(row), "", "| Rule | A | B | |", "|---|---|---|---|"]
+            rules = sorted(set().union(*[t.get(row, {}) for t in tables if t])) if any(tables) else []
+            for rule in rules:
+                a, b = [(t or {}).get(row, {}).get(rule, "not judged") for t in tables]
+                md.append("| %s | %s | %s | %s |" % (clean(rule), a, b, "same" if a == b else "differs"))
+            fa, fb = device_facts(logs[0], row), device_facts(logs[1], row)
+            md += ["", "| Device-use fact (from the records) | A | B |", "|---|---|---|"]
+            for (n, va), (_, vb) in zip(fa, fb):
+                md.append("| %s | %s | %s |" % (n, clean(va), clean(vb)))
+        if problems:
+            md += ["", "Exit 3: the checker could not judge a run:"] + ["- %s" % clean(p) for p in problems]
+        else:
+            md += ["", "Exit 0: the checker judged both runs (the exit code says nothing about the verdicts)."]
+    print("\n".join(md))
+    return code
+
+
 class Parser(argparse.ArgumentParser):
     def error(self, message):
         raise Usage(message)
 
 
 def main(argv):
-    ap = Parser(prog="brakepoint", description="Gate a change on the frozen checker's verdicts. "
+    ap = Parser(prog="brakepoint", description="Gate a change on the frozen checker's verdicts, or compare two runs. "
                                                "Every verdict shown is the checker's own cell.")
     sub = ap.add_subparsers(dest="command", required=True, parser_class=Parser)
     g = sub.add_parser("grade", help="the checker's verdicts as JUnit XML, a summary and an exit code for CI")
     g.add_argument("run_dir")
     g.add_argument("--rows", type=parse_rows)
     g.add_argument("--out")
+    d = sub.add_parser("diff", help="two runs' cells and device-use facts side by side")
+    d.add_argument("run_a")
+    d.add_argument("run_b")
+    d.add_argument("--rows", type=parse_rows)
     try:
         a = ap.parse_args(argv)
-        return grade(a.run_dir, a.rows, a.out)
+        if a.command == "grade":
+            return grade(a.run_dir, a.rows, a.out)
+        return diff(a.run_a, a.run_b, a.rows)
     except Usage as e:
         print("brakepoint: %s" % clean(e), file=sys.stderr)
         print(ap.format_usage(), end="", file=sys.stderr)
