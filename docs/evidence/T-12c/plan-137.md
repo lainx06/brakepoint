@@ -41,3 +41,16 @@ not explained by `lab_judge.h`'s change; a red test outside the named 38 in a co
   committed-form section and row is compared as before, with the same floors (1000 sections, 400 rows).
 - **N-2. Which commit f2 builds.** Unchanged: `013d2b5`, the last commit that changes `checker/`; the owner's tag on
   it is what `make matrix-ctl`'s freeze check needs (R419 item 3).
+- **N-3. The order of commits 3 and 4, and the fresh run's `matrix.json`** (added while working). `docs/verify-v8/`
+  was committed before `numbers.md` (R419 item 3's own order), because scope item 7's last part ("the F8 count and
+  margins under checker-v8 from A4's cells") reads the card's A4, whose cells are those records. The fresh run's
+  checker-v8 reports that `numbers.md` cites are committed as `f1/verdicts/` without `matrix.json`: T-12's A5 test
+  (`tests/host/test_t12_aisle.py`) takes every committed `docs/evidence/*matrix.json` as a record whose every row has
+  an f0-f5 section, and this record's rows L1-L3 and D1 have none. With the file staged that test was red (3 tests;
+  `step3/numbers-run1-red.txt`); left out, no test changes. The per-row `.json` files and `matrix.md` hold the same
+  cells, and `f1_records.sh` makes the file again and prints its hash. Taken as a note (R405 item 1: a list's
+  membership); the other reading, the test telling such rows apart, is the lead's to ask for.
+- **N-4. Q-137-1: which F8 record scope item 7 means.** A4's cells (the eight runs) and the fresh lab run hold no
+  row K8 applies to, so `numbers.md` gives a count of 0 and no margin, and gives no F8 number from any other record
+  (the stricter reading of a case the card does not cover). Records with F8 rows judged by checker-v8 exist (T-07b's
+  F8 rows, T-12b's block C); the lead says whether the README and the video cite one.

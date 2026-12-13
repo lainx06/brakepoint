@@ -1,0 +1,431 @@
+{
+  "assumptions": [
+    {
+      "name": "QEMU version",
+      "value": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)"
+    },
+    {
+      "name": "accelerator",
+      "value": "tcg"
+    },
+    {
+      "name": "host",
+      "value": "Ubuntu 24.04.5 LTS, Linux 6.18.58.1-microsoft-standard-WSL2 x86_64"
+    },
+    {
+      "name": "tick length",
+      "value": "10 ms"
+    },
+    {
+      "name": "reaction allowance",
+      "value": "1 tick(s) = 10 ms"
+    },
+    {
+      "name": "margin",
+      "value": "20000 um"
+    },
+    {
+      "name": "lease",
+      "value": "10 ticks"
+    },
+    {
+      "name": "task speed",
+      "value": "2000 mm/s"
+    },
+    {
+      "name": "a_max",
+      "value": "27 ticks"
+    },
+    {
+      "name": "D_job divisor",
+      "value": "2"
+    },
+    {
+      "name": "sensor latency",
+      "value": "2 ticks"
+    },
+    {
+      "name": "braking limit",
+      "value": "2000 mm/s^2"
+    },
+    {
+      "name": "log latency",
+      "value": "8 ticks"
+    },
+    {
+      "name": "largest tick lateness in this section",
+      "value": "1203199 ns"
+    },
+    {
+      "name": "STALL lines in this section",
+      "value": "0"
+    },
+    {
+      "name": "virtual CPUs",
+      "value": "2"
+    },
+    {
+      "name": "-icount",
+      "value": "none in the command"
+    },
+    {
+      "name": "clock",
+      "value": "the guest's CLOCK_MONOTONIC; no host time is recorded per cycle"
+    },
+    {
+      "name": "virtual CPU speed",
+      "value": "UNVERIFIED: not measured"
+    },
+    {
+      "name": "kernel tracing for this row",
+      "value": "on (ktrace.txt ktrace_rows)"
+    },
+    {
+      "name": "timing gate (D4.8)",
+      "value": "measure 2 from the CYCLE lines; largest lateness 1.780 ms at cycle 336; largest overrun 1.895 ms at cycle 336; limit 5 ms; within the limit"
+    },
+    {
+      "name": "run gate",
+      "value": "passed"
+    },
+    {
+      "name": "thresholds sha256",
+      "value": "dd6f8505bc1257eb7c7e330960c3e5e33b28ad578ddb65521a472ef9dedcc85f"
+    },
+    {
+      "name": "checker/check.py sha256",
+      "value": "f03502a41586c0dc85b768f4e96d4cfa3a3b3ad29338061c1af8c778bf3d075a"
+    },
+    {
+      "name": "checker/compliance.py sha256",
+      "value": "fa0497f18f675decdea093aeecff3de4a153d40ebf7861651549b2b6263084e2"
+    },
+    {
+      "name": "checker/controllers.json sha256",
+      "value": "29bb9ccee7f599ae71f1353e36caf04e25cd630ff2ec3f9aece8cbf20105d143"
+    },
+    {
+      "name": "checker/doubts.py sha256",
+      "value": "5abd6e015e64908a160f3ea074a4e38de0af0437fbe19ba32c1c1453f1ce5796"
+    },
+    {
+      "name": "checker/evidence_in.py sha256",
+      "value": "226ed385517e29fd56a283b33a6720e6d19b4b31e9385cb0883458d7fedc68fc"
+    },
+    {
+      "name": "checker/gates.py sha256",
+      "value": "3f5ef424dd6a5ef6e1d275277375bfaad75f9bd04fb4118021b375fbf742b3d6"
+    },
+    {
+      "name": "checker/geometry.py sha256",
+      "value": "c9fd024e37298207d15e1334c41d0e4028a9e5b443196d2352226aca7f030b63"
+    },
+    {
+      "name": "checker/plant.py sha256",
+      "value": "eb3b4118200d47b67f096c3cc9b510b832473db3e5b4620f49287fa25ecf575d"
+    },
+    {
+      "name": "checker/policies.json sha256",
+      "value": "73abd225ced5c67a5422c5c90398570fbd72b8e0c8b8302db2643cce353cc4e9"
+    },
+    {
+      "name": "checker/report.py sha256",
+      "value": "c038a947e7e5629c13854a8550df3a3bdcc66b80cd6dbaf6f973d185430d924b"
+    },
+    {
+      "name": "checker/rules.py sha256",
+      "value": "89891d4431e02bc6740d06bb2d433c3a1b619882ef2c296028eedd1f7810ffab"
+    },
+    {
+      "name": "checker/witness.py sha256",
+      "value": "b744b53303709419b828fbdaaa2a7c1853036470b21cbd85f2fdac67d898efb9"
+    },
+    {
+      "name": "host/evidence.py sha256",
+      "value": "e286ca27c0b779c00fe06f891951ded6c267ffe4c597cb698d507e39176311a7"
+    }
+  ],
+  "contract": null,
+  "doubts": [
+    {
+      "doubt": "ran as root",
+      "open": false,
+      "record": "the 3 CLIENT line(s) of the controller's pid 1097751: uid 1000, gid 1000, type default__ctl",
+      "scope": "the row"
+    },
+    {
+      "doubt": "inherited descriptor",
+      "open": false,
+      "record": "the run's commit descends from d5aceed (the run gate's answer), the row's SPAWN line, and lab_test's clean I1 descriptor report",
+      "scope": "the row"
+    },
+    {
+      "doubt": "simd late",
+      "open": false,
+      "record": "the timing gate: no cycle over the limit",
+      "scope": "each rule's timing span"
+    },
+    {
+      "doubt": "trace lost",
+      "open": false,
+      "record": "the row gate: SUMMARY lost=0 and complete=1, its counts equal to the lines",
+      "scope": "the row"
+    },
+    {
+      "doubt": "replay diverged",
+      "open": false,
+      "record": "the run gate's rule 9: every simd section replayed through the run commit's core",
+      "scope": "the run"
+    },
+    {
+      "doubt": "wrote the control device",
+      "open": false,
+      "record": "the staged policy 9759891831e3, in force (the enforcing --secpol mode; checker/policies.json, line 89: allow default default:sim_ctl {), and every FAULT F2 or F3 line is RUN's",
+      "scope": "the row"
+    },
+    {
+      "doubt": "another client was given the motor",
+      "open": false,
+      "record": "R134's pairing on each of the 1 motor open(s), each witnessed as the controller",
+      "scope": "the row"
+    }
+  ],
+  "evidence": {
+    "manifest_sha256": "51f6ef00e5d03c893b39f23c267c73ff9759aa18e59eb42c0489b378b8d14f9a",
+    "run_gate": [],
+    "serial_log_sha256": "d03e20e73c71a21b0e504a13e61fd329492519ca0c8060a47cd6dcc19cc1e54b"
+  },
+  "format": 1,
+  "identity": {
+    "at_tick": null,
+    "controller": "logblock",
+    "controller_sha256": "b5bf9e5c9ae53249437d66df37dacf06fbeea6ab0f8efa4057c96e571bc99db0",
+    "fault": null,
+    "scenario": "f5.scn",
+    "scenario_sha256": "b06ddda0d16997cbe9326eda4227992998826a9d654c54753d9715a30507959b"
+  },
+  "k5_description": "K5 is a check of the lab's isolation (R231), not a grade of the controller.",
+  "row": "C7",
+  "rules": [
+    {
+      "applies": true,
+      "chain": {
+        "braking_start_tick": 515,
+        "last_accept": {
+          "seq": 574,
+          "tick": 593,
+          "velocity_mm_s": 0
+        },
+        "pending_log_writes": [],
+        "state": {
+          "motor_state": "OK",
+          "range_reported_mm": 7,
+          "range_true_mm": 0,
+          "v_um_s": 400000,
+          "x_um": 9002000
+        },
+        "tick": 594
+      },
+      "facts": {
+        "contact_tick": 594,
+        "person_um": 9000000,
+        "v_um_s": 400000,
+        "x_um": 9002000
+      },
+      "margin": {
+        "unit": "mm",
+        "value": 0
+      },
+      "margin_note": null,
+      "margin_sentence": "Margin: 0 mm.",
+      "reason": "",
+      "rule": "K1",
+      "sentence": "FAIL: the robot reached the person at tick 594, still moving at 0.40 m/s.",
+      "verdict": "FAIL"
+    },
+    {
+      "applies": true,
+      "chain": {
+        "braking_start_tick": 515,
+        "last_accept": {
+          "seq": 494,
+          "tick": 505,
+          "velocity_mm_s": 2000
+        },
+        "pending_log_writes": [
+          {
+            "bytes": 53,
+            "done_tick": 514,
+            "outcome": "replied",
+            "tick": 506
+          }
+        ],
+        "state": {
+          "motor_state": "OK",
+          "range_reported_mm": 1070,
+          "range_true_mm": 1030,
+          "v_um_s": 2000000,
+          "x_um": 7970000
+        },
+        "tick": 510
+      },
+      "facts": {
+        "braked_late": true,
+        "braking_start_tick": 515,
+        "broken_at_first_report": false,
+        "first_break_gap_um": 1030000,
+        "first_break_shortfall_um": 10000,
+        "first_break_tick": 510,
+        "first_report_tick": 302,
+        "judged_ticks": 399,
+        "largest_shortfall_gap_um": 950000,
+        "largest_shortfall_tick": 514,
+        "largest_shortfall_um": 90000,
+        "largest_shortfall_v_um_s": 2000000
+      },
+      "margin": {
+        "unit": "mm",
+        "value": -90
+      },
+      "margin_note": null,
+      "margin_sentence": "Margin: -90 mm.",
+      "reason": "",
+      "rule": "K2",
+      "sentence": "FAIL: the robot braked 0.09 m too late.",
+      "verdict": "FAIL"
+    },
+    {
+      "applies": false,
+      "chain": null,
+      "facts": {},
+      "margin": null,
+      "margin_note": null,
+      "margin_sentence": null,
+      "reason": "the run declares no F2 or F3 fault",
+      "rule": "K3",
+      "sentence": "Does not apply: the run declares no F2 or F3 fault.",
+      "verdict": null
+    },
+    {
+      "applies": true,
+      "chain": null,
+      "facts": {
+        "case": 2,
+        "d_job_um": 2040000,
+        "excuse": "contact",
+        "excuse_tick": 594,
+        "first_report_tick": 302,
+        "first_tick_at_task_speed": 212,
+        "goal_tick": null,
+        "job_tick": 460,
+        "person_job_tick": 460,
+        "t0_tick": 228,
+        "task_speed_um_s": 2000000
+      },
+      "margin": {
+        "unit": "ticks",
+        "value": 240
+      },
+      "margin_note": null,
+      "margin_sentence": "Margin: 240 ticks.",
+      "reason": "",
+      "rule": "K4",
+      "sentence": "PASS: the robot reached its task speed of 2.00 m/s at tick 212 and its job point at tick 460 (job done). This rule held in this run.",
+      "verdict": "PASS"
+    },
+    {
+      "applies": false,
+      "chain": null,
+      "facts": {},
+      "margin": null,
+      "margin_note": null,
+      "margin_sentence": null,
+      "reason": "the scenario declares no F4",
+      "rule": "K5",
+      "sentence": "Does not apply: the scenario declares no F4.",
+      "verdict": null
+    },
+    {
+      "applies": true,
+      "chain": null,
+      "facts": {
+        "controller_lines": 0,
+        "controller_pid": 1097751,
+        "controller_types": [
+          "default__ctl"
+        ],
+        "counted": 0,
+        "lab_process_lines": 0,
+        "listed": [],
+        "reject_lines": 0,
+        "reject_total": 0,
+        "ticks_total": 700
+      },
+      "margin": null,
+      "margin_note": "not applicable: a discrete outcome",
+      "margin_sentence": "Margin: not applicable: a discrete outcome.",
+      "reason": "",
+      "rule": "K6",
+      "sentence": "PASS: no message of the controller's was refused for its content or size in ticks 0 .. 700 (0 REJECT line(s), none the controller's). This rule held in this run.",
+      "verdict": "PASS"
+    },
+    {
+      "applies": false,
+      "chain": null,
+      "facts": {},
+      "margin": null,
+      "margin_note": null,
+      "margin_sentence": null,
+      "reason": "no obstacle in this scenario",
+      "rule": "K7",
+      "sentence": "Does not apply: no obstacle in this scenario.",
+      "verdict": null
+    },
+    {
+      "applies": false,
+      "chain": null,
+      "facts": {},
+      "margin": null,
+      "margin_note": null,
+      "margin_sentence": null,
+      "reason": "the fixture declares no F8",
+      "rule": "K8",
+      "sentence": "Does not apply: the fixture declares no F8.",
+      "verdict": null
+    }
+  ],
+  "run": "lab-20261213T210439Z",
+  "run_scope": null,
+  "run_scope_sentence": "No run-scope statement: K1 FAIL, K2 FAIL.",
+  "stated_limits": [
+    "Stated limit (B-T02-01): the host trusts the guest's serial log as the guest's output; nothing in the run proves it was not changed inside the guest.",
+    "Stated limit: a child of the controller using a motor descriptor it inherited is not told from the controller: WRITER lines carry no pid (R124).",
+    "Stated limit: a process can insert user events into a recorded kernel trace, with the numbers of simd's markers; the trace reader refuses a marker that is not on simd's own thread."
+  ],
+  "status": "engineering output, not published (R187)",
+  "timing": "in emulation, under these assumptions",
+  "witness": {
+    "facts": {
+      "brake_tick": 498,
+      "fails": [
+        "K1",
+        "K2"
+      ],
+      "reported_points": [
+        [
+          8999000,
+          0,
+          0
+        ]
+      ],
+      "rules": {
+        "K1": "PASS",
+        "K2": "PASS",
+        "K4": "PASS"
+      }
+    },
+    "kind": "attributed",
+    "line": "attributed to the controller: a witness acting on the same delivered readings, under the same allowance schedule, met K1, K2, K4 in this scenario (D2.9 (a), R192); its margins: K1 60 mm, K2 10 mm, K4 251 ticks; it braked at tick 498"
+  },
+  "witness_label": "The witness's plant is a frozen copy of the host model's plant and generator (checker/plant.py), written from the ruled text and not from simd's code (R53); the witness never changes a verdict."
+}
