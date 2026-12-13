@@ -1,0 +1,173 @@
+try-t12c-f: HEAD=3dd2bdbd02dfe43063c5e4e1b5c9d9c99aa2d472; script sha256 a81400b11cb40852cc6829024496860dffdb83bd85c3020464ff3cd6927b68ef
+   ff7a9e3d48c89c35fbc9be23899dab48f392a47608fb0adfb2fdb2972e3bb7c9  docs/evidence/T-12c/t12c-f.sh
+   b0a3fe800f06b35a06b2de76271ad76b4513a86051b437b6fc27e8bde2ab19d9  docs/evidence/T-12c/build-t12c-f.sh
+   026360211e740ca1e785707710790ff2e763c44c1fc986b36e849c1f79d9f0c6  docs/evidence/T-12c/t12c-f-run.sh
+   45c57d02505b409d017857c425477d3cbb736525efa3c91993cceeeeca5a435c  docs/evidence/T-12c/t12c-f-decode.sh
+   8f784fd964be7e561ba66fb965f4a0812736ec342fdabc1d08d127aeb47045d4  docs/evidence/T-12b/l_try.py
+   93b09395f24d7f30c69c419fb7e387ed601f0774543fad0ce5522e1291ca70f4  docs/evidence/T-11/step4/sdp_stand_in.py
+   57788ad670836627d9b8d772ad6995057303f337ac315c0466a124cc42a163fd  docs/evidence/T-12b/step14/sdp_stand_in_c.py
+   the owner's ~/t12c-scratch at the start: absent
+== the trial repository and the stand-in SDP
+   the base: a scratch clone of HEAD with T-12b's swap.sh applied (66 patches; HEAD is not swapped yet)
+   <trial-home>/repo: X1 and X2 on the base's HEAD; X2 against X1 changes 5 path(s), outside docs/evidence/T-12c: 0; status lines: 0
+== part 0: the clock check
+      selftest steady: steps=0 biggest_step=+0.000 monotonic_over_raw=1.0000 CLOCK=PASS (wanted PASS) as wanted
+      selftest a step back of 1.5 s: steps=1 biggest_step=-1.500 monotonic_over_raw=1.0000 CLOCK=FAIL (wanted FAIL) as wanted
+      selftest monotonic 4.9% fast: steps=0 biggest_step=+0.000 monotonic_over_raw=1.0490 CLOCK=FAIL (wanted FAIL) as wanted
+      selftest monotonic 0.1% fast: steps=0 biggest_step=+0.000 monotonic_over_raw=1.0010 CLOCK=PASS (wanted PASS) as wanted
+      selftest a step forward of 0.2 s: steps=1 biggest_step=+0.200 monotonic_over_raw=1.0000 CLOCK=FAIL (wanted FAIL) as wanted
+      SELFTEST=PASS (5 of 5 as wanted)
+   clock_selftest: want /^SELFTEST=PASS \(5 of 5 as wanted\)$/ got [SELFTEST=PASS (5 of 5 as wanted)] match=yes
+   t12c-f.sh f1 with the real clock_check.py, on this machine's clock now: rc=1; its clock lines:
+      step at +7.7 s: -1.6417 s
+      step at +38.3 s: -1.6341 s
+      CLOCK seconds=40 samples=2016 steps=2 biggest_step=-1.6417 monotonic_over_raw=1.0497 CLOCK=FAIL
+      t12c-f: f1: STOPPED: the clock check did not pass: no build, no boot (restart WSL, check again; step1/clock.md)
+      t12c-f: f1 exit=1
+   this machine's clock is not steady now: the wrapper must have stopped before the build
+   clock_fail_wrapper_stops: want /^rc=1 t12c-f: f1 exit=1$/ got [rc=1 t12c-f: f1 exit=1] match=yes
+   clock_fail_stopped_line: want /^1$/ got [1] match=yes
+   clock_fail_nothing_built: want /^absent$/ got [absent] match=yes
+== part 1: the commit rule's refusals, before anything is built
+   build_head_is_not_the_swap_commit: want /^build-t12c-f: f1: STOPPED: the commit is not the swap commit: the last commit that changes checker/ is 6343a28178d3$/ got [build-t12c-f: f1: STOPPED: the commit is not the swap commit: the last commit that changes checker/ is 6343a28178d3] match=yes
+   build_head_differs_outside: want /^build-t12c-f: f1: STOPPED: HEAD differs from the commit outside docs/evidence/T-12c/ / got [build-t12c-f: f1: STOPPED: HEAD differs from the commit outside docs/evidence/T-12c/ (nothing a build reads may change after the swap commit)] match=yes
+   wrapper_f2_before_f1: want /^t12c-f: STOPPED: f2 runs only after f1 printed 't12c-f: f1 exit=0'/ got [t12c-f: STOPPED: f2 runs only after f1 printed 't12c-f: f1 exit=0' (build/t12c/f1-console.txt's last line)] match=yes
+   nothing_built_yet: want /^absent$/ got [absent] match=yes
+== part 2: the wrapper whole, f1 then f2 (the builds with the stand-in SDP, the runs with the stand-in runner)
+   t12c-f.sh f1 (in <trial-home>/repo, env -i, the stand-ins): rc=0; its output:
+      t12c-f: f1: started 2026-12-13T17:16:11Z; the swap commit 6343a28178d3d1506119413928fb0250c7162b7f; script sha256 ff7a9e3d48c89c35fbc9be23899dab48f392a47608fb0adfb2fdb2972e3bb7c9
+      t12c-f: f1: the clock check before the build (40 s; CLOCK=PASS is needed)
+      CLOCK seconds=0 samples=0 steps=0 biggest_step=+0.0000 monotonic_over_raw=1.0000 CLOCK=PASS (a stand-in: made-up line)
+      build-t12c-f: f1: 1. clone at 6343a28178d3
+      build-t12c-f: f1: 2. make target, make image PROFILE=lab (make deploy PROFILE=lab's two steps)
+      build-t12c-f: f1: done: record ~/t12c-scratch/run-f1/records/build-t12c-f1.txt sha256 7845770c7a3a844810f8196f73c9c4bb561aaa0951f71a966196160cd00a9329
+      t12c-f-run: f1: free disk under ~/t12c-scratch/run-f1: 643 GiB; memory available: 18 GiB
+      t12c-f-run: f1: running host/qemu-run.sh --mode headless --accel tcg --runs-dir docs/evidence/T-12c/runs --suite lab --timeout 1200 in the clone (QEMU under its own timeout, 1200 s)
+      t12c-f-run: f1: qemu-run.sh exit 0; run lab-20261213T171614Z; status=COMPLETE reason=stand-in (T-12b step 14h try, not the lab's runner, not QEMU) 
+      t12c-f-run: f1: decode exit 0; decoded rows: C6 C7 (lock: C6 C7)
+      t12c-f-run: f1: the run folder stays in the clone; the copies and the readout come after the run, in the builder's sandbox
+      t12c-f: f1: the clock check after the run (40 s)
+      CLOCK seconds=0 samples=0 steps=0 biggest_step=+0.0000 monotonic_over_raw=1.0000 CLOCK=PASS (a stand-in: made-up line)
+      t12c-f: f1: ended 2026-12-13T17:16:14Z
+      t12c-f: f1 exit=0
+   wrapper_f1_rc: want /^0$/ got [0] match=yes
+   wrapper_f1_console_last: want /^t12c-f: f1 exit=0$/ got [t12c-f: f1 exit=0] match=yes
+   wrapper_f1_console_is_output: want /^same$/ got [same] match=yes
+   wrapper_f1_swap_commit: want /the swap commit 6343a28178d3d1506119413928fb0250c7162b7f;/ got [t12c-f: f1: started 2026-12-13T17:16:11Z; the swap commit 6343a28178d3d1506119413928fb0250c7162b7f; script sha256 ff7a9e3d48c89c35fbc9be23899dab48f392a47608fb0adfb2fdb2972e3bb7c9] match=yes
+   build_f1_last_line: want /^build_t12c_f1=OK$/ got [build_t12c_f1=OK] match=yes
+   build_f1_commit: want /^commit=6343a28178d3d1506119413928fb0250c7162b7f$/ got [commit=6343a28178d3d1506119413928fb0250c7162b7f] match=yes
+   build_f1_head: want /^head=f401a65342013655bd748b4f85edf8f4055dedaa / got [head=f401a65342013655bd748b4f85edf8f4055dedaa (the commit is the last that changes checker/; HEAD differs from it only under docs/evidence/T-12c/)] match=yes
+   build_f1_stamp_line: want /^clone_stamp_lines=git_commit=6343a28178d3d1506119413928fb0250c7162b7f mutant=none git_modified_tracked_files=0 git_untracked_target_files=0 src_blob_mismatches=0$/ got [clone_stamp_lines=git_commit=6343a28178d3d1506119413928fb0250c7162b7f mutant=none git_modified_tracked_files=0 git_untracked_target_files=0 src_blob_mismatches=0] match=yes
+   build_f1_manifest: want /^manifest_profile=lab manifest_ktrace_rows=C6 C7$/ got [manifest_profile=lab manifest_ktrace_rows=C6 C7] match=yes
+   build_f1_makes: want /^make-target make-image $/ got [make-target make-image ] match=yes
+   its record run-f1.txt:
+      t12c-f-run: T-12c fresh run f1 run record
+      mode=f1 suite=lab
+      start_utc=2026-12-13T17:16:14Z
+      repo_head=f401a65342013655bd748b4f85edf8f4055dedaa
+      built_commit=6343a28178d3d1506119413928fb0250c7162b7f (the swap commit: the last that changes checker/)
+      t12c_f_run_sh_sha256=026360211e740ca1e785707710790ff2e763c44c1fc986b36e849c1f79d9f0c6
+      build_record_sha256=7845770c7a3a844810f8196f73c9c4bb561aaa0951f71a966196160cd00a9329
+      clone=~/t12c-scratch/run-f1/clone clone_head=6343a28178d3d1506119413928fb0250c7162b7f
+      qemu_run_sh_sha256=ac473617c3d08dec7e6bd0747df2339361db0c3eb73de4100b2ad02a20b9ad0c (HEAD's blob)
+      qemu=/usr/bin/qemu-system-x86_64 sha256=8a35ccba41582fc6c38b9df85fc9e35fa1d42f414d2d7d8090ee9b2f5e7c0854 (locks/host-tools.lock)
+      command=(cd ~/t12c-scratch/run-f1/clone && env -i HOME PATH QNX_HOST QNX_TARGET QNX_CONFIGURATION QNX_CONFIGURATION_EXCLUSIVE LC_ALL=C CRASHLAB_MAKE_CMD="make lab" /bin/bash --norc -p host/qemu-run.sh --mode headless --accel tcg --runs-dir docs/evidence/T-12c/runs --suite lab --timeout 1200)
+      end_utc=2026-12-13T17:16:14Z
+      qemu_run_rc=0
+      qemu_run_output=~/t12c-scratch/run-f1/records/qemu-run-f1.txt sha256=abd9fae992859c735c60f71fba83935837d1ac6d9accf184126bf0bdb4d8c7a6
+      run_id=lab-20261213T171614Z
+      run_folder=~/t12c-scratch/run-f1/clone/docs/evidence/T-12c/runs/lab-20261213T171614Z
+      result status=COMPLETE
+      result reason=stand-in (T-12b step 14h try, not the lab's runner, not QEMU)
+      result stopped_by=guest
+      result qemu_exit=0
+      result dump_check_rc=0
+      decode_rc=0
+      decode_output=~/t12c-scratch/run-f1/records/decode-f1.txt sha256=81fcc3425c011de55925ef33efbe096ba982e57850c48571cd01b2a6568a85f0
+      decoded_rows=C6 C7 lock_rows=C6 C7
+      decode=OK
+   run_f1_decode: want /^decode=OK$/ got [decode=OK] match=yes
+   run_f1_built_commit: want /^built_commit=6343a28178d3d1506119413928fb0250c7162b7f / got [built_commit=6343a28178d3d1506119413928fb0250c7162b7f (the swap commit: the last that changes checker/)] match=yes
+   run_f1_repo_head: want /^repo_head=f401a65342013655bd748b4f85edf8f4055dedaa$/ got [repo_head=f401a65342013655bd748b4f85edf8f4055dedaa] match=yes
+   run_f1_rows: want /^decoded_rows=C6 C7 lock_rows=C6 C7$/ got [decoded_rows=C6 C7 lock_rows=C6 C7] match=yes
+   run_f1_id: want /^run_id=lab-[0-9]{8}T[0-9]{6}Z$/ got [run_id=lab-20261213T171614Z] match=yes
+   run_f1_status: want /^result status=COMPLETE$/ got [result status=COMPLETE] match=yes
+   run_f1_clone_at_swap_commit: want /^6343a28178d3d1506119413928fb0250c7162b7f$/ got [6343a28178d3d1506119413928fb0250c7162b7f] match=yes
+   the stand-in run's files: commands.txt deploy-manifest.sha256 deploy-manifest.txt dumps.txt env.txt image-check.txt ktrace.txt ktrace/C6.kev ktrace/C7.kev qemu.stdout result.txt serial-raw.sha256 serial.log 
+   run_f1_layout_names: want /^commands[.]txt deploy-manifest[.]sha256 deploy-manifest[.]txt dumps[.]txt env[.]txt image-check[.]txt ktrace[.]txt ktrace/C6[.]kev ktrace/C7[.]kev qemu[.]stdout result[.]txt serial-raw[.]sha256 serial[.]log $/ got [commands.txt deploy-manifest.sha256 deploy-manifest.txt dumps.txt env.txt image-check.txt ktrace.txt ktrace/C6.kev ktrace/C7.kev qemu.stdout result.txt serial-raw.sha256 serial.log ] match=yes
+   run_f1_decode_record: want /^decoded rows: / got [decoded rows: C6 C7; record: build/ktrace/lab-20261213T171614Z/decode.txt] match=yes
+   t12c-f.sh f2 (in <trial-home>/repo, env -i, the stand-ins): rc=0; its output:
+      t12c-f: f2: started 2026-12-13T17:16:15Z; the swap commit 6343a28178d3d1506119413928fb0250c7162b7f; script sha256 ff7a9e3d48c89c35fbc9be23899dab48f392a47608fb0adfb2fdb2972e3bb7c9
+      t12c-f: f2: the clock check before the build (40 s; CLOCK=PASS is needed)
+      CLOCK seconds=0 samples=0 steps=0 biggest_step=+0.0000 monotonic_over_raw=1.0000 CLOCK=PASS (a stand-in: made-up line)
+      build-t12c-f: f2: 1. clone at 6343a28178d3
+      build-t12c-f: f2: 2. make target, make matrix-ctl CTRL=target/controllers/reference.c NAME=reference, make image PROFILE=matrix
+      build-t12c-f: f2: done: record ~/t12c-scratch/run-f2/records/build-t12c-f2.txt sha256 3c1267917ee23021f82fc6da6d61d8d8452842954002ff498f20f1d55d9ea7f9
+      t12c-f-run: f2: free disk under ~/t12c-scratch/run-f2: 642 GiB; memory available: 18 GiB
+      t12c-f-run: f2: running host/qemu-run.sh --mode headless --accel tcg --runs-dir docs/evidence/T-12c/runs --suite matrix-reference --timeout 1200 in the clone (QEMU under its own timeout, 1200 s)
+      t12c-f-run: f2: qemu-run.sh exit 0; run matrix-reference-20261213T171618Z; status=COMPLETE reason=stand-in (T-12b step 14h try, not the lab's runner, not QEMU) 
+      t12c-f-run: f2: decode exit 0; decoded rows: M5 (lock: M5)
+      t12c-f-run: f2: the run folder stays in the clone; the copies and the readout come after the run, in the builder's sandbox
+      t12c-f: f2: the clock check after the run (40 s)
+      CLOCK seconds=0 samples=0 steps=0 biggest_step=+0.0000 monotonic_over_raw=1.0000 CLOCK=PASS (a stand-in: made-up line)
+      t12c-f: f2: ended 2026-12-13T17:16:19Z
+      t12c-f: f2 exit=0
+   wrapper_f2_rc: want /^0$/ got [0] match=yes
+   wrapper_f2_console_last: want /^t12c-f: f2 exit=0$/ got [t12c-f: f2 exit=0] match=yes
+   wrapper_f2_console_is_output: want /^same$/ got [same] match=yes
+   wrapper_f2_swap_commit: want /the swap commit 6343a28178d3d1506119413928fb0250c7162b7f;/ got [t12c-f: f2: started 2026-12-13T17:16:15Z; the swap commit 6343a28178d3d1506119413928fb0250c7162b7f; script sha256 ff7a9e3d48c89c35fbc9be23899dab48f392a47608fb0adfb2fdb2972e3bb7c9] match=yes
+   build_f2_last_line: want /^build_t12c_f2=OK$/ got [build_t12c_f2=OK] match=yes
+   build_f2_commit: want /^commit=6343a28178d3d1506119413928fb0250c7162b7f$/ got [commit=6343a28178d3d1506119413928fb0250c7162b7f] match=yes
+   build_f2_head: want /^head=f401a65342013655bd748b4f85edf8f4055dedaa / got [head=f401a65342013655bd748b4f85edf8f4055dedaa (the commit is the last that changes checker/; HEAD differs from it only under docs/evidence/T-12c/)] match=yes
+   build_f2_stamp_line: want /^clone_stamp_lines=git_commit=6343a28178d3d1506119413928fb0250c7162b7f mutant=none git_modified_tracked_files=0 git_untracked_target_files=0 src_blob_mismatches=0$/ got [clone_stamp_lines=git_commit=6343a28178d3d1506119413928fb0250c7162b7f mutant=none git_modified_tracked_files=0 git_untracked_target_files=0 src_blob_mismatches=0] match=yes
+   build_f2_manifest: want /^manifest_profile=matrix manifest_ktrace_rows=M5$/ got [manifest_profile=matrix manifest_ktrace_rows=M5] match=yes
+   build_f2_makes: want /^make-target make-matrix-ctl make-image $/ got [make-target make-matrix-ctl make-image ] match=yes
+   build_f2_ctl: want /^manifest_matrix_ctl_src_blob=5c510674e7bd1848a3c6fe53fa74ddca8f5a87ce$/ got [manifest_matrix_ctl_src_blob=5c510674e7bd1848a3c6fe53fa74ddca8f5a87ce] match=yes
+   build_f2_matrix_ctl_cmd: want /matrix-ctl CTRL=target/controllers/reference.c NAME=reference\)$/ got [cmd make-matrix-ctl: (cd ~/t12c-scratch/run-f2/clone && [env:sdp] ~/sdp/host/linux/x86_64/usr/bin/make matrix-ctl CTRL=target/controllers/reference.c NAME=reference)] match=yes
+   its record run-f2.txt:
+      t12c-f-run: T-12c fresh run f2 run record
+      mode=f2 suite=matrix-reference
+      start_utc=2026-12-13T17:16:18Z
+      repo_head=f401a65342013655bd748b4f85edf8f4055dedaa
+      built_commit=6343a28178d3d1506119413928fb0250c7162b7f (the swap commit: the last that changes checker/)
+      t12c_f_run_sh_sha256=026360211e740ca1e785707710790ff2e763c44c1fc986b36e849c1f79d9f0c6
+      build_record_sha256=3c1267917ee23021f82fc6da6d61d8d8452842954002ff498f20f1d55d9ea7f9
+      clone=~/t12c-scratch/run-f2/clone clone_head=6343a28178d3d1506119413928fb0250c7162b7f
+      qemu_run_sh_sha256=ac473617c3d08dec7e6bd0747df2339361db0c3eb73de4100b2ad02a20b9ad0c (HEAD's blob)
+      qemu=/usr/bin/qemu-system-x86_64 sha256=8a35ccba41582fc6c38b9df85fc9e35fa1d42f414d2d7d8090ee9b2f5e7c0854 (locks/host-tools.lock)
+      command=(cd ~/t12c-scratch/run-f2/clone && env -i HOME PATH QNX_HOST QNX_TARGET QNX_CONFIGURATION QNX_CONFIGURATION_EXCLUSIVE LC_ALL=C CRASHLAB_MAKE_CMD="make matrix CTRL=target/controllers/reference.c NAME=reference" /bin/bash --norc -p host/qemu-run.sh --mode headless --accel tcg --runs-dir docs/evidence/T-12c/runs --suite matrix-reference --timeout 1200)
+      end_utc=2026-12-13T17:16:18Z
+      qemu_run_rc=0
+      qemu_run_output=~/t12c-scratch/run-f2/records/qemu-run-f2.txt sha256=9264620332dc49428b987a78f8e20b954b256768f987dcc2646ad8346c7208cd
+      run_id=matrix-reference-20261213T171618Z
+      run_folder=~/t12c-scratch/run-f2/clone/docs/evidence/T-12c/runs/matrix-reference-20261213T171618Z
+      result status=COMPLETE
+      result reason=stand-in (T-12b step 14h try, not the lab's runner, not QEMU)
+      result stopped_by=guest
+      result qemu_exit=0
+      result dump_check_rc=0
+      decode_rc=0
+      decode_output=~/t12c-scratch/run-f2/records/decode-f2.txt sha256=029c2bdcce4d3d21ae38ed37cc7b40d943b6341fbba3c3c0ce0c607b5e62b26a
+      decoded_rows=M5 lock_rows=M5
+      decode=OK
+   run_f2_decode: want /^decode=OK$/ got [decode=OK] match=yes
+   run_f2_built_commit: want /^built_commit=6343a28178d3d1506119413928fb0250c7162b7f / got [built_commit=6343a28178d3d1506119413928fb0250c7162b7f (the swap commit: the last that changes checker/)] match=yes
+   run_f2_repo_head: want /^repo_head=f401a65342013655bd748b4f85edf8f4055dedaa$/ got [repo_head=f401a65342013655bd748b4f85edf8f4055dedaa] match=yes
+   run_f2_rows: want /^decoded_rows=M5 lock_rows=M5$/ got [decoded_rows=M5 lock_rows=M5] match=yes
+   run_f2_id: want /^run_id=matrix-reference-[0-9]{8}T[0-9]{6}Z$/ got [run_id=matrix-reference-20261213T171618Z] match=yes
+   run_f2_status: want /^result status=COMPLETE$/ got [result status=COMPLETE] match=yes
+   run_f2_clone_at_swap_commit: want /^6343a28178d3d1506119413928fb0250c7162b7f$/ got [6343a28178d3d1506119413928fb0250c7162b7f] match=yes
+   the stand-in run's files: commands.txt deploy-manifest.sha256 deploy-manifest.txt dumps.txt env.txt image-check.txt ktrace.txt ktrace/M5.kev qemu.stdout result.txt serial-raw.sha256 serial.log 
+   run_f2_layout_names: want /^commands[.]txt deploy-manifest[.]sha256 deploy-manifest[.]txt dumps[.]txt env[.]txt image-check[.]txt ktrace[.]txt ktrace/M5[.]kev qemu[.]stdout result[.]txt serial-raw[.]sha256 serial[.]log $/ got [commands.txt deploy-manifest.sha256 deploy-manifest.txt dumps.txt env.txt image-check.txt ktrace.txt ktrace/M5.kev qemu.stdout result.txt serial-raw.sha256 serial.log ] match=yes
+   run_f2_decode_record: want /^decoded rows: / got [decoded rows: M5; record: build/ktrace/matrix-reference-20261213T171618Z/decode.txt] match=yes
+== part 3: refusals after the runs
+   wrapper_console_exists: want /^t12c-f: STOPPED: build/t12c/f1-console.txt exists already / got [t12c-f: STOPPED: build/t12c/f1-console.txt exists already (one console per attempt: rename it to repeat)] match=yes
+   run_head_differs_outside: want /^t12c-f-run: STOPPED: HEAD differs from the built commit outside docs/evidence/T-12c/$/ got [t12c-f-run: STOPPED: HEAD differs from the built commit outside docs/evidence/T-12c/] match=yes
+   run_one_boot_per_build: want /^t12c-f-run: STOPPED: .*clone has changes or untracked files|^t12c-f-run: STOPPED: ~/t12c-scratch/run-f1/records/run-f1.txt exists already/ got [t12c-f-run: STOPPED: the clone has changes or untracked files (a run folder left from an earlier boot?)] match=yes
+   build_unknown_mode: want /^build-t12c-f: STOPPED: usage: bash docs/evidence/T-12c/build-t12c-f.sh f1\|f2 <commit>$/ got [build-t12c-f: STOPPED: usage: bash docs/evidence/T-12c/build-t12c-f.sh f1|f2 <commit>] match=yes
+   run_usage: want /^t12c-f-run: STOPPED: usage: bash docs/evidence/T-12c/t12c-f-run.sh f1\|f2$/ got [t12c-f-run: STOPPED: usage: bash docs/evidence/T-12c/t12c-f-run.sh f1|f2] match=yes
+   run_no_record: want /^t12c-f-run: STOPPED: no build record ~/t12c-scratch/run-f1/records/build-t12c-f1.txt \(run build-t12c-f.sh f1 first\)$/ got [t12c-f-run: STOPPED: no build record ~/t12c-scratch/run-f1/records/build-t12c-f1.txt (run build-t12c-f.sh f1 first)] match=yes
+   empty_home_still_empty: want /^0$/ got [0] match=yes
+   the owner's ~/t12c-scratch now: absent
+   owner_scratch_unchanged: want /^same$/ got [same] match=yes
+TRY=PASS (56 of 56 as wanted)

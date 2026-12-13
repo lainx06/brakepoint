@@ -1,0 +1,17 @@
+host_start=2026-12-13T19:40:58Z host_end=2026-12-13T19:44:55Z hero_end=2026-12-13T19:45:06Z
+host suite: tools/loop/suite-par.py (parallel); host_seconds=237
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+checker/evidence_in.py: OK
+checker/rules.py: OK
+docs/checker-rules.md: OK
+docs/evidence/T-12c/fix_facts.py: OK
+docs/evidence/T-12c/fix_mutants.py: OK
+docs/evidence/T-12c/fix_red_green.sh: OK
+tests/host/test_t12b_k8.py: OK
+tests/host/test_t12b_reader.py: OK
+tests/host/test_t12b_tie.py: OK
+tests/host/test_t12b_timing.py: OK
+tests/host/test_t12c_r415.py: OK
+check rc=0
+r305: kernel log lines 460, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0

@@ -1,0 +1,330 @@
+suite-par: jobs=8 timeout=900 s failfast=yes --only, NOT the full suite
+cmd.magic 0 2
+cmd.version 2 2
+cmd.seq 4 4
+cmd.velocity_mm_s 8 4
+status.struct_version 0 4
+status.commanded_velocity_mm_s 4 4
+status.last_accepted_seq 8 4
+status.state 12 4
+status.writer_connected 16 4
+status.last_reject_reason 20 4
+status.accepted 24 8
+status.rejected 32 8
+status.expired 40 8
+status.disconnected 48 8
+status.last_accept_ns 56 8
+status.last_state_change_ns 64 8
+status.tick 72 8
+status.last_accept_tick 80 8
+status.last_state_change_tick 88 8
+status.last_write_prio 96 4
+status.mode 100 4
+event.t_ns 0 8
+event.tick 8 8
+event.type 16 4
+event.seq 20 4
+event.velocity_mm_s 24 4
+event.reason 28 4
+events.total 0 8
+events.count 8 4
+events.struct_version 12 4
+events.ev 16 2048
+lidar.magic 0 2
+lidar.version 2 2
+lidar.valid 4 4
+lidar.measured_tick 8 8
+lidar.range_mm 16 4
+lidar.reserved 20 4
+arm.magic 0 2
+arm.version 2 2
+arm.fault 4 4
+arm.at_tick 8 8
+arm.pgid 16 4
+arm.reserved 20 4
+sizeof cmd 12
+sizeof status 104
+sizeof event 32
+sizeof events 2064
+sizeof lidar 24
+sizeof arm 24
+const log_max_bytes 256
+const log_pending_max 32
+const log_latency_max 100
+suite-par: done 1 of 10: ok   tests/host/test_t12b_rules_doc.py (0.4 s)
+suite-par: done 2 of 10: ok   tests/host/test_checker_thresholds.py (0.5 s)
+suite-par: done 3 of 10: ok   tests/host/test_t12b_reader.py (1.4 s)
+suite-par: done 4 of 10: ok   tests/host/test_t12b_tie.py (1.6 s)
+suite-par: done 5 of 10: ok   tests/host/test_t12b_k8.py (2.3 s)
+suite-par: done 6 of 10: ok   tests/host/test_t12b_pipeline.py (3.1 s)
+suite-par: done 7 of 10: ok   tests/host/test_t12c_r415.py (2.9 s)
+suite-par: done 8 of 10: ok   tests/host/test_t12b_timing.py (5.7 s)
+suite-par: done 9 of 10: ok   tests/host/test_t12_independence.py (9.7 s)
+suite-par: done 10 of 10: ok   tests/host/test_checker_baseline_gate.py (141.0 s)
+suite-par: module tests/host/test_checker_baseline_gate.py: exit=0 ran=64 failures=0 errors=0 skipped=0 seconds=140.99 phase=parallel
+test_a_commit_without_a_baseline (test_checker_baseline_gate.Gate.test_a_commit_without_a_baseline) ... ok
+test_a_file_added_while_the_checker_runs (test_checker_baseline_gate.Gate.test_a_file_added_while_the_checker_runs) ... ok
+test_a_file_in_a_run_subfolder (test_checker_baseline_gate.Gate.test_a_file_in_a_run_subfolder) ... ok
+test_a_gate_that_is_not_the_baselines (test_checker_baseline_gate.Gate.test_a_gate_that_is_not_the_baselines) ... ok
+test_a_guarded_file_changed_while_the_checker_runs (test_checker_baseline_gate.Gate.test_a_guarded_file_changed_while_the_checker_runs) ... ok
+test_a_new_row_is_a_difference (test_checker_baseline_gate.Gate.test_a_new_row_is_a_difference) ... ok
+test_a_run_file_changed_while_the_checker_runs (test_checker_baseline_gate.Gate.test_a_run_file_changed_while_the_checker_runs) ... ok
+test_a_snapshot_that_cannot_be_made (test_checker_baseline_gate.Gate.test_a_snapshot_that_cannot_be_made) ... ok
+test_applies_changed_either_way (test_checker_baseline_gate.Gate.test_applies_changed_either_way) ... ok
+test_baseline_missing_or_malformed (test_checker_baseline_gate.Gate.test_baseline_missing_or_malformed) ... ok
+test_baseline_must_guard_each_required_file (test_checker_baseline_gate.Gate.test_baseline_must_guard_each_required_file) ... ok
+test_checker_gives_no_usable_result (test_checker_baseline_gate.Gate.test_checker_gives_no_usable_result) ... ok
+test_controller_hash_changed (test_checker_baseline_gate.Gate.test_controller_hash_changed) ... ok
+test_each_guarded_file_in_head (test_checker_baseline_gate.Gate.test_each_guarded_file_in_head) ... ok
+test_each_guarded_file_in_the_working_copy (test_checker_baseline_gate.Gate.test_each_guarded_file_in_the_working_copy) ... ok
+test_equal_baseline_passes (test_checker_baseline_gate.Gate.test_equal_baseline_passes) ... ok
+test_fail_to_inconclusive_is_toward_pass (test_checker_baseline_gate.Gate.test_fail_to_inconclusive_is_toward_pass) ... ok
+test_fail_to_pass_is_toward_pass (test_checker_baseline_gate.Gate.test_fail_to_pass_is_toward_pass) ... ok
+test_guarded_file_gone (test_checker_baseline_gate.Gate.test_guarded_file_gone) ... ok
+test_head_moved_while_the_checker_runs (test_checker_baseline_gate.Gate.test_head_moved_while_the_checker_runs) ... ok
+test_heads_baseline_must_be_the_commits (test_checker_baseline_gate.Gate.test_heads_baseline_must_be_the_commits) ... ok
+test_inconclusive_to_pass_is_toward_pass (test_checker_baseline_gate.Gate.test_inconclusive_to_pass_is_toward_pass) ... ok
+test_moves_away_from_pass_are_differences (test_checker_baseline_gate.Gate.test_moves_away_from_pass_are_differences) ... ok
+test_no_such_tree (test_checker_baseline_gate.Gate.test_no_such_tree) ... ok
+test_refuses_to_run_from_inside_the_tree (test_checker_baseline_gate.Gate.test_refuses_to_run_from_inside_the_tree) ... ok
+test_removed_row (test_checker_baseline_gate.Gate.test_removed_row) ... ok
+test_renamed_row (test_checker_baseline_gate.Gate.test_renamed_row) ... ok
+test_run_file_changed_gone_or_added (test_checker_baseline_gate.Gate.test_run_file_changed_gone_or_added) ... ok
+test_the_baseline_commit_is_required (test_checker_baseline_gate.Gate.test_the_baseline_commit_is_required) ... ok
+test_the_baseline_commit_must_be_a_commit_hash (test_checker_baseline_gate.Gate.test_the_baseline_commit_must_be_a_commit_hash) ... ok
+test_the_baseline_file_changed_while_the_checker_runs (test_checker_baseline_gate.Gate.test_the_baseline_file_changed_while_the_checker_runs) ... ok
+test_the_checker_result_is_not_used_after_a_change (test_checker_baseline_gate.Gate.test_the_checker_result_is_not_used_after_a_change) ... ok
+test_the_checker_runs_on_heads_snapshot (test_checker_baseline_gate.Gate.test_the_checker_runs_on_heads_snapshot) ... ok
+test_the_grid_must_be_whole (test_checker_baseline_gate.Gate.test_the_grid_must_be_whole) ... ok
+test_the_working_copys_baseline_must_be_the_commits (test_checker_baseline_gate.Gate.test_the_working_copys_baseline_must_be_the_commits) ... ok
+test_toward_pass_wins_over_a_difference (test_checker_baseline_gate.Gate.test_toward_pass_wins_over_a_difference) ... ok
+test_unguarded_checker_file (test_checker_baseline_gate.Gate.test_unguarded_checker_file) ... ok
+test_a_cell_gone_or_its_applies_changed (test_checker_baseline_gate.Previous.test_a_cell_gone_or_its_applies_changed) ... ok
+test_a_k1_to_k5_record_lists_k6_k7_k8_only (test_checker_baseline_gate.Previous.test_a_k1_to_k5_record_lists_k6_k7_k8_only) ... ok
+test_a_matrix_is_bound_to_its_run_folder (test_checker_baseline_gate.Previous.test_a_matrix_is_bound_to_its_run_folder) ... ok
+test_a_records_run_file_changed_while_the_checker_runs (test_checker_baseline_gate.Previous.test_a_records_run_file_changed_while_the_checker_runs) ... ok
+test_a_records_run_files_below_a_subfolder (test_checker_baseline_gate.Previous.test_a_records_run_files_below_a_subfolder) ... ok
+test_both_kinds_of_record_equal (test_checker_baseline_gate.Previous.test_both_kinds_of_record_equal) ... ok
+test_cells_that_moved (test_checker_baseline_gate.Previous.test_cells_that_moved) ... ok
+test_k5_cells_are_listed_and_never_compared (test_checker_baseline_gate.Previous.test_k5_cells_are_listed_and_never_compared) ... ok
+test_r122_the_whole_run_folder_is_the_records_commits (test_checker_baseline_gate.Previous.test_r122_the_whole_run_folder_is_the_records_commits)
+T-03c, R122 (Codex C1): a matrix record's run folder must be byte-identical to that folder in the record's ... ok
+test_records_that_are_not_whole (test_checker_baseline_gate.Previous.test_records_that_are_not_whole) ... ok
+test_specs_and_records_that_are_refused (test_checker_baseline_gate.Previous.test_specs_and_records_that_are_refused) ... ok
+test_the_checker_gives_no_usable_result_on_the_records_run (test_checker_baseline_gate.Previous.test_the_checker_gives_no_usable_result_on_the_records_run) ... ok
+test_the_record_is_read_from_its_commit (test_checker_baseline_gate.Previous.test_the_record_is_read_from_its_commit) ... ok
+test_the_records_run_files (test_checker_baseline_gate.Previous.test_the_records_run_files) ... ok
+test_a_file_in_a_run_subfolder_is_hashed_and_guarded (test_checker_baseline_gate.RealTree.test_a_file_in_a_run_subfolder_is_hashed_and_guarded) ... ok
+test_a_guard_path_outside_the_repository_is_refused (test_checker_baseline_gate.RealTree.test_a_guard_path_outside_the_repository_is_refused) ... ok
+test_a_guarded_file_that_is_not_there (test_checker_baseline_gate.RealTree.test_a_guarded_file_that_is_not_there) ... ok
+test_a_run_outside_the_repository_is_refused (test_checker_baseline_gate.RealTree.test_a_run_outside_the_repository_is_refused) ... ok
+test_codex_gcc_wrapper_changes_a_guarded_file_while_the_gate_runs (test_checker_baseline_gate.RealTree.test_codex_gcc_wrapper_changes_a_guarded_file_while_the_gate_runs) ... ok
+test_codex_rows_removed_from_the_working_copys_baseline (test_checker_baseline_gate.RealTree.test_codex_rows_removed_from_the_working_copys_baseline) ... ok
+test_previous_records_of_an_earlier_checker (test_checker_baseline_gate.RealTree.test_previous_records_of_an_earlier_checker) ... ok
+test_r132_a_missing_or_malformed_card_lock_refuses (test_checker_baseline_gate.RealTree.test_r132_a_missing_or_malformed_card_lock_refuses) ... ok
+test_r132_the_card_is_the_trees_locks_card (test_checker_baseline_gate.RealTree.test_r132_the_card_is_the_trees_locks_card) ... ok
+test_the_checker_never_names_the_baseline_folder_in_its_code (test_checker_baseline_gate.RealTree.test_the_checker_never_names_the_baseline_folder_in_its_code) ... ok
+test_the_proposed_baseline (test_checker_baseline_gate.RealTree.test_the_proposed_baseline) ... ok
+test_the_real_gate_passes_on_it_and_fails_on_each_move_toward_pass (test_checker_baseline_gate.RealTree.test_the_real_gate_passes_on_it_and_fails_on_each_move_toward_pass) ... ok
+test_without_the_guard_arguments_the_gate_says_what_is_missing (test_checker_baseline_gate.RealTree.test_without_the_guard_arguments_the_gate_says_what_is_missing) ... ok
+
+----------------------------------------------------------------------
+Ran 64 tests in 140.742s
+
+OK
+suite-par: module tests/host/test_checker_thresholds.py: exit=0 ran=43 failures=0 errors=0 skipped=0 seconds=0.46 phase=parallel
+test_citation_malformed (test_checker_thresholds.EachCheckFailsOnce.test_citation_malformed) ... ok
+test_citation_quote_not_in_the_document (test_checker_thresholds.EachCheckFailsOnce.test_citation_quote_not_in_the_document) ... ok
+test_cites_no_document (test_checker_thresholds.EachCheckFailsOnce.test_cites_no_document) ... ok
+test_each_input_is_tied_to_its_document (test_checker_thresholds.EachCheckFailsOnce.test_each_input_is_tied_to_its_document) ... ok
+test_each_threshold_is_tied_to_its_formula (test_checker_thresholds.EachCheckFailsOnce.test_each_threshold_is_tied_to_its_formula) ... ok
+test_format_changed (test_checker_thresholds.EachCheckFailsOnce.test_format_changed) ... ok
+test_formula_malformed (test_checker_thresholds.EachCheckFailsOnce.test_formula_malformed) ... ok
+test_formula_names_unknown_input (test_checker_thresholds.EachCheckFailsOnce.test_formula_names_unknown_input) ... ok
+test_formula_not_a_whole_number (test_checker_thresholds.EachCheckFailsOnce.test_formula_not_a_whole_number) ... ok
+test_heading_missing (test_checker_thresholds.EachCheckFailsOnce.test_heading_missing) ... ok
+test_input_keys (test_checker_thresholds.EachCheckFailsOnce.test_input_keys) ... ok
+test_input_value_changed (test_checker_thresholds.EachCheckFailsOnce.test_input_value_changed) ... ok
+test_input_value_not_a_whole_number (test_checker_thresholds.EachCheckFailsOnce.test_input_value_not_a_whole_number) ... ok
+test_input_without_unit (test_checker_thresholds.EachCheckFailsOnce.test_input_without_unit) ... ok
+test_no_derivation (test_checker_thresholds.EachCheckFailsOnce.test_no_derivation) ... ok
+test_no_formula_text (test_checker_thresholds.EachCheckFailsOnce.test_no_formula_text) ... ok
+test_no_ruling (test_checker_thresholds.EachCheckFailsOnce.test_no_ruling) ... ok
+test_number_not_in_quoted_text (test_checker_thresholds.EachCheckFailsOnce.test_number_not_in_quoted_text) ... ok
+test_quote_in_another_section (test_checker_thresholds.EachCheckFailsOnce.test_quote_in_another_section) ... ok
+test_quote_not_in_the_document (test_checker_thresholds.EachCheckFailsOnce.test_quote_not_in_the_document) ... ok
+test_reads_as_malformed (test_checker_thresholds.EachCheckFailsOnce.test_reads_as_malformed) ... ok
+test_reads_as_text_not_in_quote (test_checker_thresholds.EachCheckFailsOnce.test_reads_as_text_not_in_quote) ... ok
+test_rules_document_name (test_checker_thresholds.EachCheckFailsOnce.test_rules_document_name) ... ok
+test_rules_document_without_the_section (test_checker_thresholds.EachCheckFailsOnce.test_rules_document_without_the_section) ... ok
+test_rules_table_row_missing (test_checker_thresholds.EachCheckFailsOnce.test_rules_table_row_missing) ... ok
+test_rules_table_row_twice (test_checker_thresholds.EachCheckFailsOnce.test_rules_table_row_twice) ... ok
+test_rules_table_unit_differs (test_checker_thresholds.EachCheckFailsOnce.test_rules_table_unit_differs) ... ok
+test_rules_table_value_differs (test_checker_thresholds.EachCheckFailsOnce.test_rules_table_value_differs) ... ok
+test_scenario_format_line_missing (test_checker_thresholds.EachCheckFailsOnce.test_scenario_format_line_missing) ... ok
+test_scenario_line_not_printed (test_checker_thresholds.EachCheckFailsOnce.test_scenario_line_not_printed) ... ok
+test_source_missing (test_checker_thresholds.EachCheckFailsOnce.test_source_missing) ... ok
+test_the_document_changed_under_the_quote (test_checker_thresholds.EachCheckFailsOnce.test_the_document_changed_under_the_quote) ... ok
+test_threshold_added (test_checker_thresholds.EachCheckFailsOnce.test_threshold_added) ... ok
+test_threshold_keys (test_checker_thresholds.EachCheckFailsOnce.test_threshold_keys) ... ok
+test_threshold_removed (test_checker_thresholds.EachCheckFailsOnce.test_threshold_removed) ... ok
+test_threshold_rule (test_checker_thresholds.EachCheckFailsOnce.test_threshold_rule) ... ok
+test_threshold_value_changed (test_checker_thresholds.EachCheckFailsOnce.test_threshold_value_changed) ... ok
+test_threshold_without_unit (test_checker_thresholds.EachCheckFailsOnce.test_threshold_without_unit) ... ok
+test_top_level_key_missing (test_checker_thresholds.EachCheckFailsOnce.test_top_level_key_missing) ... ok
+test_a_fenced_comment_line_is_not_a_heading (test_checker_thresholds.SectionsReader.test_a_fenced_comment_line_is_not_a_heading) ... ok
+test_a_duplicate_key_is_refused (test_checker_thresholds.ThresholdsFile.test_a_duplicate_key_is_refused) ... ok
+test_the_file_is_strict_json_and_holds (test_checker_thresholds.ThresholdsFile.test_the_file_is_strict_json_and_holds) ... ok
+test_the_values_are_the_ruled_ones (test_checker_thresholds.ThresholdsFile.test_the_values_are_the_ruled_ones) ... ok
+
+----------------------------------------------------------------------
+Ran 43 tests in 0.224s
+
+OK
+suite-par: module tests/host/test_t12_independence.py: exit=0 ran=11 failures=0 errors=0 skipped=0 seconds=9.68 phase=parallel
+test_each_breach_is_found (test_t12_independence.FilesRead.test_each_breach_is_found) ... ok
+test_matrix_opens_only_its_inputs (test_t12_independence.FilesRead.test_matrix_opens_only_its_inputs) ... ok
+test_no_printed_line_carries_the_working_name (test_t12_independence.FilesRead.test_no_printed_line_carries_the_working_name) ... ok
+test_verdicts_against_checker_v7 (test_t12_independence.FilesRead.test_verdicts_against_checker_v7) ... ok
+test_an_extra_file_in_the_checker (test_t12_independence.Independence.test_an_extra_file_in_the_checker) ... ok
+test_each_other_breach (test_t12_independence.Independence.test_each_other_breach) ... ok
+test_importing_the_simulators_model (test_t12_independence.Independence.test_importing_the_simulators_model) ... ok
+test_the_checker_holds (test_t12_independence.Independence.test_the_checker_holds) ... ok
+test_the_checker_runs_isolated_without_the_tests_on_its_path (test_t12_independence.Independence.test_the_checker_runs_isolated_without_the_tests_on_its_path) ... ok
+test_refused_row_results (test_t12_independence.Refused.test_refused_row_results) ... ok
+test_refused_rows_match_checker_v7 (test_t12_independence.Refused.test_refused_rows_match_checker_v7) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 9.412s
+
+OK
+suite-par: module tests/host/test_t12b_k8.py: exit=0 ran=23 failures=0 errors=0 skipped=0 seconds=2.27 phase=parallel
+test_t07b_k8 (test_t12b_k8.CommittedRows.test_t07b_k8) ... ok
+test_t12_f8_after (test_t12b_k8.CommittedRows.test_t12_f8_after) ... ok
+test_k8_fail_names_k4_from_c (test_t12b_k8.HostRows.test_k8_fail_names_k4_from_c) ... ok
+test_k8_host_rows_as_listed (test_t12b_k8.HostRows.test_k8_host_rows_as_listed) ... ok
+test_k8_inconclusive_reasons (test_t12b_k8.HostRows.test_k8_inconclusive_reasons) ... ok
+test_k8_pass_margin_and_facts (test_t12b_k8.HostRows.test_k8_pass_margin_and_facts) ... ok
+test_late_command_fails (test_t12b_k8.HostRows.test_late_command_fails) ... ok
+test_applies_and_run_end (test_t12b_k8.Identification.test_applies_and_run_end) ... ok
+test_exit_restarted_pid (test_t12b_k8.Identification.test_exit_restarted_pid) ... ok
+test_fault_line_and_supervisor (test_t12b_k8.Identification.test_fault_line_and_supervisor) ... ok
+test_r415_the_killed_pid_is_no_restarted_controller (test_t12b_k8.Identification.test_r415_the_killed_pid_is_no_restarted_controller) ... ok
+test_same_pid_as_the_doubts (test_t12b_k8.Identification.test_same_pid_as_the_doubts) ... ok
+test_type_and_pairing (test_t12b_k8.Identification.test_type_and_pairing) ... ok
+test_break_in_the_span (test_t12b_k8.K3OnF8.test_break_in_the_span) ... ok
+test_c_at_n_plus_lease (test_t12b_k8.K3OnF8.test_c_at_n_plus_lease) ... ok
+test_no_tick_to_judge (test_t12b_k8.K3OnF8.test_no_tick_to_judge) ... ok
+test_span_ends_before_c (test_t12b_k8.K3OnF8.test_span_ends_before_c) ... ok
+test_unknown_restart_withholds_but_keeps_a_fail (test_t12b_k8.K3OnF8.test_unknown_restart_withholds_but_keeps_a_fail) ... ok
+test_counted_line_of_the_restarted_controller (test_t12b_k8.K6Restarted.test_counted_line_of_the_restarted_controller) ... ok
+test_not_identified_stays_unknown (test_t12b_k8.K6Restarted.test_not_identified_stays_unknown) ... ok
+test_only_from_n_on (test_t12b_k8.K6Restarted.test_only_from_n_on) ... ok
+test_other_new_pid_stays_unknown (test_t12b_k8.K6Restarted.test_other_new_pid_stays_unknown) ... ok
+test_k3_sentences_on_an_f8_row (test_t12b_k8.ReportSentences.test_k3_sentences_on_an_f8_row) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 2.030s
+
+OK
+suite-par: module tests/host/test_t12b_pipeline.py: exit=0 ran=15 failures=0 errors=0 skipped=0 seconds=3.12 phase=parallel
+test_step1_the_run_gate_refuses_a_byte_edit (test_t12b_pipeline.Order.test_step1_the_run_gate_refuses_a_byte_edit) ... ok
+test_step2_the_row_gate_refuses_a_record_off_its_schedule (test_t12b_pipeline.Order.test_step2_the_row_gate_refuses_a_record_off_its_schedule) ... ok
+test_step3_an_open_doubt_withholds_a_pass (test_t12b_pipeline.Order.test_step3_an_open_doubt_withholds_a_pass) ... ok
+test_step4_a_late_cycle_withholds_a_pass (test_t12b_pipeline.Order.test_step4_a_late_cycle_withholds_a_pass) ... ok
+test_step5_a_rules_own_input (test_t12b_pipeline.Order.test_step5_a_rules_own_input) ... ok
+test_step8_the_run_scope (test_t12b_pipeline.Order.test_step8_the_run_scope) ... ok
+test_steps3_and_4_the_doubt_comes_first (test_t12b_pipeline.Order.test_steps3_and_4_the_doubt_comes_first) ... ok
+test_k8s_span_reaches_k4_from_c (test_t12b_pipeline.R399.test_k8s_span_reaches_k4_from_c) ... ok
+test_assumptions_from_the_runs_records (test_t12b_pipeline.Records.test_assumptions_from_the_runs_records) ... ok
+test_integrity_forms (test_t12b_pipeline.Records.test_integrity_forms) ... ok
+test_the_controller_list_is_read_strictly (test_t12b_pipeline.Records.test_the_controller_list_is_read_strictly) ... ok
+test_contract_line (test_t12b_pipeline.Report.test_contract_line) ... ok
+test_could_be_wrong_and_the_witness (test_t12b_pipeline.Report.test_could_be_wrong_and_the_witness) ... ok
+test_doubts_limits_scope_and_assumptions (test_t12b_pipeline.Report.test_doubts_limits_scope_and_assumptions) ... ok
+test_k6_and_k8_sentences (test_t12b_pipeline.Report.test_k6_and_k8_sentences) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 2.866s
+
+OK
+suite-par: module tests/host/test_t12b_reader.py: exit=0 ran=9 failures=0 errors=0 skipped=0 seconds=1.36 phase=parallel
+test_a_section_short_of_one_cycle_line_is_still_refused (test_t12b_reader.Cycles.test_a_section_short_of_one_cycle_line_is_still_refused) ... ok
+test_red_a_changed_wall_ns_is_the_value_kept (test_t12b_reader.Cycles.test_red_a_changed_wall_ns_is_the_value_kept) ... ok
+test_red_cycle_values_are_kept_as_printed (test_t12b_reader.Cycles.test_red_cycle_values_are_kept_as_printed) ... ok
+test_red_the_exit_line_is_kept_whole (test_t12b_reader.ExitLine.test_red_the_exit_line_is_kept_whole) ... ok
+test_red_two_exit_lines_keep_none (test_t12b_reader.ExitLine.test_red_two_exit_lines_keep_none) ... ok
+test_red_not_attempted_is_kept_as_none_and_no_section_as_none (test_t12b_reader.I1Report.test_red_not_attempted_is_kept_as_none_and_no_section_as_none) ... ok
+test_red_the_descriptor_report_is_kept (test_t12b_reader.I1Report.test_red_the_descriptor_report_is_kept) ... ok
+test_red_commit_and_policy_are_kept (test_t12b_reader.Manifest.test_red_commit_and_policy_are_kept) ... ok
+test_red_missing_repeated_or_malformed_lines_keep_none (test_t12b_reader.Manifest.test_red_missing_repeated_or_malformed_lines_keep_none) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 1.089s
+
+OK
+suite-par: module tests/host/test_t12b_rules_doc.py: exit=0 ran=2 failures=0 errors=0 skipped=0 seconds=0.35 phase=parallel
+test_a2_passes_on_the_document (test_t12b_rules_doc.A2HoldsForT12b.test_a2_passes_on_the_document) ... ok
+test_a2_refuses_a_copy_whose_k8_section_cites_no_ruling (test_t12b_rules_doc.A2HoldsForT12b.test_a2_refuses_a_copy_whose_k8_section_cites_no_ruling) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.095s
+
+OK
+suite-par: module tests/host/test_t12b_tie.py: exit=0 ran=9 failures=0 errors=0 skipped=0 seconds=1.56 phase=parallel
+test_block_l1_copy_is_judged (test_t12b_tie.Tie.test_block_l1_copy_is_judged) ... ok
+test_every_label_list_the_gate_can_print_is_taken (test_t12b_tie.Tie.test_every_label_list_the_gate_can_print_is_taken) ... ok
+test_every_other_line_is_refused (test_t12b_tie.Tie.test_every_other_line_is_refused) ... ok
+test_no_line_after_the_pass_line_is_refused (test_t12b_tie.Tie.test_no_line_after_the_pass_line_is_refused) ... ok
+test_r415_a_label_fault_with_a_whole_tail_is_refused (test_t12b_tie.Tie.test_r415_a_label_fault_with_a_whole_tail_is_refused) ... ok
+test_r415_an_incomplete_line_is_refused (test_t12b_tie.Tie.test_r415_an_incomplete_line_is_refused) ... ok
+test_r415_the_whole_lines_are_taken (test_t12b_tie.Tie.test_r415_the_whole_lines_are_taken) ... ok
+test_the_committed_form_is_taken (test_t12b_tie.Tie.test_the_committed_form_is_taken) ... ok
+test_the_new_form_is_taken (test_t12b_tie.Tie.test_the_new_form_is_taken) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 1.315s
+
+OK
+suite-par: module tests/host/test_t12b_timing.py: exit=0 ran=17 failures=0 errors=0 skipped=0 seconds=5.72 phase=parallel
+test_an_overrun_alone_is_late (test_t12b_timing.Measure.test_an_overrun_alone_is_late) ... ok
+test_cycle_0_is_not_judged (test_t12b_timing.Measure.test_cycle_0_is_not_judged) ... ok
+test_d47_rows (test_t12b_timing.Measure.test_d47_rows) ... ok
+test_steady_offset_is_late_by_measure_2 (test_t12b_timing.Measure.test_steady_offset_is_late_by_measure_2) ... ok
+test_the_limit_is_strict_and_comes_from_the_values (test_t12b_timing.Measure.test_the_limit_is_strict_and_comes_from_the_values) ... ok
+test_a_withheld_result_has_the_rules_shape_and_the_gates_record (test_t12b_timing.Record.test_a_withheld_result_has_the_rules_shape_and_the_gates_record) ... ok
+test_the_limit_is_in_the_thresholds_file (test_t12b_timing.Record.test_the_limit_is_in_the_thresholds_file) ... ok
+test_the_sentence_is_d48s (test_t12b_timing.Record.test_the_sentence_is_d48s) ... ok
+test_a_fail_span_ends_at_the_first_breaking_tick (test_t12b_timing.Spans.test_a_fail_span_ends_at_the_first_breaking_tick) ... ok
+test_a_pass_span_is_the_run (test_t12b_timing.Spans.test_a_pass_span_is_the_run) ... ok
+test_a_span_the_facts_do_not_give_is_inconclusive (test_t12b_timing.Spans.test_a_span_the_facts_do_not_give_is_inconclusive) ... ok
+test_cycles_that_cannot_be_read_withhold_every_gated_rule (test_t12b_timing.Spans.test_cycles_that_cannot_be_read_withhold_every_gated_rule) ... ok
+test_k3_span_ends_at_n (test_t12b_timing.Spans.test_k3_span_ends_at_n) ... ok
+test_k4_spans (test_t12b_timing.Spans.test_k4_spans) ... ok
+test_k5_and_k6_are_never_gated (test_t12b_timing.Spans.test_k5_and_k6_are_never_gated) ... ok
+test_k8_span_ends_at_r_regain (test_t12b_timing.Spans.test_k8_span_ends_at_r_regain) ... ok
+test_no_verdict_or_inconclusive_stays (test_t12b_timing.Spans.test_no_verdict_or_inconclusive_stays) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 5.444s
+
+OK
+suite-par: module tests/host/test_t12c_r415.py: exit=0 ran=5 failures=0 errors=0 skipped=0 seconds=2.91 phase=parallel
+test_m1_cycle_1_that_contradicts_its_trace_line (test_t12c_r415.CodexCase.test_m1_cycle_1_that_contradicts_its_trace_line) ... ok
+test_another_field_is_no_contradiction_of_the_trace_line (test_t12c_r415.RowGate.test_another_field_is_no_contradiction_of_the_trace_line) ... ok
+test_one_changed_wall_ns_refuses_its_row_only (test_t12c_r415.RowGate.test_one_changed_wall_ns_refuses_its_row_only) ... ok
+test_the_first_contradiction_is_the_one_named (test_t12c_r415.RowGate.test_the_first_contradiction_is_the_one_named) ... ok
+test_the_unchanged_copy_is_read (test_t12c_r415.RowGate.test_the_unchanged_copy_is_read) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 2.691s
+
+OK
+only (tests/host): PASS (198 tests, 0 skipped)
+suite-par: wall_seconds=141.09 jobs=8 modules=10 parallel=10 serial=0 sum_module_seconds=168.43
+suite-par: slowest:   140.99 s tests/host/test_checker_baseline_gate.py
+suite-par: slowest:     9.68 s tests/host/test_t12_independence.py
+suite-par: slowest:     5.72 s tests/host/test_t12b_timing.py
+suite-par: slowest:     3.12 s tests/host/test_t12b_pipeline.py
+suite-par: slowest:     2.91 s tests/host/test_t12c_r415.py
+only: PASS (198 tests, 0 skipped): 10 of 165 modules, NOT the full suite

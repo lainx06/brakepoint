@@ -1,25 +1,25 @@
 t12c-f-run: T-12c fresh run f1 run record
 mode=f1 suite=lab
-start_utc=2026-12-13T17:16:14Z
-repo_head=f401a65342013655bd748b4f85edf8f4055dedaa
-built_commit=6343a28178d3d1506119413928fb0250c7162b7f (the swap commit: the last that changes checker/)
+start_utc=2026-12-13T19:54:05Z
+repo_head=ae1db74eb2db0900ccd3b802e4ca9171ac6db95d
+built_commit=423c7e9a9976e540601a05c8f9969fd184a404a9 (the swap commit: the last that changes checker/)
 t12c_f_run_sh_sha256=026360211e740ca1e785707710790ff2e763c44c1fc986b36e849c1f79d9f0c6
-build_record_sha256=7845770c7a3a844810f8196f73c9c4bb561aaa0951f71a966196160cd00a9329
-clone=~/t12c-scratch/run-f1/clone clone_head=6343a28178d3d1506119413928fb0250c7162b7f
+build_record_sha256=b573ad32ba6b4be5bc01111e86c09001943842ff75496de63a0c24bc9c9f1bfa
+clone=~/t12c-scratch/run-f1/clone clone_head=423c7e9a9976e540601a05c8f9969fd184a404a9
 qemu_run_sh_sha256=ac473617c3d08dec7e6bd0747df2339361db0c3eb73de4100b2ad02a20b9ad0c (HEAD's blob)
 qemu=/usr/bin/qemu-system-x86_64 sha256=8a35ccba41582fc6c38b9df85fc9e35fa1d42f414d2d7d8090ee9b2f5e7c0854 (locks/host-tools.lock)
 command=(cd ~/t12c-scratch/run-f1/clone && env -i HOME PATH QNX_HOST QNX_TARGET QNX_CONFIGURATION QNX_CONFIGURATION_EXCLUSIVE LC_ALL=C CRASHLAB_MAKE_CMD="make lab" /bin/bash --norc -p host/qemu-run.sh --mode headless --accel tcg --runs-dir docs/evidence/T-12c/runs --suite lab --timeout 1200)
-end_utc=2026-12-13T17:16:14Z
+end_utc=2026-12-13T19:54:05Z
 qemu_run_rc=0
-qemu_run_output=~/t12c-scratch/run-f1/records/qemu-run-f1.txt sha256=abd9fae992859c735c60f71fba83935837d1ac6d9accf184126bf0bdb4d8c7a6
-run_id=lab-20261213T171614Z
-run_folder=~/t12c-scratch/run-f1/clone/docs/evidence/T-12c/runs/lab-20261213T171614Z
+qemu_run_output=~/t12c-scratch/run-f1/records/qemu-run-f1.txt sha256=24e465cd669c7a5d0ab5d454712839c2ecdf99d4c2e8d0de280bac0cd60ba476
+run_id=lab-20261213T195405Z
+run_folder=~/t12c-scratch/run-f1/clone/docs/evidence/T-12c/runs/lab-20261213T195405Z
 result status=COMPLETE
 result reason=stand-in (T-12b step 14h try, not the lab's runner, not QEMU)
 result stopped_by=guest
 result qemu_exit=0
 result dump_check_rc=0
 decode_rc=0
-decode_output=~/t12c-scratch/run-f1/records/decode-f1.txt sha256=81fcc3425c011de55925ef33efbe096ba982e57850c48571cd01b2a6568a85f0
+decode_output=~/t12c-scratch/run-f1/records/decode-f1.txt sha256=6b4c954568509446c6809a4a36cd667403f808038167cbb6e6efaee592506342
 decoded_rows=C6 C7 lock_rows=C6 C7
 decode=OK

@@ -1,0 +1,122 @@
+# fix_red_green.sh sha256 9ac3ce5c6979c495e9720d30a1e1340d2f7ecfbb5170bf5cbf57f6526096043c; HEAD 65cc80d096e306f81ccca8cd1408be6f6641ec61; the index's tree dd68cc89c27a4ca103685f8f66a1197fd1ffe92a
+# BASE (the swap commit) c51554ec465c8d2bbcc38a3a810f6435675b9770; staged paths against HEAD: 11
+# checker/ and tests/host paths that differ between BASE and the index:
+#   M	checker/evidence_in.py
+#   M	checker/rules.py
+#   M	docs/checker-rules.md
+#   M	tests/host/test_t12b_k8.py
+#   M	tests/host/test_t12b_reader.py
+#   M	tests/host/test_t12b_tie.py
+#   M	tests/host/test_t12b_timing.py
+#   A	tests/host/test_t12c_r415.py
+== RED: the swap commit's checker with the fix's tests
+   exit=1
+   only: FAIL (53 failures, 0 errors; tests/host: test_t12b_k8.py, test_t12b_reader.py, test_t12b_tie.py, test_t12c_r415.py): 6 of 165 modules, NOT the full suite
+   FAIL test_t12b_k8.Identification.test_r415_the_killed_pid_is_no_restarted_controller
+   FAIL test_t12b_reader.Cycles.test_red_a_changed_wall_ns_is_the_value_kept
+   FAIL test_t12b_tie.Tie.test_r415_an_incomplete_line_is_refused (42 subtests)
+   FAIL test_t12c_r415.CodexCase.test_m1_cycle_1_that_contradicts_its_trace_line
+   FAIL test_t12c_r415.RowGate.test_one_changed_wall_ns_refuses_its_row_only (7 subtests)
+   FAIL test_t12c_r415.RowGate.test_the_first_contradiction_is_the_one_named
+   failing tests: 6; failure blocks: 53, of them with the row gate's R415 item 3 line: 0
+   tags: T12C-F1-codex T12C-F1-field T12C-F2-codex T12C-F3-codex T12C-F3-first T12C-F3-tick
+== GREEN: the index's tree
+   exit=0
+   only: PASS (78 tests, 0 skipped): 6 of 165 modules, NOT the full suite
+   failing tests: 0; failure blocks: 0, of them with the row gate's R415 item 3 line: 0
+   tags: -
+== OLD: the index's tree with the swap commit's test_t12b_timing.py and test_t12b_reader.py
+   exit=1
+   only: FAIL (0 failures, 17 errors; tests/host: test_t12b_pipeline.py, test_t12b_reader.py, test_t12b_timing.py): 3 of 165 modules, NOT the full suite
+   ERROR test_t12b_pipeline.Order.test_step4_a_late_cycle_withholds_a_pass
+   ERROR test_t12b_pipeline.Order.test_steps3_and_4_the_doubt_comes_first
+   ERROR test_t12b_pipeline.R399.test_k8s_span_reaches_k4_from_c
+   ERROR test_t12b_reader.Cycles.test_red_a_changed_wall_ns_is_the_value_kept
+   ERROR test_t12b_timing.Measure.test_an_overrun_alone_is_late
+   ERROR test_t12b_timing.Measure.test_cycle_0_is_not_judged
+   ERROR test_t12b_timing.Measure.test_steady_offset_is_late_by_measure_2
+   ERROR test_t12b_timing.Measure.test_the_limit_is_strict_and_comes_from_the_values
+   ERROR test_t12b_timing.Record.test_a_withheld_result_has_the_rules_shape_and_the_gates_record
+   ERROR test_t12b_timing.Record.test_the_sentence_is_d48s
+   ERROR test_t12b_timing.Spans.test_a_fail_span_ends_at_the_first_breaking_tick
+   ERROR test_t12b_timing.Spans.test_a_pass_span_is_the_run
+   ERROR test_t12b_timing.Spans.test_k3_span_ends_at_n
+   ERROR test_t12b_timing.Spans.test_k4_spans
+   ERROR test_t12b_timing.Spans.test_k5_and_k6_are_never_gated
+   ERROR test_t12b_timing.Spans.test_k8_span_ends_at_r_regain
+   ERROR test_t12b_timing.Spans.test_no_verdict_or_inconclusive_stays
+   failing tests: 17; failure blocks: 17, of them with the row gate's R415 item 3 line: 17
+   tags: -
+== the mutants, on the GREEN clone
+   UNCHANGED test=test_t12b_tie.py exit=0 failed=0
+   UNCHANGED test=test_t12b_k8.py exit=0 failed=0
+   UNCHANGED test=test_t12c_r415.py exit=0 failed=0
+   UNCHANGED test=test_t12b_reader.py exit=0 failed=0
+   UNCHANGED test=test_t12b_timing.py exit=0 failed=0
+   UNCHANGED test=test_t12b_pipeline.py exit=0 failed=0
+   R415 MUTANT f1-taken-back file=checker/evidence_in.py test=test_t12b_tie.py exit=1 caught=YES named=T12C-F1-codex failed=1 tags=T12C-F1-,T12C-F1-codex,T12C-F1-field
+   R415 MUTANT f1-prefix file=checker/evidence_in.py test=test_t12b_tie.py exit=1 caught=YES named=T12C-F1-field failed=1 tags=T12C-F1-,T12C-F1-field
+   R415 MUTANT f1-empty-driver file=checker/evidence_in.py test=test_t12b_tie.py exit=1 caught=YES named=T12C-F1-field failed=1 tags=T12C-F1-,T12C-F1-field
+   R415 MUTANT f1-any-blob file=checker/evidence_in.py test=test_t12b_tie.py exit=1 caught=YES named=T12C-F1-field failed=1 tags=T12C-F1-,T12C-F1-field
+   R415 MUTANT f1-any-core file=checker/evidence_in.py test=test_t12b_tie.py exit=1 caught=YES named=T12C-F1-field failed=1 tags=T12C-F1-,T12C-F1-field
+   R415 MUTANT f1-any-label file=checker/evidence_in.py test=test_t12b_tie.py exit=1 caught=YES named=T12C-F1-label failed=1 tags=T12C-F1-label
+   R415 MUTANT f2-taken-back file=checker/rules.py test=test_t12b_k8.py exit=1 caught=YES named=T12C-F2-codex failed=1 tags=T12C-F2-codex
+   R415 MUTANT f2-other-value file=checker/rules.py test=test_t12b_k8.py exit=1 caught=YES named=T12C-F2-codex failed=1 tags=T12C-F2-codex
+   R415 MUTANT f3-taken-back file=checker/evidence_in.py test=test_t12c_r415.py exit=1 caught=YES named=T12C-F3-codex failed=3 tags=T12C-F3-codex,T12C-F3-first,T12C-F3-tick
+   R415 MUTANT f3-not-tick-0 file=checker/evidence_in.py test=test_t12c_r415.py exit=1 caught=YES named=T12C-F3-tick failed=1 tags=T12C-F3-tick
+   R415 MUTANT f3-not-the-last file=checker/evidence_in.py test=test_t12c_r415.py exit=1 caught=YES named=T12C-F3-tick failed=1 tags=T12C-F3-tick
+   R415 MUTANT f3-other-field file=checker/evidence_in.py test=test_t12c_r415.py exit=1 caught=YES named=T12C-F3-control-row failed=5 tags=T12C-F3-control,T12C-F3-control-row,T12C-F3-first,T12C-F3-own-fields
+   R415 MUTANT f3-one-way file=checker/evidence_in.py test=test_t12c_r415.py exit=1 caught=YES named=T12C-F3-tick failed=3 tags=T12C-F3-codex,T12C-F3-first,T12C-F3-tick
+   R415 MUTANT reader-keeps-done-as-wall file=checker/evidence_in.py test=test_t12b_reader.py exit=1 caught=NO named=T12C-R2-alone failed=1 tags=-
+   R415 MUTANTS caught=13 of 14
+   T-12B list=step5_mutants.py MUTANT tg-measure1 file=checker/gates.py test=test_t12b_timing.py exit=1 caught=YES named=T12B-TG-m2 failed=2 tags=T12B-TG-m2,T12B-TG-tick0
+   T-12B list=step5_mutants.py MUTANT tg-measure1-trace file=checker/gates.py test=test_t12b_timing.py exit=1 caught=YES named=T12B-TG-d47 failed=1 tags=T12B-TG-d47
+   T-12B list=step5_mutants.py MUTANT tg-tick0 file=checker/gates.py test=test_t12b_timing.py exit=1 caught=YES named=T12B-TG-tick0 failed=2 tags=T12B-TG-m2,T12B-TG-tick0
+   T-12B list=step5_mutants.py MUTANT tg-fail-span-run file=checker/gates.py test=test_t12b_timing.py exit=1 caught=YES named=T12B-TG-span-fail failed=2 tags=T12B-TG-nospan,T12B-TG-span-fail
+   T-12B list=step5_mutants.py MUTANT tg-k3-span file=checker/gates.py test=test_t12b_timing.py exit=1 caught=YES named=T12B-TG-span-k3 failed=2 tags=T12B-TG-nospan,T12B-TG-span-k3
+   T-12B list=step9_mutants.py MUTANT p-timing-first file=checker/check.py test=test_t12b_pipeline.py exit=1 caught=YES named=T12B-P-step3-4 failed=1 tags=T12B-P-step3-4
+   T-12B list=step9_mutants.py MUTANT p-no-doubts file=checker/check.py test=test_t12b_pipeline.py exit=1 caught=YES named=T12B-P-step3 failed=4 tags=T12B-P-step3,T12B-P-step3-4,T12B-P-step8,T12B-P-witness
+   T-12B list=step9_mutants.py MUTANT p-no-timing file=checker/check.py test=test_t12b_pipeline.py exit=1 caught=YES named=T12B-P-step4 failed=2 tags=T12B-P-r399,T12B-P-step4
+   T-12B list=step9_mutants.py MUTANT p-no-compliance file=checker/check.py test=test_t12b_pipeline.py exit=1 caught=YES named=T12B-P-step2 failed=1 tags=T12B-P-step2
+   T-12B list=step9_mutants.py MUTANT p-integrity-exit file=checker/check.py test=test_t12b_pipeline.py exit=1 caught=YES named=T12B-P-step1 failed=1 tags=T12B-P-step1
+   T-12B list=step9_mutants.py MUTANT p-integrity-search file=checker/evidence_in.py test=test_t12b_pipeline.py exit=1 caught=YES named=T12B-P-integrity failed=1 tags=T12B-P-integrity
+   T-12B list=step9_mutants.py MUTANT p-integrity-equal file=checker/evidence_in.py test=test_t12b_pipeline.py exit=1 caught=YES named=T12B-P-integrity failed=1 tags=T12B-P-integrity
+   T-12B list=step9_mutants.py MUTANT r399-regain-only file=checker/gates.py test=test_t12b_pipeline.py exit=1 caught=YES named=T12B-P-r399 failed=1 tags=T12B-P-r399
+   T-12B list=step9_mutants.py MUTANT r399-fail-end file=checker/rules.py test=test_t12b_pipeline.py exit=1 caught=YES named=T12B-P-r399 failed=1 tags=T12B-P-r399
+   T-12B list=step9_mutants.py MUTANT p-scope-fail-only file=checker/report.py test=test_t12b_pipeline.py exit=1 caught=YES named=T12B-P-step8 failed=2 tags=T12B-P-step8,T12B-P-witness
+   T-12B list=step9_mutants.py MUTANT p-open-doubts-only file=checker/report.py test=test_t12b_pipeline.py exit=1 caught=YES named=T12B-P-report failed=1 tags=T12B-P-report
+   T-12B list=step9_mutants.py MUTANT p-limit-missing file=checker/report.py test=test_t12b_pipeline.py exit=1 caught=YES named=T12B-P-report failed=1 tags=T12B-P-report
+   T-12B list=step9_mutants.py MUTANT p-contract-v4-silent file=checker/check.py test=test_t12b_pipeline.py exit=1 caught=YES named=T12B-P-contract failed=1 tags=T12B-P-contract
+   T-12B list=step9_mutants.py MUTANT p-k6-fail-seq file=checker/report.py test=test_t12b_pipeline.py exit=1 caught=YES named=T12B-P-sentences failed=1 tags=T12B-P-sentences
+   T-12B list=step9_mutants.py MUTANT p-k8-pass-c file=checker/report.py test=test_t12b_pipeline.py exit=1 caught=YES named=T12B-P-sentences failed=1 tags=T12B-P-sentences
+   T-12B list=step9_mutants.py MUTANT p-traced-inverted file=checker/check.py test=test_t12b_pipeline.py exit=1 caught=YES named=T12B-P-assumed failed=1 tags=T12B-P-assumed
+   T-12B list=step9_mutants.py MUTANT p-icount-none file=checker/evidence_in.py test=test_t12b_pipeline.py exit=1 caught=YES named=T12B-P-assumed failed=1 tags=T12B-P-assumed
+   T-12B list=step9_mutants.py MUTANT p-controllers-twice file=checker/evidence_in.py test=test_t12b_pipeline.py exit=1 caught=YES named=T12B-P-controllers failed=1 tags=T12B-P-controllers
+   T-12B MUTANTS caught=23 of 23 applied; not applied 0
+   MUTANTS=FAIL
+   exit=1
+== facts on Codex's F2 row, on the GREEN clone (fix_facts.py)
+   ROW Codex's F2 row (pid 11 again, EXIT restarted_pid=11): SPAWN pid 11
+     K1 does not apply: the scenario has no person
+     K2 does not apply: the scenario has no person
+     K3 INCONCLUSIVE: K3's span on an F8 row ends at c, which K8's identification cannot give: the motor client after the crash at tick 400 is pid 11, the pid of the runner's SPAWN line, which the fault killed: not a new pid, so no restarted controller is recorded (R397 item 2, R415 item 2)
+     K4 PASS
+     K5 does not apply: the scenario declares no F4
+     K6 PASS
+     K7 does not apply: no obstacle in this scenario
+     K8 INCONCLUSIVE: the motor client after the crash at tick 400 is pid 11, the pid of the runner's SPAWN line, which the fault killed: not a new pid, so no restarted controller is recorded (R397 item 2, R415 item 2)
+     doubt 'another client was given the motor': open=False (R134's pairing on each of the 2 motor open(s), each witnessed as the controller)
+     doubts.restarted(): None
+   ROW the same entries with a new pid 21 (h-k8-pass): SPAWN pid 11
+     K1 does not apply: the scenario has no person
+     K2 does not apply: the scenario has no person
+     K3 PASS
+     K4 PASS
+     K5 does not apply: the scenario declares no F4
+     K6 PASS
+     K7 does not apply: no obstacle in this scenario
+     K8 PASS
+     doubt 'another client was given the motor': open=False (R134's pairing on each of the 2 motor open(s), each witnessed as the controller; from tick 400 the restarted controller, pid 21 (R397 item 2))
+     doubts.restarted(): (400, 21)
+   exit=0
+RED_GREEN=FAIL

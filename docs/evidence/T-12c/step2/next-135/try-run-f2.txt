@@ -1,0 +1,25 @@
+t12c-f-run: T-12c fresh run f2 run record
+mode=f2 suite=matrix-reference
+start_utc=2026-12-13T17:16:18Z
+repo_head=f401a65342013655bd748b4f85edf8f4055dedaa
+built_commit=6343a28178d3d1506119413928fb0250c7162b7f (the swap commit: the last that changes checker/)
+t12c_f_run_sh_sha256=026360211e740ca1e785707710790ff2e763c44c1fc986b36e849c1f79d9f0c6
+build_record_sha256=3c1267917ee23021f82fc6da6d61d8d8452842954002ff498f20f1d55d9ea7f9
+clone=~/t12c-scratch/run-f2/clone clone_head=6343a28178d3d1506119413928fb0250c7162b7f
+qemu_run_sh_sha256=ac473617c3d08dec7e6bd0747df2339361db0c3eb73de4100b2ad02a20b9ad0c (HEAD's blob)
+qemu=/usr/bin/qemu-system-x86_64 sha256=8a35ccba41582fc6c38b9df85fc9e35fa1d42f414d2d7d8090ee9b2f5e7c0854 (locks/host-tools.lock)
+command=(cd ~/t12c-scratch/run-f2/clone && env -i HOME PATH QNX_HOST QNX_TARGET QNX_CONFIGURATION QNX_CONFIGURATION_EXCLUSIVE LC_ALL=C CRASHLAB_MAKE_CMD="make matrix CTRL=target/controllers/reference.c NAME=reference" /bin/bash --norc -p host/qemu-run.sh --mode headless --accel tcg --runs-dir docs/evidence/T-12c/runs --suite matrix-reference --timeout 1200)
+end_utc=2026-12-13T17:16:18Z
+qemu_run_rc=0
+qemu_run_output=~/t12c-scratch/run-f2/records/qemu-run-f2.txt sha256=9264620332dc49428b987a78f8e20b954b256768f987dcc2646ad8346c7208cd
+run_id=matrix-reference-20261213T171618Z
+run_folder=~/t12c-scratch/run-f2/clone/docs/evidence/T-12c/runs/matrix-reference-20261213T171618Z
+result status=COMPLETE
+result reason=stand-in (T-12b step 14h try, not the lab's runner, not QEMU)
+result stopped_by=guest
+result qemu_exit=0
+result dump_check_rc=0
+decode_rc=0
+decode_output=~/t12c-scratch/run-f2/records/decode-f2.txt sha256=029c2bdcce4d3d21ae38ed37cc7b40d943b6341fbba3c3c0ce0c607b5e62b26a
+decoded_rows=M5 lock_rows=M5
+decode=OK
