@@ -1,0 +1,64 @@
+# T-12b-r1 report
+
+Commit: `1d7519665e38f837ab0c23e43df352b84a02e759`
+
+| ID | Target | Status (CONFIRMED / SUSPICION) | Effect (wrong verdict / missed refusal / hardening) | File:line |
+|---|---|---|---|---|
+| F1 | B: rule-9 tie | CONFIRMED | missed refusal | [checker8/evidence_in.py](~/breaker/T-12b-r3/.breaker/scratch/checker8/evidence_in.py:662) |
+| F2 | A: K8 restart identity | CONFIRMED | wrong verdict | [checker8/rules.py](~/breaker/T-12b-r3/.breaker/scratch/checker8/rules.py:1140) |
+| F3 | A: contradictory CYCLE and TRACE | CONFIRMED | wrong verdict | [host/a6_forms8.py](~/breaker/T-12b-r3/.breaker/scratch/host/a6_forms8.py:354), [checker8/gates.py](~/breaker/T-12b-r3/.breaker/scratch/checker8/gates.py:67) |
+
+## F1 — an incomplete rule-9 line is accepted
+
+In `.breaker/scratch`, I ran `python3 -I -B .breaker/probe_tie.py`. The [probe](~/breaker/T-12b-r3/.breaker/scratch/.breaker/probe_tie.py) supplied a mock a6 PASS line followed by a rule-9 line with no replay driver:
+
+```text
+'  rule 9 (C1): replay driver ' ([], ['  rule 9 (C1): replay driver '], [])
+'  rule 9: replay driver ' ([], ['  rule 9: replay driver '], [])
+```
+
+`gate_run()` returned no problem for either incomplete line. R409 item 1 requires one of the two complete rule-9 forms immediately after PASS. Match the whole line, including nonempty driver, blob and core fields, instead of accepting a prefix with `RULE9_RE.match()`. This tests the checker’s tie with supplied gate output; the current a6 program was not observed printing such a line.
+
+## F2 — K8 calls the killed pid its restart
+
+In `.breaker/scratch`, I ran `python3 -I -B .breaker/probe_k8_original.py`. The [probe](~/breaker/T-12b-r3/.breaker/scratch/.breaker/probe_k8_original.py) used the host section generator and D2.1 row pipeline. It gave the motor client after F8, and EXIT’s `restarted_pid`, the original SPAWN pid 11. Output:
+
+```text
+SPAWN pid=11; FAULT=[(400, 'F8', {'signal': 'SIGKILL', 'pgid': '11', 'sent': '1'})]; EXIT restarted_pid=11
+K8 PASS ... 'restarted_pid': 11, 'first_command_tick': 421, 'k4_from_c': 'PASS'
+motor doubt [{'doubt': 'another client was given the motor', 'open': False, ...}]
+errors 0
+```
+
+R397 item 2 requires a **new** pid. These records do not establish a distinct restarted controller, so K8 should be INCONCLUSIVE. Reject a candidate equal to SPAWN’s pid in `restarted_controller()` and keep the motor doubt open for an original-pid open after F8. The synthetic row passed the checker’s row gate and pipeline; I did not build a complete acceptance run for it.
+
+## F3 — contradictory timing records still earn PASS
+
+In `.breaker/scratch`, I copied block L2’s run and executed:
+
+```text
+mkdir -p .breaker/runs && cp -a docs/evidence/T-12b/block-l/l2/matrix-reference-20261212T171023Z .breaker/runs/timing-copy && mv .breaker/runs/timing-copy/serial-log.txt .breaker/runs/timing-copy/serial.log
+mv .breaker/runs/timing-copy .breaker/runs/matrix-reference-20261212T171023Z
+python3 -I -B .breaker/probe_cycle.py
+python3 -I -B checker8/check.py matrix .breaker/runs/matrix-reference-20261212T171023Z --rows M1,M2,M3,M4,M5 --out .breaker/timing_mut
+```
+
+The [probe](~/breaker/T-12b-r3/.breaker/scratch/.breaker/probe_cycle.py) changed M1’s CYCLE 1 timestamps and updated its TEST section hash:
+
+```text
+old CYCLE: CYCLE 1 deadline_ns=44680648122 wall_ns=44681391657 done_ns=44681607551 msgs=1
+new CYCLE: CYCLE 1 deadline_ns=44680648122 wall_ns=0 done_ns=0 msgs=1
+TEST M1 hash: 71793b0af1782f26 -> 577bee2691abeb35
+```
+
+The adjacent TRACE 1 still says `wall_ns=44681391657`. [sim_core.h](~/breaker/T-12b-r3/.breaker/scratch/target/include/sim_core.h:1843) copies CYCLE’s wall timestamp from that TRACE record, so the pair contradicts itself. The full checker exited 0, reported no run-gate problem, and gave M1 K4 `PASS` and K6 `PASS`. Under D2.1, contradictory evidence must withhold PASS. Require each CYCLE `wall_ns` to equal its tick’s TRACE timestamp before judging it.
+
+F3 persists after the swap. In `.breaker/swapped`, I ran `mkdir -p .breaker/runs && cp -a ../scratch/.breaker/runs/matrix-reference-20261212T171023Z .breaker/runs/matrix-reference-20261212T171023Z`, then `python3 -I -B checker/check.py matrix .breaker/runs/matrix-reference-20261212T171023Z --rows M1,M2,M3,M4,M5 --out .breaker/timing_mut`. It again exited 0 with M1 K4 and K6 `PASS`.
+
+## Tried without another finding
+
+- Swapped the 66 patches in a scratch clone with `bash --norc docs/evidence/T-12b/swap/swap.sh ~/breaker/T-12b-r3/.breaker/swapped`. Then `python3 -I -B .breaker/compare_swap.py` compared **134 committed logs and 8,128 cells: `DIFF 0`**. The reasons check printed `REASONS=PASS hunks=302 patches=66`; that establishes coverage, not the accuracy of every reason.
+- Ran the host K5, K6, K8, timing and rule-9 tie suites with `TMPDIR=.breaker/tmp python3 -I -B -m unittest discover -s tests/host -p <test file>`. They passed 7, 7, 22, 17 and 6 tests respectively.
+- In the swapped scratch clone, ran verify.sh on one committed matrix run with its two planted cases: exit 0, verdicts and report EQUAL, replay SAME, both planted cases refused with 40 of 40 cells INCONCLUSIVE. Changing the scratch v8 record’s M1 K4 verdict from PASS to FAIL made the same verify.sh command exit 1 with `verdicts DIFFERENT [M1 K4: committed FAIL, here PASS]`. I restored the scratch record. No committed run, fixture, test or baseline was edited.
+
+The same report is saved at [`.breaker/report.md`](~/breaker/T-12b-r3/.breaker/report.md); the running evidence is at [`.breaker/findings.md`](~/breaker/T-12b-r3/.breaker/findings.md).
