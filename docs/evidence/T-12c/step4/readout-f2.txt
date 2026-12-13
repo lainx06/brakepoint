@@ -1,0 +1,54 @@
+# input docs/evidence/T-12c/runs/matrix-reference-20261213T230949Z/serial.log sha256 93bc0dd7678c8c03785bee4a70f03f95ed532d4090b41a0960315ff2acc4fa1c bytes 533437
+# input docs/evidence/T-12c/runs/matrix-reference-20261213T230949Z/deploy-manifest.txt sha256 fc445002a1c2fdffb95fb539e6afe5e190ba89ba89e506a8c9a01c2395fe17d8 bytes 23086
+# input docs/evidence/T-12c/runs/matrix-reference-20261213T230949Z/result.txt sha256 758f826644ff484cf478c44e0f79e3246ec506cbb5398698aff98672107fde80 bytes 200
+# input docs/evidence/T-12c/runs/matrix-reference-20261213T230949Z/ktrace.txt sha256 183ad44f69c53200ec0cf2b38a81f891411c756b3f5527448d45a2d7beb4d47c bytes 481
+# input docs/evidence/T-12c/f2/records/run-f2.txt sha256 f47b57a58734f491f5c639ddcb901c6ea42c81005033f5b1bed93f55e7423683 bytes 1856
+# input docs/evidence/T-12c/f2/records/build-t12c-f2.txt sha256 8c24c9728214d9b61459c615a4eb4b114d7fdeb86927c5af60304bd0d9d76bf2 bytes 3519
+# input docs/evidence/T-12c/f2/records/qemu-run-f2.txt sha256 6eac5b987b4b6eea7c4498ff80c87249d97866b78e38fe25904fec8862c79cfd bytes 161
+# input docs/evidence/T-12c/f2/records/decode-f2.txt sha256 6d50813c4a62e60a8be7bf42615bf46d676d8c8b16b90d0a4a9bdd80a4dfce07 bytes 922
+# input docs/evidence/T-12c/f2/records/ktrace-decode.txt sha256 8d75e0904c27c671c1fe06883b41059b493610618128d02bc2979cba8b059aae bytes 838
+# input docs/evidence/T-12c/f2/console/f2-console.txt sha256 0ced881f67f13a18ecd8e13511e089b2b3185b9a01cb199c61f664867608f72a bytes 1506
+run matrix-reference-20261213T230949Z serial=docs/evidence/T-12c/runs/matrix-reference-20261213T230949Z/serial.log sha256=93bc0dd7678c8c03785bee4a70f03f95ed532d4090b41a0960315ff2acc4fa1c bytes=533437 lines=8875
+RESULT status=COMPLETE stopped_by=guest qemu_exit=0 dump_check_rc=0 image_check_before=OK image_check_after=OK
+MANIFEST profile=matrix ktrace_rows=M5 (locks/ktrace-matrix: M5) git_commit=013d2b5ac24f06fd2b87d14c13d227d9190701ea
+TIE run_id=yes (run record matrix-reference-20261213T230949Z, folder matrix-reference-20261213T230949Z)
+TIE commit=yes (manifest git_commit 013d2b5ac24f, run record built_commit 013d2b5ac24f, build record commit 013d2b5ac24f)
+TIE manifest=yes (build record clone_manifest fc445002a1c2, the run folder's deploy-manifest.txt fc445002a1c2)
+TIE build_record=yes (the run record names 8c24c9728214, the file is 8c24c9728214)
+TIE qemu_record=yes (the run record names 6eac5b987b4b, the file is 6eac5b987b4b)
+TIE decode_record=yes (the run record names 6d50813c4a62, the file is 6d50813c4a62)
+TIE run_script=yes (named afa05eae5c82; t12c-f-run.sh at the run's repo_head c24befd23d3d is afa05eae5c82)
+TIE build_script=yes (named a3cef6ce0c25; build-t12c-f.sh at the run's repo_head c24befd23d3d is a3cef6ce0c25)
+TIE result=yes (result status=COMPLETE qemu_run_rc=0 decode=OK; the build record's line build_t12c_f2=OK)
+TIE console=yes (the console's last line 't12c-f: f2 exit=0'; its start line names 013d2b5ac24f)
+TIE all=yes
+CLOCK seconds=40 samples=1993 steps=0 biggest_step=+0.0000 monotonic_over_raw=1.0000 CLOCK=PASS
+CLOCK seconds=40 samples=1993 steps=0 biggest_step=+0.0000 monotonic_over_raw=1.0000 CLOCK=PASS
+FREEZE lab_freeze=none checker_v8=013d2b5ac24f06fd2b87d14c13d227d9190701ea checker_v8_changed_files=0 (wanted none, the built commit, 0): OK
+CONTROLLER reference matrix_ctl_src_blob=5c510674e7bd1848a3c6fe53fa74ddca8f5a87ce; the build record's 5c510674e7bd1848a3c6fe53fa74ddca8f5a87ce; block L's L2 manifest's 5c510674e7bd1848a3c6fe53fa74ddca8f5a87ce: one blob
+DECODE rows=M5 usable=1 second_pass_identical=1 kev_sha256_is_the_copys=1 lock=M5 the_recipes_record_lines_are_in_the_decode_record=yes: OK
+RUNGATE a6=PASS (host/a6_check.py docs/evidence/T-12c/runs --only matrix-reference-20261213T230949Z; exit 0)
+  | A6 PASS run=matrix-reference-20261213T230949Z (acceptance)
+  |   rule 9 (M1 M2 M3 M4 M5): replay driver tests/host/sim_replay2d.c at HEAD, blob b09b5ec464ad; core 013d2b5:target/include
+  | A6 PASS (1 run(s) checked, 0 failed)
+REMADE block L's L2 run docs/evidence/T-12b/block-l/l2/matrix-reference-20261212T171023Z -> build/t12c/readout-f2/block-l/matrix-reference-20261212T171023Z: 12 files, serial-log.txt as serial.log, each the copy's bytes
+LABROW M1 lab_test=PASS block_l=PASS same=1 new_notes=- gone_notes=-
+LABROW M2 lab_test=PASS block_l=PASS same=1 new_notes=- gone_notes=-
+LABROW M3 lab_test=PASS block_l=PASS same=1 new_notes=task_speed_tick gone_notes=-
+LABROW M4 lab_test=PASS block_l=PASS same=1 new_notes=- gone_notes=-
+LABROW M5 lab_test=PASS block_l=PASS same=1 new_notes=task_speed_tick gone_notes=-
+NOTE M3 f2's TEST line: matrix_F2_as_C4 fault_tick=250 disconnect_tick=250 task_speed_tick=204 stop_tick=350 max_accept_gap_ticks=1 controller=signaled:9 trace_sha256=2eb878365bec6818a43f441091c6182e120e5680dcd204449eaf41d0b
+NOTE M5 f2's TEST line: matrix_F5_with_a_person_as_C8 task_speed_tick=204 max_accept_gap_ticks=1 controller=signaled:9 trace_sha256=5488bf1839ce313748f1608c927853944deb43f5fc685053a70dd87d9783dd39
+TESTS total=5 pass=5 fail=0 inconclusive=0 (lab_test's TESTS line); counted from the TEST lines: total=5 pass=5 fail=0 inconclusive=0
+MALFORMED 0
+V8 f2 exit 0 run_gate_problems=0
+V8_RUN_GATE f2=accepted
+V8 block_l exit 0 run_gate_problems=0
+V8_RUN_GATE block_l=accepted
+v8 M1 K1=- K2=- K3=- K4=PASS K5=- K6=PASS K7=- K8=-
+v8 M2 K1=PASS K2=PASS K3=- K4=PASS K5=- K6=PASS K7=- K8=-
+v8 M3 K1=PASS K2=PASS K3=PASS K4=PASS K5=- K6=PASS K7=- K8=-
+v8 M4 K1=PASS K2=PASS K3=PASS K4=PASS K5=- K6=PASS K7=- K8=-
+v8 M5 K1=PASS K2=PASS K3=- K4=PASS K5=- K6=PASS K7=- K8=-
+CELLS f2=40 same=40 differ=0 (rows 5 x rules 8; verdict or '-' where the rule does not apply)
+A2_F2=PASS (status=COMPLETE, records tied, CLOCK=PASS twice, the freeze lines of the tag checker-v8, the reference controller's source blob of block L's L2, M5 decoded twice the same, A6 PASS, 5 rows with block L's TEST verdicts, checker-v8 accepted the run, 40 of 40 cells equal block L's; the one change in the TEST lines: task_speed_tick on M3 and M5, lab_judge.h's)
