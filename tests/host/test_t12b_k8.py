@@ -283,6 +283,26 @@ class Identification(unittest.TestCase):
         lines = T.apply_edit(lines, "insert CYCLE 405 | ACCEPT 405 1 2000")
         self.check("T12B-K8-id-early", row_of(k, lines), "comes before any motor WRITER open after the crash")
 
+    def test_r415_the_killed_pid_is_no_restarted_controller(self):
+        # T-12c, R415 item 2 (Codex round T-12b-r3, F2, its own case): after the fault at tick 400 killed pid 11,
+        # the pid the runner's SPAWN line gave the controller, the motor is opened at tick 420 by pid 11 again, with
+        # the controller's uid, gid and type and its witness, its commands from 421, and EXIT says restarted_pid=11.
+        # R397 item 2 wants a new pid: these records name no restarted controller. Before R415: K8 PASS
+        k, after, _, _ = HOST_ROWS["h-k8-pass"]
+        self.assertEqual(after, restart(21, 420) + accepts(421, 600), "T12C-F2-harness: h-k8-pass changed")
+        r = row_of(k, lines_of(k, restart(11, 420) + accepts(421, 600)), "11")
+        self.assertEqual(r["pgid"], 11, "T12C-F2-harness: SPAWN's pid is %r" % (r["pgid"],))
+        self.check("T12C-F2-codex", r, "is pid 11, the pid of the runner's SPAWN line")
+        who, why = M["r8"].restarted_controller(r)
+        self.assertEqual((who, "R415 item 2" in why), (None, True), "T12C-F2-who: %r, %r" % (who, why))
+        # the pid alone decides: the same entries with pid 21 are the calibration list's PASS row
+        res = rule("K8", host_row("h-k8-pass"))
+        self.assertEqual((res["verdict"], res["facts"]["restarted_pid"]), ("PASS", 21),
+                         "T12C-F2-new-pid: %s %r" % (res["verdict"], res["facts"]))
+        # EXIT naming another pid than the killed one that opened: refused by the older check, as before
+        self.check("T12C-F2-exit", row_of(k, lines_of(k, restart(11, 420) + accepts(421, 600)), "21"),
+                   "the runner's EXIT restarted_pid is 21")
+
     def test_fault_line_and_supervisor(self):
         k, after, _, _ = HOST_ROWS["h-k8-pass"]
         self.check("T12B-K8-sent0", row_of(k, lines_of(k, after, fault="400 fault F8 11 0")), "sent=0")

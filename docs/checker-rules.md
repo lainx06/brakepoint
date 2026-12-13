@@ -737,7 +737,9 @@ lines after the crash; TRACE's `v` at `N + lease - 1`; the runner's EXIT `restar
   would stand still.
 - The restarted controller: a client simd records after `N` as a new pid with the controller's uid, gid and type (a
   CLIENT line of that pid), its motor WRITER open paired with that CLIENT line, and equal to the runner's EXIT
-  `restarted_pid` (R397 item 2). `c`: the tick of its first ACCEPT line after `N`.
+  `restarted_pid` (R397 item 2). A new pid is a pid other than the one the runner's SPAWN line gave the controller:
+  when the motor's client after `N` is that pid again, no restarted controller is recorded and K8 is INCONCLUSIVE with
+  that reason (R415 item 2). `c`: the tick of its first ACCEPT line after `N`.
 - Read from the records (checker/rules.py `restarted_controller()`): the motor-write CLIENT lines after `N` name one
   pid; every motor WRITER open after `N` has, at its tick, a motor-write CLIENT line with its witness's uid, gid and
   type, and every such tick has as many CLIENT lines as opens; each of those CLIENT lines carries the controller's
@@ -815,7 +817,10 @@ D2.1's step 4. Plan section 2.5; coded at plan step 5, in `checker/gates.py`; it
 deadline_ns` of its CYCLE line; in a committed form, the lateness only, against a deadline rebuilt from TRACE's
 `wall_ns` by the run commit's rule, `d_1 = wall_0 + 10 ms` and `d_(k+1) = d_k + 10 ms` if that is after `wall_k`, else
 `wall_k + 10 ms` (`docs/evidence/S-01/timing-records.md:61-63`): an inference, tied to the binary by the manifest's
-hashes, and listed as an inference. Tick 0 is the arm time and is not judged.
+hashes, and listed as an inference. Tick 0 is the arm time and is not judged. In the new form every CYCLE line's
+`wall_ns`, tick 0's too, must equal its tick's TRACE `wall_ns` (simd writes one time to both): a section where one does
+not is contradictory evidence, and the row gate refuses the row, every rule INCONCLUSIVE, with the first such tick
+named (R415 item 3).
 
 **The limit:** D4.2 (a), ruled by R255: the frozen 5,000,000 ns (R33a, `host/a6_check.py:185-186`), unchanged (R323),
 on the lateness and on the overrun: a cycle whose lateness or overrun is over 5,000,000 ns is late.
@@ -1125,7 +1130,10 @@ lab does not know; what its rows showed decides their verdicts, not whether the 
 In checker-v8 the run gate is a6 with `host/evidence.py` and `host/a6_check.py`: rule 9 replays each section with
 the replay driver of its form (`tests/host/sim_replay.c` for the committed forms, `tests/host/sim_replay2d.c` for the
 T-07 and 2D forms, R361 item 3), and the live-only lines a replay does not have (REJECT, CLIENT, and SUMMARY's
-`reject_total`, which a replay prints as 0) stay outside the comparison (R374 item 2).
+`reject_total`, which a replay prints as 0) stay outside the comparison (R374 item 2). The checker takes a6's rule
+9 line only whole, in one of the two forms a6 prints (with or without its sections' labels), every field non-empty and
+in a6's form (the driver's path, `at HEAD`, the first 12 characters of the driver's blob, the first 7 of the run's
+commit, the core's folder); a line that stops short or goes on is no rule 9 line (R409 item 1, R415 item 1).
 
 When the run gate refuses a run because a record's sha256 does not match its claim (Q-V2 (a), R180, R392 item 3;
 T-12b plan step 9), `checker/check.py` still writes every row's report, every rule INCONCLUSIVE, and exits 3

@@ -1148,6 +1148,13 @@ def restarted_controller(row):
         return None, ("the new motor client after the crash at tick %d is pid %d, the runner's EXIT restarted_pid is "
                       "%s: the restarted controller is not told by both records (R397 item 2)" % (
                           n, pid, "absent" if said is None else said))
+    # T-12c (R415 item 2; Codex round T-12b-r3, F2): "a new pid" is a pid other than the one the runner's SPAWN line
+    # gave the controller the fault killed (the row gate keeps it as the row's pgid: SPAWN's controller_pid, which it
+    # requires equal to controller_pgid). The killed pid named again is no restarted controller, whatever EXIT says
+    if pid == row["pgid"]:
+        return None, ("the motor client after the crash at tick %d is pid %d, the pid of the runner's SPAWN line, which "
+                      "the fault killed: not a new pid, so no restarted controller is recorded (R397 item 2, R415 item "
+                      "2)" % (n, pid))
     c = next((t for i, t in accepts if i > first_open), None)
     return {"n": n, "pid": pid, "open_tick": opens[0][1], "c": c}, ""
 

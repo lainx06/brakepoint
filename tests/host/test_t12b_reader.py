@@ -81,6 +81,16 @@ class Cycles(unittest.TestCase):
         old = re.search(r"wall_ns=([0-9]+)", lines[i]).group(1)
         lines = list(lines)
         lines[i] = lines[i].replace("wall_ns=%s" % old, "wall_ns=%d" % (int(old) + 6000000), 1)
+        # T-12c (R415 item 3): the CYCLE line alone changed contradicts tick 7's TRACE line, and the row gate
+        # refuses the row, naming the value the reader kept from the CYCLE line and the TRACE line's
+        with self.assertRaises(T.M["v8"].Refused, msg="T12C-R2-alone: the row was read, no refusal") as cm:
+            run_row(lines)
+        self.assertIn("CYCLE 7 says wall_ns=%d, TRACE 7 says wall_ns=%s" % (int(old) + 6000000, old),
+                      str(cm.exception), "T12C-R2-alone: %s" % cm.exception)
+        # with tick 7's TRACE line given the same time (its last field), as simd writes them, the row is read
+        j = next(k for k, l in enumerate(lines) if l.startswith("TRACE 7 "))
+        self.assertTrue(lines[j].endswith(" " + old), "T12C-R2-harness: TRACE 7 is %r" % lines[j][-40:])
+        lines[j] = lines[j][:-len(old)] + "%d" % (int(old) + 6000000)
         row = run_row(lines)
         got = [c for c in (row.get("cycles") or []) if c[0] == 7]
         self.assertEqual(got and got[0][2], int(old) + 6000000, "T12B-R2: cycle 7 kept as %r" % (got,))

@@ -31,6 +31,13 @@ NEW = ("  rule 9 (C1 C2 C3 C4 C5 C6 C7 C7-replay C8 C9 I1 I2 L1 L2 L3): replay d
 NEW_L2 = ("  rule 9 (M1 M2 M3 M4 M5): replay driver tests/host/sim_replay2d.c at HEAD, blob b09b5ec464ad; core "
           "05b798a:target/include")
 ANCESTRY = "  ancestry: run=R commit=%s d5aceed=yes e61bfbd=no" % ("c" * 40)
+# T-12c (R415 item 1; Codex round T-12b-r3, F1): the tie takes the whole line of either form, every field the gate
+# prints, each non-empty and in the gate's form. The rest of each form's line after "replay driver ": the driver
+# (host/a6_check.py's DRIVER or DRIVER2D; the checker takes any word: it names no file of the lab's tests, R53),
+# the first 12 characters of the driver's blob at HEAD, the first 7 of the manifest's git_commit, the core's folder
+TAIL = "tests/host/sim_replay.c at HEAD, blob 0123456789ab; core 05b798a:target/include"
+TAIL2D = "tests/host/sim_replay2d.c at HEAD, blob b09b5ec464ad; core 05b798a:target/include"
+P1, P2 = "  rule 9: replay driver ", "  rule 9 (C1): replay driver "
 # step14i/v8-tie-probe-l1.txt's WIDENED cells, K1..K8 ("-": the rule does not apply)
 INC = " ".join(["INCONCLUSIVE"] * 8)
 EXPECTED = {
@@ -84,7 +91,9 @@ class Tie(unittest.TestCase):
         for names in (["simd.M5"], ["simd.M1", "simd.M2", "simd.M3", "simd.M4", "simd.M5"], ["simd"],
                       ["simd", "simd.C1", "simd.C2"], ["simd." + "a-Z9" * 6], ["simd.C7-replay", "simd.C7"]):
             # a6_check.py replay_new()'s label list
-            line = "  rule 9 (%s): replay driver x" % " ".join(sorted(n[len("simd."):] for n in names))
+            # T-12c (R415 item 1): the whole line; before R415 these lines ended "replay driver x", which the tie
+            # took as a prefix and now refuses (test_r415_an_incomplete_line_is_refused)
+            line = "  rule 9 (%s): replay driver %s" % (" ".join(sorted(n[len("simd."):] for n in names)), TAIL2D)
             with self.subTest(line=line):
                 got = gate(["A6 PASS run=R (acceptance)", line])
                 self.assertEqual(got[0], [], "T12B-TIE-new-labels: %r gives %r" % (line, got))
@@ -106,6 +115,62 @@ class Tie(unittest.TestCase):
             with self.subTest(line=line):
                 got = gate(["A6 PASS run=R (acceptance)", line])
                 self.assertEqual(got, (REFUSED, [], []), "T12B-TIE-other: %r gives %r" % (line, got))
+
+    def test_r415_an_incomplete_line_is_refused(self):
+        # Codex's own two lines first (T-12b-r3 F1: "a rule-9 line with no replay driver"), then each field the
+        # gate prints, left out or not in the gate's form, in both forms
+        cases = [("codex", P2), ("codex", P1)]
+        for form, head, tail in (("committed", P1, TAIL), ("new", P2, TAIL2D)):
+            driver, rest = tail.split(" at HEAD, blob ")
+            blob, core = rest.split("; core ")
+            self.assertEqual((len(blob), core), (12, "05b798a:target/include"), "T12C-F1-harness: %r" % tail)
+            for what, line in (
+                    ("the driver alone", head + driver), ("no driver", head + " at HEAD, blob " + rest),
+                    ("a driver with a space", head + "tests/host/sim replay.c at HEAD, blob " + rest),
+                    ("no at HEAD", head + driver + ", blob " + rest),
+                    ("at another commit", head + driver + " at HEAD~1, blob " + rest),
+                    ("no blob", head + driver + " at HEAD, blob ; core " + core),
+                    ("a blob of 11", head + driver + " at HEAD, blob " + blob[:11] + "; core " + core),
+                    ("a blob of 13", head + driver + " at HEAD, blob " + blob + "0; core " + core),
+                    ("a blob in capitals", head + driver + " at HEAD, blob " + blob.upper()[:11] + "A; core " + core),
+                    ("a blob that is no number", head + driver + " at HEAD, blob " + blob[:11] + "g; core " + core),
+                    ("no core", head + driver + " at HEAD, blob " + blob + "; core :target/include"),
+                    ("a core of 6", head + driver + " at HEAD, blob " + blob + "; core 05b798:target/include"),
+                    ("a core of 8", head + driver + " at HEAD, blob " + blob + "; core 05b798a0:target/include"),
+                    ("no core folder", head + driver + " at HEAD, blob " + blob + "; core 05b798a"),
+                    ("an empty core folder", head + driver + " at HEAD, blob " + blob + "; core 05b798a:"),
+                    ("a core folder with a space", head + driver + " at HEAD, blob " + blob + "; core 05b798a:a b"),
+                    ("no core at all", head + driver + " at HEAD, blob " + blob),
+                    ("more after the line", head + tail + " x"), ("a space after the line", head + tail + " "),
+                    ("the line twice", head + tail + head + tail)):
+                cases.append(("%s, %s" % (form, what), line))
+        for what, line in cases:
+            with self.subTest(case=what, line=line):
+                got = gate(["A6 PASS run=R (acceptance)", line, ANCESTRY])
+                self.assertEqual(got, (REFUSED, [], []), "T12C-F1-%s: %r gives %r" % (
+                    "codex" if what == "codex" else "field", line, got))
+
+    def test_r415_a_label_fault_with_a_whole_tail_is_refused(self):
+        # test_every_other_line_is_refused's label and spacing faults, each with its form's whole tail, so that the
+        # label's form is still what refuses them (their old lines end "replay driver x": refused twice over now)
+        for head in ("  rule 9 C1: replay driver ", "  rule 9 ( ): replay driver ", "  rule 9 (C1  C2): replay driver ",
+                     "  rule 9 (  C1): replay driver ", "  rule 9 (C1 ): replay driver ",
+                     "  rule 9 (C1 , C2): replay driver ", "  rule 9 (C1):replay driver ",
+                     "  rule 9 (C1) : replay driver ", "  rule 9 (C1): replay drivers ", "  rule 99 (C1): replay driver ",
+                     " rule 9: replay driver ", "   rule 9: replay driver ", "  rule 9 (C1/C2): replay driver ",
+                     "  rule 9 [C1]: replay driver ", "  rule 9 (C1_2): replay driver ", "  rule 9 (C1.2): replay driver ",
+                     "  rule 9 (%s): replay driver " % ("a" * 25), "rule 9 (C1): replay driver "):
+            line = head + (TAIL2D if "(" in head or "[" in head or " C1:" in head else TAIL)
+            with self.subTest(line=line):
+                got = gate(["A6 PASS run=R (acceptance)", line])
+                self.assertEqual(got, (REFUSED, [], []), "T12C-F1-label: %r gives %r" % (line, got))
+
+    def test_r415_the_whole_lines_are_taken(self):
+        for what, line in (("committed", P1 + TAIL), ("new", P2 + TAIL2D), ("block L1", NEW), ("block L2", NEW_L2),
+                           ("committed, the constant", COMMITTED)):
+            with self.subTest(case=what):
+                got = gate(["A6 PASS run=R (acceptance)", line, ANCESTRY])
+                self.assertEqual((got[0], got[1][:1]), ([], [line]), "T12C-F1-whole: %r gives %r" % (line, got))
 
     def test_no_line_after_the_pass_line_is_refused(self):
         got = gate(["A6 PASS run=R (acceptance)"])

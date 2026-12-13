@@ -57,15 +57,20 @@ def tearDownModule():
 
 def late(lines, changes):
     """The section's lines with CYCLE k's wall_ns and done_ns set to its deadline plus (lateness, overrun), for each
-    k of changes."""
-    out, done = [], set()
+    k of changes. T-12c (R415 item 3): tick k's TRACE line gets the same wall_ns (its last field), as simd writes one
+    time to both; before R415 this changed the CYCLE line alone, which the row gate now refuses as a contradiction."""
+    out, done, trace_at = [], set(), {}
     for line in lines:
         f = line.split(" ")
+        if f[0] == "TRACE":
+            trace_at[int(f[1])] = len(out)
         if f[0] == "CYCLE" and int(f[1]) in changes:
             k, deadline = int(f[1]), int(f[2][len("deadline_ns="):])
             lateness, overrun = changes[k]
             line = "CYCLE %d deadline_ns=%d wall_ns=%d done_ns=%d %s" % (k, deadline, deadline + lateness,
                                                                          deadline + overrun, f[5])
+            t = out[trace_at[k]].split(" ")
+            out[trace_at[k]] = " ".join(t[:-1] + ["%d" % (deadline + lateness)])
             done.add(k)
         out.append(line)
     assert done == set(changes), sorted(set(changes) - done)

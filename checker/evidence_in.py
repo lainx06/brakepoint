@@ -92,6 +92,7 @@ SUMMARY_T07 = ("ticks", "trace", "accept", "writer", "stall", "log", "fault", "c
                "complete")
 SUMMARY_REJECT = SUMMARY_T07[:9] + ("reject_total",) + SUMMARY_T07[9:]   # T-11b: between max_lateness_ns and lost
 LAUNCH_RE = re.compile(r"LAUNCH prefix=(/\S*) contract=([45]) plant=(1d|2d)")
+TRACE_WALL = 11   # wall_ns in a TRACE line's tuple as the section reader keeps it, 1D and 2D (checker/gates.py's WALL)
 CYCLE_RE = re.compile(r"CYCLE (0|[1-9][0-9]*) deadline_ns=([0-9]+) wall_ns=([0-9]+) done_ns=([0-9]+) msgs=([0-9]+)")
 # T-12b plan step 4: what the doubts read beside the sections (D5.1 (a); R394 items 8 and 9): the deploy manifest's
 # commit and the lab policy staged in the image, and lab_test's I1 descriptor report (T-04b R141 #2), its lines in
@@ -112,7 +113,13 @@ ANCESTRY_RE = re.compile(r"  ancestry: run=(\S+) commit=([0-9a-f]{40}) d5aceed=(
 # replay driver ..." for T-07-form and 2D sections (host/a6_check.py replay_new(): each section's name without
 # "simd.", sorted, joined by one space). A name is host/evidence.py's simd section name, so a label is
 # [A-Za-z0-9-]{1,24}, or empty for a section named simd alone (simd run without --label), which sorts first.
-RULE9_RE = re.compile(r"  rule 9(?: \((?:[A-Za-z0-9-]{1,24})?(?: [A-Za-z0-9-]{1,24})*\))?: replay driver ")
+# T-12c (R415 item 1; Codex round T-12b-r3, F1): the whole line, every field the gate prints, each non-empty and in
+# the gate's form: the driver's path (a word), "at HEAD", the first 12 characters of the driver's blob, the first 7
+# of the manifest's git_commit and the core's folder (a word). Before R415 the pattern ended at "replay driver " and
+# was matched as a prefix, so a line with nothing after it was taken as the gate's replay line. The driver's and the
+# folder's names are not spelled here: this checker names no file of the simulator or of the lab's tests (R53).
+RULE9_RE = re.compile(r"  rule 9(?: \((?:[A-Za-z0-9-]{1,24})?(?: [A-Za-z0-9-]{1,24})*\))?: replay driver [^ ]+ at HEAD, "
+                      r"blob [0-9a-f]{12}; core [0-9a-f]{7}:[^ ]+")
 # T-12b plan step 9 (Q-V2 (a), R180): the run gate's lines that say a record's sha256 does not match its claim (the
 # manifest's), in their exact forms as host/evidence.py prints them (each seen in a planted copy at plan step 9); the
 # claim and the record differ
@@ -659,7 +666,7 @@ def gate_run(run_dir, extra=()):
         return ["the run gate did not accept run %s as an acceptance run (a6 exit %d)" % (run, p.returncode)] + \
             ["a6: " + l for l in shown] + (["a6: (%d more lines)" % more] if more > 0 else []), [], integrity(lines)
     after = lines[lines.index(accepted) + 1:]
-    if not after or not RULE9_RE.match(after[0]):
+    if not after or not RULE9_RE.fullmatch(after[0]):
         return ["the run gate accepted run %s without its rule 9 replay line" % run], [], []
     return [], after, []
 
@@ -939,6 +946,16 @@ def read_row(log, man_text, label, thresholds, fixtures_dirs=FIXTURE_DIRS):
     if s["form"] != "committed":
         if len(s["cycles"]) != total + 1:
             raise Refused("%s: %d CYCLE lines, not one for each of ticks 0 .. %d" % (name, len(s["cycles"]), total))
+        # T-12c (R415 item 3; Codex round T-12b-r3, F3): simd writes a tick's TRACE wall_ns to its CYCLE line too
+        # (docs/trace-format.md; the lab's core writes the cycle record from the tick's own trace record), so two
+        # that differ are contradictory evidence (D2.1): the row is refused, with the first such tick named.
+        # s["cycles"][k] is tick k's (the section reader takes a CYCLE line only right after its tick's TRACE line,
+        # and the TRACE lines are ticks 0 .. total, once each)
+        for (k, _, wall, _, _), t in zip(s["cycles"], s["trace"]):
+            if k != t[0] or wall != t[TRACE_WALL]:
+                raise Refused("%s: CYCLE %d says wall_ns=%d, TRACE %d says wall_ns=%d: the section's timing records "
+                              "contradict each other (simd writes one time to both; R415 item 3)" % (
+                                  name, k, wall, t[0], t[TRACE_WALL]))
         if "reject_total" in summary:
             if int(summary["reject_total"]) < len(s["rejects"]):
                 raise Refused("%s: %d REJECT lines, more than SUMMARY's reject_total=%s (D3.5 (a) case (3))" % (
