@@ -1,0 +1,43 @@
+--- a/tests/host/test_a6_matrix.py
++++ b/tests/host/test_a6_matrix.py
+@@ -130,6 +130,18 @@
+     return "\n".join(lines) + "\n"
+ 
+ 
++def policy_lines():
++    """The two manifest lines that rule out checker-v8's doubt "wrote the control device" (docs/checker-rules.md, "The
++    doubts": D5.1 (a), R394 item 9; from T-12b's swap on checker/ is checker-v8): the lab policy staged in the image,
++    which must be in checker/policies.json, and the image's enforcing --secpol mode. As manifest() does for the
++    controller's source, the blob is the real one of the made-up run's build commit; the mode is spelled in parts."""
++    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
++    blob = subprocess.run(["git", "-C", REPO, "rev-parse", "%s:target/secpol/lab-policy.txt" % BUILD],
++                          capture_output=True, text=True, env=env).stdout.strip()
++    return "stage_blob %s target/secpol/lab-policy.txt stage/policy.txt ok\nmkqnximage_cmd=mkqnximage --secpol=%s " \
++           "--policy=stage/policy.txt\n" % (blob, "sec" "ure")
++
++
+ def run_files(text, man=None, make=None):
+     """The files of a made-up matrix run folder, as cl.lab_run_files makes a lab run's."""
+     locks = evidence.read_locks(evidence.DEFAULT_LOCKS)
+@@ -317,7 +329,11 @@
+         self.assertIn("matrix_ctl_src='../outside.c' is not a repository path of one .c file", out)
+ 
+     def test_the_checker_judges_a_matrix_run(self):
+-        f = self.folder(run_files(self.fail_text))
++        # checker-v8 (D5.1 (a), D5.2 (a)): a PASS needs the doubt "wrote the control device" ruled out by the
++        # manifest's staged policy and the image's mode, lines every matrix run built since T-03b's enforcing image
++        # has and manifest() did not make (no check read them before); without them v8 gives INCONCLUSIVE for each
++        # PASS below, naming that doubt (tests/host/test_checker_report.py shows it on the lab's made-up run)
++        f = self.folder(run_files(self.fail_text, man=manifest() + policy_lines()))
+         r = subprocess.run([sys.executable, "-I", CHECK, "matrix", f, "--rows", ",".join(ROWS)], capture_output=True,
+                            text=True, env=no_git_env(), timeout=900)
+         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+@@ -334,6 +350,8 @@
+         for label in ("M1", "M2", "M3", "M4"):
+             self.assertNotIn("FAIL", rows[label][3:], rows[label])
+             self.assertNotIn("INCONCLUSIVE", rows[label][3:], rows[label])
++            self.assertIn("PASS", rows[label][3:], rows[label])
++            self.assertEqual(len(rows[label][3:]), 8, rows[label])                  # checker-v8: K1-K8
+ 
+ 
+ class MatrixNames(unittest.TestCase):

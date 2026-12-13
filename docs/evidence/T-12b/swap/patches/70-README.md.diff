@@ -1,0 +1,40 @@
+--- a/README.md
++++ b/README.md
+@@ -30,15 +30,20 @@
+ 6. The controller matrix (`make matrix`): one controller under test through five situations, rows M1-M5
+    (`docs/trace-format.md`, "The controller matrix"); its committed runs are in `docs/evidence/T-04b/runs/` and
+    `docs/evidence/T-04d/runs/`.
+-7. A separate checker (`checker/check.py`; rules K1-K5 in `docs/checker-rules.md`): a host program with no AI and no
+-   network calls that shares no code with the simulator or the controllers (`tests/host/test_checker_independence.py`),
+-   and judges only the simulated plant's own records, never a controller's messages. It is frozen as the tag
+-   `checker-v7`, and its files are unchanged at this commit (`host/freeze_check.py . T-04f` prints
+-   `checker_v7_changed_files=0`: `docs/evidence/T-04f/freeze-edits.txt`).
++7. A separate checker (`checker/check.py`; rules K1-K8 in `docs/checker-rules.md`): a host program with no AI and no
++   network calls that shares no code with the simulator or the controllers (`tests/host/test_t12_independence.py`),
++   and judges only the simulated plant's own records, never a controller's messages. These are checker-v8's files,
++   put here by the swap commit (T-12b). They are not frozen yet: no tag names them until the freeze, and the last
++   frozen checker is the tag `checker-v7`.
+ 8. `./verify.sh --evidence-only`: checks the eight runs listed in `docs/verify-runs.txt` again on a Linux computer,
+-   without QNX: their records, the checker's verdicts, the replays and the reports. It exits 0, and the checker's
+-   verdicts over those runs, each equal to its committed record, are PASS 117, FAIL 10, INCONCLUSIVE 0
+-   (`docs/evidence/T-04f/verify-plan.txt`, at this card's plan; `verify-close.txt` at its close).
++   without QNX: their records, the checker's verdicts (each cell against the run's checker-v8 record in
++   `docs/verify-v8/`), the replays and the reports. The eight reports state checker-v6's verdicts; where checker-v8
++   is stricter the cell is counted, never taken as equal. It then plants one change in a copy of a run, twice
++   (`docs/verify-planted.txt`: one byte edited; one section cut short, as an interrupted capture), and the checker
++   must refuse each copy with every rule INCONCLUSIVE: an edited or interrupted record can never be judged PASS.
++   It needs the tag `checker-v8`, which the freeze makes, and exits 2 until that tag exists; its counts are stated
++   at the freeze, from the freeze's own run. Its limit: the eight runs are all in the committed form, so it does not
++   exercise K6 on REJECT records or the timing gate (`docs/evidence/T-12b/step16.md` shows both on a fresh run).
+ 9. QNX kernel traces of chosen rows, decoded with QNX's `traceprinter`; QNX System Profiler showed simd's markers in
+    one of them beside the kernel's thread states (`docs/evidence/T-04d/system-profiler.md`).
+ 10. An owner-approved verdict baseline (`tests/baseline/verdicts.json`) and a gate that fails when any verdict moves
+@@ -119,7 +124,7 @@
+ | 1 | `git clone <this repository> crashlab` then `cd crashlab` | A full clone, tags included (`verify.sh` needs them) | exit 0 | no: any git |
+ | 2 | `make host-test` | The host tests (Python and C; no QNX needed); about 11 minutes here | exit 0; each `host-test` line says `PASS (... tests, 0 skipped)` | git: yes, its test T20 fails unless `/usr/bin/git` is the pinned file (`tests/host/test_t01c_build_chain.py` 364-371); QEMU: no, its tests run stand-ins for QEMU, never QEMU |
+ | 3 | `make hero-test` | The demo page's script, under nodejs | `hero-test: PASS (... tests, 0 skipped)`, exit 0 | no: nodejs and python3 only (`Makefile` 812-817) |
+-| 4 | `./verify.sh --evidence-only` | Checks the eight committed runs of `docs/verify-runs.txt` again, without QNX: their records, the checker's verdicts, the replays and the reports. Needs about 390 MB of temporary space | its summary, exit 0 | no: it runs the git found on PATH (`verify.sh` 87; `host/src_stamp.py` 197-198) and no QEMU; the runs' QEMU is checked against the lock's text, not run |
++| 4 | `./verify.sh --evidence-only` | Checks the eight committed runs of `docs/verify-runs.txt` again, without QNX: their records, the checker's verdicts, the replays and the reports. Needs about 390 MB of temporary space | its summary, exit 0 | no: it runs the git found on PATH (`verify.sh` 107; `host/src_stamp.py` 197-198) and no QEMU; the runs' QEMU is checked against the lock's text, not run |
+ | 5 | `. <your SDP folder>/qnxsdp-env.sh` | The SDP's own script: sets `QNX_HOST` and `QNX_TARGET`, puts the SDP's tools (its make included) first on PATH | it prints `QNX_HOST=`, `QNX_TARGET=` and `MAKEFLAGS=` lines; exit 0 | no |
+ | 6 | `make check-prereqs` | Prints where each tool is, its version, disk and memory. Changes nothing | exit 0 | no: it prints the version of the QEMU found on PATH, whatever its hash, and runs no git (`Makefile` 247-258) |
+ | 7 | `make lab` | Builds every lab program with `qcc`, builds the QNX image with the enforcing security policy, boots it in QEMU (no network, a throwaway copy of the disk, a 1200 s limit) and runs the 15 lab rows. The run's folder is `docs/evidence/<the card in locks/card>/runs/lab-<UTC time>/` | `qemu-run: COMPLETE (...)`, exit 0; the rows' results are the `TEST` lines in that folder's `serial.log`, ending with a `TESTS total=15 ...` line | yes, both: the build checks git's hash (`Makefile` 222-226) and the run script QEMU's (`host/qemu-run.sh` 152-154) |

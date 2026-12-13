@@ -1,0 +1,38 @@
+--- a/tests/host/test_t04e_verify_reports.py
++++ b/tests/host/test_t04e_verify_reports.py
+@@ -33,7 +33,8 @@
+ SUBJ = "docs/evidence/T-04c/subjects.json"
+ TL = "docs/evidence/T-04c/timeline/" + ID
+ GEN = "2d1e7d0544f8d21e44c388bc6be3bab9e8e84b4e"   # R263 Q1: the reports' own commit
+-VERIFY_FILES = ("verify.sh", "host/verify_compare.py", "host/verify_report.py", "docs/verify-runs.txt")
++VERIFY_FILES = ("verify.sh", "host/verify_compare.py", "host/verify_report.py", "docs/verify-runs.txt",
++                "host/verify_planted.py", "docs/verify-planted.txt")   # T-12b R410 item 3: the planted rows' files
+ REPORT_RE = re.compile(r"^  report verdicts (EQUAL|DIFFERENT)  report text (EQUAL|DIFFERENT)  "
+                        r"\(made again by run_report\.py of ([0-9a-f]{7})\)")
+ GIT_ENV = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+@@ -222,7 +223,8 @@
+                   "verdicts[4].rules[1].sentence, verdicts[4].rules[1].verdict, verdicts[4].run_scope]"):
+             self.assertIn(s, rep, "%s: not named: %s\n%s" % (tag, s, rep))
+         self.assertIn("1 of 1 run(s) differ from the committed evidence:", out, tag)
+-        self.assertIn("its report states verdicts or scope sentences that are not the checker's here", out, tag)
++        self.assertIn("its report states verdicts or scope sentences that are not its checker-v6 record's, or a "
++                      "verdict on which the checker here is not stricter", out, tag)
+ 
+     def test_t2_codex_report_md_fail_to_pass(self):
+         root = self.scratch()
+@@ -254,8 +256,13 @@
+         for i in ids:
+             run_line, rep = self.lines(tag, out, i)
+             self.assertRegex(run_line, r"^%s  a6 PASS  .*  verdicts EQUAL  replay SAME$" % re.escape(i), tag)
+-            self.assertEqual(rep, "  report verdicts EQUAL  report text EQUAL  (made again by run_report.py of 2d1e7d0)",
+-                             "%s: run %s" % (tag, i))
++            # T-12b R410 item 1: the line goes on with the count of the report's verdicts on which checker-v8 is
++            # stricter, and no difference in brackets
++            self.assertRegex(rep, r"^  report verdicts EQUAL  report text EQUAL  \(made again by run_report\.py of "
++                             r"2d1e7d0\)  the checker here is stricter on \d+ of the report's \d+ verdicts; \d+ "
++                             r"cell\(s\) of rules the report does not state$", "%s: run %s" % (tag, i))
++        self.assertIn("The 8 committed report(s) state checker-v6's verdicts; checker-v8, the checker here, is "
++                      "stricter on 30 of them.", " ".join(out.split()), tag)
+         self.assertIn("verify.sh, evidence-only: 8 committed run(s) were checked again on this computer", out, tag)
+         self.assertIn("every report.md and report.json is byte for byte what run_report.py", " ".join(out.split()), tag)
+         self.assertEqual(os.listdir(self.tmp), [], "%s: verify.sh left files in its TMPDIR" % tag)

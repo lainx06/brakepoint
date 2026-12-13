@@ -1,0 +1,45 @@
+--- a/tests/host/test_t12b_claim.py
++++ b/tests/host/test_t12b_claim.py
+@@ -1,5 +1,5 @@
+ """T-12b plan step 10b (R400 item 1; docs/spec-v1.md Requirement 5.A; docs/trace-format.md's A2 claim): rule 9's second
+-replay, under a perfect 10 ms clock, compares exactly the determinism claim's lines (host/a6_forms8.py's claim()): every
++replay, under a perfect 10 ms clock, compares exactly the determinism claim's lines (host/a6_check.py's claim()): every
+ TRACE field but wall_ns, every CONTACT and FAULT line, and the WRITER, ACCEPT and LOG lines; it leaves out STALL,
+ wall_ns, SUMMARY's max_lateness_ns, SCENARIO's mode, LAUNCH, CYCLE, DENIED, CLIENT and REJECT. One test per kind on
+ claim() (a tag spells a kind's _ as -), then the gate's rule 9 (in a child with PATH and TMPDIR only, as
+@@ -29,7 +29,7 @@
+ import importlib.util, json, sys
+ repo, case_path = sys.argv[1], sys.argv[2]
+ sys.path.insert(0, repo + "/host")
+-spec = importlib.util.spec_from_file_location("t12b_claim_forms8", repo + "/host/a6_forms8.py")
++spec = importlib.util.spec_from_file_location("t12b_claim_forms8", repo + "/host/a6_check.py")
+ f8 = importlib.util.module_from_spec(spec)
+ spec.loader.exec_module(f8)
+ with open(case_path, encoding="utf-8") as f:
+@@ -88,7 +88,7 @@
+ 
+ 
+ def setUpModule():
+-    M["f8"] = load("t12b_claim_a6_forms8", os.path.join(REPO, "host", "a6_forms8.py"))
++    M["f8"] = load("t12b_claim_a6_forms8", os.path.join(REPO, "host", "a6_check.py"))
+     M["tmp"] = tempfile.TemporaryDirectory()
+ 
+ 
+@@ -136,7 +136,7 @@
+ def committed_case():
+     """(text, manifest, the first simd section holding a FAULT F1 line, its lines) of T-03a's committed run."""
+     text, man = read(T03A + "serial.log"), read(T03A + "deploy-manifest.txt")
+-    log = M["f8"].evidence8.parse(text)
++    log = M["f8"].evidence.parse(text)
+     name = next(k for k, v in sorted(log.sections.items()) if k.startswith("simd.") and
+                 any(re.match(r"FAULT \d+ F1 ", l) for l in v["lines"]))
+     return text, man, name, list(log.sections[name]["lines"])
+@@ -154,7 +154,7 @@
+     path = by_sha[sc.group(2)]
+     man = "git_commit=%s\nstage_blob %s %s stage/fixtures/%s ok\n" % (
+         git("rev-parse", "HEAD").strip(), git("rev-parse", "HEAD:" + path).strip(), path, os.path.basename(path))
+-    lines = M["f8"].evidence8.parse(text).sections["simd.M2"]["lines"]
++    lines = M["f8"].evidence.parse(text).sections["simd.M2"]["lines"]
+     return text, man, {"M2": [sc.group(3), None]}, list(lines)
+ 
+ 

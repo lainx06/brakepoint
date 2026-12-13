@@ -1,0 +1,54 @@
+--- a/tests/host/test_t03c_docs.py
++++ b/tests/host/test_t03c_docs.py
+@@ -4,6 +4,7 @@
+ 
+ import os
+ import re
++import subprocess
+ import unittest
+ 
+ REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+@@ -34,6 +35,15 @@
+     return rows[0]
+ 
+ 
++def tag_text(tag, path):
++    """A file as a checker tag holds it, from the tag's own objects (never the working file)."""
++    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
++    p = subprocess.run(["git", "--no-replace-objects", "-C", REPO, "show", "%s:%s" % (tag, path)],
++                       capture_output=True, env=env, timeout=120)
++    assert p.returncode == 0 and p.stdout, (tag, path, p.returncode)
++    return p.stdout.decode("utf-8")
++
++
+ def unwrap(text):
+     """The text with line breaks and comment stars folded to single spaces, so a sentence can be found across lines."""
+     return re.sub(r"\s+", " ", re.sub(r"(?m)^\s*\*\s?", " ", text))
+@@ -190,11 +200,23 @@
+         self.assertIn("armed before the F4 windows", unwrap(read(TRACE_FORMAT)))
+ 
+     def test_the_checker_reads_client_lines_for_their_form_only(self):
+-        text = unwrap(read(CHECKER_RULES))
++        # T-03c's sentence is true of checker-v3 to checker-v7 and stays pinned where it is frozen: the tag
++        # checker-v7's document. From T-12b's swap on docs/checker-rules.md is checker-v8's (docs/evidence/T-12b/
++        # plan.md section 6, the docs/checker-rules.md row), which changes it on purpose: K3 and K4 on an F8 row read
++        # the motor's CLIENT lines for their type (R345 Q-S2-2; tests/host/test_t12_rules_doc.py, the note above
++        # PINNED). The row gate's form of a CLIENT line is kept in both.
++        form = ("every CLIENT line has exactly `device` (`motor`, `lidar` or `log`), `access` (`r`, `w`, `rw` or "
++                "`none`, R131)")
++        v7 = unwrap(tag_text("checker-v7", "docs/checker-rules.md"))
+         self.assertIn("CLIENT lines (T-03c, R115: simd's record of each granted device open) are read by the row gate for "
+-                      "their form only; no rule reads them", text)
+-        self.assertIn("every CLIENT line has exactly `device` (`motor`, `lidar` or `log`), `access` (`r`, `w`, `rw` or "
+-                      "`none`, R131)", text)
++                      "their form only; no rule reads them", v7)
++        self.assertIn(form, v7)
++        text = unwrap(read(CHECKER_RULES))
++        self.assertNotIn("their form only; no rule reads them", text)
++        self.assertIn("(K3 and K4 on an F8 row, R345 Q-S2-2) the motor's CLIENT lines and WRITER opens, for their type "
++                      "only. Every other CLIENT line, and the LAUNCH, CYCLE and REJECT lines, are read by the row gate "
++                      "for their form only", text)
++        self.assertIn(form, text)
+ 
+     def test_isolation_md(self):
+         text = unwrap(read(ISOLATION))

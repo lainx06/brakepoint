@@ -1,0 +1,21 @@
+--- a/host/verify_compare.py
++++ b/host/verify_compare.py
+@@ -1,6 +1,8 @@
+ #!/usr/bin/env python3
+ """T-04c R152 (plan.md section 3): verify.sh's comparison of one run's verdicts, made again on this computer, with the
+-committed checker-v6 record, and its check that the run's records name each other.
++committed record of the checker tag, and its check that the run's records name each other. From the swap to
++checker-v8 (T-12b R410, R411 item 3) the committed record is the run's folder under docs/verify-v8/, the rules are
++K1-K8 and TAG is the freeze's tag.
+ 
+     verify_compare.py RUN_DIR ROWS NEW_MATRIX_JSON COMMITTED_VERDICT_DIR REPORT_JSON TAG
+ 
+@@ -27,7 +29,7 @@
+ import src_stamp  # noqa: E402  (git with no replacement objects and no system or global config, R42/R43)
+ 
+ REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.realpath(__file__)), ".."))
+-RULES = ("K1", "K2", "K3", "K4", "K5")
++RULES = ("K1", "K2", "K3", "K4", "K5", "K6", "K7", "K8")   # T-12b: checker-v8's rules
+ PLAIN_RE = re.compile(r"^[A-Za-z0-9_.,/=+-]{1,200}$")
+ WORDS = ("PASS", "FAIL", "INCONCLUSIVE", "does not apply")
+ 

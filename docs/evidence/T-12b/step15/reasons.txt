@@ -1,0 +1,15 @@
+# T-12b step 15: every hunk of every patch has exactly one line of reasons
+$ python3 -I -B docs/evidence/T-12b/swap/reasons.py check docs/evidence/T-12b/swap/patches docs/evidence/T-12b/swap/reasons.txt
+REASONS=PASS hunks=299 patches=65
+exit=0
+# red 1: a copy of reasons.txt without its last hunk line
+$ python3 -I -B docs/evidence/T-12b/swap/reasons.py check docs/evidence/T-12b/swap/patches <copy without the last line>
+no line: 80-other-card-T-04d-tools-test_plant_identity.py.diff hunk 1
+REASONS=FAIL hunks=299 patches=65
+exit=1
+# red 2: a copy of the patches with one more patch (a copy of the last, under another name)
+$ python3 -I -B docs/evidence/T-12b/swap/reasons.py check <copy with 90-unlisted.diff> docs/evidence/T-12b/swap/reasons.txt
+no line: 90-unlisted.diff hunk 1
+no line: 90-unlisted.diff hunk 2
+REASONS=FAIL hunks=301 patches=66
+exit=1

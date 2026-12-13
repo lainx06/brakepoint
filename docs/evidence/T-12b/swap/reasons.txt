@@ -68,3 +68,292 @@
 10-checker-witness.py.diff hunk 2 @@ -60,7 +60,7 @@: paths
 
 HUNKS 55
+
+# T-12b step 15, NEXT 134 (R410, R411; plan section 6): the patches numbered 20 to 70, hunk by hunk. The patches
+# numbered 10 (the checker's own files) are above. A hunk marked `paths` or `paths, name` alone was checked by
+# reasons.py: its removed lines become its added lines by those replacements and nothing else.
+# Reasons:
+#   paths = as above: the working paths become the swapped ones
+#   name = as above: the working name removed (checker-v8-pre becomes checker-v8; the printed prefix, the records'
+#     "checker" key and the document's working-name paragraph are gone: doc_edit.py's heading and paragraph)
+#   v7side = a comparison with checker-v7, or a pin on checker-v7's frozen files, reads checker-v7 from the tag
+#     `checker-v7`: its objects (git show) or tests/host/v7_side.py's scratch clone at HEAD with the tag's checker/,
+#     host/evidence.py and host/a6_check.py (plan section 6: "read v7 from the tag's objects"); without it the test
+#     would compare the swapped checker with itself
+#   gate-name = the independence test's rule for naming the run gate follows the swap: the checker names a6_check
+#     in one string, in evidence_in.py's RUN_GATE only, and never names the removed working files (checker8,
+#     evidence8, a6_forms8); the breach cases plant the same three breaches with the names exchanged
+#   baseline = the swapped checker has the `baseline` command (plan section 6, the checker/check.py row), so the test
+#     that it has none goes, the gate reads K1-K8 and guards the checker's new files, and the baseline tests' made-up
+#     baselines carry K6-K8
+#   k8 = checker-v8 has rules K1-K8: a row has three more cells; on a committed-form 1D row K6 and K8 do not apply
+#     and K7 does not apply on any 1D row (docs/checker-rules.md, the K6, K7 and K8 sections' "Applies")
+#   v8b = a cell checker-v8 withholds on a committed run by an open doubt (spec section 5, D5.4):
+#     docs/evidence/T-12b/v8b-list.txt names the cell (its CELL lines)
+#   v8rule = an expected fact, margin, threshold, sentence or refusal that checker-v8's rule text gives and
+#     checker-v7's did not (docs/checker-rules.md: "Thresholds", "Margins (D2.11)", "K4 Progress", "What a rule
+#     reads", the row gate's refusals; docs/trace-format.md "Parser rules")
+#   v8input = the test's made-up run or section gains what checker-v8's gates require of every run (named in the
+#     hunk's own comment), so the test still tests what it tested
+#   verify = verify.sh on checker-v8 (R410 items 1, 3, 4; R411 items 1, 3, 4): step 2 against docs/verify-v8/ and the
+#     freeze's tag, step 4 against the report's checker-v6 record with the stricter cells counted, the second list
+#   planted = the planted rows (R410 items 2-3, R411 item 1): host/verify_planted.py, docs/verify-planted.txt, their
+#     lines in verify.sh's output and their tests
+#   words = README.md and docs/controller-guide.md say what is true at the swap commit: rules K1-K8, checker-v8's
+#     files, not frozen until the freeze makes its tag (plan section 6, the README row; R410 item 4's limits
+#     sentence; R411 item 1's plain words)
+#   d13 = spec D13.1 (c), ruled by R256, and plan section 5: lab_judge.h's progress fact for C4 and C8 and F8 in D1,
+#     with their host tests (R394 item 3: a swap part under the owner's new baseline)
+#   plant-script = docs/evidence/T-12b/step8_plant.py writes and checks checker/plant.py, so that T12B-W-frozen
+#     still compares the copy with what the script writes
+#   text = a docstring or comment that describes one of the above
+#   other-card = the one change in another card's evidence (docs/evidence/T-04d/tools/test_plant_identity.py, in the
+#     suite's docs/evidence/*/tools loop): its planted line stays a TRACE line, because the merged reader refuses an
+#     unlisted line kind (T-12 F-S1-2) before the tool's own check that the test names; the expected text stands.
+#     The card forbids the builder to edit another card's evidence in this tree: this patch is for the lead to rule
+#     on by itself (the step's record, Notes for the lead)
+
+20-docs-checker-rules.md.diff hunk 1 @@ -1,4 +1,4 @@: name
+20-docs-checker-rules.md.diff hunk 2 @@ -14,20 +14,20 @@: paths, name
+20-docs-checker-rules.md.diff hunk 3 @@ -139,7 +139,7 @@: paths, name
+20-docs-checker-rules.md.diff hunk 4 @@ -152,15 +152,15 @@: paths, name
+20-docs-checker-rules.md.diff hunk 5 @@ -169,7 +169,7 @@: paths, name
+20-docs-checker-rules.md.diff hunk 6 @@ -184,8 +184,8 @@: paths
+20-docs-checker-rules.md.diff hunk 7 @@ -195,7 +195,7 @@: paths, name
+20-docs-checker-rules.md.diff hunk 8 @@ -487,10 +487,10 @@: paths, name
+20-docs-checker-rules.md.diff hunk 9 @@ -578,7 +578,7 @@: paths, name
+20-docs-checker-rules.md.diff hunk 10 @@ -664,7 +664,7 @@: paths
+20-docs-checker-rules.md.diff hunk 11 @@ -708,7 +708,7 @@: paths
+20-docs-checker-rules.md.diff hunk 12 @@ -721,7 +721,7 @@: paths
+20-docs-checker-rules.md.diff hunk 13 @@ -738,7 +738,7 @@: paths
+20-docs-checker-rules.md.diff hunk 14 @@ -779,8 +779,8 @@: paths
+20-docs-checker-rules.md.diff hunk 15 @@ -807,8 +807,8 @@: paths
+20-docs-checker-rules.md.diff hunk 16 @@ -856,8 +856,8 @@: paths
+20-docs-checker-rules.md.diff hunk 17 @@ -879,8 +879,8 @@: paths
+20-docs-checker-rules.md.diff hunk 18 @@ -889,9 +889,9 @@: paths, name
+20-docs-checker-rules.md.diff hunk 19 @@ -916,14 +916,14 @@: paths
+20-docs-checker-rules.md.diff hunk 20 @@ -957,7 +957,7 @@: paths
+20-docs-checker-rules.md.diff hunk 21 @@ -980,15 +980,15 @@: paths
+20-docs-checker-rules.md.diff hunk 22 @@ -1042,7 +1042,7 @@: paths
+20-docs-checker-rules.md.diff hunk 23 @@ -1122,14 +1122,14 @@: paths, name
+20-docs-checker-rules.md.diff hunk 24 @@ -1164,7 +1164,7 @@: paths, name
+20-docs-checker-rules.md.diff hunk 25 @@ -1192,7 +1192,7 @@: paths, name
+20-docs-checker-rules.md.diff hunk 26 @@ -1234,7 +1234,7 @@: paths, name
+20-docs-checker-rules.md.diff hunk 27 @@ -1262,15 +1262,15 @@: paths
+20-docs-checker-rules.md.diff hunk 28 @@ -1280,8 +1280,8 @@: paths
+20-docs-checker-rules.md.diff hunk 29 @@ -1295,4 +1295,4 @@: paths, name
+30-host-baseline_gate.py.diff hunk 1 @@ -36,6 +36,11 @@: baseline
+30-host-baseline_gate.py.diff hunk 2 @@ -70,11 +75,14 @@: baseline
+30-host-baseline_gate.py.diff hunk 3 @@ -150,7 +158,7 @@: baseline
+30-host-verify_compare.py.diff hunk 1 @@ -1,6 +1,8 @@: verify
+30-host-verify_compare.py.diff hunk 2 @@ -27,7 +29,7 @@: verify
+30-host-verify_planted.py.diff hunk 1 @@ -0,0 +1,156 @@: planted
+30-host-verify_report.py.diff hunk 1 @@ -7,7 +7,16 @@: verify
+30-host-verify_report.py.diff hunk 2 @@ -23,12 +32,14 @@: verify
+30-host-verify_report.py.diff hunk 3 @@ -43,13 +54,14 @@: verify
+30-host-verify_report.py.diff hunk 4 @@ -337,6 +349,34 @@: verify
+30-host-verify_report.py.diff hunk 5 @@ -410,12 +450,36 @@: verify
+40-docs-verify-planted.txt.diff hunk 1 @@ -0,0 +1,16 @@: planted
+40-verify.sh.diff hunk 1 @@ -3,7 +3,7 @@: verify, planted
+40-verify.sh.diff hunk 2 @@ -11,20 +11,31 @@: verify, planted
+40-verify.sh.diff hunk 3 @@ -33,16 +44,21 @@: verify, planted
+40-verify.sh.diff hunk 4 @@ -58,6 +74,10 @@: verify, planted
+40-verify.sh.diff hunk 5 @@ -90,21 +110,26 @@: verify, planted
+40-verify.sh.diff hunk 6 @@ -124,11 +149,12 @@: verify, planted
+40-verify.sh.diff hunk 7 @@ -148,8 +174,10 @@: verify, planted
+40-verify.sh.diff hunk 8 @@ -158,7 +186,7 @@: verify, planted
+40-verify.sh.diff hunk 9 @@ -176,7 +204,7 @@: verify, planted
+40-verify.sh.diff hunk 10 @@ -189,16 +217,18 @@: verify, planted
+40-verify.sh.diff hunk 11 @@ -208,6 +238,59 @@: verify, planted
+40-verify.sh.diff hunk 12 @@ -215,17 +298,32 @@: verify, planted
+50-evidence-step8_plant.py.diff hunk 1 @@ -1,5 +1,5 @@: paths
+50-evidence-step8_plant.py.diff hunk 2 @@ -10,7 +10,7 @@: paths
+50-evidence-step8_plant.py.diff hunk 3 @@ -19,14 +19,14 @@: paths
+50-evidence-step8_plant.py.diff hunk 4 @@ -106,7 +106,7 @@: paths
+50-tests-test_a6_matrix.py.diff hunk 1 @@ -130,6 +130,18 @@: v8input
+50-tests-test_a6_matrix.py.diff hunk 2 @@ -317,7 +329,11 @@: v8input
+50-tests-test_a6_matrix.py.diff hunk 3 @@ -334,6 +350,8 @@: k8
+50-tests-test_a6_sim.py.diff hunk 1 @@ -389,8 +389,13 @@: v8rule
+50-tests-test_checker_baseline_gate.py.diff hunk 1 @@ -13,7 +13,16 @@: baseline, text
+50-tests-test_checker_baseline_gate.py.diff hunk 2 @@ -52,15 +61,24 @@: baseline
+50-tests-test_checker_baseline_gate.py.diff hunk 3 @@ -92,11 +110,15 @@: baseline, k8
+50-tests-test_checker_baseline_gate.py.diff hunk 4 @@ -460,28 +482,33 @@: baseline
+50-tests-test_checker_baseline_gate.py.diff hunk 5 @@ -618,7 +645,7 @@: baseline
+50-tests-test_checker_baseline_gate.py.diff hunk 6 @@ -640,13 +667,15 @@: baseline
+50-tests-test_checker_baseline_gate.py.diff hunk 7 @@ -831,14 +860,61 @@: baseline, v8input
+50-tests-test_checker_baseline_gate.py.diff hunk 8 @@ -864,7 +940,9 @@: v8input
+50-tests-test_checker_baseline_gate.py.diff hunk 9 @@ -956,18 +1034,37 @@: baseline, k8
+50-tests-test_checker_baseline_gate.py.diff hunk 10 @@ -1002,15 +1099,17 @@: baseline
+50-tests-test_checker_baseline_gate.py.diff hunk 11 @@ -1022,7 +1121,10 @@: baseline
+50-tests-test_checker_baseline_gate.py.diff hunk 12 @@ -1127,7 +1229,9 @@: baseline
+50-tests-test_checker_gates.py.diff hunk 1 @@ -2,7 +2,12 @@: text
+50-tests-test_checker_gates.py.diff hunk 2 @@ -40,8 +45,11 @@: v8rule
+50-tests-test_checker_gates.py.diff hunk 3 @@ -294,7 +302,9 @@: v8rule
+50-tests-test_checker_gates.py.diff hunk 4 @@ -314,9 +324,16 @@: v8rule
+50-tests-test_checker_gates.py.diff hunk 5 @@ -343,8 +360,14 @@: v8rule
+50-tests-test_checker_gates.py.diff hunk 6 @@ -442,9 +465,11 @@: v8rule
+50-tests-test_checker_independence.py.diff hunk 1 @@ -21,7 +21,20 @@: v7side, text
+50-tests-test_checker_independence.py.diff hunk 2 @@ -36,8 +49,19 @@: v7side
+50-tests-test_checker_independence.py.diff hunk 3 @@ -107,14 +131,20 @@: v7side
+50-tests-test_checker_independence.py.diff hunk 4 @@ -172,7 +202,7 @@: v7side
+50-tests-test_checker_independence.py.diff hunk 5 @@ -182,6 +212,7 @@: text
+50-tests-test_checker_independence.py.diff hunk 6 @@ -225,17 +256,31 @@: baseline, v7side
+50-tests-test_checker_independence.py.diff hunk 7 @@ -294,9 +339,9 @@: v7side
+50-tests-test_checker_independence.py.diff hunk 8 @@ -305,25 +350,32 @@: baseline, v7side
+50-tests-test_checker_independence.py.diff hunk 9 @@ -332,8 +384,11 @@: baseline
+50-tests-test_checker_recorded_run.py.diff hunk 1 @@ -92,7 +92,7 @@: k8
+50-tests-test_checker_recorded_run.py.diff hunk 2 @@ -113,7 +113,8 @@: k8
+50-tests-test_checker_recorded_t03b.py.diff hunk 1 @@ -6,7 +6,13 @@: text
+50-tests-test_checker_recorded_t03b.py.diff hunk 2 @@ -21,6 +27,7 @@: v8b
+50-tests-test_checker_recorded_t03b.py.diff hunk 3 @@ -37,6 +44,20 @@: v8b, k8
+50-tests-test_checker_recorded_t03b.py.diff hunk 4 @@ -130,20 +151,53 @@: v8b, k8, v8rule
+50-tests-test_checker_report.py.diff hunk 1 @@ -3,10 +3,16 @@: text
+50-tests-test_checker_report.py.diff hunk 2 @@ -28,12 +34,18 @@: k8, v8input
+50-tests-test_checker_report.py.diff hunk 3 @@ -41,6 +53,25 @@: v8input
+50-tests-test_checker_report.py.diff hunk 4 @@ -76,8 +107,15 @@: v8rule
+50-tests-test_checker_report.py.diff hunk 5 @@ -88,6 +126,11 @@: v8rule
+50-tests-test_checker_report.py.diff hunk 6 @@ -142,7 +185,8 @@: v8input
+50-tests-test_checker_report.py.diff hunk 7 @@ -169,7 +213,7 @@: k8
+50-tests-test_checker_report.py.diff hunk 8 @@ -185,7 +229,18 @@: k8, v8input
+50-tests-test_checker_report.py.diff hunk 9 @@ -205,7 +260,7 @@: k8
+50-tests-test_checker_report.py.diff hunk 10 @@ -238,7 +293,10 @@: v8rule
+50-tests-test_checker_report.py.diff hunk 11 @@ -257,8 +315,11 @@: v8rule, k8
+50-tests-test_checker_report.py.diff hunk 12 @@ -268,40 +329,59 @@: v8rule, k8
+50-tests-test_checker_report.py.diff hunk 13 @@ -364,7 +444,8 @@: k8
+50-tests-test_checker_report.py.diff hunk 14 @@ -381,8 +462,14 @@: v8rule
+50-tests-test_checker_report.py.diff hunk 15 @@ -405,10 +492,12 @@: v8rule, k8
+50-tests-test_checker_report.py.diff hunk 16 @@ -420,15 +509,21 @@: v8rule, k8
+50-tests-test_checker_report.py.diff hunk 17 @@ -443,7 +538,8 @@: k8
+50-tests-test_checker_report.py.diff hunk 18 @@ -482,9 +578,11 @@: k8
+50-tests-test_checker_rules.py.diff hunk 1 @@ -8,7 +8,14 @@: text
+50-tests-test_checker_rules.py.diff hunk 2 @@ -24,7 +31,10 @@: v8rule
+50-tests-test_checker_rules.py.diff hunk 3 @@ -67,11 +77,13 @@: v8rule
+50-tests-test_checker_rules.py.diff hunk 4 @@ -90,9 +102,11 @@: v8rule
+50-tests-test_checker_rules.py.diff hunk 5 @@ -186,10 +200,11 @@: v8rule
+50-tests-test_checker_rules.py.diff hunk 6 @@ -359,10 +374,12 @@: v8rule
+50-tests-test_checker_rules.py.diff hunk 7 @@ -462,15 +479,30 @@: v8rule
+50-tests-test_checker_rules.py.diff hunk 8 @@ -540,7 +572,9 @@: v8rule
+50-tests-test_checker_rules.py.diff hunk 9 @@ -697,21 +731,34 @@: k8
+50-tests-test_checker_rules.py.diff hunk 10 @@ -725,16 +772,14 @@: v7side
+50-tests-test_checker_rules.py.diff hunk 11 @@ -742,11 +787,12 @@: v7side
+50-tests-test_checker_rules.py.diff hunk 12 @@ -822,18 +868,20 @@: k8
+50-tests-test_checker_thresholds.py.diff hunk 1 @@ -5,15 +5,22 @@: v7side
+50-tests-test_checker_thresholds.py.diff hunk 2 @@ -26,9 +33,20 @@: v7side
+50-tests-test_lab_judge.py.diff hunk 1 @@ -5,6 +5,7 @@: d13
+50-tests-test_lab_judge.py.diff hunk 2 @@ -1089,5 +1090,250 @@: d13
+50-tests-test_lab_ktrace.py.diff hunk 1 @@ -12,6 +12,7 @@: v8input
+50-tests-test_lab_ktrace.py.diff hunk 2 @@ -328,12 +329,22 @@: v8input
+50-tests-test_lab_ktrace.py.diff hunk 3 @@ -377,6 +388,11 @@: k8
+50-tests-test_t03c_docs.py.diff hunk 1 @@ -4,6 +4,7 @@: v7side
+50-tests-test_t03c_docs.py.diff hunk 2 @@ -34,6 +35,15 @@: v7side
+50-tests-test_t03c_docs.py.diff hunk 3 @@ -190,11 +200,23 @@: v7side, v8rule
+50-tests-test_t04b_matrix_source.py.diff hunk 1 @@ -131,13 +131,32 @@: v7side
+50-tests-test_t04b_r134.py.diff hunk 1 @@ -145,7 +145,9 @@: k8
+50-tests-test_t04e_verify_reports.py.diff hunk 1 @@ -33,7 +33,8 @@: planted
+50-tests-test_t04e_verify_reports.py.diff hunk 2 @@ -222,7 +223,8 @@: verify
+50-tests-test_t04e_verify_reports.py.diff hunk 3 @@ -254,8 +256,13 @@: verify
+50-tests-test_t04g_verify.py.diff hunk 1 @@ -31,7 +31,8 @@: planted
+50-tests-test_t04g_verify.py.diff hunk 2 @@ -386,8 +387,8 @@: verify
+50-tests-test_t04g_verify.py.diff hunk 3 @@ -424,9 +425,12 @@: verify
+50-tests-test_t12_aisle.py.diff hunk 1 @@ -6,10 +6,10 @@: paths
+50-tests-test_t12_aisle.py.diff hunk 2 @@ -31,7 +31,7 @@: paths
+50-tests-test_t12_aisle.py.diff hunk 3 @@ -63,8 +63,8 @@: paths
+50-tests-test_t12_cross.py.diff hunk 1 @@ -1,6 +1,6 @@: paths
+50-tests-test_t12_cross.py.diff hunk 2 @@ -21,7 +21,7 @@: paths
+50-tests-test_t12_cross.py.diff hunk 3 @@ -49,7 +49,7 @@: paths
+50-tests-test_t12_geometry.py.diff hunk 1 @@ -1,4 +1,4 @@: paths
+50-tests-test_t12_geometry.py.diff hunk 2 @@ -10,7 +10,7 @@: paths
+50-tests-test_t12_geometry.py.diff hunk 3 @@ -27,7 +27,7 @@: paths
+50-tests-test_t12_independence.py.diff hunk 1 @@ -1,15 +1,15 @@: paths, gate-name, text
+50-tests-test_t12_independence.py.diff hunk 2 @@ -17,13 +17,13 @@: paths, v7side, name, baseline, text
+50-tests-test_t12_independence.py.diff hunk 3 @@ -42,7 +42,7 @@: paths
+50-tests-test_t12_independence.py.diff hunk 4 @@ -57,7 +57,7 @@: paths
+50-tests-test_t12_independence.py.diff hunk 5 @@ -72,18 +72,19 @@: name, gate-name
+50-tests-test_t12_independence.py.diff hunk 6 @@ -91,7 +92,7 @@: paths
+50-tests-test_t12_independence.py.diff hunk 7 @@ -110,11 +111,12 @@: gate-name
+50-tests-test_t12_independence.py.diff hunk 8 @@ -178,14 +180,14 @@: paths, gate-name
+50-tests-test_t12_independence.py.diff hunk 9 @@ -220,7 +222,7 @@: paths
+50-tests-test_t12_independence.py.diff hunk 10 @@ -280,12 +282,10 @@: paths
+50-tests-test_t12_independence.py.diff hunk 11 @@ -320,7 +320,7 @@: paths
+50-tests-test_t12_independence.py.diff hunk 12 @@ -362,7 +362,8 @@: v7side
+50-tests-test_t12_independence.py.diff hunk 13 @@ -382,10 +383,10 @@: name
+50-tests-test_t12_independence.py.diff hunk 14 @@ -409,11 +410,6 @@: baseline
+50-tests-test_t12_independence.py.diff hunk 15 @@ -464,6 +460,7 @@: v7side
+50-tests-test_t12_independence.py.diff hunk 16 @@ -473,7 +470,7 @@: v7side
+50-tests-test_t12_readers.py.diff hunk 1 @@ -1,14 +1,14 @@: paths
+50-tests-test_t12_readers.py.diff hunk 2 @@ -55,12 +55,25 @@: paths, v7side
+50-tests-test_t12_readers.py.diff hunk 3 @@ -616,11 +629,11 @@: paths, v7side
+50-tests-test_t12_rule9.py.diff hunk 1 @@ -1,11 +1,11 @@: paths
+50-tests-test_t12_rule9.py.diff hunk 2 @@ -26,7 +26,7 @@: paths
+50-tests-test_t12_rules.py.diff hunk 1 @@ -1,5 +1,5 @@: paths
+50-tests-test_t12_rules.py.diff hunk 2 @@ -10,7 +10,7 @@: paths
+50-tests-test_t12_rules.py.diff hunk 3 @@ -30,7 +30,7 @@: paths
+50-tests-test_t12_rules.py.diff hunk 4 @@ -66,8 +66,8 @@: paths
+50-tests-test_t12_rules.py.diff hunk 5 @@ -75,7 +75,10 @@: v7side
+50-tests-test_t12_rules.py.diff hunk 6 @@ -349,7 +352,7 @@: paths
+50-tests-test_t12_rules.py.diff hunk 7 @@ -550,12 +553,12 @@: paths
+50-tests-test_t12_rules.py.diff hunk 8 @@ -779,7 +782,8 @@: v7side
+50-tests-test_t12_rules.py.diff hunk 9 @@ -861,7 +865,7 @@: paths
+50-tests-test_t12_rules.py.diff hunk 10 @@ -874,8 +878,9 @@: name
+50-tests-test_t12_rules_doc.py.diff hunk 1 @@ -1,4 +1,4 @@: paths
+50-tests-test_t12_rules_doc.py.diff hunk 2 @@ -15,7 +15,7 @@: paths
+50-tests-test_t12_rules_doc.py.diff hunk 3 @@ -91,7 +91,7 @@: paths
+50-tests-test_t12_thresholds.py.diff hunk 1 @@ -1,9 +1,9 @@: paths
+50-tests-test_t12_thresholds.py.diff hunk 2 @@ -15,8 +15,8 @@: paths
+50-tests-test_t12_thresholds.py.diff hunk 3 @@ -174,7 +174,7 @@: paths
+50-tests-test_t12_thresholds.py.diff hunk 4 @@ -359,7 +359,7 @@: paths
+50-tests-test_t12_thresholds.py.diff hunk 5 @@ -425,11 +425,11 @@: paths
+50-tests-test_t12_thresholds.py.diff hunk 6 @@ -450,14 +450,14 @@: paths
+50-tests-test_t12b_claim.py.diff hunk 1 @@ -1,5 +1,5 @@: paths
+50-tests-test_t12b_claim.py.diff hunk 2 @@ -29,7 +29,7 @@: paths
+50-tests-test_t12b_claim.py.diff hunk 3 @@ -88,7 +88,7 @@: paths
+50-tests-test_t12b_claim.py.diff hunk 4 @@ -136,7 +136,7 @@: paths
+50-tests-test_t12b_claim.py.diff hunk 5 @@ -154,7 +154,7 @@: paths
+50-tests-test_t12b_doubts.py.diff hunk 1 @@ -1,15 +1,15 @@: paths
+50-tests-test_t12b_doubts.py.diff hunk 2 @@ -24,7 +24,7 @@: paths
+50-tests-test_t12b_doubts.py.diff hunk 3 @@ -45,15 +45,15 @@: paths
+50-tests-test_t12b_doubts.py.diff hunk 4 @@ -103,7 +103,7 @@: paths
+50-tests-test_t12b_doubts.py.diff hunk 5 @@ -416,8 +416,8 @@: paths
+50-tests-test_t12b_doubts.py.diff hunk 6 @@ -439,7 +439,7 @@: paths
+50-tests-test_t12b_inputs.py.diff hunk 1 @@ -307,7 +307,7 @@: paths
+50-tests-test_t12b_k5.py.diff hunk 1 @@ -1,5 +1,5 @@: paths
+50-tests-test_t12b_k5.py.diff hunk 2 @@ -20,7 +20,7 @@: paths
+50-tests-test_t12b_k5.py.diff hunk 3 @@ -62,7 +62,7 @@: paths
+50-tests-test_t12b_k6.py.diff hunk 1 @@ -1,7 +1,7 @@: paths
+50-tests-test_t12b_k6.py.diff hunk 2 @@ -25,7 +25,7 @@: paths
+50-tests-test_t12b_k6.py.diff hunk 3 @@ -71,7 +71,7 @@: paths
+50-tests-test_t12b_k6.py.diff hunk 4 @@ -132,7 +132,7 @@: paths
+50-tests-test_t12b_k8.py.diff hunk 1 @@ -1,7 +1,7 @@: paths
+50-tests-test_t12b_k8.py.diff hunk 2 @@ -27,7 +27,7 @@: paths
+50-tests-test_t12b_k8.py.diff hunk 3 @@ -354,13 +354,13 @@: paths
+50-tests-test_t12b_pipeline.py.diff hunk 1 @@ -1,5 +1,5 @@: paths
+50-tests-test_t12b_pipeline.py.diff hunk 2 @@ -29,14 +29,14 @@: paths
+50-tests-test_t12b_rules_doc.py.diff hunk 1 @@ -1,4 +1,4 @@: paths
+50-tests-test_t12b_rules_doc.py.diff hunk 2 @@ -11,7 +11,7 @@: paths
+50-tests-test_t12b_rules_doc.py.diff hunk 3 @@ -26,7 +26,7 @@: paths
+50-tests-test_t12b_summary.py.diff hunk 1 @@ -1,4 +1,4 @@: paths
+50-tests-test_t12b_summary.py.diff hunk 2 @@ -29,12 +29,12 @@: paths
+50-tests-test_t12b_summary.py.diff hunk 3 @@ -108,7 +108,7 @@: paths
+50-tests-test_t12b_summary.py.diff hunk 4 @@ -119,7 +119,7 @@: paths
+50-tests-test_t12b_tie.py.diff hunk 1 @@ -1,13 +1,13 @@: paths
+50-tests-test_t12b_tie.py.diff hunk 2 @@ -20,7 +20,7 @@: paths
+50-tests-test_t12b_tie.py.diff hunk 3 @@ -83,7 +83,7 @@: paths
+50-tests-test_t12b_timing.py.diff hunk 1 @@ -1,5 +1,5 @@: paths
+50-tests-test_t12b_timing.py.diff hunk 2 @@ -17,7 +17,7 @@: paths
+50-tests-test_t12b_timing.py.diff hunk 3 @@ -104,7 +104,7 @@: paths
+50-tests-test_t12b_timing.py.diff hunk 4 @@ -356,8 +356,8 @@: paths
+50-tests-test_t12b_witness.py.diff hunk 1 @@ -1,8 +1,8 @@: paths
+50-tests-test_t12b_witness.py.diff hunk 2 @@ -43,7 +43,7 @@: paths
+50-tests-test_verify_sh.py.diff hunk 1 @@ -35,7 +35,8 @@: planted
+50-tests-test_verify_sh.py.diff hunk 2 @@ -80,7 +81,9 @@: verify, v8b, k8
+50-tests-test_verify_sh.py.diff hunk 3 @@ -88,8 +91,101 @@: verify, planted
+50-tests-test_verify_sh.py.diff hunk 4 @@ -141,7 +237,9 @@: verify
+50-tests-test_verify_sh.py.diff hunk 5 @@ -167,7 +265,7 @@: planted
+50-tests-v7_side.py.diff hunk 1 @@ -0,0 +1,59 @@: v7side
+60-target-lab_judge.h.diff hunk 1 @@ -288,6 +288,46 @@: d13
+60-target-lab_judge.h.diff hunk 2 @@ -341,6 +381,7 @@: d13
+60-target-lab_judge.h.diff hunk 3 @@ -369,6 +410,8 @@: d13
+70-README.md.diff hunk 1 @@ -30,15 +30,20 @@: words
+70-README.md.diff hunk 2 @@ -119,7 +124,7 @@: words
+70-docs-controller-guide.md.diff hunk 1 @@ -94,6 +94,7 @@: words
+80-other-card-T-04d-tools-test_plant_identity.py.diff hunk 1 @@ -63,7 +63,10 @@: other-card

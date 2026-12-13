@@ -1,0 +1,7 @@
+# T-12b step 15, the fast set before the suite (R405 item 4), with the step's files staged; command (repository root):
+#   python3 -I tools/loop/suite-par.py --failfast --only docs/evidence/P-01b/tools/test_p01b_forms.py tests/host/test_a5_check.py
+#     tests/host/test_t04d_r165.py tests/host/test_t04b_r141.py tests/host/test_t12b_witness.py tests/host/test_t12_readers.py
+only (tests/host): PASS (77 tests, 0 skipped)
+only (docs/evidence/P-01b/tools): PASS (19 tests, 0 skipped)
+suite-par: wall_seconds=24.26 jobs=8 modules=6 parallel=6 serial=0 sum_module_seconds=67.69
+only: PASS (96 tests, 0 skipped): 6 of 164 modules, NOT the full suite

@@ -1,0 +1,107 @@
+--- a/tests/host/test_checker_recorded_t03b.py
++++ b/tests/host/test_checker_recorded_t03b.py
+@@ -6,7 +6,13 @@
+ shown this way. Then the whole checker runs on copies of three of them, each copied under its own name into a
+ temporary folder (the run folders themselves are only read, never written): the enforcing run, whose K5 is PASS, and
+ the m22 and R97 runs, whose second motor writer the run gate catches first. The expected verdicts are the plan's
+-(plan.md, Milestone 3 addendum, M3.0 #4), fixed before checker-v2 was written."""
++(plan.md, Milestone 3 addendum, M3.0 #4), fixed before checker-v2 was written.
++
++From T-12b's swap on, checker/ is checker-v8. K5 itself is checker-v7's on these committed-form rows (R385 item 14),
++so class EachRun is as it was. The whole checker now applies the doubts (docs/spec-v1.md D5.1, D5.2) before a PASS is
++given: the enforcing run is one of D5.4's 35 runs made before d5aceed, so its inherited-descriptor doubt is open and
++it gets no PASS (D5.4 (a)); its 25 PASS cells are the 25 lines docs/evidence/T-12b/v8b-list.txt holds for it, made
++from the spec before checker-v8 ran on a committed run (class WholeChecker)."""
+ 
+ import json
+ import os
+@@ -21,6 +27,7 @@
+ REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+ sys.path.insert(0, os.path.join(REPO, "checker"))
+ import evidence_in as ei  # noqa: E402
++import report  # noqa: E402
+ import rules  # noqa: E402
+ 
+ RUNS = os.path.join(REPO, "docs", "evidence", "T-03b", "runs")
+@@ -37,6 +44,20 @@
+                    "C7": ["FAIL", "FAIL", NA, "PASS", NA], "C8": ["PASS", "PASS", NA, "PASS", NA],
+                    "C9": [NA, NA, NA, "PASS", "PASS"], "I1": [NA, NA, NA, "FAIL", NA],
+                    "I2": ["PASS", "PASS", "PASS", "FAIL", NA]}
++RULES8 = ("K1", "K2", "K3", "K4", "K5", "K6", "K7", "K8")
++V8B_LIST = os.path.join(REPO, "docs", "evidence", "T-12b", "v8b-list.txt")
++V8B_REASON = "L1 D5.4 (a) with D5.2 (a): inherited descriptor open"
++# the enforcing run's two open doubts, in D5.1 (a)'s order, with the record checker/doubts.py names for each: its
++# commit 0f2ff67 is before d5aceed (D5.4's table), and a T-03b section has no CLIENT line (T-03c, R115, added them),
++# so no motor open can be paired with the controller's pid (D5.1 (a): "closed in sections with CLIENT lines (T-03c
++# on) by the R134 pairing; open before them"). The other five are ruled out: this run was made after e61bfbd, in
++# T-03b's enforcing image.
++OPEN_DOUBTS = [("inherited descriptor", "the run's commit does not descend from d5aceed (the run gate's answer)"),
++               ("another client was given the motor", "no CLIENT line: no motor open can be paired with the "
++                                                      "controller's pid (R134)")]
++K5_PASS = ("PASS: only the run's controller was given the motor (1 open(s): uid 1000, gid 1000, type default__ctl), "
++           "and a QNX security policy refused each of the 32 attempts of a second process trying to drive the motor "
++           "(EPERM): 16 while no one held it, 16 while the controller held it. This rule held in this run.")
+ NO_WITNESS = re.compile(r"^the WRITER open at tick \d+ carries no uid/gid/type witness: who was given the motor is "
+                         r"not recorded$")
+ NO_IDENTITY = "the runner's SPAWN line does not record the identity it gave the controller (numeric cred_uid and " \
+@@ -130,20 +151,53 @@
+         return matrix, c9
+ 
+     def cells(self, matrix):
+-        return {r["row"]: [r["rules"][k]["verdict"] for k in ("K1", "K2", "K3", "K4", "K5")] for r in matrix["rows"]}
++        return {r["row"]: [r["rules"][k]["verdict"] for k in RULES8] for r in matrix["rows"]}
++
++    def listed(self, run):
++        """The cells docs/evidence/T-12b/v8b-list.txt says checker-v8 changes on a committed run: {(row, rule): (from,
++        to, reason)}."""
++        out = {}
++        with open(V8B_LIST, encoding="utf-8") as f:
++            for line in f.read().split("\n"):
++                m = re.fullmatch(r"CELL %s (\S+) (K[1-8]) from=(\S+) to=(\S+) serial_sha256=[0-9a-f]{64} "
++                                 r"source=checker-v7 reason=(.*)" % re.escape(run), line)
++                if m:
++                    self.assertNotIn(m.group(1, 2), out, line)
++                    out[m.group(1, 2)] = m.group(3, 4, 5)
++        return out
+ 
+     def test_the_enforcing_run(self):
+         matrix, c9 = self.matrix(ENFORCING)
+         self.assertEqual(matrix["evidence"]["run_gate"], [])
+-        self.assertEqual(self.cells(matrix), ENFORCING_CELLS)
++        # checker-v8 on this run (D5.4 (a) with D5.2 (a)): the cells the v8b list holds for it are checker-v7's PASS
++        # cells above, all 25 and no other, each to INCONCLUSIVE for the open inherited-descriptor doubt; a FAIL
++        # stands and "does not apply" stays; K6, K7 and K8 apply to no row of a committed 1D form without F8
++        passes = {(row, RULES8[i]) for row, cells in ENFORCING_CELLS.items() for i, v in enumerate(cells)
++                  if v == "PASS"}
++        listed = self.listed(ENFORCING)
++        self.assertEqual((len(passes), set(listed)), (25, passes))
++        self.assertEqual(set(listed.values()),
++                         {("applies=yes,verdict=PASS", "applies=yes,verdict=INCONCLUSIVE", V8B_REASON)})
++        self.assertEqual(self.cells(matrix),
++                         {row: ["INCONCLUSIVE" if (row, RULES8[i]) in listed else v for i, v in enumerate(cells)] +
++                               [NA, NA, NA] for row, cells in ENFORCING_CELLS.items()})
+         row = next(r for r in matrix["rows"] if r["row"] == "C9")
+         self.assertEqual((row["controller"], row["scenario"], row["fault"]), ("reference", "f4.scn", "F4@40"))
++        # K5's own result on the row is still PASS (the gate record keeps it), withheld by the row's open doubts,
++        # which the sentence names with their records (D5.2 (a), D5.3 (a)); the PASS sentence of the row's facts is
++        # the one this test pinned before, now made from K5 on the row itself
++        named = "; ".join("%s (%s)" % d for d in OPEN_DOUBTS)
+         k5 = c9["rules"][4]
+-        self.assertEqual(k5["sentence"], "PASS: only the run's controller was given the motor (1 open(s): uid 1000, "
+-                                         "gid 1000, type default__ctl), and a QNX security policy refused each of the "
+-                                         "32 attempts of a second process trying to drive the motor (EPERM): 16 while "
+-                                         "no one held it, 16 while the controller held it. This rule held in this run.")
+-        self.assertEqual(c9["run_scope"], "No rule broken in this run: this scenario, these faults, these assumptions.")
++        self.assertEqual((k5["rule"], k5["verdict"], k5["gate"]),
++                         ("K5", "INCONCLUSIVE", {"withheld_by": "doubts", "verdict": "PASS",
++                                                 "doubts": [d for d, _ in OPEN_DOUBTS]}))
++        self.assertEqual(k5["sentence"], "INCONCLUSIVE: an open doubt: %s. Missing or incomplete evidence is never "
++                                         "PASS." % named)
++        self.assertEqual([(d["doubt"], d["record"]) for d in c9["doubts"] if d["open"]], OPEN_DOUBTS)
++        self.assertEqual(len(c9["doubts"]), 7)
++        self.assertEqual(report.sentence(k5_of(ENFORCING)), K5_PASS)
++        self.assertEqual((c9["run_scope"], c9["run_scope_sentence"]),
++                         (None, "No run-scope statement: K4 INCONCLUSIVE, K5 INCONCLUSIVE."))
+ 
+     def test_the_lab_gate_catches_a_second_motor_writer_first(self):
+         # R100: on a full run the lab's own gate refuses these runs, so every rule is INCONCLUSIVE, never PASS

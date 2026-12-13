@@ -1,0 +1,39 @@
+--- a/tests/host/test_t12b_timing.py
++++ b/tests/host/test_t12b_timing.py
+@@ -1,5 +1,5 @@
+-"""T-12b plan step 5 (NEXT 117 item 2; plan sections 2.5 and 8 step 5): checker8/gates.py, checker-v8-pre's timing
+-gate (docs/checker-rules-v8.md, "The timing gate"; docs/spec-v1.md D4.1, D4.2, D4.3, D4.4, D4.7 and D4.8, each ruled (a)
++"""T-12b plan step 5 (NEXT 117 item 2; plan sections 2.5 and 8 step 5): checker/gates.py, checker-v8-pre's timing
++gate (docs/checker-rules.md, "The timing gate"; docs/spec-v1.md D4.1, D4.2, D4.3, D4.4, D4.7 and D4.8, each ruled (a)
+ by R255; D2.1's step 4). The cases:
+   - D4.7's four committed rows: each row's late cycle by measure 2 with the deadline rebuilt from TRACE (an inference),
+     the only late cycle, its figure as D4.7's table prints it, and the verdicts the gate alone gives (the doubts that
+@@ -17,7 +17,7 @@
+ 
+ REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+ TESTS = os.path.join(REPO, "tests", "host")
+-GATES = os.path.join(REPO, "checker8", "gates.py")
++GATES = os.path.join(REPO, "checker", "gates.py")
+ SPEC = os.path.join(REPO, "docs", "spec-v1.md")
+ T = None
+ G = None
+@@ -104,7 +104,7 @@
+ 
+     def gate(self, tag, r, results, values=None):
+         if G is None:
+-            self.fail("%s: checker8/gates.py is missing" % tag)
++            self.fail("%s: checker/gates.py is missing" % tag)
+         return G.timing_gate(r, results, values or T.M["th"]["values"])
+ 
+     def sentence(self, cycle, x):
+@@ -356,8 +356,8 @@
+     def test_the_limit_is_in_the_thresholds_file(self):
+         tag = "T12B-TG-threshold"
+         self.assertEqual(T.M["th"]["values"].get("timing_limit_ns"), 5000000,
+-                         "%s: checker8/thresholds.json's timing_limit_ns is D4.2's 5 ms" % tag)
+-        self.assertIsNotNone(G, "%s: checker8/gates.py is missing" % tag)
++                         "%s: checker/thresholds.json's timing_limit_ns is D4.2's 5 ms" % tag)
++        self.assertIsNotNone(G, "%s: checker/gates.py is missing" % tag)
+ 
+ 
+ if __name__ == "__main__":

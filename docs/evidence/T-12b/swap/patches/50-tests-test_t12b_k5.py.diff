@@ -1,0 +1,27 @@
+--- a/tests/host/test_t12b_k5.py
++++ b/tests/host/test_t12b_k5.py
+@@ -1,5 +1,5 @@
+ """T-12b plan step 7, K5 (plan section 2.1; docs/spec-v1.md D3.1 (a); R394 item 4): checker-v8's K5 on a section of
+-every form, through checker8's own row gate and rules (checker8/evidence_in.py, checker8/rules.py).
++every form, through checker8's own row gate and rules (checker/evidence_in.py, checker/rules.py).
+ 
+ The sections are host-made: tests/host/sim_section_t12b_host.c (plan section 4's new driver) runs a scenario through
+ the core in target/include/sim_core.h and prints it as simd does, with a witnessed motor open (sim_writer_client) and
+@@ -20,7 +20,7 @@
+ 
+ REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+ HOST = os.path.join(REPO, "host")
+-CHECKER8 = os.path.join(REPO, "checker8")
++CHECKER8 = os.path.join(REPO, "checker")
+ INCLUDE = os.path.join(REPO, "target", "include")
+ SCN_2D = os.path.join(REPO, "tests", "host", "fixtures-t12", "k5-new.scn")    # F4 at 300, 2D, contract 5
+ SCN_1D = os.path.join(REPO, "target", "tests", "fixtures", "f4.scn")          # F4 at 40, 1D
+@@ -62,7 +62,7 @@
+     if HOST not in sys.path:
+         sys.path.insert(0, HOST)
+     M["v8"] = load("t12b_k5_evidence_in", os.path.join(CHECKER8, "evidence_in.py"))
+-    M["e8"] = load("t12b_k5_evidence8", os.path.join(HOST, "evidence8.py"))
++    M["e8"] = load("t12b_k5_evidence8", os.path.join(HOST, "evidence.py"))
+     sys.path.insert(0, CHECKER8)   # rules.py imports geometry by name, as checker8's own programs do
+     try:
+         M["r8"] = load("t12b_k5_rules8", os.path.join(CHECKER8, "rules.py"))

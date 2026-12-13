@@ -1,0 +1,68 @@
+--- a/tests/host/test_t12_readers.py
++++ b/tests/host/test_t12_readers.py
+@@ -1,14 +1,14 @@
+-"""T-12 step 2, A3 (R385 item 1; plan sections 3 and 8 step 2; docs/checker-rules-v8.md, "Section forms"): the readers
++"""T-12 step 2, A3 (R385 item 1; plan sections 3 and 8 step 2; docs/checker-rules.md, "Section forms"): the readers
+ of checker-v8-pre. Each reader takes every committed form and each new form, refuses a mixed section and a 2D section
+ in a committed form, and treats a 2D section without the full scan's records as missing evidence:
+-  - checker8/evidence_in.py (the checker's own reader): on every committed simd section it reads what checker-v7 reads
++  - checker/evidence_in.py (the checker's own reader): on every committed simd section it reads what checker-v7 reads
+     (the same numbers, or the same refusal); it reads every new-form section of the committed excerpts (T-07, T-07b,
+     T-11, T-11b: real QNX runs) and host-made rows of each new form, row gate included; it refuses each mixed form,
+     the full-scan-less 2D section, and the row gate's new refusals, each with its own reason;
+-  - host/evidence8.py (the lab's parser additions): the new kinds owned by simd sections, unknown kinds refused
++  - host/evidence.py (the lab's parser additions): the new kinds owned by simd sections, unknown kinds refused
+     (F-S1-2), F8 in the accept log, the section's form, the section hashes of check-run (F-S1-1); on every committed
+     serial.log it parses as host/evidence.py does;
+-  - host/a6_forms8.py (the run gate's rules 8 and 10 by form): host-made new-form sections pass, each new-form fault is
++  - host/a6_check.py (the run gate's rules 8 and 10 by form): host-made new-form sections pass, each new-form fault is
+     found; on committed forms it is a6's own, and its gate prints what a6 prints on the baseline's run.
+ Host-made sections are printed by the core through tests/host/sim_section2d_host.c (a live run, the T-07 form) and
+ tests/host/sim_host.c (a committed-form replay); an "-edit" section is one of those with the one change its test names.
+@@ -55,12 +55,25 @@
+                         os.path.join(REPO, "tests", "host", name + ".c")], check=True, capture_output=True, timeout=120)
+     if HOST not in sys.path:
+         sys.path.insert(0, HOST)
+-    M["v7"] = load("t12_readers_v7_evidence_in", os.path.join(REPO, "checker", "evidence_in.py"))
+-    M["v8"] = load("t12_readers_v8_evidence_in", os.path.join(REPO, "checker8", "evidence_in.py"))
+-    M["e"] = load("t12_readers_evidence", os.path.join(HOST, "evidence.py"))
+-    M["e8"] = load("t12_readers_evidence8", os.path.join(HOST, "evidence8.py"))
+-    M["a6"] = load("t12_readers_a6_check", os.path.join(HOST, "a6_check.py"))
+-    M["f8"] = load("t12_readers_a6_forms8", os.path.join(HOST, "a6_forms8.py"))
++    if os.path.dirname(os.path.abspath(__file__)) not in sys.path:
++        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
++    import v7_side   # checker-v7's files from the tag, in a scratch clone (from the swap on, checker/ is v8's)
++    M["v7dir"] = v7_side.folder()
++    M["v8"] = load("t12_readers_v8_evidence_in", os.path.join(REPO, "checker", "evidence_in.py"))
++    M["e8"] = load("t12_readers_evidence8", os.path.join(HOST, "evidence.py"))
++    M["f8"] = load("t12_readers_a6_forms8", os.path.join(HOST, "a6_check.py"))
++    # checker-v7's reader and gate import `evidence` by name: while they load, that name is checker-v7's own file
++    M["e"] = load("t12_readers_evidence", os.path.join(M["v7dir"], "host", "evidence.py"))
++    had = sys.modules.get("evidence")
++    sys.modules["evidence"] = M["e"]
++    try:
++        M["v7"] = load("t12_readers_v7_evidence_in", os.path.join(M["v7dir"], "checker", "evidence_in.py"))
++        M["a6"] = load("t12_readers_a6_check", os.path.join(M["v7dir"], "host", "a6_check.py"))
++    finally:
++        if had is None:
++            del sys.modules["evidence"]
++        else:
++            sys.modules["evidence"] = had
+ 
+ 
+ def tearDownModule():
+@@ -616,11 +629,11 @@
+         runs = os.path.join(REPO, "docs", "evidence", "T-03c", "runs")
+         env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+         out = []
+-        for prog in ("a6_check.py", "a6_forms8.py"):
+-            p = subprocess.run([sys.executable, "-I", "-B", os.path.join(HOST, prog), runs, "--only",
++        for prog in (os.path.join(M["v7dir"], "host", "a6_check.py"), os.path.join(HOST, "a6_check.py")):
++            p = subprocess.run([sys.executable, "-I", "-B", prog, runs, "--only",
+                                 "lab-20261116T222413Z"], capture_output=True, text=True, timeout=900, env=env)
+             out.append((p.returncode, p.stdout))
+-        self.assertEqual(out[1], out[0], "T12-A3-a6-gate: a6_forms8 differs from a6 on the baseline's run")
++        self.assertEqual(out[1], out[0], "T12-A3-a6-gate: the run gate differs from checker-v7's a6 on the baseline's run")
+         self.assertIn("A6 PASS run=lab-20261116T222413Z (acceptance)", out[0][1], "T12-A3-a6-gate: a6 did not pass")
+ 
+ 

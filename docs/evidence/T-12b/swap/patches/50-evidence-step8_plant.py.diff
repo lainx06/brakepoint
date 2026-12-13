@@ -1,0 +1,44 @@
+--- a/docs/evidence/T-12b/step8_plant.py
++++ b/docs/evidence/T-12b/step8_plant.py
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python3
+-"""step8_plant.py: throwaway, not product code (T-12b plan step 8; R394 item 10, Q-W2 (b)). Writes checker8/plant.py,
++"""step8_plant.py: throwaway, not product code (T-12b plan step 8; R394 item 10, Q-W2 (b)). Writes checker/plant.py,
+ the witness's plant model, as a frozen copy of the host model's plant and generator:
+ 
+     python3 -I -B docs/evidence/T-12b/step8_plant.py [--check]
+@@ -10,7 +10,7 @@
+ uses (ast), each copied word for word (ast.get_source_segment) in the host model's order, under a header that names
+ where they come from without naming the host model's file (checker8's independence test refuses that name in any
+ checker8 file, R53). It refuses (exit 1, nothing written) if the copied text holds a name that test refuses, a
+-floating-point literal, or an import. With --check it writes nothing and exits 0 only when checker8/plant.py equals
++floating-point literal, or an import. With --check it writes nothing and exits 0 only when checker/plant.py equals
+ what it would write. stdlib only."""
+ 
+ import ast
+@@ -19,14 +19,14 @@
+ 
+ REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
+ MODEL = os.path.join(REPO, "tests", "host", "sim_model.py")
+-OUT = os.path.join(REPO, "checker8", "plant.py")
++OUT = os.path.join(REPO, "checker", "plant.py")
+ ROOTS = ("Run", "run", "is_allow", "ages", "log_delay", "age_max", "delay_max")
+ # tests/host/test_t12_independence.py's FORBIDDEN_NAMES, and what a frozen integer plant must not hold
+ REFUSED = ("sim_core", "sim_model", "sim_scenario", "sim_trace_read", "sim_replay", "sim_host", "lab_judge",
+            "ctrl_core", "ctrl_model", "target/include", "tests/host", "ctrl_rule", "plain_unit", "import ", "float")
+ 
+ HEADER = '''"""checker-v8-pre's plant model for the feasibility witness (docs/spec-v1.md D2.9 (a), ruled by
+-R255; D6.7 (c), ruled by R253; R394 item 10, Q-W2 (b); docs/checker-rules-v8.md, "The feasibility witness").
++R255; D6.7 (c), ruled by R253; R394 item 10, Q-W2 (b); docs/checker-rules.md, "The feasibility witness").
+ 
+ A frozen copy, made by docs/evidence/T-12b/step8_plant.py, of the host model's plant and generator: the Python model
+ of simd's per-tick rules that T-02 wrote from docs/scenario-format.md, docs/device-contract.md and
+@@ -106,7 +106,7 @@
+         return 0 if have == want else 1
+     with open(OUT, "w", encoding="utf-8") as f:
+         f.write(want)
+-    print("step8_plant: wrote checker8/plant.py, %d definitions, %d lines" % (len(closure(open(MODEL).read())),
++    print("step8_plant: wrote checker/plant.py, %d definitions, %d lines" % (len(closure(open(MODEL).read())),
+                                                                           want.count("\n")))
+     return 0
+ 

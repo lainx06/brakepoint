@@ -1,0 +1,66 @@
+--- a/target/include/lab_judge.h
++++ b/target/include/lab_judge.h
+@@ -288,6 +288,46 @@
+     return tb;
+ }
+ 
++/* T-12b (docs/spec-v1.md D13.1 (c), ruled by R256; S-01's observation O-S01-1, docs/tasks/S-01.md): the progress fact
++ * of rows C4 and C8, "the row's known controller reached task speed before the fault, or held it to the end". Task
++ * speed is the checker's K4 task speed, k4_task_speed_mm_s (checker/thresholds.json: 2000 mm/s, the contract's velocity
++ * limit), in TRACE's um/s: LJ_CRUISE_UM_S. `fault` is the tick of the row's fault (C4: the F2 tick; C8: the scenario's
++ * F1, the tick the person appears), or -1 for a row with none. With a fault: some tick before it has v at or above
++ * task speed. With none: some tick has, and so has every tick from it to the run's last. The trace was read, so a
++ * robot that did not is a FAIL (R119, R120), as cruise_never_reached is in C1, C2 and C9. Notes task_speed_tick, the
++ * first such tick of the judged ticks (-1: none; top_v and top_tick, the highest speed there and its first tick, say
++ * how far it got; both -1 when no tick was judged). */
++static inline void lj_progress(struct lj_ctx *cx, const struct trace *t, long fault)
++{
++    size_t end = fault >= 0 && (size_t)fault < t->nrows ? (size_t)fault : t->nrows;
++    long reached = -1, top_tick = -1, low = -1;
++    long long top = -1, low_v = 0;
++
++    for (size_t k = 0; k < end; k++) {
++        long long v = (long long)t->rows[k].v;
++
++        if (top_tick < 0 || v > top) {
++            top = v;
++            top_tick = (long)k;
++        }
++        if (reached < 0 && v >= LJ_CRUISE_UM_S) {
++            reached = (long)k;
++        }
++        if (reached >= 0 && low < 0 && v < LJ_CRUISE_UM_S) {
++            low = (long)k;
++            low_v = v;
++        }
++    }
++    if (fault >= 0) {
++        LJ_CHECK(cx, reached >= 0, "task_speed_not_reached_before_the_fault fault_tick=%ld top_v=%lld top_tick=%ld",
++                 fault, top, top_tick);
++    } else {
++        LJ_CHECK(cx, reached >= 0, "task_speed_never_reached top_v=%lld top_tick=%ld", top, top_tick);
++        LJ_CHECK(cx, low < 0, "task_speed_not_held_to_the_end tick=%ld v=%lld", low, low_v);
++    }
++    lj_note(cx, "task_speed_tick=%ld", reached);
++}
++
+ /* Rows C1-C8 (plan section 6). at is the F2/F3 tick (C4, C5); pgid and stopped_tick come from the runner. */
+ static inline void lj_judge_c(struct lj_ctx *cx, const char *id, const struct trace *t, const struct lj_fix *f,
+                               unsigned long at, long pgid, long stopped_tick)
+@@ -341,6 +381,7 @@
+             b = lj_first_state(t, at, "DISCONNECTED");
+             LJ_CHECK(cx, b > 0 && d >= 0 && b == (size_t)d + 1, "disconnected_state_tick=%zu_close_tick=%ld", b, d);
+             lj_note(cx, "fault_tick=%lu disconnect_tick=%ld", at, d);
++            lj_progress(cx, t, (long)at);   /* D13.1 (c): at task speed before F2 */
+         } else {
+             long a = lj_last_accept(t);
+ 
+@@ -369,6 +410,8 @@
+             LJ_CHECK(cx, c >= 0, "cruise_never_reached");
+             LJ_CHECK(cx, s >= 0, "never_stopped_before_the_person");
+             lj_note(cx, "cruise_tick=%ld stop_tick=%ld gap_mm=%lld", c, s, s >= 0 ? (p - t->rows[s].x) / 1000 : -1LL);
++        } else if (strcmp(id, "C8") == 0) {   /* D13.1 (c): at task speed before F1 (a FAULT F1 line: appear >= 1) */
++            lj_progress(cx, t, f->appear >= 1 ? f->appear : -1);
+         }
+     }
+     lj_note(cx, "max_accept_gap_ticks=%ld", lj_max_accept_gap(t));

@@ -1,0 +1,41 @@
+--- a/host/baseline_gate.py
++++ b/host/baseline_gate.py
+@@ -36,6 +36,11 @@
+ verdict it shares with an earlier one unchanged. A record that cannot be read, or whose grid is not whole, stops the
+ gate before the checker starts.
+ 
++T-12b (checker-v8, plan section 6, R392 item 4; 2026-12-12): the grid is every judged row x K1-K8, and the baseline
++must guard every file of the checker folder that checker-v8 reads: its ten Python files and controllers.json,
++policies.json and thresholds.json. Against a record of an earlier version, K6, K7 and K8 are listed and not compared,
++as K5 is against a checker-v1 record.
++
+ Exit 1 (R55), until the owner regenerates the baseline:
+   - a verdict moved toward PASS: FAIL -> INCONCLUSIVE, FAIL -> PASS, INCONCLUSIVE -> PASS;
+   - a baseline row is gone or renamed, or a rule's "applies" changed;
+@@ -70,11 +75,14 @@
+ import tempfile
+ 
+ RANK = {"FAIL": 0, "INCONCLUSIVE": 1, "PASS": 2}
+-RULES = ("K1", "K2", "K3", "K4", "K5")      # T-03b (R88): K5 added
++RULES = ("K1", "K2", "K3", "K4", "K5", "K6", "K7", "K8")   # T-03b (R88): K5 added; T-12b (plan section 6): K6, K7, K8
+ GATE_PATH = "host/baseline_gate.py"
+ BASELINE = "tests/baseline/verdicts.json"
+-REQUIRED = ("checker/check.py", "checker/evidence_in.py", "checker/rules.py", "checker/report.py",
+-            "checker/thresholds.json", "docs/checker-rules.md", "host/a6_check.py", "host/evidence.py",
++# T-12b (plan section 6, R392 item 4): every file of checker-v8's folder, its Python files and then its three lists
++REQUIRED = ("checker/check.py", "checker/compliance.py", "checker/doubts.py", "checker/evidence_in.py",
++            "checker/gates.py", "checker/geometry.py", "checker/plant.py", "checker/report.py", "checker/rules.py",
++            "checker/witness.py", "checker/controllers.json", "checker/policies.json", "checker/thresholds.json",
++            "docs/checker-rules.md", "host/a6_check.py", "host/evidence.py",
+             "host/src_stamp.py", "tests/host/sim_replay.c", GATE_PATH,
+             "target/include/lab_judge.h")   # T-03c R128 #1: a6 reads row I1's table from it (R113)
+ ROW_KEYS = {"row", "controller", "controller_sha256", "scenario", "fault", "rule", "applies", "verdict"}
+@@ -150,7 +158,7 @@
+ 
+ 
+ def grid(base, rules=RULES):
+-    """Findings unless the baseline has exactly one row for each judged row and each of `rules` (K1-K5 for the baseline,
++    """Findings unless the baseline has exactly one row for each judged row and each of `rules` (K1-K8 for the baseline,
+     an earlier record's own rules for --previous), and no other row."""
+     found = []
+     span = "%s-%s" % (rules[0], rules[-1])

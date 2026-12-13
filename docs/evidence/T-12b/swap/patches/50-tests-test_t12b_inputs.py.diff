@@ -1,0 +1,11 @@
+--- a/tests/host/test_t12b_inputs.py
++++ b/tests/host/test_t12b_inputs.py
+@@ -307,7 +307,7 @@
+             self.fail("T12b-IN-23: refused: %s" % e)
+ 
+     def test_red_the_run_gate_reads_reject_fields_as_32_bits(self):
+-        f8 = T.load("t12b_inputs_a6_forms8", os.path.join(T.HOST, "a6_forms8.py"))
++        f8 = T.load("t12b_inputs_a6_forms8", os.path.join(T.HOST, "a6_check.py"))
+         for seq, bytes_, bad in (("4294967295", "16", False), ("4294967296", "16", True), ("1", "4294967296", True),
+                                  ("01", "16", True)):
+             _, _, lines = edited("k4-early", "insert CYCLE 3 | REJECT 3 pid=11 device=motor reason=SEQ seq=%s "

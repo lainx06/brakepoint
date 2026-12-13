@@ -1,0 +1,40 @@
+--- a/tests/host/test_t12b_k6.py
++++ b/tests/host/test_t12b_k6.py
+@@ -1,7 +1,7 @@
+ """T-12b plan step 7, K6 with the compliance computation (plan sections 2.2 and 2.3; docs/spec-v1.md D3.3 (a), D3.4 (a),
+-D3.5 (a), D8.4 (a); R394 items 5 and 6): checker8/rules.py's k6() and checker8/compliance.py, through checker8's own
+-row gate (checker8/evidence_in.py). k6() joins the rules a report prints at plan step 9, and the row gate calls
+-compliance.problems() from the same step (checker8/check.py); here both are called directly on the row gate's rows.
++D3.5 (a), D8.4 (a); R394 items 5 and 6): checker/rules.py's k6() and checker/compliance.py, through checker8's own
++row gate (checker/evidence_in.py). k6() joins the rules a report prints at plan step 9, and the row gate calls
++compliance.problems() from the same step (checker/check.py); here both are called directly on the row gate's rows.
+ 
+ Host-made sections: tests/host/sim_section_t12b_host.c runs a scenario through the core in target/include/sim_core.h
+ and prints it as simd does, with CLIENT lines (sim_client_open) and REJECT lines (sim_rule_reject_note) at the ticks
+@@ -25,7 +25,7 @@
+ 
+ REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+ HOST = os.path.join(REPO, "host")
+-CHECKER8 = os.path.join(REPO, "checker8")
++CHECKER8 = os.path.join(REPO, "checker")
+ INCLUDE = os.path.join(REPO, "target", "include")
+ FIXB = os.path.join(REPO, "target", "tests", "fixtures-t11b")
+ SCN = os.path.join(FIXB, "b-1d.scn")                                   # an allowance file, 1D, contract 5, F5
+@@ -71,7 +71,7 @@
+     if HOST not in sys.path:
+         sys.path.insert(0, HOST)
+     M["v8"] = load("t12b_k6_evidence_in", os.path.join(CHECKER8, "evidence_in.py"))
+-    M["e8"] = load("t12b_k6_evidence8", os.path.join(HOST, "evidence8.py"))
++    M["e8"] = load("t12b_k6_evidence8", os.path.join(HOST, "evidence.py"))
+     sys.path.insert(0, CHECKER8)   # rules.py imports geometry by name, as checker8's own programs do
+     try:
+         M["r8"] = load("t12b_k6_rules8", os.path.join(CHECKER8, "rules.py"))
+@@ -132,7 +132,7 @@
+ 
+ 
+ def cmp():
+-    """checker8/compliance.py, loaded at its first use (so that each test that needs it fails on its own without it)."""
++    """checker/compliance.py, loaded at its first use (so that each test that needs it fails on its own without it)."""
+     if "cmp" not in M:
+         M["cmp"] = load("t12b_k6_compliance", os.path.join(CHECKER8, "compliance.py"))
+     return M["cmp"]

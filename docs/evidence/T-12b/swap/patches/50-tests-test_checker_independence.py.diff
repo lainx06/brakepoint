@@ -1,0 +1,191 @@
+--- a/tests/host/test_checker_independence.py
++++ b/tests/host/test_checker_independence.py
+@@ -21,7 +21,20 @@
+ own files (its imports); it may write only the --out folder; in `baseline` mode it may also read the files it hashes
+ (the run gate's program and each --guard path) and locks/card, the record's card (T-03c R132 #4). An open of a file descriptor (subprocess wraps the run gate's output
+ pipes so) names no file and is let through; a relative path is not. It must start exactly one process, the run gate.
+-The hook sees only the checker's own process: the run gate is a separate program, guarded by its hash."""
++The hook sees only the checker's own process: the run gate is a separate program, guarded by its hash.
++
++T-12b step 15 (the swap; docs/evidence/T-12b/plan.md section 6, the row of `checker/*`): from the swap on checker/
++holds checker-v8, whose own copy of this test is tests/host/test_t12_independence.py (its file set, allow-lists and
++declared inputs). What only checker-v7 can pass stays here as a pin on checker-v7, read from the tag checker-v7's
++objects (tests/host/v7_side.py's scratch clone), where the copy makes the same check on checker/:
++  - class Independence, on the tag's four files with the lists above (the copy: Independence.test_the_checker_holds,
++    test_importing_the_simulators_model, test_each_other_breach, test_an_extra_file_in_the_checker);
++  - FilesRead.test_matrix_opens_only_its_inputs, on the tag's `check.py matrix` (the copy:
++    FilesRead.test_matrix_opens_only_its_inputs).
++What the copy does not check runs here on checker/ itself: FilesRead.test_baseline_opens_only_its_inputs (the swap
++gives checker-v8 the `baseline` command; plan section 6, the row of `checker/check.py`), with the copy's declared
++inputs (V8_READS) and the files a baseline hashes; and, as before,
++Independence.test_the_checker_runs_isolated_without_the_tests_on_its_path."""
+ 
+ import ast
+ import json
+@@ -36,8 +49,19 @@
+ 
+ HERE = os.path.dirname(os.path.realpath(__file__))
+ REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+-CHECKER = os.path.join(REPO, "checker")
++CHECKER = os.path.join(REPO, "checker")   # checker-v8's from the swap on
++
++
++def v7_repo():
++    """checker-v7 beside the checker (tests/host/v7_side.py): a scratch clone whose checker/, host/evidence.py and
++    host/a6_check.py are the tag checker-v7's objects; made once per process."""
++    if HERE not in sys.path:
++        sys.path.insert(0, HERE)
++    import v7_side
++    return v7_side.folder()
++
+ 
++# checker-v7's file set and lists (T-04a to T-04b), checked on the tag's files
+ FILES = ("check.py", "evidence_in.py", "report.py", "rules.py")
+ STDLIB = {"check.py": {"argparse", "os", "re", "sys"},
+           "evidence_in.py": {"hashlib", "json", "os", "re", "subprocess", "sys"},
+@@ -107,14 +131,20 @@
+ 
+ 
+ class Independence(unittest.TestCase):
++    """T-12b step 15: on checker-v7's files, from the tag's objects (the module's docstring); all but the last test."""
++
++    @classmethod
++    def setUpClass(cls):
++        cls.checker = os.path.join(v7_repo(), "checker")
++
+     def test_the_checker_holds(self):
+-        self.assertEqual(problems(CHECKER), [])
++        self.assertEqual(problems(self.checker), [])
+ 
+     def edited(self, name, old, new, count=1):
+         folder = tempfile.mkdtemp()
+         self.addCleanup(shutil.rmtree, folder)
+         for f in FILES:
+-            shutil.copy(os.path.join(CHECKER, f), folder)
++            shutil.copy(os.path.join(self.checker, f), folder)
+         with open(os.path.join(folder, name), encoding="utf-8") as f:
+             src = f.read()
+         self.assertEqual(src.count(old), count, old)
+@@ -172,7 +202,7 @@
+         folder = tempfile.mkdtemp()
+         self.addCleanup(shutil.rmtree, folder)
+         for f in FILES:
+-            shutil.copy(os.path.join(CHECKER, f), folder)
++            shutil.copy(os.path.join(self.checker, f), folder)
+         with open(os.path.join(folder, "helper.py"), "w") as f:
+             f.write("import socket\n")
+         got = problems(folder)
+@@ -182,6 +212,7 @@
+ 
+     def test_the_checker_runs_isolated_without_the_tests_on_its_path(self):
+         # python3 -I: no PYTHONPATH, no current folder; only checker/ and host/ are added, so tests/host is not there
++        # (T-12b step 15: this one runs checker/'s own check.py, checker-v8's from the swap on)
+         import subprocess
+         code = ("import runpy, sys\nsys.argv = ['check.py', '--help']\n"
+                 "try:\n    runpy.run_path(%r, run_name='__main__')\nexcept SystemExit:\n    pass\n"
+@@ -225,17 +256,31 @@
+ '''
+ MODULES = ("check.py", "evidence_in.py", "report.py", "rules.py")
+ GUARDS = ("host/src_stamp.py", "tests/host/sim_replay.c", "host/baseline_gate.py")
++# T-12b step 15: what each checker may read, as paths of its own repository, and what its one run gate call ends with.
++# V7_READS is this test's list as it stood (checker-v7's, for the tag's files). V8_READS is checker-v8's, as its own
++# test declares it (tests/host/test_t12_independence.py: FILES, declared(), FIXTURE_FOLDERS and gate_call(); the two
++# frozen lists and the fixture folders are in docs/checker-rules.md, "What a rule reads", "The doubts" and K6).
++V7_READS = {"modules": MODULES,
++            "files": ("checker/thresholds.json", "docs/checker-rules.md", "host/evidence.py"),
++            "fixtures": ("target/tests/fixtures",), "gate_args": ()}
++V8_READS = {"modules": ("check.py", "compliance.py", "doubts.py", "evidence_in.py", "gates.py", "geometry.py",
++                        "plant.py", "report.py", "rules.py", "witness.py"),
++            "files": ("checker/thresholds.json", "checker/policies.json", "checker/controllers.json",
++                      "host/evidence.py"),
++            "fixtures": ("target/tests/fixtures", "target/tests/fixtures2d", "target/tests/fixtures-t11",
++                         "target/tests/fixtures-t11b", "tests/host/fixtures-t12"),
++            "gate_args": ("--ancestry",)}
+ 
+ 
+-def declared(extra_reads=(), writes=()):
+-    """(files, folders) the checker may read, and the folders it may write; all real paths."""
++def declared(extra_reads=(), writes=(), repo=REPO, reads=V8_READS):
++    """(files, folders) the checker of `repo` may read, and the folders it may write; all real paths."""
+     real = os.path.realpath
+-    files = [os.path.join(CHECKER, n) for n in MODULES] + [
+-        os.path.join(CHECKER, "thresholds.json"), os.path.join(REPO, "docs", "checker-rules.md"),
+-        os.path.join(REPO, "host", "evidence.py")] + list(extra_reads)
+-    folders = [os.path.join(REPO, "target", "tests", "fixtures"), os.path.join(CHECKER, "__pycache__")] + \
+-        [sysconfig.get_path(k) for k in ("stdlib", "platstdlib")]
+-    prefixes = [os.path.join(REPO, "host", "__pycache__", "evidence.")]
++    checker = os.path.join(repo, "checker")
++    files = [os.path.join(checker, n) for n in reads["modules"]] + \
++        [os.path.join(repo, *f.split("/")) for f in reads["files"]] + list(extra_reads)
++    folders = [os.path.join(repo, *f.split("/")) for f in reads["fixtures"]] + \
++        [os.path.join(checker, "__pycache__")] + [sysconfig.get_path(k) for k in ("stdlib", "platstdlib")]
++    prefixes = [os.path.join(repo, "host", "__pycache__", "evidence.")]
+     return ({real(f) for f in files}, [real(d) + os.sep for d in folders] + [real(os.path.dirname(p)) + os.sep +
+             os.path.basename(p) for p in prefixes], [real(d) + os.sep for d in writes])
+ 
+@@ -294,9 +339,9 @@
+         shutil.rmtree(cls.root)
+         shutil.rmtree(cls.inside)
+ 
+-    def audited(self, *args):
++    def audited(self, *args, checker=CHECKER):
+         log = os.path.join(self.root, "events.json")
+-        p = subprocess.run([sys.executable, "-I", "-B", self.audited_py, log, os.path.join(CHECKER, "check.py")] +
++        p = subprocess.run([sys.executable, "-I", "-B", self.audited_py, log, os.path.join(checker, "check.py")] +
+                            list(args), capture_output=True, text=True, timeout=900)
+         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+         with open(log) as f:
+@@ -305,25 +350,32 @@
+         return got["exit"], got["events"]
+ 
+     @staticmethod
+-    def gate_call(run_dir):
+-        return [sys.executable, "-I", os.path.join(REPO, "host", "a6_check.py"),
+-                os.path.dirname(os.path.abspath(run_dir)), "--only", os.path.basename(run_dir)]
++    def gate_call(run_dir, repo=REPO, reads=V8_READS):
++        return [sys.executable, "-I", os.path.join(repo, "host", "a6_check.py"),
++                os.path.dirname(os.path.abspath(run_dir)), "--only", os.path.basename(run_dir)] + \
++            list(reads["gate_args"])
+ 
+     def opened(self, events):
+         return {os.path.realpath(e[1]) for e in events if e[0] == "open" and os.path.isabs(e[1])}
+ 
+     def test_matrix_opens_only_its_inputs(self):
++        # T-12b step 15: checker-v7's `matrix`, run from the tag's objects with this test's list as it stood
++        # (V7_READS); checker-v8's is tests/host/test_t12_independence.py, FilesRead.test_matrix_opens_only_its_inputs
++        v7 = v7_repo()
+         out = os.path.join(self.root, "out")
+-        code, events = self.audited("matrix", self.run_dir, "--rows", "C1,C2,C3,C4,C5,C6,C7,C8", "--out", out)
++        code, events = self.audited("matrix", self.run_dir, "--rows", "C1,C2,C3,C4,C5,C6,C7,C8", "--out", out,
++                                    checker=os.path.join(v7, "checker"))
+         self.assertIn(code, (0, None))
+-        self.assertEqual(breaches(events, self.run_dir, declared(writes=[out]), self.gate_call(self.run_dir)), [])
++        self.assertEqual(breaches(events, self.run_dir, declared(writes=[out], repo=v7, reads=V7_READS),
++                                  self.gate_call(self.run_dir, v7, V7_READS)), [])
+         # the hook saw the reads that matter, so an empty event list cannot pass
+         seen = self.opened(events)
+-        for path in (os.path.join(CHECKER, "thresholds.json"), os.path.join(self.run_dir, "serial.log"),
+-                     os.path.join(REPO, "target", "tests", "fixtures", "f1.scn"), os.path.join(out, "matrix.json")):
++        for path in (os.path.join(v7, "checker", "thresholds.json"), os.path.join(self.run_dir, "serial.log"),
++                     os.path.join(v7, "target", "tests", "fixtures", "f1.scn"), os.path.join(out, "matrix.json")):
+             self.assertIn(os.path.realpath(path), seen)
+         # T-03c R132 #4: only `baseline` reads locks/card (a matrix has no card)
+-        self.assertNotIn(os.path.realpath(os.path.join(REPO, "locks", "card")), seen)
++        for repo in (v7, REPO):
++            self.assertNotIn(os.path.realpath(os.path.join(repo, "locks", "card")), seen)
+ 
+     def test_baseline_opens_only_its_inputs(self):
+         args = ["baseline", self.run_inside, "--rows", "C1,C2,C3,C4,C5,C6,C7,C8"]
+@@ -332,8 +384,11 @@
+         code, events = self.audited(*args)
+         self.assertIn(code, (0, None))
+         # (T-03c R132 #4, the stated reason for the added input: the record's card is read from locks/card)
++        # T-12b step 15: checker/'s own `baseline` (checker-v8 with the swap's command), with checker-v8's declared
++        # inputs (V8_READS, declared()'s default) and the files a baseline hashes; the rules document is one of
++        # those only (checker/check.py GUARDED_FILES), so it is an extra here: checker-v8's `matrix` may not open it
+         extra = [os.path.join(REPO, "host", "a6_check.py")] + [os.path.join(REPO, g) for g in GUARDS] + \
+-            [os.path.join(REPO, "locks", "card")]
++            [os.path.join(REPO, "locks", "card"), os.path.join(REPO, "docs", "checker-rules.md")]
+         self.assertEqual(breaches(events, self.run_inside, declared(extra_reads=extra), self.gate_call(self.run_inside)),
+                          [])
+         seen = self.opened(events)

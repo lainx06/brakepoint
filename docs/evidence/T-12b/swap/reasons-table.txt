@@ -1,0 +1,164 @@
+# T-12b step 15, NEXT 134 (R410, R411; plan section 6): the patches numbered 20 to 70, hunk by hunk. The patches
+# numbered 10 (the checker's own files) are above. A hunk marked `paths` or `paths, name` alone was checked by
+# reasons.py: its removed lines become its added lines by those replacements and nothing else.
+# Reasons:
+#   paths = as above: the working paths become the swapped ones
+#   name = as above: the working name removed (checker-v8-pre becomes checker-v8; the printed prefix, the records'
+#     "checker" key and the document's working-name paragraph are gone: doc_edit.py's heading and paragraph)
+#   v7side = a comparison with checker-v7, or a pin on checker-v7's frozen files, reads checker-v7 from the tag
+#     `checker-v7`: its objects (git show) or tests/host/v7_side.py's scratch clone at HEAD with the tag's checker/,
+#     host/evidence.py and host/a6_check.py (plan section 6: "read v7 from the tag's objects"); without it the test
+#     would compare the swapped checker with itself
+#   gate-name = the independence test's rule for naming the run gate follows the swap: the checker names a6_check
+#     in one string, in evidence_in.py's RUN_GATE only, and never names the removed working files (checker8,
+#     evidence8, a6_forms8); the breach cases plant the same three breaches with the names exchanged
+#   baseline = the swapped checker has the `baseline` command (plan section 6, the checker/check.py row), so the test
+#     that it has none goes, the gate reads K1-K8 and guards the checker's new files, and the baseline tests' made-up
+#     baselines carry K6-K8
+#   k8 = checker-v8 has rules K1-K8: a row has three more cells; on a committed-form 1D row K6 and K8 do not apply
+#     and K7 does not apply on any 1D row (docs/checker-rules.md, the K6, K7 and K8 sections' "Applies")
+#   v8b = a cell checker-v8 withholds on a committed run by an open doubt (spec section 5, D5.4):
+#     docs/evidence/T-12b/v8b-list.txt names the cell (its CELL lines)
+#   v8rule = an expected fact, margin, threshold, sentence or refusal that checker-v8's rule text gives and
+#     checker-v7's did not (docs/checker-rules.md: "Thresholds", "Margins (D2.11)", "K4 Progress", "What a rule
+#     reads", the row gate's refusals; docs/trace-format.md "Parser rules")
+#   v8input = the test's made-up run or section gains what checker-v8's gates require of every run (named in the
+#     hunk's own comment), so the test still tests what it tested
+#   verify = verify.sh on checker-v8 (R410 items 1, 3, 4; R411 items 1, 3, 4): step 2 against docs/verify-v8/ and the
+#     freeze's tag, step 4 against the report's checker-v6 record with the stricter cells counted, the second list
+#   planted = the planted rows (R410 items 2-3, R411 item 1): host/verify_planted.py, docs/verify-planted.txt, their
+#     lines in verify.sh's output and their tests
+#   words = README.md and docs/controller-guide.md say what is true at the swap commit: rules K1-K8, checker-v8's
+#     files, not frozen until the freeze makes its tag (plan section 6, the README row; R410 item 4's limits
+#     sentence; R411 item 1's plain words)
+#   d13 = spec D13.1 (c), ruled by R256, and plan section 5: lab_judge.h's progress fact for C4 and C8 and F8 in D1,
+#     with their host tests (R394 item 3: a swap part under the owner's new baseline)
+#   plant-script = docs/evidence/T-12b/step8_plant.py writes and checks checker/plant.py, so that T12B-W-frozen
+#     still compares the copy with what the script writes
+#   text = a docstring or comment that describes one of the above
+#   other-card = the one change in another card's evidence (docs/evidence/T-04d/tools/test_plant_identity.py, in the
+#     suite's docs/evidence/*/tools loop): its planted line stays a TRACE line, because the merged reader refuses an
+#     unlisted line kind (T-12 F-S1-2) before the tool's own check that the test names; the expected text stands.
+#     The card forbids the builder to edit another card's evidence in this tree: this patch is for the lead to rule
+#     on by itself (the step's record, Notes for the lead)
+20-docs-checker-rules.md.diff 1: name
+20-docs-checker-rules.md.diff 2: paths, name
+20-docs-checker-rules.md.diff 18: paths, name
+30-host-verify_compare.py.diff *: verify
+30-host-verify_report.py.diff *: verify
+30-host-verify_planted.py.diff *: planted
+40-verify.sh.diff *: verify, planted
+40-docs-verify-planted.txt.diff *: planted
+50-evidence-step8_plant.py.diff *: plant-script, paths
+50-tests-v7_side.py.diff *: v7side
+50-tests-test_t12_independence.py.diff 1: paths, gate-name, text
+50-tests-test_t12_independence.py.diff 2: paths, v7side, name, baseline, text
+50-tests-test_t12_independence.py.diff 4: paths
+50-tests-test_t12_independence.py.diff 5: name, gate-name
+50-tests-test_t12_independence.py.diff 7: gate-name
+50-tests-test_t12_independence.py.diff 8: paths, gate-name
+50-tests-test_t12_independence.py.diff 10: paths
+50-tests-test_t12_independence.py.diff 12: v7side
+50-tests-test_t12_independence.py.diff 13: name
+50-tests-test_t12_independence.py.diff 14: baseline
+50-tests-test_t12_independence.py.diff 15: v7side
+50-tests-test_t12_independence.py.diff 16: v7side
+50-tests-test_t12_rules.py.diff 5: v7side
+50-tests-test_t12_rules.py.diff 8: v7side
+50-tests-test_t12_rules.py.diff 10: name
+50-tests-test_t12_readers.py.diff 2: paths, v7side
+50-tests-test_t12_readers.py.diff 3: paths, v7side
+50-tests-test_t12_rules_doc.py.diff *: paths
+50-tests-test_t12b_rules_doc.py.diff *: paths
+50-tests-test_verify_sh.py.diff 1: planted
+50-tests-test_verify_sh.py.diff 2: verify, v8b, k8
+50-tests-test_verify_sh.py.diff 3: verify, planted
+50-tests-test_verify_sh.py.diff 4: verify
+50-tests-test_verify_sh.py.diff 5: planted
+70-README.md.diff *: words
+70-docs-controller-guide.md.diff *: words
+30-host-baseline_gate.py.diff *: baseline
+50-tests-test_a6_matrix.py.diff 1: v8input
+50-tests-test_a6_matrix.py.diff 2: v8input
+50-tests-test_a6_matrix.py.diff 3: k8
+50-tests-test_a6_sim.py.diff 1: v8rule
+50-tests-test_checker_baseline_gate.py.diff 1: baseline, text
+50-tests-test_checker_baseline_gate.py.diff 2: baseline
+50-tests-test_checker_baseline_gate.py.diff 3: baseline, k8
+50-tests-test_checker_baseline_gate.py.diff 4: baseline
+50-tests-test_checker_baseline_gate.py.diff 5: baseline
+50-tests-test_checker_baseline_gate.py.diff 6: baseline
+50-tests-test_checker_baseline_gate.py.diff 7: baseline, v8input
+50-tests-test_checker_baseline_gate.py.diff 8: v8input
+50-tests-test_checker_baseline_gate.py.diff 9: baseline, k8
+50-tests-test_checker_baseline_gate.py.diff 10: baseline
+50-tests-test_checker_baseline_gate.py.diff 11: baseline
+50-tests-test_checker_baseline_gate.py.diff 12: baseline
+50-tests-test_checker_gates.py.diff 1: text
+50-tests-test_checker_gates.py.diff 2: v8rule
+50-tests-test_checker_gates.py.diff 3: v8rule
+50-tests-test_checker_gates.py.diff 4: v8rule
+50-tests-test_checker_gates.py.diff 5: v8rule
+50-tests-test_checker_gates.py.diff 6: v8rule
+50-tests-test_checker_independence.py.diff 1: v7side, text
+50-tests-test_checker_independence.py.diff 2: v7side
+50-tests-test_checker_independence.py.diff 3: v7side
+50-tests-test_checker_independence.py.diff 4: v7side
+50-tests-test_checker_independence.py.diff 5: text
+50-tests-test_checker_independence.py.diff 6: baseline, v7side
+50-tests-test_checker_independence.py.diff 7: v7side
+50-tests-test_checker_independence.py.diff 8: baseline, v7side
+50-tests-test_checker_independence.py.diff 9: baseline
+50-tests-test_checker_recorded_run.py.diff *: k8
+50-tests-test_checker_recorded_t03b.py.diff 1: text
+50-tests-test_checker_recorded_t03b.py.diff 2: v8b
+50-tests-test_checker_recorded_t03b.py.diff 3: v8b, k8
+50-tests-test_checker_recorded_t03b.py.diff 4: v8b, k8, v8rule
+50-tests-test_checker_report.py.diff 1: text
+50-tests-test_checker_report.py.diff 2: k8, v8input
+50-tests-test_checker_report.py.diff 3: v8input
+50-tests-test_checker_report.py.diff 4: v8rule
+50-tests-test_checker_report.py.diff 5: v8rule
+50-tests-test_checker_report.py.diff 6: v8input
+50-tests-test_checker_report.py.diff 7: k8
+50-tests-test_checker_report.py.diff 8: k8, v8input
+50-tests-test_checker_report.py.diff 9: k8
+50-tests-test_checker_report.py.diff 10: v8rule
+50-tests-test_checker_report.py.diff 11: v8rule, k8
+50-tests-test_checker_report.py.diff 12: v8rule, k8
+50-tests-test_checker_report.py.diff 13: k8
+50-tests-test_checker_report.py.diff 14: v8rule
+50-tests-test_checker_report.py.diff 15: v8rule, k8
+50-tests-test_checker_report.py.diff 16: v8rule, k8
+50-tests-test_checker_report.py.diff 17: k8
+50-tests-test_checker_report.py.diff 18: k8
+50-tests-test_checker_rules.py.diff 1: text
+50-tests-test_checker_rules.py.diff 2: v8rule
+50-tests-test_checker_rules.py.diff 3: v8rule
+50-tests-test_checker_rules.py.diff 4: v8rule
+50-tests-test_checker_rules.py.diff 5: v8rule
+50-tests-test_checker_rules.py.diff 6: v8rule
+50-tests-test_checker_rules.py.diff 7: v8rule
+50-tests-test_checker_rules.py.diff 8: v8rule
+50-tests-test_checker_rules.py.diff 9: k8
+50-tests-test_checker_rules.py.diff 10: v7side
+50-tests-test_checker_rules.py.diff 11: v7side
+50-tests-test_checker_rules.py.diff 12: k8
+50-tests-test_checker_thresholds.py.diff *: v7side
+50-tests-test_lab_judge.py.diff *: d13
+50-tests-test_lab_ktrace.py.diff 1: v8input
+50-tests-test_lab_ktrace.py.diff 2: v8input
+50-tests-test_lab_ktrace.py.diff 3: k8
+50-tests-test_t03c_docs.py.diff 1: v7side
+50-tests-test_t03c_docs.py.diff 2: v7side
+50-tests-test_t03c_docs.py.diff 3: v7side, v8rule
+50-tests-test_t04b_matrix_source.py.diff *: v7side
+50-tests-test_t04b_r134.py.diff *: k8
+50-tests-test_t04e_verify_reports.py.diff 1: planted
+50-tests-test_t04e_verify_reports.py.diff 2: verify
+50-tests-test_t04e_verify_reports.py.diff 3: verify
+50-tests-test_t04g_verify.py.diff 1: planted
+50-tests-test_t04g_verify.py.diff 2: verify
+50-tests-test_t04g_verify.py.diff 3: verify
+60-target-lab_judge.h.diff *: d13
+80-other-card-T-04d-tools-test_plant_identity.py.diff *: other-card

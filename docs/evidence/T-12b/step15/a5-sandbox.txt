@@ -1,0 +1,40 @@
+# T-12b step 15: host/a5-check.sh on the staged tree, in the builder's sandbox (no SDP); command (repository root):
+#   env -i PATH=/usr/bin:/bin HOME=<HOME> LANG=C.UTF-8 bash --norc host/a5-check.sh   (exit 1)
+# the first check FAILs because the step's files are staged, not committed; the second because the staged
+# swap/reasons.txt is not HEAD's (it gains its second part); the SDP check FAILs without QNX_HOST (the owner's
+# make a5-check covers it)
+git_env_removed=none
+FAIL  git status --porcelain is empty
+      A  docs/evidence/T-12b/next-134.txt
+      A  docs/evidence/T-12b/step15.md
+      A  docs/evidence/T-12b/step15/apply.txt
+      A  docs/evidence/T-12b/step15/compactions.txt
+      A  docs/evidence/T-12b/step15/fast-set.txt
+      A  docs/evidence/T-12b/step15/lists.txt
+      A  docs/evidence/T-12b/step15/patches.txt
+      A  docs/evidence/T-12b/step15/reasons.txt
+      A  docs/evidence/T-12b/step15/words.txt
+      A  docs/evidence/T-12b/step15_record.sh
+      A  docs/evidence/T-12b/suite_par.sh
+      A  docs/evidence/T-12b/swap/doc_edit.py
+      A  docs/evidence/T-12b/swap/dryrun.sh
+      A  docs/evidence/T-12b/swap/make_patches.py
+      A  docs/evidence/T-12b/swap/patches/20-docs-checker-rules.md.diff
+      A  docs/evidence/T-12b/swap/patches/30-host-baseline_gate.py.diff
+      A  docs/evidence/T-12b/swap/patches/30-host-verify_compare.py.diff
+      A  docs/evidence/T-12b/swap/patches/30-host-verify_planted.py.diff
+      A  docs/evidence/T-12b/swap/patches/30-host-verify_report.py.diff
+      A  docs/evidence/T-12b/swap/patches/40-docs-verify-planted.txt.diff
+FAIL  every tracked file's content equals HEAD's blob (not via git status)
+      tracked_blob docs/evidence/T-12b/swap/reasons.txt DIFF
+      tracked_blob_files=7917
+      tracked_blob_mismatches=1
+PASS  LICENSE is MIT with a 2026 copyright holder line
+      first line: MIT License; holder lines: 1
+PASS  build/ is ignored, no image file is tracked, and a trace file only in a run's ktrace folder
+PASS  no absolute paths, login name or git e-mail in tracked files
+PASS  no home folder or login name in tracked trace files (read as bytes)
+FAIL  no tracked file is identical to an SDP file
+      QNX_HOST not set: source qnxsdp-env.sh and re-run
+PASS  no license or key file names tracked (name check only)
+A5 FAIL

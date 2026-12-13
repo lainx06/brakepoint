@@ -1,0 +1,217 @@
+--- a/tests/host/test_t12_independence.py
++++ b/tests/host/test_t12_independence.py
+@@ -1,15 +1,15 @@
+ """T-12 step 6 (R53, R385 item 1; plan section 7, the "checker/ file set and imports" row): checker-v8-pre's checker
+-(checker8/) shares no code with the simulator or the controllers. A copy of tests/host/test_checker_independence.py
+-(checker-v7's, unchanged beside this file) for checker8/, with checker8's files, imports and run gate, and one more
++(checker/) shares no code with the simulator or the controllers. A copy of tests/host/test_checker_independence.py
++(checker-v7's, unchanged beside this file) for checker/, with checker8's files, imports and run gate, and one more
+ class: checker-v8-pre's matrix against checker-v7's on the same made-up lab run.
+ 
+-Every checker8/*.py is parsed (never run) and must:
++Every checker/*.py is parsed (never run) and must:
+   - import only the standard-library modules listed here, checker8's own modules, and (evidence_in.py only)
+-    host/evidence8.py, which carries host/evidence.py's marker parser (R58 Q9). The list is an allow-list;
++    host/evidence.py, which carries host/evidence.py's marker parser (R58 Q9). The list is an allow-list;
+   - never name the simulator's or the controllers' code (as checker-v7's test lists it); name tests/host only as
+     tests/host/fixtures-t12, the T-12 host fixtures checker-v8-pre reads (plan section 7: the fixture folders read);
+-    never name checker-v7's run gate (a6_check), and name its own (a6_forms8) in a string only in evidence_in.py's
+-    RUN_GATE, the one place that starts it as a separate program (docstrings and comments may name it);
++    never name the working files the swap removed (checker8, evidence8, a6_forms8), and name the run gate
++    (a6_check) in a string only in evidence_in.py's RUN_GATE, the one place that starts it as a separate program (docstrings and comments may name it);
+   - start a process only in evidence_in.py, with one subprocess.run call;
+   - put only its own folder and host/ on sys.path, and load no code by name (no importlib, __import__, eval, exec);
+   - rules.py, report.py, geometry.py, gates.py, doubts.py, compliance.py, plant.py and witness.py open no file
+@@ -17,13 +17,13 @@
+     import nothing; witness.py, plan step 8, imports geometry, plant and rules only).
+ The same checks are then shown failing, each with its own message, on copies with one change.
+ 
+-Class FilesRead (R63): checker8/check.py is also run for real, in a child Python with an audit hook installed before
++Class FilesRead (R63): checker/check.py is also run for real, in a child Python with an audit hook installed before
+ its first import, on a made-up lab run printed by the real core (tests/host/checker_lab.py). Every file it opens must
+-be a declared input: the run folder's files, the fixture folders, checker8/thresholds.json, checker8's own modules,
+-host/evidence8.py and host/evidence.py (with their __pycache__ files), and the standard library's files; it may write
+-only the --out folder, and start exactly one process, its run gate (host/a6_forms8.py). The same run's verdicts are
+-compared with checker-v7's (checker/check.py matrix) cell by cell: K1-K5 equal, K7 "does not apply" on every 1D row;
+-every line checker-v8-pre prints carries its working name; it has no `baseline` command.
++be a declared input: the run folder's files, the fixture folders, checker/thresholds.json, checker8's own modules,
++host/evidence.py and host/evidence.py (with their __pycache__ files), and the standard library's files; it may write
++only the --out folder, and start exactly one process, its run gate (host/a6_check.py). The same run's verdicts are
++compared with checker-v7's (the tag's check.py matrix, tests/host/v7_side.py) cell by cell: K1-K5 equal, K7 "does not
++apply" on every 1D row; no line the checker prints carries the working name it had before the swap.
+ 
+ Class Refused (R389 item 1, T-12 stop 7): rows whose evidence is refused (by the run gate, and by the row gate) give
+ checker-v7's cells, K7 INCONCLUSIVE with applies None, and no facts, chain or margin on any rule.
+@@ -42,7 +42,7 @@
+ 
+ HERE = os.path.dirname(os.path.realpath(__file__))
+ REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+-CHECKER = os.path.join(REPO, "checker8")
++CHECKER = os.path.join(REPO, "checker")
+ FILES = ("check.py", "compliance.py", "doubts.py", "evidence_in.py", "gates.py", "geometry.py", "plant.py",
+          "report.py", "rules.py", "witness.py")
+ STDLIB = {"check.py": {"argparse", "os", "re", "sys"},
+@@ -57,7 +57,7 @@
+           "rules.py": set()}
+ OWN = {"check.py": {"compliance", "doubts", "evidence_in", "gates", "report", "rules", "witness"},   # T-12b step 9
+        "compliance.py": set(), "doubts.py": set(),
+-       "evidence_in.py": {"evidence8"},
++       "evidence_in.py": {"evidence"},
+        "gates.py": set(),
+        "geometry.py": set(),
+        "plant.py": set(), "witness.py": {"geometry", "plant", "rules"},
+@@ -72,18 +72,19 @@
+ PROCESS_ATTRS = ("system", "popen", "execv", "execve", "execvp", "execl", "spawnv", "spawnl", "fork", "posix_spawn",
+                  "startfile")
+ NO_FILES = ("rules.py", "report.py", "geometry.py", "gates.py", "doubts.py", "compliance.py", "plant.py", "witness.py")
+-PREFIX = "checker-v8-pre (working name; not a tag, not frozen):"
++WORKING_NAME = "checker-v8-pre"   # what every printed line began with before the swap
++GONE = ("checker8", "evidence8", "a6_forms8")   # the working files the swap removed
+ 
+ 
+ def gate_strings(tree):
+-    """The string constants naming a6_forms8 that are not docstrings."""
++    """The string constants naming a6_check that are not docstrings."""
+     docs = set()
+     for node in ast.walk(tree):
+         if isinstance(node, (ast.Module, ast.FunctionDef, ast.ClassDef)) and node.body and \
+                 isinstance(node.body[0], ast.Expr) and isinstance(node.body[0].value, ast.Constant):
+             docs.add(id(node.body[0].value))
+     return sum(1 for node in ast.walk(tree) if isinstance(node, ast.Constant) and isinstance(node.value, str)
+-               and "a6_forms8" in node.value and id(node) not in docs)
++               and "a6_check" in node.value and id(node) not in docs)
+ 
+ 
+ def problems(folder):
+@@ -91,7 +92,7 @@
+     p = []
+     names = sorted(n for n in os.listdir(folder) if n.endswith(".py"))
+     if names != sorted(FILES):
+-        p.append("checker8/ holds %s, expected exactly %s" % (" ".join(names), " ".join(sorted(FILES))))
++        p.append("checker/ holds %s, expected exactly %s" % (" ".join(names), " ".join(sorted(FILES))))
+     for name in names:
+         with open(os.path.join(folder, name), encoding="utf-8") as f:
+             src = f.read()
+@@ -110,11 +111,12 @@
+         for bad in FORBIDDEN_NAMES:
+             if bad in named:
+                 p.append("%s names %s" % (name, bad))
+-        if "a6_check" in src:
+-            p.append("%s names a6_check %d time(s)" % (name, len(re.findall(r"a6_check", src))))
++        for gone in GONE:
++            if gone in src:
++                p.append("%s names %s %d time(s)" % (name, gone, len(re.findall(gone, src))))
+         gate = gate_strings(tree)
+         if gate != (1 if name == "evidence_in.py" else 0):
+-            p.append("%s names a6_forms8 in %d string(s)" % (name, gate))
++            p.append("%s names a6_check in %d string(s)" % (name, gate))
+         runs, inserts = 0, []
+         for node in ast.walk(tree):
+             if isinstance(node, ast.Name) and node.id in LOADERS:
+@@ -178,14 +180,14 @@
+              "check.py imports evidence, which is not on its allow-list"),
+             ("rules.py", "\nPASS, FAIL, INCONCLUSIVE = ", "\n# see sim_core.h\nPASS, FAIL, INCONCLUSIVE = ",
+              "rules.py names sim_core"),
+-            ("evidence_in.py", 'os.path.join(REPO, "host", "a6_forms8.py")',
++            ("evidence_in.py", 'os.path.join(REPO, "host", "a6_check.py")',
+              'os.path.join(REPO, "target", "include", "lab_judge.h")', "evidence_in.py names lab_judge"),
+-            ("evidence_in.py", 'os.path.join(REPO, "host", "a6_forms8.py")',
+-             'os.path.join(REPO, "host", "a6_check.py")', "evidence_in.py names a6_forms8 in 0 string(s)"),
+-            ("report.py", "import json\n", "import json\n# like a6_check's rule 11\n",
+-             "report.py names a6_check 1 time(s)"),
+-            ("evidence_in.py", "RUN_GATE = ", "OTHER = 'a6_forms8'\nRUN_GATE = ",
+-             "evidence_in.py names a6_forms8 in 2 string(s)"),
++            ("evidence_in.py", 'os.path.join(REPO, "host", "a6_check.py")',
++             'os.path.join(REPO, "host", "a6_other.py")', "evidence_in.py names a6_check in 0 string(s)"),
++            ("report.py", "import json\n", "import json\n# like a6_forms8's rule 11\n",
++             "report.py names a6_forms8 1 time(s)"),
++            ("evidence_in.py", "RUN_GATE = ", "OTHER = 'a6_check'\nRUN_GATE = ",
++             "evidence_in.py names a6_check in 2 string(s)"),
+             ("evidence_in.py", '    "tests/host/fixtures-t12"))', '    "tests/host/fixtures-t12", "tests/host"))',
+              "evidence_in.py names tests/host"),
+             ("check.py", "    matrix_obj, matrix_md = report.matrix(run)\n",
+@@ -220,7 +222,7 @@
+         got = problems(folder)
+         # the file list spelled here holds gates.py since T-12b plan step 5, doubts.py since step 6, compliance.py
+         # since step 7 and plant.py and witness.py since step 8 (FILES above)
+-        for want in ("checker8/ holds check.py compliance.py doubts.py evidence_in.py gates.py geometry.py helper.py "
++        for want in ("checker/ holds check.py compliance.py doubts.py evidence_in.py gates.py geometry.py helper.py "
+                      "plant.py report.py rules.py witness.py, expected exactly check.py compliance.py doubts.py "
+                      "evidence_in.py gates.py geometry.py plant.py report.py rules.py witness.py",
+                      "helper.py imports socket, which is not on its allow-list"):
+@@ -280,12 +282,10 @@
+     # T-12b plan step 9: check.py reads checker8's two frozen lists (the doubts' policies, K6's controller versions)
+     files = [os.path.join(CHECKER, n) for n in MODULES] + [
+         os.path.join(CHECKER, "thresholds.json"), os.path.join(CHECKER, "policies.json"),
+-        os.path.join(CHECKER, "controllers.json"), os.path.join(REPO, "host", "evidence8.py"),
+-        os.path.join(REPO, "host", "evidence.py")]
++        os.path.join(CHECKER, "controllers.json"), os.path.join(REPO, "host", "evidence.py")]
+     folders = [os.path.join(REPO, *f.split("/")) for f in FIXTURE_FOLDERS] + [os.path.join(CHECKER, "__pycache__")] + \
+         [sysconfig.get_path(k) for k in ("stdlib", "platstdlib")]
+-    prefixes = [os.path.join(REPO, "host", "__pycache__", "evidence."),
+-                os.path.join(REPO, "host", "__pycache__", "evidence8.")]
++    prefixes = [os.path.join(REPO, "host", "__pycache__", "evidence.")]
+     return ({real(f) for f in files}, [real(d) + os.sep for d in folders] + [real(os.path.dirname(p)) + os.sep +
+             os.path.basename(p) for p in prefixes], [real(d) + os.sep for d in writes])
+ 
+@@ -320,7 +320,7 @@
+ 
+ def gate_call(run_dir):
+     """The one run gate call; with --ancestry from T-12b plan step 9 (the doubts' answer, R394 item 8)."""
+-    return [sys.executable, "-I", os.path.join(REPO, "host", "a6_forms8.py"), os.path.dirname(os.path.abspath(run_dir)),
++    return [sys.executable, "-I", os.path.join(REPO, "host", "a6_check.py"), os.path.dirname(os.path.abspath(run_dir)),
+             "--only", os.path.basename(run_dir), "--ancestry"]
+ 
+ 
+@@ -362,7 +362,8 @@
+         with open(log) as f:
+             got = json.load(f)
+         cls.exit, cls.events = got["exit"], got["events"]
+-        p7 = subprocess.run([sys.executable, "-I", "-B", os.path.join(REPO, "checker", "check.py"), "matrix",
++        import v7_side
++        p7 = subprocess.run([sys.executable, "-I", "-B", os.path.join(v7_side.folder(), "checker", "check.py"), "matrix",
+                              cls.run_dir, "--rows", ROWS, "--out", cls.out7], capture_output=True, text=True,
+                             timeout=900)
+         cls.v7 = (p7.returncode, p7.stdout, p7.stderr)
+@@ -382,10 +383,10 @@
+                      os.path.join(self.out8, "matrix.json")):
+             self.assertIn(os.path.realpath(path), seen, "T12-I-audit-seen: %s" % path)
+ 
+-    def test_every_printed_line_carries_the_working_name(self):
++    def test_no_printed_line_carries_the_working_name(self):
+         lines = self.child[1].split("\n")[:-1]
+         self.assertGreater(len(lines), 10, "T12-I-prefix: %d lines" % len(lines))
+-        bad = [line for line in lines if not line.startswith(PREFIX)]
++        bad = [line for line in lines if WORKING_NAME in line or "working name" in line]
+         self.assertEqual(bad, [], "T12-I-prefix: %r" % bad[:3])
+ 
+     def test_verdicts_against_checker_v7(self):
+@@ -409,11 +410,6 @@
+         verdicts = {own[r["row"], k][0]["verdict"] for r in m8["rows"] for k in ("K1", "K2", "K3", "K4")}
+         self.assertTrue({"PASS", "FAIL"} <= verdicts, "T12-I-v7-cells: the lab run gives only %r" % verdicts)
+ 
+-    def test_no_baseline_command(self):
+-        p = subprocess.run([sys.executable, "-I", "-B", os.path.join(CHECKER, "check.py"), "baseline", self.run_dir,
+-                            "--rows", "C1"], capture_output=True, text=True, timeout=60)
+-        self.assertEqual(p.returncode, 2, "T12-I-baseline: exit %d" % p.returncode)
+-
+     def test_each_breach_is_found(self):
+         run = self.run_dir
+         call = gate_call(run)
+@@ -464,6 +460,7 @@
+     def setUpClass(cls):
+         sys.path.insert(0, HERE)
+         import checker_lab as cl
++        import v7_side
+         cls.root = tempfile.mkdtemp()
+         files = cl.lab_run_files()
+         timeout = dict(files)
+@@ -473,7 +470,7 @@
+         for name, rows, _ in REFUSED_RUNS:
+             run = cl.write_run(os.path.join(cls.root, "runs-" + name), timeout if name == "gate" else files)
+             for which, prog in (("v8", os.path.join(CHECKER, "check.py")),
+-                                ("v7", os.path.join(REPO, "checker", "check.py"))):
++                                ("v7", os.path.join(v7_side.folder(), "checker", "check.py"))):
+                 out = os.path.join(cls.root, "out-%s-%s" % (name, which))
+                 p = subprocess.run([sys.executable, "-I", "-B", prog, "matrix", run, "--rows", rows, "--out", out],
+                                    capture_output=True, text=True, timeout=900)

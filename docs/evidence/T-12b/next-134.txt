@@ -1,0 +1,16 @@
+number: 134
+date: 2026-12-12
+T-12b (rulings R392-R411; R393; S-03's R412-R413), under WORKFLOW R405 and CLAUDE.md "Every NEXT". Fable 5.2 / high by
+the owner's decision (in place of xhigh). Fresh session. HEAD: the owner's R413 commit.
+Goal: the rest of step 15 as R410 and R411 rule it (the test patches, verify.sh's patch, the planted list), A7's dry
+run on a scratch clone, then step 17's close report with the freeze checklist.
+Done when: on the scratch clone after swap.sh, the suite passes and verify.sh on v8 exits 0 with the edit and cut rows
+giving R411's results; the close report lists every acceptance item with its command and result.
+Unattended until the hand-off: never wait for an answer. Where the plan or a ruling leaves a choice, take the reading
+that keeps every check at least as strict, record it under `Notes for the lead`, and go on. Commit at each finished
+phase (test patches, verify.sh's patch, the dry run, the close report), each with suite-par.py; the last commit (the
+card's close) with `make host-test` (R413 item 2). Search docs/evidence/*/tools by hand (R413 item 3).
+Stop and hand off only for: a verdict that changes (A4 not `DIFF=0 LISTED=204`, or block L's 88 cells not the same);
+a change in this repository's own tree under LAB_PATHS outside swap.sh's patches; a failure you cannot fix within the
+card's scope after two attempts (`ESCALATE`); the 23:40 warning (stop at the last committed phase). Otherwise hand off
+with the close report.

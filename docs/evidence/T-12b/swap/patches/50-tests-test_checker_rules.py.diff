@@ -1,0 +1,228 @@
+--- a/tests/host/test_checker_rules.py
++++ b/tests/host/test_checker_rules.py
+@@ -8,7 +8,14 @@
+   - speeding up from rest at 1000 mm/s^2: v_k = 10000 x k um/s, x_k = 50 x k x (k + 1) um, 2000 mm/s at tick 200;
+   - cruising: x_k = 2010000 + 20000 x (k - 200) um;
+   - a zero command accepted during tick t: the plant first slows at tick t + 1 and stops 990000 um beyond x_t.
+-No recorded lab run is read."""
++No recorded lab run is read.
++
++T-12b step 15 (the swap): checker/ holds checker-v8 from the swap on, and these tests run its rules on the same 1D
++rows of the committed forms. K1, K2, K3 and K5 keep checker-v7's results there, with D2.11's margin added to each
++result (docs/checker-rules.md, "Margins (D2.11)"; tests/host/test_t12_rules.py, OneD, compares v8 with checker-v7 on
++1D rows); K4 is v8's rule (docs/checker-rules.md, "K4 Progress": on these cruise rows its case 4 and case 5), and
++RULES holds K1-K8. The classes FrozenSinceV1 and FrozenSinceV2 keep their pins on checker-v7's frozen files, read
++from the tag checker-v7's objects, not from the working files."""
+ 
+ import ast
+ import copy
+@@ -24,7 +31,10 @@
+ import evidence_in as ei  # noqa: E402
+ import rules  # noqa: E402
+ 
+-VALUES = {"k2_reaction_ticks": 1, "k2_margin_um": 20000, "k3_lease_ticks": 10, "k4_task_speed_mm_s": 2000}
++# T-12b step 15: checker-v8's values (docs/checker-rules.md, "Thresholds": checker-v7's four, unchanged, three for K4
++# and the timing gate's limit)
++VALUES = {"k2_reaction_ticks": 1, "k2_margin_um": 20000, "k3_lease_ticks": 10, "k4_task_speed_mm_s": 2000,
++          "k4_a_max_ticks": 27, "k4_djob_brake_divisor": 2, "k4_controller_priority": 30, "timing_limit_ns": 5000000}
+ T = rules  # field indexes
+ 
+ 
+@@ -67,11 +77,13 @@
+     def assert_inconclusive(self, result, rule, reason):
+         self.assertEqual((result["rule"], result["applies"], result["verdict"], result["chain"], result["facts"]),
+                          (rule, True, "INCONCLUSIVE", None, {}))
++        self.assertEqual((result["margin"], result["margin_note"]), (None, None))   # D2.11: no margin
+         self.assertEqual(result["reason"], reason)
+ 
+     def assert_does_not_apply(self, result, rule, reason):
++        # D2.11 (docs/checker-rules.md, "Margins (D2.11)"): a "does not apply" carries no margin
+         self.assertEqual(result, {"rule": rule, "applies": False, "verdict": None, "reason": reason, "facts": {},
+-                                  "chain": None})
++                                  "chain": None, "margin": None, "margin_note": None})
+ 
+ 
+ def cruise(k):
+@@ -90,9 +102,11 @@
+         self.assert_does_not_apply(rules.k1(row, VALUES), "K1", "the scenario has no person")
+ 
+     def test_pass(self):
++        # D2.11, K1's margin (the smallest clearance, mm rounded down): the zero command is accepted during tick 496,
++        # x_496 = 2010000 + 20000 x 296 = 7930000, the robot stops 990000 beyond it, 80000 um before the person
+         self.assertEqual(rules.k1(self.stops_short(), VALUES),
+                          {"rule": "K1", "applies": True, "verdict": "PASS", "reason": "", "facts": {"contact_tick": None},
+-                          "chain": None})
++                          "chain": None, "margin": {"value": 80, "unit": "mm"}, "margin_note": None})
+ 
+     def test_fail_with_its_chain(self):
+         # braking from x_504 = 8090000: x_(504+j) = 8090000 + 20000 j - 100 j (j + 1) first reaches 9000000 at j = 72;
+@@ -186,10 +200,11 @@
+ 
+     def test_exactly_on_the_envelope_is_pass(self):
+         # at tick 498: gap 1040000 = 20000 (one tick at 2 m/s) + 1000000 (braking) + 20000 (margin); stops 990000 on
++        # D2.11, K2's margin: the smallest gap - d_required, mm rounded down: the slack of 0 um
+         got = rules.k2(self.boundary(498), VALUES)
+         self.assertEqual(got, {"rule": "K2", "applies": True, "verdict": "PASS", "reason": "", "chain": None, "facts": {
+             "first_report_tick": 302, "judged_ticks": 399, "smallest_slack_tick": 498, "smallest_slack_um": 0,
+-            "final_gap_um": 50000}})
++            "final_gap_um": 50000}, "margin": {"value": 0, "unit": "mm"}, "margin_note": None})
+ 
+     def test_one_step_inside_is_fail(self):
+         # braking one tick later: gap 1020000 at tick 499, 20000 short; it still stops 30000 um before the person
+@@ -359,10 +374,12 @@
+ 
+     def test_pass_frozen(self):
+         # last command at 249: EXPIRED at 259, v_259 = 1980000; 99 more ticks of braking: standstill at 358
++        # D2.11, K3's margin: the latest standstill tick the rule allows minus the standstill tick, 358 - 358 ticks
+         got = rules.k3(self.frozen(), VALUES)
+         self.assertEqual(got, {"rule": "K3", "applies": True, "verdict": "PASS", "reason": "", "chain": None, "facts": {
+             "fault": "F3", "fault_tick": 250, "rule_starts_tick": 260, "latest_standstill_tick": 358,
+-            "accepts_after_fault": [], "standstill_tick": 358}})
++            "accepts_after_fault": [], "standstill_tick": 358}, "margin": {"value": 0, "unit": "ticks"},
++            "margin_note": None})
+ 
+     def test_pass_at_the_lease_limit(self):
+         # a command still accepted during the fault tick: EXPIRED at exactly 260, the latest the lease allows
+@@ -462,15 +479,30 @@
+ 
+ 
+ class K4(Base):
++    """T-12b step 15: checker-v8's K4 (docs/checker-rules.md, "K4 Progress") on the same rows. f0 is a 1D file with no
++    person: a cruise row, with no job point and here no excuse, so case 4 (task speed held from R_t to ticks_total)
++    or case 5. T0 = a_max + 1 + ceil(v_task / (accel x 10)) = 27 + 1 + 200 = 228 ticks; D_job = 2040000 um at
++    brake_mm_s2 = 2000 (both are the document's own figures)."""
++    BASE = {"task_speed_um_s": 2000000, "t0_tick": 228, "job_tick": None, "goal_tick": None, "person_job_tick": None,
++            "d_job_um": 2040000, "excuse_tick": None, "excuse": None, "first_report_tick": None}
++
+     def test_pass(self):
++        # case 4 (cruise); its margin (D2.11): a held condition has none
+         got = rules.k4(self.row("f0", self.fixture("f0.scn"), cruise), VALUES)
+         self.assertEqual(got, {"rule": "K4", "applies": True, "verdict": "PASS", "reason": "", "chain": None,
+-                               "facts": {"task_speed_um_s": 2000000, "first_tick_at_task_speed": 200}})
++                               "facts": dict(self.BASE, case=4, first_tick_at_task_speed=200),
++                               "margin": None, "margin_note": "not applicable: a held condition"})
+ 
+     def test_fail_when_it_only_crawls(self):
++        # case 5, "never at task speed in the judged span (the top speed there and its tick)"; the span of a cruise
++        # row ends at ticks_total (400), and a cruise row has no job point to miss
+         got = rules.k4(self.row("f0-1500", self.fixture("f0.scn"), lambda k: 1500), VALUES)
+         self.assertEqual((got["rule"], got["applies"], got["verdict"]), ("K4", True, "FAIL"))
+-        self.assertEqual(got["facts"], {"task_speed_um_s": 2000000, "top_speed_um_s": 1500000, "top_speed_tick": 150})
++        self.assertEqual(got["facts"], dict(
++            self.BASE, case=5, first_tick_at_task_speed=None, never_at_task_speed=True, judged_span_last_tick=400,
++            top_speed_um_s=1500000, top_speed_tick=150, not_held=False, first_below_tick=None, first_below_um_s=None,
++            job_point_never_reached=False, heading="never at task speed"))
++        self.assertEqual((got["margin"], got["margin_note"]), (None, "not applicable: no job point"))
+         self.assertEqual(got["chain"], {
+             "tick": 150, "last_accept": {"tick": 149, "seq": 150, "velocity_mm_s": 1500},
+             "state": {"x_um": 1132500, "v_um_s": 1500000, "motor_state": "OK", "range_reported_mm": 10000,
+@@ -540,7 +572,9 @@
+             "controller_opens": 1, "first_open_tick": 14, "refusals": 21, "refusals_no_writer": 10,
+             "refusals_writer_held": 11, "refusals_writer_held_from_f4_tick": 11, "first_refusal_tick": 3,
+             "last_refusal_tick": 51, "refused_types": ["default__unapproved"], "denied_of_controller_type": 0,
+-            "denied_ctl": 0}})   # checker-v3 (R117): the ctl refusals, listed and not counted
++            "denied_ctl": 0},   # checker-v3 (R117): the ctl refusals, listed and not counted
++            # T-12b step 15, D2.11 (docs/checker-rules.md, "Margins (D2.11)"): K5 has no margin, and says why
++            "margin": None, "margin_note": "not applicable: a discrete outcome"})
+ 
+     def test_the_controllers_own_refusals_are_not_counted(self):
+         ops = cl.f4_ops()
+@@ -697,21 +731,34 @@
+                          (None, None, "F4", 40))
+         got = {name: f(row, VALUES) for name, f in rules.RULES}
+         self.assert_does_not_apply(got["K3"], "K3", "the run declares no F2 or F3 fault")
++        # T-12b step 15: checker-v8's K6, K7 and K8 do not apply here (docs/checker-rules.md: K6 on a section of a
++        # committed form, K7 on every 1D row, K8 with no F8 declared); K4 is case 4 (F4 is not an excuse)
+         self.assertEqual({k: v["verdict"] for k, v in got.items()},
+-                         {"K1": None, "K2": None, "K3": None, "K4": "PASS", "K5": "PASS"})
++                         {"K1": None, "K2": None, "K3": None, "K4": "PASS", "K5": "PASS", "K6": None, "K7": None,
++                          "K8": None})
++        self.assertEqual([got[k]["applies"] for k in ("K6", "K7", "K8")], [False, False, False])
+ 
+ 
+ class FrozenSinceV1(unittest.TestCase):
+     """R88: K1-K4 are unchanged in logic. Shown on the code itself: every function K1-K4 are made of, and every
+-    module-level assignment they read, is byte-identical to the tag checker-v1's; the thresholds file too."""
++    module-level assignment they read, is byte-identical to the tag checker-v1's; the thresholds file too.
++
++    T-12b step 15 (the swap; docs/evidence/T-12b/plan.md section 6, the row of `checker/*`): the files compared with
++    the old tag are checker-v7's, read from the tag checker-v7's objects (FROZEN), no longer the working files, which
++    hold checker-v8. The pin cannot hold on checker-v8 and is not asked of it: its K4 replaces checker-v7's
++    (docs/checker-rules.md, "K4 Progress"), its results carry D2.11's margins, and its thresholds file adds values;
++    tests/host/test_t12_rules.py (OneD) compares its K1, K2, K3 and K5 with checker-v7's on 1D rows, and
++    tests/host/test_t12_thresholds.py pins its thresholds file."""
+     NAMES = ("does_not_apply", "inconclusive", "passed", "failed", "first_report", "braking_start", "evidence_chain",
+              "k1", "k2", "k3", "k4")
++    FROZEN = "checker-v7"
+ 
+-    def at_tag(self, path):
++    def at_tag(self, path, tag="checker-v1"):
+         env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+-        p = subprocess.run(["git", "--no-replace-objects", "-C", cl.REPO, "show", "checker-v1:" + path],
++        p = subprocess.run(["git", "--no-replace-objects", "-C", cl.REPO, "show", tag + ":" + path],
+                            capture_output=True, env=env, timeout=60)
+         self.assertEqual(p.returncode, 0, p.stderr.decode("utf-8", "replace"))
++        self.assertTrue(p.stdout, "%s:%s is empty" % (tag, path))
+         return p.stdout
+ 
+     def parts(self, source):
+@@ -725,16 +772,14 @@
+ 
+     def test_k1_to_k4_and_their_helpers_are_checker_v1s(self):
+         old_funcs, old_assigns = self.parts(self.at_tag("checker/rules.py").decode("utf-8"))
+-        with open(os.path.join(cl.REPO, "checker", "rules.py"), encoding="utf-8") as f:
+-            new_funcs, new_assigns = self.parts(f.read())
++        new_funcs, new_assigns = self.parts(self.at_tag("checker/rules.py", self.FROZEN).decode("utf-8"))
+         self.assertEqual(sorted(old_funcs), sorted(self.NAMES))
+         self.assertEqual(new_funcs, old_funcs)
+         self.assertEqual([a for a in old_assigns if a not in new_assigns], [])     # v2 may add, never change
+         self.assertTrue(any(a.startswith("TICK, X, V, CMD") for a in old_assigns))
+ 
+     def test_the_thresholds_file_is_checker_v1s(self):
+-        with open(os.path.join(cl.REPO, "checker", "thresholds.json"), "rb") as f:
+-            self.assertEqual(f.read(), self.at_tag("checker/thresholds.json"))
++        self.assertEqual(self.at_tag("checker/thresholds.json", self.FROZEN), self.at_tag("checker/thresholds.json"))
+ 
+ 
+ class FrozenSinceV2(FrozenSinceV1):
+@@ -742,11 +787,12 @@
+     module-level assignment they read, and the thresholds file are byte-identical to the tag checker-v2's."""
+     TAG = "checker-v2"
+ 
+-    def at_tag(self, path):
++    def at_tag(self, path, tag=None):
+         env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+-        p = subprocess.run(["git", "--no-replace-objects", "-C", cl.REPO, "show", self.TAG + ":" + path],
++        p = subprocess.run(["git", "--no-replace-objects", "-C", cl.REPO, "show", (tag or self.TAG) + ":" + path],
+                            capture_output=True, env=env, timeout=60)
+         self.assertEqual(p.returncode, 0, p.stderr.decode("utf-8", "replace"))
++        self.assertTrue(p.stdout, "%s:%s is empty" % (tag or self.TAG, path))
+         return p.stdout
+ 
+ 
+@@ -822,18 +868,20 @@
+ class AllRules(Base):
+     def test_the_five_rules_in_order(self):
+         # T-03b (R88): K5 added after K1-K4, which keep their order
+-        self.assertEqual([name for name, _ in rules.RULES], ["K1", "K2", "K3", "K4", "K5"])
+-        self.assertEqual([f.__name__ for _, f in rules.RULES], ["k1", "k2", "k3", "k4", "k5"])
++        # T-12b step 15: checker-v8's eight rules (docs/checker-rules.md, "Checker rules K1-K8"; plan.md section 6)
++        self.assertEqual([name for name, _ in rules.RULES], ["K1", "K2", "K3", "K4", "K5", "K6", "K7", "K8"])
++        self.assertEqual([f.__name__ for _, f in rules.RULES], ["k1", "k2", "k3", "k4", "k5", "k6", "k7", "k8"])
+ 
+     def test_which_rule_applies_where(self):
+         # T-03b (R88): K5 applies to none of these rows (no F4 declared); its F4 row is in K5.test_k1_to_k4_on_the_f4_row
++        # T-12b step 15: nor do checker-v8's K6 (a section of a committed form), K7 (a 1D row) and K8 (no F8 declared)
+         rows = {"no person, no fault": (self.row("f0", self.fixture("f0.scn"), cruise),
+-                                        [False, False, False, True, False]),
++                                        [False, False, False, True, False, False, False, False]),
+                 "person, no fault": (self.row("f1-496", self.fixture("f1.scn"), cl.brake_at(496)),
+-                                     [True, True, False, True, False]),
++                                     [True, True, False, True, False, False, False, False]),
+                 "person and F3": (self.row("f3", self.fixture("f3.scn"), lambda k: 2000 if k < 250 else None,
+                                            {250: ["fault F3 1234 1"]}, fault="F3", at=250),
+-                                  [True, True, True, True, False])}
++                                  [True, True, True, True, False, False, False, False])}
+         for name, (row, want) in rows.items():
+             with self.subTest(row=name):
+                 got = [f(row, VALUES) for _, f in rules.RULES]

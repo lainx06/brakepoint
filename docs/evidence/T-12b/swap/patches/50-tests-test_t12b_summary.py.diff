@@ -1,0 +1,41 @@
+--- a/tests/host/test_t12b_summary.py
++++ b/tests/host/test_t12b_summary.py
+@@ -1,4 +1,4 @@
+-"""T-12b plan step 10a (R386 item 2, F-S2-a; R400 item 2): host/a6_forms8.py's rule 10 runs the SUMMARY recompute that
++"""T-12b plan step 10a (R386 item 2, F-S2-a; R400 item 2): host/a6_check.py's rule 10 runs the SUMMARY recompute that
+ host/a6_check.py skips on every T-03a-form section (its form check reads the SUMMARY line alone). The sections are
+ committed records: T-03a's lab-20261113T155416Z (simd.C3 with contact=586, simd.C1 with contact=none) and T-02's
+ sim-20261112T153241Z (simd.S1, a T-02-form section where a6's own recompute runs); each case edits a copy in memory or
+@@ -29,12 +29,12 @@
+ 
+ 
+ def setUpModule():
+-    M["f8"] = load("t12b_summary_a6_forms8", os.path.join(HOST, "a6_forms8.py"))
++    M["f8"] = load("t12b_summary_a6_forms8", os.path.join(HOST, "a6_check.py"))
+ 
+ 
+ def section(path, name):
+     with open(path, encoding="latin-1") as f:
+-        log = M["f8"].evidence8.parse(f.read())
++        log = M["f8"].evidence.parse(f.read())
+     return list(log.sections[name]["lines"])
+ 
+ 
+@@ -108,7 +108,7 @@
+     longMessage = False
+ 
+     def gate(self, change):
+-        """(exit status, output) of host/a6_forms8.py on a scratch copy of the T-03a run, serial.log changed by
++        """(exit status, output) of host/a6_check.py on a scratch copy of the T-03a run, serial.log changed by
+         change(bytes) -> bytes; the environment is made for it."""
+         with tempfile.TemporaryDirectory() as d:
+             runs = os.path.join(d, "runs")
+@@ -119,7 +119,7 @@
+             with open(log, "wb") as f:
+                 f.write(change(data))
+             env = {"PATH": "/usr/bin:/bin", "HOME": os.environ.get("HOME", "/"), "TMPDIR": d, "LC_ALL": "C"}
+-            r = subprocess.run([sys.executable, "-I", "-B", os.path.join(HOST, "a6_forms8.py"), runs, "--only", RUN],
++            r = subprocess.run([sys.executable, "-I", "-B", os.path.join(HOST, "a6_check.py"), runs, "--only", RUN],
+                                capture_output=True, text=True, timeout=600, env=env, stdin=subprocess.DEVNULL)
+             return r.returncode, r.stdout + r.stderr
+ 

@@ -1,0 +1,28 @@
+--- a/tests/host/test_t12b_pipeline.py
++++ b/tests/host/test_t12b_pipeline.py
+@@ -1,5 +1,5 @@
+-"""T-12b plan step 9 (NEXT 119 item 2; plan sections 2.7 and 8 step 9): checker8/check.py runs D2.1 (a)'s steps in
+-their order (docs/spec-v1.md D2.1, ruled by R255) and checker8/report.py prints T-12b's sentences. The cases:
++"""T-12b plan step 9 (NEXT 119 item 2; plan sections 2.7 and 8 step 9): checker/check.py runs D2.1 (a)'s steps in
++their order (docs/spec-v1.md D2.1, ruled by R255) and checker/report.py prints T-12b's sentences. The cases:
+   - D2.1's S-02 test, one fixture per step, each withholding a PASS that the next step would give, on made-up one-row
+     runs (tests/host/test_t12b_k8.py's and test_t12b_k6.py's sections) whose manifest and run gate answer rule out
+     every doubt unless a case opens one: step 1, the run gate's integrity refusal (Q-V2 (a), R180), a copy of
+@@ -29,14 +29,14 @@
+ 
+ REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+ TESTS = os.path.join(REPO, "tests", "host")
+-CHECKER8 = os.path.join(REPO, "checker8")
+-DOC = os.path.join(REPO, "docs", "checker-rules-v8.md")
++CHECKER8 = os.path.join(REPO, "checker")
++DOC = os.path.join(REPO, "docs", "checker-rules.md")
+ CALIBRATION = os.path.join(REPO, "docs", "evidence", "T-12b", "calibration.txt")
+ REF = os.path.join(REPO, "docs", "evidence", "T-04b", "runs", "matrix-reference-20261117T223046Z")
+ REF_ROWS = ("M1", "M2", "M3", "M4", "M5")
+ RULES = ("K1", "K2", "K3", "K4", "K5", "K6", "K7", "K8")
+ COMMIT = "c" * 40
+-ENFORCING = "sec" "ure"   # mkqnximage's enforcing --secpol mode, spelled in parts as checker8/doubts.py spells it
++ENFORCING = "sec" "ure"   # mkqnximage's enforcing --secpol mode, spelled in parts as checker/doubts.py spells it
+ ANSWERS = {"run": "R", "commit": COMMIT, "descends_from_d5aceed": "yes", "made_before_e61bfbd": "no"}
+ EXIT_PLAIN = ("EXIT simd_rc=0 controller=signaled:9 stopped_tick=none exit_tick=none killed_by_runner=1 group_gone=1 "
+               "user_gone=1 escaped_pid=none escaped_pgid=none escaped_pgid_errno=0 controller_pgid_seen=11 "

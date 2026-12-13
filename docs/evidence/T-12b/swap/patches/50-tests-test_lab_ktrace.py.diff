@@ -1,0 +1,47 @@
+--- a/tests/host/test_lab_ktrace.py
++++ b/tests/host/test_lab_ktrace.py
+@@ -12,6 +12,7 @@
+ """
+ 
+ import hashlib
++import json
+ import os
+ import re
+ import subprocess
+@@ -328,12 +329,22 @@
+ def traced_run_files(edit=None):
+     """checker_lab's made-up lab acceptance run, as a traced run would be committed: ktrace_rows and the SDP
+     tracelogger's hash in the manifest; KTRACE-ROWS and KTRACE lines in lab_test's section; one condensed `ktrace`
+-    line per row before DONE; ktrace.txt beside the other files."""
++    line per row before DONE; ktrace.txt beside the other files.
++
++    From T-12b's swap on the checker is checker-v8, which gives a PASS only when the doubt "wrote the control device"
++    is ruled out (docs/checker-rules.md, "The doubts": D5.1 (a), D5.2 (a), R394 item 9) by two manifest lines a
++    committed lab run has and checker_lab's made-up manifest lacks: the staged lab policy, one of
++    checker/policies.json's, and the image's enforcing --secpol mode (spelled in parts). They are added here; without
++    them every PASS of C6 and C7 is INCONCLUSIVE naming that doubt (tests/host/test_checker_report.py shows it)."""
+     f = dict(checker_lab.lab_run_files())
+     sha = hashlib.sha256(KEV).hexdigest()
+     old_man = f["deploy-manifest.txt"]
++    with open(os.path.join(REPO, "checker", "policies.json"), encoding="utf-8") as listed:
++        blob = sorted(p["blob"] for p in json.load(listed)["policies"])[0]
+     f["deploy-manifest.txt"] = old_man.replace("mutant=none\n", "mutant=none\nktrace_rows=C6 C7\n"
+-                                               "sdp_tracelogger_sha256=%s\n" % SDP, 1)
++                                               "sdp_tracelogger_sha256=%s\n" % SDP, 1) + \
++        "stage_blob %s target/secpol/lab-policy.txt stage/policy.txt ok\nmkqnximage_cmd=mkqnximage --secpol=%s\n" % (
++            blob, "sec" "ure")
+     old_sha, new_sha = (hashlib.sha256(t.encode("latin-1")).hexdigest() for t in (old_man, f["deploy-manifest.txt"]))
+     f["deploy-manifest.sha256"] = new_sha + "\n"
+     assert old_sha in f["env.txt"]
+@@ -377,6 +388,11 @@
+         self.assertNotIn("INCONCLUSIVE", p.stdout)
+         self.assertNotIn("Run gate:", p.stdout)
+         self.assertRegex(p.stdout, r"(?m)^\| C6 \| logblock \| f1\.scn \| none \| (PASS|FAIL) ")
++        # checker-v8: eight cells a row (K1-K8), a PASS among them on each of the two traced rows
++        for row in ("C6", "C7"):
++            cells = [c.strip() for l in p.stdout.splitlines() if l.startswith("| %s |" % row)
++                     for c in l.strip("|").split("|")][4:]
++            self.assertEqual((len(cells), "PASS" in cells), (8, True), p.stdout)
+ 
+     def test_a_new_lab_run_without_a_test_i1_line_is_refused(self):
+         """R92 (lead close): a new (non-legacy) lab run must run the isolation probe; a6 refuses one whose lab_test
