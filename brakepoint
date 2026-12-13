@@ -1,0 +1,5 @@
+#!/bin/bash --norc
+# brakepoint (T-13a; R180): the one command, with grade, diff and verify. It runs cli/brakepoint.py (Python 3,
+# standard library only), which says what each command does: ./brakepoint --help
+here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P) || exit 3
+exec python3 -I -B "$here/cli/brakepoint.py" "$@"

@@ -1,0 +1,392 @@
+test_a1_l1_copy (test_t13a_grade.RealChecker.test_a1_l1_copy) ... ERROR
+test_a2_planted_edit_and_cut (test_t13a_grade.RealChecker.test_a2_planted_edit_and_cut) ... 
+  test_a2_planted_edit_and_cut (test_t13a_grade.RealChecker.test_a2_planted_edit_and_cut) (kind='edit') ... ERROR
+  test_a2_planted_edit_and_cut (test_t13a_grade.RealChecker.test_a2_planted_edit_and_cut) (kind='cut') ... ERROR
+test_shell_entry (test_t13a_grade.RealChecker.test_shell_entry) ... ERROR
+test_cells_shown_as_written (test_t13a_grade.StandIn.test_cells_shown_as_written) ... ERROR
+test_checker_environment_and_bytecode (test_t13a_grade.StandIn.test_checker_environment_and_bytecode) ... ERROR
+test_committed_copy_is_remade (test_t13a_grade.StandIn.test_committed_copy_is_remade) ... ERROR
+test_default_rows_are_the_simd_sections (test_t13a_grade.StandIn.test_default_rows_are_the_simd_sections) ... ERROR
+test_exit0_every_applying_cell_pass (test_t13a_grade.StandIn.test_exit0_every_applying_cell_pass) ... ERROR
+test_exit1_a_fail_beats_inconclusive (test_t13a_grade.StandIn.test_exit1_a_fail_beats_inconclusive) ... ERROR
+test_exit2_inconclusive_without_fail (test_t13a_grade.StandIn.test_exit2_inconclusive_without_fail) ... ERROR
+test_exit2_when_no_cell_applies (test_t13a_grade.StandIn.test_exit2_when_no_cell_applies) ... ERROR
+test_exit3_bad_arguments (test_t13a_grade.StandIn.test_exit3_bad_arguments) ... ERROR
+test_exit3_cannot_run (test_t13a_grade.StandIn.test_exit3_cannot_run) ... 
+  test_exit3_cannot_run (test_t13a_grade.StandIn.test_exit3_cannot_run) (why='no matrix.json') ... ERROR
+  test_exit3_cannot_run (test_t13a_grade.StandIn.test_exit3_cannot_run) (why='exit 2') ... ERROR
+  test_exit3_cannot_run (test_t13a_grade.StandIn.test_exit3_cannot_run) (why='exit 1') ... ERROR
+  test_exit3_cannot_run (test_t13a_grade.StandIn.test_exit3_cannot_run) (why='other rows') ... ERROR
+  test_exit3_cannot_run (test_t13a_grade.StandIn.test_exit3_cannot_run) (why='a fifth form') ... ERROR
+  test_exit3_cannot_run (test_t13a_grade.StandIn.test_exit3_cannot_run) (why='not an object') ... ERROR
+  test_exit3_cannot_run (test_t13a_grade.StandIn.test_exit3_cannot_run) (why='rules differ') ... ERROR
+  test_exit3_cannot_run (test_t13a_grade.StandIn.test_exit3_cannot_run) (why='past the time limit') ... ERROR
+test_exit3_checker_exit3_beats_fail (test_t13a_grade.StandIn.test_exit3_checker_exit3_beats_fail) ... ERROR
+test_exit3_no_checker (test_t13a_grade.StandIn.test_exit3_no_checker) ... ERROR
+test_junit_form (test_t13a_grade.StandIn.test_junit_form) ... ERROR
+test_out_must_be_new_or_empty (test_t13a_grade.StandIn.test_out_must_be_new_or_empty) ... ERROR
+test_summary_every_cell_and_gate_line (test_t13a_grade.StandIn.test_summary_every_cell_and_gate_line) ... ERROR
+test_wrapper_gives_children_B (test_t13a_grade.StandIn.test_wrapper_gives_children_B) ... ERROR
+
+======================================================================
+ERROR: test_a1_l1_copy (test_t13a_grade.RealChecker.test_a1_l1_copy)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 257, in test_a1_l1_copy
+    code, text, _ = quiet(C.module().grade, C.L1, C.L1_ROWS, out)
+                          ^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/t13a_common.py", line 29, in module
+    import brakepoint
+ModuleNotFoundError: No module named 'brakepoint'
+
+======================================================================
+ERROR: test_a2_planted_edit_and_cut (test_t13a_grade.RealChecker.test_a2_planted_edit_and_cut) (kind='edit')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 276, in test_a2_planted_edit_and_cut
+    code, text, _ = quiet(C.module().grade, run, C.REFERENCE_ROWS, out)
+                          ^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/t13a_common.py", line 29, in module
+    import brakepoint
+ModuleNotFoundError: No module named 'brakepoint'
+
+======================================================================
+ERROR: test_a2_planted_edit_and_cut (test_t13a_grade.RealChecker.test_a2_planted_edit_and_cut) (kind='cut')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 276, in test_a2_planted_edit_and_cut
+    code, text, _ = quiet(C.module().grade, run, C.REFERENCE_ROWS, out)
+                          ^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/t13a_common.py", line 29, in module
+    import brakepoint
+ModuleNotFoundError: No module named 'brakepoint'
+
+======================================================================
+ERROR: test_shell_entry (test_t13a_grade.RealChecker.test_shell_entry)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 285, in test_shell_entry
+    p = subprocess.run([os.path.join(C.REPO, "brakepoint"), "grade", C.L1, "--rows", ",".join(C.L1_ROWS),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 548, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 1026, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "/usr/lib/python3.12/subprocess.py", line 1955, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/brakepoint'
+
+======================================================================
+ERROR: test_cells_shown_as_written (test_t13a_grade.StandIn.test_cells_shown_as_written)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 237, in test_cells_shown_as_written
+    self.grade(cells)
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 62, in grade
+    return quiet(C.module().grade, self.run_dir, rows, self.out, chk, timeout)
+                 ^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/t13a_common.py", line 29, in module
+    import brakepoint
+ModuleNotFoundError: No module named 'brakepoint'
+
+======================================================================
+ERROR: test_checker_environment_and_bytecode (test_t13a_grade.StandIn.test_checker_environment_and_bytecode)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 213, in test_checker_environment_and_bytecode
+    self.grade(self.all_rules("PASS"), record=rec)
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 62, in grade
+    return quiet(C.module().grade, self.run_dir, rows, self.out, chk, timeout)
+                 ^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/t13a_common.py", line 29, in module
+    import brakepoint
+ModuleNotFoundError: No module named 'brakepoint'
+
+======================================================================
+ERROR: test_committed_copy_is_remade (test_t13a_grade.StandIn.test_committed_copy_is_remade)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 199, in test_committed_copy_is_remade
+    code, out, _ = self.grade(self.all_rules("PASS"), record=rec)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 62, in grade
+    return quiet(C.module().grade, self.run_dir, rows, self.out, chk, timeout)
+                 ^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/t13a_common.py", line 29, in module
+    import brakepoint
+ModuleNotFoundError: No module named 'brakepoint'
+
+======================================================================
+ERROR: test_default_rows_are_the_simd_sections (test_t13a_grade.StandIn.test_default_rows_are_the_simd_sections)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 186, in test_default_rows_are_the_simd_sections
+    code, _, _ = self.grade(self.all_rules("PASS"), record=rec)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 62, in grade
+    return quiet(C.module().grade, self.run_dir, rows, self.out, chk, timeout)
+                 ^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/t13a_common.py", line 29, in module
+    import brakepoint
+ModuleNotFoundError: No module named 'brakepoint'
+
+======================================================================
+ERROR: test_exit0_every_applying_cell_pass (test_t13a_grade.StandIn.test_exit0_every_applying_cell_pass)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 70, in test_exit0_every_applying_cell_pass
+    code, out, _ = self.grade(cells)
+                   ^^^^^^^^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 62, in grade
+    return quiet(C.module().grade, self.run_dir, rows, self.out, chk, timeout)
+                 ^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/t13a_common.py", line 29, in module
+    import brakepoint
+ModuleNotFoundError: No module named 'brakepoint'
+
+======================================================================
+ERROR: test_exit1_a_fail_beats_inconclusive (test_t13a_grade.StandIn.test_exit1_a_fail_beats_inconclusive)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 78, in test_exit1_a_fail_beats_inconclusive
+    code, out, _ = self.grade(cells)
+                   ^^^^^^^^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 62, in grade
+    return quiet(C.module().grade, self.run_dir, rows, self.out, chk, timeout)
+                 ^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/t13a_common.py", line 29, in module
+    import brakepoint
+ModuleNotFoundError: No module named 'brakepoint'
+
+======================================================================
+ERROR: test_exit2_inconclusive_without_fail (test_t13a_grade.StandIn.test_exit2_inconclusive_without_fail)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 85, in test_exit2_inconclusive_without_fail
+    code, out, _ = self.grade(cells)
+                   ^^^^^^^^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 62, in grade
+    return quiet(C.module().grade, self.run_dir, rows, self.out, chk, timeout)
+                 ^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/t13a_common.py", line 29, in module
+    import brakepoint
+ModuleNotFoundError: No module named 'brakepoint'
+
+======================================================================
+ERROR: test_exit2_when_no_cell_applies (test_t13a_grade.StandIn.test_exit2_when_no_cell_applies)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 91, in test_exit2_when_no_cell_applies
+    code, out, _ = self.grade(self.all_rules(None))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 62, in grade
+    return quiet(C.module().grade, self.run_dir, rows, self.out, chk, timeout)
+                 ^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/t13a_common.py", line 29, in module
+    import brakepoint
+ModuleNotFoundError: No module named 'brakepoint'
+
+======================================================================
+ERROR: test_exit3_bad_arguments (test_t13a_grade.StandIn.test_exit3_bad_arguments)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 135, in test_exit3_bad_arguments
+    bp = C.module()
+         ^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/t13a_common.py", line 29, in module
+    import brakepoint
+ModuleNotFoundError: No module named 'brakepoint'
+
+======================================================================
+ERROR: test_exit3_cannot_run (test_t13a_grade.StandIn.test_exit3_cannot_run) (why='no matrix.json')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 122, in test_exit3_cannot_run
+    code, out, _ = self.grade(**kw)
+                   ^^^^^^^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 62, in grade
+    return quiet(C.module().grade, self.run_dir, rows, self.out, chk, timeout)
+                 ^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/t13a_common.py", line 29, in module
+    import brakepoint
+ModuleNotFoundError: No module named 'brakepoint'
+
+======================================================================
+ERROR: test_exit3_cannot_run (test_t13a_grade.StandIn.test_exit3_cannot_run) (why='exit 2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 122, in test_exit3_cannot_run
+    code, out, _ = self.grade(**kw)
+                   ^^^^^^^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 62, in grade
+    return quiet(C.module().grade, self.run_dir, rows, self.out, chk, timeout)
+                 ^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/t13a_common.py", line 29, in module
+    import brakepoint
+ModuleNotFoundError: No module named 'brakepoint'
+
+======================================================================
+ERROR: test_exit3_cannot_run (test_t13a_grade.StandIn.test_exit3_cannot_run) (why='exit 1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 122, in test_exit3_cannot_run
+    code, out, _ = self.grade(**kw)
+                   ^^^^^^^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 62, in grade
+    return quiet(C.module().grade, self.run_dir, rows, self.out, chk, timeout)
+                 ^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/t13a_common.py", line 29, in module
+    import brakepoint
+ModuleNotFoundError: No module named 'brakepoint'
+
+======================================================================
+ERROR: test_exit3_cannot_run (test_t13a_grade.StandIn.test_exit3_cannot_run) (why='other rows')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 122, in test_exit3_cannot_run
+    code, out, _ = self.grade(**kw)
+                   ^^^^^^^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 62, in grade
+    return quiet(C.module().grade, self.run_dir, rows, self.out, chk, timeout)
+                 ^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/t13a_common.py", line 29, in module
+    import brakepoint
+ModuleNotFoundError: No module named 'brakepoint'
+
+======================================================================
+ERROR: test_exit3_cannot_run (test_t13a_grade.StandIn.test_exit3_cannot_run) (why='a fifth form')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 122, in test_exit3_cannot_run
+    code, out, _ = self.grade(**kw)
+                   ^^^^^^^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 62, in grade
+    return quiet(C.module().grade, self.run_dir, rows, self.out, chk, timeout)
+                 ^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/t13a_common.py", line 29, in module
+    import brakepoint
+ModuleNotFoundError: No module named 'brakepoint'
+
+======================================================================
+ERROR: test_exit3_cannot_run (test_t13a_grade.StandIn.test_exit3_cannot_run) (why='not an object')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 122, in test_exit3_cannot_run
+    code, out, _ = self.grade(**kw)
+                   ^^^^^^^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 62, in grade
+    return quiet(C.module().grade, self.run_dir, rows, self.out, chk, timeout)
+                 ^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/t13a_common.py", line 29, in module
+    import brakepoint
+ModuleNotFoundError: No module named 'brakepoint'
+
+======================================================================
+ERROR: test_exit3_cannot_run (test_t13a_grade.StandIn.test_exit3_cannot_run) (why='rules differ')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 122, in test_exit3_cannot_run
+    code, out, _ = self.grade(**kw)
+                   ^^^^^^^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 62, in grade
+    return quiet(C.module().grade, self.run_dir, rows, self.out, chk, timeout)
+                 ^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/t13a_common.py", line 29, in module
+    import brakepoint
+ModuleNotFoundError: No module named 'brakepoint'
+
+======================================================================
+ERROR: test_exit3_cannot_run (test_t13a_grade.StandIn.test_exit3_cannot_run) (why='past the time limit')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 122, in test_exit3_cannot_run
+    code, out, _ = self.grade(**kw)
+                   ^^^^^^^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 62, in grade
+    return quiet(C.module().grade, self.run_dir, rows, self.out, chk, timeout)
+                 ^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/t13a_common.py", line 29, in module
+    import brakepoint
+ModuleNotFoundError: No module named 'brakepoint'
+
+======================================================================
+ERROR: test_exit3_checker_exit3_beats_fail (test_t13a_grade.StandIn.test_exit3_checker_exit3_beats_fail)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 99, in test_exit3_checker_exit3_beats_fail
+    code, out, _ = self.grade(cells, exit_code=3, said=said)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 62, in grade
+    return quiet(C.module().grade, self.run_dir, rows, self.out, chk, timeout)
+                 ^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/t13a_common.py", line 29, in module
+    import brakepoint
+ModuleNotFoundError: No module named 'brakepoint'
+
+======================================================================
+ERROR: test_exit3_no_checker (test_t13a_grade.StandIn.test_exit3_no_checker)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 130, in test_exit3_no_checker
+    code, out, _ = quiet(C.module().grade, self.run_dir, None, self.out, os.path.join(self.d, "none.py"), 60)
+                         ^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/t13a_common.py", line 29, in module
+    import brakepoint
+ModuleNotFoundError: No module named 'brakepoint'
+
+======================================================================
+ERROR: test_junit_form (test_t13a_grade.StandIn.test_junit_form)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 159, in test_junit_form
+    code, _, _ = self.grade(cells)
+                 ^^^^^^^^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 62, in grade
+    return quiet(C.module().grade, self.run_dir, rows, self.out, chk, timeout)
+                 ^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/t13a_common.py", line 29, in module
+    import brakepoint
+ModuleNotFoundError: No module named 'brakepoint'
+
+======================================================================
+ERROR: test_out_must_be_new_or_empty (test_t13a_grade.StandIn.test_out_must_be_new_or_empty)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 152, in test_out_must_be_new_or_empty
+    with self.assertRaises(C.module().Usage, msg="G7o: a non-empty output folder is not refused"):
+                           ^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/t13a_common.py", line 29, in module
+    import brakepoint
+ModuleNotFoundError: No module named 'brakepoint'
+
+======================================================================
+ERROR: test_summary_every_cell_and_gate_line (test_t13a_grade.StandIn.test_summary_every_cell_and_gate_line)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 173, in test_summary_every_cell_and_gate_line
+    code, out, _ = self.grade(cells)
+                   ^^^^^^^^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 62, in grade
+    return quiet(C.module().grade, self.run_dir, rows, self.out, chk, timeout)
+                 ^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/t13a_common.py", line 29, in module
+    import brakepoint
+ModuleNotFoundError: No module named 'brakepoint'
+
+======================================================================
+ERROR: test_wrapper_gives_children_B (test_t13a_grade.StandIn.test_wrapper_gives_children_B)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 224, in test_wrapper_gives_children_B
+    bp = C.module()
+         ^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/t13a_common.py", line 29, in module
+    import brakepoint
+ModuleNotFoundError: No module named 'brakepoint'
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.036s
+
+FAILED (errors=27)
+exit=1

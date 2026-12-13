@@ -1,0 +1,388 @@
+#!/usr/bin/env python3
+"""brakepoint (T-13a; R180, R377 items 1 and 3): one command over the lab's frozen checker, so a team can gate a
+change on the checker's verdicts and compare two controller versions. It never makes or changes a verdict: every
+verdict it shows is the checker's own cell, copied from the checker's matrix.json.
+
+  brakepoint grade RUN_DIR [--rows R1,R2,...] [--out DIR]
+      Runs the checker's `matrix` command on the run folder and writes into DIR (default
+      build/brakepoint/grade-<run>-<UTC time>, under the repository; DIR must be new or empty and outside the run
+      folder): junit.xml (one test case per row and rule: FAIL a failure, INCONCLUSIVE an error, "does not apply"
+      skipped), summary.md (every cell, then one sentence naming why the exit code is what it is) and checker/, the
+      checker's own files unchanged. The summary is printed too.
+      Exit, a gate for CI and never a verdict of its own: 0 every applying cell is PASS; 1 a cell is FAIL; 2 no cell
+      is FAIL and a cell is INCONCLUSIVE, or no cell applies (nothing was judged); 3 the checker refused the run as
+      tampered with (a record's sha256 does not match its claim) or failed on a row, or could not run, or brakepoint's
+      own arguments are bad.
+Without --rows, the rows are every simd.<row> section of the run's serial log, in the log's order. A committed copy
+of a run (a folder with serial-log.txt and no serial.log) is copied whole into a temporary folder under its own name,
+serial-log.txt as serial.log, every file byte for byte, and the checker judges that copy; the output says so.
+The checker runs with an environment of PATH, HOME, LANG and TMPDIR only, stdin /dev/null, through a two-line
+interpreter wrapper that adds -B (as verify.sh does), so neither it nor the run gate it starts writes bytecode into
+the checkout. It writes only into DIR and a temporary folder it removes. Python 3 standard library only; no network.
+"""
+import argparse
+import json
+import os
+import re
+import shlex
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import xml.etree.ElementTree as ET
+
+REPO = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+CHECKER = "checker8/check.py"   # the frozen checker's path in this tree (T-13a plan, "The checker it runs")
+CHECKER_TIMEOUT = 1800          # seconds for one checker run
+LABEL_RE = re.compile(r"[A-Za-z0-9-]{1,24}")   # the checker's row-label form (its --rows parser)
+CELLS = ("PASS", "FAIL", "INCONCLUSIVE")
+DOES_NOT_APPLY = "does not apply"
+GATE_LINE = ("The exit code is a gate for CI, never a verdict of its own: 0 every applying cell is PASS; 1 a cell is "
+             "FAIL; 2 no cell is FAIL and a cell is INCONCLUSIVE, or no cell applies; 3 the checker refused the run as "
+             "tampered with or broken, or could not run.")
+
+
+class CannotRun(Exception):
+    """brakepoint or the checker cannot give a result: exit 3."""
+
+
+class Usage(Exception):
+    """Bad arguments: exit 3 (never 2, which would read as INCONCLUSIVE)."""
+
+
+def clean(text):
+    """Text taken from a record or a tool, with control characters shown as \\xNN, so no printed line holds them."""
+    return re.sub(r"[\x00-\x08\x0b-\x1f\x7f]", lambda m: "\\x%02x" % ord(m.group(0)), str(text))
+
+
+def rel(path):
+    """A path as it is shown: relative to the repository when below it."""
+    p = os.path.realpath(path)
+    return os.path.relpath(p, REPO) if p == REPO or p.startswith(REPO + os.sep) else p
+
+
+def serial_of(run_dir):
+    """The run's serial log: serial.log, else a committed copy's serial-log.txt; None if neither is a file."""
+    for name in ("serial.log", "serial-log.txt"):
+        p = os.path.join(run_dir, name)
+        if os.path.isfile(p):
+            return p
+    return None
+
+
+def sections(path):
+    """{section name: [lines]} of a serial log, each line without its CR LF (serial logs keep CRLF)."""
+    out, name = {}, None
+    with open(path, "rb") as f:
+        for raw in f.read().split(b"\n"):
+            line = raw.rstrip(b"\r").decode("utf-8", "replace")
+            words = line.split(" ")
+            if words[:3] == ["===", "CRASHLAB", "BEGIN"] and len(words) >= 4:
+                name = words[3]
+                out.setdefault(name, [])
+            elif words[:3] == ["===", "CRASHLAB", "END"]:
+                name = None
+            elif name is not None:
+                out[name].append(line)
+    return out
+
+
+def simd_rows(run_dir):
+    """The labels of the run's simd.<row> sections, in the log's order; CannotRun without a serial log or rows."""
+    path = serial_of(run_dir)
+    if path is None:
+        raise CannotRun("the run folder %s holds no serial.log (or a copy's serial-log.txt), so its rows cannot be "
+                        "listed; give --rows" % rel(run_dir))
+    rows = [n[len("simd."):] for n in sections(path) if n.startswith("simd.")]
+    rows = [r for r in rows if LABEL_RE.fullmatch(r)]
+    if not rows:
+        raise CannotRun("the serial log of %s holds no simd section with a row label the checker takes" % rel(run_dir))
+    return rows
+
+
+def parse_rows(text):
+    rows = text.split(",")
+    if not all(LABEL_RE.fullmatch(r) for r in rows) or len(set(rows)) != len(rows):
+        raise Usage("--rows needs distinct row labels (A-Z, a-z, 0-9 and -, at most 24) separated by commas, like "
+                    "C1,C2")
+    return rows
+
+
+def prepare(run_dir, tmp):
+    """The folder the checker judges and a note: run_dir itself, or for a committed copy (serial-log.txt and no
+    serial.log) a copy of it in tmp under its own name, serial-log.txt as serial.log."""
+    if not os.path.isdir(run_dir):
+        raise Usage("no such run folder: %s" % run_dir)
+    if os.path.isfile(os.path.join(run_dir, "serial.log")) or \
+            not os.path.isfile(os.path.join(run_dir, "serial-log.txt")):
+        return run_dir, None
+    name = os.path.basename(os.path.normpath(os.path.abspath(run_dir)))
+    dest = os.path.join(tmp, "runs", name)
+    shutil.copytree(run_dir, dest, symlinks=True)
+    os.rename(os.path.join(dest, "serial-log.txt"), os.path.join(dest, "serial.log"))
+    return dest, ("%s is a committed copy (serial-log.txt, no serial.log): the checker judged a copy of it in a "
+                  "temporary folder, under the same folder name, with serial-log.txt as serial.log and every other "
+                  "file byte for byte" % rel(run_dir))
+
+
+def wrapper(tmp):
+    """A python3 that adds -B, in tmp/bin (verify.sh's wrapper): exec -a keeps its own path as sys.executable, so the
+    checker's children (the run gate) get -B as well."""
+    d = os.path.join(tmp, "bin")
+    os.makedirs(d, exist_ok=True)
+    path = os.path.join(d, "python3")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write('#!/bin/bash\nexec -a "$0" %s -B "$@"\n' % shlex.quote(sys.executable))
+    os.chmod(path, 0o755)
+    return path
+
+
+def run_checker(run_dir, rows, out_dir, tmp, checker=None, timeout=CHECKER_TIMEOUT):
+    """The checker's matrix command on run_dir; {"exit", "output", "matrix", "matrix_md", "checker", "argv"}. The
+    exit is None when it could not be started or ran past the time limit (with "why")."""
+    checker = checker or os.path.join(REPO, CHECKER)
+    argv = [wrapper(tmp), "-I", "-B", checker, "matrix", os.path.abspath(run_dir), "--rows", ",".join(rows),
+            "--out", out_dir]
+    env = {"PATH": "/usr/bin:/bin", "HOME": os.environ.get("HOME", "/nonexistent"), "LANG": "C.UTF-8",
+           "TMPDIR": tmp}
+    res = {"exit": None, "output": "", "matrix": None, "matrix_md": None, "checker": checker, "why": None,
+           "argv": argv}
+    if not os.path.isfile(checker):
+        res["why"] = "the checker %s is not there" % rel(checker)
+        return res
+    try:
+        p = subprocess.run(argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                           env=env, cwd=REPO, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        res["why"] = "the checker ran past its time limit of %d s" % timeout
+        return res
+    except OSError as e:
+        res["why"] = "the checker could not be started (%s)" % type(e).__name__
+        return res
+    res["exit"], res["output"] = p.returncode, p.stdout.decode("utf-8", "replace")
+    try:
+        with open(os.path.join(out_dir, "matrix.json"), encoding="utf-8") as f:
+            res["matrix"] = json.load(f)
+        with open(os.path.join(out_dir, "matrix.md"), encoding="utf-8") as f:
+            res["matrix_md"] = f.read()
+    except (OSError, ValueError):
+        pass
+    return res
+
+
+def rule_titles(matrix_md, rules):
+    """{rule: "K1 No contact"} from the header row of the checker's matrix.md; the bare rule name where absent."""
+    titles = {r: r for r in rules}
+    for line in (matrix_md or "").split("\n"):
+        cols = [c.strip() for c in line.strip().strip("|").split("|")]
+        if cols[:4] == ["Row", "Controller", "Scenario", "Fault"]:
+            for c in cols[4:]:
+                if c.split(" ")[0] in titles:
+                    titles[c.split(" ")[0]] = c
+            break
+    return titles
+
+
+def cells_of(matrix, rows):
+    """[(row entry, [(rule, cell)])] from the checker's matrix.json, the rows in the order asked; CannotRun when its
+    rows are not the rows asked for, its rule sets differ, or a verdict is not PASS, FAIL, INCONCLUSIVE or null."""
+    if not isinstance(matrix, dict) or not isinstance(matrix.get("rows"), list):
+        raise CannotRun("the checker's matrix.json has no list of rows")
+    got = [r.get("row") if isinstance(r, dict) else None for r in matrix["rows"]]
+    if got != rows:
+        raise CannotRun("the checker's matrix.json holds the rows %s, not the rows asked for (%s)" % (
+            clean(",".join(str(g) for g in got)), ",".join(rows)))
+    out, names = [], None
+    for r in matrix["rows"]:
+        rules = r.get("rules")
+        if not isinstance(rules, dict) or not rules:
+            raise CannotRun("the checker's matrix.json row %s has no rules" % clean(r["row"]))
+        if names is None:
+            names = sorted(rules)
+        elif sorted(rules) != names:
+            raise CannotRun("the checker's matrix.json rows do not all hold the same rules")
+        row_cells = []
+        for name in names:
+            v = rules[name].get("verdict") if isinstance(rules[name], dict) else "?"
+            if v is not None and v not in CELLS:
+                raise CannotRun("the checker's matrix.json cell %s %s is %s, not PASS, FAIL, INCONCLUSIVE or null" % (
+                    clean(r["row"]), clean(name), clean(json.dumps(v))))
+            row_cells.append((name, DOES_NOT_APPLY if v is None else v))
+        out.append((r, row_cells))
+    return out
+
+
+def gate(checker_exit, table):
+    """(exit code, sentence) for grade: R180's codes, first match wins (T-13a plan, design)."""
+    flat = [(r["row"], name, c) for r, cs in table for name, c in cs]
+    applying = [x for x in flat if x[2] != DOES_NOT_APPLY]
+    fails = [x for x in applying if x[2] == "FAIL"]
+    incs = [x for x in applying if x[2] == "INCONCLUSIVE"]
+    names = lambda xs: ", ".join("%s %s" % (r, n) for r, n, _ in xs)
+    if checker_exit != 0:
+        return 3, ("Exit 3: the checker exited %d, which says it refused the run as tampered with (a record's sha256 "
+                   "does not match its claim) or failed on some row (its line is quoted above); its cells are not a "
+                   "gate's input." % checker_exit)
+    if fails:
+        return 1, "Exit 1: %d of %d applying cells are FAIL (%s)." % (len(fails), len(applying), names(fails))
+    if not applying:
+        return 2, ("Exit 2: no cell applies (all %d are \"does not apply\"), so nothing was judged, and missing "
+                   "evidence is never PASS." % len(flat))
+    if incs:
+        return 2, "Exit 2: no cell is FAIL and %d of %d applying cells are INCONCLUSIVE (%s)." % (
+            len(incs), len(applying), names(incs))
+    return 0, "Exit 0: every one of the %d applying cells is PASS (%d cells do not apply)." % (
+        len(applying), len(flat) - len(applying))
+
+
+def junit(run_name, table, titles, code, sentence, res):
+    """The JUnit XML text: one testsuite for the run, one testcase per row and rule; FAIL a failure, INCONCLUSIVE
+    an error, "does not apply" skipped; each case's message and system-out the checker's cell. When the gate is 3,
+    one more case, brakepoint.gate, is an error with the gate's sentence."""
+    suite = ET.Element("testsuite", name="brakepoint grade %s" % run_name)
+    props = ET.SubElement(suite, "properties")
+    for k, v in (("checker", rel(res["checker"])),
+                 ("checker_name", (res["matrix"] or {}).get("checker") if isinstance(res["matrix"], dict) else None),
+                 ("checker_exit", res["exit"]), ("gate_exit", code)):
+        ET.SubElement(props, "property", name=k, value=clean("not recorded" if v is None else v))
+    counts = {"tests": 0, "failures": 0, "errors": 0, "skipped": 0}
+    for r, cs in table:
+        for name, cell in cs:
+            case = ET.SubElement(suite, "testcase", classname="%s.%s" % (run_name, r["row"]),
+                                 name="%s %s" % (r["row"], titles.get(name, name)))
+            counts["tests"] += 1
+            if cell == "FAIL":
+                ET.SubElement(case, "failure", message="FAIL", type="FAIL").text = "the checker's cell: FAIL"
+                counts["failures"] += 1
+            elif cell == "INCONCLUSIVE":
+                ET.SubElement(case, "error", message="INCONCLUSIVE", type="INCONCLUSIVE").text = \
+                    "the checker's cell: INCONCLUSIVE"
+                counts["errors"] += 1
+            elif cell == DOES_NOT_APPLY:
+                ET.SubElement(case, "skipped", message=DOES_NOT_APPLY)
+                counts["skipped"] += 1
+            ET.SubElement(case, "system-out").text = "the checker's cell: %s" % cell
+    if code == 3:
+        case = ET.SubElement(suite, "testcase", classname="%s.brakepoint" % run_name, name="brakepoint.gate")
+        ET.SubElement(case, "error", message="exit 3", type="CANNOT_RUN").text = sentence
+        counts["tests"] += 1
+        counts["errors"] += 1
+    for k, v in counts.items():
+        suite.set(k, str(v))
+    top = ET.Element("testsuites", name="brakepoint grade", **{k: str(v) for k, v in counts.items()})
+    top.append(suite)
+    ET.indent(top)
+    return '<?xml version="1.0" encoding="utf-8"?>\n' + ET.tostring(top, encoding="unicode") + "\n"
+
+
+def summary(run_name, table, titles, code, sentence, res, note, rows):
+    """summary.md: the checker, every cell, the run gate's lines, then the exit sentence and the gate line."""
+    m = res["matrix"] if isinstance(res["matrix"], dict) else {}
+    md = ["# brakepoint grade: run %s" % clean(run_name), "",
+          "The checker: `%s` (it names itself %s), exit %s. Rows asked for: %s." % (
+              rel(res["checker"]), clean(m.get("checker", "not recorded")),
+              "not recorded" if res["exit"] is None else res["exit"], ", ".join(rows))]
+    if note:
+        md += ["", clean(note) + "."]
+    if table:
+        names = [n for n, _ in table[0][1]]
+        md += ["", "Each cell is the checker's own, copied from its matrix.json; the checker's matrix.md and row reports "
+               "are in checker/. Each verdict is about what simd recorded in one row, %s (listed in each row's report)."
+               % clean(m.get("timing", "in emulation, under these assumptions")), "",
+               "| Row | Controller | Scenario | Fault | %s |" % " | ".join(clean(titles.get(n, n)) for n in names),
+               "|---|---|---|---|%s" % ("---|" * len(names))]
+        for r, cs in table:
+            md.append("| %s | %s | %s | %s | %s |" % tuple(
+                [clean(r["row"])] + [clean(r.get(k) or "not read") for k in ("controller", "scenario", "fault")] +
+                [" | ".join(c for _, c in cs)]))
+    gate_lines = (m.get("evidence") or {}).get("run_gate") if isinstance(m.get("evidence"), dict) else None
+    if gate_lines:
+        md += ["", "The checker's run gate:"] + ["- %s" % clean(l) for l in gate_lines]
+    said = [l for l in res["output"].split("\n") if re.search(r"(^|: )check: ", l)]
+    if said:
+        md += ["", "The checker said:"] + ["- %s" % clean(l) for l in said]
+    if res.get("why"):
+        md += ["", "- %s." % clean(res["why"])]
+    md += ["", sentence, "", GATE_LINE, ""]
+    return "\n".join(md)
+
+
+def default_out(run_name):
+    safe = re.sub(r"[^A-Za-z0-9._-]", "_", run_name) or "run"
+    return os.path.join(REPO, "build", "brakepoint", "grade-%s-%s" % (safe, time.strftime("%Y%m%dT%H%M%SZ",
+                                                                                         time.gmtime())))
+
+
+def check_out(out, run_dir):
+    """Refuse an output folder inside the run folder (a record is never written) or one that holds files."""
+    o, r = os.path.realpath(out), os.path.realpath(run_dir)
+    if o == r or o.startswith(r + os.sep):
+        raise Usage("the output folder %s is the run folder or inside it: brakepoint never writes into a run" % out)
+    if os.path.exists(out) and (not os.path.isdir(out) or os.listdir(out)):
+        raise Usage("the output folder %s exists and is not an empty folder: give a new or empty one" % out)
+
+
+def grade(run_dir, rows=None, out=None, checker=None, timeout=CHECKER_TIMEOUT):
+    """The grade command; returns the exit code. Writes junit.xml, summary.md and checker/ into out."""
+    if not os.path.isdir(run_dir):
+        raise Usage("no such run folder: %s" % run_dir)
+    run_name = os.path.basename(os.path.normpath(os.path.abspath(run_dir)))
+    out = out or default_out(run_name)
+    check_out(out, run_dir)
+    with tempfile.TemporaryDirectory(prefix="brakepoint-") as tmp:
+        judged, note = prepare(run_dir, tmp)
+        table, titles, res = [], {}, {"exit": None, "output": "", "matrix": None, "matrix_md": None,
+                                      "checker": checker or os.path.join(REPO, CHECKER), "why": None}
+        try:
+            rows = rows or simd_rows(judged)
+            res = run_checker(judged, rows, os.path.join(tmp, "checker"), tmp, checker, timeout)
+            if res["exit"] is None:
+                raise CannotRun(res["why"])
+            if res["matrix"] is None:
+                raise CannotRun("the checker exited %d and wrote no readable matrix.json" % res["exit"])
+            table = cells_of(res["matrix"], rows)
+            titles = rule_titles(res["matrix_md"], [n for n, _ in table[0][1]])
+            if res["exit"] not in (0, 3):
+                raise CannotRun("the checker exited %d, neither 0 nor 3" % res["exit"])
+            code, sentence = gate(res["exit"], table)
+        except CannotRun as e:
+            code, sentence = 3, "Exit 3: the checker could not give a result: %s." % clean(e)
+        os.makedirs(out, exist_ok=True)
+        if os.path.isdir(os.path.join(tmp, "checker")):
+            shutil.copytree(os.path.join(tmp, "checker"), os.path.join(out, "checker"))
+        text = summary(run_name, table, titles, code, sentence, res, note, rows or [])
+        with open(os.path.join(out, "summary.md"), "w", encoding="utf-8") as f:
+            f.write(text)
+        with open(os.path.join(out, "junit.xml"), "w", encoding="utf-8") as f:
+            f.write(junit(run_name, table, titles, code, sentence, res))
+    print(text, end="")
+    print("brakepoint: wrote %s, %s and %s/" % (rel(os.path.join(out, "summary.md")), rel(os.path.join(out, "junit.xml")),
+                                                 rel(os.path.join(out, "checker"))))
+    return code
+
+
+class Parser(argparse.ArgumentParser):
+    def error(self, message):
+        raise Usage(message)
+
+
+def main(argv):
+    ap = Parser(prog="brakepoint", description="Gate a change on the frozen checker's verdicts. "
+                                               "Every verdict shown is the checker's own cell.")
+    sub = ap.add_subparsers(dest="command", required=True, parser_class=Parser)
+    g = sub.add_parser("grade", help="the checker's verdicts as JUnit XML, a summary and an exit code for CI")
+    g.add_argument("run_dir")
+    g.add_argument("--rows", type=parse_rows)
+    g.add_argument("--out")
+    try:
+        a = ap.parse_args(argv)
+        return grade(a.run_dir, a.rows, a.out)
+    except Usage as e:
+        print("brakepoint: %s" % clean(e), file=sys.stderr)
+        print(ap.format_usage(), end="", file=sys.stderr)
+        return 3
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
