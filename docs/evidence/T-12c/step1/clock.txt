@@ -1,0 +1,19 @@
+# T-12c NEXT 135: this machine's clocks, measured in the builder's sandbox; started 2026-12-13T16:54:50Z by the wall clock
+# uptime: 3510.40 s; clocksource: tsc
+$ python3 -I -B docs/evidence/T-12c/clock_rtc.py 120
+RTC hardware_clock_seconds=115 monotonic=120.722 monotonic_raw=114.998 realtime=114.604 monotonic_over_rtc=1.0498 raw_over_rtc=1.0000 realtime_over_rtc=0.9966
+exit=0
+$ python3 -I -B docs/evidence/T-12c/clock_check.py 300
+step at +30.8 s: -1.4598 s
+step at +61.5 s: -1.5442 s
+step at +92.2 s: -1.5542 s
+step at +122.9 s: -1.5212 s
+step at +153.7 s: -1.4457 s
+step at +184.5 s: -1.5494 s
+step at +215.3 s: -1.4462 s
+step at +246.0 s: -1.5554 s
+step at +276.6 s: -1.5384 s
+CLOCK seconds=300 samples=15259 steps=9 biggest_step=-1.5554 monotonic_over_raw=1.0493 CLOCK=FAIL
+exit=1
+# kernel log lines about the time jumping (dmesg):
+5

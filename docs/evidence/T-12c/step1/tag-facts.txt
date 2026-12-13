@@ -1,0 +1,50 @@
+# tag_facts.sh sha256 080b4d471ea7b6805f9eb05d7863195622efc00460aae831ac79eda351603974; HEAD 3dd2bdbd02dfe43063c5e4e1b5c9d9c99aa2d472
+the clone's swap commit: tree c0ee26a227db629ba21914635bdec2481b8dd638, 66 patches
+== state 0: the swap commit alone
+state 0: the four modules: exit=1 only: FAIL (38 failures, 0 errors; tests/host: test_t01f_scrub.py, test_t04e_verify_reports.py, test_t04g_verify.py, test_verify_sh.py): 4 of 164 modules, NOT the full suite
+    1  test_t01f_scrub: verify.sh: the tag checker-v8 is not in this clone
+   16  test_t04e_verify_reports: verify.sh: the tag checker-v8 is not in this clone
+   12  test_t04g_verify: verify.sh: the tag checker-v8 is not in this clone
+    9  test_verify_sh: verify.sh: the tag checker-v8 is not in this clone
+   failures and errors in all: 38
+== state 1: + the tag checker-v8 at the clone's swap commit (the clone only)
+state 1: the four modules: exit=1 only: FAIL (27 failures, 0 errors; tests/host: test_t04e_verify_reports.py, test_t04g_verify.py, test_verify_sh.py): 4 of 164 modules, NOT the full suite
+    9  test_t04e_verify_reports: verify.sh: bad line in <clone>/build/verify-test-t04e/list/runs.txt (no checker-v8 record of this run, docs/verify-v8/matrix-logblock-20261117T223608Z/matrix.json (T-12b 
+    1  test_t04e_verify_reports: verify.sh: bad line in docs/verify-runs.txt (no checker-v8 record of this run, docs/verify-v8/lab-20261116T222413Z/matrix.json (T-12b R411: made by the owner's baseline s
+    5  test_t04g_verify: verify.sh: bad line in <clone>/build/verify-test-t04g/list/runs.txt (no checker-v8 record of this run, docs/verify-v8/lab-20261114T043339Z/matrix.json (T-12b R411: made b
+    2  test_t04g_verify: verify.sh: bad line in <clone>/build/verify-test-t04g/list/runs.txt (no checker-v8 record of this run, docs/verify-v8/matrix-ai-patch-3-20261118T032550Z/matrix.json (T-12
+    1  test_t04g_verify: verify.sh: bad line in <clone>/build/verify-test-t04g/list/runs.txt (no checker-v8 record of this run, docs/verify-v8/matrix-logblock-20261117T223608Z/matrix.json (T-12b 
+    1  test_t04g_verify: verify.sh: bad line in docs/verify-runs.txt (no checker-v8 record of this run, docs/verify-v8/lab-20261116T222413Z/matrix.json (T-12b R411: made by the owner's baseline s
+    1  test_verify_sh: AssertionError: 0 != 1 : verify.sh: bad line in <clone>/build/verify-test/list/runs.txt (no checker-v8 record of this run, docs/verify-v8/lab-20261114T043339Z/matrix.json
+    5  test_verify_sh: AssertionError: 2 != 0 : verify.sh: bad line in <clone>/build/verify-test/list/runs.txt (no checker-v8 record of this run, docs/verify-v8/lab-20261114T043339Z/matrix.json
+    1  test_verify_sh: AssertionError: 2 != 1 : T12B-V-planted-none: verify.sh: bad line in <clone>/build/verify-test/list/runs.txt (no checker-v8 record of this run, docs/verify-v8/lab-2026111
+    1  test_verify_sh: AssertionError: 2 != 1 : verify.sh: bad line in <clone>/build/verify-test/list/runs.txt (no checker-v8 record of this run, docs/verify-v8/lab-20261114T043339Z/matrix.json
+   failures and errors in all: 27
+== state 2: + docs/verify-v8/<run>/ for every run of docs/verify-runs.txt, committed in the clone
+verify-v8 records made: 8; the clone's HEAD is one commit after its tag checker-v8
+state 2: the four modules: exit=0 only: PASS (46 tests, 0 skipped): 4 of 164 modules, NOT the full suite
+   failures and errors in all: 0
+== state 2: the whole suite in the clone (suite-par.py, then make hero-test)
+state 2: suite-par.py exit=0 host-test: PASS (2557 tests, 0 skipped)
+state 2: make hero-test exit=0 hero-test: PASS (56 tests, 0 skipped)
+state 2: ./verify.sh --evidence-only in the clone:
+   exit=0; run lines ending verdicts EQUAL  replay SAME: 8
+   matrix-reference-20261117T223046Z (a copy, "planted edit: byte 1283 changed from 32 to 30")  planted edit EXPECTED  a6 FAIL  checker exit 3  INCONCLUSIVE 40 of 40 cells  refused as an integrity failur
+   matrix-reference-20261117T223046Z (a copy, "planted cut: 352 lines removed from simd.M3 (its TRACE line 350 through its SUMMARY line)")  planted cut EXPECTED  a6 FAIL  checker exit 0  INCONCLUSIVE 40 
+== state 3: a second clone: the verify-v8 records inside the swap commit itself; the tag on that commit
+verify-v8 records made: 8, inside the clone's one swap commit (tree fbb0079efab4d1c8853e4a81b553691dee1235df); no tag yet
+state 3a: the four modules: exit=1 only: FAIL (38 failures, 0 errors; tests/host: test_t01f_scrub.py, test_t04e_verify_reports.py, test_t04g_verify.py, test_verify_sh.py): 4 of 164 modules, NOT the full suite
+    1  test_t01f_scrub: verify.sh: the tag checker-v8 is not in this clone
+   16  test_t04e_verify_reports: verify.sh: the tag checker-v8 is not in this clone
+   12  test_t04g_verify: verify.sh: the tag checker-v8 is not in this clone
+    9  test_verify_sh: verify.sh: the tag checker-v8 is not in this clone
+   failures and errors in all: 38
+the tag checker-v8 on that commit (the clone only)
+state 3b: the four modules: exit=0 only: PASS (46 tests, 0 skipped): 4 of 164 modules, NOT the full suite
+   failures and errors in all: 0
+state 3b: ./verify.sh --evidence-only in the clone:
+   exit=0; run lines ending verdicts EQUAL  replay SAME: 8
+   (the whole suite was not run in state 3: UNVERIFIED there)
+this repository's tracked status and refs before and after: same=yes; tag checker-v8 here: 0
+TAG_FACTS=DONE
+exit=0

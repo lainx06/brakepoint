@@ -1,0 +1,13 @@
+# T-12c: suite run 1 on the stop commit's staged files (suite_par.sh stop): FAIL, 1 test. The whole host record is
+# not committed (it holds this machine's paths); its failing lines, the home folder written ~:
+3667:test_listed_modules_run_one_at_a_time_after_the_others (test_s03_suite_par.SerialList.test_listed_modules_run_one_at_a_time_after_the_others) ... FAIL
+3671:FAIL: test_listed_modules_run_one_at_a_time_after_the_others (test_s03_suite_par.SerialList.test_listed_modules_run_one_at_a_time_after_the_others)
+3672-----------------------------------------------------------------------
+3673-Traceback (most recent call last):
+3674-  File "~/dev/crashlab/docs/evidence/S-03/tools/test_s03_suite_par.py", line 309, in test_listed_modules_run_one_at_a_time_after_the_others
+3675-    self.assertLessEqual(ends, min(s1[0], s2[0]), "S3-serial: a listed module began before the others ended")
+3676-AssertionError: S3-serial: a listed module began before the others ended
+3677-
+3682:host-test (docs/evidence/S-03/tools): FAIL (1 failures, 0 errors; test_s03_suite_par.py)
+3862:host-test: FAIL (1 failures, 0 errors; docs/evidence/S-03/tools: test_s03_suite_par.py)
+# the module alone, three times: only: PASS (40 tests, 0 skipped) each (tools/loop/suite-par.py --only docs/evidence/S-03/tools/test_s03_suite_par.py)

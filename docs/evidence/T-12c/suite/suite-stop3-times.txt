@@ -1,0 +1,29 @@
+host_start=2026-12-13T17:26:21Z host_end=2026-12-13T17:29:28Z hero_end=2026-12-13T17:29:36Z
+host suite: tools/loop/suite-par.py (parallel); host_seconds=187
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+docs/evidence/T-12c/build-t12c-f.sh: OK
+docs/evidence/T-12c/clock_check.py: OK
+docs/evidence/T-12c/clock_rtc.py: OK
+docs/evidence/T-12c/step1/clock.md: OK
+docs/evidence/T-12c/step1/clock.txt: OK
+docs/evidence/T-12c/step1/suite-swap-facts.txt: OK
+docs/evidence/T-12c/step1/suite-swap-failures.txt: OK
+docs/evidence/T-12c/step1/swap-apply-2.txt: OK
+docs/evidence/T-12c/step1/swap-check-3.txt: OK
+docs/evidence/T-12c/step1/swap-identity-staged.txt: OK
+docs/evidence/T-12c/step1/swap-name-status.txt: OK
+docs/evidence/T-12c/step1/tag-facts.txt: OK
+docs/evidence/T-12c/step2/try-build-t12c-f1.txt: OK
+docs/evidence/T-12c/step2/try-build-t12c-f2.txt: OK
+docs/evidence/T-12c/step2/try-run-f1.txt: OK
+docs/evidence/T-12c/step2/try-run-f2.txt: OK
+docs/evidence/T-12c/step2/try-t12c-f.txt: OK
+docs/evidence/T-12c/stop-swap.md: OK
+docs/evidence/T-12c/t12c-f-decode.sh: OK
+docs/evidence/T-12c/t12c-f-run.sh: OK
+docs/evidence/T-12c/t12c-f.sh: OK
+docs/evidence/T-12c/tag_facts.sh: OK
+docs/evidence/T-12c/try-t12c-f.sh: OK
+check rc=0
+r305: kernel log lines 469, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0

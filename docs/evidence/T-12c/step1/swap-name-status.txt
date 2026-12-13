@@ -1,0 +1,76 @@
+M	README.md
+M	checker/check.py
+R097	checker8/compliance.py	checker/compliance.py
+R096	checker8/controllers.json	checker/controllers.json
+R097	checker8/doubts.py	checker/doubts.py
+M	checker/evidence_in.py
+R095	checker8/gates.py	checker/gates.py
+R097	checker8/geometry.py	checker/geometry.py
+R099	checker8/plant.py	checker/plant.py
+R097	checker8/policies.json	checker/policies.json
+M	checker/report.py
+M	checker/rules.py
+M	checker/thresholds.json
+R098	checker8/witness.py	checker/witness.py
+D	checker8/check.py
+D	checker8/evidence_in.py
+D	checker8/report.py
+D	checker8/rules.py
+D	checker8/thresholds.json
+D	docs/checker-rules-v8.md
+M	docs/checker-rules.md
+M	docs/controller-guide.md
+M	docs/evidence/T-04d/tools/test_plant_identity.py
+M	docs/evidence/T-12b/step8_plant.py
+A	docs/verify-planted.txt
+M	host/a6_check.py
+D	host/a6_forms8.py
+M	host/baseline_gate.py
+M	host/evidence.py
+D	host/evidence8.py
+M	host/verify_compare.py
+A	host/verify_planted.py
+M	host/verify_report.py
+M	target/include/lab_judge.h
+M	tests/host/test_a6_matrix.py
+M	tests/host/test_a6_sim.py
+M	tests/host/test_checker_baseline_gate.py
+M	tests/host/test_checker_gates.py
+M	tests/host/test_checker_independence.py
+M	tests/host/test_checker_recorded_run.py
+M	tests/host/test_checker_recorded_t03b.py
+M	tests/host/test_checker_report.py
+M	tests/host/test_checker_rules.py
+M	tests/host/test_checker_thresholds.py
+M	tests/host/test_lab_judge.py
+M	tests/host/test_lab_ktrace.py
+M	tests/host/test_matrix_compare.py
+M	tests/host/test_t03c_docs.py
+M	tests/host/test_t04b_matrix_source.py
+M	tests/host/test_t04b_r134.py
+M	tests/host/test_t04e_verify_reports.py
+M	tests/host/test_t04g_verify.py
+M	tests/host/test_t12_aisle.py
+M	tests/host/test_t12_cross.py
+M	tests/host/test_t12_geometry.py
+M	tests/host/test_t12_independence.py
+M	tests/host/test_t12_readers.py
+M	tests/host/test_t12_rule9.py
+M	tests/host/test_t12_rules.py
+M	tests/host/test_t12_rules_doc.py
+M	tests/host/test_t12_thresholds.py
+M	tests/host/test_t12b_claim.py
+M	tests/host/test_t12b_doubts.py
+M	tests/host/test_t12b_inputs.py
+M	tests/host/test_t12b_k5.py
+M	tests/host/test_t12b_k6.py
+M	tests/host/test_t12b_k8.py
+M	tests/host/test_t12b_pipeline.py
+M	tests/host/test_t12b_rules_doc.py
+M	tests/host/test_t12b_summary.py
+M	tests/host/test_t12b_tie.py
+M	tests/host/test_t12b_timing.py
+M	tests/host/test_t12b_witness.py
+M	tests/host/test_verify_sh.py
+A	tests/host/v7_side.py
+M	verify.sh
