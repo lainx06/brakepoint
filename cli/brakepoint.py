@@ -319,8 +319,8 @@ def summary(run_name, table, titles, code, sentence, res, note, rows):
 
 
 def default_out(run_name):
-    safe = re.sub(r"[^A-Za-z0-9._-]", "_", run_name) or "run"
-    return os.path.join(REPO, "build", "brakepoint", "grade-%s-%s" % (safe, time.strftime("%Y%m%dT%H%M%SZ",
+    part = re.sub(r"[^A-Za-z0-9._-]", "_", run_name) or "run"
+    return os.path.join(REPO, "build", "brakepoint", "grade-%s-%s" % (part, time.strftime("%Y%m%dT%H%M%SZ",
                                                                                          time.gmtime())))
 
 
