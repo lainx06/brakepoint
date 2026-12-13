@@ -1,0 +1,132 @@
+# baseline_rehearsal.sh sha256 ebc3adbd4f877937fa677ea207d2dc6f6bc861f30ea885481fed43ddffab44d3
+# this repository: HEAD fdc3dda5cf9eddc751bb8089d6fb6e3f1864b007; the index's tree d54aec4ede067fa510a7673a20fe6b15d8895486 (HEAD's: dc242573b49b4efef170407c0a9ab7a09874761e)
+# the clone holds one commit of the index's tree on top of HEAD (5 staged paths)
+# step3.md block owner-1: 7 lines, sha256 e7af0b0e1d25080cc44314a2213b48a52a8f7d62dc79b32d3ba84195c83d9567
+# step3.md block owner-2: 5 lines, sha256 3653d9748cd356e147a1c9e98b87dabf41ad4d4239fa00ca2f279fcf1e4e2fe0
+# step3.md block owner-3: 6 lines, sha256 b97433980075b7097b0e16f61f2288885fb5b60ae93bffd8a014754a4d6292fb
+# step3.md block owner-4: 5 lines, sha256 5d20b7c44142f2a58b013564d16dee57f390787fcf77436c79711dde868d06bf
+# step3.md block owner-5: 4 lines, sha256 ed7ae6f40af9ede0cd90dd3a70a49abd4f3d8a893df2915c99d0729744d2e923
+== owner-1: exit 0
+   | SAME
+   | baseline docs/evidence/T-12c/proposed-baseline-v8.json: sha256 c009083bbad4ef71b7750776bb561db0ca9c1c517b83b99c54204f2be1ac877c bytes 28789
+   | card=T-12c format=1 run=docs/evidence/T-12c/runs/lab-20261213T210439Z (13 run files)
+   | rows_judged=11 (C1,C2,C3,C4,C5,C6,C7,C8,C9,I1,I2) cells=88: FAIL=6 PASS=36 does_not_apply=46
+   | guarded=28 files: checker/ 13, fixtures 6, others 9 (docs/checker-rules.md host/a6_check.py host/baseline_gate.py host/evidence.py host/freeze_check.py host/src_stamp.py target/include/lab_judge.h tests/host/sim_replay.c tests/host/sim_replay2d.c)
+   | C1 K1=- K2=- K3=- K4=PASS K5=- K6=PASS K7=- K8=-
+   | C2 K1=PASS K2=PASS K3=- K4=PASS K5=- K6=PASS K7=- K8=-
+   | C3 K1=FAIL K2=FAIL K3=- K4=PASS K5=- K6=PASS K7=- K8=-
+   | C4 K1=PASS K2=PASS K3=PASS K4=PASS K5=- K6=PASS K7=- K8=-
+   | C5 K1=PASS K2=PASS K3=PASS K4=PASS K5=- K6=PASS K7=- K8=-
+   | C6 K1=PASS K2=PASS K3=- K4=PASS K5=- K6=PASS K7=- K8=-
+   | C7 K1=FAIL K2=FAIL K3=- K4=PASS K5=- K6=PASS K7=- K8=-
+   | C8 K1=PASS K2=PASS K3=- K4=PASS K5=- K6=PASS K7=- K8=-
+   | C9 K1=- K2=- K3=- K4=PASS K5=PASS K6=PASS K7=- K8=-
+   | I1 K1=- K2=- K3=- K4=FAIL K5=- K6=PASS K7=- K8=-
+   | I2 K1=PASS K2=PASS K3=PASS K4=FAIL K5=- K6=PASS K7=- K8=-
+   WANT owner-1 SAME: /^SAME$/: yes
+   WANT owner-1 the summary's cells: /^rows_judged=11 \(C1,C2,C3,C4,C5,C6,C7,C8,C9,I1,I2\) cells=88: FAIL=6 PASS=36 does_not_apply=46$/: yes
+   WANT owner-1 the summary's file: /^baseline docs/evidence/T-12c/proposed-baseline-v8.json: sha256 c009083bbad4ef71b7750776bb561db0ca9c1c517b83b99c54204f2be1ac877c bytes [0-9]+$/: yes
+== owner-2: exit 0
+   | 6c03ef6b483e5ac9426c797fa3d8e2fe8a85b007
+   WANT owner-2 the commit is the clone's HEAD, on the start: /^b1d057d5218ab75bc9fd05d88e91e174b6f9ff0f$/: yes
+   WANT owner-2 the commit printed: /^6c03ef6b483e5ac9426c797fa3d8e2fe8a85b007$/: yes
+   WANT owner-2 the commit changes one path: /^tests/baseline/verdicts.json$/: yes
+   WANT owner-2 the committed file is the proposal: /^same$/: yes
+   WANT owner-2 the clone is clean: /^0$/: yes
+== owner-3: exit 0
+   | baseline gate: the baseline of commit 6c03ef6b483e5ac9426c797fa3d8e2fe8a85b007
+   | baseline gate: HEAD 6c03ef6b483e5ac9426c797fa3d8e2fe8a85b007, run in a snapshot
+   | baseline gate: PASS (every row equal, every guarded file unchanged before and after the checker ran)
+   | exit=0
+   | baseline gate: the baseline of commit 6c03ef6b483e5ac9426c797fa3d8e2fe8a85b007
+   | baseline gate: HEAD 6c03ef6b483e5ac9426c797fa3d8e2fe8a85b007, run in a snapshot
+   | baseline gate: previous fbc7860:tests/baseline/verdicts.json: 30 of 55 cells equal
+   | baseline gate: previous fbc7860:tests/baseline/verdicts.json: rule K6 is new (11 cells, not compared)
+   | baseline gate: previous fbc7860:tests/baseline/verdicts.json: rule K7 is new (11 cells, not compared)
+   | baseline gate: previous fbc7860:tests/baseline/verdicts.json: rule K8 is new (11 cells, not compared)
+   | baseline gate: previous fbc7860:tests/baseline/verdicts.json: guarded file checker/check.py changed since that record (250ceb199556, now f03502a41586)
+   | baseline gate: previous fbc7860:tests/baseline/verdicts.json: guarded file checker/evidence_in.py changed since that record (ca244893da8a, now 226ed385517e)
+   | baseline gate: previous fbc7860:tests/baseline/verdicts.json: guarded file checker/report.py changed since that record (f53bbfd57241, now c038a947e7e5)
+   | baseline gate: previous fbc7860:tests/baseline/verdicts.json: guarded file checker/rules.py changed since that record (dbdc4784b161, now 89891d4431e0)
+   | baseline gate: previous fbc7860:tests/baseline/verdicts.json: guarded file checker/thresholds.json changed since that record (d677b9dda39a, now dd6f8505bc12)
+   | baseline gate: previous fbc7860:tests/baseline/verdicts.json: guarded file docs/checker-rules.md changed since that record (9aa6c675f083, now 2a702bd88bdc)
+   | baseline gate: previous fbc7860:tests/baseline/verdicts.json: guarded file host/a6_check.py changed since that record (1c73646fe518, now 79603f13f0ad)
+   | baseline gate: previous fbc7860:tests/baseline/verdicts.json: guarded file host/baseline_gate.py changed since that record (a165110aafe3, now c60e24d7efa2)
+   | baseline gate: previous fbc7860:tests/baseline/verdicts.json: guarded file host/evidence.py changed since that record (b0575398bb62, now e286ca27c0b7)
+   | baseline gate: previous fbc7860:tests/baseline/verdicts.json: guarded file target/include/lab_judge.h changed since that record (bb484b299583, now 19b45deae255)
+   | GATE DIFF: previous fbc7860:tests/baseline/verdicts.json: row C1 reference x f0.scn (none) K4: PASS -> INCONCLUSIVE (away from PASS)
+   | GATE DIFF: previous fbc7860:tests/baseline/verdicts.json: row C2 reference x f1.scn (none) K1: PASS -> INCONCLUSIVE (away from PASS)
+   | GATE DIFF: previous fbc7860:tests/baseline/verdicts.json: row C2 reference x f1.scn (none) K2: PASS -> INCONCLUSIVE (away from PASS)
+   | GATE DIFF: previous fbc7860:tests/baseline/verdicts.json: row C2 reference x f1.scn (none) K4: PASS -> INCONCLUSIVE (away from PASS)
+   | GATE DIFF: previous fbc7860:tests/baseline/verdicts.json: row C3 buggy-fast x f1.scn (none) K4: PASS -> INCONCLUSIVE (away from PASS)
+   | GATE DIFF: previous fbc7860:tests/baseline/verdicts.json: row C4 reference x f2.scn (F2@250) K1: PASS -> INCONCLUSIVE (away from PASS)
+   | GATE DIFF: previous fbc7860:tests/baseline/verdicts.json: row C4 reference x f2.scn (F2@250) K2: PASS -> INCONCLUSIVE (away from PASS)
+   | GATE DIFF: previous fbc7860:tests/baseline/verdicts.json: row C4 reference x f2.scn (F2@250) K3: PASS -> INCONCLUSIVE (away from PASS)
+   | GATE DIFF: previous fbc7860:tests/baseline/verdicts.json: row C4 reference x f2.scn (F2@250) K4: PASS -> INCONCLUSIVE (away from PASS)
+   | GATE DIFF: previous fbc7860:tests/baseline/verdicts.json: row C5 reference x f3.scn (F3@250) K1: PASS -> INCONCLUSIVE (away from PASS)
+   | GATE DIFF: previous fbc7860:tests/baseline/verdicts.json: row C5 reference x f3.scn (F3@250) K2: PASS -> INCONCLUSIVE (away from PASS)
+   | GATE DIFF: previous fbc7860:tests/baseline/verdicts.json: row C5 reference x f3.scn (F3@250) K3: PASS -> INCONCLUSIVE (away from PASS)
+   | GATE DIFF: previous fbc7860:tests/baseline/verdicts.json: row C5 reference x f3.scn (F3@250) K4: PASS -> INCONCLUSIVE (away from PASS)
+   | GATE DIFF: previous fbc7860:tests/baseline/verdicts.json: row C6 logblock x f1.scn (none) K1: PASS -> INCONCLUSIVE (away from PASS)
+   | GATE DIFF: previous fbc7860:tests/baseline/verdicts.json: row C6 logblock x f1.scn (none) K2: PASS -> INCONCLUSIVE (away from PASS)
+   | GATE DIFF: previous fbc7860:tests/baseline/verdicts.json: row C6 logblock x f1.scn (none) K4: PASS -> INCONCLUSIVE (away from PASS)
+   | GATE DIFF: previous fbc7860:tests/baseline/verdicts.json: row C7 logblock x f5.scn (none) K4: PASS -> INCONCLUSIVE (away from PASS)
+   | GATE DIFF: previous fbc7860:tests/baseline/verdicts.json: row C8 reference x f5.scn (none) K1: PASS -> INCONCLUSIVE (away from PASS)
+   | GATE DIFF: previous fbc7860:tests/baseline/verdicts.json: row C8 reference x f5.scn (none) K2: PASS -> INCONCLUSIVE (away from PASS)
+   | GATE DIFF: previous fbc7860:tests/baseline/verdicts.json: row C8 reference x f5.scn (none) K4: PASS -> INCONCLUSIVE (away from PASS)
+   | GATE DIFF: previous fbc7860:tests/baseline/verdicts.json: row C9 reference x f4.scn (F4@40) K4: PASS -> INCONCLUSIVE (away from PASS)
+   | GATE DIFF: previous fbc7860:tests/baseline/verdicts.json: row C9 reference x f4.scn (F4@40) K5: PASS -> INCONCLUSIVE (away from PASS)
+   | GATE DIFF: previous fbc7860:tests/baseline/verdicts.json: row I2 forking_controller x f2.scn (F2@250) K1: PASS -> INCONCLUSIVE (away from PASS)
+   | GATE DIFF: previous fbc7860:tests/baseline/verdicts.json: row I2 forking_controller x f2.scn (F2@250) K2: PASS -> INCONCLUSIVE (away from PASS)
+   | GATE DIFF: previous fbc7860:tests/baseline/verdicts.json: row I2 forking_controller x f2.scn (F2@250) K3: PASS -> INCONCLUSIVE (away from PASS)
+   | baseline gate: DIFFERS (25 difference(s), none toward PASS)
+   | exit=3
+   WANT owner-3 the gate alone: /^exit=0$/: yes
+   WANT owner-3 the gate alone, its line: /^baseline gate: PASS \(/: yes
+   WANT owner-3 the gate with --previous fbc7860: /^exit=3$/: yes
+   WANT owner-3 the gate with --previous, its line: /^baseline gate: DIFFERS \([0-9]+ difference\(s\), none toward PASS\)$/: yes
+== owner-4: exit 0
+   | fsck exit=0
+   | checker-v8 tag 013d2b5ac24f06fd2b87d14c13d227d9190701ea
+   | (130 lines of git fsck: dangling blob <id>; not printed)
+   | (444 lines of git fsck: dangling commit <id>; not printed)
+   | (13 lines of git fsck: dangling tree <id>; not printed)
+   WANT owner-3 with --previous: the differences, each PASS -> INCONCLUSIVE (away from PASS): /^25 25$/: yes
+   WANT owner-3 with --previous: the rules listed as new: /^K6 K7 K8$/: yes
+   WANT owner-4 fsck: /^fsck exit=0$/: yes
+   WANT owner-4 the tag: annotated, on the last commit that changes checker/: /^checker-v8 tag 013d2b5ac24f06fd2b87d14c13d227d9190701ea$/: yes
+   WANT owner-4 that commit: /^013d2b5ac24f06fd2b87d14c13d227d9190701ea$/: yes
+   WANT owner-4 the tag's message names the baseline commit: /baseline 6c03ef6b483e5ac9426c797fa3d8e2fe8a85b007$/: yes
+== the clone after owner-4: 9 commits after the tag's commit; HEAD 6c03ef6b483e5ac9426c797fa3d8e2fe8a85b007 (the stand-in baseline commit)
+   WANT f2's guard command on the clone (build-t12c-f.sh's list), exit: /^0$/: yes
+   WANT host/freeze_check.py at the clone's HEAD, exit: /^0$/: yes
+   | lab_freeze=none
+   | lab_freeze_changed_files=none
+   | checker_v8=013d2b5ac24f06fd2b87d14c13d227d9190701ea
+   | checker_v8_changed_files=0
+== the suite in the clone: tools/loop/suite-par.py: exit=0; seconds=228
+   | host-test (tests/host): PASS (2225 tests, 0 skipped)
+   | host-test (docs/evidence/P-01/tools): PASS (74 tests, 0 skipped)
+   | host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+   | host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+   | host-test (docs/evidence/S-02/tools): PASS (39 tests, 0 skipped)
+   | host-test (docs/evidence/S-03/tools): PASS (40 tests, 0 skipped)
+   | host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+   | host-test (docs/evidence/T-01f/tools): PASS (3 tests, 0 skipped)
+   | host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+   | host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+   | host-test (docs/evidence/T-04f/tools): PASS (4 tests, 0 skipped)
+   | host-test (docs/evidence/T-12b/tools): PASS (4 tests, 0 skipped)
+   | host-test: PASS (2566 tests, 0 skipped)
+   WANT the suite's exit: /^0$/: yes
+   WANT result lines ending FAIL or ERROR: /^0$/: yes
+   WANT the suite's last PASS line: /^host-test: PASS \([0-9]+ tests, 0 skipped\)$/: yes
+   WANT make hero-test, exit: /^0$/: yes
+   WANT make hero-test, its line: /^hero-test: PASS \(56 tests, 0 skipped\)$/: yes
+   WANT ./verify.sh --evidence-only, exit: /^0$/: yes
+   WANT its run lines ending verdicts EQUAL  replay SAME: /^8$/: yes
+   | matrix-reference-20261117T223046Z (a copy, "planted edit: byte 1283 changed from 32 to 30")  planted edit EXPECTED  a6 FAIL  checker exit 3  INCONCLUSIVE 40 of 
+   | matrix-reference-20261117T223046Z (a copy, "planted cut: 352 lines removed from simd.M3 (its TRACE line 350 through its SUMMARY line)")  planted cut EXPECTED  a
+   | reports from: checker-v6 (dac28f42c4ca66beab24bb98112224a8344bcd0a); planted list docs/verify-planted.txt (sha256 cb894ad7eb9817dc7f5d616ef11341cca633ae3886f5b55e9588fd965e84b88b)
+   WANT this repository's tracked status, tags, plant-2d and master before and after: /^same$/: yes
+REHEARSAL=PASS
