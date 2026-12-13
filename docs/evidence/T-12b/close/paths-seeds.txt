@@ -1,0 +1,38 @@
+# T-12b close (step 17): env -i PATH=/usr/bin:/bin HOME=<home> TMPDIR=<tmp> python3 -I -B docs/evidence/T-12b/paths_check.py --seeds
+SEED M tests/baseline/verdicts.json: refused for its rule YES; with the rule taken out not refused for it: AS WANTED
+SEED A docs/evidence/T-04d/tools/new.py: refused for its rule YES; with the rule taken out not refused for it: AS WANTED
+SEED M docs/CONTEXT.md: refused for its rule YES; with the rule taken out not refused for it: AS WANTED
+SEED M docs/WORKFLOW.md: refused for its rule YES; with the rule taken out not refused for it: AS WANTED
+SEED M CLAUDE.md: refused for its rule YES; with the rule taken out not refused for it: AS WANTED
+SEED A .claude/x.json: refused for its rule YES; with the rule taken out not refused for it: AS WANTED
+SEED M docs/spec-v1.md: refused for its rule YES; with the rule taken out not refused for it: AS WANTED
+SEED M target/tests/fixtures/f0.scn: refused for its rule YES; with the rule taken out not refused for it: AS WANTED
+SEED D tests/host/fixtures-t12/x.scn: refused for its rule YES; with the rule taken out not refused for it: AS WANTED
+SEED M tests/host/fixtures-t12/EXPECTED.txt: refused for its rule YES; with the rule taken out not refused for it: AS WANTED
+SEED M docs/evidence/T-12b/runs/r/serial.log: refused for its rule YES; with the rule taken out not refused for it: AS WANTED
+SEED M checker/check.py: refused for its rule YES; with the rule taken out not refused for it: AS WANTED
+SEED M checker/evidence_in.py: refused for its rule YES; with the rule taken out not refused for it: AS WANTED
+SEED M checker/report.py: refused for its rule YES; with the rule taken out not refused for it: AS WANTED
+SEED M checker/rules.py: refused for its rule YES; with the rule taken out not refused for it: AS WANTED
+SEED M checker/thresholds.json: refused for its rule YES; with the rule taken out not refused for it: AS WANTED
+SEED M docs/checker-rules.md: refused for its rule YES; with the rule taken out not refused for it: AS WANTED
+SEED M host/a6_check.py: refused for its rule YES; with the rule taken out not refused for it: AS WANTED
+SEED M host/baseline_gate.py: refused for its rule YES; with the rule taken out not refused for it: AS WANTED
+SEED M host/evidence.py: refused for its rule YES; with the rule taken out not refused for it: AS WANTED
+SEED M host/freeze_check.py: refused for its rule YES; with the rule taken out not refused for it: AS WANTED
+SEED M host/src_stamp.py: refused for its rule YES; with the rule taken out not refused for it: AS WANTED
+SEED M target/include/lab_judge.h: refused for its rule YES; with the rule taken out not refused for it: AS WANTED
+SEED M target/tests/fixtures/f0.scn: refused for its rule YES; with the rule taken out not refused for it: AS WANTED
+SEED M target/tests/fixtures/f1.scn: refused for its rule YES; with the rule taken out not refused for it: AS WANTED
+SEED M target/tests/fixtures/f2.scn: refused for its rule YES; with the rule taken out not refused for it: AS WANTED
+SEED M target/tests/fixtures/f3.scn: refused for its rule YES; with the rule taken out not refused for it: AS WANTED
+SEED M target/tests/fixtures/f4.scn: refused for its rule YES; with the rule taken out not refused for it: AS WANTED
+SEED M target/tests/fixtures/f5.scn: refused for its rule YES; with the rule taken out not refused for it: AS WANTED
+SEED M tests/host/sim_replay.c: refused for its rule YES; with the rule taken out not refused for it: AS WANTED
+SEED M checker/x.py: refused for its rule YES; with the rule taken out not refused for it: AS WANTED
+SEED M docs/checker-rules.md: refused for its rule YES; with the rule taken out not refused for it: AS WANTED
+SEED M host/evidence.py: refused for its rule YES; with the rule taken out not refused for it: AS WANTED
+SEED M host/a6_check.py: refused for its rule YES; with the rule taken out not refused for it: AS WANTED
+SEED A target/tests/fixtures-new/x.scn (a new fixture FROM does not have): not refused: AS WANTED
+seeds=PASS (35 seeds, 0 not as wanted)
+exit=0

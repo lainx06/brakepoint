@@ -1,0 +1,7 @@
+# T-12b close, the fast set before the suite (R405 item 4), files staged; command (repository root):
+#   python3 -I tools/loop/suite-par.py --failfast --only docs/evidence/P-01b/tools/test_p01b_forms.py
+#     tests/host/test_a5_check.py tests/host/test_t04d_r165.py tests/host/test_t04b_r141.py
+only (tests/host): PASS (40 tests, 0 skipped)
+only (docs/evidence/P-01b/tools): PASS (19 tests, 0 skipped)
+suite-par: wall_seconds=8.21 jobs=8 modules=4 parallel=4 serial=0 sum_module_seconds=20.90
+only: PASS (59 tests, 0 skipped): 4 of 164 modules, NOT the full suite

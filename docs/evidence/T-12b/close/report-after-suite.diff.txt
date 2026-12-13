@@ -1,0 +1,17 @@
+# T-12b close: report.md after the serial close suite (suite-close1), against the file that suite ran beside
+# (sha256 c0b54faf74449924965c3b1697333c30ed56094bb2f7e394b6141ddc91cfe55f in close1-files.sha256); command: diff -U0 <that file> docs/evidence/T-12b/report.md
+--- a/report.md
++++ b/report.md
+@@ -22 +22 @@
+-| 17 (this close) | 0 | the records in `close/`; suite `make host-test` (result line written here after the run) |
++| 17 (this close) | 0 | the records in `close/`; suite `make host-test` PASS (`suite-close1.txt`) |
+@@ -79,2 +79,6 @@
+-Tests: `make host-test` (serial, the close's mode, R413 item 2) (result line written here after the run). Per-commit suites from NEXT 134
+-on are `tools/loop/suite-par.py` through `docs/evidence/T-12b/suite_par.sh` (`suite-step15.txt`: `host-test: PASS
++Tests: `make host-test` (serial, the close's mode, R413 item 2) on the staged close files
++(`suite-close1.txt`): `host-test: PASS (2198 tests, 0 skipped)` for `tests/host` and PASS for each of the 11 tools
++folders, 2539 tests in the 12 folders, 0 skipped; `hero-test: PASS (56 tests, 0 skipped)`; kernel log 0 fault lines
++(R305); the hash list checked after the run. This paragraph and the table's last row were written after that run;
++the suite on the finished index is `suite-close2.txt` (`suite-par.py`), its result line in the commit message.
++Per-commit suites from NEXT 134 on are `tools/loop/suite-par.py` through `docs/evidence/T-12b/suite_par.sh` (`suite-step15.txt`: `host-test: PASS
+diff exit=1

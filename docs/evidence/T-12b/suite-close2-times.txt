@@ -1,0 +1,29 @@
+host_start=2026-12-13T03:15:44Z host_end=2026-12-13T03:18:53Z hero_end=2026-12-13T03:19:02Z
+host suite: tools/loop/suite-par.py (parallel); host_seconds=189
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+docs/evidence/T-12b/close/a2-rules-t12.txt: OK
+docs/evidence/T-12b/close/a2-rules.txt: OK
+docs/evidence/T-12b/close/a7-scenario.txt: OK
+docs/evidence/T-12b/close/baseline-gate.txt: OK
+docs/evidence/T-12b/close/compactions.txt: OK
+docs/evidence/T-12b/close/fast-set.txt: OK
+docs/evidence/T-12b/close/identity-t15.txt: OK
+docs/evidence/T-12b/close/identity-t16.txt: OK
+docs/evidence/T-12b/close/lists.txt: OK
+docs/evidence/T-12b/close/paths-check.txt: OK
+docs/evidence/T-12b/close/paths-seeds.txt: OK
+docs/evidence/T-12b/close/report-after-suite.diff.txt: OK
+docs/evidence/T-12b/close/swap-identity.txt: OK
+docs/evidence/T-12b/close/words.txt: OK
+docs/evidence/T-12b/close1-files.sha256: OK
+docs/evidence/T-12b/close_record.sh: OK
+docs/evidence/T-12b/index-close1.txt: OK
+docs/evidence/T-12b/paths_check.py: OK
+docs/evidence/T-12b/report.md: OK
+docs/evidence/T-12b/suite-close1-hero.txt: OK
+docs/evidence/T-12b/suite-close1-host.txt: OK
+docs/evidence/T-12b/suite-close1-times.txt: OK
+docs/evidence/T-12b/suite-close1.txt: OK
+check rc=0
+r305: kernel log lines 506, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0

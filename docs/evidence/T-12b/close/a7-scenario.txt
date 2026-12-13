@@ -1,0 +1,38 @@
+# T-12b close (step 17): env -i PATH=/usr/bin:/bin HOME=<home> TMPDIR=<tmp> python3 -I -B docs/evidence/T-12/a7_scenario_check.py
+# T-12 A7 (R384 item 7): uses of the host model's scenario check by name, ast walk; checker-v8-pre (working name; not a tag, not frozen)
+# script sha256 b5890e57006acb1388934307ef040fcd44e90bb74b77f64db74b3831a74c88c0
+# root: this repository; scope: checker8/*.py host/evidence8.py host/a6_forms8.py docs/evidence/T-12/*.py
+FILE checker8/check.py sha256 f1d16c734d10efa1390ccff6c534ffb8d8e8c6a803d43b0002cb730bf687654c uses=0
+FILE checker8/compliance.py sha256 ea51729f877c5b84f4524ce660370c48de84e381a3856942b7b82e1604aaa9bc uses=0
+FILE checker8/doubts.py sha256 40998a82cf9a9c5986a0fa329452e1c4b524167be19d3328e66fff0e7ff35458 uses=0
+FILE checker8/evidence_in.py sha256 470274cf054824a25f20699562f7182bd007554187f9fbd0bf43e1571262ec17 uses=0
+FILE checker8/gates.py sha256 4da62e7860c51cc98de5dd860e654f3f75e00ad404ce71b050dcd4582d30763e uses=0
+FILE checker8/geometry.py sha256 7ea2fb67ac52f07fd00aebacac6e3e5b53b71d63e388bfb071f1f1bb59ae3229 uses=0
+FILE checker8/plant.py sha256 97b93047e27c4f54dae5dc316811c835275a8d1513389840c95fe49d59031323 uses=0
+FILE checker8/report.py sha256 3c27ab28eba5e3f9985313b47fdbde984de26b0e6ca6c1b59e1bed8eb9da3296 uses=0
+FILE checker8/rules.py sha256 589d7d7d5822c18cff0301c747e4ca26fd20ba9a8783b4a86e9f931f285f15a7 uses=0
+FILE checker8/witness.py sha256 a7c37566c66fea9a61f52f6ed3c37baffa6729e4c96fd6618cb98e32bb97369e uses=0
+FILE docs/evidence/T-12/a2_rules.py sha256 2bacf5621bc7079f1c072238ea94c9ad53bfe437ca74581970fb6964e01e7aa8 uses=0
+FILE docs/evidence/T-12/a4_compare.py sha256 3c3c050c1831180a36112a694f416e8595e45f0e800e674cbf319ebb29159452 uses=0
+FILE docs/evidence/T-12/a7_scenario_check.py sha256 b5890e57006acb1388934307ef040fcd44e90bb74b77f64db74b3831a74c88c0 uses=0
+FILE docs/evidence/T-12/a8_engineering.py sha256 80b00d0031dda29718f928a9a18d54bf5048c1c50fb9ad5fdbfd9016fbab8c3c uses=0
+FILE docs/evidence/T-12/index_check.py sha256 d405935e238c3318d8e3810203c7227878355ef46d61cc096de05466346c2c64 uses=0
+FILE docs/evidence/T-12/lists_search.py sha256 17c68ff1f56a0811bcdfb89375ada0f4d6dc13fcc3275cd65a71bbf8ae6c0603 uses=0
+FILE docs/evidence/T-12/paths_check.py sha256 63a2e705204d33f12acc915c7d1a5509125c486753a941399eb9dc12614a50f3 uses=0
+FILE docs/evidence/T-12/q_p1_facts.py sha256 2978a6a2966cff8bd2b1be50fc6c51d1dca789f32a414740c9e0ef00c7896f57 uses=0
+FILE docs/evidence/T-12/step2_cover.py sha256 e1490cea6c2078e786065a787a49f7535f82f954f91b82366b7a3391f75edc43 uses=0
+FILE docs/evidence/T-12/step2_facts.py sha256 056fd6df12304e75ed780b9b8b6c3397a60d0b78061a354bb3fb4d10d971d16f uses=0
+FILE docs/evidence/T-12/step4_facts.py sha256 050c5adff7d9b68f8349f338db402a45bc91309625fef46be5c05f02ee6e564d uses=0
+FILE docs/evidence/T-12/step4_mutants.py sha256 5b6c97f3ab55323cd716b205293d86d956356dac06493c3562ad80d79802dc07 uses=0
+FILE docs/evidence/T-12/step5_mutants.py sha256 5921294dcaac600553de1ec2558cc007cd127a184b3615f65fe14c6825dd050f uses=0
+FILE docs/evidence/T-12/step5_replay_fact.py sha256 f967f4e69ac4fcb8e0cd2b4ee3148c686ab4b8bf6db1586afb96a921d8bba692 uses=0
+FILE docs/evidence/T-12/step6_mutants.py sha256 605b2edc4a580529694596ba7c2cf0d4e7bedfeb710fb014891b1e1addbe5354 uses=0
+FILE docs/evidence/T-12/stop5_excerpt.py sha256 8dadda2961aa45ddb8a67890e00c22502f45e0aa1b3e43f0516a6683c8e2f308 uses=0
+FILE docs/evidence/T-12/stop7_facts.py sha256 1b9d7baa2ef4f2f7de612a9ca62fd0a7569dd3c817ed2269f21dd4e1a0ef655a uses=0
+FILE docs/evidence/T-12/stop7b_a5_facts.py sha256 0a1269796e752f2f5c4fbd6d877cc4a80b1deeaf8cf1bf93190ac14fb699f775 uses=0
+FILE docs/evidence/T-12/suite_summary.py sha256 a59651b8756471b085ce5e16748af39732bea2ac735ec5e7fe26d3e1267a932a uses=0
+FILE docs/evidence/T-12/v8_list.py sha256 d9db29707d77af848f89c85ce6e9f5e472e71824c59fc6ad3a0d83f6333abfff uses=0
+FILE host/a6_forms8.py sha256 2c2cdee09322f163ee1a5a72a87d8af20d01fc2cb0fc57ba83694f0944187f1e uses=0
+FILE host/evidence8.py sha256 b715811fae3567677658f9e24443a917209613bc9f84c707ac9b97a5fc1fd754 uses=0
+R384_ITEM7 uses=0 files=32 unreadable=0
+exit=0

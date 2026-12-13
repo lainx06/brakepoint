@@ -1,0 +1,22 @@
+host_start=2026-12-13T02:55:30Z host_end=2026-12-13T03:14:39Z hero_end=2026-12-13T03:14:47Z
+host suite: make host-test (serial); host_seconds=1149
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+docs/evidence/T-12b/close/a2-rules-t12.txt: OK
+docs/evidence/T-12b/close/a2-rules.txt: OK
+docs/evidence/T-12b/close/a7-scenario.txt: OK
+docs/evidence/T-12b/close/baseline-gate.txt: OK
+docs/evidence/T-12b/close/compactions.txt: OK
+docs/evidence/T-12b/close/fast-set.txt: OK
+docs/evidence/T-12b/close/identity-t15.txt: OK
+docs/evidence/T-12b/close/identity-t16.txt: OK
+docs/evidence/T-12b/close/lists.txt: OK
+docs/evidence/T-12b/close/paths-check.txt: OK
+docs/evidence/T-12b/close/paths-seeds.txt: OK
+docs/evidence/T-12b/close/swap-identity.txt: OK
+docs/evidence/T-12b/close/words.txt: OK
+docs/evidence/T-12b/close_record.sh: OK
+docs/evidence/T-12b/paths_check.py: OK
+docs/evidence/T-12b/report.md: OK
+check rc=0
+r305: kernel log lines 505, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0

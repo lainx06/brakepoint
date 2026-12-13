@@ -1,0 +1,11 @@
+# T-12b close (step 17): env -i PATH=/usr/bin:/bin HOME=<home> TMPDIR=<tmp> python3 -I -B docs/evidence/T-12b/paths_check.py
+# guarded at fbc7860: 19 files; CHECKER_PATHS at 2ac2596: checker, docs/checker-rules.md, host/evidence.py, host/a6_check.py
+branch=plant-2d master=2ac2596
+SPEC 2e1d85e M docs/spec-v1.md: step 2, R392 item 2 (step2_amend_check.py)
+SPEC e77be9c M docs/spec-v1.md: R397 items 4-5 (r397_amend_check.py)
+RULED 00bcfe0 M tests/host/fixtures-t12/EXPECTED.txt: step 7a: k5-new's reason (step7a.md)
+SPEC d3337a3 M docs/spec-v1.md: step 7c, R398's addendum (step7c_amend_check.py)
+RULED d3337a3 M tests/host/fixtures-t12/EXPECTED.txt: step 7c: f8-after's K3 (step7c.md)
+OTHER d714b00 S-03: tools/loop/suite-par.py, the host suite's modules in p (56 paths; 0 under docs/evidence/T-12b/)
+paths_check=PASS (43 builder commits, 997 paths; 20 owner commits and 1 other commits listed apart; base 2ac2596, from 0ca7599)
+exit=0

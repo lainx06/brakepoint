@@ -1,0 +1,6 @@
+# T-12b close (step 17): env -i PATH=/usr/bin:/bin HOME=<home> TMPDIR=<tmp> python3 -I -B docs/evidence/T-16/compactions.py a230a94c-9956-4e47-817c-4a5ef2905d15
+compactions: transcript a230a94c-9956-4e47-817c-4a5ef2905d15.jsonl
+compaction 2026-12-13T00:00:35.324Z trigger=auto (transcript line 1314)
+compaction 2026-12-13T02:51:05.071Z trigger=auto (transcript line 2773)
+compactions=2 (auto 2, manual 0, other 0)
+exit=0
