@@ -1,0 +1,10 @@
+number: 138
+date: 2026-12-13
+T-12c (R414-R420). Fable 5.2 / high by the owner's decision. Continue the same session if it has room, else fresh.
+HEAD: the owner's commit of R420, after his baseline commit, the tag checker-v8 on 013d2b5 and the f2 rerun.
+Goal: T-12c's close: f2's copies and readout (A2 for f2), `host/matrix_compare.py` on f2 against the new baseline,
+`./verify.sh --evidence-only` with the real tag (A4), the whole suite green with no red test (R417 item 2), R420 item
+3's F8 line in `numbers.md`, README items 7-8 with the freeze's counts, the close report (A1-A6).
+Done when: each acceptance item holds with its command and output in the close report; `make host-test` at the close.
+Stop and hand off: as R405 item 1 says; otherwise with the close report, for the lead's close ruling and the owner's
+`make a5-check`.

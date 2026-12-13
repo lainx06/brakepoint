@@ -1,0 +1,15 @@
+t12c-f: f2: started 2026-12-13T23:08:56Z; the swap commit 013d2b5ac24f06fd2b87d14c13d227d9190701ea; script sha256 ff7a9e3d48c89c35fbc9be23899dab48f392a47608fb0adfb2fdb2972e3bb7c9
+t12c-f: f2: the clock check before the build (40 s; CLOCK=PASS is needed)
+CLOCK seconds=40 samples=1993 steps=0 biggest_step=+0.0000 monotonic_over_raw=1.0000 CLOCK=PASS
+build-t12c-f: f2: 1. clone at 013d2b5ac24f
+build-t12c-f: f2: 2. make target, make matrix-ctl CTRL=target/controllers/reference.c NAME=reference, make image PROFILE=matrix
+build-t12c-f: f2: done: record ~/t12c-scratch/run-f2/records/build-t12c-f2.txt sha256 8c24c9728214d9b61459c615a4eb4b114d7fdeb86927c5af60304bd0d9d76bf2
+t12c-f-run: f2: free disk under ~/t12c-scratch/run-f2: 631 GiB; memory available: 18 GiB
+t12c-f-run: f2: running host/qemu-run.sh --mode headless --accel tcg --runs-dir docs/evidence/T-12c/runs --suite matrix-reference --timeout 1200 in the clone (QEMU under its own timeout, 1200 s)
+t12c-f-run: f2: qemu-run.sh exit 0; run matrix-reference-20261213T230949Z; status=COMPLETE reason=end marker seen; guest shut QEMU down; all dumps match the manifest 
+t12c-f-run: f2: decode exit 0; decoded rows: M5 (lock: M5)
+t12c-f-run: f2: the run folder stays in the clone; the copies and the readout come after the run, in the builder's sandbox
+t12c-f: f2: the clock check after the run (40 s)
+CLOCK seconds=40 samples=1993 steps=0 biggest_step=+0.0000 monotonic_over_raw=1.0000 CLOCK=PASS
+t12c-f: f2: ended 2026-12-13T23:14:24Z
+t12c-f: f2 exit=0

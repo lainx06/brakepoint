@@ -1,0 +1,39 @@
+build-t12c-f: T-12c owner build, fresh run f2's image, the lab's own make, unchanged (no QEMU); started 2026-12-13T23:09:36Z
+mode=f2 profile=matrix
+commit=013d2b5ac24f06fd2b87d14c13d227d9190701ea
+head=c24befd23d3d6cb5dbbee625ecd8056dd38360a3 (the commit is the last that changes checker/; HEAD differs from it only under docs/evidence/T-12c/)
+script_sha256=a3cef6ce0c2521a82faf303cf9d1bf439ee2aeec06a80f1064f61092afe3c4a0
+host_os=Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+qnx_host=~/qnx800/host/linux/x86_64 qnx_target=~/qnx800/target/qnx
+make=~/qnx800/host/linux/x86_64/usr/bin/make sha256=d22477d66ddbf53afb69a65f1a4fb3c02b34fa8d54ab170a1a2e3453a7f7f45e version=GNU Make 4.4.1
+gcc=~/qnx800/host/linux/x86_64/usr/bin/ntox86_64-gcc version=ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0
+tool ~/qnx800/host/linux/x86_64/usr/bin/qcc sha256=97beb779f03034da4f829111569cfb5e1953942896690a5f9174798967d9fc33
+tool ~/qnx800/host/linux/x86_64/usr/bin/dumpifs sha256=990bd243bfcac4aab84ccd28d50eee9f95aa51a2e8133da298ccb6e63c8d5480
+tool ~/qnx800/host/linux/x86_64/../../common/bin/mkqnximage sha256=39089b2bb5d4c450c922699185faf6bf9632e71545def36feb44d2ee246f965a
+make_env: env -i HOME PATH QNX_HOST QNX_TARGET QNX_CONFIGURATION QNX_CONFIGURATION_EXCLUSIVE LC_ALL=C PYTHONDONTWRITEBYTECODE=1 (values not recorded but the QNX paths above)
+traced_rows_lock=M5
+cmd clone: (cd ~/dev/crashlab && [env:none] /usr/bin/git clone -q --no-hardlinks ~/dev/crashlab ~/t12c-scratch/run-f2/clone)
+rc clone=0
+cmd checkout: (cd ~/t12c-scratch/run-f2/clone && [env:none] /usr/bin/git checkout -q --detach 013d2b5ac24f06fd2b87d14c13d227d9190701ea)
+rc checkout=0
+clone_head=013d2b5ac24f06fd2b87d14c13d227d9190701ea clone_clean=yes
+cmd make-target: (cd ~/t12c-scratch/run-f2/clone && [env:sdp] ~/qnx800/host/linux/x86_64/usr/bin/make target)
+rc make-target=0
+cmd make-matrix-ctl: (cd ~/t12c-scratch/run-f2/clone && [env:sdp] ~/qnx800/host/linux/x86_64/usr/bin/make matrix-ctl CTRL=target/controllers/reference.c NAME=reference)
+rc make-matrix-ctl=0
+cmd make-image: (cd ~/t12c-scratch/run-f2/clone && [env:sdp] ~/qnx800/host/linux/x86_64/usr/bin/make image PROFILE=matrix)
+rc make-image=0
+file clone_manifest clone/build/deploy-manifest.txt sha256=fc445002a1c2fdffb95fb539e6afe5e190ba89ba89e506a8c9a01c2395fe17d8 bytes=23086
+file clone_stamp clone/build/target/build-stamp.txt sha256=7314878a7a84900ba53bb88adbe2e4f557bbd6a18b68547778086d566b177db7 bytes=13280
+clone_stamp_lines=git_commit=013d2b5ac24f06fd2b87d14c13d227d9190701ea mutant=none git_modified_tracked_files=0 git_untracked_target_files=0 src_blob_mismatches=0
+file clone_ifs.bin clone/build/image/output/ifs.bin sha256=8d2f1e1fd34862ce297c6777d30c6897c8e299e3e5fd7bb8b7bd6dce52785892 bytes=11004772
+file clone_disk-qemu.vmdk clone/build/image/output/disk-qemu.vmdk sha256=26507b562268b20e2d130044fd80736a360876abb09bfc6347b53f0644fd675f bytes=169
+file clone_disk-qemu clone/build/image/output/disk-qemu sha256=1c6c9afacd5ab073ca4f278f8f65485bd346be12fa4aa47ab94cf385f82acf03 bytes=155402752
+clone_vmdk_extents=output/disk-qemu
+manifest_profile=matrix manifest_ktrace_rows=M5
+mkqnximage_args=--noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=secure --policy=stage/policy.txt --users=ctl_user
+manifest_matrix_ctl_name=reference
+manifest_matrix_ctl_src=target/controllers/reference.c
+manifest_matrix_ctl_src_blob=5c510674e7bd1848a3c6fe53fa74ddca8f5a87ce
+finished 2026-12-13T23:09:49Z
+build_t12c_f2=OK

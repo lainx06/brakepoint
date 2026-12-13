@@ -1,0 +1,34 @@
+host_start=2026-12-13T23:28:45Z host_end=2026-12-13T23:32:51Z hero_end=2026-12-13T23:32:59Z
+host suite: tools/loop/suite-par.py (parallel); host_seconds=246
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+docs/evidence/T-12c/copy_f2.py: OK
+docs/evidence/T-12c/f2/console/f2-console.txt: OK
+docs/evidence/T-12c/f2/records/build-t12c-f2-logs/checkout.txt: OK
+docs/evidence/T-12c/f2/records/build-t12c-f2-logs/clone.txt: OK
+docs/evidence/T-12c/f2/records/build-t12c-f2-logs/make-matrix-ctl.txt: OK
+docs/evidence/T-12c/f2/records/build-t12c-f2-logs/make-target.txt: OK
+docs/evidence/T-12c/f2/records/build-t12c-f2.txt: OK
+docs/evidence/T-12c/f2/records/clone-deploy-manifest.txt: OK
+docs/evidence/T-12c/f2/records/decode-f2.txt: OK
+docs/evidence/T-12c/f2/records/ktrace-decode.txt: OK
+docs/evidence/T-12c/f2/records/qemu-run-f2.txt: OK
+docs/evidence/T-12c/f2/records/run-f2.txt: OK
+docs/evidence/T-12c/next-138.txt: OK
+docs/evidence/T-12c/plan-138.md: OK
+docs/evidence/T-12c/runs/matrix-reference-20261213T230949Z/commands.txt: OK
+docs/evidence/T-12c/runs/matrix-reference-20261213T230949Z/deploy-manifest.sha256: OK
+docs/evidence/T-12c/runs/matrix-reference-20261213T230949Z/deploy-manifest.txt: OK
+docs/evidence/T-12c/runs/matrix-reference-20261213T230949Z/dumps.txt: OK
+docs/evidence/T-12c/runs/matrix-reference-20261213T230949Z/env.txt: OK
+docs/evidence/T-12c/runs/matrix-reference-20261213T230949Z/image-check.txt: OK
+docs/evidence/T-12c/runs/matrix-reference-20261213T230949Z/ktrace.txt: OK
+docs/evidence/T-12c/runs/matrix-reference-20261213T230949Z/ktrace/M5.kev: OK
+docs/evidence/T-12c/runs/matrix-reference-20261213T230949Z/qemu.stdout: OK
+docs/evidence/T-12c/runs/matrix-reference-20261213T230949Z/result.txt: OK
+docs/evidence/T-12c/runs/matrix-reference-20261213T230949Z/serial-raw.sha256: OK
+docs/evidence/T-12c/runs/matrix-reference-20261213T230949Z/serial.log: OK
+docs/evidence/T-12c/step4/copy-f2-check.txt: OK
+docs/evidence/T-12c/step4/copy-f2.txt: OK
+check rc=0
+r305: kernel log lines 466, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0

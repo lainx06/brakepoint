@@ -1,0 +1,10 @@
+run=matrix-reference-20261213T230949Z
+traceprinter=~/qnx800/host/linux/x86_64/usr/bin/traceprinter
+traceprinter_sha256=dfbda5858d4438ef1b7bc9b9eb9edcf99ba5ce46be3a249b4887dfae74d34a0c
+row=M5 usable=yes
+kev=docs/evidence/T-12c/runs/matrix-reference-20261213T230949Z/ktrace/M5.kev kev_bytes=6058487 kev_sha256=56549cbab2f6eccc13e82b97b6d449010f610520c6a510addcd15b5082dfd337
+text=build/ktrace/matrix-reference-20261213T230949Z/M5.txt text_bytes=20344382 text_sha256=af3f079a8436f1b81aa49d41ffc168565571114200beb71629da62bf68423d79 second_pass=identical
+command=timeout 300 ~/qnx800/host/linux/x86_64/usr/bin/traceprinter -f docs/evidence/T-12c/runs/matrix-reference-20261213T230949Z/ktrace/M5.kev -o build/ktrace/matrix-reference-20261213T230949Z/M5.txt
+text_head=TRACEPRINTER version 1.02|TRACEPARSER LIBRARY version 1.02|
+console_bytes=0
+decoded rows: M5; record: build/ktrace/matrix-reference-20261213T230949Z/decode.txt
