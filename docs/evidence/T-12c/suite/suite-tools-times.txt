@@ -1,0 +1,13 @@
+host_start=2026-12-13T18:35:47Z host_end=2026-12-13T18:38:53Z hero_end=2026-12-13T18:39:01Z
+host suite: tools/loop/suite-par.py (parallel); host_seconds=186
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+docs/evidence/T-12c/next-136.txt: OK
+docs/evidence/T-12c/plan-136.md: OK
+docs/evidence/T-12c/red_set.py: OK
+docs/evidence/T-12c/clone_suite.sh: OK
+docs/evidence/T-12c/try-red-clone.sh: OK
+docs/evidence/T-12c/step1/try-red-clone-run1.txt: OK
+docs/evidence/T-12c/step1/try-red-clone.txt: OK
+check rc=0
+r305: kernel log lines 459, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0
