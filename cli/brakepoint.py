@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""brakepoint (T-13a; R180, R377 items 1 and 3): one command over the lab's frozen checker, so a team can gate a
-change on the checker's verdicts and compare two controller versions. It never makes or changes a verdict: every
-verdict it shows is the checker's own cell, copied from the checker's matrix.json.
+"""brakepoint (T-13a; R180, R377 items 1 and 3; R418): one command over the lab's frozen checker, so a team can gate
+a change on the checker's verdicts and compare two controller versions; explain, export and doctor (R418) show a
+cell's reasons, archive a run with the checker's outputs, and check this machine for verify.sh. It never makes or
+changes a verdict: every verdict it shows is the checker's own cell, copied from the checker's matrix.json.
 
   brakepoint grade RUN_DIR [--rows R1,R2,...] [--out DIR]
       Runs the checker's `matrix` command on the run folder and writes into DIR (default
@@ -19,6 +20,18 @@ verdict it shows is the checker's own cell, copied from the checker's matrix.jso
       checker judged both runs, 3 when it could not (or bad arguments).
   brakepoint verify [ARGS...]
       Runs ./verify.sh with the same arguments and exits with its exit code.
+  brakepoint explain RUN_DIR ROW RULE
+      Prints the checker's own cell and sentence for that rule of that row, the rule's section of the checker's row
+      report as written, and the serial log's lines at the ticks its evidence chain names. Exit 0 printed; 3 an
+      unknown row or rule, or the checker could not give the row's report (or its exit was not 0).
+  brakepoint export RUN_DIR --out FILE [--rows R1,R2,...]
+      Writes a reproducible archive (.tar, .tar.gz or .tgz; names sorted, times 0, owner 0) of the run folder, the
+      checker's outputs on it, EXPORT.txt and MANIFEST.sha256 (the sha256 of every other file in it). Exit 0 written;
+      3 not (FILE exists or is inside the run, the run holds a link, the checker wrote no matrix).
+  brakepoint doctor
+      Read-only checks of what ./verify.sh and the lab need on this machine, one PASS or FAIL line each. Exit 0 when
+      every check verify.sh needs passes, 1 when one fails; the lab's own checks (the pinned QEMU and git, the SDP's
+      variables, qcc) are reported and do not change the exit code. Environment values are never printed.
 
 Without --rows, the rows are every simd.<row> section of the run's serial log, in the log's order. A committed copy
 of a run (a folder with serial-log.txt and no serial.log) is copied whole into a temporary folder under its own name,
@@ -501,6 +514,285 @@ def verify(args, script=None):
     return p.returncode if p.returncode >= 0 else 128 - p.returncode
 
 
+RULE_RE = re.compile(r"K[0-9]{1,2}")
+COPY_NOTE = ("The run folder is a committed copy (serial-log.txt, no serial.log): run/ holds it as it is; the checker "
+             "judged a copy of it with serial-log.txt as serial.log and every other file byte for byte.\n")
+EXPORT_NOTE = ("A reproducible archive: names sorted, every time 0 (1970-01-01), owner and group 0 with no names, "
+               "modes 0644; MANIFEST.sha256 lists the sha256 of every other file in it. The checker's outputs are its "
+               "own; nothing here is a verdict of brakepoint's.")
+
+
+def judged_once(run_dir, rows, tmp, checker=None, timeout=CHECKER_TIMEOUT):
+    """The checker on run_dir's rows into tmp/checker: (result, note); CannotRun when it wrote no matrix.json."""
+    judged, note = prepare(run_dir, tmp)
+    rows = rows or simd_rows(judged)
+    res = run_checker(judged, rows, os.path.join(tmp, "checker"), tmp, checker, timeout)
+    if res["exit"] is None:
+        raise CannotRun(res["why"])
+    if res["matrix"] is None:
+        raise CannotRun("the checker exited %d and wrote no readable matrix.json" % res["exit"])
+    cells_of(res["matrix"], rows)
+    return res, note, rows, judged
+
+
+def report_section(md, rule):
+    """The lines of a row report's `## <rule> ...` section, its heading included, up to the next `## ` heading."""
+    lines, out = md.split("\n"), None
+    for line in lines:
+        if line.startswith("## "):
+            if out is not None:
+                break
+            if line.split(" ")[1] == rule:
+                out = []
+        if out is not None:
+            out.append(line)
+    while out and out[-1] == "":
+        out.pop()
+    return out
+
+
+def cited_ticks(chain):
+    """The ticks a rule's evidence chain names (its own tick, the last accepted command's, braking's, pending log
+    writes'), in order, once each."""
+    ticks = []
+    if isinstance(chain, dict):
+        for t in (chain.get("tick"), (chain.get("last_accept") or {}).get("tick"), chain.get("braking_start_tick")):
+            ticks.append(t)
+        for w in chain.get("pending_log_writes") or []:
+            ticks += [w.get("tick"), w.get("done_tick")]
+    return [t for i, t in enumerate(ticks) if isinstance(t, int) and t not in ticks[:i]]
+
+
+def explain(run_dir, row, rule, checker=None, timeout=CHECKER_TIMEOUT):
+    """The explain command; returns the exit code: 0 printed, 3 an unknown row or rule or the checker could not give
+    the row's report."""
+    if not os.path.isdir(run_dir):
+        raise Usage("no such run folder: %s" % run_dir)
+    if not LABEL_RE.fullmatch(row):
+        raise Usage("the row %s is not a row label the checker takes" % clean(row))
+    if not RULE_RE.fullmatch(rule):
+        raise Usage("the rule %s is not a rule name like K2" % clean(rule))
+    with tempfile.TemporaryDirectory(prefix="brakepoint-") as tmp:
+        rows = simd_rows(run_dir)
+        if row not in rows:
+            raise Usage("the run %s has no row %s (its rows: %s)" % (rel(run_dir), clean(row), ", ".join(rows)))
+        res, note, _, judged = judged_once(run_dir, [row], tmp, checker, timeout)
+        try:
+            with open(os.path.join(tmp, "checker", "%s.json" % row), encoding="utf-8") as f:
+                report = json.load(f)
+            with open(os.path.join(tmp, "checker", "%s.md" % row), encoding="utf-8") as f:
+                md = f.read()
+        except (OSError, ValueError):
+            raise CannotRun("the checker wrote no readable report of row %s" % row)
+        result = [r for r in report.get("rules", []) if isinstance(r, dict) and r.get("rule") == rule]
+        if len(result) != 1:
+            raise Usage("the checker's report of row %s has no rule %s (its rules: %s)" % (
+                row, clean(rule), ", ".join(str(r.get("rule")) for r in report.get("rules", []))))
+        r = result[0]
+        cell = DOES_NOT_APPLY if r.get("verdict") is None else r["verdict"]
+        section = report_section(md, rule)
+        out = ["# brakepoint explain: run %s, row %s, rule %s" % (clean(os.path.basename(os.path.normpath(
+            os.path.abspath(run_dir)))), row, rule), "",
+            "The checker (`%s`, exit %d) wrote this row's report; every line below is the checker's own or a line of "
+            "the run's records, copied, never brakepoint's verdict." % (rel(res["checker"]), res["exit"])]
+        if note:
+            out += ["", clean(note) + "."]
+        out += ["", "The checker's cell: %s" % cell, "The checker's sentence: %s" % clean(r.get("sentence") or
+                                                                                     r.get("reason") or "none"), "",
+                "The rule's section of the checker's report %s.md, as written:" % row, ""]
+        out += [clean(l) for l in (section or ["(the report has no section for %s)" % rule])]
+        ticks = cited_ticks(r.get("chain"))
+        out += ["", "Record lines at the ticks the evidence chain names (simd.%s of the serial log, CR removed):" % row]
+        if not ticks:
+            out.append("- none: the report gives no evidence chain for this rule")
+        else:
+            lines = sections(serial_of(judged)).get("simd.%s" % row, [])
+            for t in ticks:
+                hits = [l for l in lines if len(l.split(" ")) > 1 and l.split(" ")[1] == str(t) and
+                        l.split(" ")[0] != "SCENARIO"]
+                out += ["- tick %d: %s" % (t, clean(h)) for h in hits] or ["- tick %d: no line" % t]
+    print("\n".join(out))
+    return 0 if res["exit"] == 0 else 3
+
+
+def tar_entry(name, data):
+    import tarfile
+    info = tarfile.TarInfo(name)
+    info.size, info.mtime, info.mode, info.uid, info.gid, info.uname, info.gname = len(data), 0, 0o644, 0, 0, "", ""
+    info.type = tarfile.REGTYPE
+    return info
+
+
+def export(run_dir, out, rows=None, checker=None, timeout=CHECKER_TIMEOUT):
+    """The export command; returns the exit code: 0 the archive written, 3 not (the checker gave no matrix, the run
+    holds a link or a special file, OUT exists or is inside the run)."""
+    import hashlib
+    import io as _io
+    import tarfile
+    if not os.path.isdir(run_dir):
+        raise Usage("no such run folder: %s" % run_dir)
+    if os.path.lexists(out):
+        raise Usage("the archive %s exists already: give a new file name" % out)
+    o, r = os.path.realpath(out), os.path.realpath(run_dir)
+    if o.startswith(r + os.sep):
+        raise Usage("the archive %s is inside the run folder: brakepoint never writes into a run" % out)
+    if not out.endswith((".tar", ".tar.gz", ".tgz")):
+        raise Usage("the archive's name must end with .tar, .tar.gz or .tgz")
+    name = os.path.basename(os.path.normpath(os.path.abspath(run_dir)))
+    files = {}
+    for d, dirs, names in os.walk(run_dir):
+        for n in names + [x for x in dirs if os.path.islink(os.path.join(d, x))]:
+            p = os.path.join(d, n)
+            if os.path.islink(p) or not os.path.isfile(p):
+                raise CannotRun("the run folder holds %s, which is a link or not a plain file" % rel(p))
+            with open(p, "rb") as f:
+                files["%s/run/%s" % (name, os.path.relpath(p, run_dir).replace(os.sep, "/"))] = f.read()
+    with tempfile.TemporaryDirectory(prefix="brakepoint-") as tmp:
+        res, note, rows, _ = judged_once(run_dir, rows, tmp, checker, timeout)
+        cdir = os.path.join(tmp, "checker")
+        for n in sorted(os.listdir(cdir)):
+            with open(os.path.join(cdir, n), "rb") as f:
+                files["%s/checker/%s" % (name, n)] = f.read()
+        with open(os.path.realpath(__file__), "rb") as f:
+            me = hashlib.sha256(f.read()).hexdigest()
+        named = res["matrix"].get("checker")
+        files["%s/EXPORT.txt" % name] = ("brakepoint export of run %s\nrows: %s\nchecker: %s, exit %d, %s\n"
+                                         "brakepoint: cli/brakepoint.py sha256 %s\n%s%s\n" % (
+            name, ",".join(rows), rel(res["checker"]), res["exit"], ("its matrix.json names it %s" % clean(named))
+            if named else "its matrix.json gives no name", me,
+            COPY_NOTE if note else "", EXPORT_NOTE)).encode("utf-8")
+    manifest = "".join("%s  %s\n" % (hashlib.sha256(files[n]).hexdigest(), n) for n in sorted(files))
+    files["%s/MANIFEST.sha256" % name] = manifest.encode("utf-8")
+    buf = _io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w", format=tarfile.PAX_FORMAT) as tar:
+        for n in sorted(files):
+            tar.addfile(tar_entry(n, files[n]), _io.BytesIO(files[n]))
+    data = buf.getvalue()
+    if out.endswith((".tar.gz", ".tgz")):
+        import gzip
+        zbuf = _io.BytesIO()
+        with gzip.GzipFile(filename="", mode="wb", fileobj=zbuf, mtime=0) as z:
+            z.write(data)
+        data = zbuf.getvalue()
+    with open(out, "xb") as f:
+        f.write(data)
+    print("brakepoint: wrote %s: %d files of run %s and the checker's outputs (checker exit %d), sha256 %s" % (
+        rel(out), len(files), clean(name), res["exit"], hashlib.sha256(data).hexdigest()))
+    return 0
+
+
+def doctor_lines(root=None, env=None, which=None):
+    """[(needed_for, ok, text)]: read-only checks of this machine and checkout. needed_for is "verify.sh" (counts
+    for the exit code) or "lab" (reported only). Environment variables are named, never their values."""
+    import hashlib
+    root = root or REPO
+    env = os.environ if env is None else env
+    which = which or (lambda n: shutil.which(n, path=env.get("PATH", os.defpath)))
+    out = []
+    add = lambda need, ok, text: out.append((need, bool(ok), text))
+    add("verify.sh", sys.version_info >= (3, 9), "python3 %d.%d.%d runs this command (3.9 or later needed; this "
+        "lab's records were made with 3.12)" % sys.version_info[:3])
+    vtext = None
+    try:
+        with open(os.path.join(root, VERIFY), encoding="utf-8") as f:
+            vtext = f.read()
+    except OSError:
+        pass
+    add("verify.sh", vtext is not None and os.access(os.path.join(root, VERIFY), os.X_OK),
+        "%s is in the checkout and can be run" % VERIFY)
+    vtext = vtext or ""
+    m = re.search(r"(?m)^for tool in ([a-z0-9 ]+); do$", vtext)
+    tools = m.group(1).split() if m else []
+    add("verify.sh", bool(tools), "verify.sh's tool list read: %s" % (" ".join(tools) or "not found"))
+    for t in tools:
+        add("verify.sh", which(t), "%s on PATH (verify.sh needs it)" % t)
+    m = re.search(r"(?m)^TAG=([A-Za-z0-9._-]+)", vtext)
+    tag = m.group(1) if m else None
+    tag_ok = False
+    if tag and which("git"):
+        p = subprocess.run([which("git"), "-C", root, "rev-parse", "--verify", "-q", "refs/tags/%s^{commit}" % tag],
+                           capture_output=True, timeout=60, stdin=subprocess.DEVNULL,
+                           env={k: v for k, v in env.items() if not k.startswith("GIT_")})
+        tag_ok = p.returncode == 0
+    add("verify.sh", tag_ok, "this checkout is a git clone holding the tag %s that verify.sh compares with" % (
+        tag or "(verify.sh's TAG line not found)"))
+    names, lists = [], {}
+    for var in ("RUNS", "PLANTED"):
+        m = re.search(r"(?m)^%s=([A-Za-z0-9._/-]+)" % var, vtext)
+        if m:
+            names.append(m.group(1))
+            lists[var] = m.group(1)
+    add("verify.sh", "RUNS" in lists, "verify.sh's run list named: %s" % lists.get("RUNS", "not found"))
+    names += sorted(set(re.findall(r"\b((?:host|checker)/[a-z0-9_]+\.py)\b", vtext)))
+    for n in names:
+        add("verify.sh", os.path.isfile(os.path.join(root, n)), "%s is in the checkout (verify.sh names it)" % n)
+    runs = os.path.join(root, lists["RUNS"]) if "RUNS" in lists else None
+    if runs and os.path.isfile(runs):
+        with open(runs, encoding="utf-8", errors="replace") as f:
+            listed = [l.split()[0] for l in f if l.strip() and not l.startswith("#")]
+        gone = [d for d in listed if not os.path.isdir(os.path.join(root, d))]
+        add("verify.sh", listed and not gone, "the %d run folders of %s are in the checkout%s" % (
+            len(listed), lists["RUNS"], (": missing " + ", ".join(clean(g) for g in gone)) if gone else ""))
+        m = re.search(r"(?m)^V8=([A-Za-z0-9._/-]+)", vtext)
+        if m:
+            recs = [os.path.join(m.group(1), os.path.basename(os.path.normpath(d))) for d in listed]
+            gone = [r for r in recs if not os.path.isdir(os.path.join(root, r))]
+            add("verify.sh", recs and not gone, "the %d checker records %s/<run>/ verify.sh compares with are in the "
+                "checkout%s" % (len(recs), m.group(1), (": missing " + ", ".join(clean(g) for g in gone[:3]) +
+                                                         (" and %d more" % (len(gone) - 3) if len(gone) > 3 else ""))
+                                if gone else ""))
+    try:
+        free = shutil.disk_usage(env.get("TMPDIR") or tempfile.gettempdir()).free
+        add("verify.sh", free >= 390 * 2 ** 20, "%d MB free in the temporary folder (verify.sh's clone of each run "
+            "needs about 390 MB)" % (free // 2 ** 20))
+    except OSError:
+        add("verify.sh", False, "the temporary folder's free space could not be read")
+    pins = {}
+    try:
+        with open(os.path.join(root, "locks", "host-tools.lock"), encoding="utf-8") as f:
+            for line in f:
+                w = line.split()
+                if w and not line.startswith("#"):
+                    pins[w[0]] = dict(x.split("=", 1) for x in w[1:] if "=" in x)
+    except OSError:
+        pass
+    for tool in ("qemu-system-x86_64", "git"):
+        pin = pins.get(tool)
+        path = (pin or {}).get("path") or which(tool)
+        if pin is None:
+            add("lab", False, "locks/host-tools.lock names no pinned %s" % tool)
+        elif not path or not os.path.isfile(path):
+            add("lab", False, "%s is not on PATH (the lab's run needs the pinned file)" % tool)
+        else:
+            with open(path, "rb") as f:
+                h = hashlib.sha256(f.read()).hexdigest()
+            add("lab", h == pin.get("sha256"), "%s at %s has the sha256 locks/host-tools.lock pins (%s...)" % (
+                tool, path, pin.get("sha256", "")[:12]))
+    for var in ("QNX_HOST", "QNX_TARGET"):
+        add("lab", bool(env.get(var)) and os.path.isdir(env.get(var, "")),
+            "%s is set to a folder (the SDP's qnxsdp-env.sh sets it; building the lab needs it; its value is not "
+            "printed)" % var)
+    add("lab", which("qcc"), "qcc on PATH (building the lab needs it)")
+    return out
+
+
+def doctor(root=None, env=None, which=None):
+    """The doctor command; returns 0 when every check verify.sh needs passes, 1 when one fails. It changes
+    nothing."""
+    lines = doctor_lines(root, env, which)
+    for need, ok, text in lines:
+        print("doctor: %s %s: %s" % ("PASS" if ok else "FAIL", need, text))
+    bad = [t for need, ok, t in lines if need == "verify.sh" and not ok]
+    lab = [t for need, ok, t in lines if need == "lab" and not ok]
+    print("doctor: %s for verify.sh (%d of %d checks pass); the lab's own checks: %d of %d pass (they do not change "
+          "the exit code)" % ("ready" if not bad else "NOT ready", sum(1 for n, ok, _ in lines if n == "verify.sh" and
+                                                                      ok),
+                              sum(1 for n, _, _ in lines if n == "verify.sh"),
+                              sum(1 for n, ok, _ in lines if n == "lab" and ok), sum(1 for n, _, _ in lines
+                                                                                     if n == "lab")))
+    return 0 if not bad else 1
+
+
 class Parser(argparse.ArgumentParser):
     def error(self, message):
         raise Usage(message)
@@ -521,11 +813,29 @@ def main(argv):
     d.add_argument("run_b")
     d.add_argument("--rows", type=parse_rows)
     sub.add_parser("verify", help="./verify.sh with the same arguments", add_help=False)
+    e = sub.add_parser("explain", help="the checker's cell, sentence and cited record lines for one row and rule")
+    e.add_argument("run_dir")
+    e.add_argument("row")
+    e.add_argument("rule")
+    x = sub.add_parser("export", help="a reproducible archive of the run and the checker's outputs")
+    x.add_argument("run_dir")
+    x.add_argument("--out", required=True)
+    x.add_argument("--rows", type=parse_rows)
+    sub.add_parser("doctor", help="read-only checks of what verify.sh and the lab need here")
     try:
         a = ap.parse_args(argv)
         if a.command == "grade":
             return grade(a.run_dir, a.rows, a.out)
+        if a.command == "explain":
+            return explain(a.run_dir, a.row, a.rule)
+        if a.command == "export":
+            return export(a.run_dir, a.out, a.rows)
+        if a.command == "doctor":
+            return doctor()
         return diff(a.run_a, a.run_b, a.rows)
+    except CannotRun as e:
+        print("brakepoint: %s" % clean(e), file=sys.stderr)
+        return 3
     except Usage as e:
         print("brakepoint: %s" % clean(e), file=sys.stderr)
         print(ap.format_usage(), end="", file=sys.stderr)

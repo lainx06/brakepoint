@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""throwaway, not product code (T-13a A4): one mutant per exit-code branch of `brakepoint grade`, and the branches of
-`diff` and `verify`, each run against its named test of docs/evidence/T-13a/tools. A mutant is one text replacement in
-cli/brakepoint.py; its search text must occur exactly once (T-01f's lesson). Each run is a child `python3 -I -B` that
+"""throwaway, not product code (T-13a A4; NEXT B2, R418): one mutant per exit-code branch of `brakepoint grade`, the
+branches of `diff` and `verify`, and (B2) of `explain`, `export` and `doctor`, each run against its named test of
+docs/evidence/T-13a/tools. A mutant is one text replacement in cli/brakepoint.py; its search text must occur exactly
+once (T-01f's lesson). Each run is a child `python3 -I -B` that
 loads the mutated text as the module `brakepoint` (sys.modules, __file__ the real path, so the module finds the
 repository as the real one does), then runs only the named test (T-04c's lesson: a mutant counts only if its named
 test runs). The same harness first runs every named test on the unmutated text: each must pass there.
@@ -46,6 +47,27 @@ MUTANTS = [
      'c.get("device") == device', "test_t13a_diff.Facts.test_log_opened_by_another_pid_only"),
     ("v", "verify's exit code", "    return p.returncode if p.returncode >= 0 else 128 - p.returncode",
      "    return 0", "test_t13a_verify.StandIn.test_exit_codes_passed_on"),
+    # NEXT B2 (R418): explain, export, doctor
+    ("e0", "explain exit 0", '    return 0 if res["exit"] == 0 else 3', '    return 3 if res["exit"] == 0 else 3',
+     "test_t13a_explain.StandIn.test_cell_sentence_section_lines"),
+    ("e3c", "explain exit 3 (the checker's exit)", '    return 0 if res["exit"] == 0 else 3',
+     '    return 0 if res["exit"] == 0 else 0', "test_t13a_explain.StandIn.test_exit3_checker"),
+    ("e3r", "explain exit 3 (an unknown row)", "        if row not in rows:", "        if False:",
+     "test_t13a_explain.StandIn.test_exit3_unknown_row_or_rule"),
+    ("e3u", "explain exit 3 (an unknown rule)", "        if len(result) != 1:", "        if len(result) > 1:",
+     "test_t13a_explain.StandIn.test_exit3_unknown_row_or_rule"),
+    ("x0", "export exit 0", "    return 0\n\n\ndef doctor_lines(", "    return 3\n\n\ndef doctor_lines(",
+     "test_t13a_export.StandIn.test_two_exports_equal_and_manifest"),
+    ("x3", "export exit 3 (a link in the run)", "            if os.path.islink(p) or not os.path.isfile(p):",
+     "            if not os.path.isfile(p):", "test_t13a_export.StandIn.test_exit3"),
+    ("xT", "export's fixed times", "len(data), 0, 0o644, 0, 0", "len(data), 1, 0o644, 0, 0",
+     "test_t13a_export.StandIn.test_two_exports_equal_and_manifest"),
+    ("k0", "doctor exit 0", "    return 0 if not bad else 1", "    return 1 if not bad else 1",
+     "test_t13a_doctor.Planted.test_all_needed_pass"),
+    ("k1", "doctor exit 1", "    return 0 if not bad else 1", "    return 0 if not bad else 0",
+     "test_t13a_doctor.Planted.test_each_planted_missing_item_fails"),
+    ("kL", "doctor: the lab's checks do not count", 'bad = [t for need, ok, t in lines if need == "verify.sh" and not ok]',
+     "bad = [t for need, ok, t in lines if not ok]", "test_t13a_doctor.Planted.test_lab_lines_do_not_change_the_exit"),
 ]
 
 CHILD = r"""

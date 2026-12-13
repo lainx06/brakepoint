@@ -1,0 +1,411 @@
+suite run b2: host_start=2026-12-13T19:42:02Z host_end=2026-12-13T19:46:15Z hero_end=2026-12-13T19:46:26Z
+  r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+  make on PATH first: /usr/bin/make
+  check rc=0
+  r305: kernel log lines 460, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0
+  hash list: 15 files OK, 0 not
+  host: Ran 7 tests in 11.913s
+  host: OK
+  host: Ran 38 tests in 11.863s
+  host: OK
+  host: Ran 53 tests in 49.033s
+  host: OK
+  host: Ran 16 tests in 23.383s
+  host: OK
+  host: Ran 46 tests in 24.525s
+  host: OK
+  host: Ran 5 tests in 0.610s
+  host: OK
+  host: Ran 64 tests in 230.800s
+  host: OK
+  host: Ran 74 tests in 11.886s
+  host: OK
+  host: Ran 8 tests in 5.736s
+  host: OK
+  host: Ran 6 tests in 4.362s
+  host: OK
+  host: Ran 8 tests in 2.471s
+  host: OK
+  host: Ran 26 tests in 28.820s
+  host: OK
+  host: Ran 74 tests in 2.962s
+  host: OK
+  host: Ran 43 tests in 0.318s
+  host: OK
+  host: Ran 25 tests in 1.299s
+  host: OK
+  host: Ran 10 tests in 0.294s
+  host: OK
+  host: Ran 20 tests in 1.900s
+  host: OK
+  host: Ran 34 tests in 0.751s
+  host: OK
+  host: Ran 20 tests in 2.012s
+  host: OK
+  host: Ran 30 tests in 20.655s
+  host: OK
+  host: Ran 8 tests in 0.397s
+  host: OK
+  host: Ran 36 tests in 1.289s
+  host: OK
+  host: Ran 32 tests in 41.297s
+  host: OK
+  host: Ran 13 tests in 25.650s
+  host: OK
+  host: Ran 2 tests in 2.317s
+  host: OK
+  host: Ran 88 tests in 7.791s
+  host: OK
+  host: Ran 16 tests in 9.647s
+  host: OK
+  host: Ran 15 tests in 0.010s
+  host: OK
+  host: Ran 6 tests in 0.618s
+  host: OK
+  host: Ran 22 tests in 34.218s
+  host: OK
+  host: Ran 11 tests in 19.328s
+  host: OK
+  host: Ran 9 tests in 2.556s
+  host: OK
+  host: Ran 80 tests in 121.092s
+  host: OK
+  host: Ran 9 tests in 0.358s
+  host: OK
+  host: Ran 7 tests in 0.444s
+  host: OK
+  host: Ran 4 tests in 0.053s
+  host: OK
+  host: Ran 4 tests in 22.201s
+  host: OK
+  host: Ran 46 tests in 0.876s
+  host: OK
+  host: Ran 36 tests in 5.432s
+  host: OK
+  host: Ran 28 tests in 58.196s
+  host: OK
+  host: Ran 16 tests in 55.732s
+  host: OK
+  host: Ran 23 tests in 2.074s
+  host: OK
+  host: Ran 22 tests in 2.652s
+  host: OK
+  host: Ran 5 tests in 8.748s
+  host: OK
+  host: Ran 19 tests in 1.362s
+  host: OK
+  host: Ran 23 tests in 19.099s
+  host: OK
+  host: Ran 4 tests in 9.560s
+  host: OK
+  host: Ran 37 tests in 48.969s
+  host: OK
+  host: Ran 5 tests in 5.107s
+  host: OK
+  host: Ran 20 tests in 2.079s
+  host: OK
+  host: Ran 14 tests in 24.092s
+  host: OK
+  host: Ran 16 tests in 23.743s
+  host: OK
+  host: Ran 12 tests in 2.702s
+  host: OK
+  host: Ran 15 tests in 12.995s
+  host: OK
+  host: Ran 7 tests in 8.142s
+  host: FAILED (failures=1)
+  host: Ran 10 tests in 1.489s
+  host: OK
+  host: Ran 8 tests in 24.874s
+  host: OK
+  host: Ran 7 tests in 0.788s
+  host: OK
+  host: Ran 14 tests in 1.185s
+  host: OK
+  host: Ran 6 tests in 0.002s
+  host: OK
+  host: Ran 28 tests in 0.075s
+  host: OK
+  host: Ran 13 tests in 0.018s
+  host: OK
+  host: Ran 15 tests in 0.176s
+  host: OK
+  host: Ran 17 tests in 7.917s
+  host: OK
+  host: Ran 18 tests in 9.625s
+  host: OK
+  host: Ran 10 tests in 7.097s
+  host: OK
+  host: Ran 2 tests in 1.709s
+  host: OK
+  host: Ran 53 tests in 20.193s
+  host: OK
+  host: Ran 2 tests in 0.486s
+  host: OK
+  host: Ran 14 tests in 7.048s
+  host: OK
+  host: Ran 20 tests in 20.658s
+  host: OK
+  host: Ran 15 tests in 5.409s
+  host: OK
+  host: Ran 21 tests in 14.449s
+  host: OK
+  host: Ran 4 tests in 3.167s
+  host: OK
+  host: Ran 13 tests in 7.865s
+  host: OK
+  host: Ran 15 tests in 2.719s
+  host: OK
+  host: Ran 16 tests in 29.775s
+  host: FAILED (failures=16)
+  host: Ran 13 tests in 26.635s
+  host: FAILED (failures=12)
+  host: Ran 11 tests in 2.021s
+  host: OK
+  host: Ran 12 tests in 2.654s
+  host: OK
+  host: Ran 7 tests in 1.626s
+  host: OK
+  host: Ran 10 tests in 1.444s
+  host: OK
+  host: Ran 5 tests in 0.033s
+  host: OK
+  host: Ran 9 tests in 1.430s
+  host: OK
+  host: Ran 5 tests in 14.127s
+  host: OK
+  host: Ran 2 tests in 0.006s
+  host: OK
+  host: Ran 2 tests in 0.013s
+  host: OK
+  host: Ran 8 tests in 0.869s
+  host: OK
+  host: Ran 3 tests in 0.035s
+  host: OK
+  host: Ran 2 tests in 0.040s
+  host: OK
+  host: Ran 19 tests in 0.248s
+  host: OK
+  host: Ran 20 tests in 3.836s
+  host: OK
+  host: Ran 2 tests in 0.013s
+  host: OK
+  host: Ran 6 tests in 1.746s
+  host: OK
+  host: Ran 9 tests in 5.769s
+  host: OK
+  host: Ran 4 tests in 0.385s
+  host: OK
+  host: Ran 9 tests in 0.661s
+  host: OK
+  host: Ran 7 tests in 0.286s
+  host: OK
+  host: Ran 3 tests in 0.234s
+  host: OK
+  host: Ran 12 tests in 36.425s
+  host: OK
+  host: Ran 5 tests in 0.635s
+  host: OK
+  host: Ran 3 tests in 2.268s
+  host: OK
+  host: Ran 5 tests in 4.820s
+  host: OK
+  host: Ran 10 tests in 2.479s
+  host: OK
+  host: Ran 5 tests in 0.021s
+  host: OK
+  host: Ran 3 tests in 10.710s
+  host: OK
+  host: Ran 5 tests in 27.523s
+  host: OK
+  host: Ran 2 tests in 2.571s
+  host: OK
+  host: Ran 10 tests in 88.892s
+  host: OK
+  host: Ran 11 tests in 11.297s
+  host: OK
+  host: Ran 20 tests in 29.189s
+  host: OK
+  host: Ran 3 tests in 22.211s
+  host: OK
+  host: Ran 14 tests in 91.106s
+  host: OK
+  host: Ran 5 tests in 0.076s
+  host: OK
+  host: Ran 43 tests in 1.949s
+  host: OK
+  host: Ran 6 tests in 4.740s
+  host: OK
+  host: Ran 20 tests in 3.876s
+  host: OK
+  host: Ran 17 tests in 4.843s
+  host: OK
+  host: Ran 29 tests in 1.823s
+  host: OK
+  host: Ran 7 tests in 0.886s
+  host: OK
+  host: Ran 7 tests in 2.628s
+  host: OK
+  host: Ran 22 tests in 2.154s
+  host: OK
+  host: Ran 5 tests in 0.104s
+  host: OK
+  host: Ran 15 tests in 3.032s
+  host: OK
+  host: Ran 9 tests in 1.184s
+  host: OK
+  host: Ran 2 tests in 0.075s
+  host: OK
+  host: Ran 8 tests in 1.418s
+  host: OK
+  host: Ran 6 tests in 1.368s
+  host: OK
+  host: Ran 17 tests in 6.232s
+  host: OK
+  host: Ran 21 tests in 2.763s
+  host: OK
+  host: Ran 17 tests in 26.891s
+  host: OK
+  host: Ran 2 tests in 0.431s
+  host: OK
+  host: Ran 6 tests in 2.615s
+  host: OK
+  host: Ran 5 tests in 8.253s
+  host: OK
+  host: Ran 5 tests in 40.098s
+  host: OK
+  host: Ran 4 tests in 0.041s
+  host: OK
+  host: Ran 10 tests in 9.487s
+  host: FAILED (failures=9)
+  host: Ran 14 tests in 0.043s
+  host: OK
+  host: host-test (tests/host): FAIL (38 failures, 0 errors; test_t01f_scrub.py, test_t04e_verify_reports.py, test_t04g_verify.py, test_verify_sh.py)
+  host: Ran 2 tests in 0.830s
+  host: OK
+  host: Ran 10 tests in 2.681s
+  host: OK
+  host: Ran 27 tests in 4.013s
+  host: OK
+  host: Ran 11 tests in 0.955s
+  host: OK
+  host: Ran 19 tests in 13.903s
+  host: OK
+  host: Ran 5 tests in 0.593s
+  host: OK
+  host: host-test (docs/evidence/P-01/tools): PASS (74 tests, 0 skipped)
+  host: Ran 6 tests in 2.760s
+  host: OK
+  host: Ran 19 tests in 15.575s
+  host: OK
+  host: Ran 10 tests in 4.986s
+  host: OK
+  host: host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+  host: Ran 2 tests in 7.729s
+  host: OK
+  host: Ran 4 tests in 2.571s
+  host: OK
+  host: Ran 6 tests in 5.463s
+  host: OK
+  host: Ran 5 tests in 3.267s
+  host: OK
+  host: Ran 2 tests in 0.927s
+  host: OK
+  host: Ran 3 tests in 1.211s
+  host: OK
+  host: Ran 3 tests in 24.700s
+  host: OK
+  host: Ran 4 tests in 1.341s
+  host: OK
+  host: Ran 2 tests in 1.137s
+  host: OK
+  host: host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+  host: Ran 39 tests in 0.018s
+  host: OK
+  host: host-test (docs/evidence/S-02/tools): PASS (39 tests, 0 skipped)
+  host: Ran 40 tests in 17.539s
+  host: OK
+  host: host-test (docs/evidence/S-03/tools): PASS (40 tests, 0 skipped)
+  host: Ran 62 tests in 8.845s
+  host: OK
+  host: host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+  host: Ran 3 tests in 0.761s
+  host: OK
+  host: host-test (docs/evidence/T-01f/tools): PASS (3 tests, 0 skipped)
+  host: Ran 42 tests in 8.368s
+  host: OK
+  host: host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+  host: Ran 7 tests in 3.283s
+  host: OK
+  host: host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+  host: Ran 4 tests in 1.092s
+  host: OK
+  host: host-test (docs/evidence/T-04f/tools): PASS (4 tests, 0 skipped)
+  host: Ran 4 tests in 4.246s
+  host: OK
+  host: host-test (docs/evidence/T-12b/tools): PASS (4 tests, 0 skipped)
+  host: OK
+  host: Ran 9 tests in 5.428s
+  host: OK
+  host: Ran 6 tests in 0.246s
+  host: OK
+  host: Ran 5 tests in 4.468s
+  host: OK
+  host: Ran 5 tests in 4.754s
+  host: OK
+  host: Ran 20 tests in 8.281s
+  host: OK
+  host: Ran 6 tests in 0.172s
+  host: OK
+  host: Ran 2 tests in 0.672s
+  host: OK
+  host: host-test (docs/evidence/T-13a/tools): PASS (54 tests, 0 skipped)
+  host: host-test: FAIL (38 failures, 0 errors; tests/host: test_t01f_scrub.py, test_t04e_verify_reports.py, test_t04g_verify.py, test_verify_sh.py)
+  host: host-test exit=1
+  host: result lines ending FAIL or ERROR: 38
+    test_fb1v_python3_in_a_folder_holding_shell_code (test_t01f_scrub.FB1V.test_fb1v_python3_in_a_folder_holding_shell_code) ... FAIL
+    test_t1_codex_report_json_mutation (test_t04e_verify_reports.CardTests.test_t1_codex_report_json_mutation) ... FAIL
+    test_t2_codex_report_md_fail_to_pass (test_t04e_verify_reports.CardTests.test_t2_codex_report_md_fail_to_pass) ... FAIL
+    test_t3_one_changed_scope_sentence (test_t04e_verify_reports.CardTests.test_t3_one_changed_scope_sentence) ... FAIL
+    test_t4_the_unmodified_run_list_passes (test_t04e_verify_reports.CardTests.test_t4_the_unmodified_run_list_passes) ... FAIL
+    test_t10a_a_line_without_the_report_columns (test_t04e_verify_reports.ConditionTests.test_t10a_a_line_without_the_report_columns) ... FAIL
+    test_t10b_a_short_generator (test_t04e_verify_reports.ConditionTests.test_t10b_a_short_generator) ... FAIL
+    test_t10c_a_generator_that_is_no_commit (test_t04e_verify_reports.ConditionTests.test_t10c_a_generator_that_is_no_commit) ... FAIL
+    test_t10d_a_generator_off_the_history (test_t04e_verify_reports.ConditionTests.test_t10d_a_generator_off_the_history) ... FAIL
+    test_t10e_a_timeline_that_is_not_a_folder (test_t04e_verify_reports.ConditionTests.test_t10e_a_timeline_that_is_not_a_folder) ... FAIL
+    test_t10f_subjects_that_are_not_a_file (test_t04e_verify_reports.ConditionTests.test_t10f_subjects_that_are_not_a_file) ... FAIL
+    test_t5_an_opening_line (test_t04e_verify_reports.ConditionTests.test_t5_an_opening_line) ... FAIL
+    test_t6a_a_missing_rule (test_t04e_verify_reports.ConditionTests.test_t6a_a_missing_rule) ... FAIL
+    test_t6b_a_missing_row (test_t04e_verify_reports.ConditionTests.test_t6b_a_missing_row) ... FAIL
+    test_t7_a_changed_record (test_t04e_verify_reports.ConditionTests.test_t7_a_changed_record) ... FAIL
+    test_t8_the_generator_column_decides (test_t04e_verify_reports.ConditionTests.test_t8_the_generator_column_decides) ... FAIL
+    test_t9_a_generator_that_refuses (test_t04e_verify_reports.ConditionTests.test_t9_a_generator_that_refuses) ... FAIL
+    test_g1_r1_codex_no_final_newline (test_t04g_verify.R1RunList.test_g1_r1_codex_no_final_newline) ... FAIL
+    test_g2_r1_a_command_that_reads_its_input (test_t04g_verify.R1RunList.test_g2_r1_a_command_that_reads_its_input) ... FAIL
+    test_g3_r1_a_nul_byte (test_t04g_verify.R1RunList.test_g3_r1_a_nul_byte) ... FAIL
+    test_g12_control_the_unmodified_run_list (test_t04g_verify.R2AndControl.test_g12_control_the_unmodified_run_list) ... FAIL
+    test_g4_r3_codex_a_placed_clone (test_t04g_verify.R3GeneratorClone.test_g4_r3_codex_a_placed_clone) ... FAIL
+    test_g5_r3_a_changed_tracked_file_in_the_clone (test_t04g_verify.R3GeneratorClone.test_g5_r3_a_changed_tracked_file_in_the_clone) ... FAIL
+    test_g6_r3_an_untracked_file_in_the_clone (test_t04g_verify.R3GeneratorClone.test_g6_r3_an_untracked_file_in_the_clone) ... FAIL
+    test_g7_r3_the_folder_made (test_t04g_verify.R3GeneratorClone.test_g7_r3_the_folder_made) ... FAIL
+    test_g10_r4_a_crlf_run_list (test_t04g_verify.R4Output.test_g10_r4_a_crlf_run_list) ... FAIL
+    test_g13_r4_the_guards_on_helper_lines (test_t04g_verify.R4Output.test_g13_r4_the_guards_on_helper_lines) ... FAIL
+    test_g8_r4_codex_newlines_in_run_folder (test_t04g_verify.R4Output.test_g8_r4_codex_newlines_in_run_folder) ... FAIL
+    test_g9_r4_the_other_values (test_t04g_verify.R4Output.test_g9_r4_the_other_values) ... FAIL
+    test_a_committed_run_gives_same_and_exit_0 (test_verify_sh.VerifySh.test_a_committed_run_gives_same_and_exit_0) ... FAIL
+    test_bad_arguments (test_verify_sh.VerifySh.test_bad_arguments) ... FAIL
+    test_red_one_changed_plant_trace_byte_gives_different_and_a_nonzero_exit (test_verify_sh.VerifySh.test_red_one_changed_plant_trace_byte_gives_different_and_a_nonzero_exit) ... FAIL
+    test_the_full_mode_is_not_built (test_verify_sh.VerifySh.test_the_full_mode_is_not_built) ... FAIL
+    test_the_planted_list (test_verify_sh.VerifySh.test_the_planted_list) ... FAIL
+    test_the_summary_words (test_verify_sh.VerifySh.test_the_summary_words) ... FAIL
+    test_the_unchanged_copy_gives_same (test_verify_sh.VerifySh.test_the_unchanged_copy_gives_same) ... FAIL
+    test_without_a_qnx_environment_no_flag_is_the_evidence_only_mode (test_verify_sh.VerifySh.test_without_a_qnx_environment_no_flag_is_the_evidence_only_mode) ... FAIL
+    A scratch clone (git clone --shared, tags included), with this tree's verify.sh files copied in when they ... FAIL
+  hero: hero-test: nodejs v18.19.1
+  hero: hero-test: PASS (56 tests, 0 skipped)
+  hero: hero-test exit=0
+  f8388401cd8e8ec115fc7e07451a06859b8ebcbe2e17ac8c4ae87cc8ce634e6d  suite-b2-host.txt  absolute-path lines 57, login-name words 57
+  36e2484e503aa01e2a84e4abe285bce249292eee49a19bcbe0aaa33fc166b515  suite-b2-hero.txt  absolute-path lines 0, login-name words 0
+  f3cb86e1a1d7abe659e370b9399efa742042f093e91297e97938d4cd35e33353  suite-b2-times.txt  absolute-path lines 0, login-name words 0
+  3f0dddf95925804789e98c815af54d362ebf079925e6a61b89b0d30b310939cf  b2-files.sha256  absolute-path lines 0, login-name words 0
+SUITE=FAIL

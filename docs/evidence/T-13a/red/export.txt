@@ -1,0 +1,111 @@
+test_l1_twice (test_t13a_export.RealChecker.test_l1_twice) ... ERROR
+test_changed_byte_changes_the_archive (test_t13a_export.StandIn.test_changed_byte_changes_the_archive) ... ERROR
+test_exit3 (test_t13a_export.StandIn.test_exit3) ... 
+  test_exit3 (test_t13a_export.StandIn.test_exit3) (why='FILE exists') ... FAIL
+  test_exit3 (test_t13a_export.StandIn.test_exit3) (why='FILE inside the run') ... FAIL
+  test_exit3 (test_t13a_export.StandIn.test_exit3) (why='another suffix') ... FAIL
+  test_exit3 (test_t13a_export.StandIn.test_exit3) (why='no --out') ... FAIL
+  test_exit3 (test_t13a_export.StandIn.test_exit3) (why='no such run') ... FAIL
+test_exit3 (test_t13a_export.StandIn.test_exit3) ... ERROR
+test_gzip_reproducible (test_t13a_export.StandIn.test_gzip_reproducible) ... ERROR
+test_two_exports_equal_and_manifest (test_t13a_export.StandIn.test_two_exports_equal_and_manifest) ... ERROR
+
+======================================================================
+ERROR: test_l1_twice (test_t13a_export.RealChecker.test_l1_twice)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_export.py", line 125, in test_l1_twice
+    codes = [quiet(C.module().export, C.L1, os.path.join(d, "%d.tar" % i))[0] for i in (1, 2)]
+                   ^^^^^^^^^^^^^^^^^
+AttributeError: module 'brakepoint' has no attribute 'export'
+
+======================================================================
+ERROR: test_changed_byte_changes_the_archive (test_t13a_export.StandIn.test_changed_byte_changes_the_archive)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_export.py", line 80, in test_changed_byte_changes_the_archive
+    self.export("a.tar")
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_export.py", line 59, in export
+    return quiet(C.module().export, run or self.run, os.path.join(self.d, name), None, chk or self.chk, 60)
+                 ^^^^^^^^^^^^^^^^^
+AttributeError: module 'brakepoint' has no attribute 'export'
+
+======================================================================
+ERROR: test_exit3 (test_t13a_export.StandIn.test_exit3)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_export.py", line 112, in test_exit3
+    self.export("l.tar")
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_export.py", line 59, in export
+    return quiet(C.module().export, run or self.run, os.path.join(self.d, name), None, chk or self.chk, 60)
+                 ^^^^^^^^^^^^^^^^^
+AttributeError: module 'brakepoint' has no attribute 'export'
+
+======================================================================
+ERROR: test_gzip_reproducible (test_t13a_export.StandIn.test_gzip_reproducible)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_export.py", line 89, in test_gzip_reproducible
+    self.export("a.tar.gz")
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_export.py", line 59, in export
+    return quiet(C.module().export, run or self.run, os.path.join(self.d, name), None, chk or self.chk, 60)
+                 ^^^^^^^^^^^^^^^^^
+AttributeError: module 'brakepoint' has no attribute 'export'
+
+======================================================================
+ERROR: test_two_exports_equal_and_manifest (test_t13a_export.StandIn.test_two_exports_equal_and_manifest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_export.py", line 62, in test_two_exports_equal_and_manifest
+    code1, out, _ = self.export("a.tar")
+                    ^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_export.py", line 59, in export
+    return quiet(C.module().export, run or self.run, os.path.join(self.d, name), None, chk or self.chk, 60)
+                 ^^^^^^^^^^^^^^^^^
+AttributeError: module 'brakepoint' has no attribute 'export'
+
+======================================================================
+FAIL: test_exit3 (test_t13a_export.StandIn.test_exit3) (why='FILE exists')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_export.py", line 109, in test_exit3
+    self.assertIn(said, err, "X5: %s: the message %r" % (why, err))
+AssertionError: X5: FILE exists: the message "brakepoint: argument command: invalid choice: 'export' (choose from 'grade', 'diff', 'verify')\nusage: brakepoint [-h] {grade,diff,verify} ...\n"
+
+======================================================================
+FAIL: test_exit3 (test_t13a_export.StandIn.test_exit3) (why='FILE inside the run')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_export.py", line 109, in test_exit3
+    self.assertIn(said, err, "X5: %s: the message %r" % (why, err))
+AssertionError: X5: FILE inside the run: the message "brakepoint: argument command: invalid choice: 'export' (choose from 'grade', 'diff', 'verify')\nusage: brakepoint [-h] {grade,diff,verify} ...\n"
+
+======================================================================
+FAIL: test_exit3 (test_t13a_export.StandIn.test_exit3) (why='another suffix')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_export.py", line 109, in test_exit3
+    self.assertIn(said, err, "X5: %s: the message %r" % (why, err))
+AssertionError: X5: another suffix: the message "brakepoint: argument command: invalid choice: 'export' (choose from 'grade', 'diff', 'verify')\nusage: brakepoint [-h] {grade,diff,verify} ...\n"
+
+======================================================================
+FAIL: test_exit3 (test_t13a_export.StandIn.test_exit3) (why='no --out')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_export.py", line 109, in test_exit3
+    self.assertIn(said, err, "X5: %s: the message %r" % (why, err))
+AssertionError: X5: no --out: the message "brakepoint: argument command: invalid choice: 'export' (choose from 'grade', 'diff', 'verify')\nusage: brakepoint [-h] {grade,diff,verify} ...\n"
+
+======================================================================
+FAIL: test_exit3 (test_t13a_export.StandIn.test_exit3) (why='no such run')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_export.py", line 109, in test_exit3
+    self.assertIn(said, err, "X5: %s: the message %r" % (why, err))
+AssertionError: X5: no such run: the message "brakepoint: argument command: invalid choice: 'export' (choose from 'grade', 'diff', 'verify')\nusage: brakepoint [-h] {grade,diff,verify} ...\n"
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.013s
+
+FAILED (failures=5, errors=5)
+exit=1

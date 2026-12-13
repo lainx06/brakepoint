@@ -1,0 +1,92 @@
+test_l1_c7_k2 (test_t13a_explain.RealChecker.test_l1_c7_k2) ... ERROR
+test_cell_sentence_section_lines (test_t13a_explain.StandIn.test_cell_sentence_section_lines) ... ERROR
+test_does_not_apply_and_no_chain (test_t13a_explain.StandIn.test_does_not_apply_and_no_chain) ... ERROR
+test_exit3_checker (test_t13a_explain.StandIn.test_exit3_checker) ... ERROR
+test_exit3_unknown_row_or_rule (test_t13a_explain.StandIn.test_exit3_unknown_row_or_rule) ... 
+  test_exit3_unknown_row_or_rule (test_t13a_explain.StandIn.test_exit3_unknown_row_or_rule) (why='row not in the run') ... FAIL
+  test_exit3_unknown_row_or_rule (test_t13a_explain.StandIn.test_exit3_unknown_row_or_rule) (why='rule not in the report') ... FAIL
+  test_exit3_unknown_row_or_rule (test_t13a_explain.StandIn.test_exit3_unknown_row_or_rule) (why='not a rule name') ... FAIL
+  test_exit3_unknown_row_or_rule (test_t13a_explain.StandIn.test_exit3_unknown_row_or_rule) (why='no such run') ... FAIL
+
+======================================================================
+ERROR: test_l1_c7_k2 (test_t13a_explain.RealChecker.test_l1_c7_k2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_explain.py", line 102, in test_l1_c7_k2
+    code, out, _ = quiet(C.module().explain, C.L1, "C7", "K2")
+                         ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'brakepoint' has no attribute 'explain'
+
+======================================================================
+ERROR: test_cell_sentence_section_lines (test_t13a_explain.StandIn.test_cell_sentence_section_lines)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_explain.py", line 55, in test_cell_sentence_section_lines
+    code, out, _ = self.explain()
+                   ^^^^^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_explain.py", line 52, in explain
+    return quiet(C.module().explain, self.run, row, rule, chk, 60)
+                 ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'brakepoint' has no attribute 'explain'
+
+======================================================================
+ERROR: test_does_not_apply_and_no_chain (test_t13a_explain.StandIn.test_does_not_apply_and_no_chain)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_explain.py", line 65, in test_does_not_apply_and_no_chain
+    code, out, _ = self.explain(rule="K3")
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_explain.py", line 52, in explain
+    return quiet(C.module().explain, self.run, row, rule, chk, 60)
+                 ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'brakepoint' has no attribute 'explain'
+
+======================================================================
+ERROR: test_exit3_checker (test_t13a_explain.StandIn.test_exit3_checker)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_explain.py", line 89, in test_exit3_checker
+    code, out, _ = self.explain(exit_code=3)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_explain.py", line 52, in explain
+    return quiet(C.module().explain, self.run, row, rule, chk, 60)
+                 ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'brakepoint' has no attribute 'explain'
+
+======================================================================
+FAIL: test_exit3_unknown_row_or_rule (test_t13a_explain.StandIn.test_exit3_unknown_row_or_rule) (why='row not in the run')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_explain.py", line 86, in test_exit3_unknown_row_or_rule
+    self.assertIn(said, err, "E3: %s: the message %r" % (why, err))
+AssertionError: E3: row not in the run: the message "brakepoint: argument command: invalid choice: 'explain' (choose from 'grade', 'diff', 'verify')\nusage: brakepoint [-h] {grade,diff,verify} ...\n"
+
+======================================================================
+FAIL: test_exit3_unknown_row_or_rule (test_t13a_explain.StandIn.test_exit3_unknown_row_or_rule) (why='rule not in the report')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_explain.py", line 86, in test_exit3_unknown_row_or_rule
+    self.assertIn(said, err, "E3: %s: the message %r" % (why, err))
+AssertionError: E3: rule not in the report: the message "brakepoint: argument command: invalid choice: 'explain' (choose from 'grade', 'diff', 'verify')\nusage: brakepoint [-h] {grade,diff,verify} ...\n"
+
+======================================================================
+FAIL: test_exit3_unknown_row_or_rule (test_t13a_explain.StandIn.test_exit3_unknown_row_or_rule) (why='not a rule name')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_explain.py", line 86, in test_exit3_unknown_row_or_rule
+    self.assertIn(said, err, "E3: %s: the message %r" % (why, err))
+AssertionError: E3: not a rule name: the message "brakepoint: argument command: invalid choice: 'explain' (choose from 'grade', 'diff', 'verify')\nusage: brakepoint [-h] {grade,diff,verify} ...\n"
+
+======================================================================
+FAIL: test_exit3_unknown_row_or_rule (test_t13a_explain.StandIn.test_exit3_unknown_row_or_rule) (why='no such run')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_explain.py", line 86, in test_exit3_unknown_row_or_rule
+    self.assertIn(said, err, "E3: %s: the message %r" % (why, err))
+AssertionError: E3: no such run: the message "brakepoint: argument command: invalid choice: 'explain' (choose from 'grade', 'diff', 'verify')\nusage: brakepoint [-h] {grade,diff,verify} ...\n"
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.012s
+
+FAILED (failures=4, errors=4)
+exit=1

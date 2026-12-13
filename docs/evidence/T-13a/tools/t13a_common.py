@@ -44,13 +44,15 @@ def matrix_md(rules=RULES):
     return "| Row | Controller | Scenario | Fault | %s |\n" % " | ".join("%s %s" % (k, TITLES[k]) for k in rules)
 
 
-def stand_in(folder, matrix_obj=None, exit_code=0, said="", write=True, record=None, sleep=0, by_run=None):
+def stand_in(folder, matrix_obj=None, exit_code=0, said="", write=True, record=None, sleep=0, by_run=None,
+             extra=None):
     """A stand-in checker script in folder: it writes matrix_obj as matrix.json (and a matrix.md header) into its
     --out, prints said, records its argv, environment names, flags and the judged folder's listing into record, and
-    exits with exit_code. by_run, {run folder name: (matrix_obj, exit_code)}, sets both per run judged."""
+    exits with exit_code. by_run, {run folder name: (matrix_obj, exit_code)}, sets both per run judged; extra,
+    {file name: text}, more files it writes into --out beside matrix.json (row reports)."""
     path = os.path.join(folder, "stand_in_check.py")
     spec = {"matrix": matrix_obj, "exit": exit_code, "said": said, "write": write, "record": record,
-            "md": matrix_md(), "sleep": sleep, "by_run": by_run}
+            "md": matrix_md(), "sleep": sleep, "by_run": by_run, "extra": extra or {}}
     with open(path, "w", encoding="utf-8") as f:
         f.write("import json, os, sys, time\n"
                 "spec = json.loads(%r)\n"
@@ -71,6 +73,9 @@ def stand_in(folder, matrix_obj=None, exit_code=0, said="", write=True, record=N
                 "        json.dump(spec['matrix'], f)\n"
                 "    with open(os.path.join(out, 'matrix.md'), 'w') as f:\n"
                 "        f.write(spec['md'])\n"
+                "    for n, text in spec['extra'].items():\n"
+                "        with open(os.path.join(out, n), 'w') as f:\n"
+                "            f.write(text)\n"
                 "print(spec['said'])\n"
                 "sys.exit(spec['exit'])\n" % json.dumps(spec))
     return path
