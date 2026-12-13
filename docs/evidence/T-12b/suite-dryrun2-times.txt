@@ -1,0 +1,18 @@
+host_start=2026-12-13T02:47:38Z host_end=2026-12-13T02:50:46Z hero_end=2026-12-13T02:50:53Z
+host suite: tools/loop/suite-par.py (parallel); host_seconds=188
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+docs/evidence/T-12b/dryrun.md: OK
+docs/evidence/T-12b/dryrun/fast-set-2.txt: OK
+docs/evidence/T-12b/dryrun/lists-2.txt: OK
+docs/evidence/T-12b/dryrun/run2/dryrun.txt: OK
+docs/evidence/T-12b/dryrun/run2/gate-previous.txt: OK
+docs/evidence/T-12b/dryrun/run2/gate.txt: OK
+docs/evidence/T-12b/dryrun/run2/reasons-check.txt: OK
+docs/evidence/T-12b/dryrun/run2/stand-in-baseline.json: OK
+docs/evidence/T-12b/dryrun/run2/suite-lines.txt: OK
+docs/evidence/T-12b/dryrun/run2/swap.txt: OK
+docs/evidence/T-12b/dryrun/run2/verify.txt: OK
+docs/evidence/T-12b/dryrun/words-2.txt: OK
+check rc=0
+r305: kernel log lines 505, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0

@@ -9,22 +9,22 @@ they are stand-ins, never the owner's baseline. Records: `dryrun/run<N>/` (copie
 `dryrun_record.sh`, this machine's paths written as names); the whole suite logs stay in `build/`, their sha256 in
 each `suite-lines.txt`.
 
-## Results
+## Results: A7=PASS in run 2
 
-| | Run 1 (`a66e8c9`) | Run 2 |
+| | Run 1 (`a66e8c9`) | Run 2 (`c96ef2e`) |
 |---|---|---|
-| swap | 65 patches applied | - |
-| stand-in baseline (`check.py baseline` on `lab-20261116T222413Z`, 11 rows) | `rows=88 guarded=27 FAIL=6 INCONCLUSIVE=25 does not apply=57` | - |
-| gate on the stand-in baseline | exit 0, `baseline gate: PASS (every row equal, every guarded file unchanged before and after the checker ran)` | - |
-| gate with `--previous fbc7860:tests/baseline/verdicts.json` | exit 3, `baseline gate: DIFFERS (25 difference(s), none toward PASS)`; K6, K7, K8 listed as new | - |
-| `make host-test` (serial), `make hero-test` | `make host-test exit=2`, `host-test: FAIL (13 failures, 5 errors)` of 2216 tests run; `hero-test: PASS (56 tests, 0 skipped)` | - |
-| `./verify.sh --evidence-only` | exit 0; 8 run lines `verdicts EQUAL  replay SAME`; 8 report lines `EQUAL EQUAL`; stricter on 30 of the reports' verdicts | - |
-| planted edit row | `planted edit EXPECTED  a6 FAIL  checker exit 3  INCONCLUSIVE 40 of 40 cells` | - |
-| planted cut row | `planted cut EXPECTED  a6 FAIL  checker exit 0  INCONCLUSIVE 40 of 40 cells  refused whole: simd.M3 ...` | - |
-| this repository before and after | `status and refs before and after: same; tag checker-v8 here: 0` | - |
-| the script's lines | `A7_SUITE=FAIL`, `A7_GATE=FAIL`, `A7_VERIFY=PASS exit=0 edit_row_expected=1 cut_row_expected=1`, `A7=FAIL`, exit 1 | not run yet: it runs on this commit, and its record is the next commit's |
+| swap | 65 patches applied | 66 patches applied |
+| stand-in baseline (`check.py baseline` on `lab-20261116T222413Z`, 11 rows) | `rows=88 guarded=27 FAIL=6 INCONCLUSIVE=25 does not apply=57` | the same line |
+| gate on the stand-in baseline | exit 0, `baseline gate: PASS (every row equal, every guarded file unchanged before and after the checker ran)` | the same: exit 0 |
+| gate with `--previous fbc7860:tests/baseline/verdicts.json` | exit 3, `baseline gate: DIFFERS (25 difference(s), none toward PASS)`; K6, K7, K8 listed as new | the same: exit 3; `lines=25 other_lines=0 cells=25 listed=25 unlisted=0 list_only=0` |
+| `make host-test` (serial), `make hero-test` | `make host-test exit=2`, `host-test: FAIL (13 failures, 5 errors)` of 2216 tests run; `hero-test: PASS (56 tests, 0 skipped)` | `make host-test exit=0`, `host-test: PASS (2216 tests, 0 skipped)` (1224 s with hero-test); `hero-test: PASS (56 tests, 0 skipped)` |
+| `./verify.sh --evidence-only` | exit 0; 8 run lines `verdicts EQUAL  replay SAME`; 8 report lines `EQUAL EQUAL`; stricter on 30 of the reports' verdicts | the same: exit 0, 8 and 8, 30 |
+| planted edit row | `planted edit EXPECTED  a6 FAIL  checker exit 3  INCONCLUSIVE 40 of 40 cells` | the same line |
+| planted cut row | `planted cut EXPECTED  a6 FAIL  checker exit 0  INCONCLUSIVE 40 of 40 cells  refused whole: simd.M3 ...` | the same line |
+| this repository before and after | `status and refs before and after: same; tag checker-v8 here: 0` | the same line |
+| the script's lines | `A7_SUITE=FAIL`, `A7_GATE=FAIL`, `A7_VERIFY=PASS exit=0 edit_row_expected=1 cut_row_expected=1`, `A7=FAIL`, exit 1 | `A7_SUITE=PASS`, `A7_GATE=PASS`, `A7_VERIFY=PASS exit=0 edit_row_expected=1 cut_row_expected=1`, `A7=PASS`, exit 0 |
 
-## Run 1: A7=FAIL, for three reasons, each fixed in this commit before run 2
+## Run 1: A7=FAIL, for three reasons, each fixed in `c96ef2e` before run 2
 
 1. **`A7_SUITE=FAIL`, 13 failures: two test files read the tree's baseline as a record of checker-v7's verdicts.**
    `tests/host/test_matrix_compare.py` (3 tests) and `tests/host/test_t12_aisle.py`
@@ -53,7 +53,7 @@ verify.sh on v8 exits 0 with the edit and cut rows as R411 expects.
 
 ## Notes for the lead
 
-1. **The owner's v8 baseline on R55's run would hold no PASS cell** (`dryrun/run1/stand-in-baseline.json`: FAIL 6,
+1. **The owner's v8 baseline on R55's run would hold no PASS cell** (`dryrun/run2/stand-in-baseline.json`, the same cells in run 1's: FAIL 6,
    INCONCLUSIVE 25, does not apply 57). `lab-20261116T222413Z` is older than d5aceed, so D5.4's doubt turns each of its
    25 PASS cells INCONCLUSIVE, as `v8b-list.txt` listed before any v8 code ran. The gate still guards the files and
    the 6 FAILs, but a move toward PASS has nothing to start from. Which run the v8 baseline uses is the owner's and

@@ -1,0 +1,6 @@
+# T-12b dry run 2's commit, the fast set before the suite (R405 item 4), files staged; command (repository root):
+#   python3 -I tools/loop/suite-par.py --failfast --only tests/host/test_a5_check.py tests/host/test_t04d_r165.py
+#     tests/host/test_t04b_r141.py
+only (tests/host): PASS (40 tests, 0 skipped)
+suite-par: wall_seconds=5.64 jobs=8 modules=3 parallel=3 serial=0 sum_module_seconds=12.85
+only: PASS (40 tests, 0 skipped): 3 of 164 modules, NOT the full suite
