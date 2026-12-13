@@ -1,0 +1,61 @@
+swap_here_try: HEAD=bb6ead758b7af61f678e44e250f146dfccc738db; swap_here.sh sha256 a6dcc09b9a105a370c9890558db6009c9cc813cf3c4ce4cd5f978b32b1b7b7e0; this script 9f208c8671e2737600f3bd58f71a311de0b3f9638265397913e21049e412a450
+== 1. a git clone --shared of HEAD
+      REFUSED: not this repository: a git clone --shared (objects/info/alternates names another repository)
+      REFUSED: not this repository: plant-2d's reflog holds 1 entries (a clone's starts at one)
+      REFUSED: not this repository: .git/hooks/post-commit is not tools/loop/post-commit (the owner's installed hook)
+      REFUSED: the tree is not clean: 2 status line(s) outside docs/evidence/reviews/raw/:  M locks/card;?? docs/evidence/T-12c/;
+      REFUSALS=4
+      swap_here: apply refused; nothing was changed
+   shared_rc: want /^1$/ got [1] match=yes
+   shared_alternates_count: want /^1$/ got [1] match=yes
+   shared_reflog: want /^1$/ got [1] match=yes
+   shared_hook: want /^1$/ got [1] match=yes
+   shared_tree: want /^1$/ got [1] match=yes
+   shared_last: want /^swap_here: apply refused; nothing was changed$/ got [swap_here: apply refused; nothing was changed] match=yes
+   shared_unchanged: want /^same$/ got [same] match=yes
+   shared_no_rehearsal: want /^absent$/ got [absent] match=yes
+== 2. a plain clone made to look like this repository
+   the clone: branch plant-2d, status lines 0, reflog entries 2
+      REFUSED: not this repository: plant-2d's reflog holds 2 entries (a clone's starts at one)
+      REFUSALS=1
+      swap_here: apply refused; nothing was changed
+   plain_rc: want /^1$/ got [1] match=yes
+   plain_refusals: want /^REFUSALS=1$/ got [REFUSALS=1] match=yes
+   plain_reflog: want /^REFUSED: not this repository: plant-2d's reflog holds 2 entries/ got [REFUSED: not this repository: plant-2d's reflog holds 2 entries (a clone's starts at one)] match=yes
+   plain_unchanged: want /^same$/ got [same] match=yes
+   plain_checker8_there: want /^yes$/ got [yes] match=yes
+== 3. the same clone with one tracked file changed
+      REFUSED: not this repository: plant-2d's reflog holds 2 entries (a clone's starts at one)
+      REFUSED: the tree is not clean: 1 status line(s) outside docs/evidence/reviews/raw/:  M README.md;
+      REFUSALS=2
+   dirty_rc: want /^1$/ got [1] match=yes
+   dirty_refusals: want /^REFUSALS=2$/ got [REFUSALS=2] match=yes
+   dirty_tree: want /^REFUSED: the tree is not clean: 1 status line\(s\) outside docs/evidence/reviews/raw/:  M README.md;$/ got [REFUSED: the tree is not clean: 1 status line(s) outside docs/evidence/reviews/raw/:  M README.md;] match=yes
+== 4. the same clone, clean, with an untracked file under docs/evidence/reviews/raw/
+      REFUSED: not this repository: plant-2d's reflog holds 2 entries (a clone's starts at one)
+      untracked under docs/evidence/reviews/raw/ (allowed, not the swap's): 1
+         ?? docs/evidence/reviews/raw/try-r1/
+      REFUSALS=1
+   raw_rc: want /^1$/ got [1] match=yes
+   raw_refusals: want /^REFUSALS=1$/ got [REFUSALS=1] match=yes
+   raw_listed: want /^untracked under docs/evidence/reviews/raw/ \(allowed, not the swap.s\): 1$/ got [untracked under docs/evidence/reviews/raw/ (allowed, not the swap's): 1] match=yes
+== 5. this repository as it is now: check
+      # swap_here.sh check; sha256 a6dcc09b9a105a370c9890558db6009c9cc813cf3c4ce4cd5f978b32b1b7b7e0; HEAD bb6ead758b7af61f678e44e250f146dfccc738db
+      REFUSED: the tree is not clean: 2 status line(s) outside docs/evidence/reviews/raw/:  M locks/card;?? docs/evidence/T-12c/;
+      untracked under docs/evidence/reviews/raw/ (allowed, not the swap's): 3
+         ?? docs/evidence/reviews/raw/T-12b-r1/
+         ?? docs/evidence/reviews/raw/T-12b-r2/
+         ?? docs/evidence/reviews/raw/T-12b-r3/
+      patches=66; REASONS=PASS hunks=302 patches=66
+      REFUSALS=1
+      rehearsal A (T-12b's swap.sh on a scratch clone): 66 patches applied, tree b43f48e4c028dbfd3e2c9d977035578629aded09
+      rehearsal B (this script's steps on a scratch clone): 66 patches applied, tree b43f48e4c028dbfd3e2c9d977035578629aded09
+      rehearsal B's clone after its commit: status lines 0
+      this repository's status and refs before and after the rehearsals: same=yes
+      REHEARSAL=PASS (tree A = tree B)
+      CHECK=REFUSED (1 refusal(s); apply would change nothing)
+   here_identity_passes: want /^0$/ got [0] match=yes
+   here_rehearsal: want /^REHEARSAL=PASS \(tree A = tree B\)$/ got [REHEARSAL=PASS (tree A = tree B)] match=yes
+   here_last: want /^(rc=0 CHECK=PASS \(apply would go on\)|rc=1 CHECK=REFUSED \([0-9]+ refusal\(s\); apply would change nothing\))$/ got [rc=1 CHECK=REFUSED (1 refusal(s); apply would change nothing)] match=yes
+   here_unchanged: want /^same$/ got [same] match=yes
+TRY=PASS (23 of 23 as wanted)

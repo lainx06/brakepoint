@@ -1,0 +1,357 @@
+suite run plan: host_start=2026-12-13T16:14:27Z host_end=2026-12-13T16:17:36Z hero_end=2026-12-13T16:17:45Z
+  r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+  make on PATH first: /usr/bin/make
+  check rc=0
+  r305: kernel log lines 465, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0
+  hash list: 10 files OK, 0 not
+  host: Ran 7 tests in 6.084s
+  host: OK
+  host: Ran 38 tests in 3.965s
+  host: OK
+  host: Ran 53 tests in 25.510s
+  host: OK
+  host: Ran 16 tests in 14.253s
+  host: OK
+  host: Ran 46 tests in 13.890s
+  host: OK
+  host: Ran 5 tests in 0.300s
+  host: OK
+  host: Ran 63 tests in 170.557s
+  host: OK
+  host: Ran 74 tests in 7.626s
+  host: OK
+  host: Ran 8 tests in 4.039s
+  host: OK
+  host: Ran 6 tests in 2.859s
+  host: OK
+  host: Ran 8 tests in 1.521s
+  host: OK
+  host: Ran 26 tests in 16.324s
+  host: OK
+  host: Ran 74 tests in 1.813s
+  host: OK
+  host: Ran 43 tests in 0.575s
+  host: OK
+  host: Ran 25 tests in 1.022s
+  host: OK
+  host: Ran 10 tests in 0.228s
+  host: OK
+  host: Ran 20 tests in 1.159s
+  host: OK
+  host: Ran 34 tests in 0.272s
+  host: OK
+  host: Ran 20 tests in 1.412s
+  host: OK
+  host: Ran 30 tests in 11.191s
+  host: OK
+  host: Ran 8 tests in 0.246s
+  host: OK
+  host: Ran 36 tests in 0.867s
+  host: OK
+  host: Ran 32 tests in 30.748s
+  host: OK
+  host: Ran 13 tests in 13.462s
+  host: OK
+  host: Ran 2 tests in 1.201s
+  host: OK
+  host: Ran 72 tests in 2.314s
+  host: OK
+  host: Ran 16 tests in 6.331s
+  host: OK
+  host: Ran 15 tests in 0.004s
+  host: OK
+  host: Ran 6 tests in 0.328s
+  host: OK
+  host: Ran 22 tests in 17.839s
+  host: OK
+  host: Ran 11 tests in 15.615s
+  host: OK
+  host: Ran 9 tests in 1.770s
+  host: OK
+  host: Ran 80 tests in 104.674s
+  host: OK
+  host: Ran 9 tests in 0.217s
+  host: OK
+  host: Ran 7 tests in 0.255s
+  host: OK
+  host: Ran 4 tests in 0.059s
+  host: OK
+  host: Ran 4 tests in 16.847s
+  host: OK
+  host: Ran 46 tests in 0.424s
+  host: OK
+  host: Ran 36 tests in 3.129s
+  host: OK
+  host: Ran 28 tests in 37.941s
+  host: OK
+  host: Ran 16 tests in 28.483s
+  host: OK
+  host: Ran 23 tests in 1.319s
+  host: OK
+  host: Ran 22 tests in 2.202s
+  host: OK
+  host: Ran 5 tests in 5.014s
+  host: OK
+  host: Ran 19 tests in 0.837s
+  host: OK
+  host: Ran 23 tests in 10.372s
+  host: OK
+  host: Ran 4 tests in 7.504s
+  host: OK
+  host: Ran 37 tests in 24.218s
+  host: OK
+  host: Ran 5 tests in 2.703s
+  host: OK
+  host: Ran 20 tests in 1.125s
+  host: OK
+  host: Ran 14 tests in 11.526s
+  host: OK
+  host: Ran 16 tests in 11.330s
+  host: OK
+  host: Ran 12 tests in 1.450s
+  host: OK
+  host: Ran 15 tests in 6.169s
+  host: OK
+  host: Ran 7 tests in 6.169s
+  host: OK
+  host: Ran 10 tests in 0.808s
+  host: OK
+  host: Ran 8 tests in 11.666s
+  host: OK
+  host: Ran 7 tests in 0.383s
+  host: OK
+  host: Ran 14 tests in 0.705s
+  host: OK
+  host: Ran 6 tests in 0.002s
+  host: OK
+  host: Ran 28 tests in 0.044s
+  host: OK
+  host: Ran 13 tests in 0.014s
+  host: OK
+  host: Ran 15 tests in 0.020s
+  host: OK
+  host: Ran 17 tests in 4.472s
+  host: OK
+  host: Ran 18 tests in 6.299s
+  host: OK
+  host: Ran 10 tests in 5.038s
+  host: OK
+  host: Ran 2 tests in 1.290s
+  host: OK
+  host: Ran 53 tests in 9.267s
+  host: OK
+  host: Ran 2 tests in 0.395s
+  host: OK
+  host: Ran 14 tests in 4.681s
+  host: OK
+  host: Ran 20 tests in 13.935s
+  host: OK
+  host: Ran 15 tests in 2.313s
+  host: OK
+  host: Ran 21 tests in 11.778s
+  host: OK
+  host: Ran 4 tests in 2.311s
+  host: OK
+  host: Ran 13 tests in 4.795s
+  host: OK
+  host: Ran 15 tests in 2.237s
+  host: OK
+  host: Ran 16 tests in 98.484s
+  host: OK
+  host: Ran 13 tests in 88.897s
+  host: OK
+  host: Ran 11 tests in 1.271s
+  host: OK
+  host: Ran 12 tests in 1.331s
+  host: OK
+  host: Ran 7 tests in 1.125s
+  host: OK
+  host: Ran 10 tests in 1.387s
+  host: OK
+  host: Ran 5 tests in 0.024s
+  host: OK
+  host: Ran 9 tests in 0.999s
+  host: OK
+  host: Ran 5 tests in 7.200s
+  host: OK
+  host: Ran 2 tests in 0.005s
+  host: OK
+  host: Ran 2 tests in 0.007s
+  host: OK
+  host: Ran 8 tests in 0.790s
+  host: OK
+  host: Ran 3 tests in 0.024s
+  host: OK
+  host: Ran 2 tests in 0.042s
+  host: OK
+  host: Ran 19 tests in 0.215s
+  host: OK
+  host: Ran 20 tests in 2.628s
+  host: OK
+  host: Ran 2 tests in 0.008s
+  host: OK
+  host: Ran 6 tests in 1.097s
+  host: OK
+  host: Ran 9 tests in 2.246s
+  host: OK
+  host: Ran 4 tests in 0.248s
+  host: OK
+  host: Ran 9 tests in 0.434s
+  host: OK
+  host: Ran 7 tests in 0.193s
+  host: OK
+  host: Ran 3 tests in 0.162s
+  host: OK
+  host: Ran 12 tests in 30.382s
+  host: OK
+  host: Ran 5 tests in 0.506s
+  host: OK
+  host: Ran 3 tests in 1.704s
+  host: OK
+  host: Ran 5 tests in 2.872s
+  host: OK
+  host: Ran 10 tests in 1.829s
+  host: OK
+  host: Ran 5 tests in 0.012s
+  host: OK
+  host: Ran 3 tests in 9.167s
+  host: OK
+  host: Ran 5 tests in 25.824s
+  host: OK
+  host: Ran 2 tests in 2.085s
+  host: OK
+  host: Ran 10 tests in 84.665s
+  host: OK
+  host: Ran 12 tests in 10.864s
+  host: OK
+  host: Ran 20 tests in 28.801s
+  host: OK
+  host: Ran 3 tests in 21.576s
+  host: OK
+  host: Ran 14 tests in 83.733s
+  host: OK
+  host: Ran 5 tests in 0.085s
+  host: OK
+  host: Ran 43 tests in 2.538s
+  host: OK
+  host: Ran 6 tests in 4.485s
+  host: OK
+  host: Ran 20 tests in 3.626s
+  host: OK
+  host: Ran 17 tests in 4.794s
+  host: OK
+  host: Ran 29 tests in 1.712s
+  host: OK
+  host: Ran 7 tests in 0.987s
+  host: OK
+  host: Ran 7 tests in 2.638s
+  host: OK
+  host: Ran 22 tests in 2.180s
+  host: OK
+  host: Ran 5 tests in 0.124s
+  host: OK
+  host: Ran 15 tests in 3.101s
+  host: OK
+  host: Ran 9 tests in 1.010s
+  host: OK
+  host: Ran 2 tests in 0.090s
+  host: OK
+  host: Ran 8 tests in 1.379s
+  host: OK
+  host: Ran 6 tests in 1.404s
+  host: OK
+  host: Ran 17 tests in 6.130s
+  host: OK
+  host: Ran 21 tests in 2.848s
+  host: OK
+  host: Ran 17 tests in 25.773s
+  host: OK
+  host: Ran 2 tests in 0.454s
+  host: OK
+  host: Ran 6 tests in 2.861s
+  host: OK
+  host: Ran 5 tests in 8.903s
+  host: OK
+  host: Ran 5 tests in 34.271s
+  host: OK
+  host: Ran 4 tests in 0.041s
+  host: OK
+  host: Ran 8 tests in 38.693s
+  host: OK
+  host: Ran 14 tests in 0.046s
+  host: OK
+  host: host-test (tests/host): PASS (2198 tests, 0 skipped)
+  host: Ran 2 tests in 1.015s
+  host: OK
+  host: Ran 10 tests in 2.726s
+  host: OK
+  host: Ran 27 tests in 4.178s
+  host: OK
+  host: Ran 11 tests in 0.983s
+  host: OK
+  host: Ran 19 tests in 13.432s
+  host: OK
+  host: Ran 5 tests in 0.644s
+  host: OK
+  host: host-test (docs/evidence/P-01/tools): PASS (74 tests, 0 skipped)
+  host: Ran 6 tests in 2.925s
+  host: OK
+  host: Ran 19 tests in 9.490s
+  host: OK
+  host: Ran 10 tests in 3.104s
+  host: OK
+  host: host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+  host: Ran 2 tests in 3.228s
+  host: OK
+  host: Ran 4 tests in 1.079s
+  host: OK
+  host: Ran 6 tests in 2.262s
+  host: OK
+  host: Ran 5 tests in 1.410s
+  host: OK
+  host: Ran 2 tests in 0.568s
+  host: OK
+  host: Ran 3 tests in 0.525s
+  host: OK
+  host: Ran 3 tests in 8.035s
+  host: OK
+  host: Ran 4 tests in 0.631s
+  host: OK
+  host: Ran 2 tests in 0.458s
+  host: OK
+  host: host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+  host: Ran 39 tests in 0.011s
+  host: OK
+  host: host-test (docs/evidence/S-02/tools): PASS (39 tests, 0 skipped)
+  host: Ran 40 tests in 11.993s
+  host: OK
+  host: host-test (docs/evidence/S-03/tools): PASS (40 tests, 0 skipped)
+  host: Ran 62 tests in 4.134s
+  host: OK
+  host: host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+  host: Ran 3 tests in 0.247s
+  host: OK
+  host: host-test (docs/evidence/T-01f/tools): PASS (3 tests, 0 skipped)
+  host: Ran 42 tests in 4.036s
+  host: OK
+  host: host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+  host: Ran 7 tests in 2.177s
+  host: OK
+  host: host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+  host: Ran 4 tests in 0.531s
+  host: OK
+  host: host-test (docs/evidence/T-04f/tools): PASS (4 tests, 0 skipped)
+  host: Ran 4 tests in 1.462s
+  host: OK
+  host: host-test (docs/evidence/T-12b/tools): PASS (4 tests, 0 skipped)
+  host: host-test: PASS (2539 tests, 0 skipped)
+  host: host-test exit=0
+  host: result lines ending FAIL or ERROR: 0
+  hero: hero-test: nodejs v18.19.1
+  hero: hero-test: PASS (56 tests, 0 skipped)
+  hero: hero-test exit=0
+  82c2bdb78737eb577e4d22c7ea6c9a0fedff3e449a03aef0a58b746268cede56  suite-plan-host.txt  absolute-path lines 0, login-name words 0
+  135f6e813078ffeada7e006660e1ee5d67af4546b8ded30c9af1f57cac25d34b  suite-plan-hero.txt  absolute-path lines 0, login-name words 0
+  1eacc9ceb724af423827983a15490f4e45a39dbcf5f3cb2d80570ae0cce0f978  suite-plan-times.txt  absolute-path lines 0, login-name words 0
+  61d81efd10cb10d88d240f2c5c193822380783175f34bdd30f63542f6dd253b1  plan-files.sha256  absolute-path lines 0, login-name words 0
+SUITE=PASS

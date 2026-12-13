@@ -1,0 +1,13 @@
+SEARCH docs/evidence/T-12c/index_check.py hits=0
+SEARCH docs/evidence/T-12c/next-135.txt hits=0
+SEARCH docs/evidence/T-12c/plan.md hits=0
+SEARCH docs/evidence/T-12c/step1/swap-here-try.txt hits=0
+SEARCH docs/evidence/T-12c/suite_par.sh hits=0
+SEARCH docs/evidence/T-12c/suite_summary.py hits=0
+SEARCH docs/evidence/T-12c/swap_here.sh hits=0
+SEARCH docs/evidence/T-12c/swap_here_try.sh hits=0
+SEARCH docs/evidence/T-12c/swap_identity.sh hits=0
+SEARCH locks/card hits=0
+SEARCH_TOTAL hits=0
+# hand search of docs/evidence/*/tools (R413 item 3): grep -rn 'ls-files|os.walk|glob.glob|listdir|scandir' docs/evidence/*/tools/*.py *.sh: one listing takes this commit's files, docs/evidence/P-01b/tools/test_p01b_forms.py:184 (every tracked *.sh through the block reader): in the fast set, PASS
+# fast set: python3 -I tools/loop/suite-par.py --failfast --only <11 modules>: only: PASS (239 tests, 0 skipped): 11 of 164 modules, NOT the full suite
