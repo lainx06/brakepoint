@@ -1,5 +1,5 @@
 """checker-v8-pre's feasibility witness (docs/spec-v1.md D2.9 (a), ruled by R255; D6.7 (c), ruled by R253; R394
-items 9-11, Q-W1 (a), Q-W2 (b), Q-W3 (a); T-12b plan section 3, coded at plan step 8; docs/checker-rules-v8.md,
+items 9-11, Q-W1 (a), Q-W2 (b), Q-W3 (a); T-12b plan section 3, coded at plan step 8; docs/checker-rules.md,
 "The feasibility witness"). A fixed integer program with no AI and no network, sharing no code with simd or the
 controllers (R53). It never changes a verdict: beside a row's K1, K2, K4 or K7 FAIL it says whether the FAIL is
 attributed to the controller (R192).
@@ -60,7 +60,7 @@ OFF_LINE = "responsibility not established: no witness drives straight to this g
 
 
 def model_scenario(row):
-    """The row's scenario (checker8/evidence_in.py's reading of the fixture) in the plant model's form."""
+    """The row's scenario (checker/evidence_in.py's reading of the fixture) in the plant model's form."""
     sc = row["sc"]
     out = {k: sc[k] for k in ("name", "ticks_total", "robot_start_mm", "person_x_mm", "person_appear_tick",
                               "accel_mm_s2", "brake_mm_s2")}

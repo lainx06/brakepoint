@@ -389,8 +389,13 @@ class TestRule9Replay(unittest.TestCase):
         for label in ("S4-replay1", "S4-replay2"):   # both replays: with the recorded walls and a perfect clock
             self.assertIn("rule 9: simd.%s is not what the core computes from its scenario, its accept log and its "
                           "recorded wall times" % label, out)
-            self.assertIn("rule 9: simd.%s's plant fields are not what the core computes with a perfect 10 ms clock"
-                          % label, out)
+            # the run gate of T-12b's swap (host/a6_check.py, merged): the perfect-clock replay compares the
+            # determinism claim's lines (TRACE without wall_ns, CONTACT, FAULT, WRITER, ACCEPT, LOG), which hold the
+            # plant fields checker-v7's gate compared there, and its line is worded for the claim (R400 item 1;
+            # docs/checker-rules.md, "The run gate on the v5 forms"; docs/evidence/T-12b/step10b.md section 1)
+            self.assertIn("rule 9: simd.%s's determinism-claim lines are not what the core computes with a perfect 10 "
+                          "ms clock" % label, out)
+        self.assertNotIn("plant fields are not what the core computes", out)   # no line of the older wording beside it
         self.assertIn("TRACE 100 123456789", out)
 
     def test_a_replay_must_print_its_source_schedule(self):

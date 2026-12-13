@@ -1,4 +1,4 @@
-"""T-12 step 1 (R385 item 1; card A2; plan section 7, the rules document's row): docs/checker-rules-v8.md, the rule
+"""T-12 step 1 (R385 item 1; card A2; plan section 7, the rules document's row): docs/checker-rules.md, the rule
 text of checker-v8-pre, holds A2 (docs/evidence/T-12/a2_rules.py) and keeps checker-v7's text where the spec keeps
 it: each block of docs/checker-rules.md named in KEPT stands in it word for word. Only line breaks may differ: four
 of checker-v7's lines are over 120 characters, which A2 refuses, so the copy wraps them. The sentences that
@@ -15,7 +15,7 @@ import unittest
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 A2 = os.path.join(REPO, "docs", "evidence", "T-12", "a2_rules.py")
 V7 = "docs/checker-rules.md"
-V8 = "docs/checker-rules-v8.md"
+V8 = "docs/checker-rules.md"
 # (name, first text, last text): the blocks of checker-v7's document that checker-v8-pre's keeps
 KEPT = [
     ("HIST", "The numbers the rules use are in `checker/thresholds.json`",
@@ -91,7 +91,7 @@ class A2Holds(unittest.TestCase):
     longMessage = False
 
     def test_a2_passes_on_the_document(self):
-        rc, last = a2()
+        rc, last = a2("--doc", "docs/checker-rules.md")   # the document's path from the swap on
         self.assertEqual((rc, last), (0, "A2=PASS"), "T12-A2: %s" % last)
 
     def test_a2_refuses_a_copy_whose_heading_lacks_its_spec_section(self):

@@ -1,4 +1,4 @@
-"""T-12 step 4 (R385; plan sections 4 and 8 step 4): checker8/geometry.py, checker-v8-pre's integer geometry written
+"""T-12 step 4 (R385; plan sections 4 and 8 step 4): checker/geometry.py, checker-v8-pre's integer geometry written
 from docs/scenario-format.md ("Physics", "The 2D plant"), agrees with the core (target/include/sim_core.h). The
 checker never names the core (R53); this test, outside the checker, compares the two:
   - the module's source: integers only (no float literal, no true division, the math module for isqrt only, no float()
@@ -10,7 +10,7 @@ checker never names the core (R53); this test, outside the checker, compares the
   - every committed 2D section (the T-11 and T-11b excerpts): the velocity rule and the pose step on every tick, the
     contact ticks and ids against the CONTACT lines, beam 16 of the true scan against range_true_mm, every recorded
     beam of every valid tick against the cast at its measured tick (33 per tick), and the first goal tick.
-The red runs (docs/evidence/T-12/step4_record.sh) run this file on a clone of HEAD, which has no checker8/geometry.py,
+The red runs (docs/evidence/T-12/step4_record.sh) run this file on a clone of HEAD, which has no checker/geometry.py,
 and on clones with one seeded change in geometry.py each. committed_2d_counts() is the record's measurement; the tests
 print nothing (R355)."""
 
@@ -27,7 +27,7 @@ import tempfile
 import unittest
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-CHECKER8 = os.path.join(REPO, "checker8")
+CHECKER8 = os.path.join(REPO, "checker")
 INCLUDE = os.path.join(REPO, "target", "include")
 PREFIX = re.compile(r"^ *[0-9]+(?:: | \| |\t)")   # the line numbers of the committed excerpts
 FOLDERS = ("target/tests/fixtures2d", "target/tests/fixtures-t11", "target/tests/fixtures-t11b")

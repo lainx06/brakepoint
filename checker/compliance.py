@@ -1,5 +1,5 @@
 """checker-v8's compliance computation (T-12b plan step 7, K6; plan section 2.3; docs/spec-v1.md D8.4 (a), ruled by
-R253; docs/checker-rules-v8.md, "The compliance computation"): simd writes no compliance verdict, so the checker
+R253; docs/checker-rules.md, "The compliance computation"): simd writes no compliance verdict, so the checker
 computes each log reply's delay and each reading's age from the section's own records and compares them with the
 schedule the scenario and its seed define.
 
@@ -10,7 +10,7 @@ docs/trace-format.md, "REJECT and the allowance records" (its F5 line and "Each 
 imported from the lab's own code or its tests. Pure functions: no file, no process, no import.
 
 A record outside its own schedule is a row-gate refusal (R394 item 6, Q-C1 (a)): `problems()` gives the first such
-record's reason, for the row gate to refuse the row with (checker8/check.py calls it from T-12b plan step 9, with the
+record's reason, for the row gate to refuse the row with (checker/check.py calls it from T-12b plan step 9, with the
 gates). A section with `lost` above 0 never reaches here (the row gate refuses it whole), so the LOG lines in file
 order are the writes 1, 2, ... the log accepted.
 """

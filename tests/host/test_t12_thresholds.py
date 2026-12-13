@@ -1,9 +1,9 @@
 """T-12 (R385 item 12): a copy of tests/host/test_checker_thresholds.py (T-04a, ruling R54; plan section 2.6) for
-checker-v8-pre's file and document: checker8/thresholds.json holds its own derivations, and they hold.
+checker-v8-pre's file and document: checker/thresholds.json holds its own derivations, and they hold.
 
 Every threshold is recomputed from the inputs its formula names; every input is checked against the text of the
 document it cites (the quote must stand in the cited section, the number must stand in the quote, and the SCENARIO
-line of docs/trace-format.md must print the same constant); and the tables of docs/checker-rules-v8.md must agree
+line of docs/trace-format.md must print the same constant); and the tables of docs/checker-rules.md must agree
 with the file. Each check is then shown failing once on a one-change copy, with its own message (T-01 M5, T-02 R41).
 
 This test reads the thresholds file and documents only. It reads no run folder and no simulator or checker code."""
@@ -15,8 +15,8 @@ import re
 import unittest
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-THRESHOLDS = "checker8/thresholds.json"
-RULES_DOC = "docs/checker-rules-v8.md"
+THRESHOLDS = "checker/thresholds.json"
+RULES_DOC = "docs/checker-rules.md"
 TRACE_DOC = "docs/trace-format.md"
 
 TOP_KEYS = {"format", "card", "rules_document", "about", "inputs", "thresholds"}
@@ -174,7 +174,7 @@ def problems(t, read):
                 else:
                     cited(read, what, c["source"], c["section"], c["quote"], p)
 
-    # docs/checker-rules-v8.md's two tables say what the file says
+    # docs/checker-rules.md's two tables say what the file says
     if t["rules_document"] != RULES_DOC:
         p.append("rules_document is %r, expected %s" % (t["rules_document"], RULES_DOC))
     try:
@@ -359,7 +359,7 @@ class EachCheckFailsOnce(unittest.TestCase):
         self.assert_one(got, "expected exactly k2_margin_um k2_reaction_ticks k3_lease_ticks k4_a_max_ticks "
                         "k4_controller_priority k4_djob_brake_divisor k4_task_speed_mm_s")
         self.assert_one(got,
-                        "docs/checker-rules-v8.md: a table row for k4_task_speed_mm_s, which the file does not have")
+                        "docs/checker-rules.md: a table row for k4_task_speed_mm_s, which the file does not have")
 
     def test_threshold_keys(self):
         def edit(t):
@@ -425,11 +425,11 @@ class EachCheckFailsOnce(unittest.TestCase):
 
     def test_rules_document_name(self):
         self.assert_one(self.edited(lambda t: t.update(rules_document="docs/other.md")),
-                        "rules_document is 'docs/other.md', expected docs/checker-rules-v8.md")
+                        "rules_document is 'docs/other.md', expected docs/checker-rules.md")
 
     def test_rules_document_without_the_section(self):
         got = self.edited(lambda t: None, {RULES_DOC: "# Checker rules\n\n## Other\n"})
-        self.assert_one(got, "docs/checker-rules-v8.md has no '## Thresholds' section")
+        self.assert_one(got, "docs/checker-rules.md has no '## Thresholds' section")
 
     def test_rules_table_value_differs(self):
         doc = read_repo(RULES_DOC)
@@ -450,14 +450,14 @@ class EachCheckFailsOnce(unittest.TestCase):
         row = [l for l in doc.split("\n") if l.startswith("| `lidar_max_mm` |")]
         self.assertEqual(len(row), 1)
         got = self.edited(lambda t: None, {RULES_DOC: doc.replace(row[0] + "\n", "")})
-        self.assert_one(got, "docs/checker-rules-v8.md: no table row for lidar_max_mm")
+        self.assert_one(got, "docs/checker-rules.md: no table row for lidar_max_mm")
 
     def test_rules_table_row_twice(self):
         doc = read_repo(RULES_DOC)
         row = [l for l in doc.split("\n") if l.startswith("| `k3_lease_ticks` |")]
         self.assertEqual(len(row), 1)
         got = self.edited(lambda t: None, {RULES_DOC: doc.replace(row[0] + "\n", row[0] + "\n" + row[0] + "\n")})
-        self.assert_one(got, "docs/checker-rules-v8.md: a second table row for k3_lease_ticks")
+        self.assert_one(got, "docs/checker-rules.md: a second table row for k3_lease_ticks")
 
 
 class SectionsReader(unittest.TestCase):

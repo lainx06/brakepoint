@@ -1,0 +1,85 @@
+# try-red-clone.sh sha256 7c84fa47c21ac4a1c97cdfd64d66a90204c4843cab8842cebe9f2d306d2a94e3; HEAD 589f4172fef8c4471875cd040d4199cd742e572f
+#   3808412dd876a3718dc6667f33ae4a55a6f1433a77d677c4a9b06385e9282c82  docs/evidence/T-12c/red_set.py
+#   a78b59ff40b66896483afe74a8a165d1421ee559f6fbe209913b3fb6eedf6bd0  docs/evidence/T-12c/clone_suite.sh
+#   6ddd47bae5ab856b21c99bee286e2aedf56bf3f6eef62ee1a721ea4668a7e399  docs/evidence/T-12c/suite_par.sh
+R: the swap commit made by T-12b's swap.sh: 66 patches, tree 75c8b57f766a0c21adc97bb949f1c5b822803230
+== part 1: the suite in R, then red_set.py
+suite_par.sh try1 in R: exit=0 host-test: FAIL (38 failures, 0 errors; tests/host: test_t01f_scrub.py, test_t04e_verify_reports.py, test_t04g_verify.py, test_verify_sh.py)
+red_set.py try1: RED lines: 38
+   result lines ending FAIL or ERROR: 38 ids; the same ids as the blocks: yes
+   suite line: host-test: FAIL (38 failures, 0 errors; tests/host: test_t01f_scrub.py, test_t04e_verify_reports.py, test_t04g_verify.py, test_verify_sh.py)
+   tests run in all (the Ran lines added up): 2557; red: 38; not red: 2519
+   exit lines: host-test exit=1; hero-test: PASS (56 tests, 0 skipped) hero-test exit=0
+   hash list: 2 files OK, 0 not; check rc=0; r305: kernel log lines 459, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0
+   RED_SET=SAME (38 red = the 38 named, each a FAIL whose block holds the tag line; no other failure or error; tests/host the one failing folder; hero-test PASS)
+as wanted: part 1 the named red set (exit 0; RED_SET=SAME (38 red = the 38 named)
+== part 2: red_set.py on changed copies of part 1's records
+planted: p1 a changed tag line; p2 a test that is not named; p3 hero exit 1; p4 test_t01f_scrub.FB1V.test_fb1v_python3_in_a_folder_holding_shell_code taken out
+as wanted: part 2 p1 (exit 1; no tag line in its block)
+as wanted: part 2 p2 (exit 1; red and not named: test_planted_mod.Planted.test_planted)
+as wanted: part 2 p3 (exit 1; hero-test did not pass)
+as wanted: part 2 p4 (exit 1; named and not red)
+== part 3: clone_suite.sh in R (the index is HEAD's)
+   # clone_suite.sh try1 par; sha256 a78b59ff40b66896483afe74a8a165d1421ee559f6fbe209913b3fb6eedf6bd0
+   # this repository: HEAD 5d420a05396ce3d31636095435592cdd628c5501 (tree 75c8b57f766a0c21adc97bb949f1c5b822803230); the index's tree 75c8b57f766a0c21adc97bb949f1c5b822803230; r311 names: 0
+   Note: switching to '5d420a05396ce3d31636095435592cdd628c5501'.
+   
+   You are in 'detached HEAD' state. You can look around, make experimental
+   changes and commit them, and you can discard any commits you make in this
+   state without impacting any branches by switching back to a branch.
+   
+   If you want to create a new branch to retain commits you create, you may
+   do so (now or later) by using -c with the switch command. Example:
+   
+     git switch -c <new-branch-name>
+   
+   Or undo this operation with:
+   
+     git switch -
+   
+   Turn off this advice by setting config variable advice.detachedHead to false
+   
+   the clone is at this repository's HEAD itself (the index is HEAD's): the same commit
+   clone-only tag checker-v8 at the clone's last commit that changes checker/: 0 commit(s) before the clone's HEAD; that commit is this repository's HEAD: yes
+   stand-in docs/verify-v8 records made by the clone's checker: 8 runs, committed in the clone on top
+   host suite in the clone: tools/loop/suite-par.py (parallel): exit=0; seconds=338
+      host-test (tests/host): PASS (2216 tests, 0 skipped)
+      host-test (docs/evidence/P-01/tools): PASS (74 tests, 0 skipped)
+      host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+      host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+      host-test (docs/evidence/S-02/tools): PASS (39 tests, 0 skipped)
+      host-test (docs/evidence/S-03/tools): PASS (40 tests, 0 skipped)
+      host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+      host-test (docs/evidence/T-01f/tools): PASS (3 tests, 0 skipped)
+      host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+      host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+      host-test (docs/evidence/T-04f/tools): PASS (4 tests, 0 skipped)
+      host-test (docs/evidence/T-12b/tools): PASS (4 tests, 0 skipped)
+      host-test: PASS (2557 tests, 0 skipped)
+      result lines ending FAIL or ERROR: 0
+      tests run in all (the Ran lines added up): 2557
+   make hero-test in the clone: exit=0 hero-test: PASS (56 tests, 0 skipped)
+   ./verify.sh --evidence-only in the clone: exit=0; run lines ending verdicts EQUAL  replay SAME: 8 of 8
+      matrix-reference-20261117T223046Z (a copy, "planted edit: byte 1283 changed from 32 to 30")  planted edit EXPECTED  a6 FAIL  checker exit 3  INCONCLUSIVE 40 of 40 cells  refused as an integrity failur
+      matrix-reference-20261117T223046Z (a copy, "planted cut: 352 lines removed from simd.M3 (its TRACE line 350 through its SUMMARY line)")  planted cut EXPECTED  a6 FAIL  checker exit 0  INCONCLUSIVE 40 
+   r305: kernel log lines 459, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0
+   this repository's tracked status and its tags, plant-2d, master and remote refs before and after: same=yes; tag checker-v8 here: 0
+   CLONE_SUITE=PASS
+as wanted: part 3 the clone's suite (exit 0; CLONE_SUITE=PASS)
+as wanted: part 3 the same commit (exit 0; the same commit)
+== part 4: clone_suite.sh in R with a failing test staged in R
+   the clone holds one commit of the index's tree on top of HEAD (staged here, not committed here): 1 staged path(s)
+   host suite in the clone: tools/loop/suite-par.py (parallel): exit=1; seconds=331
+      host-test: FAIL (1 failures, 0 errors; tests/host: test_try_planted_red.py)
+      result lines ending FAIL or ERROR: 1
+         test_planted_red (test_try_planted_red.Planted.test_planted_red) ... FAIL
+   CLONE_SUITE=FAIL
+as wanted: part 4 a red test in the clone (exit 1; test_planted_red (test_try_planted_red.Planted.test_planted_red) ... FAIL)
+as wanted: part 4 its last line (exit 0; CLONE_SUITE=FAIL)
+as wanted: part 4 the index's tree (exit 0; 1 staged path(s))
+== part 5: clone_suite.sh's refusals in R
+as wanted: part 5 a tracked file that differs from the index (exit 1; a tracked file differs from the index)
+as wanted: part 5 a tag checker-v8 in the repository (exit 1; this repository has a tag checker-v8)
+as wanted: part 5 a run folder that exists (exit 1; exists already: build/t12c/clone-try1)
+this repository's tracked status and its tags, plant-2d, master and remote refs before and after: same=yes; tag checker-v8 here: 0
+TRY=PASS (13 of 13 as wanted)

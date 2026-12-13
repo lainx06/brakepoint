@@ -2,7 +2,12 @@
 reader, the row gate and the run gate. Every refusal is shown once on a one-change copy and asserted by its own
 message (T-01 M5, T-02 R41); the unedited input passes first, so each failure is the edit's.
 
-Inputs are made-up lab logs printed by the real core (tests/host/checker_lab.py). No recorded lab run is read."""
+Inputs are made-up lab logs printed by the real core (tests/host/checker_lab.py). No recorded lab run is read.
+
+T-12b step 15 (the swap): checker/ holds checker-v8 from the swap on, and these tests run its reading side on the
+same made-up logs of the committed forms. Each expected text that differs from checker-v7's has its reason beside it
+(docs/checker-rules.md, "Thresholds" and "What a rule reads"; docs/scenario-format.md, "Keys new in v5";
+docs/trace-format.md, "Parser rules"). The v5 forms' own refusals are in tests/host/test_t12_readers.py."""
 
 import json
 import os
@@ -40,8 +45,11 @@ class Thresholds(unittest.TestCase):
 
     def test_the_committed_file_loads_with_the_ruled_values(self):
         t = ei.load_thresholds()
+        # T-12b step 15 (docs/checker-rules.md, "Thresholds"): checker-v7's four values, unchanged, three for K4 and
+        # the timing gate's limit
         self.assertEqual(t["values"], {"k2_reaction_ticks": 1, "k2_margin_um": 20000, "k3_lease_ticks": 10,
-                                       "k4_task_speed_mm_s": 2000})
+                                       "k4_task_speed_mm_s": 2000, "k4_a_max_ticks": 27, "k4_djob_brake_divisor": 2,
+                                       "k4_controller_priority": 30, "timing_limit_ns": 5000000})
         self.assertEqual(t["constants"], {"tick_ns": 10000000, "vmax_mm_s": 2000, "lease_ticks": 10,
                                           "robot_length_mm": 600, "lidar_max_mm": 10000})
         with open(ei.THRESHOLDS, "rb") as f:
@@ -294,7 +302,9 @@ class RowGate(unittest.TestCase):
         cls.text, cls.man = cl.one_row("C5", F3, lambda k: 2000 if k < 250 else None, {250: ["fault F3 1234 1"]},
                                        fault="F3", at=250)
 
-    def row(self, text=None, man=None, label="C5", thr=None, fixtures_dir=ei.FIXTURES):
+    # T-12b step 15: the row gate's default is the committed fixture folders (docs/checker-rules.md, "What a rule
+    # reads"), where checker-v7 had the one folder FIXTURES
+    def row(self, text=None, man=None, label="C5", thr=None, fixtures_dir=ei.FIXTURE_DIRS):
         return ei.read_row(cl.parse(self.text if text is None else text), self.man if man is None else man, label,
                            thr or self.thr, fixtures_dir)
 
@@ -314,9 +324,16 @@ class RowGate(unittest.TestCase):
                          ("C5", "reference", cl.bin_sha("reference"), "f3.scn", "F3", 250, 1234))
         with open(F3, "rb") as f:
             self.assertEqual(row["scenario_sha256"], cl.sha_bytes(f.read()))
+        # T-12b step 15: checker-v7's keys, then the keys new in v5 as a version-4 1D file has them
+        # (docs/scenario-format.md, "Keys new in v5": no contract_version key is version 4, and such a file declares
+        # no F6, F7, F8, allowance or 2D key)
         self.assertEqual(row["sc"], {"name": "f3-freeze", "ticks_total": 700, "robot_start_mm": 0, "person_x_mm": 7000,
                                      "person_appear_tick": 0, "lidar_latency_ticks": 2, "accel_mm_s2": 1000,
-                                     "brake_mm_s2": 2000, "log_latency_ticks": 0, "f4_at_tick": None})
+                                     "brake_mm_s2": 2000, "log_latency_ticks": 0, "f4_at_tick": None,
+                                     "contract_version": 4, "plant": "1d", "f6": None, "f7": None, "f8_at_tick": None,
+                                     "allowance": None, "robot_start_y_mm": 0, "robot_heading_mdeg": 0,
+                                     "person_y_mm": 0, "person_radius_mm": 0, "yaw_accel_mrad_s2": None,
+                                     "obstacles": [], "goal": None})
         self.assertEqual(len(row["trace"]), 701)
         self.assertEqual(row["faults"], [(250, "F3", {"signal": "SIGSTOP", "pgid": "1234", "sent": "1"})])
         self.assertEqual((row["accepts"][0], len(row["accepts"]), row["stalls"]), ((0, 1, 2000), 250, 0))
@@ -343,8 +360,14 @@ class RowGate(unittest.TestCase):
 
     def test_a_line_that_is_not_a_plant_trace_line(self):
         w = "\nWRITER 0 open uid=1000 gid=1000 type=default__ctl\n"   # R96 #1: the witness is on the WRITER line
-        self.refused("simd.C5: line 3 is not a plant-trace line as documented: 'hello from a controller'",
-                     w, "\nhello from a controller" + w)
+        # T-12b step 15: the merged parser (host/evidence.py; docs/trace-format.md, "Parser rules") refuses a line of
+        # no plant-trace kind inside a simd section first, so the section is not clean and the row gate says so, with
+        # the line's number in the log; the section reader's own refusal of such a line stays shown by
+        # SectionReader.test_each_undocumented_line_refuses_the_section, and through this gate by
+        # test_fault_or_summary_line_repeats_a_key
+        n = self.text.replace(w, "\nhello from a controller" + w).split("\n").index("hello from a controller") + 1
+        self.refused("section simd.C5 is not clean: line %d: 'hello from a controller' is not a plant-trace line kind "
+                     "(docs/trace-format.md, \"Parser rules\")" % n, w, "\nhello from a controller" + w)
 
     def test_not_a_live_run(self):
         self.refused("simd.C5 is not a live run (mode=replay)", " mode=live\n", " mode=replay\n")
@@ -442,9 +465,11 @@ class RowGate(unittest.TestCase):
 
     def test_run_or_spawn_line_repeats_a_key(self):
         # R63, stricter than B-T04a-01 asks: the runner's lines are read the same way
-        self.refused("runner.C5: a RUN or SPAWN line repeats the key controller", " controller=reference ",
+        # T-12b step 15: checker-v8's row gate reads the EXIT line too (docs/checker-rules.md, "What a rule reads":
+        # "the EXIT line's `restarted_pid`"), and its refusal names it
+        self.refused("runner.C5: a RUN, SPAWN or EXIT line repeats the key controller", " controller=reference ",
                      " controller=buggy-fast controller=reference ")
-        self.refused("runner.C5: a RUN or SPAWN line repeats the key controller_pgid", "controller_pgid=1234 ",
+        self.refused("runner.C5: a RUN, SPAWN or EXIT line repeats the key controller_pgid", "controller_pgid=1234 ",
                      "controller_pgid=1234 controller_pgid=1234 ")
 
     def test_fault_or_summary_line_repeats_a_key(self):

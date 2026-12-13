@@ -1,6 +1,6 @@
 """T-12 step 7, A7 (R384 item 6, R375 T11-03; plan section 6, "Cross-checks"): r7-hash-edit. A row whose RUN line's
-scenario_sha256 differs from its SCENARIO line's sha256 is refused by checker8's row gate (checker8/evidence_in.py,
-read_row), so every rule of the row is INCONCLUSIVE (checker8/check.py blocked; class Refused of
+scenario_sha256 differs from its SCENARIO line's sha256 is refused by checker8's row gate (checker/evidence_in.py,
+read_row), so every rule of the row is INCONCLUSIVE (checker/check.py blocked; class Refused of
 tests/host/test_t12_independence.py shows a row-gate refusal gives that result, R389 item 1). On both forms: a
 committed-form row (row C1 of tests/host/checker_lab.py's made-up lab run) and a 2D row
 (target/tests/fixtures2d/d-aisle.scn, its section made by tests/host/sim_section2d_host.c in a made-up one-row run).
@@ -21,7 +21,7 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 HOST = os.path.join(REPO, "host")
-CHECKER8 = os.path.join(REPO, "checker8")
+CHECKER8 = os.path.join(REPO, "checker")
 FIX2D = os.path.join(REPO, "target", "tests", "fixtures2d")
 OTHER = os.path.join(REPO, "target", "tests", "fixtures", "f1.scn")
 CONTROLLER_SHA = "c" * 64
@@ -49,7 +49,7 @@ def setUpModule():
         if path not in sys.path:
             sys.path.insert(0, path)
     M["v8"] = load("t12_cross_evidence_in", os.path.join(CHECKER8, "evidence_in.py"))
-    M["e8"] = load("t12_cross_evidence8", os.path.join(HOST, "evidence8.py"))
+    M["e8"] = load("t12_cross_evidence8", os.path.join(HOST, "evidence.py"))
     M["cl"] = importlib.import_module("checker_lab")
     M["th"] = M["v8"].load_thresholds()
 

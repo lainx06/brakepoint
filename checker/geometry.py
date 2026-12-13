@@ -1,4 +1,4 @@
-"""checker-v8-pre's integer geometry (T-12 step 4; plan section 4; docs/checker-rules-v8.md). Working name
+"""checker-v8-pre's integer geometry (T-12 step 4; plan section 4; docs/checker-rules.md). Working name
 checker-v8-pre: not a tag, not frozen; engineering output, not published (R187).
 
 The 2D plant's rules as `docs/scenario-format.md` states them ("Physics" and "The 2D plant"), written from that
@@ -228,7 +228,7 @@ def in_goal(x, y, goal):
 
 
 def person_clearance(a, b, r):
-    """D2.11's clearance for K1 (docs/checker-rules-v8.md, K1's margin): isqrt(e_a^2 + e_b^2) - r um between the
+    """D2.11's clearance for K1 (docs/checker-rules.md, K1's margin): isqrt(e_a^2 + e_b^2) - r um between the
     footprint and a circle of radius r whose centre is (a, b) in the frame; 0 when they meet."""
     if person_meets(a, b, r):
         return 0
@@ -252,7 +252,7 @@ def _segment_d2(px, py, ax, ay, bx, by):
 
 
 def polygon_clearance(poly, x, y, theta):
-    """D2.11's clearance for K7 (docs/checker-rules-v8.md, K7's margin): the distance in um, rounded down, between the
+    """D2.11's clearance for K7 (docs/checker-rules.md, K7's margin): the distance in um, rounded down, between the
     footprint at the pose and the convex polygon, seen in the pose's frame (each vertex mapped by `frame`); 0 when they
     meet. Two convex shapes that do not meet are closest at a corner of one and an edge of the other, so it is the
     smallest of those distances, each squared as an exact fraction num / den, then isqrt(floor(num / den))."""

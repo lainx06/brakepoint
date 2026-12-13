@@ -1,8 +1,8 @@
 """T-12b plan step 8, the feasibility witness (plan section 3; docs/spec-v1.md D2.9 (a), ruled by R255, and D6.7 (c),
-ruled by R253; R394 items 9-11: Q-W1 (a), Q-W2 (b), Q-W3 (a)): checker8/witness.py and its plant model
-checker8/plant.py, the host model's frozen copy.
+ruled by R253; R394 items 9-11: Q-W1 (a), Q-W2 (b), Q-W3 (a)): checker/witness.py and its plant model
+checker/plant.py, the host model's frozen copy.
 
-The copy (R394 item 10): every definition in checker8/plant.py is tests/host/sim_model.py's own, word for word
+The copy (R394 item 10): every definition in checker/plant.py is tests/host/sim_model.py's own, word for word
 (T12B-W-copy), the file is what docs/evidence/T-12b/step8_plant.py writes from the host model today (T12B-W-frozen), and
 it runs seeded 1D and 2D cases exactly as the host model does (T12B-W-same); witness.py's rules, plant and geometry
 are checker8's own files, whatever an earlier test in the same process holds under those names (T12B-W-modules). It
@@ -43,7 +43,7 @@ import unittest
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 TESTS = os.path.join(REPO, "tests", "host")
-CHECKER8 = os.path.join(REPO, "checker8")
+CHECKER8 = os.path.join(REPO, "checker")
 CALIBRATION = os.path.join(REPO, "docs", "evidence", "T-12b", "calibration.txt")
 PLANT_SCRIPT = os.path.join(REPO, "docs", "evidence", "T-12b", "step8_plant.py")
 LB = os.path.join(REPO, "docs", "evidence", "T-04b", "runs", "matrix-logblock-20261117T223608Z")

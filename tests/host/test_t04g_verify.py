@@ -31,7 +31,8 @@ REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 OUT = os.path.join(REPO, "build", "verify-test-t04g")
 GEN = "2d1e7d0544f8d21e44c388bc6be3bab9e8e84b4e"   # R263 Q1: the reports' own commit
 TAG = "checker-v6"
-VERIFY_FILES = ("verify.sh", "host/verify_compare.py", "host/verify_report.py", "docs/verify-runs.txt")
+VERIFY_FILES = ("verify.sh", "host/verify_compare.py", "host/verify_report.py", "docs/verify-runs.txt",
+                "host/verify_planted.py", "docs/verify-planted.txt")   # T-12b R410 item 3: the planted rows' files
 RUN_LIST = "docs/verify-runs.txt"
 T05 = "lab-20261114T043339Z"                      # the fastest listed run (two rows)
 REF = "matrix-reference-20261117T223046Z"
@@ -386,8 +387,8 @@ class R4Output(Base):
         replace_once(os.path.join(root, "host", "verify_compare.py"), b"    return 1 if why else 0\n",
                      b'    print("FAKE-0: verdicts EQUAL  replay SAME")\n    return 1 if why else 0\n')
         replace_once(os.path.join(root, "host", "verify_report.py"),
-                     b'"report verdicts %s  report text %s  (made again by run_report.py of %s)%s"',
-                     b'"report verdicts %s  report text %s  (made again by run_report.py of %s)\\rFAKE-6%s"')
+                     b'"report verdicts %s  report text %s  (made again by run_report.py of %s)%s%s"',
+                     b'"report verdicts %s  report text %s  (made again by run_report.py of %s)\\rFAKE-6%s%s"')
         rc, out = self.verify(["--evidence-only", "--runs", self.runs(listed_line(root, T05))], root)
         self.no_line_starts(tag, out, ["FAKE-0"])
         self.no_control(tag, out)
@@ -424,9 +425,12 @@ class R2AndControl(Base):
         for i in ids:
             line = self.run_line(tag, out, i)
             self.assertRegex(line, r"^%s  a6 PASS  .*  verdicts EQUAL  replay SAME$" % re.escape(i), tag)
-            self.assertEqual(ls[ls.index(line) + 1],
-                             "  report verdicts EQUAL  report text EQUAL  (made again by run_report.py of %s)" % GEN[:7],
-                             "%s: run %s" % (tag, i))
+            # T-12b R410 item 1: the line goes on with the count of the report's verdicts on which checker-v8 is
+            # stricter, and no difference in brackets
+            self.assertRegex(ls[ls.index(line) + 1],
+                             r"^  report verdicts EQUAL  report text EQUAL  \(made again by run_report\.py of %s\)  "
+                             r"the checker here is stricter on \d+ of the report's \d+ verdicts; \d+ cell\(s\) of "
+                             r"rules the report does not state$" % GEN[:7], "%s: run %s" % (tag, i))
         self.no_control(tag, out)
         self.tmp_empty(tag)
 

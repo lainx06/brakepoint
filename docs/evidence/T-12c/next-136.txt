@@ -1,0 +1,14 @@
+number: 136
+date: 2026-12-13
+T-12c (R414-R417). Fable 5.2 / high by the owner's decision. Fresh session after the owner's WSL restart. HEAD: the
+owner's commit of R415-R417.
+Goal: R417 items 1 and 4: the swap commit (the named 38 red, the scratch-clone suite green), then R415's fix commit
+(F1-F3, red first, green, mutants; A4 and L1 the same), then the fresh runs' commands for the owner.
+Done when: both commits are made with their records; `clock_check.py` gives CLOCK=PASS after the restart; the owner's
+one command for each fresh run (lab first) is handed off with what it prints when it succeeds.
+The clock (owner, 2026-12-13 ~12:50 ET): Ubuntu's systemd-timesyncd was found fighting Windows' time sync (the
+steps stopped when it was stopped; a frequency offset stayed until WSL restarted); the owner disabled it and restarted
+WSL; then `clock_check.py 40`: `steps=0 biggest_step=+0.0000 monotonic_over_raw=1.0000 CLOCK=PASS`. Record this in
+the step record as the cause found and the fix (R417 item 3).
+Stop and hand off: as R405 item 1 says (a verdict change, a red test outside the named set, CLOCK=FAIL); otherwise
+with the fresh runs' commands, and wait.

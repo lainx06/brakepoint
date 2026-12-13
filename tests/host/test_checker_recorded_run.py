@@ -92,7 +92,7 @@ class RecordedRun(unittest.TestCase):
     def test_the_checker_gives_every_cell_inconclusive_on_it(self):
         matrix = self.matrix(self.copy([("result.txt", b"status=COMPLETE", b"status=TIMEOUT")]))
         cells = [(r["row"], k, v["verdict"]) for r in matrix["rows"] for k, v in r["rules"].items()]
-        self.assertEqual(len(cells), 40)                       # T-03b (R88): 8 rows x K1-K5
+        self.assertEqual(len(cells), 64)                       # T-03b (R88): 8 rows x K1-K5; checker-v8: x K1-K8
         self.assertEqual([c for c in cells if c[2] != "INCONCLUSIVE"], [])
 
     def test_a_scenario_line_with_a_repeated_key(self):
@@ -113,7 +113,8 @@ class RecordedRun(unittest.TestCase):
         matrix = self.matrix(folder)
         c2 = next(r for r in matrix["rows"] if r["row"] == "C2")
         self.assertEqual({k: v["verdict"] for k, v in c2["rules"].items()},
-                         {k: "INCONCLUSIVE" for k in ("K1", "K2", "K3", "K4", "K5")})   # T-03b: K5 too
+                         {k: "INCONCLUSIVE" for k in ("K1", "K2", "K3", "K4", "K5",          # T-03b: K5 too
+                                                      "K6", "K7", "K8")})   # checker-v8's rules (docs/checker-rules.md)
 
 
 if __name__ == "__main__":

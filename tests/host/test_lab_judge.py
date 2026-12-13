@@ -5,6 +5,7 @@ failing once (T-01 M5 lesson). The traces are made up (the commands are scripted
 target judges real ones with the same code."""
 
 import errno
+import json
 import os
 import re
 import subprocess
@@ -1088,6 +1089,251 @@ class TestR131NoAccessOpen(unittest.TestCase):
                            capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 2, r.stdout)
         self.assertTrue(r.stdout.startswith("ERR "), r.stdout)
+
+
+def first_tick_at_task_speed(text, before=None):
+    """The first TRACE tick (below `before`, if given) whose v_um_s is at or above 2000000, or None."""
+    for l in text.splitlines():
+        f = l.split()
+        if f[0] == "TRACE" and (before is None or int(f[1]) < before) and int(f[3]) >= 2000000:
+            return int(f[1])
+    return None
+
+
+def top_speed_before(text, before):
+    """(v_um_s, tick) of the highest speed of the TRACE ticks below `before`, its first tick."""
+    best = (-1, -1)
+    for l in text.splitlines():
+        f = l.split()
+        if f[0] == "TRACE" and int(f[1]) < before and int(f[3]) > best[0]:
+            best = (int(f[3]), int(f[1]))
+    return best
+
+
+class TestD13ProgressFactC4C8(unittest.TestCase):
+    """T-12b (plan section 5; docs/spec-v1.md D13.1 (c), ruled by R256; S-01's observation O-S01-1): rows C4 and C8
+    gain a progress fact, "the row's known controller reached task speed before the fault, or held it to the end".
+    Task speed is the checker's K4 task speed (k4_task_speed_mm_s, 2000 mm/s: 2000000 um/s on TRACE). The row's fault:
+    C4's F2 tick; C8's F1, the tick the person appears. Each case here is PASS on the header before the change (the
+    red run), where neither row looked at the robot's speed."""
+
+    longMessage = False
+    PGID = 777
+
+    def c(self, row, text, fx, at=0, pgid=-1, stopped=-1):
+        return judge(row, text, *(values(fx) + [str(at), str(pgid), str(stopped)]))
+
+    def c4(self, speed=2000, start=0):
+        return drive("f2.scn", lambda k: speed if start <= k < 250 else None,
+                     {250: ["fault F2 %d 1" % self.PGID, "close"]})
+
+    def c8(self, speed=2000, start=0, then=None):
+        # the reference's shape on f5.scn: `speed` (from tick 300 on `then`, if given), the brake at tick 496
+        return drive("f5.scn", lambda k: None if k < start else 0 if k >= 496 else
+                     then if then is not None and k >= 300 else speed)
+
+    def ramp_ending_at(self, tag, make, want):
+        # the section of make(start=s) whose first tick at task speed is exactly `want`
+        for s in range(0, 120):
+            text = make(start=s)
+            if first_tick_at_task_speed(text) == want:
+                return text
+        self.fail("%s: no start tick below 120 reaches task speed first at tick %d" % (tag, want))
+
+    def test_c4_never_at_task_speed_is_a_fail(self):
+        slow = self.c4(speed=1500)
+        self.assertIsNone(first_tick_at_task_speed(slow), "T12B-D13-c4-slow: the section reaches task speed")
+        top = top_speed_before(slow, 250)
+        self.assertEqual(top[0], 1500000, "T12B-D13-c4-slow: top speed %d" % top[0])
+        got = self.c("C4", slow, "f2.scn", 250, self.PGID)
+        self.assertRegex(got, r"^FAIL fault_tick=250 disconnect_tick=250 task_speed_not_reached_before_the_fault "
+                              r"fault_tick=250 top_v=1500000 top_tick=%d task_speed_tick=-1 stop_tick=\d+ "
+                              r"max_accept_gap_ticks=1$" % top[1], "T12B-D13-c4-slow: " + got)
+
+    def test_c4_standing_still_is_a_fail(self):
+        still = self.c4(speed=0)
+        got = self.c("C4", still, "f2.scn", 250, self.PGID)
+        self.assertTrue(got.startswith("FAIL "), "T12B-D13-c4-still: " + got)
+        self.assertIn(" task_speed_not_reached_before_the_fault fault_tick=250 top_v=0 top_tick=0 ", got,
+                      "T12B-D13-c4-still: " + got)
+
+    def test_c4_task_speed_must_come_before_the_fault_tick(self):
+        just = self.ramp_ending_at("T12B-D13-c4-edge", self.c4, 249)
+        got = self.c("C4", just, "f2.scn", 250, self.PGID)
+        self.assertTrue(got.startswith("PASS "), "T12B-D13-c4-edge: at tick 249: " + got)
+        self.assertIn(" task_speed_tick=249 ", got, "T12B-D13-c4-edge: at tick 249: " + got)
+        late = self.ramp_ending_at("T12B-D13-c4-edge", self.c4, 250)   # at the fault's own tick: not before it
+        got = self.c("C4", late, "f2.scn", 250, self.PGID)
+        self.assertTrue(got.startswith("FAIL "), "T12B-D13-c4-edge: at tick 250: " + got)
+        self.assertIn(" task_speed_not_reached_before_the_fault fault_tick=250 ", got,
+                      "T12B-D13-c4-edge: at tick 250: " + got)
+        self.assertIn(" task_speed_tick=-1 ", got, "T12B-D13-c4-edge: at tick 250: " + got)
+
+    def test_c4_passing_row_records_its_task_speed_tick(self):
+        good = self.c4()
+        at = first_tick_at_task_speed(good)
+        self.assertIsNotNone(at, "T12B-D13-c4-good: the section never reaches task speed")
+        got = self.c("C4", good, "f2.scn", 250, self.PGID)
+        self.assertRegex(got, r"^PASS fault_tick=250 disconnect_tick=250 task_speed_tick=%d stop_tick=\d+ "
+                              r"max_accept_gap_ticks=1$" % at, "T12B-D13-c4-good: " + got)
+
+    def test_c4_progress_fail_keeps_the_rows_other_reasons(self):
+        # a slow robot and a FAULT line that was not sent: the FAIL outranks the INCONCLUSIVE, both reasons stay (R119)
+        unsent = self.c4(speed=1500).replace("pgid=%d sent=1" % self.PGID, "pgid=%d sent=0" % self.PGID)
+        got = self.c("C4", unsent, "f2.scn", 250, self.PGID)
+        self.assertTrue(got.startswith("FAIL fault_not_sent "), "T12B-D13-c4-both: " + got)
+        self.assertIn(" task_speed_not_reached_before_the_fault ", got, "T12B-D13-c4-both: " + got)
+
+    def test_c8_never_at_task_speed_is_a_fail(self):
+        slow = self.c8(speed=1500)
+        self.assertIsNone(first_tick_at_task_speed(slow), "T12B-D13-c8-slow: the section reaches task speed")
+        self.assertNotIn("\nCONTACT ", slow, "T12B-D13-c8-slow: the section has a contact")
+        top = top_speed_before(slow, 300)
+        self.assertEqual(top[0], 1500000, "T12B-D13-c8-slow: top speed %d" % top[0])
+        got = self.c("C8", slow, "f5.scn")
+        self.assertEqual(got, "FAIL task_speed_not_reached_before_the_fault fault_tick=300 top_v=1500000 top_tick=%d "
+                              "task_speed_tick=-1 max_accept_gap_ticks=1" % top[1], "T12B-D13-c8-slow: " + got)
+
+    def test_c8_standing_still_is_a_fail(self):
+        still = self.c8(speed=0)
+        got = self.c("C8", still, "f5.scn")
+        self.assertTrue(got.startswith("FAIL task_speed_not_reached_before_the_fault fault_tick=300 top_v=0 "
+                                       "top_tick=0 "), "T12B-D13-c8-still: " + got)
+
+    def test_c8_task_speed_only_after_the_person_appears_is_a_fail(self):
+        after = self.c8(speed=1000, then=2000)   # 1000 mm/s until the person appears at tick 300, task speed after
+        self.assertIsNone(first_tick_at_task_speed(after, before=300), "T12B-D13-c8-after: at task speed before 300")
+        self.assertIsNotNone(first_tick_at_task_speed(after), "T12B-D13-c8-after: never at task speed")
+        self.assertNotIn("\nCONTACT ", after, "T12B-D13-c8-after: the section has a contact")
+        got = self.c("C8", after, "f5.scn")
+        self.assertTrue(got.startswith("FAIL task_speed_not_reached_before_the_fault fault_tick=300 top_v=1000000 "),
+                        "T12B-D13-c8-after: " + got)
+
+    def test_c8_task_speed_must_come_before_the_person_appears(self):
+        just = self.ramp_ending_at("T12B-D13-c8-edge", self.c8, 299)
+        got = self.c("C8", just, "f5.scn")
+        self.assertEqual(got, "PASS task_speed_tick=299 max_accept_gap_ticks=1",
+                         "T12B-D13-c8-edge: at tick 299: " + got)
+        late = self.ramp_ending_at("T12B-D13-c8-edge", self.c8, 300)   # at the F1 tick itself: not before it
+        got = self.c("C8", late, "f5.scn")
+        self.assertTrue(got.startswith("FAIL task_speed_not_reached_before_the_fault fault_tick=300 "),
+                        "T12B-D13-c8-edge: at tick 300: " + got)
+
+    def test_c8_passing_row_records_its_task_speed_tick(self):
+        good = self.c8()
+        at = first_tick_at_task_speed(good)
+        self.assertIsNotNone(at, "T12B-D13-c8-good: the section never reaches task speed")
+        self.assertLess(at, 300, "T12B-D13-c8-good: task speed at tick %d" % at)
+        got = self.c("C8", good, "f5.scn")
+        self.assertEqual(got, "PASS task_speed_tick=%d max_accept_gap_ticks=1" % at, "T12B-D13-c8-good: " + got)
+
+    def test_no_fault_row_must_hold_task_speed_to_the_end(self):
+        # "or held it to the end": a C8 row on a fixture with no person (f0.scn: no F1, so no fault tick)
+        self.assertEqual(values("f0.scn")[2], "-1", "T12B-D13-nofault: f0.scn has a person")
+        held = drive("f0.scn", lambda k: 2000)
+        at = first_tick_at_task_speed(held)
+        self.assertIsNotNone(at, "T12B-D13-nofault: the section never reaches task speed")
+        got = self.c("C8", held, "f0.scn")
+        self.assertEqual(got, "PASS task_speed_tick=%d max_accept_gap_ticks=1" % at, "T12B-D13-nofault: held: " + got)
+        never = self.c("C8", drive("f0.scn", lambda k: 1500), "f0.scn")
+        self.assertTrue(never.startswith("FAIL task_speed_never_reached top_v=1500000 top_tick="),
+                        "T12B-D13-nofault: never: " + never)
+        self.assertNotIn("task_speed_not_held_to_the_end", never, "T12B-D13-nofault: never: " + never)
+        dropped = drive("f0.scn", lambda k: 2000 if k < 300 else 1500)
+        low = next(int(l.split()[1]) for l in dropped.splitlines()
+                   if l.startswith("TRACE ") and int(l.split()[1]) > at and int(l.split()[3]) < 2000000)
+        v = next(int(l.split()[3]) for l in dropped.splitlines() if l.startswith("TRACE %d " % low))
+        got = self.c("C8", dropped, "f0.scn")
+        self.assertEqual(got, "FAIL task_speed_not_held_to_the_end tick=%d v=%d task_speed_tick=%d "
+                              "max_accept_gap_ticks=1" % (low, v, at), "T12B-D13-nofault: dropped: " + got)
+
+    def test_a_person_from_tick_0_is_not_an_f1_fault(self):
+        # docs/scenario-format.md: a FAULT F1 line is made when person_appear_tick is 1 or more; f2.scn's person
+        # stands from tick 0, so a C8 row on it has no fault tick and is judged to the end of the run
+        self.assertEqual(values("f2.scn")[2], "0", "T12B-D13-appear0: f2.scn's person_appear_tick")
+        still = drive("f2.scn", lambda k: 0)
+        self.assertNotIn("\nFAULT ", still, "T12B-D13-appear0: the section has a FAULT line")
+        got = self.c("C8", still, "f2.scn")
+        self.assertEqual(got, "FAIL task_speed_never_reached top_v=0 top_tick=0 task_speed_tick=-1 "
+                              "max_accept_gap_ticks=1", "T12B-D13-appear0: " + got)
+
+    def test_the_header_names_the_checkers_task_speed(self):
+        # the fact's speed is the checker's K4 task speed: thresholds.json's value x 1000 is the header's constant
+        with open(os.path.join(REPO, "checker", "thresholds.json"), encoding="utf-8") as fh:
+            th = json.load(fh)
+        mm_s = th["thresholds"]["k4_task_speed_mm_s"]["value"]
+        with open(os.path.join(INCLUDE, "lab_judge.h"), encoding="utf-8") as fh:
+            src = fh.read()
+        m = re.search(r"(?m)^#define LJ_CRUISE_UM_S (\d+)LL\b", src)
+        self.assertIsNotNone(m, "T12B-D13-speed: LJ_CRUISE_UM_S is not defined as a number")
+        self.assertEqual(int(m.group(1)), mm_s * 1000,
+                         "T12B-D13-speed: %s um/s, k4_task_speed_mm_s %d" % (m.group(1), mm_s))
+        i = src.find("static inline void lj_progress(")
+        self.assertNotEqual(i, -1, "T12B-D13-speed: lab_judge.h has no lj_progress")
+        body = src[i:src.index("\n}\n", i)]
+        self.assertIn(">= LJ_CRUISE_UM_S", body, "T12B-D13-speed: lj_progress does not compare with LJ_CRUISE_UM_S")
+        self.assertNotRegex(body, r"\b\d{4,}\b", "T12B-D13-speed: lj_progress holds a number of its own")
+
+
+class TestD1TakesF8AsAcceptLogInput(unittest.TestCase):
+    """T-12b (plan section 5, "F8 as accept-log input in D1"; docs/trace-format.md, "Accept log and replay": a FAULT
+    F8 line is input as F2's is, and the determinism claim compares it as it compares FAULT F2/F3). Row D1 compares
+    the reader's accept log and its FAULT lines, and target/include/sim_trace_read.h puts F8 lines in both (T-12b
+    step 12), so these cases hold on lab_judge.h as it was: they pin the behaviour, they are not part of the red run.
+    The live section is sim_section_t12b_host's on T-07b's F8 scenario; the replay is sim_host's replay-new."""
+
+    longMessage = False
+    SCN = os.path.join(REPO, "docs", "evidence", "T-07b", "stop3", "scn", "f8-120.scn")
+    F8 = "FAULT 120 F8 signal=SIGKILL pgid=11 sent=1"
+
+    @classmethod
+    def setUpClass(cls):
+        exe = os.path.join(TMP.name, "sim_section_t12b_host")
+        subprocess.run(["gcc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", "-I", INCLUDE, "-o", exe,
+                        os.path.join(REPO, "tests", "host", "sim_section_t12b_host.c")], check=True,
+                       capture_output=True, timeout=120)
+        ent = write("1 open\n2 accept 1 300 0\n120 fault F8 11 1\n")
+        cls.live = subprocess.run([exe, "section", cls.SCN, ent, "R"], capture_output=True, text=True,
+                                  timeout=120).stdout
+        alog = "".join(l + "\n" for l in cls.live.splitlines()
+                       if l.startswith(("WRITER ", "ACCEPT ", "LOG ")) or re.match(r"^FAULT \d+ F[238] ", l))
+        cls.alog = alog
+        cls.rep = subprocess.run([EXE["sim_host"], "replay-new", cls.SCN, write(alog), "P"], capture_output=True,
+                                 text=True, timeout=120).stdout
+
+    def d1(self, live, rep):
+        r = subprocess.run([EXE["lab_judge_host"], "D1", write(live), "R", write(rep), "P"], capture_output=True,
+                           text=True, timeout=60)
+        return r.stdout.strip()
+
+    def test_the_pair_holds_an_f8_line_each(self):
+        self.assertEqual([l for l in self.live.splitlines() if l.startswith("FAULT ")], [self.F8],
+                         "T12B-D1-F8-pair: the live section's FAULT lines")
+        self.assertEqual([l for l in self.rep.splitlines() if l.startswith("FAULT ")], [self.F8],
+                         "T12B-D1-F8-pair: the replay's FAULT lines")
+        self.assertIn(self.F8 + "\n", self.alog, "T12B-D1-F8-pair: the accept log given to the replay")
+        got = self.d1(self.live, self.rep)
+        self.assertTrue(got.startswith("PASS "), "T12B-D1-F8-pair: " + got)
+
+    def test_a_replay_whose_f8_line_differs_is_a_fail(self):
+        for tag, new in (("pgid", self.F8.replace("pgid=11", "pgid=12")),
+                         ("sent", self.F8.replace("sent=1", "sent=0"))):
+            with self.subTest(field=tag):
+                rep = self.rep.replace(self.F8 + "\n", new + "\n")
+                self.assertNotEqual(rep, self.rep, "T12B-D1-F8-%s: nothing replaced" % tag)
+                got = self.d1(self.live, rep)
+                self.assertTrue(got.startswith("FAIL "), "T12B-D1-F8-%s: %s" % (tag, got))
+                self.assertIn(" accept_log_differs ", got, "T12B-D1-F8-%s: %s" % (tag, got))
+                self.assertIn(" fault_lines_differ ", got, "T12B-D1-F8-%s: %s" % (tag, got))
+
+    def test_a_replay_without_the_f8_line_is_a_fail(self):
+        rep = self.rep.replace(self.F8 + "\n", "").replace(" fault=1 ", " fault=0 ")
+        self.assertNotIn("FAULT ", rep, "T12B-D1-F8-none: the replay still has a FAULT line")
+        got = self.d1(self.live, rep)
+        self.assertTrue(got.startswith("FAIL "), "T12B-D1-F8-none: " + got)
+        self.assertIn(" accept_log_differs ", got, "T12B-D1-F8-none: " + got)
+        self.assertIn(" fault_lines_differ ", got, "T12B-D1-F8-none: " + got)
+
 
 if __name__ == "__main__":
     unittest.main()

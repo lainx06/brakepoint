@@ -4,12 +4,13 @@ person on the path gives the 1D verdicts of the same scenario, row by row.
 The six files tests/host/fixtures-t12/a-f<i>.scn are target/tests/fixtures/f<i>.scn's keys, then contract 5, y 0,
 heading 0, the person on the path (y 0, radius 0), no obstacle and a goal (D1.7): 4000,0,100000,1000 for the cruise
 fixtures f0 and f4, 60000,0,65000,1000 (never reached) for f1, f2, f3 and f5. Every committed recorded row (each
-docs/evidence/*matrix.json and tests/baseline/verdicts.json) ran one of f0-f5 and is paired with its 2D file. R390
+docs/evidence/*matrix.json and checker-v7's tests/baseline/verdicts.json, read from its commit: tests/host/v7_side.py)
+ran one of f0-f5 and is paired with its 2D file. R390
 item 1: the 2D section is the one tests/host/sim_section2d_host.c (step 5's live driver; a perfect 10 ms clock) makes
-from the row's accept log (host/evidence8.py's accept_log: WRITER open and close, ACCEPT with yaw rate 0, FAULT F2
+from the row's accept log (host/evidence.py's accept_log: WRITER open and close, ACCEPT with yaw rate 0, FAULT F2
 and F3; a LOG line has no entry form), put in the row's own run in place of its simd section (its RUN line naming the
 2D file and its sha256, the manifest given that file's line). Checked on it: the 1D TRACE fields tick by tick without
-wall_ns (checker8/evidence_in.py's parse_section), the 2D fields y, heading, w and cmd_w 0 on every tick, and the
+wall_ns (checker/evidence_in.py's parse_section), the 2D fields y, heading, w and cmd_w 0 on every tick, and the
 person's CONTACT ticks and x; then K1-K4 and K7 by checker8's row gate and rules, equal to checker-v8-pre's on the
 committed 1D row, which equal every record's K1-K4 cells. K4's two cases are named (Q-A5): a 1D case 4 (cruise) pairs
 with a 2D case 2, on f0 and f4 only; every other row has the same case on both sides (R390 item 3: the rows I1 and I2
@@ -31,7 +32,7 @@ import unittest
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 HOST = os.path.join(REPO, "host")
-CHECKER8 = os.path.join(REPO, "checker8")
+CHECKER8 = os.path.join(REPO, "checker")
 FIX = os.path.join(REPO, "tests", "host", "fixtures-t12")
 FIX1D = os.path.join(REPO, "target", "tests", "fixtures")
 AISLE = ("a-f0.scn", "a-f1.scn", "a-f2.scn", "a-f3.scn", "a-f4.scn", "a-f5.scn")
@@ -63,8 +64,8 @@ def setUpModule():
     if HOST not in sys.path:
         sys.path.insert(0, HOST)
     M["v8"] = load("t12_aisle_evidence_in", os.path.join(CHECKER8, "evidence_in.py"))
-    M["e8"] = load("t12_aisle_evidence8", os.path.join(HOST, "evidence8.py"))
-    # checker8/rules.py imports geometry by name: the folder is on sys.path only while it loads (test_t12_rules.py)
+    M["e8"] = load("t12_aisle_evidence8", os.path.join(HOST, "evidence.py"))
+    # checker/rules.py imports geometry by name: the folder is on sys.path only while it loads (test_t12_rules.py)
     sys.path.insert(0, CHECKER8)
     try:
         M["r8"] = load("t12_aisle_rules8", os.path.join(CHECKER8, "rules.py"))
@@ -97,14 +98,19 @@ def recorded_rows():
             for row in d["rows"]:
                 out[d["run"]].setdefault(row["row"], []).append(
                     (path, {r: (c["applies"], c["verdict"]) for r, c in row["rules"].items()}))
-    with open(os.path.join(REPO, "tests", "baseline", "verdicts.json"), encoding="utf-8") as f:
-        d = json.load(f)
+    # T-12b swap: checker-v7's baseline, from the owner's checker-v7 baseline commit (the tree's file becomes
+    # checker-v8's at the owner's baseline step, and is then no record of checker-v7's verdicts)
+    here = os.path.dirname(os.path.realpath(__file__))
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import v7_side
+    d = json.loads(v7_side.baseline_text())
     cells = {}
     for c in d["rows"]:
         cells.setdefault(c["row"], {})[c["rule"]] = (c["applies"], c["verdict"])
     for label, c in cells.items():
         out[os.path.basename(d["run"]["path"].rstrip("/"))].setdefault(label, []).append(
-            ("tests/baseline/verdicts.json", c))
+            ("tests/baseline/verdicts.json at %s" % v7_side.BASELINE_COMMIT[:7], c))
     return out
 
 
