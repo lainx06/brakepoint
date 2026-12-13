@@ -9,6 +9,10 @@
 #     `checker-v7`: its objects (git show) or tests/host/v7_side.py's scratch clone at HEAD with the tag's checker/,
 #     host/evidence.py and host/a6_check.py (plan section 6: "read v7 from the tag's objects"); without it the test
 #     would compare the swapped checker with itself
+#   v7base = a test that read tests/baseline/verdicts.json as a record of checker-v7's verdicts reads checker-v7's
+#     baseline from the owner's checker-v7 baseline commit (fbc7860; tests/host/v7_side.py baseline_text()): the
+#     tree's file becomes checker-v8's at the owner's baseline step (the dry run's first run: 13 failures in these
+#     two files on a stand-in checker-v8 baseline)
 #   gate-name = the independence test's rule for naming the run gate follows the swap: the checker names a6_check
 #     in one string, in evidence_in.py's RUN_GATE only, and never names the removed working files (checker8,
 #     evidence8, a6_forms8); the breach cases plant the same three breaches with the names exchanged
@@ -50,7 +54,10 @@
 40-verify.sh.diff *: verify, planted
 40-docs-verify-planted.txt.diff *: planted
 50-evidence-step8_plant.py.diff *: plant-script, paths
-50-tests-v7_side.py.diff *: v7side
+50-tests-v7_side.py.diff *: v7side, v7base
+50-tests-test_matrix_compare.py.diff *: v7base
+50-tests-test_t12_aisle.py.diff 1: paths, v7base, text
+50-tests-test_t12_aisle.py.diff 4: v7base
 50-tests-test_t12_independence.py.diff 1: paths, gate-name, text
 50-tests-test_t12_independence.py.diff 2: paths, v7side, name, baseline, text
 50-tests-test_t12_independence.py.diff 4: paths

@@ -1,6 +1,6 @@
 --- /dev/null
 +++ b/tests/host/v7_side.py
-@@ -0,0 +1,59 @@
+@@ -0,0 +1,72 @@
 +"""checker-v7 beside the checker (T-12b step 15; plan section 6: the v7-beside-v8 comparisons read v7 from the tag's
 +objects). From the swap on, checker/, host/evidence.py and host/a6_check.py are checker-v8's, so a test that compares
 +the two needs checker-v7 from the tag `checker-v7`.
@@ -12,7 +12,13 @@
 +host/evidence.py and host/a6_check.py are then the tag's own (`git checkout checker-v7 -- ...` after `git rm` of the
 +folder). So checker-v7's programs run there as they ran in this checkout before the swap: the same other host files,
 +the same replay driver, the same fixtures. Every git call runs without GIT_* variables and without system or global
-+config (R43). Nothing is written into this checkout."""
++config (R43). Nothing is written into this checkout.
++
++    v7_side.baseline_text()    # checker-v7's baseline, tests/baseline/verdicts.json as BASELINE_COMMIT holds it
++
++BASELINE_COMMIT is the owner's checker-v7 baseline commit (the one the baseline gate ran from until the swap). A test
++that used the baseline as a record of checker-v7's verdicts reads it from there: the file in the tree becomes
++checker-v8's at the owner's baseline step."""
 +
 +import atexit
 +import os
@@ -22,6 +28,8 @@
 +
 +REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", ".."))
 +TAG = "checker-v7"
++BASELINE_COMMIT = "fbc7860d4ed33a72640e1a640c97d865e23f1854"
++BASELINE_PATH = "tests/baseline/verdicts.json"
 +SPARSE = ("checker", "host", "locks", "target", "tests")
 +TAGS_OWN = ("checker", "host/evidence.py", "host/a6_check.py")
 +_made = []
@@ -39,6 +47,11 @@
 +    if p.returncode != 0:
 +        raise RuntimeError("v7_side: git %s: exit %d: %s" % (" ".join(args[:3]), p.returncode, p.stderr.strip()[:300]))
 +    return p.stdout
++
++
++def baseline_text():
++    """checker-v7's baseline, read from git's objects (never the working tree)."""
++    return git(REPO, "show", "%s:%s" % (BASELINE_COMMIT, BASELINE_PATH))
 +
 +
 +def folder():

@@ -80,6 +80,10 @@ HUNKS 55
 #     `checker-v7`: its objects (git show) or tests/host/v7_side.py's scratch clone at HEAD with the tag's checker/,
 #     host/evidence.py and host/a6_check.py (plan section 6: "read v7 from the tag's objects"); without it the test
 #     would compare the swapped checker with itself
+#   v7base = a test that read tests/baseline/verdicts.json as a record of checker-v7's verdicts reads checker-v7's
+#     baseline from the owner's checker-v7 baseline commit (fbc7860; tests/host/v7_side.py baseline_text()): the
+#     tree's file becomes checker-v8's at the owner's baseline step (the dry run's first run: 13 failures in these
+#     two files on a stand-in checker-v8 baseline)
 #   gate-name = the independence test's rule for naming the run gate follows the swap: the checker names a6_check
 #     in one string, in evidence_in.py's RUN_GATE only, and never names the removed working files (checker8,
 #     evidence8, a6_forms8); the breach cases plant the same three breaches with the names exchanged
@@ -244,6 +248,8 @@ HUNKS 55
 50-tests-test_lab_ktrace.py.diff hunk 1 @@ -12,6 +12,7 @@: v8input
 50-tests-test_lab_ktrace.py.diff hunk 2 @@ -328,12 +329,22 @@: v8input
 50-tests-test_lab_ktrace.py.diff hunk 3 @@ -377,6 +388,11 @@: k8
+50-tests-test_matrix_compare.py.diff hunk 1 @@ -2,8 +2,11 @@: v7base
+50-tests-test_matrix_compare.py.diff hunk 2 @@ -15,7 +18,19 @@: v7base
 50-tests-test_t03c_docs.py.diff hunk 1 @@ -4,6 +4,7 @@: v7side
 50-tests-test_t03c_docs.py.diff hunk 2 @@ -34,6 +35,15 @@: v7side
 50-tests-test_t03c_docs.py.diff hunk 3 @@ -190,11 +200,23 @@: v7side, v8rule
@@ -255,9 +261,10 @@ HUNKS 55
 50-tests-test_t04g_verify.py.diff hunk 1 @@ -31,7 +31,8 @@: planted
 50-tests-test_t04g_verify.py.diff hunk 2 @@ -386,8 +387,8 @@: verify
 50-tests-test_t04g_verify.py.diff hunk 3 @@ -424,9 +425,12 @@: verify
-50-tests-test_t12_aisle.py.diff hunk 1 @@ -6,10 +6,10 @@: paths
-50-tests-test_t12_aisle.py.diff hunk 2 @@ -31,7 +31,7 @@: paths
-50-tests-test_t12_aisle.py.diff hunk 3 @@ -63,8 +63,8 @@: paths
+50-tests-test_t12_aisle.py.diff hunk 1 @@ -4,12 +4,13 @@: paths, v7base, text
+50-tests-test_t12_aisle.py.diff hunk 2 @@ -31,7 +32,7 @@: paths
+50-tests-test_t12_aisle.py.diff hunk 3 @@ -63,8 +64,8 @@: paths
+50-tests-test_t12_aisle.py.diff hunk 4 @@ -97,14 +98,19 @@: v7base
 50-tests-test_t12_cross.py.diff hunk 1 @@ -1,6 +1,6 @@: paths
 50-tests-test_t12_cross.py.diff hunk 2 @@ -21,7 +21,7 @@: paths
 50-tests-test_t12_cross.py.diff hunk 3 @@ -49,7 +49,7 @@: paths
@@ -349,7 +356,7 @@ HUNKS 55
 50-tests-test_verify_sh.py.diff hunk 3 @@ -88,8 +91,101 @@: verify, planted
 50-tests-test_verify_sh.py.diff hunk 4 @@ -141,7 +237,9 @@: verify
 50-tests-test_verify_sh.py.diff hunk 5 @@ -167,7 +265,7 @@: planted
-50-tests-v7_side.py.diff hunk 1 @@ -0,0 +1,59 @@: v7side
+50-tests-v7_side.py.diff hunk 1 @@ -0,0 +1,72 @@: v7side, v7base
 60-target-lab_judge.h.diff hunk 1 @@ -288,6 +288,46 @@: d13
 60-target-lab_judge.h.diff hunk 2 @@ -341,6 +381,7 @@: d13
 60-target-lab_judge.h.diff hunk 3 @@ -369,6 +410,8 @@: d13

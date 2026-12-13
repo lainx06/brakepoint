@@ -1,0 +1,36 @@
+--- a/tests/host/test_matrix_compare.py
++++ b/tests/host/test_matrix_compare.py
+@@ -2,8 +2,11 @@
+ """T-04b (card A1): host/matrix_compare.py, the calibration comparison of a matrix run's verdicts with the owner's
+ baseline (reference M1->C1, M2->C2, M3->C4, M4->C5, M5->C8; logblock M2->C6, M5->C7) and of two matrix runs (plain
+ against reference). Red cases: one cell changed; inputs missing, empty, of another controller, or not the matrix's rows
+-and rules. The baseline read is the real tests/baseline/verdicts.json (read only)."""
++and rules. The baseline read is the real one checker-v7 was frozen with: tests/baseline/verdicts.json as the owner's
++checker-v7 baseline commit holds it (tests/host/v7_side.py, read from git's objects into a temporary file), so the
++expected cells stay the ones these tests were written on when the tree's baseline becomes checker-v8's (T-12b)."""
+ 
++import atexit
+ import copy
+ import json
+ import os
+@@ -15,7 +18,19 @@
+ HERE = os.path.dirname(os.path.realpath(__file__))
+ REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+ TOOL = os.path.join(REPO, "host", "matrix_compare.py")
+-BASELINE = os.path.join(REPO, "tests", "baseline", "verdicts.json")
++sys.path.insert(0, HERE)
++import v7_side  # noqa: E402
++
++
++def v7_baseline_file():
++    fd, path = tempfile.mkstemp(prefix="v7-baseline-", suffix=".json")
++    with os.fdopen(fd, "w", encoding="utf-8") as f:
++        f.write(v7_side.baseline_text())
++    atexit.register(lambda: os.path.exists(path) and os.remove(path))
++    return path
++
++
++BASELINE = v7_baseline_file()
+ SCEN = {"M1": ("f0.scn", "none"), "M2": ("f1.scn", "none"), "M3": ("f2.scn", "F2@250"), "M4": ("f3.scn", "F3@250"),
+         "M5": ("f5.scn", "none")}
+ 

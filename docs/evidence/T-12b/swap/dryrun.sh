@@ -12,7 +12,12 @@
 #      both committed in the clone; the tag checker-v8 is made at the swap commit IN THE CLONE ONLY (R411 item 2:
 #      never in this repository, never pushed).
 #   3. the baseline gate, as docs/WORKFLOW.md runs it (a copy of the clone's gate outside it), on the clone's stand-in
-#      baseline, alone and with --previous naming checker-v7's baseline of this repository (fbc7860).
+#      baseline, alone (wanted: exit 0) and with --previous naming checker-v7's baseline of this repository (fbc7860).
+#      With --previous the gate's documented result for a stricter checker is exit 3, "none toward PASS"
+#      (host/baseline_gate.py's header: "Exit 3 ...: a verdict that moved away from PASS"); wanted here: exit 0, or
+#      exit 3 with no GATE FAIL line and every GATE DIFF cell one that docs/evidence/T-12b/v8b-list.txt names for
+#      the baseline's run. (Run 1 of this script wanted exit 0 only and printed A7_GATE=FAIL on exit 3: the
+#      expectation was the script's error, corrected here; dryrun.md keeps run 1's lines.)
 #   4. the suite in the clone: make host-test, make hero-test (an environment made for them).
 #   5. ./verify.sh --evidence-only in the clone.
 # Prints facts and the A7 lines; the logs stay in OUT (their sha256 printed). Exit 0 only when A7=PASS.
@@ -30,6 +35,11 @@ git diff --quiet "$C" -- "$S" || die "this tree's $S is not the commit's"
 [ -z "$(git tag -l checker-v8)" ] || die "this repository has a tag checker-v8"
 before=$(git status --porcelain | sha256sum | cut -c1-64); refs_before=$(git for-each-ref | sha256sum | cut -c1-64)
 mkdir -p -- "$OUT/tmp" "$OUT/home" || die "cannot make $OUT"
+# the home made for the run has a git identity, as the owner's has: tests/host/test_t04d_r165.py's FreezeNewestTag
+# tests commit in scratch repositories (run 1 had none: 5 errors, "empty ident name")
+HM=$OUT/home
+git config -f "$HM/.gitconfig" user.name swap-dry-run || die "git identity"
+git config -f "$HM/.gitconfig" user.email swap@invalid || die "git identity"
 OUT=$(cd -- "$OUT" && pwd)
 CL=$OUT/clone
 E=(env -i PATH=/usr/bin:/bin HOME="$OUT/home" LANG=C.UTF-8 TMPDIR="${TMPDIR:-/tmp}")
@@ -84,6 +94,24 @@ g2=$?
 echo "gate: exit=$g1 last line: $(tail -n 1 "$OUT/gate.txt")"
 echo "gate --previous fbc7860:tests/baseline/verdicts.json: exit=$g2 last line: $(tail -n 1 "$OUT/gate-previous.txt")"
 grep -c 'is new' "$OUT/gate-previous.txt" | sed 's/^/gate --previous: lines saying a rule is new: /'
+moved=$(python3 -I -B -c '
+import re, sys
+gate, lst, run = sys.argv[1:4]
+diff = re.compile(r"^GATE DIFF: previous \S+: row (\S+) .* (K\d): PASS -> INCONCLUSIVE \(away from PASS\)$")
+lines = [l for l in open(gate, encoding="utf-8").read().split("\n") if l.startswith(("GATE DIFF", "GATE FAIL"))]
+cells = [diff.match(l) for l in lines]
+named = set()
+for l in open(lst, encoding="utf-8").read().split("\n"):
+    f = l.split(" ")
+    if len(f) > 5 and f[0] == "CELL" and f[1] == run and f[4].endswith("verdict=PASS") \
+            and f[5].endswith("verdict=INCONCLUSIVE"):
+        named.add((f[2], f[3]))
+got = set((m.group(1), m.group(2)) for m in cells if m)
+other = sum(1 for m in cells if not m)
+print("lines=%d other_lines=%d cells=%d listed=%d unlisted=%d list_only=%d" % (
+    len(lines), other, len(got), len(got & named), len(got - named), len(named - got)))
+' "$OUT/gate-previous.txt" docs/evidence/T-12b/v8b-list.txt "${RUN##*/}")
+echo "gate --previous: GATE lines against v8b-list.txt (PASS to INCONCLUSIVE on ${RUN##*/}): $moved"
 
 # 4. the suite in the clone
 t0=$(date +%s)
@@ -120,7 +148,9 @@ echo "this repository: status and refs before and after: $tree; tag checker-v8 h
 ok=PASS
 [ $h -eq 0 ] && [ $r -eq 0 ] && grep -q '^host-test: PASS ' "$OUT/host-test.txt" || ok=FAIL
 echo "A7_SUITE=$ok"
-gok=PASS; [ $g1 -eq 0 ] && [ $g2 -eq 0 ] || gok=FAIL
+gok=FAIL
+if [ $g1 -eq 0 ] && [ $g2 -eq 0 ]; then gok=PASS; fi
+if [ $g1 -eq 0 ] && [ $g2 -eq 3 ] && [[ $moved == *" other_lines=0 "*" unlisted=0 "* ]]; then gok=PASS; fi
 echo "A7_GATE=$gok (the dry run's stand-in baseline; the owner's baseline is not made)"
 vok=PASS; [ $v -eq 0 ] && [ "$e" = 1 ] && [ "$c" = 1 ] || vok=FAIL
 echo "A7_VERIFY=$vok exit=$v edit_row_expected=$e cut_row_expected=$c"

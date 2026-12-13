@@ -1,0 +1,27 @@
+# host-test.txt: sha256 8be3fb53608f56632c5cbd973884ee63f7da71b5a11c4d98cfcfea4b5c3b36d7, 2622 lines
+ERROR: test_red_r165_a_file_changed_after_the_newest_tag (test_t04d_r165.FreezeNewestTag.test_red_r165_a_file_changed_after_the_newest_tag)
+ERROR: test_red_r165_a_malformed_checker_tag_name_refuses (test_t04d_r165.FreezeNewestTag.test_red_r165_a_malformed_checker_tag_name_refuses)
+ERROR: test_red_r165_a_newer_tag_off_the_line_is_passed_over (test_t04d_r165.FreezeNewestTag.test_red_r165_a_newer_tag_off_the_line_is_passed_over)
+ERROR: test_red_r165_the_newest_of_four_tags (test_t04d_r165.FreezeNewestTag.test_red_r165_the_newest_of_four_tags)
+ERROR: test_tags_before_the_freeze_lines_give_none (test_t04d_r165.FreezeNewestTag.test_tags_before_the_freeze_lines_give_none)
+FAIL: test_against (test_matrix_compare.MatrixCompare.test_against)
+FAIL: test_red_one_cell_changed (test_matrix_compare.MatrixCompare.test_red_one_cell_changed) (cell=('M1', 'K4'))
+FAIL: test_reference_equal (test_matrix_compare.MatrixCompare.test_reference_equal)
+FAIL: test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='lab-20261116T222413Z', row='C1')
+FAIL: test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='lab-20261116T222413Z', row='C2')
+FAIL: test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='lab-20261116T222413Z', row='C3')
+FAIL: test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='lab-20261116T222413Z', row='C4')
+FAIL: test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='lab-20261116T222413Z', row='C5')
+FAIL: test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='lab-20261116T222413Z', row='C6')
+FAIL: test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='lab-20261116T222413Z', row='C7')
+FAIL: test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='lab-20261116T222413Z', row='C8')
+FAIL: test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='lab-20261116T222413Z', row='C9')
+FAIL: test_verdicts_equal_row_by_row (test_t12_aisle.Aisle.test_verdicts_equal_row_by_row) (run='lab-20261116T222413Z', row='I2')
+Ran 2216 tests in 1197.204s
+FAILED (failures=13, errors=5)
+host-test: FAIL (13 failures, 5 errors)
+# hero-test.txt: sha256 a008f797e5e940785acb10a62c5b0d7b388abc4989561168203e5c3f0a1e0892, 63 lines
+hero-test: nodejs v18.19.1
+Ran 56 tests in 8.012s
+OK
+hero-test: PASS (56 tests, 0 skipped)
