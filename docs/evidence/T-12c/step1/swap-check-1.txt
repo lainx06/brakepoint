@@ -1,0 +1,14 @@
+# swap_here.sh check; sha256 a6dcc09b9a105a370c9890558db6009c9cc813cf3c4ce4cd5f978b32b1b7b7e0; HEAD 74032bec406e930db56e2253e030188f50449a9e
+untracked under docs/evidence/reviews/raw/ (allowed, not the swap's): 3
+   ?? docs/evidence/reviews/raw/T-12b-r1/
+   ?? docs/evidence/reviews/raw/T-12b-r2/
+   ?? docs/evidence/reviews/raw/T-12b-r3/
+patches=66; REASONS=PASS hunks=302 patches=66
+REFUSALS=0
+rehearsal A (T-12b's swap.sh on a scratch clone): 66 patches applied, tree 08f00011077f85038b2e0433172ede64a455c20f
+rehearsal B (this script's steps on a scratch clone): 66 patches applied, tree 08f00011077f85038b2e0433172ede64a455c20f
+rehearsal B's clone after its commit: status lines 0
+this repository's status and refs before and after the rehearsals: same=yes
+REHEARSAL=PASS (tree A = tree B)
+CHECK=PASS (apply would go on)
+check exit=0

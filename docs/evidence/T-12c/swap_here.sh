@@ -12,14 +12,19 @@
 #     starts at one); .git/hooks/post-commit is tools/loop/post-commit (the owner's installed hook; a clone has
 #     none); the tag checker-v7 exists, the tag checker-v8 does not;
 #   locks/card is T-12c; checker8/, host/evidence8.py, host/a6_forms8.py and docs/checker-rules-v8.md are there (the
-#     swap has not been done);
+#     swap has not been done); checker/ and checker8/ hold no file git does not track, ignored ones included (a
+#     bytecode cache left in checker/ would sit beside checker-v8's sources after the moves);
 #   a clean tree: `git status --porcelain` prints nothing, but untracked files under docs/evidence/reviews/raw/ (a
 #     review round's raw folder, the owner's to commit; each is listed);
 #   the swap's parts are the committed ones: docs/evidence/T-12b/swap/ equals HEAD's, swap.sh and merge_host.py have
 #     the sha256 pinned below, 66 patches, reasons.py check prints REASONS=PASS.
 # The rehearsals, under build/t12c/swap/ (removed first), each on a `git clone --shared` of HEAD:
 #   A  T-12b's swap.sh itself, unchanged: its one commit's tree;
-#   B  this script's own steps() (the lines `apply` runs here), then a commit in the clone: its tree.
+#   B  this script's own steps() (the lines `apply` runs here), then a commit in the clone: its tree. Before the
+#      steps the clone is given every empty folder this tree holds under checker/ and checker8/ (git lists no empty
+#      folder, so a clone has none): this tree's checker/ holds one that is not this card's to remove, and a folder
+#      that is still there after `git rm -r checker` is what stopped the first apply (step1/swap-apply-1.txt:
+#      `git mv checker8 checker` then moves checker8 inside it). So steps() moves checker8's files one by one.
 # Wanted: tree A = tree B. `apply` then runs steps() here and wants `git write-tree` = tree A, no unstaged change
 # and the same untracked list as before. Every git runs under env -i with PATH, HOME and LANG only.
 # Exit 0: check with no refusal and equal trees; apply with the index's tree equal to tree A. Else 1.
@@ -43,7 +48,15 @@ refuse() { n_ref=$((n_ref + 1)); echo "REFUSED: $*"; }
 steps() {   # steps SWAP_DIR: swap.sh's steps 1-3 in the current folder (a repository root), staged, not committed
   local s=$1 p
   g rm -r -q -- checker || { echo "steps: git rm checker"; return 1; }
-  g mv -- checker8 checker || { echo "steps: git mv checker8 checker"; return 1; }
+  # swap.sh has `git mv checker8 checker` here; file by file gives the same index whether or not a folder checker/
+  # is still there (an untracked empty folder inside it keeps it)
+  mkdir -p -- checker || { echo "steps: mkdir checker"; return 1; }
+  for p in $(g ls-files -- checker8); do
+    [[ $p =~ ^checker8/[A-Za-z0-9_.]+$ ]] || { echo "steps: unexpected path $p under checker8/"; return 1; }
+    g mv -- "$p" "checker/${p#checker8/}" || { echo "steps: git mv $p"; return 1; }
+  done
+  if [ -d checker8 ]; then rmdir -- checker8 2> /dev/null; fi
+  [ ! -e checker8 ] || { echo "steps: checker8/ is still there (it holds something git does not track)"; return 1; }
   g rm -q -- docs/checker-rules.md || { echo "steps: git rm docs/checker-rules.md"; return 1; }
   g mv -- docs/checker-rules-v8.md docs/checker-rules.md ||
     { echo "steps: git mv docs/checker-rules-v8.md"; return 1; }
@@ -79,6 +92,9 @@ rl=$(g reflog show plant-2d 2> /dev/null | wc -l)
 for f in checker8/check.py host/evidence8.py host/a6_forms8.py docs/checker-rules-v8.md checker/check.py; do
   [ -f "$f" ] || refuse "$f is missing (the swap was done already, or this is another tree)"
 done
+extra=$(g ls-files --others -- checker checker8)
+[ -z "$extra" ] || refuse "checker/ or checker8/ holds $(printf '%s\n' "$extra" | wc -l) file(s) git does not track:" \
+  "$(printf '%s\n' "$extra" | head -n 5 | tr '\n' ';')"
 status=$(g status --porcelain)
 raw=$(printf '%s\n' "$status" | grep -F -- "?? $RAW" || true)
 other=$(printf '%s\n' "$status" | grep -v -F -- "?? $RAW" | grep . || true)
@@ -114,6 +130,9 @@ TREE_A=$(g -C "$B/clone-a" rev-parse 'HEAD^{tree}')
 na=$(grep -c '^swap: applied ' "$B/rehearsal-a.txt")
 echo "rehearsal A (T-12b's swap.sh on a scratch clone): $na patches applied, tree $TREE_A"
 SWAP_ABS=$PWD/$SWAP
+empties=$(find checker checker8 -mindepth 1 -type d -empty 2> /dev/null | sort)
+for d in $empties; do mkdir -p -- "$B/clone-b/$d" || { echo "swap_here: rehearsal B: mkdir $d"; exit 1; }; done
+echo "rehearsal B: empty folders of this tree's checker/ and checker8/ made in its clone first: $(echo $empties)"
 ( cd "$B/clone-b" && steps "$SWAP_ABS" ) > "$B/rehearsal-b.txt" 2>&1 < /dev/null ||
   { tail -n 3 "$B/rehearsal-b.txt"; echo "swap_here: rehearsal B (steps) failed"; exit 1; }
 g -C "$B/clone-b" -c user.name=swap-rehearsal -c user.email=swap@invalid commit -q --no-verify \

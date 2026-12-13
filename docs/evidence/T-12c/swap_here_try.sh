@@ -12,6 +12,12 @@
 #   3. the same clone with one tracked file changed: two refusals (the reflog, the tree);
 #   4. the same clone, clean again, with an untracked file under docs/evidence/reviews/raw/: one refusal (the
 #      reflog); the raw file is listed as allowed;
+#   4b. the same clone, the raw file gone, with a bytecode cache file in checker/ (ignored by git): two refusals
+#      (the reflog, the file git does not track);
+#   4c. the red of the fix after the first apply (step1/swap-apply-1.txt): a `git clone --shared` of HEAD given an
+#      empty folder inside checker/ (as this tree has one), then T-12b's swap.sh itself, unchanged, whose `git mv
+#      checker8 checker` is the line the first swap_here.sh had: wanted exit 1 at patch 10-checker-check.py.diff,
+#      with checker8's files moved inside checker/. swap_here.sh's steps on such a clone are part 5's rehearsal B;
 #   5. this repository as it is now: `check` (it changes nothing here); its lines are printed, and what is wanted
 #      depends on the moment: before the commit that holds swap_here.sh the tree is not clean (CHECK=REFUSED);
 #      on a clean tree after it, CHECK=PASS.
@@ -94,6 +100,28 @@ expect raw_rc '^1$' "$rc"
 expect raw_refusals '^REFUSALS=1$' "$(grep '^REFUSALS=' "$T/out4.txt")"
 expect raw_listed '^untracked under docs/evidence/reviews/raw/ \(allowed, not the swap.s\): 1$' "$(grep '^untracked under' "$T/out4.txt")"
 
+echo "== 4b. the same clone with an ignored bytecode cache file in checker/"
+rm -rf -- "${T:?}/plain/docs/evidence/reviews/raw/try-r1"
+mkdir -p -- "$T/plain/checker/__pycache__"
+echo "a try's file" > "$T/plain/checker/__pycache__/check.cpython-312.pyc"
+echo "   the clone's status lines with the cache file there: $(g -C "$T/plain" status --porcelain | wc -l)"
+rc=$(run_in "$T/plain" apply "$T/out4b.txt")
+grep -E '^REFUSED|^REFUSALS' "$T/out4b.txt" | sed 's/^/      /'
+expect cache_rc '^1$' "$rc"
+expect cache_refusals '^REFUSALS=2$' "$(grep '^REFUSALS=' "$T/out4b.txt")"
+expect cache_named '^REFUSED: checker/ or checker8/ holds 1 file\(s\) git does not track: checker/__pycache__/check.cpython-312.pyc;$' "$(grep '^REFUSED: checker/' "$T/out4b.txt")"
+
+echo "== 4c. the red: T-12b's swap.sh on a shared clone with an empty folder inside checker/"
+g clone -q --shared . "$T/red" || { echo "clone failed"; exit 1; }
+mkdir -p -- "$T/red/checker/.claude/.cc-writes"
+env -i PATH=/usr/bin:/bin HOME="$HOME" LANG=C.UTF-8 bash --norc docs/evidence/T-12b/swap/swap.sh "$T/red" \
+  > "$T/out4c.txt" 2>&1 < /dev/null
+rc=$?
+tail -n 3 "$T/out4c.txt" | sed 's/^/      /'
+expect red_rc '^1$' "$rc"
+expect red_where '^swap: patch 10-checker-check.py.diff does not apply$' "$(tail -n 1 "$T/out4c.txt")"
+expect red_moved_inside '^yes$' "$([ -f "$T/red/checker/checker8/check.py" ] && echo yes || echo no)"
+
 echo "== 5. this repository as it is now: check"
 s0="$(g status --porcelain | sha256sum | cut -c1-16) $(g for-each-ref | sha256sum | cut -c1-16)"
 env -i PATH=/usr/bin:/bin HOME="$HOME" LANG=C.UTF-8 timeout 600 bash --norc "$SH" check > "$T/out5.txt" 2>&1 < /dev/null
@@ -102,6 +130,7 @@ sed 's/^/      /' "$T/out5.txt"
 s1="$(g status --porcelain | sha256sum | cut -c1-16) $(g for-each-ref | sha256sum | cut -c1-16)"
 expect here_identity_passes '^0$' "$(grep -c '^REFUSED: not this repository' "$T/out5.txt")"
 expect here_rehearsal '^REHEARSAL=PASS \(tree A = tree B\)$' "$(grep '^REHEARSAL=' "$T/out5.txt")"
+expect here_empty_folder_rehearsed '^rehearsal B: empty folders .* made in its clone first: checker/[.A-Za-z0-9/_-]+' "$(grep '^rehearsal B: empty folders' "$T/out5.txt")"
 expect here_last "^(rc=0 CHECK=PASS \(apply would go on\)|rc=1 CHECK=REFUSED \([0-9]+ refusal\(s\); apply would change nothing\))\$" "rc=$rc $(tail -n 1 "$T/out5.txt")"
 expect here_unchanged '^same$' "$([ "$s0" = "$s1" ] && echo same || echo CHANGED)"
 

@@ -1,0 +1,20 @@
+SEARCH docs/evidence/T-12c/step1/apply-1.md hits=0
+SEARCH docs/evidence/T-12c/step1/swap-apply-1-status.txt hits=0
+SEARCH docs/evidence/T-12c/step1/swap-apply-1.txt hits=0
+SEARCH docs/evidence/T-12c/step1/swap-check-1.txt hits=0
+SEARCH docs/evidence/T-12c/step1/swap-here-try.txt hits=0
+SEARCH docs/evidence/T-12c/swap_here.sh hits=0
+SEARCH docs/evidence/T-12c/swap_here_try.sh hits=0
+SEARCH_TOTAL hits=0
+# hand search of docs/evidence/*/tools (R413 item 3): as at the plan commit; docs/evidence/P-01b/tools/test_p01b_forms.py:184 takes the two changed *.sh: in the fast set, PASS
+# fast set: only: PASS (26 tests, 0 skipped): 2 of 164 modules, NOT the full suite
+# host/a5-check.sh on the staged tree in the sandbox (env -i PATH HOME LANG; no SDP): its text scans PASS; its FAIL lines are the staged state and the missing SDP:
+FAIL  git status --porcelain is empty
+FAIL  every tracked file's content equals HEAD's blob (not via git status)
+PASS  LICENSE is MIT with a 2026 copyright holder line
+PASS  build/ is ignored, no image file is tracked, and a trace file only in a run's ktrace folder
+PASS  no absolute paths, login name or git e-mail in tracked files
+PASS  no home folder or login name in tracked trace files (read as bytes)
+FAIL  no tracked file is identical to an SDP file
+PASS  no license or key file names tracked (name check only)
+A5 FAIL

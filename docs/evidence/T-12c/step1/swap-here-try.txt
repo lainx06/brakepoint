@@ -1,9 +1,9 @@
-swap_here_try: HEAD=bb6ead758b7af61f678e44e250f146dfccc738db; swap_here.sh sha256 a6dcc09b9a105a370c9890558db6009c9cc813cf3c4ce4cd5f978b32b1b7b7e0; this script 9f208c8671e2737600f3bd58f71a311de0b3f9638265397913e21049e412a450
+swap_here_try: HEAD=74032bec406e930db56e2253e030188f50449a9e; swap_here.sh sha256 10757c2306586f146790827935c8aa9a2f355f258781ba77393cfba36892dab7; this script 44e23b7b0461727323a27de8447ff23f4cfe5cbaa516a2df34a157f901d42909
 == 1. a git clone --shared of HEAD
       REFUSED: not this repository: a git clone --shared (objects/info/alternates names another repository)
       REFUSED: not this repository: plant-2d's reflog holds 1 entries (a clone's starts at one)
       REFUSED: not this repository: .git/hooks/post-commit is not tools/loop/post-commit (the owner's installed hook)
-      REFUSED: the tree is not clean: 2 status line(s) outside docs/evidence/reviews/raw/:  M locks/card;?? docs/evidence/T-12c/;
+      REFUSED: the tree is not clean: 1 status line(s) outside docs/evidence/reviews/raw/:  M docs/evidence/T-12c/swap_here.sh;
       REFUSALS=4
       swap_here: apply refused; nothing was changed
    shared_rc: want /^1$/ got [1] match=yes
@@ -39,23 +39,40 @@ swap_here_try: HEAD=bb6ead758b7af61f678e44e250f146dfccc738db; swap_here.sh sha25
    raw_rc: want /^1$/ got [1] match=yes
    raw_refusals: want /^REFUSALS=1$/ got [REFUSALS=1] match=yes
    raw_listed: want /^untracked under docs/evidence/reviews/raw/ \(allowed, not the swap.s\): 1$/ got [untracked under docs/evidence/reviews/raw/ (allowed, not the swap's): 1] match=yes
+== 4b. the same clone with an ignored bytecode cache file in checker/
+   the clone's status lines with the cache file there: 0
+      REFUSED: not this repository: plant-2d's reflog holds 2 entries (a clone's starts at one)
+      REFUSED: checker/ or checker8/ holds 1 file(s) git does not track: checker/__pycache__/check.cpython-312.pyc;
+      REFUSALS=2
+   cache_rc: want /^1$/ got [1] match=yes
+   cache_refusals: want /^REFUSALS=2$/ got [REFUSALS=2] match=yes
+   cache_named: want /^REFUSED: checker/ or checker8/ holds 1 file\(s\) git does not track: checker/__pycache__/check.cpython-312.pyc;$/ got [REFUSED: checker/ or checker8/ holds 1 file(s) git does not track: checker/__pycache__/check.cpython-312.pyc;] match=yes
+== 4c. the red: T-12b's swap.sh on a shared clone with an empty folder inside checker/
+      merge_host: wrote host/a6_check.py (2167 lines)
+      error: checker/check.py: does not exist in index
+      swap: patch 10-checker-check.py.diff does not apply
+   red_rc: want /^1$/ got [1] match=yes
+   red_where: want /^swap: patch 10-checker-check.py.diff does not apply$/ got [swap: patch 10-checker-check.py.diff does not apply] match=yes
+   red_moved_inside: want /^yes$/ got [yes] match=yes
 == 5. this repository as it is now: check
-      # swap_here.sh check; sha256 a6dcc09b9a105a370c9890558db6009c9cc813cf3c4ce4cd5f978b32b1b7b7e0; HEAD bb6ead758b7af61f678e44e250f146dfccc738db
-      REFUSED: the tree is not clean: 2 status line(s) outside docs/evidence/reviews/raw/:  M locks/card;?? docs/evidence/T-12c/;
+      # swap_here.sh check; sha256 10757c2306586f146790827935c8aa9a2f355f258781ba77393cfba36892dab7; HEAD 74032bec406e930db56e2253e030188f50449a9e
+      REFUSED: the tree is not clean: 6 status line(s) outside docs/evidence/reviews/raw/: A  docs/evidence/T-12c/step1/swap-apply-1-status.txt;A  docs/evidence/T-12c/step1/swap-apply-1.txt;A  docs/evidence/T-12c/step1/swap-check-1.txt; M docs/evidence/T-12c/step1/swap-here-try.txt;M  docs/evidence/T-12c/swap_here.sh;
       untracked under docs/evidence/reviews/raw/ (allowed, not the swap's): 3
          ?? docs/evidence/reviews/raw/T-12b-r1/
          ?? docs/evidence/reviews/raw/T-12b-r2/
          ?? docs/evidence/reviews/raw/T-12b-r3/
       patches=66; REASONS=PASS hunks=302 patches=66
       REFUSALS=1
-      rehearsal A (T-12b's swap.sh on a scratch clone): 66 patches applied, tree b43f48e4c028dbfd3e2c9d977035578629aded09
-      rehearsal B (this script's steps on a scratch clone): 66 patches applied, tree b43f48e4c028dbfd3e2c9d977035578629aded09
+      rehearsal A (T-12b's swap.sh on a scratch clone): 66 patches applied, tree 08f00011077f85038b2e0433172ede64a455c20f
+      rehearsal B: empty folders of this tree's checker/ and checker8/ made in its clone first: checker/.claude/.cc-writes
+      rehearsal B (this script's steps on a scratch clone): 66 patches applied, tree 08f00011077f85038b2e0433172ede64a455c20f
       rehearsal B's clone after its commit: status lines 0
       this repository's status and refs before and after the rehearsals: same=yes
       REHEARSAL=PASS (tree A = tree B)
       CHECK=REFUSED (1 refusal(s); apply would change nothing)
    here_identity_passes: want /^0$/ got [0] match=yes
    here_rehearsal: want /^REHEARSAL=PASS \(tree A = tree B\)$/ got [REHEARSAL=PASS (tree A = tree B)] match=yes
+   here_empty_folder_rehearsed: want /^rehearsal B: empty folders .* made in its clone first: checker/[.A-Za-z0-9/_-]+/ got [rehearsal B: empty folders of this tree's checker/ and checker8/ made in its clone first: checker/.claude/.cc-writes] match=yes
    here_last: want /^(rc=0 CHECK=PASS \(apply would go on\)|rc=1 CHECK=REFUSED \([0-9]+ refusal\(s\); apply would change nothing\))$/ got [rc=1 CHECK=REFUSED (1 refusal(s); apply would change nothing)] match=yes
    here_unchanged: want /^same$/ got [same] match=yes
-TRY=PASS (23 of 23 as wanted)
+TRY=PASS (30 of 30 as wanted)

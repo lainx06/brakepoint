@@ -1,0 +1,13 @@
+host_start=2026-12-13T16:37:59Z host_end=2026-12-13T16:41:05Z hero_end=2026-12-13T16:41:13Z
+host suite: tools/loop/suite-par.py (parallel); host_seconds=186
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+docs/evidence/T-12c/step1/apply-1.md: OK
+docs/evidence/T-12c/step1/swap-apply-1-status.txt: OK
+docs/evidence/T-12c/step1/swap-apply-1.txt: OK
+docs/evidence/T-12c/step1/swap-check-1.txt: OK
+docs/evidence/T-12c/step1/swap-here-try.txt: OK
+docs/evidence/T-12c/swap_here.sh: OK
+docs/evidence/T-12c/swap_here_try.sh: OK
+check rc=0
+r305: kernel log lines 466, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0

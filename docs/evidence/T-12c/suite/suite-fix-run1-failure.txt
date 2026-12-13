@@ -1,0 +1,15 @@
+# T-12c: suite run 1 on the fix commit's staged files (suite_par.sh fix): FAIL, 2 subtests of one test. The whole host record
+# is not committed (it holds this machine's paths); its failing lines, the home folder written ~:
+1562:test_malformed_files_are_refused (test_sim_image.KtraceRowsImageTest.test_malformed_files_are_refused) ... 
+1563:  test_malformed_files_are_refused (test_sim_image.KtraceRowsImageTest.test_malformed_files_are_refused) (text='c6\n') ... FAIL
+1564:  test_malformed_files_are_refused (test_sim_image.KtraceRowsImageTest.test_malformed_files_are_refused) (text='L2\n') ... FAIL
+1578:FAIL: test_malformed_files_are_refused (test_sim_image.KtraceRowsImageTest.test_malformed_files_are_refused) (text='c6\n')
+1581:  File "~/dev/crashlab/tests/host/test_sim_image.py", line 167, in test_malformed_files_are_refused
+1586:FAIL: test_malformed_files_are_refused (test_sim_image.KtraceRowsImageTest.test_malformed_files_are_refused) (text='L2\n')
+1589:  File "~/dev/crashlab/tests/host/test_sim_image.py", line 167, in test_malformed_files_are_refused
+1596:FAILED (failures=2)
+3340:host-test (tests/host): FAIL (2 failures, 0 errors; test_sim_image.py)
+3872:host-test: FAIL (2 failures, 0 errors; tests/host: test_sim_image.py)
+AssertionError: 'locks/ktrace must hold one line: none, or rows C1..C8 separated by single spaces' not found in 'git_env_removed=GIT_CONFIG_COUNT,GIT_CONFIG_KEY_0,GIT_CONFIG_KEY_1,GIT_CONFIG_PARAMETERS,GIT_CONFIG_VALUE_0,GIT_CONFIG_VALUE_1,GIT_EDITOR,GIT_SSH_COMMAND\nrefusing: 1 tracked file(s) differ from HEAD (T-01e scope 2; build/image-tracked.txt):\n  locks/ktrace DIFF\nmake: *** [Makefile:383: image] Error 1\n'
+# the module alone, three times after it: only: PASS (16 tests, 0 skipped): 1 of 164 modules, NOT the full suite;only: PASS (16 tests, 0 skipped): 1 of 164 modules, NOT the full suite;only: PASS (16 tests, 0 skipped): 1 of 164 modules, NOT the full suite;
+# whole record's sha256: 5d2244755b386b386e7f4b369eb606e3aafb0e026e1cc71110eadf819ac0b7bc
