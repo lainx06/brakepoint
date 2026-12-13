@@ -1,0 +1,8 @@
+unchanged: as wanted: A2_F1=PASS (status=COMPLETE, records tied, CLOCK=PASS twice, C6 and C7 decoded twice the same, A6 PASS, 15 rows with block L's lab_test verdicts, checker-v8 accepted the run, 120 of 120 cells equal block L's; the one change in lab_test's lines: task_speed_tick
+test-verdict: as wanted: A2_F1=FAIL run gate a6=FAIL; row C3: lab_test FAIL, block L PASS; lab_test's TESTS line or TEST lines (rows not listed: none); checker-v8 on f1: exit 0, run gate ['the run gate did not accept run lab-20261213T210439Z as an acceptance run (a6 exit 1)', 'a6: A6 
+build-record: as wanted: A2_F1=FAIL records do not tie to the run folder (build_record)
+console: as wanted: A2_F1=FAIL records do not tie to the run folder (console)
+clock: as wanted: A2_F1=FAIL the console has not two CLOCK=PASS lines
+decode: as wanted: A2_F1=FAIL records do not tie to the run folder (decode_record); the decode record
+kev: NOT as wanted (/^A2_F1=FAIL .*the decode record/): A2_F1=PASS (status=COMPLETE, records tied, CLOCK=PASS twice, C6 and C7 decoded twice the same, A6 PASS, 15 rows with block L's lab_test verdicts, checker-v8 accepted the run, 120 of 120 cells equal block L's; the one change in lab_test's lines: task_speed_tick
+TRY=FAIL (6 of 7 as wanted)

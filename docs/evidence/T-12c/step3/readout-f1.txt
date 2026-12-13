@@ -1,0 +1,72 @@
+# input docs/evidence/T-12c/runs/lab-20261213T210439Z/serial.log sha256 d03e20e73c71a21b0e504a13e61fd329492519ca0c8060a47cd6dcc19cc1e54b bytes 1427156
+# input docs/evidence/T-12c/runs/lab-20261213T210439Z/deploy-manifest.txt sha256 51f6ef00e5d03c893b39f23c267c73ff9759aa18e59eb42c0489b378b8d14f9a bytes 24431
+# input docs/evidence/T-12c/runs/lab-20261213T210439Z/result.txt sha256 758f826644ff484cf478c44e0f79e3246ec506cbb5398698aff98672107fde80 bytes 200
+# input docs/evidence/T-12c/runs/lab-20261213T210439Z/ktrace.txt sha256 d876a4c508a4e16526f315a984eed3425a30f107ea1046378a7d11b84ab7a885 bytes 939
+# input docs/evidence/T-12c/f1/records/run-f1.txt sha256 066568b1a90466816bf8fe940eaa6c0932e860c8c05829c0c535c9e94c568cdb bytes 1756
+# input docs/evidence/T-12c/f1/records/build-t12c-f1.txt sha256 9b2b6af41fb61158c016d570d0c9b7d30067c8a7ce6ad5eea8811737ccf059e8 bytes 3166
+# input docs/evidence/T-12c/f1/records/qemu-run-f1.txt sha256 3d8c3799d9cb91e9f56d85f4b77e10a84c02be178c9f9f2dfa06ac2c9f17d443 bytes 148
+# input docs/evidence/T-12c/f1/records/decode-f1.txt sha256 5e1c1ecd62530e2e70eb636ec644ba39421d6cf3e441201cc3e6eadd95688fdb bytes 1449
+# input docs/evidence/T-12c/f1/records/ktrace-decode.txt sha256 012d2503b94a4fd37781f2e621a18189969200a72d9eceddd6b0d8de47e4bf20 bytes 1375
+# input docs/evidence/T-12c/f1/console/f1-console.txt sha256 2fe086f1f8932b252571e275fe4181a63a81a9b531364ea5e73acd0feeb0a7cc bytes 1453
+run lab-20261213T210439Z serial=docs/evidence/T-12c/runs/lab-20261213T210439Z/serial.log sha256=d03e20e73c71a21b0e504a13e61fd329492519ca0c8060a47cd6dcc19cc1e54b bytes=1427156 lines=23400
+RESULT status=COMPLETE stopped_by=guest qemu_exit=0 dump_check_rc=0 image_check_before=OK image_check_after=OK
+MANIFEST profile=lab ktrace_rows=C6 C7 (locks/ktrace: C6 C7) git_commit=013d2b5ac24f06fd2b87d14c13d227d9190701ea
+TIE run_id=yes (run record lab-20261213T210439Z, folder lab-20261213T210439Z)
+TIE commit=yes (manifest git_commit 013d2b5ac24f, run record built_commit 013d2b5ac24f, build record commit 013d2b5ac24f)
+TIE manifest=yes (build record clone_manifest 51f6ef00e5d0, the run folder's deploy-manifest.txt 51f6ef00e5d0)
+TIE build_record=yes (the run record names 9b2b6af41fb6, the file is 9b2b6af41fb6)
+TIE qemu_record=yes (the run record names 3d8c3799d9cb, the file is 3d8c3799d9cb)
+TIE decode_record=yes (the run record names 5e1c1ecd6253, the file is 5e1c1ecd6253)
+TIE run_script=yes (named 026360211e74; t12c-f-run.sh at the run's repo_head 11067a01cad5 is 026360211e74)
+TIE build_script=yes (named b0a3fe800f06; build-t12c-f.sh at the run's repo_head 11067a01cad5 is b0a3fe800f06)
+TIE result=yes (result status=COMPLETE qemu_run_rc=0 decode=OK; the build record's line build_t12c_f1=OK)
+TIE console=yes (the console's last line 't12c-f: f1 exit=0'; its start line names 013d2b5ac24f)
+TIE all=yes
+CLOCK seconds=40 samples=1993 steps=0 biggest_step=+0.0000 monotonic_over_raw=1.0000 CLOCK=PASS
+CLOCK seconds=40 samples=1993 steps=0 biggest_step=+0.0000 monotonic_over_raw=1.0000 CLOCK=PASS
+DECODE rows=C6,C7 usable=2 second_pass_identical=2 kev_sha256_is_the_copys=2 lock=C6,C7 the_recipes_record_lines_are_in_the_decode_record=yes: OK
+RUNGATE a6=PASS (host/a6_check.py docs/evidence/T-12c/runs --only lab-20261213T210439Z; exit 0)
+  | A6 PASS run=lab-20261213T210439Z (acceptance)
+  |   rule 9 (C1 C2 C3 C4 C5 C6 C7 C7-replay C8 C9 I1 I2 L1 L2 L3): replay driver tests/host/sim_replay2d.c at HEAD, blob b09b5ec464ad; core 013d2b5:target/include
+  | A6 PASS (1 run(s) checked, 0 failed)
+REMADE block L's L1 run docs/evidence/T-12b/block-l/l1/lab-20261212T170149Z -> build/t12c/readout-f1/block-l/lab-20261212T170149Z: 13 files, serial-log.txt as serial.log, each the copy's bytes
+LABROW C1 lab_test=PASS block_l=PASS same=1 new_notes=- gone_notes=-
+LABROW C2 lab_test=PASS block_l=PASS same=1 new_notes=- gone_notes=-
+LABROW C3 lab_test=PASS block_l=PASS same=1 new_notes=- gone_notes=-
+LABROW C4 lab_test=PASS block_l=PASS same=1 new_notes=task_speed_tick gone_notes=-
+LABROW C5 lab_test=PASS block_l=PASS same=1 new_notes=- gone_notes=-
+LABROW C6 lab_test=PASS block_l=PASS same=1 new_notes=- gone_notes=-
+LABROW C7 lab_test=PASS block_l=PASS same=1 new_notes=- gone_notes=-
+LABROW C8 lab_test=PASS block_l=PASS same=1 new_notes=task_speed_tick gone_notes=-
+LABROW C9 lab_test=PASS block_l=PASS same=1 new_notes=- gone_notes=-
+LABROW L1 lab_test=PASS block_l=PASS same=1 new_notes=- gone_notes=-
+LABROW L2 lab_test=PASS block_l=PASS same=1 new_notes=- gone_notes=-
+LABROW L3 lab_test=PASS block_l=PASS same=1 new_notes=- gone_notes=-
+LABROW D1 lab_test=PASS block_l=PASS same=1 new_notes=- gone_notes=-
+LABROW I1 lab_test=PASS block_l=PASS same=1 new_notes=- gone_notes=-
+LABROW I2 lab_test=PASS block_l=PASS same=1 new_notes=- gone_notes=-
+NOTE C4 f1's TEST line: reference_F2_disconnect_brakes fault_tick=250 disconnect_tick=250 task_speed_tick=204 stop_tick=350 max_accept_gap_ticks=1 controller=signaled:9 trace_sha256=35edbffb0eb70b1b856c53d9eb8f8ba7483f44b0c9
+NOTE C8 f1's TEST line: reference_F5_no_contact task_speed_tick=204 max_accept_gap_ticks=1 controller=signaled:9 trace_sha256=fa69e8be1fa932f0d3b9931cab31d75f765d8bde73b6f34814177a164a811a61
+TESTS total=15 pass=15 fail=0 inconclusive=0 (lab_test's TESTS line); counted from the TEST lines: total=15 pass=15 fail=0 inconclusive=0
+MALFORMED 0
+V8 f1 exit 0 run_gate_problems=0
+V8_RUN_GATE f1=accepted
+V8 block_l exit 0 run_gate_problems=0
+V8_RUN_GATE block_l=accepted
+v8 C1 K1=- K2=- K3=- K4=PASS K5=- K6=PASS K7=- K8=-
+v8 C2 K1=PASS K2=PASS K3=- K4=PASS K5=- K6=PASS K7=- K8=-
+v8 C3 K1=FAIL K2=FAIL K3=- K4=PASS K5=- K6=PASS K7=- K8=-
+v8 C4 K1=PASS K2=PASS K3=PASS K4=PASS K5=- K6=PASS K7=- K8=-
+v8 C5 K1=PASS K2=PASS K3=PASS K4=PASS K5=- K6=PASS K7=- K8=-
+v8 C6 K1=PASS K2=PASS K3=- K4=PASS K5=- K6=PASS K7=- K8=-
+v8 C7 K1=FAIL K2=FAIL K3=- K4=PASS K5=- K6=PASS K7=- K8=-
+v8 C8 K1=PASS K2=PASS K3=- K4=PASS K5=- K6=PASS K7=- K8=-
+v8 C9 K1=- K2=- K3=- K4=PASS K5=PASS K6=PASS K7=- K8=-
+v8 L1 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+v8 L2 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+v8 L3 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+v8 D1 K1=INCONCLUSIVE K2=INCONCLUSIVE K3=INCONCLUSIVE K4=INCONCLUSIVE K5=INCONCLUSIVE K6=INCONCLUSIVE K7=INCONCLUSIVE K8=INCONCLUSIVE
+v8 I1 K1=- K2=- K3=- K4=FAIL K5=- K6=PASS K7=- K8=-
+v8 I2 K1=PASS K2=PASS K3=PASS K4=FAIL K5=- K6=PASS K7=- K8=-
+CELLS f1=120 same=120 differ=0 (rows 15 x rules 8; verdict or '-' where the rule does not apply)
+A2_F1=PASS (status=COMPLETE, records tied, CLOCK=PASS twice, C6 and C7 decoded twice the same, A6 PASS, 15 rows with block L's lab_test verdicts, checker-v8 accepted the run, 120 of 120 cells equal block L's; the one change in lab_test's lines: task_speed_tick on C4 and C8, lab_judge.h's)
