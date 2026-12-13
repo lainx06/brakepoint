@@ -1,13 +1,13 @@
-"""T-12b step 14j (NEXT 131; R409 item 1): checker-v8-pre's tie to its run gate (checker8/evidence_in.py gate_run())
+"""T-12b step 14j (NEXT 131; R409 item 1): checker-v8-pre's tie to its run gate (checker/evidence_in.py gate_run())
 takes exactly the gate's two rule-9 line forms as the line after "A6 PASS run=<run> (acceptance)": host/a6_check.py's
-"  rule 9: replay driver ..." (committed-form sections) and host/a6_forms8.py's "  rule 9 (<labels>): replay driver ..."
+"  rule 9: replay driver ..." (committed-form sections) and host/a6_check.py's "  rule 9 (<labels>): replay driver ..."
 (T-07-form and 2D sections; each section's name without "simd.", sorted, joined by one space: a label is
 host/evidence.py's [A-Za-z0-9-]{1,24}, or empty for a section named simd alone), nothing else. Before step 14j the tie
 took the first form only, so a run whose simd sections were all in the new form (every run HEAD's simd makes) had every
 cell INCONCLUSIVE (stop-14i.md section 4).
 The cases: the gate's output given to gate_run() through a stand-in for its subprocess call (each form taken; other
 lines, and none, refused with the tie's reason); and block L's committed L1 copy (docs/evidence/T-12b/block-l/,
-serial-log.txt as serial.log in a scratch copy) judged by checker8/check.py: the run gate's problems are none and every
+serial-log.txt as serial.log in a scratch copy) judged by checker/check.py: the run gate's problems are none and every
 cell is the one step14i/v8-tie-probe-l1.txt gave with the condition widened in memory."""
 import importlib.util
 import json
@@ -20,7 +20,7 @@ import types
 import unittest
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-CHECKER8 = os.path.join(REPO, "checker8")
+CHECKER8 = os.path.join(REPO, "checker")
 COPY = os.path.join(REPO, "docs", "evidence", "T-12b", "block-l", "l1", "lab-20261212T170149Z")
 RULES = ("K1", "K2", "K3", "K4", "K5", "K6", "K7", "K8")
 REFUSED = ["the run gate accepted run R without its rule 9 replay line"]
@@ -83,7 +83,7 @@ class Tie(unittest.TestCase):
     def test_every_label_list_the_gate_can_print_is_taken(self):
         for names in (["simd.M5"], ["simd.M1", "simd.M2", "simd.M3", "simd.M4", "simd.M5"], ["simd"],
                       ["simd", "simd.C1", "simd.C2"], ["simd." + "a-Z9" * 6], ["simd.C7-replay", "simd.C7"]):
-            # a6_forms8.py replay_new()'s label list
+            # a6_check.py replay_new()'s label list
             line = "  rule 9 (%s): replay driver x" % " ".join(sorted(n[len("simd."):] for n in names))
             with self.subTest(line=line):
                 got = gate(["A6 PASS run=R (acceptance)", line])

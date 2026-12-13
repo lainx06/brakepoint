@@ -13,7 +13,16 @@ Each case asserts its own message.
 Class RealTree runs the real checker and the real gate on a scratch clone of this repository that holds this working
 copy's checker, gate, rules document and fixtures, a made-up lab run printed by the real core, and a baseline commit
 made the way the owner makes one; Codex's two gate attacks are run there for real. No recorded lab run is read, and
-this repository's tests/baseline/ is never written."""
+this repository's tests/baseline/ is never written.
+
+T-12b (the swap to checker-v8; docs/evidence/T-12b/plan.md section 6, the `host/baseline_gate.py` row; R392 item 4):
+the gate's grid is every judged row x K1-K8 and its required guards are every file of checker-v8's folder, so the
+made-up baselines here have K6, K7 and K8 cells, the stub tree has the new checker files, and a record of an earlier
+checker version lists K6, K7 and K8 as new beside K5. On the made-up rows K6, K7 and K8 do not apply, as checker-v8
+says of every 1D section of a committed form (docs/checker-rules.md: K6 "Does not apply: a section of a committed
+form", D3.5 (a); K7 "Otherwise it does not apply: 'no obstacle in this scenario' (every 1D row)", D2.3 (a); K8
+"Applies: the fixture declares F8", D2.8 (a)). RealTree's made-up run gets the two manifest lines that rule out
+checker-v8's doubt "wrote the control device" (see staged_policy below), so its K1-K5 cells are what they were."""
 
 import copy
 import hashlib
@@ -52,15 +61,24 @@ TREE_FILES = {
     "host/a6_check.py": "# the evidence check\n", "host/evidence.py": "# the parser\n", "host/src_stamp.py": "# stamp\n",
     "tests/host/sim_replay.c": "/* the replay driver */\n", "target/tests/fixtures/f1.scn": "name=f1\n",
     "target/include/lab_judge.h": "/* the I1 table */\n",   # T-03c R128 #1: a required guard
+    # T-12b (plan section 6): the files checker-v8 adds to the checker folder, each a required guard
+    "checker/compliance.py": "# stub\n", "checker/doubts.py": "# stub\n", "checker/gates.py": "# stub\n",
+    "checker/geometry.py": "# stub\n", "checker/plant.py": "# stub\n", "checker/witness.py": "# stub\n",
+    "checker/controllers.json": "{}\n", "checker/policies.json": "{}\n",
     "runs/lab-1/serial.log": "the serial log\n", "runs/lab-1/deploy-manifest.txt": "the manifest\n",
     "docs/notes.txt": "committed\n",
 }
 UNGUARDED = ("runs/", "docs/notes.txt")
 RUN_FILES = ("serial.log", "deploy-manifest.txt")
-REQUIRED = ("checker/check.py", "checker/evidence_in.py", "checker/rules.py", "checker/report.py",
-            "checker/thresholds.json", "docs/checker-rules.md", "host/a6_check.py", "host/evidence.py",
-            "host/src_stamp.py", "tests/host/sim_replay.c", "host/baseline_gate.py",
-            "target/include/lab_judge.h")   # T-03c R128 #1
+# T-12b (plan section 6, R392 item 4): every file of checker-v8's folder, its ten Python files and its three lists
+CHECKER_V8 = ("checker/check.py", "checker/compliance.py", "checker/doubts.py", "checker/evidence_in.py",
+              "checker/gates.py", "checker/geometry.py", "checker/plant.py", "checker/report.py", "checker/rules.py",
+              "checker/witness.py", "checker/controllers.json", "checker/policies.json", "checker/thresholds.json")
+REQUIRED = CHECKER_V8 + ("docs/checker-rules.md", "host/a6_check.py", "host/evidence.py",
+                         "host/src_stamp.py", "tests/host/sim_replay.c", "host/baseline_gate.py",
+                         "target/include/lab_judge.h")   # T-03c R128 #1
+RULES = ("K1", "K2", "K3", "K4", "K5", "K6", "K7", "K8")   # the gate's grid from T-12b on
+V1_RULES = RULES[:4]                                       # what a checker-v1 record has
 C = "c" * 64
 # what a stub action needs to run git in the tree under test
 ACTION_GIT = ("def git(*args):\n"
@@ -92,11 +110,15 @@ def row(rule, applies, verdict, label="C2", controller="reference"):
 
 def rows():
     # T-03b (R88): checker-v2's grid has K5 too; it applies to neither made-up row
+    # T-12b (plan section 6): checker-v8's grid has K6, K7 and K8 too; none applies to a made-up row, a 1D section of
+    # a committed form on f1.scn, which has no obstacle and declares no F8 (docs/checker-rules.md, K6 "Applies", K7's
+    # first bullet, K8 "Applies"; RealTree shows the real checker giving exactly that on such rows)
     return [row("K1", True, "PASS"), row("K2", True, "FAIL"), row("K3", False, None), row("K4", True, "INCONCLUSIVE"),
-            row("K5", False, None),
+            row("K5", False, None), row("K6", False, None), row("K7", False, None), row("K8", False, None),
             row("K1", True, "FAIL", "C3", "buggy-fast"), row("K2", True, "FAIL", "C3", "buggy-fast"),
             row("K3", False, None, "C3", "buggy-fast"), row("K4", True, "PASS", "C3", "buggy-fast"),
-            row("K5", False, None, "C3", "buggy-fast")]
+            row("K5", False, None, "C3", "buggy-fast"), row("K6", False, None, "C3", "buggy-fast"),
+            row("K7", False, None, "C3", "buggy-fast"), row("K8", False, None, "C3", "buggy-fast")]
 
 
 class GateCase(unittest.TestCase):
@@ -460,28 +482,33 @@ class Gate(GateCase):
         self.assertFalse(self.checker_was_run())
 
     def test_the_grid_must_be_whole(self):
-        # R63 (B-T04a-04): every judged row x K1-K5 (T-03b, R88: K5 added), once each, and nothing else, before the
-        # checker is run
+        # R63 (B-T04a-04): every judged row x K1-K8 (T-03b, R88: K5 added; T-12b, plan section 6: K6, K7, K8 added),
+        # once each, and nothing else, before the checker is run
         def without(label, rule):
             return lambda b: b.update(rows=[r for r in b["rows"] if (r["row"], r["rule"]) != (label, rule)])
         cases = [
             ("a cell missing", without("C3", "K2"),
-             ["the baseline has 0 rows for C3 K2 (its grid is every judged row x K1-K5, once each)"]),
+             ["the baseline has 0 rows for C3 K2 (its grid is every judged row x K1-K8, once each)"]),
             ("a cell twice", lambda b: b["rows"].append(row("K1", True, "PASS", controller="reference2")),
-             ["the baseline has 2 rows for C2 K1 (its grid is every judged row x K1-K5, once each)"]),
+             ["the baseline has 2 rows for C2 K1 (its grid is every judged row x K1-K8, once each)"]),
             ("a row not judged", lambda b: b["rows"].append(row("K1", True, "PASS", label="C9")),
-             ["the baseline's row C9 K1 is outside its grid (rows_judged x K1-K5)"]),
-            ("a sixth rule", lambda b: b["rows"].append(row("K6", True, "PASS")),      # T-03b: K5 is in the grid now
-             ["the baseline's row C2 K6 is outside its grid (rows_judged x K1-K5)"]),
+             ["the baseline's row C9 K1 is outside its grid (rows_judged x K1-K8)"]),
+            ("a ninth rule", lambda b: b["rows"].append(row("K9", True, "PASS")),     # T-12b: K6-K8 are in the grid now
+             ["the baseline's row C2 K9 is outside its grid (rows_judged x K1-K8)"]),
+            # T-12b: each rule the grid gained is required of every judged row (a K1-K5 baseline, checker-v7's form)
+            ("a checker-v7 baseline, K1-K5 only", lambda b: b.update(rows=[r for r in b["rows"]
+                                                                          if r["rule"] not in ("K6", "K7", "K8")]),
+             ["the baseline has 0 rows for %s %s (its grid is every judged row x K1-K8, once each)" % (l, k)
+              for l in ("C2", "C3") for k in ("K6", "K7", "K8")]),
             ("a judged row without its rows", lambda b: b["rows_judged"].append("C4"),
-             ["the baseline has 0 rows for C4 %s (its grid is every judged row x K1-K5, once each)" % k
-              for k in ("K1", "K2", "K3", "K4", "K5")]),
+             ["the baseline has 0 rows for C4 %s (its grid is every judged row x K1-K8, once each)" % k
+              for k in RULES]),
             ("rows_judged names a row twice", lambda b: b["rows_judged"].append("C2"),
              ["the baseline's rows_judged is empty or names a row twice"]),
             ("rows_judged empty", lambda b: b.update(rows_judged=[]),
              ["the baseline's rows_judged is empty or names a row twice"] +
-             ["the baseline's row %s %s is outside its grid (rows_judged x K1-K5)" % (l, k)
-              for l in ("C2", "C3") for k in ("K1", "K2", "K3", "K4", "K5")]),
+             ["the baseline's row %s %s is outside its grid (rows_judged x K1-K8)" % (l, k)
+              for l in ("C2", "C3") for k in RULES]),
         ]
         for name, edit, want in cases:
             with self.subTest(case=name):
@@ -618,7 +645,7 @@ class Previous(GateCase):
     def setUp(self):
         super().setUp()
         self.v1 = copy.deepcopy(self.base)                    # what checker-v1 gave: K1-K4, its own rules file
-        self.v1["rows"] = [r for r in self.v1["rows"] if r["rule"] != "K5"]
+        self.v1["rows"] = [r for r in self.v1["rows"] if r["rule"] in V1_RULES]   # (T-12b: without K6-K8 as well as K5)
         self.v1["guarded"]["checker/rules.py"] = sha("# the v1 rules\n")
         for n in RUN_FILES:                                   # the matrix's run, where the lab keeps runs
             self.write(MATRIX_RUN + n, TREE_FILES["runs/lab-1/" + n])
@@ -640,13 +667,15 @@ class Previous(GateCase):
         changed = "guarded file checker/rules.py changed since that record (%s, now %s)" % (
             sha("# the v1 rules\n")[:12], sha("# stub\n")[:12])
         out = self.assert_gate(0, args=("--previous", self.spec_b, "--previous", self.spec_m))
+        # T-12b (plan section 6): a K1-K4 record lacks K6, K7 and K8 as it lacks K5; each is listed, in rule order
+        new = ["rule %s is new (2 cells, not compared)" % k for k in ("K5", "K6", "K7", "K8")]
         self.assertEqual(out[2:], [
-            "baseline gate: previous %s: 8 of 8 cells equal" % self.spec_b,
-            "baseline gate: previous %s: rule K5 is new (2 cells, not compared)" % self.spec_b,
+            "baseline gate: previous %s: 8 of 8 cells equal" % self.spec_b] + [
+            "baseline gate: previous %s: %s" % (self.spec_b, n) for n in new] + [
             "baseline gate: previous %s: %s" % (self.spec_b, changed),
             "baseline gate: previous %s: its run is %s" % (self.spec_m, MATRIX_RUN[:-1]),
-            "baseline gate: previous %s: 8 of 8 cells equal" % self.spec_m,
-            "baseline gate: previous %s: rule K5 is new (2 cells, not compared)" % self.spec_m,
+            "baseline gate: previous %s: 8 of 8 cells equal" % self.spec_m] + [
+            "baseline gate: previous %s: %s" % (self.spec_m, n) for n in new] + [
             "baseline gate: previous %s: %s" % (self.spec_m, changed), PASSED])
         # the checker ran three times, on the snapshot: the baseline's run, then each record's run
         self.assertEqual(self.calls(), ["runs/lab-1 --rows C2,C3", "runs/lab-1 --rows C2,C3",
@@ -831,14 +860,61 @@ class Previous(GateCase):
         self.assertIn("GATE FAIL: run file ktrace/C6.kev in the working copy is not in the baseline", out)
 
     def test_k5_cells_are_listed_and_never_compared(self):
+        # T-12b (plan section 6): so are the K6, K7 and K8 cells, which a K1-K4 record lacks too
         for r in self.base["rows"]:
-            if r["rule"] == "K5":
+            if r["rule"] not in V1_RULES:
                 r.update(applies=True, verdict="PASS")
         self.commit = self.commit_baseline(self.base)
         self.set_checker(self.base)
-        self.assert_gate(0, "baseline gate: previous %s: 8 of 8 cells equal" % self.spec_b,
-                         "baseline gate: previous %s: rule K5 is new (2 cells, not compared)" % self.spec_b, PASSED,
-                         args=("--previous", self.spec_b))
+        out = self.assert_gate(0, "baseline gate: previous %s: 8 of 8 cells equal" % self.spec_b,
+                               *("baseline gate: previous %s: rule %s is new (2 cells, not compared)" % (self.spec_b, k)
+                                 for k in ("K5", "K6", "K7", "K8")), PASSED, args=("--previous", self.spec_b))
+        self.assertEqual(len([l for l in out if " is new (" in l]), 4, out)
+
+    def test_a_k1_to_k5_record_lists_k6_k7_k8_only(self):
+        # T-12b (plan section 6): a record of checker-v2 to checker-v7 has K1-K5. Its K5 cells are compared like its
+        # others, and K6, K7 and K8 are the rules listed as new; a K5 cell of the record that moved is a finding
+        v7 = copy.deepcopy(self.base)
+        v7["rows"] = [r for r in v7["rows"] if r["rule"] in RULES[:5]]
+        prev = self.previous(v7, matrix_of(v7))
+        for path in (BASELINE, MATRIX):
+            with self.subTest(record=path):
+                spec = "%s:%s" % (prev, path)
+                out = self.assert_gate(0, "baseline gate: previous %s: 10 of 10 cells equal" % spec, PASSED,
+                                       args=("--previous", spec))
+                self.assertEqual([l for l in out if " is new (" in l], [
+                    "baseline gate: previous %s: rule %s is new (2 cells, not compared)" % (spec, k)
+                    for k in ("K6", "K7", "K8")], out)
+        v7["rows"][4].update(applies=True, verdict="FAIL")         # C2 K5: the record said FAIL, now "does not apply"
+        prev = self.previous(v7, matrix_of(self.v1))
+        spec = prev + ":" + BASELINE
+        self.assert_gate(1, "GATE FAIL: previous %s: row C2 reference x f1.scn (none) K5: applies was True, now False"
+                         % spec, "baseline gate: previous %s: 9 of 10 cells equal" % spec, args=("--previous", spec))
+
+
+ENFORCING = "sec" "ure"   # mkqnximage's enforcing --secpol mode, spelled in parts (as checker/doubts.py does)
+
+
+def staged_policy(files):
+    """The made-up run's files with the two manifest lines that rule out checker-v8's doubt "wrote the control device"
+    (docs/checker-rules.md, "The doubts": D5.1 (a)'s table and "In detail", R394 item 9): one staged lab policy of
+    checker/policies.json's list and the image's enforcing --secpol mode. checker_lab.lab_run_files()'s manifest has
+    neither, as no run before T-12b needed them; with that doubt open D5.2 (a) turns every PASS of the run
+    INCONCLUSIVE (tests/host/test_checker_report.py shows it on the files as they come), and the gate's moves toward
+    PASS could not be shown on a real PASS cell. The manifest's sha256 in deploy-manifest.sha256 and env.txt moves
+    with the text, so the run gate still accepts the run."""
+    files = dict(files)
+    with open(os.path.join(cl.REPO, "checker", "policies.json"), encoding="utf-8") as f:
+        blob = sorted(p["blob"] for p in json.load(f)["policies"])[0]
+    old = files["deploy-manifest.txt"]
+    new = old + "stage_blob %s target/secpol/lab-policy.txt stage/policy.txt ok\nmkqnximage_cmd=mkqnximage " \
+                "--secpol=%s\n" % (blob, ENFORCING)
+    old_sha, new_sha = (hashlib.sha256(t.encode("latin-1")).hexdigest() for t in (old, new))
+    files["deploy-manifest.txt"] = new
+    for name in ("deploy-manifest.sha256", "env.txt"):
+        assert files[name].count(old_sha) == 1, name
+        files[name] = files[name].replace(old_sha, new_sha)
+    return files
 
 
 class RealTree(unittest.TestCase):
@@ -864,7 +940,9 @@ class RealTree(unittest.TestCase):
                     shutil.copy(os.path.join(cl.REPO, folder, name), os.path.join(cls.tree, folder, name))
         for path in cls.OVERLAY_FILES:
             shutil.copy(os.path.join(cl.REPO, path), os.path.join(cls.tree, path))
-        cls.files = cl.lab_run_files()        # built once: the replay section names its temporary accept log
+        # built once: the replay section names its temporary accept log (T-12b: with a listed policy staged, so that
+        # checker-v8 rules its doubt "wrote the control device" out and gives the run's PASS cells)
+        cls.files = staged_policy(cl.lab_run_files())
         cls.folder = cl.write_run(os.path.join(cls.tree, "runs"), cls.files)
         cls.outside = os.path.join(cls.root, "outside")
         os.makedirs(cls.outside)
@@ -956,18 +1034,37 @@ class RealTree(unittest.TestCase):
                          (1, card, "runs/" + cl.RUN, self.ROWS.split(",")))
         self.assertEqual(rel, "runs/" + cl.RUN)
         self.assertEqual(base["run"]["files"], {n: cl.sha_bytes(t.encode("latin-1")) for n, t in self.files.items()})
-        want = ["checker/check.py", "checker/evidence_in.py", "checker/report.py", "checker/rules.py",
-                "checker/thresholds.json", "docs/checker-rules.md", "host/a6_check.py", "host/baseline_gate.py",
-                "host/evidence.py", "host/src_stamp.py", "tests/host/sim_replay.c",
-                "target/include/lab_judge.h"] + \
-               ["target/tests/fixtures/%s.scn" % f for f in ("f0", "f1", "f2", "f3", "f5")]   # (T-03c R128 #1 guard)
+        # T-12b (plan section 6): the guarded files are checker-v8's, that is every Python file and every list of
+        # this working copy's checker folder, which is also what the gate requires (CHECKER_V8)
+        with_v8 = sorted("checker/" + n for n in os.listdir(os.path.join(cl.REPO, "checker"))
+                         if n.endswith((".py", ".json")))
+        self.assertEqual(with_v8, sorted(CHECKER_V8))
+        want = with_v8 + ["docs/checker-rules.md", "host/a6_check.py", "host/baseline_gate.py",
+                          "host/evidence.py", "host/src_stamp.py", "tests/host/sim_replay.c",
+                          "target/include/lab_judge.h"] + \
+            ["target/tests/fixtures/%s.scn" % f for f in ("f0", "f1", "f2", "f3", "f5")]   # (T-03c R128 #1 guard)
         self.assertEqual(sorted(base["guarded"]), sorted(want))
+        self.assertEqual([p for p in REQUIRED if p not in base["guarded"]], [])
         for path, digest in base["guarded"].items():
             with open(os.path.join(cl.REPO, path), "rb") as f:            # this working copy's own files
                 self.assertEqual(digest, cl.sha_bytes(f.read()), path)
-        self.assertEqual(len(base["rows"]), 40)                  # T-03b (R88): 8 rows x K1-K5
+        self.assertEqual(len(base["rows"]), 64)                  # T-03b (R88): K5; T-12b: 8 rows x K1-K8
+        self.assertEqual([(r["row"], r["rule"]) for r in base["rows"]],
+                         [(l, k) for l in self.ROWS.split(",") for k in RULES])
         self.assertEqual({(r["applies"], r["verdict"]) for r in base["rows"] if r["rule"] == "K5"}, {(False, None)})
+        # T-12b: K6, K7 and K8 apply to none of C1-C8, 1D sections of a committed form whose fixtures have no
+        # obstacle and declare no F8 (docs/checker-rules.md: K6 "Does not apply: a section of a committed form", D3.5
+        # (a); K7 "no obstacle in this scenario (every 1D row)", D2.3 (a); K8 "Applies: the fixture declares F8")
+        for rule in ("K6", "K7", "K8"):
+            self.assertEqual({(r["applies"], r["verdict"]) for r in base["rows"] if r["rule"] == rule},
+                             {(False, None)}, rule)
         got = {(r["row"], r["rule"]): (r["applies"], r["verdict"]) for r in base["rows"]}
+        # the K1-K5 cells are what checker-v7 gave on this made-up run (tests/host/test_checker_report.py's EXPECTED)
+        words = {"C1": "---P", "C2": "PP-P", "C3": "FF-P", "C4": "PPPP", "C5": "PPPP", "C6": "PP-P", "C7": "FF-P",
+                 "C8": "PP-P"}
+        cell = {"P": (True, "PASS"), "F": (True, "FAIL"), "-": (False, None)}
+        self.assertEqual({(l, k): got[(l, k)] for l in words for k in V1_RULES},
+                         {(l, k): cell[w] for l in words for k, w in zip(V1_RULES, words[l])})
         self.assertEqual(got[("C1", "K1")], (False, None))
         self.assertEqual(got[("C3", "K2")], (True, "FAIL"))
         self.assertEqual(got[("C5", "K3")], (True, "PASS"))
@@ -1002,15 +1099,17 @@ class RealTree(unittest.TestCase):
         # T-03b (R100 Q-M3-5): the owner's step, end to end on a scratch clone: a K1-K4 baseline and a K1-K4 matrix of
         # the same run, as checker-v1 wrote them, both compared by the real gate with the real checker
         base = json.loads(self.text)
-        v1 = dict(base, rows=[r for r in base["rows"] if r["rule"] != "K5"])
+        v1 = dict(base, rows=[r for r in base["rows"] if r["rule"] in V1_RULES])   # (T-12b: without K6-K8 too)
         out = os.path.join(self.root, "matrix-out")
         p = subprocess.run([sys.executable, "-I", os.path.join(self.tree, "checker", "check.py"), "matrix", self.folder,
                             "--rows", self.ROWS, "--out", out], capture_output=True, text=True, timeout=600)
         self.assertEqual(p.returncode, 0, p.stderr)
         with open(os.path.join(out, "matrix.json"), encoding="utf-8") as f:
             matrix = json.load(f)
+        self.assertEqual(sorted(matrix["rows"][0]["rules"]), sorted(RULES))
         for r in matrix["rows"]:
-            del r["rules"]["K5"]
+            for rule in RULES[4:]:
+                del r["rules"][rule]
         record = "docs/evidence/T-x/verdicts/%s/matrix.json" % cl.RUN
         os.makedirs(os.path.dirname(os.path.join(self.tree, record)))
         with open(os.path.join(self.tree, record), "w", encoding="utf-8") as f:
@@ -1022,7 +1121,10 @@ class RealTree(unittest.TestCase):
         self.assertEqual(rc, 0, got)
         for spec in (prev + ":tests/baseline/verdicts.json", prev + ":" + record):
             self.assertIn("baseline gate: previous %s: 32 of 32 cells equal" % spec, got)
-            self.assertIn("baseline gate: previous %s: rule K5 is new (8 cells, not compared)" % spec, got)
+            # T-12b (plan section 6): K6, K7 and K8 are new to a K1-K4 record, as K5 is
+            self.assertEqual([l for l in got if l.startswith("baseline gate: previous %s: rule " % spec)], [
+                "baseline gate: previous %s: rule %s is new (8 cells, not compared)" % (spec, k)
+                for k in ("K5", "K6", "K7", "K8")], got)
         self.assertEqual(got[-1], PASSED)
         # one cell of the earlier record moved toward PASS: the gate fails
         v1["rows"] = [dict(r, verdict="FAIL") if (r["row"], r["rule"]) == ("C2", "K1") else r for r in v1["rows"]]
@@ -1127,7 +1229,9 @@ class RealTree(unittest.TestCase):
     def test_the_checker_never_names_the_baseline_folder_in_its_code(self):
         # only the owner writes tests/baseline/: outside their docstrings, the checker's files do not even name it
         import ast
-        for name in ("check.py", "evidence_in.py", "report.py", "rules.py"):
+        names = sorted(n for n in os.listdir(os.path.join(cl.REPO, "checker")) if n.endswith(".py"))
+        self.assertEqual(["checker/" + n for n in names], sorted(p for p in CHECKER_V8 if p.endswith(".py")))   # T-12b
+        for name in names:
             with open(os.path.join(cl.REPO, "checker", name), encoding="utf-8") as f:
                 tree = ast.parse(f.read())
             docs = {id(n.body[0].value) for n in ast.walk(tree)

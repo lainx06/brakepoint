@@ -1,5 +1,5 @@
 """T-12 steps 5 and 6 (NEXT 109, 110; R385; plan sections 4-6, 8): checker-v8-pre's rules K1, K7, K2, K3, K4
-(checker8/rules.py) on the host fixtures of tests/host/fixtures-t12/, against that folder's EXPECTED.txt.
+(checker/rules.py) on the host fixtures of tests/host/fixtures-t12/, against that folder's EXPECTED.txt.
 
 A fixture is NAME.plan, a scenario file of the folder and the commands of a made-up live run (`open K`, `close K`,
 `accept FROM TO EVERY V W`: one command every EVERY ticks from FROM to TO, V mm/s and W mrad/s; `fault K F2|F3|F8
@@ -10,7 +10,7 @@ form) and read through checker8's row gate (evidence_in.read_row) inside a made-
 tests/host/test_t12_readers.py makes them. Also: no INCONCLUSIVE and no "does not apply" carries a margin (D2.11);
 on 1D rows v8's K1, K2, K3 and K5 give checker-v7's results (checker/rules.py) with D2.11's margins added; and R385
 item 15's one-sided sweep: K2's construction is never larger than a finely subdivided sweep of the plant's motion,
-computed exactly, on the K2 fixtures and 2000 seeded turning cases. Step 6 (class Report): checker8/report.py's
+computed exactly, on the K2 fixtures and 2000 seeded turning cases. Step 6 (class Report): checker/report.py's
 sentences and margins against the document's own tables, checker-v7's kept sentences against checker/report.py,
 and the row report and matrix records.
 """
@@ -30,7 +30,7 @@ import unittest
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 HOST = os.path.join(REPO, "host")
-CHECKER8 = os.path.join(REPO, "checker8")
+CHECKER8 = os.path.join(REPO, "checker")
 INCLUDE = os.path.join(REPO, "target", "include")
 FIX = os.path.join(REPO, "tests", "host", "fixtures-t12")
 FIX1D = os.path.join(REPO, "target", "tests", "fixtures")
@@ -66,8 +66,8 @@ def setUpModule():
     if HOST not in sys.path:
         sys.path.insert(0, HOST)
     M["v8"] = load("t12_rules_v8_evidence_in", os.path.join(CHECKER8, "evidence_in.py"))
-    M["e8"] = load("t12_rules_evidence8", os.path.join(HOST, "evidence8.py"))
-    # checker8/rules.py imports geometry by name, as checker8's own programs do from their folder: the folder is on
+    M["e8"] = load("t12_rules_evidence8", os.path.join(HOST, "evidence.py"))
+    # checker/rules.py imports geometry by name, as checker8's own programs do from their folder: the folder is on
     # sys.path only while it loads, so that no other test's import finds checker8's modules
     sys.path.insert(0, CHECKER8)
     try:
@@ -75,7 +75,10 @@ def setUpModule():
     finally:
         sys.path.remove(CHECKER8)
     M["g"] = M["r8"].g
-    M["r7"] = load("t12_rules_rules7", os.path.join(REPO, "checker", "rules.py"))
+    if os.path.dirname(os.path.abspath(__file__)) not in sys.path:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import v7_side   # checker-v7's files from the tag, in a scratch clone (from the swap on, checker/ is v8's)
+    M["r7"] = load("t12_rules_rules7", os.path.join(v7_side.folder(), "checker", "rules.py"))
     M["th"] = M["v8"].load_thresholds()
 
 
@@ -349,7 +352,7 @@ class OneD(unittest.TestCase):
                         "T12-R-1d: the 1D cases miss a verdict: %r" % sorted(seen, key=str))
 
 
-# D2.11's K1 and K7 clearances (checker8/geometry.py person_clearance, polygon_clearance) against float readings of the
+# D2.11's K1 and K7 clearances (checker/geometry.py person_clearance, polygon_clearance) against float readings of the
 # same distances: the exact value is the float distance rounded down, and no pair of sampled boundary points is closer.
 class Clearance(unittest.TestCase):
     longMessage = False
@@ -550,12 +553,12 @@ class Sweep(unittest.TestCase):
 
 
 
-# T-12 step 6: checker8/report.py's sentences, margins and records (docs/checker-rules-v8.md, "The evidence chain of a
+# T-12 step 6: checker/report.py's sentences, margins and records (docs/checker-rules.md, "The evidence chain of a
 # FAIL", "Margins (D2.11)", "Assumptions listed with every report"). The sentences are the document's own table text,
 # read from the document and filled from each result's facts by this test's own code; checker-v7's sentences, which
 # the document keeps, are also compared with checker/report.py's on the same results. Where the tables give no
 # sentence, the test pins the step's reading (READINGS; step6.md).
-DOC = os.path.join(REPO, "docs", "checker-rules-v8.md")
+DOC = os.path.join(REPO, "docs", "checker-rules.md")
 FORBIDDEN_WORDS = re.compile(r"\b(safe|secure|guaranteed|certified|real-time|proven|verified)\b", re.I)
 READINGS = {
     "K7 PASS": "PASS: the robot never touched an obstacle. This rule held in this run.",
@@ -779,7 +782,8 @@ class Report(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         M["rep"] = load("t12_rules_report8", os.path.join(CHECKER8, "report.py"))
-        M["rep7"] = load("t12_rules_report7", os.path.join(REPO, "checker", "report.py"))
+        import v7_side
+        M["rep7"] = load("t12_rules_report7", os.path.join(v7_side.folder(), "checker", "report.py"))
         cls.S = doc_sentences()
 
     def test_sentences_follow_the_document(self):
@@ -861,7 +865,7 @@ class Report(unittest.TestCase):
     def test_row_report_and_matrix(self):
         rep, v8 = M["rep"], M["v8"]
         run = {"run": "scratch", "env": {}, "thresholds": M["th"], "gate_ran": True, "run_gate": [], "hashes": {},
-               "checker_sha256": {"checker8/report.py": sha(os.path.join(CHECKER8, "report.py"))},
+               "checker_sha256": {"checker/report.py": sha(os.path.join(CHECKER8, "report.py"))},
                "not_judged": [], "rows": []}
         for name in fixture_names():
             r = row(name)
@@ -874,8 +878,9 @@ class Report(unittest.TestCase):
             obj, md = rep.row_report(run, entry)
             tag = "T12-R-report-row-%s" % name
             scope, no_scope = run_scope(entry["results"])   # T-12b plan step 9: checker-v7's words again
-            self.assertEqual((obj["checker"], obj["status"], obj["run_scope"], obj["run_scope_sentence"]),
-                             ("checker-v8-pre", "engineering output, not published (R187)", scope, no_scope), tag)
+            self.assertNotIn("checker", obj, "%s: the working name's key is gone with the swap" % tag)
+            self.assertEqual((obj["status"], obj["run_scope"], obj["run_scope_sentence"]),
+                             ("engineering output, not published (R187)", scope, no_scope), tag)
             self.assertEqual(json.loads(rep.dump(obj)), obj, tag)
             self.assertIn("\n## This run\n\n%s\n" % (scope or no_scope), md, tag)
             if scope is None:

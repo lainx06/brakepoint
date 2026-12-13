@@ -1,15 +1,15 @@
-"""T-12b plan step 6 (NEXT 117 item 2; plan sections 2.6 and 8 step 6): checker8/doubts.py, checker-v8-pre's doubts
-(docs/checker-rules-v8.md, "The doubts"; docs/spec-v1.md D5.1, D5.2 and D5.4, each ruled (a) by R255; R394 items 8 and
-9; R397 item 2; D2.1's step 3), the run gate's ancestry answer (host/a6_forms8.py --ancestry) and what checker8's reader
-keeps for them (checker8/evidence_in.py: the answer, the image's --secpol mode, whether the run holds row I1, the
-policy list checker8/policies.json). The cases:
+"""T-12b plan step 6 (NEXT 117 item 2; plan sections 2.6 and 8 step 6): checker/doubts.py, checker-v8-pre's doubts
+(docs/checker-rules.md, "The doubts"; docs/spec-v1.md D5.1, D5.2 and D5.4, each ruled (a) by R255; R394 items 8 and
+9; R397 item 2; D2.1's step 3), the run gate's ancestry answer (host/a6_check.py --ancestry) and what checker8's reader
+keeps for them (checker/evidence_in.py: the answer, the image's --secpol mode, whether the run holds row I1, the
+policy list checker/policies.json). The cases:
   - the ancestry answers of every committed lab and matrix run folder against D5.4's table (R394 item 8), and planted
     manifests under other names (the answer comes from the commit, never from the run's name);
   - committed rows read by checker8's row gate, each doubt ruled out by its record, then opened by one planted change
     to the serial log, the manifest, the gate's answer or the policy list;
   - T-07b's four F8 rows (R397 item 2), from the committed excerpts, and planted holders of the motor;
   - D5.2 on made-up results; D4.7's four rows and D5.4's runs after both gates.
-Every test fails on checker8 and host/a6_forms8.py as they were before this step (docs/evidence/T-12b/step6/red.txt);
+Every test fails on checker8 and host/a6_check.py as they were before this step (docs/evidence/T-12b/step6/red.txt);
 each mutant of docs/evidence/T-12b/step6_mutants.py is caught by the test it names (step6/mutants.txt)."""
 import contextlib
 import glob
@@ -24,7 +24,7 @@ import unittest
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 SPEC = os.path.join(REPO, "docs", "spec-v1.md")
-DOUBTS = os.path.join(REPO, "checker8", "doubts.py")
+DOUBTS = os.path.join(REPO, "checker", "doubts.py")
 M = {}
 LAB = "docs/evidence/T-04d/runs/lab-20261119T173829Z"        # a lab run after d5aceed: CLIENT lines, row I1
 MATRIX = "docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z"
@@ -45,15 +45,15 @@ def load(name, path):
 
 def setUpModule():
     sys.path.insert(0, os.path.join(REPO, "host"))
-    M["forms"] = load("t12b_doubts_forms", "host/a6_forms8.py")
-    M["v8"] = load("t12b_doubts_evidence_in", "checker8/evidence_in.py")
-    sys.path.insert(0, os.path.join(REPO, "checker8"))
-    M["rules"] = load("t12b_doubts_rules", "checker8/rules.py")
-    sys.path.remove(os.path.join(REPO, "checker8"))
-    M["gates"] = load("t12b_doubts_gates", "checker8/gates.py")
+    M["forms"] = load("t12b_doubts_forms", "host/a6_check.py")
+    M["v8"] = load("t12b_doubts_evidence_in", "checker/evidence_in.py")
+    sys.path.insert(0, os.path.join(REPO, "checker"))
+    M["rules"] = load("t12b_doubts_rules", "checker/rules.py")
+    sys.path.remove(os.path.join(REPO, "checker"))
+    M["gates"] = load("t12b_doubts_gates", "checker/gates.py")
     M["th"] = M["v8"].load_thresholds()
     if os.path.exists(DOUBTS):
-        M["doubts"] = load("t12b_doubts_doubts", "checker8/doubts.py")
+        M["doubts"] = load("t12b_doubts_doubts", "checker/doubts.py")
 
 
 @contextlib.contextmanager
@@ -103,7 +103,7 @@ def answer_of(run, man):
 def row_of(folder, label, serial=None, man=None):
     serial = text(folder + "/serial.log") if serial is None else serial
     man = text(folder + "/deploy-manifest.txt") if man is None else man
-    log = M["v8"].evidence8.parse(serial, test_owner=M["v8"].evidence8.LAB_TEST)
+    log = M["v8"].evidence.parse(serial, test_owner=M["v8"].evidence.LAB_TEST)
     return M["v8"].read_row(log, man, label, M["th"]), man
 
 
@@ -416,8 +416,8 @@ class Apply(unittest.TestCase):
             folder = os.path.relpath(d, REPO)
             serial, man = text(folder + "/serial.log"), text(folder + "/deploy-manifest.txt")
             ans = answer_of(run, man)[1]
-            log = M["v8"].evidence8.parse(serial, test_owner=M["v8"].evidence8.LAB_TEST)
-            for n in sorted(x for x in log.sections if M["v8"].evidence8.is_simd_section(x)):
+            log = M["v8"].evidence.parse(serial, test_owner=M["v8"].evidence.LAB_TEST)
+            for n in sorted(x for x in log.sections if M["v8"].evidence.is_simd_section(x)):
                 try:
                     row = M["v8"].read_row(log, man, n[len("simd."):], M["th"])
                 except M["v8"].Refused:
@@ -439,7 +439,7 @@ class Policies(unittest.TestCase):
 
     def test_each_listed_blob_holds_its_line_and_every_enforcing_stage_is_listed(self):
         self.assertEqual(has("T12B-DB-policies", "v8.load_policies"), [])
-        with open(os.path.join(REPO, "checker8", "policies.json"), encoding="utf-8") as f:
+        with open(os.path.join(REPO, "checker", "policies.json"), encoding="utf-8") as f:
             listed = json.load(f)["policies"]
         for e in listed:
             with self.subTest(blob=e["blob"][:12]):

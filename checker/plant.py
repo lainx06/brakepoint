@@ -1,5 +1,5 @@
 """checker-v8-pre's plant model for the feasibility witness (docs/spec-v1.md D2.9 (a), ruled by
-R255; D6.7 (c), ruled by R253; R394 item 10, Q-W2 (b); docs/checker-rules-v8.md, "The feasibility witness").
+R255; D6.7 (c), ruled by R253; R394 item 10, Q-W2 (b); docs/checker-rules.md, "The feasibility witness").
 
 A frozen copy, made by docs/evidence/T-12b/step8_plant.py, of the host model's plant and generator: the Python model
 of simd's per-tick rules that T-02 wrote from docs/scenario-format.md, docs/device-contract.md and

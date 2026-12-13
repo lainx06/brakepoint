@@ -1,0 +1,16 @@
+# verify.sh's planted rows (T-12b R410 items 2-3, R411 item 1): read after docs/verify-runs.txt. Each line names a
+# committed run and one change that verify.sh plants in a copy of it, in its temporary folder (never in the
+# checkout); the checker must refuse to judge the copy. Steps 3 and 4 (the replay and the report) are not run for
+# these rows. One line per row, seven fields:
+#   edit <source run folder> <rows> <file> <byte offset, from 0> <the byte there, hex> <the byte planted, hex>
+#   cut  <source run folder> <rows> <file> <row> <TRACE number> SUMMARY
+# edit: one byte of the file changed (here the first digit of the sha256 that lab_test's dump line states, 2 to 0).
+#   Expected: the run gate refuses the run because a record's sha256 does not match its claim; the checker's exit is
+#   3 (an integrity failure, R180) and every rule of every row is INCONCLUSIVE.
+# cut: simd.<row>'s section ended before its SUMMARY line (its TRACE line of that number and every line after it
+#   through SUMMARY removed, the END line kept), as a capture interrupted there. Expected: the run gate refuses the
+#   whole run, naming the cut section and the hash of that row's TEST line; the checker's exit is 0 and every rule of
+#   every row is INCONCLUSIVE: an interrupted capture is never judged PASS. (The row-only result of an interrupted
+#   capture is the calibration's c7-cut, docs/evidence/T-12b/, not this.)
+edit docs/evidence/T-04b/runs/matrix-reference-20261117T223046Z M1,M2,M3,M4,M5 serial.log 1283 32 30
+cut docs/evidence/T-04b/runs/matrix-reference-20261117T223046Z M1,M2,M3,M4,M5 serial.log M3 350 SUMMARY

@@ -7,7 +7,16 @@ each run, checked right before its use.
 
 RUN_DIR, VERDICT_DIR, REPORT_DIR, SUBJECTS and TIMELINE are the run list's repository paths; NEW_MATRIX_JSON is the
 checker's matrix.json made here (verify.sh step 2); GENERATOR is the full commit whose host/run_report.py made the
-report (the run list's column 7); TAG the checker tag; WORK_DIR a folder of verify.sh's own temporary folder.
+report (the run list's column 7); TAG the checker tag the report names (the tag of the record in VERDICT_DIR, which
+the report was made from); WORK_DIR a folder of verify.sh's own temporary folder.
+
+From the swap to checker-v8 (T-12b R410 item 1, R411 item 4) the committed reports still state the verdicts of the
+checker they were made from, so the verdict check compares each report with that record (VERDICT_DIR, whose checker
+files must be TAG's own blobs), and the cells made here are only counted against it: for each verdict the report
+states, whether the checker here gives the same word, a stricter one (PASS to INCONCLUSIVE or FAIL, INCONCLUSIVE to
+FAIL: counted and printed, never taken as equal), or anything else (a word nearer to PASS, or "does not apply" on one
+side only: a difference, which fails the check); and how many cells the checker here has for rules the report does
+not state.
 
 - The text check (card scope item 3): a `git clone --shared` of this checkout, checked out at GENERATOR, runs that
   commit's host/run_report.py with the run's inputs and --out REPORT_DIR (a report names its own folder, so it is
@@ -23,12 +32,14 @@ report (the run list's column 7); TAG the checker tag; WORK_DIR a folder of veri
   run_report.py is not run. The folder is removed after the run. Not covered (another process writing into verify.sh's
   temporary folder during the run, R2's class): the clone's .git, a change after the check, a reused inode number.
 - The verdict check (card scope item 2): every verdict the committed report.json states, for every listed row and
-  rule, must equal the cell made here, "does not apply" decided as the checker decides it (verify_compare.word());
+  rule, must equal the cell of the record it was made from (VERDICT_DIR/matrix.json; before T-12b: the cell made
+  here), "does not apply" decided as the checker decides it (verify_compare.word());
   its rows must be the listed rows; each row's run_scope and the report's opening lines (first_lines, R263 Q3) must
   equal the ones made again.
 
 It prints one line, `report verdicts EQUAL|DIFFERENT  report text EQUAL|DIFFERENT  (made again by run_report.py of
-<commit>)`, then each difference in brackets; the two words come first, at fixed places, and every text taken from a
+<commit>)  the checker here is stricter on N of the report's M verdicts; K cell(s) of rules the report does not
+state`, then each difference in brackets; the two words come first, at fixed places, and every text taken from a
 report or another file is printed JSON-escaped (verify_compare.name()), so a report can't print a line of its own.
 Exit 0 when both are EQUAL, 1 when anything differs, 2 for bad arguments. It writes only under WORK_DIR; its git calls
 have no replacement objects and no system or global config, and every GIT_* variable refuses (R42/R43)."""
@@ -43,13 +54,14 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 import src_stamp  # noqa: E402
-from verify_compare import RULES, name, shown, word  # noqa: E402  (one definition each: the checker's rule, the escape)
+from verify_compare import RULES, name, shown, tag_blob_sha, word  # noqa: E402  (one definition each)
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.realpath(__file__)), ".."))
 COMMIT_RE = re.compile(r"^[0-9a-f]{40}$")
 MAX_NAMED = 12          # differences named on the line; the rest are counted
 NOT_REGULAR = "<not a regular file>"
 NOT_MADE = "generator clone: not the folder this check made"
+RANK = {"FAIL": 0, "INCONCLUSIVE": 1, "PASS": 2}    # host/baseline_gate.py's order: a lower word is stricter
 
 
 class Bad(Exception):
@@ -337,6 +349,34 @@ def verdict_diffs(rep, rows, here, made):
     return why
 
 
+def against_here(rep, rows, here):
+    """T-12b R410 item 1: the report's verdicts beside the cells made here. Returns (stricter, stated, unstated, why):
+    the number of stated verdicts on which the checker here is stricter, the number stated, the number of cells here
+    for rules the report does not state, and a difference for every stated verdict that differs in any other way."""
+    stricter, stated, unstated, why = 0, 0, 0, []
+    try:
+        by_row = {}
+        for v in rep["verdicts"]:
+            by_row.setdefault(v["row"], v)
+        for r in rows:
+            said = {x["rule"]: x["verdict"] for x in by_row[r]["rules"]} if r in by_row else {}
+            mine = {k: w for (rr, k), w in here.items() if rr == r}
+            unstated += sum(1 for k in mine if k not in said)
+            for k in sorted(said, key=str):
+                stated += 1
+                a, b = said[k], mine.get(k)
+                if a == b:
+                    continue
+                if a in RANK and b in RANK and RANK[b] < RANK[a]:
+                    stricter += 1
+                else:
+                    why.append("%s %s: report.json says %s, the checker here %s, which is not a stricter verdict" % (
+                        name(r), name(k), name(a), "none" if b is None else shown(b)))
+    except (KeyError, TypeError, AttributeError) as e:
+        why.append("report.json is not of the generator's form (%s)" % sentence(repr(e), 80))
+    return stricter, stated, unstated, why
+
+
 def main(argv):
     if len(argv) != 11:
         print(__doc__)
@@ -410,12 +450,36 @@ def main(argv):
         if comp.get("kind") == "earlier" and isinstance(comp.get("path"), str):
             records.append(comp["path"])
         twhy += record_diffs(tree, gen, records)
+    record = None
+    try:
+        with open(os.path.join(REPO, vdir, "matrix.json"), encoding="utf-8") as f:
+            rec = json.load(f)
+        record = cells(rec)
+        # as verify_compare.py asked of the committed record before step 2 moved to the freeze's record (R411 item 3)
+        if rec.get("run") != os.path.basename(os.path.normpath(run)):
+            vwhy.append("the record the report was made from is for run %s" % name(rec.get("run")))
+        if [r["row"] for r in rec["rows"]] != rows:
+            vwhy.append("the record the report was made from has rows %s, not the listed %s" % (
+                ",".join(name(r["row"]) for r in rec["rows"]), ",".join(name(r) for r in rows)))
+        files = rec.get("checker_sha256")
+        not_tag = [p for p, h in sorted(files.items()) if tag_blob_sha(tag, p) != h] if isinstance(files, dict) else []
+        if not files or not_tag:
+            vwhy.append("the record the report was made from does not name %s's checker files (%s)" % (
+                name(tag), ", ".join(name(p) for p in not_tag) or "none named"))
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+        vwhy.append("the record the report was made from cannot be read (%s)" % sentence(str(e), 80))
+    counted = ""
+    if rep is not None and record is not None:
+        vwhy += verdict_diffs(rep, rows, record, made)
     if rep is not None and here is not None:
-        vwhy += verdict_diffs(rep, rows, here, made)
+        stricter, stated, unstated, hwhy = against_here(rep, rows, here)
+        vwhy += hwhy
+        counted = "  the checker here is stricter on %d of the report's %d verdicts; %d cell(s) of rules the report " \
+                  "does not state" % (stricter, stated, unstated)
     named = vwhy + twhy
     shown_why = named[:MAX_NAMED] + (["and %d more" % (len(named) - MAX_NAMED)] if len(named) > MAX_NAMED else [])
-    print("report verdicts %s  report text %s  (made again by run_report.py of %s)%s" % (
-        "DIFFERENT" if vwhy else "EQUAL", "DIFFERENT" if twhy else "EQUAL", gen[:7],
+    print("report verdicts %s  report text %s  (made again by run_report.py of %s)%s%s" % (
+        "DIFFERENT" if vwhy else "EQUAL", "DIFFERENT" if twhy else "EQUAL", gen[:7], counted,
         "".join(" [%s]" % w for w in shown_why)))
     return 1 if named else 0
 

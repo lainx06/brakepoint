@@ -145,7 +145,9 @@ class CodexReproducersOnTheFinalT03cRun(unittest.TestCase):
         row = [l for l in r.stdout.splitlines() if l.startswith("| C9 |")]
         self.assertEqual(len(row), 1, r.stdout)
         cells = [c.strip() for c in row[0].strip("|").split("|")]
-        self.assertEqual(cells[4:], ["INCONCLUSIVE"] * 5, row[0])   # K1-K5; K5 is no longer PASS
+        # K1-K5; K5 is no longer PASS. From T-12b's swap on checker/ is checker-v8, whose rows have K6, K7 and K8
+        # too (docs/checker-rules.md): a run the run gate refuses has every one of the eight INCONCLUSIVE
+        self.assertEqual(cells[4:], ["INCONCLUSIVE"] * 8, row[0])
         self.assertIn("a6: - simd.C9: CLIENT at tick 1 device=motor access=w pid=1015828 is a write open with no WRITER "
                       "open right before it (R134 #1)", r.stdout)
 

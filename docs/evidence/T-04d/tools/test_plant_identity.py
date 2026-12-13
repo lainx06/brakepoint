@@ -63,7 +63,10 @@ class B1(NoGit):
 
     def test_an_unusable_section_is_refused(self):
         with tempfile.TemporaryDirectory() as t:
-            run = edited_copy(t, SIM, "simd.S1", b"\r\nTRACE 5 ", b"\r\nXTRACE 5 ")
+            # T-12b swap: the planted line stays a TRACE line (tick 5 becomes a second tick 6). A line kind the parser
+            # rules do not list is now refused earlier, by the reader (host/evidence.py, T-12 F-S1-2: "is not a
+            # plant-trace line kind"), before this tool counts the ticks; tests/host/test_t12_readers.py tests that.
+            run = edited_copy(t, SIM, "simd.S1", b"\r\nTRACE 5 ", b"\r\nTRACE 6 ")
             with self.assertRaisesRegex(pi.Bad, "does not hold TRACE 0 .. ticks_total", msg="R198"):
                 pi.b1(run, ["run"])
 

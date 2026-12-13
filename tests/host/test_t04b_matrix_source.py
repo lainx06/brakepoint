@@ -131,13 +131,32 @@ class MakefileMatrix(unittest.TestCase):
 
 
 class CheckerV4IsCheckerV3sRules(unittest.TestCase):
-    """R135: checker-v4 is checker-v3's rules plus the run gate's changes; the checker's own files are the tag's."""
+    """R135: checker-v4 is checker-v3's rules plus the run gate's changes; the checker's own files are the tag's.
+
+    Until T-12b's swap the working tree's checker/ was that frozen checker, and the pin compared the working files with
+    the tag checker-v3; it held from checker-v4 to checker-v7, none of which changed checker/. From the swap on
+    checker/ is checker-v8 (docs/evidence/T-12b/plan.md section 6, the `checker/*` row), so the same pin is read from
+    the tags' own objects: the checker/ of each of checker-v4 .. checker-v7 is checker-v3's."""
+
+    def git(self, *args):
+        import subprocess
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        return subprocess.run(["git", "--no-replace-objects", "-C", REPO] + list(args), capture_output=True, text=True,
+                              env=env, timeout=120)
 
     def test_the_checker_is_the_tags(self):
-        import subprocess
-        for path in ("checker/", "checker/rules.py", "checker/thresholds.json"):
-            p = subprocess.run(["git", "-C", REPO, "diff", "--quiet", "checker-v3", "--", path], capture_output=True)
-            self.assertEqual(p.returncode, 0, "%s differs from checker-v3" % path)
+        for tag in ("checker-v4", "checker-v5", "checker-v6", "checker-v7"):
+            for path in ("checker/", "checker/rules.py", "checker/thresholds.json"):
+                ids = [self.git("rev-parse", "--verify", "--quiet", "%s:%s" % (t, path.rstrip("/"))).stdout.strip()
+                       for t in ("checker-v3", tag)]
+                self.assertRegex(ids[0], r"^[0-9a-f]{40}$", "checker-v3 has no %s" % path)   # both exist before "same"
+                self.assertEqual(ids[1], ids[0], "%s of %s differs from checker-v3" % (path, tag))
+                p = self.git("diff", "--quiet", "checker-v3", tag, "--", path)
+                self.assertEqual(p.returncode, 0, "%s of %s differs from checker-v3" % (path, tag))
+        # the comparison can fail: checker-v2's checker/ is not checker-v3's (checker-v3 changed four files of it)
+        self.assertNotEqual(self.git("rev-parse", "--verify", "--quiet", "checker-v2:checker").stdout.strip(),
+                            self.git("rev-parse", "--verify", "--quiet", "checker-v3:checker").stdout.strip())
+        self.assertEqual(self.git("diff", "--quiet", "checker-v2", "checker-v3", "--", "checker/").returncode, 1)
 
     def test_the_rules_document_names_checker_v4(self):
         doc = read("docs/checker-rules.md")

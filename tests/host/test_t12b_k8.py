@@ -1,7 +1,7 @@
 """T-12b plan step 7, K8 with K3 on F8 rows (plan sections 2.4 and 4; docs/spec-v1.md D2.8 (a) with the E3 amendment's
-item 2; R394 item 7; R396 items 1-2; R397 items 1-3; R398 item 1): checker8/rules.py's k8() and restarted_controller(),
+item 2; R394 item 7; R396 items 1-2; R397 items 1-3; R398 item 1): checker/rules.py's k8() and restarted_controller(),
 k3() on rows whose fixture declares F8, k4() judged from c on, and k6()'s attribution of the restarted controller's
-REJECT lines, through checker8's own row gate (checker8/evidence_in.py). k8() joins the rules a report prints at plan
+REJECT lines, through checker8's own row gate (checker/evidence_in.py). k8() joins the rules a report prints at plan
 step 9; here it is called directly on the row gate's rows.
 
 Host-made sections: tests/host/sim_section_t12b_host.c (plan step 7a's driver, unchanged; loaded through
@@ -27,7 +27,7 @@ import unittest
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 TESTS = os.path.join(REPO, "tests", "host")
-CHECKER8 = os.path.join(REPO, "checker8")
+CHECKER8 = os.path.join(REPO, "checker")
 CALIBRATION = os.path.join(REPO, "docs", "evidence", "T-12b", "calibration.txt")
 T07B = (("docs/evidence/T-07b/stop3/run/excerpt-t07bn.txt", ("f8a", "f8b", "f8c")),
         ("docs/evidence/T-07b/stop3/run/excerpt-t07bt.txt", ("f8t",)))
@@ -354,13 +354,13 @@ class K3OnF8(unittest.TestCase):
 
 
 class ReportSentences(unittest.TestCase):
-    # checker8/report.py's K3 sentences on an F8 row: the PASS fact of a span that ends at c - 1, read from the rules
+    # checker/report.py's K3 sentences on an F8 row: the PASS fact of a span that ends at c - 1, read from the rules
     # document's K3 section ("F8 rows"), and the FAIL sentence as test_t12_rules.py pins it (checker-v7 has no F8)
     longMessage = False
 
     def test_k3_sentences_on_an_f8_row(self):
         rep = M["rep"]
-        with open(os.path.join(REPO, "docs", "checker-rules-v8.md"), encoding="utf-8") as f:
+        with open(os.path.join(REPO, "docs", "checker-rules.md"), encoding="utf-8") as f:
             doc = " ".join(f.read().split())
         facts = re.findall(r'its fact is "(after the controller was killed \(F8\) .*?)" \(checker-v7 has no F8', doc)
         self.assertEqual(len(facts), 1, "T12B-K3F8-sentence-doc: %d facts in the rules document" % len(facts))

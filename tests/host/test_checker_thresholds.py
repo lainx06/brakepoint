@@ -5,15 +5,22 @@ document it cites (the quote must stand in the cited section, the number must st
 line of docs/trace-format.md must print the same constant); and the tables of docs/checker-rules.md must agree with
 the file. Each check is then shown failing once on a one-change copy, with its own message (T-01 M5, T-02 R41).
 
-This test reads the thresholds file and documents only. It reads no run folder and no simulator or checker code."""
+This test reads the thresholds file and documents only. It reads no run folder and no simulator or checker code.
+
+T-12b step 15 (the swap; docs/evidence/T-12b/plan.md section 6, the row of `docs/checker-rules.md`): the file and the
+documents are checker-v7's, each read from the tag checker-v7's objects (`git show checker-v7:<path>`), no longer from
+the working files: from the swap on checker/thresholds.json and docs/checker-rules.md are checker-v8's, and
+tests/host/test_t12_thresholds.py, this test's copy for them, makes every check below on the working files."""
 
 import copy
 import json
 import os
 import re
+import subprocess
 import unittest
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+TAG = "checker-v7"
 THRESHOLDS = "checker/thresholds.json"
 RULES_DOC = "docs/checker-rules.md"
 TRACE_DOC = "docs/trace-format.md"
@@ -26,9 +33,20 @@ EXPECTED = {"k2_reaction_ticks": "K2", "k2_margin_um": "K2", "k3_lease_ticks": "
 ROW_RE = re.compile(r"^\| `([a-z0-9_]+)` \| (\d+) \| ([^|]+?) \| ")
 
 
+_AT_TAG = {}
+
+
 def read_repo(path):
-    with open(os.path.join(REPO, path), encoding="utf-8") as f:
-        return f.read()
+    """The text of `path` in the tag checker-v7's tree (its objects, replace refs and GIT_* variables left out);
+    OSError when the tag has no such file, as open() gave for a missing working file."""
+    if path not in _AT_TAG:
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        p = subprocess.run(["git", "--no-replace-objects", "-C", REPO, "show", "%s:%s" % (TAG, path)],
+                           capture_output=True, env=env, timeout=60)
+        _AT_TAG[path] = p.stdout.decode("utf-8") if p.returncode == 0 and p.stdout else None
+    if _AT_TAG[path] is None:
+        raise OSError("%s has no readable %s" % (TAG, path))
+    return _AT_TAG[path]
 
 
 def no_duplicates(pairs):

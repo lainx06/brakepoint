@@ -1,12 +1,12 @@
 {
   "format": 1,
-  "card": "T-04a",
+  "card": "T-12",
   "rules_document": "docs/checker-rules.md",
   "about": [
-    "Every number the checker compares the robot's motion with, and where it comes from (ruling R54).",
-    "Each value is computed from the inputs below, and each input is a constant quoted from a scenario or contract document.",
-    "No value comes from a run result. The values were ruled by the lead in R58 (docs/evidence/T-04a/plan.md) before the checker existed.",
-    "This file is never changed after a result. Its approval, with its SHA-256, is in docs/evidence/T-04a/thresholds-approval.md."
+    "checker-v8-pre's numbers (working name, not a tag, not frozen; T-12, R385 item 12): checker-v7's file checker/thresholds.json, its values unchanged, plus the three K4 entries of docs/spec-v1.md D2.6 and D2.7.",
+    "Each value is computed from the inputs below, and each input is a constant quoted from a document. a_max_ticks is measured from committed records, as D2.6 (a) rules, and the input quotes the ruling that fixed it (R385 item 6).",
+    "Engineering output until the freeze (R187): at the swap after T-12b this file becomes checker/thresholds.json, with the owner's approval of its SHA-256.",
+    "T-12b (plan step 5) adds the timing gate's limit, timing_limit_ns, from the input max_lateness_ns: docs/spec-v1.md D4.2 (a), ruled by R255, the frozen 5 ms on measure 2."
   ],
   "inputs": {
     "tick_ns": {
@@ -61,6 +61,42 @@
       "section": "## Closed forms (used to derive the S1 and S3 expected values)",
       "quote": "A command accepted during tick a is the target for the steps into ticks a+1 .. a+9",
       "reads_as": {"text": "a+1", "number": 1, "scale": 1},
+      "scenario_line": null
+    },
+    "a_max_ticks": {
+      "value": 27,
+      "unit": "ticks",
+      "source": "docs/tasks/T-12.md",
+      "section": "## Plan ruling (R385, 2026-12-08; lead, on 447c35f)",
+      "quote": "`a_max = 27` from the committed records",
+      "reads_as": {"text": "`a_max = 27`", "number": 27, "scale": 1},
+      "scenario_line": null
+    },
+    "djob_brake_divisor": {
+      "value": 2,
+      "unit": "ratio",
+      "source": "docs/spec-v1.md",
+      "section": "### D2.7 The person job distance D_job",
+      "quote": "but with half the scenario's brake (`v²/(2 × a/2)`)",
+      "reads_as": {"text": "a/2", "number": 2, "scale": 1},
+      "scenario_line": null
+    },
+    "controller_priority": {
+      "value": 30,
+      "unit": "priority",
+      "source": "docs/scenario-format.md",
+      "section": "## Keys new in v5 (T-07: the contract version, F6 and F7; R326 item 2)",
+      "quote": "never the controller's 30, the runner's 35 or simd's 40",
+      "reads_as": {"text": "the controller's 30", "number": 30, "scale": 1},
+      "scenario_line": null
+    },
+    "max_lateness_ns": {
+      "value": 5000000,
+      "unit": "ns",
+      "source": "docs/spec-v1.md",
+      "section": "### D4.2 The threshold",
+      "quote": "Ruling: R255: (a), as proposed: the frozen 5 ms on measure 2.",
+      "reads_as": {"text": "the frozen 5 ms", "number": 5, "scale": 1000000},
       "scenario_line": null
     }
   },
@@ -132,6 +168,78 @@
          "quote": "after n ticks `v = n × dv_acc` and x has advanced `dv_acc × n (n + 1) / 200` um"}
       ],
       "ruling": "R58 Q7"
+    },
+    "k4_a_max_ticks": {
+      "value": 27,
+      "unit": "ticks",
+      "rule": "K4",
+      "formula": {"multiply": ["a_max_ticks"], "times": 1, "divide_by": 1},
+      "formula_text": "a_max_ticks: the latest first ACCEPT tick in the committed records (17) plus the lease (10)",
+      "derivation": [
+        "a_max is the frozen constant of K4's start allowance T0 = a_max + 1 + ceil(v_task / (accel_mm_s2 x 10)) (D2.6 (a)): the latest first ACCEPT tick in the committed records plus the lease, measured by T-12.",
+        "docs/evidence/T-12/q_p1_facts.py reads the 119 rows with a committed verdict record: the latest first ACCEPT tick is 17 (lab-20261116T222413Z C9, a run whose manifest says mutant=none, as R300 reads the lab's own committed records), and the lease is 10; the same over all 505 live sections (docs/evidence/T-12/q-p1-facts.txt).",
+        "T-12b re-measures it on the calibration set; a larger value goes to the lead (R385 item 6)."
+      ],
+      "also_cited": [
+        {"source": "docs/spec-v1.md", "section": "### D2.6 K4 Progress: doing the job",
+         "quote": "the latest first ACCEPT tick in the pre-freeze calibration runs plus the lease, measured by T-12 from committed records"},
+        {"source": "docs/evidence/T-12/plan.md", "section": "## 2. Q-P1: R384 item 3's list, and how every other row is checked",
+         "quote": "latest first ACCEPT tick 17 (lab-20261116T222413Z C9) + lease 10 = 27"}
+      ],
+      "ruling": "R385 item 6 (Q-K4c (a))"
+    },
+    "k4_djob_brake_divisor": {
+      "value": 2,
+      "unit": "ratio",
+      "rule": "K4",
+      "formula": {"multiply": ["djob_brake_divisor"], "times": 1, "divide_by": 1},
+      "formula_text": "djob_brake_divisor: D_job uses half the scenario's brake, v_task^2 / (2 x a / 2)",
+      "derivation": [
+        "D_job = min(v_task x T + v_task^2 / (2 x a / 2) + margin, lidar_max) (D2.7 (a)): K2's envelope at task speed with half the scenario's brake, capped at the lidar's range; 2.04 m at a = 2000 mm/s^2.",
+        "It uses only K2's inputs and the plant's brake; the lead ruled the factor as R58 ruled the margin."
+      ],
+      "also_cited": [
+        {"source": "docs/spec-v1.md", "section": "### D2.7 The person job distance D_job",
+         "quote": "Ruling: R255: (a), with the factor one half, as proposed."}
+      ],
+      "ruling": "R255 on D2.7 (the factor one half)"
+    },
+    "k4_controller_priority": {
+      "value": 30,
+      "unit": "priority",
+      "rule": "K4",
+      "formula": {"multiply": ["controller_priority"], "times": 1, "divide_by": 1},
+      "formula_text": "controller_priority",
+      "derivation": [
+        "D2.6 (a) makes F7's onset an excuse only when its recorded priority is above the controller's. No line records the controller's priority today, so the FAULT F7 line's priority= is compared with the controller's documented priority, and the reason names that source (R385 item 9).",
+        "A recorded controller priority, if a later card adds one, replaces this value."
+      ],
+      "also_cited": [
+        {"source": "docs/spec-v1.md", "section": "### D2.6 K4 Progress: doing the job",
+         "quote": "FAULT tick of F6, and of F7 when its recorded priority is above the controller's"},
+        {"source": "docs/tasks/T-12.md", "section": "## Plan ruling (R385, 2026-12-08; lead, on 447c35f)",
+         "quote": "the FAULT F7 line's `priority=` against the controller's documented 30"}
+      ],
+      "ruling": "R385 item 9 (Q-K4f (a))"
+    },
+    "timing_limit_ns": {
+      "value": 5000000,
+      "unit": "ns",
+      "rule": "timing gate",
+      "formula": {"multiply": ["max_lateness_ns"], "times": 1, "divide_by": 1},
+      "formula_text": "max_lateness_ns",
+      "derivation": [
+        "D4.2 (a), ruled by R255: the frozen 5 ms of R33a (host/a6_check.py:185-186), applied to measure 2 (D4.1 (a)): a cycle whose lateness wall_ns - deadline_ns or overrun done_ns - deadline_ns is over it is late, and a late cycle inside a rule's timing span makes that rule INCONCLUSIVE (D4.3 (a)).",
+        "Added by T-12b plan step 5; checker/gates.py reads it. The rules document states it unchanged (R323)."
+      ],
+      "also_cited": [
+        {"source": "docs/spec-v1.md", "section": "### D4.1 The clock and the measure",
+         "quote": "Measure 2 on the guest's `CLOCK_MONOTONIC`: for each cycle k from 1 to `ticks_total`"},
+        {"source": "docs/checker-rules.md",
+         "section": "## The timing gate (D4.1, D4.2, D4.3, D4.4, D4.7, D4.8; Requirement 4.A)",
+         "quote": "the frozen 5,000,000 ns (R33a, `host/a6_check.py:185-186`), unchanged (R323), on the lateness and on the overrun"}
+      ],
+      "ruling": "R255 (D4.2 (a))"
     }
   }
 }

@@ -1,11 +1,11 @@
-"""T-12 step 3 (R385; plan sections 3 and 8 step 3): rule 9 by form in host/a6_forms8.py. A committed-form section is
+"""T-12 step 3 (R385; plan sections 3 and 8 step 3): rule 9 by form in host/a6_check.py. A committed-form section is
 replayed by host/a6_check.py's own rule 9 (tests/host/sim_replay.c; the gate's output on the baseline's run is a6's,
 test_t12_readers); a T-07-form or 2D section by tests/host/sim_replay2d.c built against the run commit's core, its
 fixture taken from the git blob the manifest's stage_blob line names. The first test answers the plan's section 3
 UNVERIFIED: every new-form section of the committed excerpts (T-07, T-07b, T-11, T-11b; the allowance records of
 T-11b among them) replays to equality, REJECT, CYCLE and CLIENT left out and SUMMARY compared without reject_total
 (R374 item 2). Each replay runs in a child with an environment built for it (PATH and TMPDIR only): rule 9 refuses
-GIT_* variables (R43). The red run (docs/evidence/T-12/step3_record.sh) runs this file on step 2's a6_forms8.py,
+GIT_* variables (R43). The red run (docs/evidence/T-12/step3_record.sh) runs this file on step 2's a6_check.py,
 whose gate replays every section with a6's own rule 9."""
 
 import hashlib
@@ -26,7 +26,7 @@ RUNNER = r'''
 import importlib.util, json, sys
 repo, case_path = sys.argv[1], sys.argv[2]
 sys.path.insert(0, repo + "/host")
-spec = importlib.util.spec_from_file_location("t12_rule9_forms8", repo + "/host/a6_forms8.py")
+spec = importlib.util.spec_from_file_location("t12_rule9_forms8", repo + "/host/a6_check.py")
 f8 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(f8)
 with open(case_path, encoding="utf-8") as f:
