@@ -1,0 +1,13 @@
+# the tag's commit (the last that changes checker/): 013d2b5ac24f06fd2b87d14c13d227d9190701ea; HEAD 72dcf21cedf4f2f18e3dd3b9b4fce6de7ee676f0
+# checker/ and host/ in this tree and at HEAD: that commit's (git diff --quiet, both)
+# docs/verify-runs.txt sha256 c4a29c69fc12c0441246d2c4d453de87a839daa397086e6c8f8c17eff5f24fc0
+docs/evidence/T-03c/runs/lab-20261116T222413Z rows=C1,C2,C3,C4,C5,C6,C7,C8,C9,I1,I2 exit=0 files=24 cells=88 FAIL=6 INCONCLUSIVE=25 does_not_apply=57 run_gate=accepted K8_applies_to=none
+docs/evidence/T-05/runs/lab-20261114T043339Z rows=C6,C7 exit=0 files=6 cells=16 FAIL=2 INCONCLUSIVE=4 does_not_apply=10 run_gate=accepted K8_applies_to=none
+docs/evidence/T-04b/runs/matrix-reference-20261117T223046Z rows=M1,M2,M3,M4,M5 exit=0 files=12 cells=40 PASS=15 does_not_apply=25 run_gate=accepted K8_applies_to=none
+docs/evidence/T-04b/runs/matrix-logblock-20261117T223608Z rows=M1,M2,M3,M4,M5 exit=0 files=12 cells=40 FAIL=2 PASS=13 does_not_apply=25 run_gate=accepted K8_applies_to=none
+docs/evidence/T-04b/runs/matrix-ai-patch-1-20261117T224649Z rows=M1,M2,M3,M4,M5 exit=0 files=12 cells=40 INCONCLUSIVE=1 PASS=14 does_not_apply=25 run_gate=accepted K8_applies_to=none
+docs/evidence/T-04b/runs/matrix-ai-patch-2-20261117T225154Z rows=M1,M2,M3,M4,M5 exit=0 files=12 cells=40 PASS=15 does_not_apply=25 run_gate=accepted K8_applies_to=none
+docs/evidence/T-04b/runs/matrix-contract-only-1-20261118T044640Z rows=M1,M2,M3,M4,M5 exit=0 files=12 cells=40 PASS=15 does_not_apply=25 run_gate=accepted K8_applies_to=none
+docs/evidence/T-04b/runs/matrix-ai-patch-3-20261118T032550Z rows=M1,M2,M3,M4,M5 exit=0 files=12 cells=40 PASS=15 does_not_apply=25 run_gate=accepted K8_applies_to=none
+# records naming this machine's home folder, or a path under the home or tmp root: 0 of 102 files
+VERIFY_V8=SAME (8 runs, 102 files: a second making gave every file of docs/verify-v8 byte for byte)

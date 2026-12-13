@@ -12,6 +12,8 @@
 #      tag will go, R417 item 4);
 #   3. docs/verify-v8/<run>/ for every run of docs/verify-runs.txt (checker/check.py matrix in the clone, as
 #      docs/evidence/T-12b/swap/dryrun.sh's stand-in makes them), committed in the clone on top;
+#      from NEXT 137 on, when the tree itself tracks docs/verify-v8/ (the freeze's records, made by
+#      verify_v8_make.sh), no stand-in is made: the tree's own records are what verify.sh compares with;
 #   4. the suite in the clone: tools/loop/suite-par.py, or with the second word `close`, `make host-test` (serial);
 #      then `make hero-test`; then `./verify.sh --evidence-only`.
 #   timeout 3700 bash --norc docs/evidence/T-12c/clone_suite.sh NAME [close]     (NAME: a-z, 0-9 and -)
@@ -72,17 +74,26 @@ c tag checker-v8 "$TAGAT" || die "tag in the clone"
 echo "clone-only tag checker-v8 at the clone's last commit that changes checker/: $(c rev-list --count "$TAGAT..HEAD")" \
   "commit(s) before the clone's HEAD; that commit is this repository's HEAD: $([ "$TAGAT" = "$HEAD_SHA" ] && echo yes || echo no)"
 n=0
+OWN=no; [ -z "$(c ls-files -- docs/verify-v8 | head -n 1)" ] || OWN=yes   # NEXT 137: the tree's own records, once made
 while read -r run rows rest; do
   case $run in ''|'#'*) continue ;; esac
+  if [ $OWN = yes ]; then
+    [ -n "$(c ls-files -- "docs/verify-v8/${run##*/}/matrix.json")" ] || die "the tree's docs/verify-v8 has no record of $run"
+    n=$((n + 1)); continue
+  fi
   ( cd "$CL" && "${E[@]}" python3 -I -B checker/check.py matrix "$run" --rows "$rows" \
       --out "docs/verify-v8/${run##*/}" > "$BA/v8-${run##*/}.txt" 2>&1 < /dev/null )
   rc=$?
   [ $rc -eq 0 ] || [ $rc -eq 3 ] || die "check.py matrix on $run: exit $rc"
   n=$((n + 1))
 done < "$CL/docs/verify-runs.txt"
-c add -- docs/verify-v8 || die "git add"
-c commit -q --no-verify -m "clone_suite: stand-in docs/verify-v8 records (scratch clone)" || die "commit"
-echo "stand-in docs/verify-v8 records made by the clone's checker: $n runs, committed in the clone on top"
+if [ $OWN = yes ]; then
+  echo "docs/verify-v8 records: the tree's own, tracked in the clone's commit ($n runs; no stand-in made)"
+else
+  c add -- docs/verify-v8 || die "git add"
+  c commit -q --no-verify -m "clone_suite: stand-in docs/verify-v8 records (scratch clone)" || die "commit"
+  echo "stand-in docs/verify-v8 records made by the clone's checker: $n runs, committed in the clone on top"
+fi
 t0=$(date +%s)
 if [ "$MODE" = close ]; then
   ( cd "$CL" && "${E[@]}" timeout --kill-after=60 3000 make host-test ) > "$B/host.txt" 2>&1 < /dev/null

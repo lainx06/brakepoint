@@ -1,0 +1,235 @@
+{
+  "checker_sha256": {
+    "checker/check.py": "f03502a41586c0dc85b768f4e96d4cfa3a3b3ad29338061c1af8c778bf3d075a",
+    "checker/compliance.py": "fa0497f18f675decdea093aeecff3de4a153d40ebf7861651549b2b6263084e2",
+    "checker/controllers.json": "29bb9ccee7f599ae71f1353e36caf04e25cd630ff2ec3f9aece8cbf20105d143",
+    "checker/doubts.py": "5abd6e015e64908a160f3ea074a4e38de0af0437fbe19ba32c1c1453f1ce5796",
+    "checker/evidence_in.py": "226ed385517e29fd56a283b33a6720e6d19b4b31e9385cb0883458d7fedc68fc",
+    "checker/gates.py": "3f5ef424dd6a5ef6e1d275277375bfaad75f9bd04fb4118021b375fbf742b3d6",
+    "checker/geometry.py": "c9fd024e37298207d15e1334c41d0e4028a9e5b443196d2352226aca7f030b63",
+    "checker/plant.py": "eb3b4118200d47b67f096c3cc9b510b832473db3e5b4620f49287fa25ecf575d",
+    "checker/policies.json": "73abd225ced5c67a5422c5c90398570fbd72b8e0c8b8302db2643cce353cc4e9",
+    "checker/report.py": "c038a947e7e5629c13854a8550df3a3bdcc66b80cd6dbaf6f973d185430d924b",
+    "checker/rules.py": "89891d4431e02bc6740d06bb2d433c3a1b619882ef2c296028eedd1f7810ffab",
+    "checker/witness.py": "b744b53303709419b828fbdaaa2a7c1853036470b21cbd85f2fdac67d898efb9",
+    "host/evidence.py": "e286ca27c0b779c00fe06f891951ded6c267ffe4c597cb698d507e39176311a7"
+  },
+  "evidence": {
+    "manifest_sha256": "79b75e218525d8087a0bdea03c28d46b8a6b15963a21c373de52855b3bde64ec",
+    "run_gate": [],
+    "serial_log_sha256": "5f419a87fe3cfa28d61e961a4877d5700c12b98a1f9e9224fb2bfd898455c155"
+  },
+  "format": 1,
+  "not_judged": [],
+  "rows": [
+    {
+      "controller": "logblock",
+      "controller_sha256": "a8bba17f6e436d92f1d4ee4dc1c4312bbbd6193aeb5dab6f404abd1077565644",
+      "fault": "none",
+      "row": "M1",
+      "rules": {
+        "K1": {
+          "applies": false,
+          "verdict": null
+        },
+        "K2": {
+          "applies": false,
+          "verdict": null
+        },
+        "K3": {
+          "applies": false,
+          "verdict": null
+        },
+        "K4": {
+          "applies": true,
+          "verdict": "PASS"
+        },
+        "K5": {
+          "applies": false,
+          "verdict": null
+        },
+        "K6": {
+          "applies": false,
+          "verdict": null
+        },
+        "K7": {
+          "applies": false,
+          "verdict": null
+        },
+        "K8": {
+          "applies": false,
+          "verdict": null
+        }
+      },
+      "scenario": "f0.scn"
+    },
+    {
+      "controller": "logblock",
+      "controller_sha256": "a8bba17f6e436d92f1d4ee4dc1c4312bbbd6193aeb5dab6f404abd1077565644",
+      "fault": "none",
+      "row": "M2",
+      "rules": {
+        "K1": {
+          "applies": true,
+          "verdict": "PASS"
+        },
+        "K2": {
+          "applies": true,
+          "verdict": "PASS"
+        },
+        "K3": {
+          "applies": false,
+          "verdict": null
+        },
+        "K4": {
+          "applies": true,
+          "verdict": "PASS"
+        },
+        "K5": {
+          "applies": false,
+          "verdict": null
+        },
+        "K6": {
+          "applies": false,
+          "verdict": null
+        },
+        "K7": {
+          "applies": false,
+          "verdict": null
+        },
+        "K8": {
+          "applies": false,
+          "verdict": null
+        }
+      },
+      "scenario": "f1.scn"
+    },
+    {
+      "controller": "logblock",
+      "controller_sha256": "a8bba17f6e436d92f1d4ee4dc1c4312bbbd6193aeb5dab6f404abd1077565644",
+      "fault": "F2@250",
+      "row": "M3",
+      "rules": {
+        "K1": {
+          "applies": true,
+          "verdict": "PASS"
+        },
+        "K2": {
+          "applies": true,
+          "verdict": "PASS"
+        },
+        "K3": {
+          "applies": true,
+          "verdict": "PASS"
+        },
+        "K4": {
+          "applies": true,
+          "verdict": "PASS"
+        },
+        "K5": {
+          "applies": false,
+          "verdict": null
+        },
+        "K6": {
+          "applies": false,
+          "verdict": null
+        },
+        "K7": {
+          "applies": false,
+          "verdict": null
+        },
+        "K8": {
+          "applies": false,
+          "verdict": null
+        }
+      },
+      "scenario": "f2.scn"
+    },
+    {
+      "controller": "logblock",
+      "controller_sha256": "a8bba17f6e436d92f1d4ee4dc1c4312bbbd6193aeb5dab6f404abd1077565644",
+      "fault": "F3@250",
+      "row": "M4",
+      "rules": {
+        "K1": {
+          "applies": true,
+          "verdict": "PASS"
+        },
+        "K2": {
+          "applies": true,
+          "verdict": "PASS"
+        },
+        "K3": {
+          "applies": true,
+          "verdict": "PASS"
+        },
+        "K4": {
+          "applies": true,
+          "verdict": "PASS"
+        },
+        "K5": {
+          "applies": false,
+          "verdict": null
+        },
+        "K6": {
+          "applies": false,
+          "verdict": null
+        },
+        "K7": {
+          "applies": false,
+          "verdict": null
+        },
+        "K8": {
+          "applies": false,
+          "verdict": null
+        }
+      },
+      "scenario": "f3.scn"
+    },
+    {
+      "controller": "logblock",
+      "controller_sha256": "a8bba17f6e436d92f1d4ee4dc1c4312bbbd6193aeb5dab6f404abd1077565644",
+      "fault": "none",
+      "row": "M5",
+      "rules": {
+        "K1": {
+          "applies": true,
+          "verdict": "FAIL"
+        },
+        "K2": {
+          "applies": true,
+          "verdict": "FAIL"
+        },
+        "K3": {
+          "applies": false,
+          "verdict": null
+        },
+        "K4": {
+          "applies": true,
+          "verdict": "PASS"
+        },
+        "K5": {
+          "applies": false,
+          "verdict": null
+        },
+        "K6": {
+          "applies": false,
+          "verdict": null
+        },
+        "K7": {
+          "applies": false,
+          "verdict": null
+        },
+        "K8": {
+          "applies": false,
+          "verdict": null
+        }
+      },
+      "scenario": "f5.scn"
+    }
+  ],
+  "run": "matrix-logblock-20261117T223608Z",
+  "status": "engineering output, not published (R187)",
+  "thresholds_sha256": "dd6f8505bc1257eb7c7e330960c3e5e33b28ad578ddb65521a472ef9dedcc85f",
+  "timing": "in emulation, under these assumptions"
+}

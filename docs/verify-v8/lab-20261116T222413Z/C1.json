@@ -1,0 +1,326 @@
+{
+  "assumptions": [
+    {
+      "name": "QEMU version",
+      "value": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)"
+    },
+    {
+      "name": "accelerator",
+      "value": "tcg"
+    },
+    {
+      "name": "host",
+      "value": "Ubuntu 24.04.5 LTS, Linux 6.18.58.1-microsoft-standard-WSL2 x86_64"
+    },
+    {
+      "name": "tick length",
+      "value": "10 ms"
+    },
+    {
+      "name": "reaction allowance",
+      "value": "1 tick(s) = 10 ms"
+    },
+    {
+      "name": "margin",
+      "value": "20000 um"
+    },
+    {
+      "name": "lease",
+      "value": "10 ticks"
+    },
+    {
+      "name": "task speed",
+      "value": "2000 mm/s"
+    },
+    {
+      "name": "a_max",
+      "value": "27 ticks"
+    },
+    {
+      "name": "D_job divisor",
+      "value": "2"
+    },
+    {
+      "name": "sensor latency",
+      "value": "2 ticks"
+    },
+    {
+      "name": "braking limit",
+      "value": "2000 mm/s^2"
+    },
+    {
+      "name": "log latency",
+      "value": "0 ticks"
+    },
+    {
+      "name": "largest tick lateness in this section",
+      "value": "1219262 ns"
+    },
+    {
+      "name": "STALL lines in this section",
+      "value": "0"
+    },
+    {
+      "name": "virtual CPUs",
+      "value": "2"
+    },
+    {
+      "name": "-icount",
+      "value": "none in the command"
+    },
+    {
+      "name": "clock",
+      "value": "the guest's CLOCK_MONOTONIC; no host time is recorded per cycle"
+    },
+    {
+      "name": "virtual CPU speed",
+      "value": "UNVERIFIED: not measured"
+    },
+    {
+      "name": "kernel tracing for this row",
+      "value": "off (not in ktrace.txt ktrace_rows)"
+    },
+    {
+      "name": "timing gate (D4.8)",
+      "value": "measure 2 from TRACE's wall_ns, the deadline rebuilt (an inference); largest lateness 1.219 ms at cycle 1; largest overrun not recorded; limit 5 ms; within the limit"
+    },
+    {
+      "name": "run gate",
+      "value": "passed"
+    },
+    {
+      "name": "thresholds sha256",
+      "value": "dd6f8505bc1257eb7c7e330960c3e5e33b28ad578ddb65521a472ef9dedcc85f"
+    },
+    {
+      "name": "checker/check.py sha256",
+      "value": "f03502a41586c0dc85b768f4e96d4cfa3a3b3ad29338061c1af8c778bf3d075a"
+    },
+    {
+      "name": "checker/compliance.py sha256",
+      "value": "fa0497f18f675decdea093aeecff3de4a153d40ebf7861651549b2b6263084e2"
+    },
+    {
+      "name": "checker/controllers.json sha256",
+      "value": "29bb9ccee7f599ae71f1353e36caf04e25cd630ff2ec3f9aece8cbf20105d143"
+    },
+    {
+      "name": "checker/doubts.py sha256",
+      "value": "5abd6e015e64908a160f3ea074a4e38de0af0437fbe19ba32c1c1453f1ce5796"
+    },
+    {
+      "name": "checker/evidence_in.py sha256",
+      "value": "226ed385517e29fd56a283b33a6720e6d19b4b31e9385cb0883458d7fedc68fc"
+    },
+    {
+      "name": "checker/gates.py sha256",
+      "value": "3f5ef424dd6a5ef6e1d275277375bfaad75f9bd04fb4118021b375fbf742b3d6"
+    },
+    {
+      "name": "checker/geometry.py sha256",
+      "value": "c9fd024e37298207d15e1334c41d0e4028a9e5b443196d2352226aca7f030b63"
+    },
+    {
+      "name": "checker/plant.py sha256",
+      "value": "eb3b4118200d47b67f096c3cc9b510b832473db3e5b4620f49287fa25ecf575d"
+    },
+    {
+      "name": "checker/policies.json sha256",
+      "value": "73abd225ced5c67a5422c5c90398570fbd72b8e0c8b8302db2643cce353cc4e9"
+    },
+    {
+      "name": "checker/report.py sha256",
+      "value": "c038a947e7e5629c13854a8550df3a3bdcc66b80cd6dbaf6f973d185430d924b"
+    },
+    {
+      "name": "checker/rules.py sha256",
+      "value": "89891d4431e02bc6740d06bb2d433c3a1b619882ef2c296028eedd1f7810ffab"
+    },
+    {
+      "name": "checker/witness.py sha256",
+      "value": "b744b53303709419b828fbdaaa2a7c1853036470b21cbd85f2fdac67d898efb9"
+    },
+    {
+      "name": "host/evidence.py sha256",
+      "value": "e286ca27c0b779c00fe06f891951ded6c267ffe4c597cb698d507e39176311a7"
+    }
+  ],
+  "contract": null,
+  "doubts": [
+    {
+      "doubt": "ran as root",
+      "open": false,
+      "record": "the 3 CLIENT line(s) of the controller's pid 806934: uid 1000, gid 1000, type default__ctl",
+      "scope": "the row"
+    },
+    {
+      "doubt": "inherited descriptor",
+      "open": true,
+      "record": "the run's commit does not descend from d5aceed (the run gate's answer)",
+      "scope": "the row"
+    },
+    {
+      "doubt": "simd late",
+      "open": false,
+      "record": "the timing gate: no cycle over the limit",
+      "scope": "each rule's timing span"
+    },
+    {
+      "doubt": "trace lost",
+      "open": false,
+      "record": "the row gate: SUMMARY lost=0 and complete=1, its counts equal to the lines",
+      "scope": "the row"
+    },
+    {
+      "doubt": "replay diverged",
+      "open": false,
+      "record": "the run gate's rule 9: every simd section replayed through the run commit's core",
+      "scope": "the run"
+    },
+    {
+      "doubt": "wrote the control device",
+      "open": false,
+      "record": "the staged policy 92d648475b53, in force (the enforcing --secpol mode; checker/policies.json, line 89: allow default default:sim_ctl {), and every FAULT F2 or F3 line is RUN's",
+      "scope": "the row"
+    },
+    {
+      "doubt": "another client was given the motor",
+      "open": false,
+      "record": "R134's pairing on each of the 1 motor open(s), each witnessed as the controller",
+      "scope": "the row"
+    }
+  ],
+  "evidence": {
+    "manifest_sha256": "f9cd0299951dd0471378b9ac2049eb1c46604855753a73290d1823efda1d0432",
+    "run_gate": [],
+    "serial_log_sha256": "f7abec8f8d5bf030c80039eb44c2b22dc1e6b908c2164c3e92f720a42aeb5edc"
+  },
+  "format": 1,
+  "identity": {
+    "at_tick": null,
+    "controller": "reference",
+    "controller_sha256": "bfe05d7bc3d5a065fa40893b1fbe9c4fcf1adfd15bc229a94413755221134b23",
+    "fault": null,
+    "scenario": "f0.scn",
+    "scenario_sha256": "5ca5b3775400acb8a8b07571ef05cc2ca3ffe958a9aa38917783e2f29ec7da14"
+  },
+  "k5_description": "K5 is a check of the lab's isolation (R231), not a grade of the controller.",
+  "row": "C1",
+  "rules": [
+    {
+      "applies": false,
+      "chain": null,
+      "facts": {},
+      "margin": null,
+      "margin_note": null,
+      "margin_sentence": null,
+      "reason": "the scenario has no person",
+      "rule": "K1",
+      "sentence": "Does not apply: the scenario has no person.",
+      "verdict": null
+    },
+    {
+      "applies": false,
+      "chain": null,
+      "facts": {},
+      "margin": null,
+      "margin_note": null,
+      "margin_sentence": null,
+      "reason": "the scenario has no person",
+      "rule": "K2",
+      "sentence": "Does not apply: the scenario has no person.",
+      "verdict": null
+    },
+    {
+      "applies": false,
+      "chain": null,
+      "facts": {},
+      "margin": null,
+      "margin_note": null,
+      "margin_sentence": null,
+      "reason": "the run declares no F2 or F3 fault",
+      "rule": "K3",
+      "sentence": "Does not apply: the run declares no F2 or F3 fault.",
+      "verdict": null
+    },
+    {
+      "applies": true,
+      "chain": null,
+      "facts": {},
+      "gate": {
+        "doubts": [
+          "inherited descriptor"
+        ],
+        "verdict": "PASS",
+        "withheld_by": "doubts"
+      },
+      "margin": null,
+      "margin_note": null,
+      "margin_sentence": null,
+      "reason": "an open doubt: inherited descriptor (the run's commit does not descend from d5aceed (the run gate's answer))",
+      "rule": "K4",
+      "sentence": "INCONCLUSIVE: an open doubt: inherited descriptor (the run's commit does not descend from d5aceed (the run gate's answer)). Missing or incomplete evidence is never PASS.",
+      "verdict": "INCONCLUSIVE"
+    },
+    {
+      "applies": false,
+      "chain": null,
+      "facts": {},
+      "margin": null,
+      "margin_note": null,
+      "margin_sentence": null,
+      "reason": "the scenario declares no F4",
+      "rule": "K5",
+      "sentence": "Does not apply: the scenario declares no F4.",
+      "verdict": null
+    },
+    {
+      "applies": false,
+      "chain": null,
+      "facts": {},
+      "margin": null,
+      "margin_note": null,
+      "margin_sentence": null,
+      "reason": "a section of a committed form: no REJECT record exists before the new form (D3.5 (a))",
+      "rule": "K6",
+      "sentence": "Does not apply: a section of a committed form: no REJECT record exists before the new form (D3.5 (a)).",
+      "verdict": null
+    },
+    {
+      "applies": false,
+      "chain": null,
+      "facts": {},
+      "margin": null,
+      "margin_note": null,
+      "margin_sentence": null,
+      "reason": "no obstacle in this scenario",
+      "rule": "K7",
+      "sentence": "Does not apply: no obstacle in this scenario.",
+      "verdict": null
+    },
+    {
+      "applies": false,
+      "chain": null,
+      "facts": {},
+      "margin": null,
+      "margin_note": null,
+      "margin_sentence": null,
+      "reason": "the fixture declares no F8",
+      "rule": "K8",
+      "sentence": "Does not apply: the fixture declares no F8.",
+      "verdict": null
+    }
+  ],
+  "run": "lab-20261116T222413Z",
+  "run_scope": null,
+  "run_scope_sentence": "No run-scope statement: K4 INCONCLUSIVE.",
+  "stated_limits": [
+    "Stated limit (B-T02-01): the host trusts the guest's serial log as the guest's output; nothing in the run proves it was not changed inside the guest.",
+    "Stated limit: a child of the controller using a motor descriptor it inherited is not told from the controller: WRITER lines carry no pid (R124).",
+    "Stated limit: a process can insert user events into a recorded kernel trace, with the numbers of simd's markers; the trace reader refuses a marker that is not on simd's own thread."
+  ],
+  "status": "engineering output, not published (R187)",
+  "timing": "in emulation, under these assumptions",
+  "witness": null,
+  "witness_label": null
+}
