@@ -1,0 +1,272 @@
+suite-par: jobs=8 timeout=900 s failfast=yes --only, NOT the full suite
+cmd.magic 0 2
+cmd.version 2 2
+cmd.seq 4 4
+cmd.velocity_mm_s 8 4
+status.struct_version 0 4
+status.commanded_velocity_mm_s 4 4
+status.last_accepted_seq 8 4
+status.state 12 4
+status.writer_connected 16 4
+status.last_reject_reason 20 4
+status.accepted 24 8
+status.rejected 32 8
+status.expired 40 8
+status.disconnected 48 8
+status.last_accept_ns 56 8
+status.last_state_change_ns 64 8
+status.tick 72 8
+status.last_accept_tick 80 8
+status.last_state_change_tick 88 8
+status.last_write_prio 96 4
+status.mode 100 4
+event.t_ns 0 8
+event.tick 8 8
+event.type 16 4
+event.seq 20 4
+event.velocity_mm_s 24 4
+event.reason 28 4
+events.total 0 8
+events.count 8 4
+events.struct_version 12 4
+events.ev 16 2048
+lidar.magic 0 2
+lidar.version 2 2
+lidar.valid 4 4
+lidar.measured_tick 8 8
+lidar.range_mm 16 4
+lidar.reserved 20 4
+arm.magic 0 2
+arm.version 2 2
+arm.fault 4 4
+arm.at_tick 8 8
+arm.pgid 16 4
+arm.reserved 20 4
+sizeof cmd 12
+sizeof status 104
+sizeof event 32
+sizeof events 2064
+sizeof lidar 24
+sizeof arm 24
+const log_max_bytes 256
+const log_pending_max 32
+const log_latency_max 100
+suite-par: done 1 of 10: ok   docs/evidence/T-13a/tools/test_t13a_diff.py (4.8 s)
+suite-par: done 2 of 10: ok   docs/evidence/T-13a/tools/test_t13a_verify.py (0.3 s)
+suite-par: done 3 of 10: ok   tests/host/test_t04d_r165.py (5.6 s)
+suite-par: done 4 of 10: ok   docs/evidence/T-13a/tools/test_t13a_words.py (0.7 s)
+suite-par: done 5 of 10: ok   tests/host/test_t12b_doubts.py (6.7 s)
+suite-par: done 6 of 10: ok   tests/host/test_t04b_r141.py (8.2 s)
+suite-par: done 7 of 10: ok   docs/evidence/T-13a/tools/test_t13a_grade.py (8.7 s)
+suite-par: done 8 of 10: ok   tests/host/test_a5_check.py (9.7 s)
+suite-par: done 9 of 10: ok   tests/host/test_t04d_r166_decoder.py (12.3 s)
+suite-par: done 10 of 10: ok   docs/evidence/P-01b/tools/test_p01b_forms.py (13.5 s)
+suite-par: module tests/host/test_a5_check.py: exit=0 ran=7 failures=0 errors=0 skipped=0 seconds=9.73 phase=parallel
+test_a5_twice_leaves_the_tree_clean (test_a5_check.TestReportsStayUnderBuild.test_a5_twice_leaves_the_tree_clean) ... ok
+test_a6_report_goes_under_build (test_a5_check.TestReportsStayUnderBuild.test_a6_report_goes_under_build) ... ok
+test_content_item_catches_a_change_git_status_hides (test_a5_check.TestReportsStayUnderBuild.test_content_item_catches_a_change_git_status_hides) ... ok
+test_a_trace_anywhere_else_fails (test_a5_check.TestTraceFiles.test_a_trace_anywhere_else_fails) ... ok
+test_a_trace_in_a_runs_ktrace_folder_passes (test_a5_check.TestTraceFiles.test_a_trace_in_a_runs_ktrace_folder_passes) ... ok
+test_the_home_folder_in_a_trace_fails_although_the_file_is_binary (test_a5_check.TestTraceFiles.test_the_home_folder_in_a_trace_fails_although_the_file_is_binary) ... ok
+test_the_login_name_in_a_trace_fails (test_a5_check.TestTraceFiles.test_the_login_name_in_a_trace_fails) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 9.371s
+
+OK
+suite-par: module tests/host/test_t04b_r141.py: exit=0 ran=18 failures=0 errors=0 skipped=0 seconds=8.22 phase=parallel
+test_a_new_run_without_the_report_and_the_pre_r141_runs (test_t04b_r141.A6TheDescriptorReport.test_a_new_run_without_the_report_and_the_pre_r141_runs) ... ok
+test_a_run_whose_probe_found_a_descriptor (test_t04b_r141.A6TheDescriptorReport.test_a_run_whose_probe_found_a_descriptor) ... ok
+test_each_case_as_lab_test_judges_it (test_t04b_r141.A6TheDescriptorReport.test_each_case_as_lab_test_judges_it) ... ok
+test_the_made_up_new_run_passes_with_the_report (test_t04b_r141.A6TheDescriptorReport.test_the_made_up_new_run_passes_with_the_report) ... ok
+test_the_two_lists_are_the_committed_runs (test_t04b_r141.A6TheDescriptorReport.test_the_two_lists_are_the_committed_runs) ... ok
+test_green_both (test_t04b_r141.Chain.test_green_both) ... ok
+test_green_r141s_lab_test_alone (test_t04b_r141.Chain.test_green_r141s_lab_test_alone) ... ok
+test_green_the_runners_sweep_alone (test_t04b_r141.Chain.test_green_the_runners_sweep_alone) ... ok
+test_mutants_of_lab_tests_two_layers (test_t04b_r141.Chain.test_mutants_of_lab_tests_two_layers)
+R141 #2's mutant: dropping the O_CLOEXEC alone leaves the close after dup2, and dropping the close alone ... ok
+test_mutants_of_the_probes_scan (test_t04b_r141.Chain.test_mutants_of_the_probes_scan)
+A probe whose scan is blind reports no descriptor even while one leaks; its self-check then finds no ... ok
+test_mutants_of_the_sweep (test_t04b_r141.Chain.test_mutants_of_the_sweep)
+With the old lab_test (descriptor 3 leaks) and the sweep on: a sweep that cannot set the flag is refused by ... ok
+test_red_f3_reproduced_with_the_old_lab_test_and_no_sweep (test_t04b_r141.Chain.test_red_f3_reproduced_with_the_old_lab_test_and_no_sweep) ... ok
+test_each_condition_fails_once (test_t04b_r141.LabTestSource.test_each_condition_fails_once) ... ok
+test_real_source (test_t04b_r141.LabTestSource.test_real_source) ... ok
+test_the_old_source_fails_both (test_t04b_r141.LabTestSource.test_the_old_source_fails_both) ... ok
+test_every_case_of_lj_i1_fds (test_t04b_r141.SweepAndJudge.test_every_case_of_lj_i1_fds) ... ok
+test_the_runner_rc_reasons (test_t04b_r141.SweepAndJudge.test_the_runner_rc_reasons) ... ok
+test_the_sweep_marks_every_descriptor_from_3 (test_t04b_r141.SweepAndJudge.test_the_sweep_marks_every_descriptor_from_3) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 8.003s
+
+OK
+suite-par: module tests/host/test_t04d_r165.py: exit=0 ran=15 failures=0 errors=0 skipped=0 seconds=5.55 phase=parallel
+test_a_checker_file_changed_since_the_tag (test_t04d_r165.A6NewestTag.test_a_checker_file_changed_since_the_tag) ... ok
+test_a_committed_checker_v4_run_must_derive_checker_v4 (test_t04d_r165.A6NewestTag.test_a_committed_checker_v4_run_must_derive_checker_v4) ... ok
+test_a_missing_tag_is_refused (test_t04d_r165.A6NewestTag.test_a_missing_tag_is_refused) ... ok
+test_a_tag_that_does_not_reach_the_run_is_refused (test_t04d_r165.A6NewestTag.test_a_tag_that_does_not_reach_the_run_is_refused) ... ok
+test_an_older_tag_named_where_checker_v7_reaches (test_t04d_r165.A6NewestTag.test_an_older_tag_named_where_checker_v7_reaches) ... ok
+test_red_r165_a_malformed_checker_tag_name_refuses (test_t04d_r165.A6NewestTag.test_red_r165_a_malformed_checker_tag_name_refuses) ... ok
+test_red_r165_a_run_under_checker_v7_is_accepted (test_t04d_r165.A6NewestTag.test_red_r165_a_run_under_checker_v7_is_accepted) ... ok
+test_red_r165_only_tags_from_checker_v4_count (test_t04d_r165.A6NewestTag.test_red_r165_only_tags_from_checker_v4_count) ... ok
+test_the_tag_must_name_the_commit_it_resolves_to (test_t04d_r165.A6NewestTag.test_the_tag_must_name_the_commit_it_resolves_to) ... ok
+test_each_committed_run_carries_its_derived_tag (test_t04d_r165.CommittedMatrixRuns.test_each_committed_run_carries_its_derived_tag) ... ok
+test_red_r165_a_file_changed_after_the_newest_tag (test_t04d_r165.FreezeNewestTag.test_red_r165_a_file_changed_after_the_newest_tag) ... ok
+test_red_r165_a_malformed_checker_tag_name_refuses (test_t04d_r165.FreezeNewestTag.test_red_r165_a_malformed_checker_tag_name_refuses) ... ok
+test_red_r165_a_newer_tag_off_the_line_is_passed_over (test_t04d_r165.FreezeNewestTag.test_red_r165_a_newer_tag_off_the_line_is_passed_over) ... ok
+test_red_r165_the_newest_of_four_tags (test_t04d_r165.FreezeNewestTag.test_red_r165_the_newest_of_four_tags) ... ok
+test_tags_before_the_freeze_lines_give_none (test_t04d_r165.FreezeNewestTag.test_tags_before_the_freeze_lines_give_none) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 5.260s
+
+OK
+suite-par: module tests/host/test_t04d_r166_decoder.py: exit=0 ran=21 failures=0 errors=0 skipped=0 seconds=12.34 phase=parallel
+test_a_pre_r166_run_is_read_as_before (test_t04d_r166_decoder.MarkersAgree.test_a_pre_r166_run_is_read_as_before) ... ok
+test_the_marked_trace_agrees_in_both_forms (test_t04d_r166_decoder.MarkersAgree.test_the_marked_trace_agrees_in_both_forms) ... ok
+test_a_marker_with_no_running_thread_before_it_is_inconclusive (test_t04d_r166_decoder.MarkersDisagree.test_a_marker_with_no_running_thread_before_it_is_inconclusive)
+R206: a marker's thread is the last thread running on its CPU; with none before it, INCONCLUSIVE. ... ok
+test_a_string_event_with_a_markers_number_refuses_the_trace (test_t04d_r166_decoder.MarkersDisagree.test_a_string_event_with_a_markers_number_refuses_the_trace)
+R206: a user string event is in neither printed form: the trace is refused, the marker check not run. ... ok
+test_m1_a_mark_on_another_thread (test_t04d_r166_decoder.MarkersDisagree.test_m1_a_mark_on_another_thread) ... ok
+test_m2_a_doubled_cycle_mark (test_t04d_r166_decoder.MarkersDisagree.test_m2_a_doubled_cycle_mark) ... ok
+test_m2_a_missing_cycle_mark (test_t04d_r166_decoder.MarkersDisagree.test_m2_a_missing_cycle_mark) ... ok
+test_m2_a_wrong_cycle_number (test_t04d_r166_decoder.MarkersDisagree.test_m2_a_wrong_cycle_number) ... ok
+test_m2_a_wrong_data1 (test_t04d_r166_decoder.MarkersDisagree.test_m2_a_wrong_data1) ... ok
+test_m3_a_cycle_mark_after_its_ticks_timer_settime (test_t04d_r166_decoder.MarkersDisagree.test_m3_a_cycle_mark_after_its_ticks_timer_settime) ... ok
+test_m3_mark_0_after_the_first_timer_settime (test_t04d_r166_decoder.MarkersDisagree.test_m3_mark_0_after_the_first_timer_settime) ... ok
+test_m4_a_fault_mark_before_its_cycle_mark (test_t04d_r166_decoder.MarkersDisagree.test_m4_a_fault_mark_before_its_cycle_mark) ... ok
+test_m4_a_missing_fault_mark (test_t04d_r166_decoder.MarkersDisagree.test_m4_a_missing_fault_mark) ... ok
+test_m4_a_wrong_fault_number (test_t04d_r166_decoder.MarkersDisagree.test_m4_a_wrong_fault_number) ... ok
+test_m4_an_extra_fault_mark (test_t04d_r166_decoder.MarkersDisagree.test_m4_an_extra_fault_mark) ... ok
+test_no_marks_in_a_run_after_r166 (test_t04d_r166_decoder.MarkersDisagree.test_no_marks_in_a_run_after_r166) ... ok
+test_a_t0x_line_in_no_known_form_refuses (test_t04d_r166_decoder.Parsing.test_a_t0x_line_in_no_known_form_refuses) ... ok
+test_a_usrevent_line_in_no_known_form_refuses (test_t04d_r166_decoder.Parsing.test_a_usrevent_line_in_no_known_form_refuses) ... ok
+test_the_filter_keeps_a_user_event_of_any_process (test_t04d_r166_decoder.Parsing.test_the_filter_keeps_a_user_event_of_any_process) ... ok
+test_the_guides_unpadded_form_refuses (test_t04d_r166_decoder.Parsing.test_the_guides_unpadded_form_refuses)
+R206: the SAT guide's form, which milestone 1 read, was never printed by traceprinter 1.02: refused. ... ok
+test_the_list_is_the_committed_traced_runs_without_markers (test_t04d_r166_decoder.PreR166List.test_the_list_is_the_committed_traced_runs_without_markers) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 11.918s
+
+OK
+suite-par: module tests/host/test_t12b_doubts.py: exit=0 ran=17 failures=0 errors=0 skipped=0 seconds=6.70 phase=parallel
+test_every_run_folder_answers_as_d54_says (test_t12b_doubts.Ancestry.test_every_run_folder_answers_as_d54_says) ... ok
+test_no_answer_without_its_inputs (test_t12b_doubts.Ancestry.test_no_answer_without_its_inputs) ... ok
+test_the_answer_comes_from_the_commit_not_the_name (test_t12b_doubts.Ancestry.test_the_answer_comes_from_the_commit_not_the_name) ... ok
+test_the_gate_prints_the_answer_and_checker8_reads_it (test_t12b_doubts.Ancestry.test_the_gate_prints_the_answer_and_checker8_reads_it) ... ok
+test_d47_rows_after_both_gates (test_t12b_doubts.Apply.test_d47_rows_after_both_gates) ... ok
+test_d52_a_fail_stands_a_pass_is_withheld (test_t12b_doubts.Apply.test_d52_a_fail_stands_a_pass_is_withheld) ... ok
+test_d54_runs_get_no_pass (test_t12b_doubts.Apply.test_d54_runs_get_no_pass) ... ok
+test_another_client_r134_both_ways (test_t12b_doubts.Doubts.test_another_client_r134_both_ways) ... ok
+test_f8_rows_the_restarted_controller (test_t12b_doubts.Doubts.test_f8_rows_the_restarted_controller) ... ok
+test_inherited_descriptor (test_t12b_doubts.Doubts.test_inherited_descriptor) ... ok
+test_ran_as_root_before_e61bfbd_and_by_the_witness (test_t12b_doubts.Doubts.test_ran_as_root_before_e61bfbd_and_by_the_witness) ... ok
+test_ran_as_root_needs_the_uid (test_t12b_doubts.Doubts.test_ran_as_root_needs_the_uid) ... ok
+test_seven_in_d51s_order_all_ruled_out_on_a_lab_row (test_t12b_doubts.Doubts.test_seven_in_d51s_order_all_ruled_out_on_a_lab_row) ... ok
+test_wrote_the_control_device (test_t12b_doubts.Doubts.test_wrote_the_control_device) ... ok
+test_a_malformed_list_is_refused (test_t12b_doubts.Policies.test_a_malformed_list_is_refused) ... ok
+test_each_listed_blob_holds_its_line_and_every_enforcing_stage_is_listed (test_t12b_doubts.Policies.test_each_listed_blob_holds_its_line_and_every_enforcing_stage_is_listed) ... ok
+test_secpol_mode_and_row_i1 (test_t12b_doubts.Reader.test_secpol_mode_and_row_i1) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 6.467s
+
+OK
+only (tests/host): PASS (78 tests, 0 skipped)
+suite-par: module docs/evidence/P-01b/tools/test_p01b_forms.py: exit=0 ran=19 failures=0 errors=0 skipped=0 seconds=13.48 phase=parallel
+test_t7_b02_stricter_text_checks (test_p01b_forms.T7Forms.test_t7_b02_stricter_text_checks) ... ok
+test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) ... ok
+test_t7_r1_source (test_p01b_forms.T7Forms.test_t7_r1_source) ... ok
+test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) ... ok
+test_t7_r3_shell_with_no_file (test_p01b_forms.T7Forms.test_t7_r3_shell_with_no_file) ... ok
+test_t7_r4_inline_shell_code (test_p01b_forms.T7Forms.test_t7_r4_inline_shell_code) ... ok
+test_t7_r5_r6_python (test_p01b_forms.T7Forms.test_t7_r5_r6_python) ... ok
+test_t7_r7_paths_run_directly (test_p01b_forms.T7Forms.test_t7_r7_paths_run_directly) ... ok
+test_t7_r8_command_word_not_literal (test_p01b_forms.T7Forms.test_t7_r8_command_word_not_literal) ... ok
+test_t7_r9_run_time_code (test_p01b_forms.T7Forms.test_t7_r9_run_time_code) ... ok
+test_t7_unreadable_text_is_refused (test_p01b_forms.T7Forms.test_t7_unreadable_text_is_refused) ... ok
+test_t7_block_1d_as_committed_matches_plan_1c (test_p01b_forms.T7RealScripts.test_t7_block_1d_as_committed_matches_plan_1c) ... ok
+test_t7_every_committed_shell_script_is_readable (test_p01b_forms.T7RealScripts.test_t7_every_committed_shell_script_is_readable) ... ok
+test_t8_bash_env_at_run_time (test_p01b_forms.T8RunTime.test_t8_bash_env_at_run_time) ... ok
+test_t8_hash_checked_copy_runs_and_a_changed_copy_is_refused (test_p01b_forms.T8RunTime.test_t8_hash_checked_copy_runs_and_a_changed_copy_is_refused) ... ok
+test_t8_inline_code_is_not_followed_but_its_children_are (test_p01b_forms.T8RunTime.test_t8_inline_code_is_not_followed_but_its_children_are) ... ok
+test_t8_python_and_direct_runs_by_variable (test_p01b_forms.T8RunTime.test_t8_python_and_direct_runs_by_variable) ... ok
+test_t8_system_scripts_run (test_p01b_forms.T8RunTime.test_t8_system_scripts_run) ... ok
+test_t8_variable_shell_file (test_p01b_forms.T8RunTime.test_t8_variable_shell_file) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 13.406s
+
+OK
+only (docs/evidence/P-01b/tools): PASS (19 tests, 0 skipped)
+suite-par: module docs/evidence/T-13a/tools/test_t13a_diff.py: exit=0 ran=9 failures=0 errors=0 skipped=0 seconds=4.78 phase=parallel
+test_log_opened_by_another_pid_only (test_t13a_diff.Facts.test_log_opened_by_another_pid_only) ... ok
+test_log_opened_by_the_controller (test_t13a_diff.Facts.test_log_opened_by_the_controller) ... ok
+test_not_recorded (test_t13a_diff.Facts.test_not_recorded) ... ok
+test_a3_ai_patch_pair (test_t13a_diff.RealChecker.test_a3_ai_patch_pair) ... ok
+test_cells_side_by_side (test_t13a_diff.StandIn.test_cells_side_by_side) ... ok
+test_committed_copy_is_remade (test_t13a_diff.StandIn.test_committed_copy_is_remade) ... ok
+test_default_rows_a_then_b (test_t13a_diff.StandIn.test_default_rows_a_then_b) ... ok
+test_exit3_bad_arguments (test_t13a_diff.StandIn.test_exit3_bad_arguments) ... ok
+test_exit3_when_a_run_is_not_judged (test_t13a_diff.StandIn.test_exit3_when_a_run_is_not_judged) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 4.605s
+
+OK
+suite-par: module docs/evidence/T-13a/tools/test_t13a_grade.py: exit=0 ran=19 failures=0 errors=0 skipped=0 seconds=8.70 phase=parallel
+test_a1_l1_copy (test_t13a_grade.RealChecker.test_a1_l1_copy) ... ok
+test_a2_planted_edit_and_cut (test_t13a_grade.RealChecker.test_a2_planted_edit_and_cut) ... ok
+test_shell_entry (test_t13a_grade.RealChecker.test_shell_entry) ... ok
+test_cells_shown_as_written (test_t13a_grade.StandIn.test_cells_shown_as_written) ... ok
+test_checker_environment_and_bytecode (test_t13a_grade.StandIn.test_checker_environment_and_bytecode) ... ok
+test_committed_copy_is_remade (test_t13a_grade.StandIn.test_committed_copy_is_remade) ... ok
+test_default_rows_are_the_simd_sections (test_t13a_grade.StandIn.test_default_rows_are_the_simd_sections) ... ok
+test_exit0_every_applying_cell_pass (test_t13a_grade.StandIn.test_exit0_every_applying_cell_pass) ... ok
+test_exit1_a_fail_beats_inconclusive (test_t13a_grade.StandIn.test_exit1_a_fail_beats_inconclusive) ... ok
+test_exit2_inconclusive_without_fail (test_t13a_grade.StandIn.test_exit2_inconclusive_without_fail) ... ok
+test_exit2_when_no_cell_applies (test_t13a_grade.StandIn.test_exit2_when_no_cell_applies) ... ok
+test_exit3_bad_arguments (test_t13a_grade.StandIn.test_exit3_bad_arguments) ... ok
+test_exit3_cannot_run (test_t13a_grade.StandIn.test_exit3_cannot_run) ... ok
+test_exit3_checker_exit3_beats_fail (test_t13a_grade.StandIn.test_exit3_checker_exit3_beats_fail) ... ok
+test_exit3_no_checker (test_t13a_grade.StandIn.test_exit3_no_checker) ... ok
+test_junit_form (test_t13a_grade.StandIn.test_junit_form) ... ok
+test_out_must_be_new_or_empty (test_t13a_grade.StandIn.test_out_must_be_new_or_empty) ... ok
+test_summary_every_cell_and_gate_line (test_t13a_grade.StandIn.test_summary_every_cell_and_gate_line) ... ok
+test_wrapper_gives_children_B (test_t13a_grade.StandIn.test_wrapper_gives_children_B) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 8.606s
+
+OK
+suite-par: module docs/evidence/T-13a/tools/test_t13a_verify.py: exit=0 ran=6 failures=0 errors=0 skipped=0 seconds=0.30 phase=parallel
+test_help_and_unknown_argument (test_t13a_verify.RealVerify.test_help_and_unknown_argument) ... ok
+test_arguments_unchanged (test_t13a_verify.StandIn.test_arguments_unchanged) ... ok
+test_callers_folder_kept (test_t13a_verify.StandIn.test_callers_folder_kept) ... ok
+test_cannot_start (test_t13a_verify.StandIn.test_cannot_start) ... ok
+test_exit_codes_passed_on (test_t13a_verify.StandIn.test_exit_codes_passed_on) ... ok
+test_signal (test_t13a_verify.StandIn.test_signal) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.164s
+
+OK
+suite-par: module docs/evidence/T-13a/tools/test_t13a_words.py: exit=0 ran=2 failures=0 errors=0 skipped=0 seconds=0.70 phase=parallel
+test_files (test_t13a_words.Words.test_files) ... ok
+test_printed_text (test_t13a_words.Words.test_printed_text) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.589s
+
+OK
+only (docs/evidence/T-13a/tools): PASS (36 tests, 0 skipped)
+suite-par: wall_seconds=13.63 jobs=8 modules=10 parallel=10 serial=0 sum_module_seconds=70.51
+suite-par: slowest:    13.48 s docs/evidence/P-01b/tools/test_p01b_forms.py
+suite-par: slowest:    12.34 s tests/host/test_t04d_r166_decoder.py
+suite-par: slowest:     9.73 s tests/host/test_a5_check.py
+suite-par: slowest:     8.70 s docs/evidence/T-13a/tools/test_t13a_grade.py
+suite-par: slowest:     8.22 s tests/host/test_t04b_r141.py
+only: PASS (133 tests, 0 skipped): 10 of 168 modules, NOT the full suite
