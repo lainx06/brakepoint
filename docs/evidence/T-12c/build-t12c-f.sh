@@ -9,8 +9,10 @@
 #   bash docs/evidence/T-12c/build-t12c-f.sh f1|f2 <the swap commit>
 # The commit rule (the card: "two fresh runs built from the swap commit"; plan.md P-6): <commit> must be the swap
 # commit, which this script recognises as the last commit that changes checker/ (where the owner's tag checker-v8
-# will go); it must be HEAD or an ancestor of HEAD, and HEAD must differ from it only under docs/evidence/T-12c/
-# (this card's records and scripts, which no build step reads). The clone is checked out at that commit, so the
+# will go); it must be HEAD or an ancestor of HEAD, and HEAD must differ from it only in files no image is built from
+# (R419 item 3; NEXT 137): docs/evidence/, docs/tasks/, docs/verify-v8/, tests/baseline/verdicts.json (the owner's
+# baseline) and tests/host/test_t12_readers.py (29c8025's host test, plan-137.md N-1); a change of any other path
+# refuses, the path named (before R419: only docs/evidence/T-12c/). The clone is checked out at that commit, so the
 # build stamp's git_commit is the swap commit. (Block L's script wanted "the commit must be HEAD".)
 #   f1  the lab image: in a git clone of this repository at <commit>, the two steps of `make lab`'s `make deploy
 #       PROFILE=lab` (Makefile, lab and deploy): make target, make image PROFILE=lab. Its autorun is lab_test's standard
@@ -100,8 +102,11 @@ head_full=$("$GITB" rev-parse HEAD) || stop "no HEAD"
 last_checker=$("$GITB" log -1 --format=%H "$head_full" -- checker)
 [ "$last_checker" = "$full" ] \
   || stop "the commit is not the swap commit: the last commit that changes checker/ is ${last_checker:0:12}"
-"$GITB" diff --quiet "$full" "$head_full" -- . ':(exclude)docs/evidence/T-12c' \
-  || stop "HEAD differs from the commit outside docs/evidence/T-12c/ (nothing a build reads may change after the swap commit)"
+# R419 item 3: the paths a commit after the swap commit may change (t12c-f-run.sh has the same list)
+AFTER_OK=(':(exclude)docs/evidence' ':(exclude)docs/tasks' ':(exclude)docs/verify-v8' \
+  ':(exclude)tests/baseline/verdicts.json' ':(exclude)tests/host/test_t12_readers.py')
+"$GITB" diff --quiet "$full" "$head_full" -- . "${AFTER_OK[@]}" \
+  || stop "HEAD differs from the commit in $("$GITB" diff --name-only "$full" "$head_full" -- . "${AFTER_OK[@]}" | head -n 1) (after the swap commit only docs/evidence/, docs/tasks/, docs/verify-v8/, tests/baseline/verdicts.json and tests/host/test_t12_readers.py may change: R419 item 3)"
 [ ! -e checker8 ] && [ ! -e host/evidence8.py ] && [ -f checker/check.py ] \
   || stop "this tree is not swapped (checker8/ or host/evidence8.py is there)"
 [ -z "$("$GITB" status --porcelain)" ] || stop "the repository has changes: commit or remove them first"

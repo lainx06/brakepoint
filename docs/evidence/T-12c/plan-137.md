@@ -46,7 +46,8 @@ not explained by `lab_judge.h`'s change; a red test outside the named 38 in a co
   margins under checker-v8 from A4's cells") reads the card's A4, whose cells are those records. The fresh run's
   checker-v8 reports that `numbers.md` cites are committed as `f1/verdicts/` without `matrix.json`: T-12's A5 test
   (`tests/host/test_t12_aisle.py`) takes every committed `docs/evidence/*matrix.json` as a record whose every row has
-  an f0-f5 section, and this record's rows L1-L3 and D1 have none. With the file staged that test was red (3 tests;
+  an f0-f5 section, and this record's rows L1-L3 and D1 have none. With the file staged that test was red (4 tests:
+  1 failure and 3 errors; commit beb468b's message says 3, the count of names in the record's last line;
   `step3/numbers-run1-red.txt`); left out, no test changes. The per-row `.json` files and `matrix.md` hold the same
   cells, and `f1_records.sh` makes the file again and prints its hash. Taken as a note (R405 item 1: a list's
   membership); the other reading, the test telling such rows apart, is the lead's to ask for.
@@ -54,3 +55,13 @@ not explained by `lab_judge.h`'s change; a red test outside the named 38 in a co
   row K8 applies to, so `numbers.md` gives a count of 0 and no margin, and gives no F8 number from any other record
   (the stricter reading of a case the card does not cover). Records with F8 rows judged by checker-v8 exist (T-07b's
   F8 rows, T-12b's block C); the lead says whether the README and the video cite one.
+- **N-5. f2's guard (commit 5).** `build-t12c-f.sh` and `t12c-f-run.sh` now accept, after the built commit, changes
+  under `docs/evidence/`, `docs/tasks/` and `docs/verify-v8/`, of `tests/baseline/verdicts.json`, and of one host
+  test, `tests/host/test_t12_readers.py`. R419 item 3 names the first four; the fifth is 29c8025's change (N-1),
+  made after R419 was written, a file no image is built from (R419's own criterion). It is named alone, not as
+  `tests/host/test_*.py`: the stricter reading; any other path refuses with its name (the try plants
+  `target/include/lab_judge.h`, `tests/host/sim_replay2d.c`, another host test and `README.md`). NEXT 136's try
+  did not meet f2's freeze stop because its stand-in `make` runs no recipe; `guard_facts.sh` part 3 now runs the
+  real `host/freeze_check.py` in a scratch clone at `013d2b5`, without a tag `checker-v8` (exit 1, 16 files: the
+  owner's f2 stop) and with a clone-only one (exit 0). The scripts' sha256 change; f1's records name the earlier
+  ones, as they were at f1's `repo_head` (`readout_f1.py`'s TIE lines read them there).

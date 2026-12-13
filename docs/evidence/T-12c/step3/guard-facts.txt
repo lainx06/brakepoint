@@ -1,0 +1,38 @@
+# HEAD beb468b0717238b4b6a1564ffd37392c46ca87cf; the built commit (the last that changes checker/) 013d2b5ac24f06fd2b87d14c13d227d9190701ea
+# build-t12c-f.sh sha256 a3cef6ce0c2521a82faf303cf9d1bf439ee2aeec06a80f1064f61092afe3c4a0; its AFTER_OK list: AFTER_OK=(':(exclude)docs/evidence' ':(exclude)docs/tasks' ':(exclude)docs/verify-v8' ':(exclude)tests/baseline/verdicts.json' ':(exclude)tests/host/test_t12_readers.py')
+# t12c-f-run.sh sha256 afa05eae5c8232302ffbca2b35922d3f74b4fd0c329279e443f9ae6930d1a1da; its AFTER_OK list: AFTER_OK=(':(exclude)docs/evidence' ':(exclude)docs/tasks' ':(exclude)docs/verify-v8' ':(exclude)tests/baseline/verdicts.json' ':(exclude)tests/host/test_t12_readers.py')
+   the two scripts' lists are the same text: yes (as wanted)
+   the list's entries: 5 (as wanted)
+== 1. the paths HEAD changes since the built commit
+   all: 257
+   docs/evidence/: 152
+   docs/tasks/: 2
+   docs/verify-v8/: 102
+   tests/baseline/verdicts.json: 0
+   tests/host/test_t12_readers.py: 1
+   the old guard's command (git diff --quiet BUILT HEAD -- . ':(exclude)docs/evidence/T-12c'), exit: 1 (as wanted)
+   the old guard's first path: docs/tasks/T-12c.md
+   the new guard's command (git diff --quiet BUILT HEAD -- . the list), exit: 0 (as wanted)
+== 2. the files an image is built from, by the builds' manifests
+   docs/evidence/T-12c/runs/lab-20261213T210439Z/deploy-manifest.txt: 101 source and staged paths (by top folder: locks 1; target 100; )
+      of them the list allows to change: 0 (as wanted)
+   docs/evidence/T-12b/block-l/l2/matrix-reference-20261212T171023Z/deploy-manifest.txt: 101 source and staged paths (by top folder: locks 1; target 100; )
+      of them the list allows to change: 0 (as wanted)
+== 3. the freeze check of make matrix-ctl, in a scratch clone at the built commit
+   the clone's locks/card: T-12c (as wanted)
+   as the tags are now (newest checker-v7): exit: 1 (as wanted)
+      lab_freeze=none
+      lab_freeze_changed_files=none
+      checker_v7=d416d11eb5cc2b6a2f17625928207ded5acaa909
+      checker_v7_changed_files=16
+      freeze check: FAIL, 16 file(s) changed since a recorded freeze (see the changed lines)
+      its line checker_v7_changed_files: 16 (as wanted)
+   with a clone-only annotated tag checker-v8 on the built commit: exit: 0 (as wanted)
+      lab_freeze=none
+      lab_freeze_changed_files=none
+      checker_v8=013d2b5ac24f06fd2b87d14c13d227d9190701ea
+      checker_v8_changed_files=0
+      its line checker_v8: 013d2b5ac24f06fd2b87d14c13d227d9190701ea (as wanted)
+      its line checker_v8_changed_files: 0 (as wanted)
+   this repository's tags before and after: same (as wanted)
+GUARD_FACTS=PASS

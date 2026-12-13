@@ -83,8 +83,11 @@ full=$(sed -n 's/^commit=\([0-9a-f]\{40\}\)$/\1/p' "$B")
 git merge-base --is-ancestor "$full" "$head_full" || die "the built commit is not HEAD or an ancestor of HEAD"
 [ "$(git log -1 --format=%H "$head_full" -- checker)" = "$full" ] \
   || die "the built commit is not the swap commit (the last commit that changes checker/)"
-git diff --quiet "$full" "$head_full" -- . ':(exclude)docs/evidence/T-12c' \
-  || die "HEAD differs from the built commit outside docs/evidence/T-12c/"
+# R419 item 3: the paths a commit after the built commit may change (build-t12c-f.sh has the same list)
+AFTER_OK=(':(exclude)docs/evidence' ':(exclude)docs/tasks' ':(exclude)docs/verify-v8' \
+  ':(exclude)tests/baseline/verdicts.json' ':(exclude)tests/host/test_t12_readers.py')
+git diff --quiet "$full" "$head_full" -- . "${AFTER_OK[@]}" \
+  || die "HEAD differs from the built commit in $(git diff --name-only "$full" "$head_full" -- . "${AFTER_OK[@]}" | head -n 1) (after it only docs/evidence/, docs/tasks/, docs/verify-v8/, tests/baseline/verdicts.json and tests/host/test_t12_readers.py may change: R419 item 3)"
 [ "$(grep -c -x "mode=$MODE profile=$([ "$MODE" = f1 ] && echo lab || echo matrix)" "$B")" = 1 ] \
   || die "the build record is not run $MODE's"
 [ -d "$C/.git" ] || die "no clone at ~/t12c-scratch/run-$MODE/clone"

@@ -5,7 +5,8 @@
 # a build or a boot (the owner's are). It is docs/evidence/T-12b/try-t12b-l.sh's parts 1, 2 and 5 with T-12c's
 # names, the commit rule's cases and the wrapper's; block L's readout parts are not here (the readout is scope item
 # 3's, with its own try). Usage (repository root, after the swap commit):
-#   bash --norc docs/evidence/T-12c/try-t12c-f.sh > docs/evidence/T-12c/step2/try-t12c-f.txt 2>&1
+#   bash --norc docs/evidence/T-12c/try-t12c-f.sh > docs/evidence/T-12c/step3/try-t12c-f.txt 2>&1
+# (NEXT 137: its records go to step3/; NEXT 136's stay in step2/, NEXT 135's in step2/next-135/.)
 # The trial: HOME=<trial-home> (build/t12c/try-t12c-f/trial); <trial-home>/repo is a clone of the trial's base with
 # two commits of its own, so that it stands as this repository will stand for the owner. The base is this
 # repository at HEAD when HEAD is swapped (no checker8/); before the swap commit exists it is a `git clone --shared`
@@ -16,7 +17,13 @@
 #       matrix-reference run and made-up content), and one made-up text file under checker/, so that X1 is the last
 #       commit that changes checker/ as the real swap commit is;
 #   X2  the working tree's four T-12c scripts and a stand-in clock_check.py that prints a made-up CLOCK=PASS line
-#       (under docs/evidence/T-12c/ only), as the scripts' commit will be. The real clock_check.py is tried apart
+#       (under docs/evidence/T-12c/), and, from NEXT 137 on (R419 item 3: the guard accepts commits after the
+#       swap commit that change no file the image is built from), one made-up change of each kind the guard's list
+#       allows: under docs/tasks/, docs/verify-v8/ and another card's docs/evidence/ folder, in
+#       tests/baseline/verdicts.json and in tests/host/test_t12_readers.py. So parts 2's whole runs show the guard
+#       accepting those, and parts 1 and 3 show it refusing a planted change of target/include/lab_judge.h (R419:
+#       "shown red on a planted change to target/"), of tests/host/sim_replay2d.c, of another host test
+#       (tests/host/test_markers.py) and of README.md, each named. The real clock_check.py is tried apart
 #       (part 0): the wrapper with it on this machine, whatever its clock is now, and its selftest.
 # The SDP's programs are block C's stand-ins (docs/evidence/T-11/step4/sdp_stand_in.py as qcc, ntox86_64-gcc, dumpifs
 # and mkqnximage; docs/evidence/T-12b/step14/sdp_stand_in_c.py as make; l_try.py traceprinter as traceprinter, listed
@@ -33,7 +40,7 @@
 #   console's last line; each build record's lines (the swap commit X1, HEAD X2, the stamp, the manifest, the make
 #   steps); each run record's lines (decode=OK, the lock's rows, status=COMPLETE, the run id); each stand-in run
 #   folder's file names equal to the committed run's of that kind. Each record is copied to
-#   docs/evidence/T-12c/step2/ with the trial's paths written as names.
+#   docs/evidence/T-12c/step3/ with the trial's paths written as names.
 # Part 3, refusals after the runs: the wrapper again for f1 (its console exists); the run script with a commit X3 on
 #   top (HEAD differs outside the card's folder); the run script again at X2 (one boot per build); the build script
 #   for an unknown mode; the run script with no build record; the owner's ~/t12c-scratch unchanged.
@@ -88,7 +95,8 @@ print("present entries=%d listing_sha256=%s" % (len(rows), hashlib.sha256("\n".j
 ' "$OWNER_S" < /dev/null; }
 snap_before=$(snap) || stop "the listing of ~/t12c-scratch failed"
 echo "   the owner's ~/t12c-scratch at the start: $snap_before"
-mkdir -p -- build/t12c "$E/step2"
+OUT=$E/step3
+mkdir -p -- build/t12c "$OUT"
 rm -rf -- "${T:?}"
 mkdir -p -- "$H"
 
@@ -118,7 +126,12 @@ for f in "${TRIAL_FILES[@]}"; do mkdir -p -- "$H/repo/$(dirname "$f")"; cp -- "$
 printf '%s\n' '#!/usr/bin/env python3' '# a stand-in for clock_check.py (try-t12c-f.sh, this clone only): no clock is read' \
   'print("CLOCK seconds=0 samples=0 steps=0 biggest_step=+0.0000 monotonic_over_raw=1.0000 CLOCK=PASS (a stand-in: made-up line)")' \
   > "$H/repo/$E/clock_check.py"
-gitx -C "$H/repo" add -- "${TRIAL_FILES[@]}" "$E/clock_check.py" || stop "git add failed"
+# NEXT 137 (R419 item 3): one made-up change of each kind a commit after the swap commit may hold
+ALLOWED=(docs/tasks/T-12c.md docs/verify-v8/trial-stand-in.txt docs/evidence/T-01/trial-stand-in.txt
+         tests/baseline/verdicts.json tests/host/test_t12_readers.py)
+mkdir -p -- "$H/repo/docs/verify-v8"
+for f in "${ALLOWED[@]}"; do echo "# a try's line (this clone only)" >> "$H/repo/$f"; done
+gitx -C "$H/repo" add -- "${TRIAL_FILES[@]}" "$E/clock_check.py" "${ALLOWED[@]}" || stop "git add failed"
 ci "try-t12c-f X2: the working tree's T-12c run scripts (this clone only)" || stop "commit X2 failed"
 X2=$(gitx -C "$H/repo" rev-parse HEAD)
 for f in "${TRIAL_FILES[@]}"; do cmp -s -- "$f" "$H/repo/$f" || stop "the clone's $f is not the working tree's"; done
@@ -140,9 +153,9 @@ json.dump({"assets": [{"name": "host/linux/x86_64/usr/bin/traceprinter", "digest
 sdp_env=(env -i "HOME=$H" "PATH=$QH/usr/bin:/usr/bin:/bin" "QNX_HOST=$QH" "QNX_TARGET=$QT"
          "QNX_CONFIGURATION=$H/sdp/config" "QNX_CONFIGURATION_EXCLUSIVE=$H/sdp/config")
 in_repo() { ( cd "$H/repo" && "${sdp_env[@]}" timeout 900 bash --norc "$@" ) < /dev/null 2>&1; }
-x3_on() {   # a commit X3 on top of X2 that changes a file outside the card's folder
-  echo "# a try's line" >> "$H/repo/README.md"
-  gitx -C "$H/repo" add -- README.md && ci "try-t12c-f X3: a change outside the card's folder (this clone only)"
+x3_on() {   # x3_on PATH: a commit X3 on top of X2 that changes PATH, a file the guard's list does not allow
+  echo "// a try's line" >> "$H/repo/$1"
+  gitx -C "$H/repo" add -- "$1" && ci "try-t12c-f X3: a planted change of $1 (this clone only)"
 }
 x3_off() { gitx -C "$H/repo" checkout -q --detach "$X2"; }
 
@@ -178,10 +191,12 @@ fi
 echo "== part 1: the commit rule's refusals, before anything is built"
 got=$(in_repo "$E/build-t12c-f.sh" f1 "$X2")
 expect build_head_is_not_the_swap_commit "^build-t12c-f: f1: STOPPED: the commit is not the swap commit: the last commit that changes checker/ is ${X1:0:12}\$" "$(printf '%s\n' "$got" | tail -n 1)"
-x3_on || stop "commit X3 failed"
-got=$(in_repo "$E/build-t12c-f.sh" f1 "$X1")
-expect build_head_differs_outside '^build-t12c-f: f1: STOPPED: HEAD differs from the commit outside docs/evidence/T-12c/ ' "$(printf '%s\n' "$got" | tail -n 1)"
-x3_off || stop "checkout X2 failed"
+for pair in target:target/include/lab_judge.h replay_driver:tests/host/sim_replay2d.c other_host_test:tests/host/test_markers.py readme:README.md; do
+  x3_on "${pair#*:}" || stop "commit X3 failed"
+  got=$(in_repo "$E/build-t12c-f.sh" f1 "$X1")
+  expect "build_refuses_planted_${pair%%:*}" "^build-t12c-f: f1: STOPPED: HEAD differs from the commit in ${pair#*:} \\(after the swap commit only " "$(printf '%s\n' "$got" | tail -n 1)"
+  x3_off || stop "checkout X2 failed"
+done
 got=$(in_repo "$E/t12c-f.sh" f2)
 expect wrapper_f2_before_f1 "^t12c-f: STOPPED: f2 runs only after f1 printed 't12c-f: f1 exit=0'" "$(printf '%s\n' "$got" | tail -n 1)"
 expect nothing_built_yet '^absent$' "$([ -e "$H/t12c-scratch" ] && echo present || echo absent)"
@@ -209,8 +224,8 @@ for m in f1 f2; do
         expect build_f2_ctl '^manifest_matrix_ctl_src_blob=5c510674e7bd1848a3c6fe53fa74ddca8f5a87ce$' "$(grep '^manifest_matrix_ctl_src_blob=' "$REC")"
         expect build_f2_matrix_ctl_cmd 'matrix-ctl CTRL=target/controllers/reference.c NAME=reference\)$' "$(grep '^cmd make-matrix-ctl:' "$REC")" ;;
   esac
-  [ ! -e "$E/step2/try-build-t12c-$m.txt" ] || stop "$E/step2/try-build-t12c-$m.txt exists already"
-  scrub < "$REC" > "$E/step2/try-build-t12c-$m.txt"
+  [ ! -e "$OUT/try-build-t12c-$m.txt" ] || stop "$OUT/try-build-t12c-$m.txt exists already"
+  scrub < "$REC" > "$OUT/try-build-t12c-$m.txt"
   RR=$H/t12c-scratch/run-$m/records/run-$m.txt
   echo "   its record run-$m.txt:"
   sed 's/^/      /' "$RR" | scrub
@@ -234,16 +249,18 @@ for m in f1 f2; do
   echo "   the stand-in run's files: $mine"
   expect "run_${m}_layout_names" "^$(printf '%s' "$theirs" | sed 's/[.]/[.]/g')\$" "$mine"
   expect "run_${m}_decode_record" '^decoded rows: ' "$(grep '^decoded rows: ' "$H/t12c-scratch/run-$m/records/decode-$m.txt")"
-  scrub < "$RR" > "$E/step2/try-run-$m.txt"
+  scrub < "$RR" > "$OUT/try-run-$m.txt"
 done
 
 echo "== part 3: refusals after the runs"
 got=$(in_repo "$E/t12c-f.sh" f1)
 expect wrapper_console_exists '^t12c-f: STOPPED: build/t12c/f1-console.txt exists already ' "$(printf '%s\n' "$got" | tail -n 1)"
-x3_on || stop "commit X3 failed"
-got=$(in_repo "$E/t12c-f-run.sh" f1)
-expect run_head_differs_outside '^t12c-f-run: STOPPED: HEAD differs from the built commit outside docs/evidence/T-12c/$' "$(printf '%s\n' "$got" | tail -n 1)"
-x3_off || stop "checkout X2 failed"
+for pair in target:target/include/lab_judge.h readme:README.md; do
+  x3_on "${pair#*:}" || stop "commit X3 failed"
+  got=$(in_repo "$E/t12c-f-run.sh" f1)
+  expect "run_refuses_planted_${pair%%:*}" "^t12c-f-run: STOPPED: HEAD differs from the built commit in ${pair#*:} \\(after it only " "$(printf '%s\n' "$got" | tail -n 1)"
+  x3_off || stop "checkout X2 failed"
+done
 got=$(in_repo "$E/t12c-f-run.sh" f1)
 expect run_one_boot_per_build '^t12c-f-run: STOPPED: .*clone has changes or untracked files|^t12c-f-run: STOPPED: ~/t12c-scratch/run-f1/records/run-f1.txt exists already' "$(printf '%s\n' "$got" | tail -n 1 | sed "s#$H#~#")"
 EH=$PWD/$T/trial-empty
