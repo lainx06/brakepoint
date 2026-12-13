@@ -1,0 +1,34 @@
+build-t12c-f: T-12c owner build, fresh run f1's image, the lab's own make, unchanged (no QEMU); started 2026-12-13T21:04:24Z
+mode=f1 profile=lab
+commit=013d2b5ac24f06fd2b87d14c13d227d9190701ea
+head=11067a01cad58bd7c2198de603d2b4caa927db27 (the commit is the last that changes checker/; HEAD differs from it only under docs/evidence/T-12c/)
+script_sha256=b0a3fe800f06b35a06b2de76271ad76b4513a86051b437b6fc27e8bde2ab19d9
+host_os=Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+qnx_host=~/qnx800/host/linux/x86_64 qnx_target=~/qnx800/target/qnx
+make=~/qnx800/host/linux/x86_64/usr/bin/make sha256=d22477d66ddbf53afb69a65f1a4fb3c02b34fa8d54ab170a1a2e3453a7f7f45e version=GNU Make 4.4.1
+gcc=~/qnx800/host/linux/x86_64/usr/bin/ntox86_64-gcc version=ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0
+tool ~/qnx800/host/linux/x86_64/usr/bin/qcc sha256=97beb779f03034da4f829111569cfb5e1953942896690a5f9174798967d9fc33
+tool ~/qnx800/host/linux/x86_64/usr/bin/dumpifs sha256=990bd243bfcac4aab84ccd28d50eee9f95aa51a2e8133da298ccb6e63c8d5480
+tool ~/qnx800/host/linux/x86_64/../../common/bin/mkqnximage sha256=39089b2bb5d4c450c922699185faf6bf9632e71545def36feb44d2ee246f965a
+make_env: env -i HOME PATH QNX_HOST QNX_TARGET QNX_CONFIGURATION QNX_CONFIGURATION_EXCLUSIVE LC_ALL=C PYTHONDONTWRITEBYTECODE=1 (values not recorded but the QNX paths above)
+traced_rows_lock=C6 C7
+cmd clone: (cd ~/dev/crashlab && [env:none] /usr/bin/git clone -q --no-hardlinks ~/dev/crashlab ~/t12c-scratch/run-f1/clone)
+rc clone=0
+cmd checkout: (cd ~/t12c-scratch/run-f1/clone && [env:none] /usr/bin/git checkout -q --detach 013d2b5ac24f06fd2b87d14c13d227d9190701ea)
+rc checkout=0
+clone_head=013d2b5ac24f06fd2b87d14c13d227d9190701ea clone_clean=yes
+cmd make-target: (cd ~/t12c-scratch/run-f1/clone && [env:sdp] ~/qnx800/host/linux/x86_64/usr/bin/make target)
+rc make-target=0
+cmd make-image: (cd ~/t12c-scratch/run-f1/clone && [env:sdp] ~/qnx800/host/linux/x86_64/usr/bin/make image PROFILE=lab)
+rc make-image=0
+file clone_manifest clone/build/deploy-manifest.txt sha256=51f6ef00e5d03c893b39f23c267c73ff9759aa18e59eb42c0489b378b8d14f9a bytes=24431
+file clone_stamp clone/build/target/build-stamp.txt sha256=a21e04765bc059f38abba69d5ec99d50d2f039195a5f29bb30faec013fd727ba bytes=12622
+clone_stamp_lines=git_commit=013d2b5ac24f06fd2b87d14c13d227d9190701ea mutant=none git_modified_tracked_files=0 git_untracked_target_files=0 src_blob_mismatches=0
+file clone_ifs.bin clone/build/image/output/ifs.bin sha256=b78e8864a4a48078bcb1d9cd3944b6ec53126193e1480fa53882dc60ddf54a99 bytes=11006424
+file clone_disk-qemu.vmdk clone/build/image/output/disk-qemu.vmdk sha256=f8b4b21e646deff251d61c4083b2d795680a037afb0a675cb22874d2cb76e4d0 bytes=169
+file clone_disk-qemu clone/build/image/output/disk-qemu sha256=7f01f35a5f405d459f9d249b7bee33f6ac520d475f5f34878258b120ec823475 bytes=156316160
+clone_vmdk_extents=output/disk-qemu
+manifest_profile=lab manifest_ktrace_rows=C6 C7
+mkqnximage_args=--noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=secure --policy=stage/policy.txt --users=ctl_user
+finished 2026-12-13T21:04:39Z
+build_t12c_f1=OK

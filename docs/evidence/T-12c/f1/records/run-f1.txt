@@ -1,0 +1,28 @@
+t12c-f-run: T-12c fresh run f1 run record
+mode=f1 suite=lab
+start_utc=2026-12-13T21:04:39Z
+repo_head=11067a01cad58bd7c2198de603d2b4caa927db27
+built_commit=013d2b5ac24f06fd2b87d14c13d227d9190701ea (the swap commit: the last that changes checker/)
+t12c_f_run_sh_sha256=026360211e740ca1e785707710790ff2e763c44c1fc986b36e849c1f79d9f0c6
+build_record_sha256=9b2b6af41fb61158c016d570d0c9b7d30067c8a7ce6ad5eea8811737ccf059e8
+clone=~/t12c-scratch/run-f1/clone clone_head=013d2b5ac24f06fd2b87d14c13d227d9190701ea
+qemu_run_sh_sha256=4280fd29d04b4259da709f4c23d85f739fc466de3097e152a25204f4f9587498 (HEAD's blob)
+qemu=/usr/bin/qemu-system-x86_64 sha256=8a35ccba41582fc6c38b9df85fc9e35fa1d42f414d2d7d8090ee9b2f5e7c0854 (locks/host-tools.lock)
+command=(cd ~/t12c-scratch/run-f1/clone && env -i HOME PATH QNX_HOST QNX_TARGET QNX_CONFIGURATION QNX_CONFIGURATION_EXCLUSIVE LC_ALL=C CRASHLAB_MAKE_CMD="make lab" /bin/bash --norc -p host/qemu-run.sh --mode headless --accel tcg --runs-dir docs/evidence/T-12c/runs --suite lab --timeout 1200)
+end_utc=2026-12-13T21:12:36Z
+qemu_run_rc=0
+qemu_run_output=~/t12c-scratch/run-f1/records/qemu-run-f1.txt sha256=3d8c3799d9cb91e9f56d85f4b77e10a84c02be178c9f9f2dfa06ac2c9f17d443
+run_id=lab-20261213T210439Z
+run_folder=~/t12c-scratch/run-f1/clone/docs/evidence/T-12c/runs/lab-20261213T210439Z
+result status=COMPLETE
+result reason=end marker seen; guest shut QEMU down; all dumps match the manifest
+result stopped_by=guest
+result qemu_exit=0
+result dump_check_rc=0
+result qemu_binary_after=OK
+result image_check_before=OK
+result image_check_after=OK
+decode_rc=0
+decode_output=~/t12c-scratch/run-f1/records/decode-f1.txt sha256=5e1c1ecd62530e2e70eb636ec644ba39421d6cf3e441201cc3e6eadd95688fdb
+decoded_rows=C6 C7 lock_rows=C6 C7
+decode=OK

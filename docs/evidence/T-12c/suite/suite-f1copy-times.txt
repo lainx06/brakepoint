@@ -1,0 +1,36 @@
+host_start=2026-12-13T21:37:24Z host_end=2026-12-13T21:40:20Z hero_end=2026-12-13T21:40:28Z
+host suite: tools/loop/suite-par.py (parallel); host_seconds=176
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+docs/evidence/T-12c/copy_f1.py: OK
+docs/evidence/T-12c/f1/console/f1-console.txt: OK
+docs/evidence/T-12c/f1/records/build-t12c-f1-logs/checkout.txt: OK
+docs/evidence/T-12c/f1/records/build-t12c-f1-logs/clone.txt: OK
+docs/evidence/T-12c/f1/records/build-t12c-f1-logs/make-target.txt: OK
+docs/evidence/T-12c/f1/records/build-t12c-f1.txt: OK
+docs/evidence/T-12c/f1/records/clone-deploy-manifest.txt: OK
+docs/evidence/T-12c/f1/records/decode-f1.txt: OK
+docs/evidence/T-12c/f1/records/ktrace-decode.txt: OK
+docs/evidence/T-12c/f1/records/qemu-run-f1.txt: OK
+docs/evidence/T-12c/f1/records/run-f1.txt: OK
+docs/evidence/T-12c/next-137.txt: OK
+docs/evidence/T-12c/plan-137.md: OK
+docs/evidence/T-12c/runs/lab-20261213T210439Z/commands.txt: OK
+docs/evidence/T-12c/runs/lab-20261213T210439Z/deploy-manifest.sha256: OK
+docs/evidence/T-12c/runs/lab-20261213T210439Z/deploy-manifest.txt: OK
+docs/evidence/T-12c/runs/lab-20261213T210439Z/dumps.txt: OK
+docs/evidence/T-12c/runs/lab-20261213T210439Z/env.txt: OK
+docs/evidence/T-12c/runs/lab-20261213T210439Z/image-check.txt: OK
+docs/evidence/T-12c/runs/lab-20261213T210439Z/ktrace.txt: OK
+docs/evidence/T-12c/runs/lab-20261213T210439Z/ktrace/C6.kev: OK
+docs/evidence/T-12c/runs/lab-20261213T210439Z/ktrace/C7.kev: OK
+docs/evidence/T-12c/runs/lab-20261213T210439Z/qemu.stdout: OK
+docs/evidence/T-12c/runs/lab-20261213T210439Z/result.txt: OK
+docs/evidence/T-12c/runs/lab-20261213T210439Z/serial-raw.sha256: OK
+docs/evidence/T-12c/runs/lab-20261213T210439Z/serial.log: OK
+docs/evidence/T-12c/step3/copy-f1-check.txt: OK
+docs/evidence/T-12c/step3/copy-f1.txt: OK
+docs/evidence/T-12c/step3/readers-tests.txt: OK
+tests/host/test_t12_readers.py: OK
+check rc=0
+r305: kernel log lines 464, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0

@@ -1,0 +1,11 @@
+# tests/host/test_t12_readers.py and the fresh lab run's committed serial.log (T-12c NEXT 137; step3.md note 1)
+# 1. HEAD's test file (70df1a5's tree) with the run folder's 23 copies staged, nine modules whose listings take the folder:
+#    timeout 1700 python3 -I tools/loop/suite-par.py --only <the nine>
+only: FAIL (3 failures, 0 errors; tests/host: test_t12_readers.py): 9 of 165 modules, NOT the full suite
+FAIL: test_every_committed_lab_row_passes_the_row_gate_as_under_checker_v7
+FAIL: test_every_committed_section_reads_as_checker_v7_reads_it
+FAIL: test_on_committed_forms_rules_8_and_10_are_a6s_own
+# 2. the changed test file with the copies staged: python3 -I tools/loop/suite-par.py --only tests/host/test_t12_readers.py
+only: PASS (20 tests, 0 skipped): 1 of 165 modules, NOT the full suite
+# 3. the changed test file in a scratch clone of HEAD (no fresh run there: every listed log is in a committed form):
+only: PASS (20 tests, 0 skipped): 1 of 165 modules, NOT the full suite

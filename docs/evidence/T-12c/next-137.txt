@@ -1,0 +1,10 @@
+number: 137
+date: 2026-12-13
+T-12c (R414-R419). Fable 5.2 / high by the owner's decision. Continue the same session if it has room, else fresh.
+HEAD: the owner's commit of R418-R419. f1 ran (lab-20261213T210439Z, exit 0); f2 stopped at make matrix-ctl's freeze
+check (R419 item 3).
+Goal: R419 item 3's order up to the owner's baseline: f1's copies and readout (A2 for f1), `numbers.md` from f1 (scope
+item 7), `docs/verify-v8/` for the eight runs, f2's script guard as R419 item 3 says, and the owner's commands.
+Done when: each is committed with its record; the hand-off gives the owner, in order, the baseline command (with what
+its record should show), the tag command, the f2 rerun command (after renaming the failed folder), each one at a time.
+Stop and hand off: as R405 item 1 says; otherwise with those commands, and wait.

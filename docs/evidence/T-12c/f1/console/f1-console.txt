@@ -1,0 +1,15 @@
+t12c-f: f1: started 2026-12-13T21:03:44Z; the swap commit 013d2b5ac24f06fd2b87d14c13d227d9190701ea; script sha256 ff7a9e3d48c89c35fbc9be23899dab48f392a47608fb0adfb2fdb2972e3bb7c9
+t12c-f: f1: the clock check before the build (40 s; CLOCK=PASS is needed)
+CLOCK seconds=40 samples=1993 steps=0 biggest_step=+0.0000 monotonic_over_raw=1.0000 CLOCK=PASS
+build-t12c-f: f1: 1. clone at 013d2b5ac24f
+build-t12c-f: f1: 2. make target, make image PROFILE=lab (make deploy PROFILE=lab's two steps)
+build-t12c-f: f1: done: record ~/t12c-scratch/run-f1/records/build-t12c-f1.txt sha256 9b2b6af41fb61158c016d570d0c9b7d30067c8a7ce6ad5eea8811737ccf059e8
+t12c-f-run: f1: free disk under ~/t12c-scratch/run-f1: 635 GiB; memory available: 18 GiB
+t12c-f-run: f1: running host/qemu-run.sh --mode headless --accel tcg --runs-dir docs/evidence/T-12c/runs --suite lab --timeout 1200 in the clone (QEMU under its own timeout, 1200 s)
+t12c-f-run: f1: qemu-run.sh exit 0; run lab-20261213T210439Z; status=COMPLETE reason=end marker seen; guest shut QEMU down; all dumps match the manifest 
+t12c-f-run: f1: decode exit 0; decoded rows: C6 C7 (lock: C6 C7)
+t12c-f-run: f1: the run folder stays in the clone; the copies and the readout come after the run, in the builder's sandbox
+t12c-f: f1: the clock check after the run (40 s)
+CLOCK seconds=40 samples=1993 steps=0 biggest_step=+0.0000 monotonic_over_raw=1.0000 CLOCK=PASS
+t12c-f: f1: ended 2026-12-13T21:13:17Z
+t12c-f: f1 exit=0

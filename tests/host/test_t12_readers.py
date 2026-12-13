@@ -190,6 +190,18 @@ def committed_sections():
                 yield path, name, sec["lines"]
 
 
+def new_form(lines):
+    """T-12c (NEXT 137; the card's scope item 3): whether a section is in a form checker-v7 does not read (the T-07
+    form or the 2D form, by host/evidence.py's section_form). The fresh runs' folders are committed under a card's
+    runs/ with their serial.log (the owner's baseline step and the gate read a run folder), so the listings below,
+    which held committed-form logs only until then, now meet new-form sections: for those the tests want what the
+    rules document says of the forms, checker-v7 refuses and checker-v8 reads (a replay section, which neither
+    reader takes in any form, is refused by both; the row gate's own refusals of a new-form row are checker-v8's
+    and have nothing of checker-v7's to be compared with), and the committed-form sections are compared as
+    before."""
+    return M["e8"].section_form(lines)[0] in ("t07", "2d")
+
+
 class CheckerReaderCommittedForms(unittest.TestCase):
     longMessage = False
 
@@ -197,7 +209,6 @@ class CheckerReaderCommittedForms(unittest.TestCase):
         v7, v8 = M["v7"], M["v8"]
         n, differ = 0, []
         for path, name, lines in committed_sections():
-            n += 1
             got = []
             for mod in (v7, v8):
                 try:
@@ -205,6 +216,12 @@ class CheckerReaderCommittedForms(unittest.TestCase):
                 except mod.Refused as e:
                     got.append(("refused", str(e)))
             (a, x), (b, y) = got
+            if new_form(lines):
+                want = ("refused", "refused" if lines[1].startswith("REPLAY ") else "ok")
+                if (a, b) != want:
+                    differ.append("%s %s: a new-form section, checker-v7 %s, checker-v8 %s" % (path, name, a, b))
+                continue
+            n += 1
             same = (a, b) == ("ok", "ok") and all(x[k] == y[k] for k in x) or (a, b) == ("refused", "refused") and \
                 x == y
             if not same:
@@ -223,7 +240,6 @@ class CheckerReaderCommittedForms(unittest.TestCase):
             for name in log7.sections:
                 if not name.startswith("simd.") or "runner." + name[5:] not in log7.sections:
                     continue
-                rows += 1
                 got = []
                 for mod, log, t in ((v7, log7, t7), (v8, log8, t8)):
                     try:
@@ -231,6 +247,11 @@ class CheckerReaderCommittedForms(unittest.TestCase):
                     except mod.Refused as e:
                         got.append(("refused", str(e)))
                 (a, x), (b, y) = got
+                if name in log8.sections and new_form(log8.sections[name]["lines"]):
+                    if a != "refused":
+                        differ.append("%s %s: a new-form row, checker-v7 %s" % (path, name, a))
+                    continue
+                rows += 1
                 # checker-v7's keys, and of "sc" checker-v7's own (v8 adds the keys new in v5)
                 same = (a, b) == ("ok", "ok") and all(x[k] == y[k] for k in x if k not in ("constants", "sc")) and \
                     all(x["sc"][k] == y["sc"][k] for k in x["sc"]) or (a, b) == ("refused", "refused") and x == y
@@ -618,6 +639,11 @@ class RunGateForms(unittest.TestCase):
         a6, f8 = M["a6"], M["f8"]
         n, differ = 0, []
         for path, name, lines in committed_sections():
+            if new_form(lines):   # checker-v7's a6 does not take the form; the run gate's own rules find nothing
+                if not a6.format_problems(name, lines) or f8.format_problems(name, lines) or \
+                        f8.stall_summary_problems(name, lines):
+                    differ.append("%s %s: a new-form section" % (path, name))
+                continue
             n += 1
             if (a6.format_problems(name, lines), a6.stall_summary_problems(name, lines)) != \
                     (f8.format_problems(name, lines), f8.stall_summary_problems(name, lines)):
