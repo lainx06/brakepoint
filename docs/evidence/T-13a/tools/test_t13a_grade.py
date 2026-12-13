@@ -4,6 +4,7 @@ import contextlib
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -180,6 +181,20 @@ class StandIn(unittest.TestCase):
         self.assertTrue(text.rstrip("\n").endswith(C.module().GATE_LINE), "G9: the gate line is not last")
         self.assertTrue(os.path.isfile(os.path.join(self.out, "checker", "matrix.json")),
                         "G9: the checker's own files are not in checker/")
+
+    def test_checker_name_line(self):
+        cells = self.all_rules("PASS")
+        named = C.matrix(cells)
+        unnamed = C.matrix(cells)
+        del unnamed["checker"]
+        for why, m, want in (("named", named, "(its matrix.json names it stand-in), exit 0."),
+                             ("unnamed", unnamed, "(its matrix.json gives no name), exit 0.")):
+            with self.subTest(why=why):
+                if os.path.isdir(self.out):
+                    shutil.rmtree(self.out)
+                code, out, _ = self.grade(matrix_obj=m)
+                self.assertEqual(code, 0, "G15: %s: exit %r" % (why, code))
+                self.assertIn(want, out, "G15: %s: the checker line is not %r" % (why, want))
 
     def test_default_rows_are_the_simd_sections(self):
         rec = os.path.join(self.d, "rec.json")

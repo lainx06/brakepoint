@@ -40,7 +40,7 @@ import time
 import xml.etree.ElementTree as ET
 
 REPO = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
-CHECKER = "checker8/check.py"   # the frozen checker's path in this tree (T-13a plan, "The checker it runs")
+CHECKER = "checker/check.py"    # the frozen checker's path in this tree (T-13a plan, "The checker it runs")
 VERIFY = "verify.sh"
 CHECKER_TIMEOUT = 1800          # seconds for one checker run
 LABEL_RE = re.compile(r"[A-Za-z0-9-]{1,24}")   # the checker's row-label form (its --rows parser)
@@ -290,8 +290,9 @@ def summary(run_name, table, titles, code, sentence, res, note, rows):
     """summary.md: the checker, every cell, the run gate's lines, then the exit sentence and the gate line."""
     m = res["matrix"] if isinstance(res["matrix"], dict) else {}
     md = ["# brakepoint grade: run %s" % clean(run_name), "",
-          "The checker: `%s` (it names itself %s), exit %s. Rows asked for: %s." % (
-              rel(res["checker"]), clean(m.get("checker", "not recorded")),
+          "The checker: `%s` (%s), exit %s. Rows asked for: %s." % (
+              rel(res["checker"]), ("its matrix.json names it %s" % clean(m["checker"])) if m.get("checker") else
+              "its matrix.json gives no name",
               "not recorded" if res["exit"] is None else res["exit"], ", ".join(rows))]
     if note:
         md += ["", clean(note) + "."]

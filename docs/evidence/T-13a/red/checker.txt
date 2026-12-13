@@ -1,0 +1,93 @@
+test_the_swapped_checker (test_t13a_checker.Checker.test_the_swapped_checker) ... FAIL
+test_a1_l1_copy (test_t13a_grade.RealChecker.test_a1_l1_copy) ... FAIL
+test_a2_planted_edit_and_cut (test_t13a_grade.RealChecker.test_a2_planted_edit_and_cut) ... 
+  test_a2_planted_edit_and_cut (test_t13a_grade.RealChecker.test_a2_planted_edit_and_cut) (kind='edit') ... FAIL
+  test_a2_planted_edit_and_cut (test_t13a_grade.RealChecker.test_a2_planted_edit_and_cut) (kind='cut') ... FAIL
+test_shell_entry (test_t13a_grade.RealChecker.test_shell_entry) ... FAIL
+test_cells_shown_as_written (test_t13a_grade.StandIn.test_cells_shown_as_written) ... ok
+test_checker_environment_and_bytecode (test_t13a_grade.StandIn.test_checker_environment_and_bytecode) ... ok
+test_committed_copy_is_remade (test_t13a_grade.StandIn.test_committed_copy_is_remade) ... ok
+test_default_rows_are_the_simd_sections (test_t13a_grade.StandIn.test_default_rows_are_the_simd_sections) ... ok
+test_exit0_every_applying_cell_pass (test_t13a_grade.StandIn.test_exit0_every_applying_cell_pass) ... ok
+test_exit1_a_fail_beats_inconclusive (test_t13a_grade.StandIn.test_exit1_a_fail_beats_inconclusive) ... ok
+test_exit2_inconclusive_without_fail (test_t13a_grade.StandIn.test_exit2_inconclusive_without_fail) ... ok
+test_exit2_when_no_cell_applies (test_t13a_grade.StandIn.test_exit2_when_no_cell_applies) ... ok
+test_exit3_bad_arguments (test_t13a_grade.StandIn.test_exit3_bad_arguments) ... ok
+test_exit3_cannot_run (test_t13a_grade.StandIn.test_exit3_cannot_run) ... ok
+test_exit3_checker_exit3_beats_fail (test_t13a_grade.StandIn.test_exit3_checker_exit3_beats_fail) ... ok
+test_exit3_no_checker (test_t13a_grade.StandIn.test_exit3_no_checker) ... ok
+test_junit_form (test_t13a_grade.StandIn.test_junit_form) ... ok
+test_out_must_be_new_or_empty (test_t13a_grade.StandIn.test_out_must_be_new_or_empty) ... ok
+test_summary_every_cell_and_gate_line (test_t13a_grade.StandIn.test_summary_every_cell_and_gate_line) ... ok
+test_wrapper_gives_children_B (test_t13a_grade.StandIn.test_wrapper_gives_children_B) ... ok
+test_log_opened_by_another_pid_only (test_t13a_diff.Facts.test_log_opened_by_another_pid_only) ... ok
+test_log_opened_by_the_controller (test_t13a_diff.Facts.test_log_opened_by_the_controller) ... ok
+test_not_recorded (test_t13a_diff.Facts.test_not_recorded) ... ok
+test_a3_ai_patch_pair (test_t13a_diff.RealChecker.test_a3_ai_patch_pair) ... FAIL
+test_cells_side_by_side (test_t13a_diff.StandIn.test_cells_side_by_side) ... ok
+test_committed_copy_is_remade (test_t13a_diff.StandIn.test_committed_copy_is_remade) ... ok
+test_default_rows_a_then_b (test_t13a_diff.StandIn.test_default_rows_a_then_b) ... ok
+test_exit3_bad_arguments (test_t13a_diff.StandIn.test_exit3_bad_arguments) ... ok
+test_exit3_when_a_run_is_not_judged (test_t13a_diff.StandIn.test_exit3_when_a_run_is_not_judged) ... ok
+test_help_and_unknown_argument (test_t13a_verify.RealVerify.test_help_and_unknown_argument) ... ok
+test_arguments_unchanged (test_t13a_verify.StandIn.test_arguments_unchanged) ... ok
+test_callers_folder_kept (test_t13a_verify.StandIn.test_callers_folder_kept) ... ok
+test_cannot_start (test_t13a_verify.StandIn.test_cannot_start) ... ok
+test_exit_codes_passed_on (test_t13a_verify.StandIn.test_exit_codes_passed_on) ... ok
+test_signal (test_t13a_verify.StandIn.test_signal) ... ok
+test_files (test_t13a_words.Words.test_files) ... ok
+test_printed_text (test_t13a_words.Words.test_printed_text) ... ok
+
+======================================================================
+FAIL: test_the_swapped_checker (test_t13a_checker.Checker.test_the_swapped_checker)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_checker.py", line 16, in test_the_swapped_checker
+    self.assertEqual(bp.CHECKER, "checker/check.py", "P1: brakepoint runs %r, not checker/check.py" % bp.CHECKER)
+AssertionError: P1: brakepoint runs 'checker8/check.py', not checker/check.py
+
+======================================================================
+FAIL: test_a1_l1_copy (test_t13a_grade.RealChecker.test_a1_l1_copy)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 258, in test_a1_l1_copy
+    self.assertEqual(code, 1, "A1: grade on L1's copy gives exit %r, not 1" % code)
+AssertionError: A1: grade on L1's copy gives exit 3, not 1
+
+======================================================================
+FAIL: test_a2_planted_edit_and_cut (test_t13a_grade.RealChecker.test_a2_planted_edit_and_cut) (kind='edit')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 279, in test_a2_planted_edit_and_cut
+    self.assertEqual(set(got.values()), {"INCONCLUSIVE"}, "A2: %s: cells %r" % (kind, set(got.values())))
+AssertionError: A2: edit: cells set()
+
+======================================================================
+FAIL: test_a2_planted_edit_and_cut (test_t13a_grade.RealChecker.test_a2_planted_edit_and_cut) (kind='cut')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 277, in test_a2_planted_edit_and_cut
+    self.assertEqual(code, want, "A2: the planted %s copy gives exit %r, not %d" % (kind, code, want))
+AssertionError: A2: the planted cut copy gives exit 3, not 2
+
+======================================================================
+FAIL: test_shell_entry (test_t13a_grade.RealChecker.test_shell_entry)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 288, in test_shell_entry
+    self.assertEqual(p.returncode, 1, "G14: ./brakepoint grade exits %r, not 1" % p.returncode)
+AssertionError: G14: ./brakepoint grade exits 3, not 1
+
+======================================================================
+FAIL: test_a3_ai_patch_pair (test_t13a_diff.RealChecker.test_a3_ai_patch_pair)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_diff.py", line 190, in test_a3_ai_patch_pair
+    self.assertEqual(code, 0, "A3: diff exits %r, not 0" % code)
+AssertionError: A3: diff exits 3, not 0
+
+----------------------------------------------------------------------
+Ran 37 tests in 2.027s
+
+FAILED (failures=6)
+exit=1
