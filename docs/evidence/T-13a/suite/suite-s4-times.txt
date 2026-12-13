@@ -1,0 +1,11 @@
+host_start=2026-12-13T18:15:59Z host_end=2026-12-13T18:20:06Z hero_end=2026-12-13T18:20:17Z
+host suite: tools/loop/suite-par.py (parallel); host_seconds=247
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+cli/brakepoint.py: OK
+docs/evidence/T-13a/tools/test_t13a_verify.py: OK
+docs/evidence/T-13a/red/verify.txt: OK
+docs/evidence/T-13a/red/verify-cwd.txt: OK
+docs/evidence/T-13a/green/verify.txt: OK
+check rc=0
+r305: kernel log lines 459, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0

@@ -17,6 +17,9 @@ verdict it shows is the checker's own cell, copied from the checker's matrix.jso
       Runs the checker on both runs and prints, per row, each rule's cell of A beside B's, and the row's device-use
       facts from each run's serial log beside each other: facts from the records, never verdicts. Exit 0 when the
       checker judged both runs, 3 when it could not (or bad arguments).
+  brakepoint verify [ARGS...]
+      Runs ./verify.sh with the same arguments and exits with its exit code.
+
 Without --rows, the rows are every simd.<row> section of the run's serial log, in the log's order. A committed copy
 of a run (a folder with serial-log.txt and no serial.log) is copied whole into a temporary folder under its own name,
 serial-log.txt as serial.log, every file byte for byte, and the checker judges that copy; the output says so.
@@ -38,6 +41,7 @@ import xml.etree.ElementTree as ET
 
 REPO = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 CHECKER = "checker8/check.py"   # the frozen checker's path in this tree (T-13a plan, "The checker it runs")
+VERIFY = "verify.sh"
 CHECKER_TIMEOUT = 1800          # seconds for one checker run
 LABEL_RE = re.compile(r"[A-Za-z0-9-]{1,24}")   # the checker's row-label form (its --rows parser)
 CELLS = ("PASS", "FAIL", "INCONCLUSIVE")
@@ -483,12 +487,27 @@ def diff(run_a, run_b, rows=None, checker=None, timeout=CHECKER_TIMEOUT):
     return code
 
 
+def verify(args, script=None):
+    """Runs ./verify.sh (script, in tests) with the same arguments, stdin, environment and current folder (verify.sh
+    reads a relative --runs FILE from there); its exit code (a signal's as 128 + its number, as a shell gives it), or
+    3 when it cannot be started."""
+    path = script or os.path.join(REPO, VERIFY)
+    try:
+        p = subprocess.run([path] + list(args))
+    except OSError as e:
+        print("brakepoint: %s could not be started (%s)" % (VERIFY, type(e).__name__), file=sys.stderr)
+        return 3
+    return p.returncode if p.returncode >= 0 else 128 - p.returncode
+
+
 class Parser(argparse.ArgumentParser):
     def error(self, message):
         raise Usage(message)
 
 
 def main(argv):
+    if argv[:1] == ["verify"]:
+        return verify(argv[1:])
     ap = Parser(prog="brakepoint", description="Gate a change on the frozen checker's verdicts, or compare two runs. "
                                                "Every verdict shown is the checker's own cell.")
     sub = ap.add_subparsers(dest="command", required=True, parser_class=Parser)
@@ -500,6 +519,7 @@ def main(argv):
     d.add_argument("run_a")
     d.add_argument("run_b")
     d.add_argument("--rows", type=parse_rows)
+    sub.add_parser("verify", help="./verify.sh with the same arguments", add_help=False)
     try:
         a = ap.parse_args(argv)
         if a.command == "grade":
