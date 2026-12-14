@@ -37,7 +37,8 @@ E = "docs/evidence/T-22/"
 TIMED = ["docs/evidence/T-20/system-profiler-f1.md"]
 FILES = TIMED + [E + "next-143.txt", E + "plan-143.md", E + "report.md", E + "profiler_numbers.py",
                  E + "profiler-numbers.txt", E + "claims_check.py", E + "words_check.py",
-                 E + "tools/test_t22_claims.py", E + "tools/test_t22_words.py", E + "tools/test_t22_profiler.py"]
+                 E + "tools/test_t22_claims.py", E + "tools/test_t22_words.py", E + "tools/test_t22_profiler.py",
+                 E + "suite.sh", E + "index_check.py"]
 OPTIONAL = {E + "report.md"}       # written at the close
 
 

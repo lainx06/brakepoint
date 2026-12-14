@@ -79,3 +79,14 @@ on (note 1).
    the checks' own texts). `--changed 7837607` lists every changed file with its kind; it also lists
    `.claude/settings.local.json`, a session settings file that is not the card's and is never staged (the check runs
    git without HOME, so the owner's global ignore file is not read).
+
+## Close record
+- Committed: `bdd649d` (scope 1-4; suite s1, suite-par: host-test PASS 2688 tests, 0 skipped; hero-test PASS 56).
+- `a3/`: `fsck.txt` (exit 0, its only lines 613 `dangling` objects) and `paths.txt` (`PATHS_UNCHANGED=YES`), both at
+  `bdd649d`. `close/`: `claims-check.txt` (`CHECKS 249, FAILED 0`, `A1=PASS`), `words-check.txt` (`HITS=0`,
+  `A2=PASS`). `words_check.py` now also lists `suite.sh` and `index_check.py` (`bdd649d`'s left them out; stricter,
+  no hit). `report.md` holds A1-A4, A4 the owner's.
+- Suite c1 (close, `make host-test` serial, on the staged close files): PASS 2688 tests in 16 folders, 0 skipped,
+  `host_seconds=1322`; hero-test PASS 56; hash list 7 OK; kernel log 0 fault lines. Its records copied to `close/`;
+  the report's Tests lines written after it (`close/report-after-suite.diff.txt`). Suite c2 (suite-par) on the
+  finished index, before the commit.

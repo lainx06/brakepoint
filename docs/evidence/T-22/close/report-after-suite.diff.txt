@@ -1,0 +1,25 @@
+$ git diff --no-index build/t22/report-before-tests.md docs/evidence/T-22/report.md
+diff --git a/build/t22/report-before-tests.md b/docs/evidence/T-22/report.md
+index 6861a64..20b299c 100644
+--- a/build/t22/report-before-tests.md
++++ b/docs/evidence/T-22/report.md
+@@ -65,7 +65,17 @@ the repository's root):
+   for absolute paths, the home folder, the login name and the git e-mail were run by hand on each commit's staged
+   files: none found.
+ 
+-Tests: TESTS_LINES
++Tests: `make host-test` (serial, the close's mode, R413) on the staged close files
++(`timeout 3700 bash --norc docs/evidence/T-22/suite.sh c1 close`; its records `build/t22/suite-c1-*.txt`, copied to
++`close/`):
++- `host-test: PASS (2225 tests, 0 skipped)` for `tests/host`, and PASS for each of the 15 tools folders (T-22's: 26
++  tests): 2688 tests in the 16 folders, 0 skipped, 0 result lines ending FAIL or ERROR, `host-test exit=0`
++  (`host_seconds=1322`).
++- `hero-test: PASS (56 tests, 0 skipped)`, `hero-test exit=0`.
++- Kernel log: 0 fault lines (R305). The hash list: 7 files OK (`check rc=0`). `compgen -e`: no QNX_ name (R311).
++This list was written after that run (`close/report-after-suite.diff.txt`). The suite on the finished index is
++suite-par's (its records in `build/t22/suite-c2-*.txt`, not committed: adding them would change the index after its
++suite); its result line is in the commit message.
+ 
+ Tool versions and exact command lines:
+ - This computer: Ubuntu 24.04.5 LTS under WSL2, Python 3.12.3, GNU Make 4.3, GNU bash 5.2.21(1)-release, git 2.43.0.
+exit=1
