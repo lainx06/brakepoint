@@ -1,0 +1,39 @@
+$ ./verify.sh --evidence-only < /dev/null > FILE 2>&1   (no terminal)
+HEAD ff7c5e8258a316d6a2b55fbb153cd96ca0d1d176 with verify.sh changed (item 1), sha256 ab94fb231a8d306a35dd5133774014daa4777eddd66f1ca4c0273e45607240c4
+lab-20261116T222413Z  a6 PASS  rows 11  PASS 0  FAIL 6  INCONCLUSIVE 25  (does not apply 57)  trace sha256 f7abec8f8d5bf030c80039eb44c2b22dc1e6b908c2164c3e92f720a42aeb5edc  matrix.json bytes same  verdicts EQUAL  replay SAME
+  report verdicts EQUAL  report text EQUAL  (made again by run_report.py of 2d1e7d0)  the checker here is stricter on 25 of the report's 55 verdicts; 33 cell(s) of rules the report does not state
+lab-20261114T043339Z  a6 PASS  rows 2  PASS 0  FAIL 2  INCONCLUSIVE 4  (does not apply 10)  trace sha256 0796bd9d6fb0c94ce187bc4103b04724d083e0297af63e4983175bab4fec0267  matrix.json bytes same  verdicts EQUAL  replay SAME
+  report verdicts EQUAL  report text EQUAL  (made again by run_report.py of 2d1e7d0)  the checker here is stricter on 4 of the report's 10 verdicts; 6 cell(s) of rules the report does not state
+matrix-reference-20261117T223046Z  a6 PASS  rows 5  PASS 15  FAIL 0  INCONCLUSIVE 0  (does not apply 25)  trace sha256 724e9c6cb118ed5bec91d628fd5855d34be470e75580f85fac32682f7a70c0bb  matrix.json bytes same  verdicts EQUAL  replay SAME
+  report verdicts EQUAL  report text EQUAL  (made again by run_report.py of 2d1e7d0)  the checker here is stricter on 0 of the report's 25 verdicts; 15 cell(s) of rules the report does not state
+matrix-logblock-20261117T223608Z  a6 PASS  rows 5  PASS 13  FAIL 2  INCONCLUSIVE 0  (does not apply 25)  trace sha256 5f419a87fe3cfa28d61e961a4877d5700c12b98a1f9e9224fb2bfd898455c155  matrix.json bytes same  verdicts EQUAL  replay SAME
+  report verdicts EQUAL  report text EQUAL  (made again by run_report.py of 2d1e7d0)  the checker here is stricter on 0 of the report's 25 verdicts; 15 cell(s) of rules the report does not state
+matrix-ai-patch-1-20261117T224649Z  a6 PASS  rows 5  PASS 14  FAIL 0  INCONCLUSIVE 1  (does not apply 25)  trace sha256 017c54d1b9bdcd56ec7320a45d2b3f4eac2d5872cc2027f5f69dc089a2e1076f  matrix.json bytes same  verdicts EQUAL  replay SAME
+  report verdicts EQUAL  report text EQUAL  (made again by run_report.py of 2d1e7d0)  the checker here is stricter on 1 of the report's 25 verdicts; 15 cell(s) of rules the report does not state
+matrix-ai-patch-2-20261117T225154Z  a6 PASS  rows 5  PASS 15  FAIL 0  INCONCLUSIVE 0  (does not apply 25)  trace sha256 8f158670cd1f1d6dcd150a64dc1c4e84fe1c525940566215d178035da51331bf  matrix.json bytes same  verdicts EQUAL  replay SAME
+  report verdicts EQUAL  report text EQUAL  (made again by run_report.py of 2d1e7d0)  the checker here is stricter on 0 of the report's 25 verdicts; 15 cell(s) of rules the report does not state
+matrix-contract-only-1-20261118T044640Z  a6 PASS  rows 5  PASS 15  FAIL 0  INCONCLUSIVE 0  (does not apply 25)  trace sha256 0728fdef0855e27509b0f415baef99ff356a6b8658f28c2ccb03313623a5e268  matrix.json bytes same  verdicts EQUAL  replay SAME
+  report verdicts EQUAL  report text EQUAL  (made again by run_report.py of 2d1e7d0)  the checker here is stricter on 0 of the report's 25 verdicts; 15 cell(s) of rules the report does not state
+matrix-ai-patch-3-20261118T032550Z  a6 PASS  rows 5  PASS 15  FAIL 0  INCONCLUSIVE 0  (does not apply 25)  trace sha256 1b4e2e3b18ec08e8d000766f75d5a8b6699f2f099aa534f7c12e7fe11ddf3a42  matrix.json bytes same  verdicts EQUAL  replay SAME
+  report verdicts EQUAL  report text EQUAL  (made again by run_report.py of 2d1e7d0)  the checker here is stricter on 0 of the report's 25 verdicts; 15 cell(s) of rules the report does not state
+matrix-reference-20261117T223046Z (a copy, "planted edit: byte 1283 changed from 32 to 30")  planted edit EXPECTED  a6 FAIL  checker exit 3  INCONCLUSIVE 40 of 40 cells  refused as an integrity failure (a record's sha256 does not match its claim)
+  steps 3 and 4 (the replay and the report) are not run for a planted row
+matrix-reference-20261117T223046Z (a copy, "planted cut: 352 lines removed from simd.M3 (its TRACE line 350 through its SUMMARY line)")  planted cut EXPECTED  a6 FAIL  checker exit 0  INCONCLUSIVE 40 of 40 cells  refused whole: simd.M3 has no SUMMARY line and TEST M3's hash 7f512e0beb41797f is no printed section's
+  steps 3 and 4 (the replay and the report) are not run for a planted row
+
+verify.sh, evidence-only: 8 committed run(s) were checked again on this computer, without QNX.
+Every run's records passed the evidence check, every verdict equals its committed checker-v8 record,
+every report states the verdicts of the checker-v6 record it was made from and the scope sentences made again,
+every report.md and report.json is byte for byte
+what run_report.py (of the commit the run list names) makes from the committed records, and every replay gave
+the SAME plant trace. The checker's verdicts, as recorded: PASS 87, FAIL 10, INCONCLUSIVE 30 (does not
+apply 217).
+The 8 committed report(s) state checker-v6's verdicts; checker-v8, the checker here, is stricter on 30 of them.
+2 planted row(s) were checked: each is a copy of a committed run with one change (one byte edited,
+or one section cut short as an interrupted capture), and the checker refused to judge each of them, every rule
+INCONCLUSIVE: an edited or interrupted record is never judged PASS.
+These are the recorded runs, in emulation, under the assumptions in each run's report; nothing was run on
+QNX here.
+checker: checker-v8 (013d2b5ac24f06fd2b87d14c13d227d9190701ea); run list docs/verify-runs.txt (sha256 c4a29c69fc12c0441246d2c4d453de87a839daa397086e6c8f8c17eff5f24fc0)
+reports from: checker-v6 (dac28f42c4ca66beab24bb98112224a8344bcd0a); planted list docs/verify-planted.txt (sha256 cb894ad7eb9817dc7f5d616ef11341cca633ae3886f5b55e9588fd965e84b88b)
+exit=0

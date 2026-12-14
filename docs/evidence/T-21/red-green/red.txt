@@ -1,0 +1,20 @@
+$ python3 -I -B -m unittest discover -s docs/evidence/T-21/tools -p 'test_t21_*.py' -t docs/evidence/T-21/tools -v
+HEAD ff7c5e8258a316d6a2b55fbb153cd96ca0d1d176; verify.sh sha256 8477a74006a33889b70f8ffdbea7eb019bdbc8458313dba4aa9f5e896241835f (the card's base, unchanged)
+test_the_terminal_sets_lines (test_t21_verify_tty.VerifyInTerminal.test_the_terminal_sets_lines) ... ok
+test_verify_evidence_only_in_a_terminal (test_t21_verify_tty.VerifyInTerminal.test_verify_evidence_only_in_a_terminal) ... FAIL
+
+======================================================================
+FAIL: test_verify_evidence_only_in_a_terminal (test_t21_verify_tty.VerifyInTerminal.test_verify_evidence_only_in_a_terminal)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "docs/evidence/T-21/tools/test_t21_verify_tty.py", line 64, in test_verify_evidence_only_in_a_terminal
+    self.assertNotIn("bad line in docs/verify-runs.txt", out, tail)
+AssertionError: verify.sh: bad line in docs/verify-runs.txt (needs 7 fields: run folder, rows, verdict folder, report folder, subjects file, timeline folder or -, generator commit): "57"
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.040s
+
+FAILED (failures=1)
+exit=1
+(after the run: the repository's absolute path, 1 time(s) in the traceback, was cut to a path from the repository's root)

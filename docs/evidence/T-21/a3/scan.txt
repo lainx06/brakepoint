@@ -1,0 +1,15 @@
+$ python3 -I -B docs/evidence/T-21/bash_names_scan.py
+HEAD ff7c5e8258a316d6a2b55fbb153cd96ca0d1d176 with verify.sh changed (item 1)
+SCRIPTS 364 (tracked *.sh, and tracked files with a sh or bash #! line)
+HIT docs/evidence/T-01d/make_probe.sh:67 BASH_ENV: bash -c 'echo "child bash: hookfn=[$$(type -t hookfn || echo none)] BASH_ENV=[$${BASH_ENV-unset}]"'
+HIT docs/evidence/T-01d/make_probe.sh:73 BASH_ENV: $(info parse: a $$(shell) child sees BASH_ENV=[$(shell printenv BASH_ENV || echo unset)])
+HIT docs/evidence/T-01d/make_probe.sh:132 BASH_ENV: CDPATH="$PWD/d1" GLOBIGNORE=d1/sub BASH_ENV="$PWD/hook.sh" "$M" -s -f startup.mk b PFLAG="$P" UNEXPORT="$U" \
+HIT docs/evidence/T-01d/make_probe.sh:137 BASH_ENV: run "$M" env BASH_ENV=/dev/null "$M" -s -f shellenv.mk
+HITS=4
+exit=0
+
+Read by hand (T-21): the 4 hits are BASH_ENV, a variable bash reads (the startup file of a non-interactive shell),
+not one it sets: lines 67 and 73 are text inside quotes (an echo and a make $(info)); lines 132 and 137 give it to a
+child command as its environment (a prefix assignment, and env's argument). No assignment to a name bash sets
+itself: A3 holds. At the card's base, verify.sh line 131 'mapfile -t LINES < "$RUNS"' was such an assignment
+(tools/test_t21_scan.py: the scan's forms find it).

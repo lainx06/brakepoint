@@ -128,7 +128,7 @@ if [ "$(tr -d '\000' < "$LIST" | wc -c)" -ne "$(wc -c < "$LIST")" ]; then
   exit 2
 fi
 done
-mapfile -t LINES < "$RUNS" || exit 2
+mapfile -t RUN_LINES < "$RUNS" || exit 2   # T-21: not LINES, which bash sets to a terminal's height
 mapfile -t PLINES < "$PLANTED" || exit 2     # T-12b: the planted rows' list, read whole here as well
 
 T=$(mktemp -d) || exit 2
@@ -155,7 +155,7 @@ bad_line() {    # T-04e: a run-list line verify.sh can't check is refused, namin
 
 n=0; bad=0; why=(); tp=0; tf=0; ti=0; tn=0; ts=0
 LIST=$RUNS
-for line in "${LINES[@]}"; do
+for line in "${RUN_LINES[@]}"; do
   read -r run rows vdir rdir subj tl gen extra <<< "$line"
   case $run in ''|'#'*) continue ;; esac
   if [ -z "$gen" ] || [ -n "$extra" ]; then

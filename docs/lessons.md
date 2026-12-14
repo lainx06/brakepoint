@@ -226,3 +226,9 @@ Each lesson came from a real failure. CLAUDE.md's index says which sections to r
   row through the readout (R403 item 2: the missing hog section).
 - The lead checks a ruling's predicted result against the rules text or a measured run before writing it (R405 item
   5; stops 14d, 14h, 15b).
+
+## Lessons from T-21 (R426)
+- A check run only without a terminal missed a terminal-only failure: in a terminal, bash's checkwinsize rewrote
+  verify.sh's `LINES` array with the screen's height, so the judge's re-check command exited 2 while every builder and
+  suite run (no terminal) passed. Run a judge-facing command once on a pseudo-terminal too, and name no variable after
+  one bash sets itself (T-21's scan, `docs/evidence/T-21/bash_names_scan.py`).

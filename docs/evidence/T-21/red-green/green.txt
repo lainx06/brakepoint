@@ -1,0 +1,10 @@
+$ python3 -I -B -m unittest discover -s docs/evidence/T-21/tools -p 'test_t21_*.py' -t docs/evidence/T-21/tools -v
+HEAD ff7c5e8258a316d6a2b55fbb153cd96ca0d1d176 with verify.sh changed (item 1: LINES -> RUN_LINES); verify.sh sha256 ab94fb231a8d306a35dd5133774014daa4777eddd66f1ca4c0273e45607240c4
+test_the_terminal_sets_lines (test_t21_verify_tty.VerifyInTerminal.test_the_terminal_sets_lines) ... ok
+test_verify_evidence_only_in_a_terminal (test_t21_verify_tty.VerifyInTerminal.test_verify_evidence_only_in_a_terminal) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 31.796s
+
+OK
+exit=0
