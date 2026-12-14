@@ -33,16 +33,20 @@ managers, and every timing figure is measured in emulation, under the assumption
 7. A separate checker (`checker/check.py`; rules K1-K8 in `docs/checker-rules.md`): a host program with no AI and no
    network calls that shares no code with the simulator or the controllers (`tests/host/test_t12_independence.py`),
    and judges only the simulated plant's own records, never a controller's messages. These are checker-v8's files,
-   put here by the swap commit (T-12b). They are not frozen yet: no tag names them until the freeze, and the last
-   frozen checker is the tag `checker-v7`.
+   put here by the swap commit (T-12b) and frozen as the tag `checker-v8` (on commit `013d2b5`, T-12c); the owner's
+   verdict baseline for it is the commit `c24befd` (item 10). Their working label is explained under "Limits".
 8. `./verify.sh --evidence-only`: checks the eight runs listed in `docs/verify-runs.txt` again on a Linux computer,
    without QNX: their records, the checker's verdicts (each cell against the run's checker-v8 record in
    `docs/verify-v8/`), the replays and the reports. The eight reports state checker-v6's verdicts; where checker-v8
    is stricter the cell is counted, never taken as equal. It then plants one change in a copy of a run, twice
    (`docs/verify-planted.txt`: one byte edited; one section cut short, as an interrupted capture), and the checker
    must refuse each copy with every rule INCONCLUSIVE: an edited or interrupted record can never be judged PASS.
-   It needs the tag `checker-v8`, which the freeze makes, and exits 2 until that tag exists; its counts are stated
-   at the freeze, from the freeze's own run. Its limit: the eight runs are all in the committed form, so it does not
+   It needs the tag `checker-v8` (a full clone has it; without it, it exits 2). Run at the freeze, in this
+   repository with that tag (`docs/evidence/T-12c/step4/a4-verify.txt`), it exited 0:
+   8 of 8 runs `verdicts EQUAL  replay SAME`; the checker's verdicts PASS 87, FAIL 10, INCONCLUSIVE 30 (does not
+   apply 217); checker-v8 stricter than the reports' checker-v6 verdicts on 30 of them; both planted copies refused,
+   every rule INCONCLUSIVE. These are the recorded runs, in emulation, under the assumptions in each run's report;
+   that run was on this computer only. Its limit: the eight runs are all in the committed form, so it does not
    exercise K6 on REJECT records or the timing gate (`docs/evidence/T-12b/step16.md` shows both on a fresh run).
 9. QNX kernel traces of chosen rows, decoded with QNX's `traceprinter`; QNX System Profiler showed simd's markers in
    one of them beside the kernel's thread states (`docs/evidence/T-04d/system-profiler.md`).
@@ -51,6 +55,27 @@ managers, and every timing figure is measured in emulation, under the assumption
 
 Not built yet: `verify.sh`'s full mode, which would boot QEMU (it exits 2, `verify.sh` header), and the full README
 (a later card).
+
+## Limits
+- **The host's clocks.** On 2026-12-13 this computer's `CLOCK_MONOTONIC` was found running about 4.9% faster than its
+  hardware clock (`docs/evidence/T-12c/step1/clock.md`), and the QEMU guest takes its time from the host (how much a
+  fast host clock changes a run's records was not measured: UNVERIFIED). Since then each fresh run checks the clocks
+  before its build and after its run (`docs/evidence/T-12c/clock_check.py`). The committed QNX runs made before
+  2026-12-13 had no such check: whether their boots had a steady clock is UNVERIFIED. The verdict baseline and the
+  numbers in `docs/evidence/T-12c/numbers.md` come from the fresh lab run of 2026-12-13 (`lab-20261213T210439Z`), and
+  the fresh matrix run of that day was compared with that baseline; each had `CLOCK=PASS` before and after
+  (`docs/evidence/T-12c/step3/readout-f1.txt`, `docs/evidence/T-12c/step4/readout-f2.txt`).
+- **The checker's working label.** The frozen checker's files and every record it writes carry the label they had
+  during development: "checker-v8-pre" and "engineering output, not published (R187)". The frozen version is the tag
+  `checker-v8`; the label was left because changing it would change frozen files.
+- **K8 and the motor doubt.** After an F8 restart, a motor open by the controller's first process (the one F8 killed)
+  does not raise the checker's doubt "another client was given the motor": the checker does not know that process was
+  killed. K8 still gives no PASS on such a record (INCONCLUSIVE: the restarted controller must have a new process id),
+  and it is a record the lab does not write (Codex round T-12b-r3, ruled in R419; `docs/evidence/T-12c/fix.md`,
+  note 4).
+- **The matrix comparison tool.** `host/matrix_compare.py` compares a matrix run's rules K1-K5 with the baseline's
+  rows, not K6-K8; the fresh matrix run's 40 cells, K1-K8, were compared by a card script, all equal
+  (`docs/evidence/T-12c/step4/compare-f2.txt`).
 
 ## Versions
 | What | Version |

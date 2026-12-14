@@ -96,5 +96,5 @@ controllers to show that it tells them apart by the robot's motion alone (the ca
 `docs/evidence/T-03a/`). Whether any controller is acceptable is not decided here. Verdicts come from the checker
 (`checker/check.py`, rules K1-K8 in `docs/checker-rules.md`): a host program that reads a recorded run after it ends,
 contains no AI and shares no code with the simulator or the controllers (`tests/host/test_t12_independence.py`). These
-are checker-v8's files; they are not frozen until the freeze makes their tag (the last frozen checker is the tag
-`checker-v7`).
+are checker-v8's files, frozen as the tag `checker-v8` (on commit `013d2b5`); their working label is explained in the
+README's "Limits".
