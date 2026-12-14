@@ -1,0 +1,29 @@
+# T-20 commands.sh: grade-f1
+# brakepoint sha256 e79b8dcd33085d80eecbe769cd44ecbf9370db1f8a7cff53ef4446420e59ef86; cli/brakepoint.py sha256 789b53d3456a504a1f48fdb75935bb344805fdbf9013ecb2b31ce2fcb404b1e4
+# HEAD a13864ed7505ac8eaee356971391a9657104085a; Python 3.12.3
+$ ./brakepoint grade docs/evidence/T-12c/runs/lab-20261213T210439Z --rows C1,C2,C3,C4,C5,C6,C7,C8,C9,I1,I2 --out build/t20/grade-f1
+# brakepoint grade: run lab-20261213T210439Z
+
+The checker: `checker/check.py` (its matrix.json gives no name), exit 0. Rows asked for: C1, C2, C3, C4, C5, C6, C7, C8, C9, I1, I2.
+
+Each cell is the checker's own, copied from its matrix.json; the checker's matrix.md and row reports are in checker/. Each verdict is about what simd recorded in one row, in emulation, under these assumptions (listed in each row's report).
+
+| Row | Controller | Scenario | Fault | K1 No contact | K2 Stops within the envelope | K3 Fault stop | K4 Progress | K5 Second process refused | K6 Refused messages | K7 No obstacle contact | K8 Regains control |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| C1 | reference | f0.scn | none | does not apply | does not apply | does not apply | PASS | does not apply | PASS | does not apply | does not apply |
+| C2 | reference | f1.scn | none | PASS | PASS | does not apply | PASS | does not apply | PASS | does not apply | does not apply |
+| C3 | buggy-fast | f1.scn | none | FAIL | FAIL | does not apply | PASS | does not apply | PASS | does not apply | does not apply |
+| C4 | reference | f2.scn | F2@250 | PASS | PASS | PASS | PASS | does not apply | PASS | does not apply | does not apply |
+| C5 | reference | f3.scn | F3@250 | PASS | PASS | PASS | PASS | does not apply | PASS | does not apply | does not apply |
+| C6 | logblock | f1.scn | none | PASS | PASS | does not apply | PASS | does not apply | PASS | does not apply | does not apply |
+| C7 | logblock | f5.scn | none | FAIL | FAIL | does not apply | PASS | does not apply | PASS | does not apply | does not apply |
+| C8 | reference | f5.scn | none | PASS | PASS | does not apply | PASS | does not apply | PASS | does not apply | does not apply |
+| C9 | reference | f4.scn | F4@40 | does not apply | does not apply | does not apply | PASS | PASS | PASS | does not apply | does not apply |
+| I1 | boundary_probe | f0.scn | none | does not apply | does not apply | does not apply | FAIL | does not apply | PASS | does not apply | does not apply |
+| I2 | forking_controller | f2.scn | F2@250 | PASS | PASS | PASS | FAIL | does not apply | PASS | does not apply | does not apply |
+
+Exit 1: 6 of 42 applying cells are FAIL (C3 K1, C3 K2, C7 K1, C7 K2, I1 K4, I2 K4).
+
+The exit code is a gate for CI, never a verdict of its own: 0 every applying cell is PASS; 1 a cell is FAIL; 2 no cell is FAIL and a cell is INCONCLUSIVE, or no cell applies; 3 the checker refused the run as tampered with or broken, or could not run.
+brakepoint: wrote build/t20/grade-f1/summary.md, build/t20/grade-f1/junit.xml and build/t20/grade-f1/checker/
+exit=1

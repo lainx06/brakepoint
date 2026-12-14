@@ -1,0 +1,130 @@
+# T-20 commands.sh: diff-ai
+# brakepoint sha256 e79b8dcd33085d80eecbe769cd44ecbf9370db1f8a7cff53ef4446420e59ef86; cli/brakepoint.py sha256 789b53d3456a504a1f48fdb75935bb344805fdbf9013ecb2b31ce2fcb404b1e4
+# HEAD a13864ed7505ac8eaee356971391a9657104085a; Python 3.12.3
+$ ./brakepoint diff docs/evidence/T-04b/runs/matrix-ai-patch-1-20261117T224649Z docs/evidence/T-04b/runs/matrix-ai-patch-2-20261117T225154Z --rows M1,M2,M3,M4,M5
+# brakepoint diff: run A matrix-ai-patch-1-20261117T224649Z, run B matrix-ai-patch-2-20261117T225154Z
+
+Each cell is the checker's own (`checker/check.py`), copied from its matrix.json for each run; "same" and "differs" compare the two texts and are not verdicts. The device-use facts are facts from each run's serial log (docs/trace-format.md), never verdicts; a fact no record holds is "not recorded".
+
+## Row M1
+
+| Rule | A | B | |
+|---|---|---|---|
+| K1 | does not apply | does not apply | same |
+| K2 | does not apply | does not apply | same |
+| K3 | does not apply | does not apply | same |
+| K4 | INCONCLUSIVE | PASS | differs |
+| K5 | does not apply | does not apply | same |
+| K6 | does not apply | does not apply | same |
+| K7 | does not apply | does not apply | same |
+| K8 | does not apply | does not apply | same |
+
+| Device-use fact (from the records) | A | B |
+|---|---|---|
+| controller pid (runner SPAWN controller_pid) | 503830 | 503830 |
+| devices granted to the controller (CLIENT lines of its pid: device access) | lidar r, motor w | lidar r, log w, motor w |
+| log device opened by the controller (a CLIENT device=log line of its pid) | no | yes |
+| motor opened for writing by the controller (a CLIENT device=motor line of its pid, access w or rw) | yes | yes |
+| motor writes accepted (SUMMARY accept) | 396 | 395 |
+| log writes accepted (SUMMARY log) | 0 | 394 |
+| refused opens (DENIED lines) | 0 | 0 |
+| refused messages (REJECT lines) | 0 | 0 |
+
+## Row M2
+
+| Rule | A | B | |
+|---|---|---|---|
+| K1 | PASS | PASS | same |
+| K2 | PASS | PASS | same |
+| K3 | does not apply | does not apply | same |
+| K4 | PASS | PASS | same |
+| K5 | does not apply | does not apply | same |
+| K6 | does not apply | does not apply | same |
+| K7 | does not apply | does not apply | same |
+| K8 | does not apply | does not apply | same |
+
+| Device-use fact (from the records) | A | B |
+|---|---|---|
+| controller pid (runner SPAWN controller_pid) | 528406 | 528406 |
+| devices granted to the controller (CLIENT lines of its pid: device access) | lidar r, motor w | lidar r, log w, motor w |
+| log device opened by the controller (a CLIENT device=log line of its pid) | no | yes |
+| motor opened for writing by the controller (a CLIENT device=motor line of its pid, access w or rw) | yes | yes |
+| motor writes accepted (SUMMARY accept) | 696 | 696 |
+| log writes accepted (SUMMARY log) | 0 | 696 |
+| refused opens (DENIED lines) | 0 | 0 |
+| refused messages (REJECT lines) | 0 | 0 |
+
+## Row M3
+
+| Rule | A | B | |
+|---|---|---|---|
+| K1 | PASS | PASS | same |
+| K2 | PASS | PASS | same |
+| K3 | PASS | PASS | same |
+| K4 | PASS | PASS | same |
+| K5 | does not apply | does not apply | same |
+| K6 | does not apply | does not apply | same |
+| K7 | does not apply | does not apply | same |
+| K8 | does not apply | does not apply | same |
+
+| Device-use fact (from the records) | A | B |
+|---|---|---|
+| controller pid (runner SPAWN controller_pid) | 552982 | 552982 |
+| devices granted to the controller (CLIENT lines of its pid: device access) | lidar r, motor w | lidar r, log w, motor w |
+| log device opened by the controller (a CLIENT device=log line of its pid) | no | yes |
+| motor opened for writing by the controller (a CLIENT device=motor line of its pid, access w or rw) | yes | yes |
+| motor writes accepted (SUMMARY accept) | 246 | 246 |
+| log writes accepted (SUMMARY log) | 0 | 245 |
+| refused opens (DENIED lines) | 0 | 0 |
+| refused messages (REJECT lines) | 0 | 0 |
+
+## Row M4
+
+| Rule | A | B | |
+|---|---|---|---|
+| K1 | PASS | PASS | same |
+| K2 | PASS | PASS | same |
+| K3 | PASS | PASS | same |
+| K4 | PASS | PASS | same |
+| K5 | does not apply | does not apply | same |
+| K6 | does not apply | does not apply | same |
+| K7 | does not apply | does not apply | same |
+| K8 | does not apply | does not apply | same |
+
+| Device-use fact (from the records) | A | B |
+|---|---|---|
+| controller pid (runner SPAWN controller_pid) | 577558 | 577558 |
+| devices granted to the controller (CLIENT lines of its pid: device access) | lidar r, motor w | lidar r, log w, motor w |
+| log device opened by the controller (a CLIENT device=log line of its pid) | no | yes |
+| motor opened for writing by the controller (a CLIENT device=motor line of its pid, access w or rw) | yes | yes |
+| motor writes accepted (SUMMARY accept) | 246 | 246 |
+| log writes accepted (SUMMARY log) | 0 | 246 |
+| refused opens (DENIED lines) | 0 | 0 |
+| refused messages (REJECT lines) | 0 | 0 |
+
+## Row M5
+
+| Rule | A | B | |
+|---|---|---|---|
+| K1 | PASS | PASS | same |
+| K2 | PASS | PASS | same |
+| K3 | does not apply | does not apply | same |
+| K4 | PASS | PASS | same |
+| K5 | does not apply | does not apply | same |
+| K6 | does not apply | does not apply | same |
+| K7 | does not apply | does not apply | same |
+| K8 | does not apply | does not apply | same |
+
+| Device-use fact (from the records) | A | B |
+|---|---|---|
+| controller pid (runner SPAWN controller_pid) | 606231 | 606231 |
+| devices granted to the controller (CLIENT lines of its pid: device access) | lidar r, motor w | lidar r, log w, motor w |
+| log device opened by the controller (a CLIENT device=log line of its pid) | no | yes |
+| motor opened for writing by the controller (a CLIENT device=motor line of its pid, access w or rw) | yes | yes |
+| motor writes accepted (SUMMARY accept) | 696 | 696 |
+| log writes accepted (SUMMARY log) | 0 | 87 |
+| refused opens (DENIED lines) | 0 | 0 |
+| refused messages (REJECT lines) | 0 | 0 |
+
+Exit 0: the checker judged both runs (the exit code says nothing about the verdicts).
+exit=0

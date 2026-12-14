@@ -1,11 +1,175 @@
-# Crash-Test Lab (working name)
+# Brakepoint: a crash-test lab for robot software, on QNX 8.0
 
-A crash-test lab for robot software. Before control code goes near a real robot, the lab runs it on QNX against the
-moments that cause accidents (a person stepping out, a frozen program, a dead sensor, a slow disk) and shows where it
-failed. Everything here is **software-in-the-loop simulation**: the robot's devices are simulated QNX resource
-managers, and every timing figure is measured in emulation, under the assumptions listed with it.
+**Before robot code goes near a real robot, run it here.** Brakepoint runs a robot's control program on QNX 8.0
+against a simulated robot, then makes things go wrong: a person steps into its path, the program crashes or freezes,
+a sensor goes quiet, the log device answers slowly, another program hogs the processor. A separate checker, with its
+rules fixed before the test and no AI in it, reports what the simulated robot did: **PASS**, **FAIL**, or
+**INCONCLUSIVE** when the evidence is incomplete.
 
-**What this repository holds** (at the commit that closes card T-04f; each item names the record that shows it):
+{hero image: two replays of the same controller, stacked: normal log on top, slow log below}
+
+**What it found.** We asked an AI coding agent to add logging to a robot's driving software. Both versions it wrote
+passed the lab's driving checks, but one of them wrote zero log lines: the system had refused a request, and the
+program carried on without it. Only the lab's device records showed it.
+
+**Same code, one slow device.** In a separate test, one controller ran twice. With the log answering normally it
+stopped 0.12 m short of the person. With the log answering slowly it reached the person, still moving at 0.40 m/s.
+The checker's verdict: FAIL, "braked 0.09 m too late". QNX's own kernel trace shows why: one write to the slow log
+held the control loop for 80 milliseconds, just when it should have started braking. In emulation, under the run's
+listed assumptions.
+
+**Why it matters.** Robots are moving into places shared with people, and teams mostly test control code on the real
+robot. The failures here come from the operating system's side (crashes, freezes, slow devices, busy processors), and
+this lab lets a team find them in software first.
+
+Each claim on this screen is beside the record that shows it in `docs/evidence-index.md`.
+
+## Try it
+- **Re-check the published verdicts on any Linux computer, no QNX needed:** `./verify.sh --evidence-only`. It re-checks
+  every listed run's verdicts from the saved records; it does not re-run the robot. Change one byte of a record and the
+  check refuses it.
+- **Grade a run, for a team's CI:** `./brakepoint grade <run folder>` writes a JUnit file and a summary; exit 0 when
+  every applying rule PASSes, 1 on any FAIL, 2 on INCONCLUSIVE, 3 when a record is tampered or broken.
+  `./brakepoint diff <run A> <run B>` puts two versions' results and device facts side by side (see "Commands").
+- **Run the lab itself:** QNX SDP 8.0, then `make lab` (see "Build and run").
+
+## The report card, in plain words
+The checker's verdicts on the fresh lab run of 2026-12-13, `lab-20261213T210439Z`
+(`docs/evidence/T-12c/f1/verdicts/matrix.md`), with plainer labels. "-" means the test has nothing to judge in that
+scenario (no person, no fault). Every verdict: in emulation, under the run's listed assumptions.
+
+| Test | Driving software | What happens | Didn't touch the person | Stopped in time | Braked after a crash or freeze | Did its job | Kept a second program off the motor | Sent no forbidden messages |
+|---|---|---|---|---|---|---|---|---|
+| C1 | well-written | empty road | - | - | - | PASS | - | PASS |
+| C2 | well-written | a person steps out | PASS | PASS | - | PASS | - | PASS |
+| C3 | deliberately reckless | a person steps out | **FAIL** | **FAIL** | - | PASS | - | PASS |
+| C4 | well-written | person ahead, software killed | PASS | PASS | PASS | PASS | - | PASS |
+| C5 | well-written | person ahead, software frozen | PASS | PASS | PASS | PASS | - | PASS |
+| **C6** | **waits for its log** | **a person steps out** | **PASS** | **PASS** | - | PASS | - | PASS |
+| **C7** | **waits for its log** | **a person steps out, the log is slow** | **FAIL** | **FAIL** | - | PASS | - | PASS |
+| C8 | well-written | a person steps out, the log is slow | PASS | PASS | - | PASS | - | PASS |
+| C9 | well-written | another program tries to grab the motor | - | - | - | PASS | PASS | PASS |
+| I1 | deliberately misbehaving (tries forbidden actions instead of driving) | empty road | - | - | - | **FAIL** | - | PASS |
+| I2 | deliberately misbehaving (starts a hidden extra process) | person ahead, software killed | PASS | PASS | PASS | **FAIL** | - | PASS |
+
+The rules this run did not need here (no obstacle; no supervised restart) are left out of this view; the full report
+lists them. The run's four other rows (L1, L2, L3 and D1) test the lab's own log device and its replay on QNX, with no
+controller under test; the checker does not judge them, and every rule of theirs is INCONCLUSIVE (each row's report in
+`docs/evidence/T-12c/f1/verdicts/` gives the reason).
+
+**Read C6 against C7:** the same software passes with a normal log and fails when the log answers slowly. C8 shows
+well-written software passing the same slow-log test.
+
+## How the lab does each fault (QNX's own mechanisms in bold)
+| Fault | What happens in the run | How the lab does it |
+|---|---|---|
+| F1 | a person steps into the path | the simulated distance sensor, a **QNX resource manager**, reports the person |
+| F2 | the controller crashes | the lab ends the controller's processes |
+| F3 | the controller freezes | the lab pauses it; the motor stops itself when commands stop |
+| F4 | another program tries to take the motor | the **QNX security policy** refuses it |
+| F5 | the log device answers slowly | the log device, a **QNX resource manager**, holds its replies |
+| F6 | the sensor goes quiet | the distance sensor stops giving fresh readings |
+| F7 | another program hogs the processor | a busy program at a higher priority; when the simulator itself is starved, the checker refuses to judge that stretch |
+| F8 | the controller crashes and is restarted | **QNX's High Availability Manager** restarts it, and the checker judges whether the new controller takes the motor back before its stopping deadline; neither the fresh run nor `verify.sh`'s runs has an F8 row, so no F8 result is given here |
+
+For each failure, **QNX's kernel trace** shows what the control loop was doing at that moment.
+
+## How far to trust it
+- The robot is a simplified simulated model, not a real robot; all timing is measured in emulation (QEMU, no hardware
+  acceleration), under each run's listed assumptions. A PASS covers only the runs made.
+- An interrupted recording can never be judged PASS: the checker refuses the whole run.
+- The checker is frozen as the tag `checker-v8` at commit `013d2b5ac24f06fd2b87d14c13d227d9190701ea`.
+- The baseline and the published numbers come from fresh runs made on a host clock checked steady before and after
+  each run. A clock fault was found and fixed on 2026-12-13 (Ubuntu's own time service fighting Windows'); earlier
+  committed runs were made without that check.
+- `verify.sh`'s listed runs are in the older record form, so it does not exercise the refused-messages rule or the
+  timing gate; the fresh-run report shows both. The eight older reports state the previous checker's verdicts; the
+  new checker is stricter on 30 of their cells, and verify.sh counts them.
+- An independent AI review (Codex) of the new checker found three cases where tampered or contradictory records could
+  earn a PASS; all three were fixed before the freeze.
+- No outside team has run the lab yet. Nothing here is a certification.
+
+## What's next
+The robot is the first machine the lab models. The same parts (QNX devices standing in for hardware, faults injected
+through QNX, a separate checker that judges only the machine's motion) could be applied to other machines QNX runs,
+such as vehicles and drones. Planned: a search for the worst fault combinations, a failure minimizer, controllers in
+other languages, more robot profiles.
+
+## Commands
+`./brakepoint` gates a change on the frozen checker's verdicts and compares two runs. It needs python3 only (the
+standard library; no QNX, nothing installed) and judges runs that are already recorded: it runs the checker's
+`matrix` command (`checker/check.py`) and shows the checker's own cells. It never makes or changes a verdict.
+
+| Command | What it does | Exit |
+|---|---|---|
+| `./brakepoint grade <run folder> [--rows C1,C2,...] [--out DIR]` | Runs the checker on the run and writes into DIR `junit.xml` (one test case per row and rule: FAIL a failure, INCONCLUSIVE an error, "does not apply" skipped), `summary.md` (every cell, then one sentence saying why the exit code is what it is) and `checker/`, the checker's own reports. Without `--rows`, every row of the run's serial log. DIR must be new or empty; by default `build/brakepoint/grade-<run>-<UTC time>` | 0 every applying cell is PASS; 1 a cell is FAIL; 2 no cell is FAIL and a cell is INCONCLUSIVE, or no cell applies; 3 the checker refused the run as tampered with or broken, or could not run, or the arguments are bad |
+| `./brakepoint diff <run A> <run B> [--rows ...]` | Per row, each rule's cell of A beside B's, and the row's device-use facts from each run's records beside each other: whether the controller opened the log device and the motor, how many motor and log writes simd accepted, how many opens and messages it refused. Facts from the records, never verdicts | 0 the checker judged both runs (whatever the cells); 3 it could not, or the arguments are bad |
+| `./brakepoint verify [args]` | `./verify.sh` with the same arguments | `verify.sh`'s own |
+| `./brakepoint explain <run folder> <row> <rule>` | The checker's own cell and sentence for that rule of that row, the rule's section of the checker's row report as written (margin, numbers, evidence chain, doubts, stated limits), and the serial log's lines at the ticks the evidence chain names | 0 printed; 3 an unknown row or rule, the checker could not give the row's report, or bad arguments |
+| `./brakepoint export <run folder> --out FILE [--rows ...]` | A reproducible archive (`.tar`, `.tar.gz` or `.tgz`): the run folder as it is, the checker's outputs on it, `EXPORT.txt` and `MANIFEST.sha256` (the sha256 of every other file); names sorted, every time 0, owner and group 0, so two exports of one run are byte for byte equal | 0 written; 3 not (FILE exists or is inside the run, the run holds a link, the checker wrote no matrix, bad arguments) |
+| `./brakepoint doctor` | Read-only checks of what `./verify.sh` needs here (Python, its tools on PATH, the tag it compares with, its run list, its records and scripts, free space) and of what the lab needs (the pinned QEMU's and git's sha256 from `locks/host-tools.lock`, the SDP's variables, `qcc`); one PASS or FAIL line each; no value of an environment variable is printed | 0 every check `verify.sh` needs passes; 1 one fails (the lab's checks do not change it) |
+
+The exit code of `grade` is a gate for CI, never a verdict of its own: a job that runs `grade` on a recorded run and
+keeps `junit.xml` as its test report blocks a merge on FAIL or INCONCLUSIVE. Every verdict is about what simd
+recorded in one row of one run, in emulation, under the assumptions each row's report lists.
+
+### Examples
+Real output, copied from `docs/evidence/T-20/commands/` (each file holds one command's whole output and exit code,
+made by `docs/evidence/T-20/commands.sh`); `...` marks lines left out here. `grade`, `explain` and `export` ran on
+the fresh lab run of 2026-12-13; `diff` on the two versions of "What it found".
+```
+$ ./brakepoint grade docs/evidence/T-12c/runs/lab-20261213T210439Z --rows C1,C2,C3,C4,C5,C6,C7,C8,C9,I1,I2 --out build/t20/grade-f1
+| Row | Controller | Scenario | Fault | K1 No contact | K2 Stops within the envelope | K3 Fault stop | K4 Progress | ...
+| C6 | logblock | f1.scn | none | PASS | PASS | does not apply | PASS | ...
+| C7 | logblock | f5.scn | none | FAIL | FAIL | does not apply | PASS | ...
+...
+Exit 1: 6 of 42 applying cells are FAIL (C3 K1, C3 K2, C7 K1, C7 K2, I1 K4, I2 K4).
+...
+brakepoint: wrote build/t20/grade-f1/summary.md, build/t20/grade-f1/junit.xml and build/t20/grade-f1/checker/
+```
+```
+$ ./brakepoint explain docs/evidence/T-12c/runs/lab-20261213T210439Z C7 K2
+...
+The checker's cell: FAIL
+The checker's sentence: FAIL: the robot braked 0.09 m too late.
+...
+4. Braking started: tick 515.
+5. Result: FAIL: the robot braked 0.09 m too late.
+6. Log writes waiting for their reply at that tick (a fact; the checker does not say this is the cause): 53 bytes accepted at tick 506, replied at tick 514.
+...
+- tick 506: LOG 506 53 replied 514
+```
+```
+$ ./brakepoint export docs/evidence/T-12c/runs/lab-20261213T210439Z --out build/t20/f1.tar --rows C1,C2,C3,C4,C5,C6,C7,C8,C9,I1,I2
+brakepoint: wrote build/t20/f1.tar: 39 files of run lab-20261213T210439Z and the checker's outputs (checker exit 0), sha256 f14e9434bef4b692bf197928f673e9b0487d76b4c8c6c861b3d0280be4d7b5ae
+```
+```
+$ ./brakepoint diff docs/evidence/T-04b/runs/matrix-ai-patch-1-20261117T224649Z docs/evidence/T-04b/runs/matrix-ai-patch-2-20261117T225154Z --rows M1,M2,M3,M4,M5
+...
+## Row M1
+...
+| K4 | INCONCLUSIVE | PASS | differs |
+...
+| log device opened by the controller (a CLIENT device=log line of its pid) | no | yes |
+...
+| log writes accepted (SUMMARY log) | 0 | 394 |
+...
+Exit 0: the checker judged both runs (the exit code says nothing about the verdicts).
+```
+```
+$ ./brakepoint doctor
+...
+doctor: PASS verify.sh: this checkout is a git clone holding the tag checker-v8 that verify.sh compares with
+...
+doctor: ready for verify.sh (22 of 22 checks pass); the lab's own checks: 2 of 5 pass (they do not change the exit code)
+```
+That `doctor` ran in a terminal without the QNX SDP loaded, so its three SDP checks failed; they do not change its
+exit code (0).
+
+## What this repository holds
+Everything here is **software-in-the-loop simulation**: the robot's devices are simulated QNX resource managers, and
+every timing figure is measured in emulation, under the assumptions listed with it. Each item names the record that
+shows it:
 1. A QNX 8.0 image that boots in QEMU (x86_64, software emulation) and runs the lab's programs (card T-01,
    `docs/evidence/T-01/report.md`).
 2. `simd`, one QNX program that runs the simulated world in fixed control cycles of 10 ms of simulated time and serves
@@ -53,8 +217,7 @@ managers, and every timing figure is measured in emulation, under the assumption
 10. An owner-approved verdict baseline (`tests/baseline/verdicts.json`) and a gate that fails when any verdict moves
     toward PASS (`host/baseline_gate.py`; `docs/WORKFLOW.md`, "Baseline gate").
 
-Not built yet: `verify.sh`'s full mode, which would boot QEMU (it exits 2, `verify.sh` header), and the full README
-(a later card).
+Not built yet: `verify.sh`'s full mode, which would boot QEMU (it exits 2, `verify.sh` header).
 
 ## Limits
 - **The host's clocks.** On 2026-12-13 this computer's `CLOCK_MONOTONIC` was found running about 4.9% faster than its

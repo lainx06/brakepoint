@@ -1,0 +1,6 @@
+# T-20 commands.sh: export-f1
+# brakepoint sha256 e79b8dcd33085d80eecbe769cd44ecbf9370db1f8a7cff53ef4446420e59ef86; cli/brakepoint.py sha256 789b53d3456a504a1f48fdb75935bb344805fdbf9013ecb2b31ce2fcb404b1e4
+# HEAD a13864ed7505ac8eaee356971391a9657104085a; Python 3.12.3
+$ ./brakepoint export docs/evidence/T-12c/runs/lab-20261213T210439Z --out build/t20/f1.tar --rows C1,C2,C3,C4,C5,C6,C7,C8,C9,I1,I2
+brakepoint: wrote build/t20/f1.tar: 39 files of run lab-20261213T210439Z and the checker's outputs (checker exit 0), sha256 f14e9434bef4b692bf197928f673e9b0487d76b4c8c6c861b3d0280be4d7b5ae
+exit=0

@@ -1,0 +1,33 @@
+# T-20 commands.sh: doctor
+# brakepoint sha256 e79b8dcd33085d80eecbe769cd44ecbf9370db1f8a7cff53ef4446420e59ef86; cli/brakepoint.py sha256 789b53d3456a504a1f48fdb75935bb344805fdbf9013ecb2b31ce2fcb404b1e4
+# HEAD a13864ed7505ac8eaee356971391a9657104085a; Python 3.12.3
+$ ./brakepoint doctor
+doctor: PASS verify.sh: python3 3.12.3 runs this command (3.9 or later needed; this lab's records were made with 3.12)
+doctor: PASS verify.sh: verify.sh is in the checkout and can be run
+doctor: PASS verify.sh: verify.sh's tool list read: python3 gcc git mktemp sha256sum
+doctor: PASS verify.sh: python3 on PATH (verify.sh needs it)
+doctor: PASS verify.sh: gcc on PATH (verify.sh needs it)
+doctor: PASS verify.sh: git on PATH (verify.sh needs it)
+doctor: PASS verify.sh: mktemp on PATH (verify.sh needs it)
+doctor: PASS verify.sh: sha256sum on PATH (verify.sh needs it)
+doctor: PASS verify.sh: this checkout is a git clone holding the tag checker-v8 that verify.sh compares with
+doctor: PASS verify.sh: verify.sh's run list named: docs/verify-runs.txt
+doctor: PASS verify.sh: docs/verify-runs.txt is in the checkout (verify.sh names it)
+doctor: PASS verify.sh: docs/verify-planted.txt is in the checkout (verify.sh names it)
+doctor: PASS verify.sh: checker/check.py is in the checkout (verify.sh names it)
+doctor: PASS verify.sh: host/a6_check.py is in the checkout (verify.sh names it)
+doctor: PASS verify.sh: host/replay.py is in the checkout (verify.sh names it)
+doctor: PASS verify.sh: host/run_report.py is in the checkout (verify.sh names it)
+doctor: PASS verify.sh: host/verify_compare.py is in the checkout (verify.sh names it)
+doctor: PASS verify.sh: host/verify_planted.py is in the checkout (verify.sh names it)
+doctor: PASS verify.sh: host/verify_report.py is in the checkout (verify.sh names it)
+doctor: PASS verify.sh: the 8 run folders of docs/verify-runs.txt are in the checkout
+doctor: PASS verify.sh: the 8 checker records docs/verify-v8/<run>/ verify.sh compares with are in the checkout
+doctor: PASS verify.sh: 646385 MB free in the temporary folder (verify.sh's clone of each run needs about 390 MB)
+doctor: PASS lab: qemu-system-x86_64 at /usr/bin/qemu-system-x86_64 has the sha256 locks/host-tools.lock pins (8a35ccba4158...)
+doctor: PASS lab: git at /usr/bin/git has the sha256 locks/host-tools.lock pins (2aec6b5c6b43...)
+doctor: FAIL lab: QNX_HOST is set to a folder (the SDP's qnxsdp-env.sh sets it; building the lab needs it; its value is not printed)
+doctor: FAIL lab: QNX_TARGET is set to a folder (the SDP's qnxsdp-env.sh sets it; building the lab needs it; its value is not printed)
+doctor: FAIL lab: qcc on PATH (building the lab needs it)
+doctor: ready for verify.sh (22 of 22 checks pass); the lab's own checks: 2 of 5 pass (they do not change the exit code)
+exit=0

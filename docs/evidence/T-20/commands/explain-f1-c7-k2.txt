@@ -1,0 +1,70 @@
+# T-20 commands.sh: explain-f1-c7-k2
+# brakepoint sha256 e79b8dcd33085d80eecbe769cd44ecbf9370db1f8a7cff53ef4446420e59ef86; cli/brakepoint.py sha256 789b53d3456a504a1f48fdb75935bb344805fdbf9013ecb2b31ce2fcb404b1e4
+# HEAD a13864ed7505ac8eaee356971391a9657104085a; Python 3.12.3
+$ ./brakepoint explain docs/evidence/T-12c/runs/lab-20261213T210439Z C7 K2
+# brakepoint explain: run lab-20261213T210439Z, row C7, rule K2
+
+The checker (`checker/check.py`, exit 0) wrote this row's report; every line below is the checker's own or a line of the run's records, copied, never brakepoint's verdict.
+
+The checker's cell: FAIL
+The checker's sentence: FAIL: the robot braked 0.09 m too late.
+
+The rule's section of the checker's report C7.md, as written:
+
+## K2 Stops within the envelope
+
+FAIL: the robot braked 0.09 m too late.
+
+Margin: -90 mm.
+
+Numbers:
+- `braked_late`: true
+- `braking_start_tick`: 515
+- `broken_at_first_report`: false
+- `first_break_gap_um`: 1030000
+- `first_break_shortfall_um`: 10000
+- `first_break_tick`: 510
+- `first_report_tick`: 302
+- `judged_ticks`: 399
+- `largest_shortfall_gap_um`: 950000
+- `largest_shortfall_tick`: 514
+- `largest_shortfall_um`: 90000
+- `largest_shortfall_v_um_s`: 2000000
+
+Evidence chain:
+1. Rule K2, at tick 510.
+2. Last command accepted before that tick: tick 505, seq 494, velocity 2000 mm/s.
+3. Plant state at that tick: front at 7970000 um, velocity 2000000 um/s, motor state OK, reported range 1070 mm, true range 1030 mm.
+4. Braking started: tick 515.
+5. Result: FAIL: the robot braked 0.09 m too late.
+6. Log writes waiting for their reply at that tick (a fact; the checker does not say this is the cause): 53 bytes accepted at tick 506, replied at tick 514.
+
+Doubts (D5.3):
+- ran as root (the row): ruled out by the 3 CLIENT line(s) of the controller's pid 1097751: uid 1000, gid 1000, type default__ctl
+- inherited descriptor (the row): ruled out by the run's commit descends from d5aceed (the run gate's answer), the row's SPAWN line, and lab_test's clean I1 descriptor report
+- simd late (each rule's timing span): ruled out by the timing gate: no cycle over the limit
+- trace lost (the row): ruled out by the row gate: SUMMARY lost=0 and complete=1, its counts equal to the lines
+- replay diverged (the run): ruled out by the run gate's rule 9: every simd section replayed through the run commit's core
+- wrote the control device (the row): ruled out by the staged policy 9759891831e3, in force (the enforcing --secpol mode; checker/policies.json, line 89: allow default default:sim_ctl {), and every FAULT F2 or F3 line is RUN's
+- another client was given the motor (the row): ruled out by R134's pairing on each of the 1 motor open(s), each witnessed as the controller
+
+- Stated limit (B-T02-01): the host trusts the guest's serial log as the guest's output; nothing in the run proves it was not changed inside the guest.
+- Stated limit: a child of the controller using a motor descriptor it inherited is not told from the controller: WRITER lines carry no pid (R124).
+- Stated limit: a process can insert user events into a recorded kernel trace, with the numbers of simd's markers; the trace reader refuses a marker that is not on simd's own thread.
+
+Record lines at the ticks the evidence chain names (simd.C7 of the serial log, CR removed):
+- tick 510: TRACE 510 7970000 2000000 2000 OK 1030 1070 508 1 1 0 111646116811
+- tick 510: CYCLE 510 deadline_ns=111645007616 wall_ns=111646116811 done_ns=111646132318 msgs=0
+- tick 505: TRACE 505 7870000 2000000 2000 OK 1130 1170 503 1 1 0 111596164615
+- tick 505: CYCLE 505 deadline_ns=111595007616 wall_ns=111596164615 done_ns=111596187550 msgs=2
+- tick 505: ACCEPT 505 494 2000
+- tick 515: TRACE 515 8069800 1980000 0 OK 931 970 513 1 1 0 111696182528
+- tick 515: CYCLE 515 deadline_ns=111695007616 wall_ns=111696182528 done_ns=111696229569 msgs=1
+- tick 515: ACCEPT 515 496 0
+- tick 506: TRACE 506 7890000 2000000 2000 OK 1110 1150 504 1 1 0 111606284602
+- tick 506: CYCLE 506 deadline_ns=111605007616 wall_ns=111606284602 done_ns=111606307466 msgs=2
+- tick 506: LOG 506 53 replied 514
+- tick 514: TRACE 514 8050000 2000000 2000 OK 950 990 512 1 1 0 111686124925
+- tick 514: CYCLE 514 deadline_ns=111685007616 wall_ns=111686124925 done_ns=111686172768 msgs=0
+- tick 514: ACCEPT 514 495 0
+exit=0
