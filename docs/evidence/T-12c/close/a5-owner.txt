@@ -1,0 +1,12 @@
+git_env_removed=none
+PASS  git status --porcelain is empty
+PASS  every tracked file's content equals HEAD's blob (not via git status)
+      tracked_blob_files=8587
+PASS  LICENSE is MIT with a 2026 copyright holder line
+      first line: MIT License; holder lines: 1
+PASS  build/ is ignored, no image file is tracked, and a trace file only in a run's ktrace folder
+PASS  no absolute paths, login name or git e-mail in tracked files
+PASS  no home folder or login name in tracked trace files (read as bytes)
+PASS  no tracked file is identical to an SDP file (sizes >= 64 B)
+PASS  no license or key file names tracked (name check only)
+A5 PASS
