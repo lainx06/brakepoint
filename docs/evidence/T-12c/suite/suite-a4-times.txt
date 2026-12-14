@@ -1,0 +1,9 @@
+host_start=2026-12-13T23:57:09Z host_end=2026-12-14T00:01:05Z hero_end=2026-12-14T00:01:13Z
+host suite: tools/loop/suite-par.py (parallel); host_seconds=236
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+docs/evidence/T-12c/a4_verify.sh: OK
+docs/evidence/T-12c/step4/a4-verify-run1.txt: OK
+docs/evidence/T-12c/step4/a4-verify.txt: OK
+check rc=0
+r305: kernel log lines 466, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0
