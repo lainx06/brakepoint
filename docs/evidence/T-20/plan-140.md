@@ -38,7 +38,7 @@ Stop at 23:40 ET with a step record whatever is done (R423 item 4).
   read; words search (`docs/evidence/T-12b/words_search.py`, run after the commit on its 14 files) `SEARCH_TOTAL
   hits=0`; index_matches_tree=YES (14 files); fast set PASS (143 tests); CLOCK=PASS; suite s1 (suite-par) host-test
   PASS 2633, 0 skipped, hero-test PASS 56, hash list rc=0, kernel log 0 fault lines.
-- **Step 2** (item 3): `docs/evidence-index.md` (98 rows: the README's first screen, Try it, the report card, the
+- **Step 2** (item 3): `docs/evidence-index.md` (92 rows, not 98 as first written here and in `8335edb`'s message; note 20: the README's first screen, Try it, the report card, the
   fault table, "How far to trust it", the voice lines L1-L23; then the statements with no record and three notes);
   claims_check.py's INDEX part reads `\|` and double-backtick spans; two more tests (15). The README's kernel-trace
   sentence narrowed (note 7). `step2/claims-check.txt`.
@@ -59,6 +59,10 @@ Stop at 23:40 ET with a step record whatever is done (R423 item 4).
   hero line (`step4/claims-check.txt`: 171 checks, 0 FAIL, `A1=PASS`); the words check now reads the page
   (`step4/words-check.txt`: `HITS=0`, `A3=PASS`). Tests: `test_t20_replay.py` 7 (Python only), the claims test's
   stand-in for the hero line removed and a test of the tree itself added (32 in the folder).
+- **The close:** `close/` holds A1-A3 run again at `162dd7a` (`claims-check.txt` `A1=PASS`, `page-check.txt`
+  `A2=PASS`, `words-check.txt` `A3=PASS`), `./verify.sh --evidence-only` exit 0 (`verify.txt`), nothing under
+  LAB_PATHS changed since `a13864e` (`lab-paths.txt`, by `docs/evidence/T-20/lab_paths.sh`), `git fsck --full` exit 0
+  (`fsck.txt`). Then `report.md` and the serial `make host-test`.
 
 ## Notes for the lead
 1. **`{sha256}` (the evidence bundle):** no bundle exists; R377 item 2 gives its sha256 to the submission card. The
@@ -116,6 +120,10 @@ Stop at 23:40 ET with a step record whatever is done (R423 item 4).
 19. **A2's scope.** "Opens offline" is checked as: the page names nothing outside itself, and its own script runs in
     T-05's harness (nodejs, a made-up document, no browser, no network). How it looks in a browser is UNVERIFIED (no
     browser here); a still image for the README stays the owner's step (note 11).
+
+20. **A wrong row count.** Step 2's record and `8335edb`'s message say the index had 98 rows; it had 92 claim rows
+    (104 table lines: 6 heading rows and 6 separator lines; the 98 left the separators in). Step 4 added 7: 99 now
+    (`close/claims-check.txt`: `PASS INDEX 99 row(s)`). The message stays as committed (no history rewrite).
 
 ## Records
 - `python3 -I -B host/hero_page.py --run docs/evidence/T-12c/runs/lab-20261213T210439Z --rows C7,C6 --verdicts

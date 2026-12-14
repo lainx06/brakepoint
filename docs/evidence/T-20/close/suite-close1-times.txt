@@ -1,0 +1,15 @@
+host_start=2026-12-14T02:19:44Z host_end=2026-12-14T02:41:24Z hero_end=2026-12-14T02:41:32Z
+host suite: make host-test (serial); host_seconds=1300
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+docs/evidence/T-20/close/claims-check.txt: OK
+docs/evidence/T-20/close/fsck.txt: OK
+docs/evidence/T-20/close/lab-paths.txt: OK
+docs/evidence/T-20/close/page-check.txt: OK
+docs/evidence/T-20/close/verify.txt: OK
+docs/evidence/T-20/close/words-check.txt: OK
+docs/evidence/T-20/lab_paths.sh: OK
+docs/evidence/T-20/plan-140.md: OK
+docs/evidence/T-20/report.md: OK
+check rc=0
+r305: kernel log lines 471, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0

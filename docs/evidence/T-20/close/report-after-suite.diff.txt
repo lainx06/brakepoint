@@ -1,0 +1,25 @@
+$ diff -u build/t20/report-before-suite.md docs/evidence/T-20/report.md   (the report as staged for the close1 suite, then as committed)
+--- report-before-suite.md
++++ report.md
+@@ -60,11 +60,17 @@
+     `uncommitted under LAB_PATHS: none`, `LAB_PATHS_UNCHANGED=YES`, exit 0 (`close/lab-paths.txt`).
+ 
+ Tests: `make host-test` (serial, the close's mode, R413) on the staged close files
+-(`timeout 3700 bash --norc docs/evidence/T-20/suite.sh close1 close`; `close/suite-close1-*.txt`):
+-- CLOSE1_RESULTS
++(`timeout 3700 bash --norc docs/evidence/T-20/suite.sh close1 close`; `close/suite-close1-host.txt`,
++`close/suite-close1-hero.txt`, `close/suite-close1-times.txt`):
++- `host-test: PASS (2225 tests, 0 skipped)` for `tests/host`, and PASS for each of the 13 tools folders (T-20's: 32
++  tests): 2652 tests in the 14 folders, 0 skipped, 0 result lines ending FAIL or ERROR, `host-test exit=0`
++  (`host_seconds=1300`).
++- `hero-test: PASS (56 tests, 0 skipped)`, `hero-test exit=0`.
++- Kernel log: 0 fault lines (R305). The hash list: 9 files OK (`check rc=0`). `compgen -e`: no QNX_ name (R311).
+ - Before it, `git fsck --full` at `162dd7a`: exit 0, its only lines 594 `dangling` objects (`close/fsck.txt`).
+ This list was written after that run (`close/report-after-suite.diff.txt`). The suite on the finished index is
+-suite-par's (`close/suite-close2-*.txt`); its result line is in the commit message.
++suite-par's (its records in `build/t20/suite-close2-*.txt`, not committed: adding them would change
++the index after its suite); its result line is in the commit message.
+ 
+ Tool versions and exact command lines:
+ - This computer: Ubuntu 24.04.5 LTS under WSL2, Python 3.12.3, GNU Make 4.3, GNU bash 5.2.21(1)-release, git 2.43.0,
+diff exit=1

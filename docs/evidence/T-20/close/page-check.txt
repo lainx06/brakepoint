@@ -1,0 +1,53 @@
+$ python3 -I -B docs/evidence/T-20/page_check.py
+HEAD 162dd7a0d022f3d9e46120750fdeb69a0e41b9a5
+PAGE docs/evidence/T-20/hero/hero.html sha256 10d8ec7eaf8b9ae439b08f1559ec8061090243a3608d4047d23fd84a9e2ec392 (344730 bytes)
+TITLE K1 generator 'No contact', the checker's heading 'No contact' (docs/evidence/T-12c/f1/verdicts/C7.md:9): same
+TITLE K2 generator 'Stops within the envelope', the checker's heading 'Stops within the envelope' (docs/evidence/T-12c/f1/verdicts/C7.md:42): same
+TITLE K3 generator 'Fault stop', the checker's heading 'Fault stop' (docs/evidence/T-12c/f1/verdicts/C7.md:83): same
+TITLE K4 generator 'Progress', the checker's heading 'Progress' (docs/evidence/T-12c/f1/verdicts/C7.md:87): same
+TITLE K5 added in memory: RULE_TITLES 'Second process refused', RULE_BROKEN 'Second process refused rule broken', from docs/evidence/T-12c/f1/verdicts/C7.md:119
+TITLE K6 added in memory: RULE_TITLES 'Refused messages', RULE_BROKEN 'Refused messages rule broken', from docs/evidence/T-12c/f1/verdicts/C7.md:125
+TITLE K7 added in memory: RULE_TITLES 'No obstacle contact', RULE_BROKEN 'No obstacle contact rule broken', from docs/evidence/T-12c/f1/verdicts/C7.md:155
+TITLE K8 added in memory: RULE_TITLES 'Regains control', RULE_BROKEN 'Regains control rule broken', from docs/evidence/T-12c/f1/verdicts/C7.md:159
+INPUT docs/evidence/T-12c/f1/timeline/C6.align.json sha256 11d3d6ca0bb8708a93a4d3f2cbf3540305d8b57489e9d6abb2498c4d2c1eccc0 (copy same)
+INPUT docs/evidence/T-12c/f1/timeline/C6.check-console.txt sha256 8b39804e58c25a9438f21aa037fbda8c773bd1645ed0d9d5e344e4506bfa35cf (copy same)
+INPUT docs/evidence/T-12c/f1/timeline/C6.crosscheck.txt sha256 8b39804e58c25a9438f21aa037fbda8c773bd1645ed0d9d5e344e4506bfa35cf (copy same)
+INPUT docs/evidence/T-12c/f1/timeline/C6.filter.txt sha256 dfdefaa8c0756167296ff9b0f45b80d0ce88f62fb2315d28fe563430e53bbda9 (copy same)
+INPUT docs/evidence/T-12c/f1/timeline/C6.filtered.txt sha256 005d9d427c18904d3cc63c3242b90814211d4dc9f205317fa97d828940df3cda (copy same)
+INPUT docs/evidence/T-12c/f1/timeline/C7.align.json sha256 10dcfdcb0f4377aad62e092784be229fef8c4fd35be36a0a1ed33d064c556ee4 (copy same)
+INPUT docs/evidence/T-12c/f1/timeline/C7.check-console.txt sha256 679e05b96d70bb5fe41d9b45e67b6ac923f3335b289c88e181bb298df3a079e1 (copy same)
+INPUT docs/evidence/T-12c/f1/timeline/C7.crosscheck.txt sha256 679e05b96d70bb5fe41d9b45e67b6ac923f3335b289c88e181bb298df3a079e1 (copy same)
+INPUT docs/evidence/T-12c/f1/timeline/C7.filter.txt sha256 82c604b18988d4d546140ac1c96271f24051f9415246785478a539f05fee9388 (copy same)
+INPUT docs/evidence/T-12c/f1/timeline/C7.filtered.txt sha256 e2697644dda7125ca30025ff76957b38f3d0c5da34be0a694ae1d41dfc49116b (copy same)
+INPUT docs/evidence/T-12c/f1/records/ktrace-decode.txt sha256 012d2503b94a4fd37781f2e621a18189969200a72d9eceddd6b0d8de47e4bf20, given as decode.txt (copy same)
+INPUT docs/evidence/T-12c/runs/lab-20261213T210439Z/serial.log sha256 d03e20e73c71a21b0e504a13e61fd329492519ca0c8060a47cd6dcc19cc1e54b
+INPUT docs/evidence/T-12c/runs/lab-20261213T210439Z/env.txt sha256 a4ad3fdb09137e72e744f9082399459409a9dcfbb8183cf7b766cc8f0e71f248
+INPUT docs/evidence/T-12c/runs/lab-20261213T210439Z/ktrace.txt sha256 d876a4c508a4e16526f315a984eed3425a30f107ea1046378a7d11b84ab7a885
+INPUT docs/evidence/T-12c/runs/lab-20261213T210439Z/deploy-manifest.txt sha256 51f6ef00e5d03c893b39f23c267c73ff9759aa18e59eb42c0489b378b8d14f9a
+INPUT docs/evidence/T-12c/f1/verdicts/C7.json sha256 828e5b0ac8a7ddadac6c79661f684a41cccdc6945e99d9945868e922eceb275a
+INPUT docs/evidence/T-12c/f1/verdicts/C6.json sha256 b7a991d456540a3ce6e75e3af557f10731b9f2e49001c11feec0a6f8ec9f40f1
+GENERATOR host/hero_page.py sha256 ba96400f1c95650c26796a51e60d81f05611e605f6aa0eb5e7bb2cb04ace1143 (unchanged on disk; K5-K8 added in memory only)
+wrote page-again.html (344730 bytes, sha256 10d8ec7eaf8b9ae439b08f1559ec8061090243a3608d4047d23fd84a9e2ec392)
+REPLAY_PAGE=WRITTEN build/t20/page-again.html sha256 10d8ec7eaf8b9ae439b08f1559ec8061090243a3608d4047d23fd84a9e2ec392
+PASS OFFLINE [a-z][a-z0-9+.-]*://=0, <link\b=0, <img\b=0, <iframe\b=0, \bsrc\s*==0, @import=0, url\(=0, \bfetch\(=0, XMLHttpRequest=0, WebSocket=0
+PASS OFFLINE 2 <script> blocks, attributes ['', '']
+PASS DATA run 'lab-20261213T210439Z' (f1's 'lab-20261213T210439Z')
+PASS DATA rows ['C7', 'C6']
+PASS DATA checker 'checker-v8'
+PASS DATA footer 'Recorded in emulation (QEMU, TCG) · QNX 8.0 · checker-v8'
+PASS DATA C7 verdicts K1=FAIL K2=FAIL K3=n/a K4=PASS K5=n/a K6=PASS K7=n/a K8=n/a (docs/evidence/T-12c/f1/verdicts/C7.json: equal)
+PASS DATA C7 titles equal the checker's headings in docs/evidence/T-12c/f1/verdicts/C7.md (K1:9, K2:42, K3:83, K4:87, K5:119, K6:125, K7:155, K8:159)
+PASS DATA C6 verdicts K1=PASS K2=PASS K3=n/a K4=PASS K5=n/a K6=PASS K7=n/a K8=n/a (docs/evidence/T-12c/f1/verdicts/C6.json: equal)
+PASS DATA C6 titles equal the checker's headings in docs/evidence/T-12c/f1/verdicts/C7.md (K1:9, K2:42, K3:83, K4:87, K5:119, K6:125, K7:155, K8:159)
+PASS SCRIPT nodejs tests/hero/hero_frames.js docs/evidence/T-20/hero/hero.html exit 0
+PASS SCRIPT the page's script error ''
+PASS SCRIPT view C7: 701 frames (ticks 0 .. 700), threw ''
+PASS SCRIPT view C6: 701 frames (ticks 0 .. 700), threw ''
+PASS SCRIPT view both: 701 frames (ticks 0 .. 700), threw ''
+PASS SCRIPT Results view threw ''
+PASS SCRIPT Results card 0 (C7, Slow log): draws ['FAIL'], f1's worst verdict FAIL
+PASS SCRIPT Results card 1 (C6, Normal log): draws ['PASS'], f1's worst verdict PASS
+PASS SCRIPT footer the script shows 'Recorded in emulation (QEMU, TCG) · QNX 8.0 · checker-v8'
+PASS SAME replay_page.py again -> build/t20/page-again.html exit 0, sha256 10d8ec7eaf8b9ae439b08f1559ec8061090243a3608d4047d23fd84a9e2ec392
+A2=PASS
+exit=0
