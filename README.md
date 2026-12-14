@@ -72,7 +72,8 @@ well-written software passing the same slow-log test.
 | F7 | another program hogs the processor | a busy program at a higher priority; when the simulator itself is starved, the checker refuses to judge that stretch |
 | F8 | the controller crashes and is restarted | **QNX's High Availability Manager** restarts it, and the checker judges whether the new controller takes the motor back before its stopping deadline; neither the fresh run nor `verify.sh`'s runs has an F8 row, so no F8 result is given here |
 
-For each failure, **QNX's kernel trace** shows what the control loop was doing at that moment.
+For the rows the lab traced (C6 and C7 in the fresh run), **QNX's kernel trace** shows what the control loop was
+doing, cycle by cycle: in C7, a log write was waiting for its reply when the rule broke.
 
 ## How far to trust it
 - The robot is a simplified simulated model, not a real robot; all timing is measured in emulation (QEMU, no hardware

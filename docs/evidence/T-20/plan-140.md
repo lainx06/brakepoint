@@ -32,8 +32,50 @@ record; no wait".
 5. **Close**: report, `make host-test`, `./verify.sh --evidence-only`, `git fsck --full`, LAB_PATHS diff empty.
 Stop at 23:40 ET with a step record whatever is done (R423 item 4).
 
+## Step records
+- **Step 1, `441cb1e`** (item 1): README top, report card, Commands; `commands.sh` records; `claims_check.py`
+  (`step1/claims-check.txt`: 71 checks, 1 FAIL, the hero placeholder); `test_t20_claims.py` 13 tests. Lists search
+  read; words search (`docs/evidence/T-12b/words_search.py`, run after the commit on its 14 files) `SEARCH_TOTAL
+  hits=0`; index_matches_tree=YES (14 files); fast set PASS (143 tests); CLOCK=PASS; suite s1 (suite-par) host-test
+  PASS 2633, 0 skipped, hero-test PASS 56, hash list rc=0, kernel log 0 fault lines.
+- **Step 2** (item 3): `docs/evidence-index.md` (98 rows: the README's first screen, Try it, the report card, the
+  fault table, "How far to trust it", the voice lines L1-L23; then the statements with no record and three notes);
+  claims_check.py's INDEX part reads `\|` and double-backtick spans; two more tests (15). The README's kernel-trace
+  sentence narrowed (note 7). `step2/claims-check.txt`.
+
 ## Notes for the lead
-(filled as the steps go)
+1. **`{sha256}` (the evidence bundle):** no bundle exists; R377 item 2 gives its sha256 to the submission card. The
+   clause is left out of "How far to trust it"; the tag's commit is given in full.
+2. **F8 `{4 of 4}`:** no count (numbers.md section 5: no F8 row in the fresh run or in verify.sh's runs; R420 item 3);
+   the fault table's F8 cell says so, worded as voice line L19.
+3. **`{90}` milliseconds `{per cycle / in total}`:** "one write to the slow log held the control loop for 80
+   milliseconds" (numbers.md section 4: one write, ticks 506-514, 10 ms a tick; neither per cycle nor the run's
+   total), as voice line L10.
+4. **`{0.4}`:** written 0.40, the checker's own sentence (C7.md 11); the voice line keeps 0.4 (the same record, one
+   decimal; claims_check checks both).
+5. **The report card:** the draft's source was T-12b step 16's block L run; the card names f1. f1's cells are the
+   draft's, every one (claims_check CARD). Added one sentence on the run's four other rows (L1-L3, D1: every rule
+   INCONCLUSIVE), which the draft left out without a word.
+6. **`{only if T-13a merges}`:** merged (`5acb541`); the marker removed, "(see "Commands")" put in its place.
+7. **"For each failure, QNX's kernel trace shows what the control loop was doing at that moment":** the fresh run
+   traced C6 and C7 only (`ktrace.txt` line 1, `ktrace_rows=C6 C7`), so the sentence now names those rows and C7's
+   waiting log write (C7.check-console.txt 21). A judge-facing sentence changed from the draft: the lead may undo.
+8. **"Both versions it wrote passed the lab's driving checks" (README, and L2):** under checker-v8, K1-K3 PASS in
+   every row they apply to, both versions; the first version's M1 K4 (progress) is INCONCLUSIVE (the plant ran late,
+   6.845 ms, in emulation; M1.md 23). The lead's words are kept; the evidence index says "driving checks" means K1-K3.
+9. **Voice line L12** ("separate programs on QNX"): `docs/device-contract.md` line 3 says one process, `simd`, owns
+   all four devices. Not changed (recorded audio); the evidence index says so.
+10. **The old README's opening** (title "Crash-Test Lab (working name)" and its paragraph) gave way to the lead's top;
+    its sentence on software-in-the-loop simulation opens "What this repository holds" now, without "(at the commit
+    that closes card T-04f ...)". "Not built yet" no longer lists "the full README (a later card)".
+11. **The hero image:** no browser on this machine, so no still image; item 2's page is linked in its place. A still
+    (PNG) is a screenshot of the page: an owner step; the page's look is UNVERIFIED until it is seen.
+12. **441cb1e's message says the notes are in plan-140.md:** they were written in step 2's commit, not step 1's.
+13. **Commits:** 441cb1e's commit ran git's auto-gc, which failed on the extras worktree's reflog (read-only from
+    the sandbox); the commit was made. Later commits pass `-c gc.auto=0 -c maintenance.auto=false`. `git fsck --full`
+    at the close.
+14. **The `doctor` example** ran without the SDP loaded (its three SDP checks FAIL there); the README says so under
+    the example.
 
 ## Records
 - `python3 -I -B host/hero_page.py --run docs/evidence/T-12c/runs/lab-20261213T210439Z --rows C7,C6 --verdicts

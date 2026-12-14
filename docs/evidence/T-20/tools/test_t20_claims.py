@@ -23,8 +23,11 @@ def inputs():
     files = {"README.md", "docs/voice-lines.md", "docs/evidence/T-13a/commands.md", CC.F1 + "matrix.md"}
     files |= {c[2] for c in CC.CLAIMS}
     files |= {CC.CMD + n for n in os.listdir(os.path.join(REPO, CC.CMD))}
-    if os.path.exists(os.path.join(REPO, "docs/evidence-index.md")):
+    idx = os.path.join(REPO, "docs/evidence-index.md")
+    if os.path.exists(idx):
         files.add("docs/evidence-index.md")
+        with open(idx, encoding="utf-8") as f:
+            files |= set(re.findall(r"\| `([^`:]+):\d+(?:-\d+)?` \|", f.read()))
     return sorted(files)
 
 
@@ -117,6 +120,28 @@ class Claims(unittest.TestCase):
         self.edit("README.md", "## Try it", "{a number}\n\n## Try it")
         self.red("PLACEHOLDER")
 
+
+    def index_text(self):
+        p = os.path.join(self.d, "docs/evidence-index.md")
+        self.assertTrue(os.path.exists(p), "docs/evidence-index.md is not in the copy")
+        with open(p, encoding="utf-8") as f:
+            return p, f.read()
+
+    def test_index_record_text(self):
+        p, s = self.index_text()
+        m = re.search(r"^\| .*`docs/evidence/T-12c/f1/verdicts/C6\.md:38` \| .*120000.* \|$", s, re.M)
+        self.assertIsNotNone(m, "the index has no row citing C6.md:38 with its 120000")
+        with open(p, "w", encoding="utf-8") as f:
+            f.write(s.replace(m.group(0), m.group(0).replace("120000", "120001"), 1))
+        self.red("INDEX")
+
+    def test_index_claim_not_in_readme(self):
+        p, s = self.index_text()
+        old = '| "stopped 0.12 m short of the person" |'
+        self.assertEqual(s.count(old), 1)
+        with open(p, "w", encoding="utf-8") as f:
+            f.write(s.replace(old, '| "stopped 0.21 m short of the person" |'))
+        self.red("INDEX")
 
 if __name__ == "__main__":
     unittest.main()

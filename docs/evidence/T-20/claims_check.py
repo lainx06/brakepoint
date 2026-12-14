@@ -17,7 +17,9 @@ Checks, each printed as a line; the last line is A1=PASS only when every check p
   not inside a checked table or block, not part of a name such as C6, T-12c or a hash) is inside a CLAIM text. One
   not covered FAILs.
 - INDEX (when docs/evidence-index.md exists): each row's record text is on the cited line (or lines) of a tracked
-  file, and each row's claim is a text of the README or of the voice lines.
+  file, and each row's claim is a text of the README or of the voice lines. A cell's `\\|` is a pipe of its text
+  (GitHub's table escape); a text holding a backtick is in a double-backtick span; white space is compared
+  collapsed.
 Usage (repository root): python3 -I -B docs/evidence/T-20/claims_check.py [--root DIR]
 Exit 0: A1=PASS; 1: a check failed; 2: bad arguments or an input missing. Reads only; stdlib only.
 """
@@ -320,13 +322,13 @@ def check(root, tracked=None):
                   if l.startswith("| ") and not l.startswith("| Claim") and not l.startswith("|---")]
         say(len(rows_i) > 0, "INDEX %d row(s)" % len(rows_i))
         for l in rows_i:
-            cells = [x.strip() for x in l.strip().strip("|").split("|")]
+            cells = [x.strip().replace("\\|", "|") for x in re.split(r"(?<!\\)\|", l.strip()[1:-1])]
             if len(cells) != 3:
                 say(False, "INDEX row has %d cells, not 3: %r" % (len(cells), l[:70]))
                 continue
             claim, ref, text = cells
             mref = re.fullmatch(r"`([^`]+):(\d+)(?:-(\d+))?`", ref)
-            mtext = re.fullmatch(r"`(.+)`", text)
+            mtext = re.fullmatch(r"`` (.+) ``|`([^`]+)`", text)   # a text holding ` is in a double-backtick span
             cl = re.fullmatch(r"\"(.+)\"", claim) or re.fullmatch(r"(L\d+) .*", claim)
             if not (mref and mtext and cl):
                 say(False, "INDEX row not in the form | \"claim\" or L<n> ... | `file:line` | `text` |: %r" % l[:70])
@@ -336,7 +338,7 @@ def check(root, tracked=None):
             ok_file = rel in tracked
             rl = lines_of(root, rel) if ok_file else []
             span = " ".join(" ".join(x.split()) for x in rl[a - 1:b])
-            has = " ".join(mtext.group(1).split()) in span
+            has = " ".join((mtext.group(1) or mtext.group(2)).split()) in span
             if claim.startswith("\""):
                 in_doc = " ".join(cl.group(1).split()) in flat_readme
             else:

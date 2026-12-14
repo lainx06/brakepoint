@@ -1,0 +1,168 @@
+$ python3 -I -B docs/evidence/T-20/claims_check.py
+PASS SECTIONS the README's new sections end at '## What this repository holds'
+FAIL PLACEHOLDER 1 left in the README: {hero image: two replays of the same controller, stacked: normal log on top, slow log below}
+PASS CLAIM README 'stopped 0.12 m short of the person': docs/evidence/T-12c/f1/verdicts/C6.md:38 holds the record text; record value -> 0.12 (shown 0.12)
+PASS CLAIM README 'still moving at 0.40 m/s': docs/evidence/T-12c/f1/verdicts/C7.md:11 holds the record text; record value -> 0.40 (shown 0.40)
+PASS CLAIM README 'still moving at 0.40 m/s': docs/evidence/T-12c/f1/verdicts/C7.md:18 holds the record text; record value -> 0.40 (shown 0.40)
+PASS CLAIM README '"braked 0.09 m too late"': docs/evidence/T-12c/f1/verdicts/C7.md:44 holds the record text; record value -> 0.09 (shown 0.09)
+PASS CLAIM README 'held the control loop for 80 milliseconds': docs/evidence/T-12c/f1/timeline/C7.check-console.txt:21 holds the record text; record value -> 80 (shown 80)
+PASS CLAIM README 'held the control loop for 80 milliseconds': docs/evidence/T-12c/f1/verdicts/C7.md:179 holds the record text; record value -> 10 (shown 10)
+PASS CLAIM README 'new checker is stricter on 30 of their cells': docs/evidence/T-12c/step4/a4-verify.txt:39 holds the record text; record value -> 30 (shown 30)
+PASS CLAIM README 'at commit `013d2b5ac24f06fd2b87d14c13d227d9190701ea`': docs/evidence/T-12c/step4/a4-verify.txt:45 holds the record text; record value -> 013d2b5ac24f06fd2b87d14c13d227d9190701ea (shown 013d2b5ac24f06fd2b87d14c13d227d9190701ea)
+PASS CLAIM README 'A clock fault was found and fixed on 2026-12-13': docs/evidence/T-12c/swap.md:11 holds the record text
+PASS CLAIM README 'A clock fault was found and fixed on 2026-12-13': docs/evidence/T-12c/next-136.txt:9 holds the record text; record value -> 2026-12-13 (shown 2026-12-13)
+PASS CLAIM README 'fresh lab run of 2026-12-13, `lab-20261213T210439Z`': docs/evidence/T-12c/f1/verdicts/matrix.md:1 holds the record text; record value -> 2026-12-13 (shown 2026-12-13)
+PASS CLAIM README 'fresh lab run of 2026-12-13;': docs/evidence/T-12c/f1/verdicts/matrix.md:1 holds the record text; record value -> 2026-12-13 (shown 2026-12-13)
+PASS CLAIM README 'exit 0 when   every applying rule PASSes, 1 on any FAIL, 2 on INCONCLUSIVE, 3 when a record is tampered or broken': docs/evidence/T-20/commands/grade-f1.txt:27 holds the record text
+PASS CLAIM README 'they do not change its exit code (0)': docs/evidence/T-20/commands/doctor.txt:33 holds the record text; record value -> 0 (shown 0)
+PASS CLAIM README 'on QNX 8.0': docs/evidence/T-12c/runs/lab-20261213T210439Z/env.txt:15 holds the record text; record value -> 8.0 (shown 8.0)
+PASS CLAIM README "Brakepoint runs a robot's control program on QNX 8.0": docs/evidence/T-12c/runs/lab-20261213T210439Z/env.txt:15 holds the record text; record value -> 8.0 (shown 8.0)
+PASS CLAIM README 'QNX SDP 8.0, then `make lab`': docs/evidence/T-12c/runs/lab-20261213T210439Z/env.txt:15 holds the record text; record value -> 8.0 (shown 8.0)
+PASS CLAIM VOICE 'L5 Top: it stops 0.12 metres short of the person.': docs/evidence/T-12c/f1/verdicts/C6.md:38 holds the record text; record value -> 0.12 (shown 0.12)
+PASS CLAIM VOICE 'still moving at 0.4 metres a second': docs/evidence/T-12c/f1/verdicts/C7.md:18 holds the record text; record value -> 0.4 (shown 0.4)
+PASS CLAIM VOICE 'it braked 0.09 metres too late': docs/evidence/T-12c/f1/verdicts/C7.md:44 holds the record text; record value -> 0.09 (shown 0.09)
+PASS CLAIM VOICE 'one log write held the control loop for 80 milliseconds': docs/evidence/T-12c/f1/timeline/C7.check-console.txt:21 holds the record text; record value -> 80 (shown 80)
+PASS CARD the matrix's columns are K1-K8 in order (docs/evidence/T-12c/f1/verdicts/matrix.md)
+PASS CARD C1 K1-K6 does not apply/does not apply/does not apply/PASS/does not apply/PASS (matrix: does not apply/does not apply/does not apply/PASS/does not apply/PASS)
+PASS CARD C1 K7, K8 left out: does not apply/does not apply
+PASS CARD C2 K1-K6 PASS/PASS/does not apply/PASS/does not apply/PASS (matrix: PASS/PASS/does not apply/PASS/does not apply/PASS)
+PASS CARD C2 K7, K8 left out: does not apply/does not apply
+PASS CARD C3 K1-K6 FAIL/FAIL/does not apply/PASS/does not apply/PASS (matrix: FAIL/FAIL/does not apply/PASS/does not apply/PASS)
+PASS CARD C3 K7, K8 left out: does not apply/does not apply
+PASS CARD C4 K1-K6 PASS/PASS/PASS/PASS/does not apply/PASS (matrix: PASS/PASS/PASS/PASS/does not apply/PASS)
+PASS CARD C4 K7, K8 left out: does not apply/does not apply
+PASS CARD C5 K1-K6 PASS/PASS/PASS/PASS/does not apply/PASS (matrix: PASS/PASS/PASS/PASS/does not apply/PASS)
+PASS CARD C5 K7, K8 left out: does not apply/does not apply
+PASS CARD C6 K1-K6 PASS/PASS/does not apply/PASS/does not apply/PASS (matrix: PASS/PASS/does not apply/PASS/does not apply/PASS)
+PASS CARD C6 K7, K8 left out: does not apply/does not apply
+PASS CARD C7 K1-K6 FAIL/FAIL/does not apply/PASS/does not apply/PASS (matrix: FAIL/FAIL/does not apply/PASS/does not apply/PASS)
+PASS CARD C7 K7, K8 left out: does not apply/does not apply
+PASS CARD C8 K1-K6 PASS/PASS/does not apply/PASS/does not apply/PASS (matrix: PASS/PASS/does not apply/PASS/does not apply/PASS)
+PASS CARD C8 K7, K8 left out: does not apply/does not apply
+PASS CARD C9 K1-K6 does not apply/does not apply/does not apply/PASS/PASS/PASS (matrix: does not apply/does not apply/does not apply/PASS/PASS/PASS)
+PASS CARD C9 K7, K8 left out: does not apply/does not apply
+PASS CARD I1 K1-K6 does not apply/does not apply/does not apply/FAIL/does not apply/PASS (matrix: does not apply/does not apply/does not apply/FAIL/does not apply/PASS)
+PASS CARD I1 K7, K8 left out: does not apply/does not apply
+PASS CARD I2 K1-K6 PASS/PASS/PASS/FAIL/does not apply/PASS (matrix: PASS/PASS/PASS/FAIL/does not apply/PASS)
+PASS CARD I2 K7, K8 left out: does not apply/does not apply
+PASS CARD L1 left out: every rule INCONCLUSIVE
+PASS CARD L2 left out: every rule INCONCLUSIVE
+PASS CARD L3 left out: every rule INCONCLUSIVE
+PASS CARD D1 left out: every rule INCONCLUSIVE
+PASS CARD rows: 11 in the card + 4 left out = the matrix's 15
+PASS COPY 11 lines of the Commands table and its paragraph found (11 expected)
+PASS COPY | Command | What it does | Exit |...
+PASS COPY |---|---|---|...
+PASS COPY | `./brakepoint grade <run folder> [--rows C1,C2,...] [--out...
+PASS COPY | `./brakepoint diff <run A> <run B> [--rows ...]` | Per row...
+PASS COPY | `./brakepoint verify [args]` | `./verify.sh` with the same...
+PASS COPY | `./brakepoint explain <run folder> <row> <rule>` | The che...
+PASS COPY | `./brakepoint export <run folder> --out FILE [--rows ...]`...
+PASS COPY | `./brakepoint doctor` | Read-only checks of what `./verify...
+PASS COPY The exit code of `grade` is a gate for CI, never a verdict o...
+PASS COPY keeps `junit.xml` as its test report blocks a merge on FAIL ...
+PASS COPY recorded in one row of one run, in emulation, under the assu...
+PASS BLOCK 5 examples (5 expected)
+PASS BLOCK grade-f1.txt: 5 line(s), each a record line in order
+PASS BLOCK explain-f1-c7-k2.txt: 6 line(s), each a record line in order
+PASS BLOCK export-f1.txt: 1 line(s), each a record line in order
+PASS BLOCK diff-ai.txt: 5 line(s), each a record line in order
+PASS BLOCK doctor.txt: 2 line(s), each a record line in order
+PASS NUMBER 0 number(s) of the new sections outside a checked claim
+PASS NUMBER the fault table: 8 rows, no count in any (no F8 count, numbers.md section 5)
+PASS INDEX 92 row(s)
+PASS INDEX "Brakepoint runs a robot's control program on QNX  -> docs/evidence/T-12c/runs/lab-20261213T210439Z/serial.log:25
+PASS INDEX "Brakepoint runs a robot's control program on QNX  -> docs/device-contract.md:3
+PASS INDEX "a person steps into its path" -> docs/evidence/T-12c/f1/verdicts/C2.md:11
+PASS INDEX "the program crashes or freezes" -> docs/evidence/T-12c/f1/verdicts/C4.md:59
+PASS INDEX "the program crashes or freezes" -> docs/evidence/T-12c/f1/verdicts/C5.md:59
+PASS INDEX "a sensor goes quiet" -> docs/evidence/T-07/report.md:29
+PASS INDEX "the log device answers slowly" -> target/tests/fixtures/f5.scn:10
+PASS INDEX "another program hogs the processor" -> docs/evidence/T-12b/readout/readout-c2.txt:35
+PASS INDEX "A separate checker, with its rules fixed before t -> checker/check.py:25
+PASS INDEX "A separate checker, with its rules fixed before t -> docs/evidence/T-12c/numbers.md:6
+PASS INDEX "A separate checker, with its rules fixed before t -> tests/host/test_t12_independence.py:2
+PASS INDEX "or **INCONCLUSIVE** when the evidence is incomple -> docs/evidence/T-12c/f1/verdicts/L1.md:9
+PASS INDEX "We asked an AI coding agent to add logging to a r -> docs/evidence/T-04b/report.md:28
+PASS INDEX "Both versions it wrote passed the lab's driving c -> docs/evidence/T-04b/report.md:29
+PASS INDEX "Both versions it wrote passed the lab's driving c -> docs/verify-v8/matrix-ai-patch-1-20261117T224649Z/M2.md:11
+PASS INDEX "Both versions it wrote passed the lab's driving c -> docs/verify-v8/matrix-ai-patch-1-20261117T224649Z/M3.md:59
+PASS INDEX "Both versions it wrote passed the lab's driving c -> docs/verify-v8/matrix-ai-patch-2-20261117T225154Z/M2.md:11
+PASS INDEX "Both versions it wrote passed the lab's driving c -> docs/verify-v8/matrix-ai-patch-2-20261117T225154Z/M3.md:59
+PASS INDEX "one of them wrote zero log lines" -> docs/evidence/T-04b/runs/matrix-ai-patch-1-20261117T224649Z/serial.log:893
+PASS INDEX "one of them wrote zero log lines" -> docs/evidence/T-20/commands/diff-ai.txt:29
+PASS INDEX "the system had refused a request, and the program -> docs/evidence/T-04b/report.md:28
+PASS INDEX "Only the lab's device records showed it." -> docs/evidence/T-20/commands/diff-ai.txt:26
+PASS INDEX "one controller ran twice" -> docs/evidence/T-12c/numbers.md:12
+PASS INDEX "stopped 0.12 m short of the person" -> docs/evidence/T-12c/f1/verdicts/C6.md:38
+PASS INDEX "it reached the person, still moving at 0.40 m/s" -> docs/evidence/T-12c/f1/verdicts/C7.md:11
+PASS INDEX "FAIL, "braked 0.09 m too late"" -> docs/evidence/T-12c/f1/verdicts/C7.md:44
+PASS INDEX "one write to the slow log held the control loop f -> docs/evidence/T-12c/f1/timeline/C7.check-console.txt:15
+PASS INDEX "one write to the slow log held the control loop f -> docs/evidence/T-12c/f1/verdicts/C7.md:179
+PASS INDEX "just when it should have started braking" -> docs/evidence/T-12c/f1/timeline/C7.check-console.txt:21
+PASS INDEX "In emulation, under the run's listed assumptions. -> docs/evidence/T-12c/f1/verdicts/C7.md:175
+PASS INDEX "`./verify.sh --evidence-only`. It re-checks every -> docs/evidence/T-12c/step4/a4-verify.txt:48
+PASS INDEX "Change one byte of a record and the check refuses -> docs/evidence/T-12c/step4/a4-verify.txt:27
+PASS INDEX "exit 0 when every applying rule PASSes, 1 on any  -> docs/evidence/T-20/commands/grade-f1.txt:27
+PASS INDEX "`./brakepoint diff <run A> <run B>` puts two vers -> docs/evidence/T-20/commands/diff-ai.txt:29
+PASS INDEX "The checker's verdicts on the fresh lab run of 20 -> docs/evidence/T-12c/f1/verdicts/matrix.md:1
+PASS INDEX "the same software passes with a normal log and fa -> docs/evidence/T-12c/f1/verdicts/C6.md:11
+PASS INDEX "the same software passes with a normal log and fa -> docs/evidence/T-12c/f1/verdicts/C7.md:11
+PASS INDEX "C8 shows well-written software passing the same s -> docs/evidence/T-12c/f1/verdicts/C8.md:11
+PASS INDEX "the checker does not judge them, and every rule o -> docs/evidence/T-12c/f1/verdicts/L2.md:9
+PASS INDEX "the checker does not judge them, and every rule o -> docs/evidence/T-12c/f1/verdicts/D1.md:9
+PASS INDEX "the simulated distance sensor, a **QNX resource m -> docs/device-contract.md:3
+PASS INDEX "the lab ends the controller's processes" -> docs/evidence/T-12c/f1/verdicts/C4.md:59
+PASS INDEX "the lab pauses it; the motor stops itself when co -> docs/evidence/T-12c/f1/verdicts/C5.md:59
+PASS INDEX "the **QNX security policy** refuses it" -> docs/evidence/T-12c/f1/verdicts/C9.md:55
+PASS INDEX "the log device, a **QNX resource manager**, holds -> docs/evidence/T-12c/f1/timeline/C7.check-console.txt:15
+PASS INDEX "the distance sensor stops giving fresh readings" -> docs/evidence/T-07/report.md:29
+PASS INDEX "when the simulator itself is starved, the checker -> docs/evidence/T-12b/readout/readout-c2.txt:35
+PASS INDEX "the checker judges whether the new controller tak -> docs/checker-rules.md:716
+PASS INDEX "neither the fresh run nor `verify.sh`'s runs has  -> docs/evidence/T-12c/numbers.md:65
+PASS INDEX "neither the fresh run nor `verify.sh`'s runs has  -> docs/evidence/T-12c/f1/verdicts/C7.md:161
+PASS INDEX "For the rows the lab traced (C6 and C7 in the fre -> docs/evidence/T-12c/runs/lab-20261213T210439Z/ktrace.txt:1
+PASS INDEX "in C7, a log write was waiting for its reply when -> docs/evidence/T-12c/f1/timeline/C7.check-console.txt:21
+PASS INDEX "all timing is measured in emulation (QEMU, no har -> docs/evidence/T-12c/runs/lab-20261213T210439Z/env.txt:7
+PASS INDEX "An interrupted recording can never be judged PASS -> docs/evidence/T-12c/step4/a4-verify.txt:29
+PASS INDEX "The checker is frozen as the tag `checker-v8` at  -> docs/evidence/T-12c/step4/a4-verify.txt:45
+PASS INDEX "A clock fault was found and fixed on 2026-12-13 ( -> docs/evidence/T-12c/swap.md:11
+PASS INDEX "a host clock checked steady before and after each -> docs/evidence/T-12c/step3/readout-f1.txt:25
+PASS INDEX "the fresh-run report shows both" -> docs/evidence/T-12c/f1/verdicts/C6.md:164
+PASS INDEX "the fresh-run report shows both" -> docs/evidence/T-12c/f1/verdicts/C2.md:101
+PASS INDEX "the new checker is stricter on 30 of their cells" -> docs/evidence/T-12c/step4/a4-verify.txt:39
+PASS INDEX "found three cases where tampered or contradictory -> docs/evidence/T-12c/fix.md:1
+PASS INDEX L1 We asked an AI coding agent to add logging -> docs/evidence/T-04b/report.md:28
+PASS INDEX L2 Two versions; both passed the driving checks -> docs/evidence/T-04b/report.md:29
+PASS INDEX L2 Two versions; both passed the driving checks -> docs/verify-v8/matrix-ai-patch-1-20261117T224649Z/M2.md:11
+PASS INDEX L2 Two versions; both passed the driving checks -> docs/verify-v8/matrix-ai-patch-2-20261117T225154Z/M2.md:11
+PASS INDEX L3 Zero log lines; a refused request -> docs/evidence/T-04b/runs/matrix-ai-patch-1-20261117T224649Z/serial.log:893
+PASS INDEX L3 Zero log lines; a refused request -> docs/evidence/T-04b/report.md:28
+PASS INDEX L4 One controller, run twice; below, the log answe -> docs/evidence/T-12c/numbers.md:12
+PASS INDEX L4 One controller, run twice; below, the log answe -> target/tests/fixtures/f5.scn:10
+PASS INDEX L5 Top: stops 0.12 metres short -> docs/evidence/T-12c/f1/verdicts/C6.md:38
+PASS INDEX L6 Bottom: reaches them at 0.4 metres a second -> docs/evidence/T-12c/f1/verdicts/C7.md:18
+PASS INDEX L7 Same code. One slow device. -> docs/evidence/T-12c/numbers.md:12
+PASS INDEX L8 Brakepoint, running on QNX 8.0 -> docs/evidence/T-12c/runs/lab-20261213T210439Z/serial.log:25
+PASS INDEX L9 FAIL: braked 0.09 metres too late -> docs/evidence/T-12c/f1/verdicts/C7.md:44
+PASS INDEX L10 One log write held the control loop for 80 mil -> docs/evidence/T-12c/f1/timeline/C7.check-console.txt:21
+PASS INDEX L10 One log write held the control loop for 80 mil -> docs/evidence/T-12c/f1/verdicts/C7.md:179
+PASS INDEX L11 Measured in emulation, under the assumptions o -> docs/evidence/T-12c/f1/verdicts/C7.md:175
+PASS INDEX L12 Motor, distance sensor and log are separate pr -> docs/device-contract.md:3
+PASS INDEX L13 The controller talks to them through the lab's -> docs/device-contract.md:1
+PASS INDEX L14 A person steps out, a crash or freeze, a quiet -> docs/evidence/T-12c/f1/verdicts/C4.md:59
+PASS INDEX L14 A person steps out, a crash or freeze, a quiet -> docs/evidence/T-12c/f1/verdicts/C5.md:59
+PASS INDEX L14 A person steps out, a crash or freeze, a quiet -> docs/evidence/T-07/report.md:29
+PASS INDEX L15 A separate checker, rules fixed before the tes -> checker/check.py:25
+PASS INDEX L15 A separate checker, rules fixed before the tes -> docs/evidence/T-12c/numbers.md:6
+PASS INDEX L16 PASS, FAIL or INCONCLUSIVE when the evidence i -> docs/evidence/T-12c/f1/verdicts/L1.md:9
+PASS INDEX L17 A busy program starved the simulator; the chec -> docs/evidence/T-12b/readout/readout-c2.txt:35
+PASS INDEX L18 QNX's security policy refuses a second program -> docs/evidence/T-12c/f1/verdicts/C9.md:55
+PASS INDEX L19 HAM restarts it; the checker judges whether it -> docs/checker-rules.md:716
+PASS INDEX L19 HAM restarts it; the checker judges whether it -> docs/evidence/T-12c/numbers.md:65
+PASS INDEX L20 One command grades a change; a FAIL or an INCO -> docs/evidence/T-20/commands/grade-f1.txt:25
+PASS INDEX L22 The verdicts can be re-checked from the saved  -> docs/evidence/T-12c/step4/a4-verify.txt:48
+PASS INDEX L23 One byte changed in a copy; the check refused  -> docs/evidence/T-12c/step4/a4-verify.txt:27
+CHECKS 164, FAILED 1
+A1=FAIL
+exit=1
