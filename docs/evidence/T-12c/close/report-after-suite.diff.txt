@@ -1,0 +1,30 @@
+# diff -u of report.md: as the close suite (close1) ran on it, then with its result written in
+--- report.md (close1 ran on it)
++++ report.md (committed)
+@@ -19,7 +19,7 @@
+ | NEXT 137: `29c8025` f1's copies; `72dcf21` its readout; `75655b4` `docs/verify-v8/`; `beb468b` `numbers.md`; `fdc3dda` f2's guard; `9f5001f` `step3.md` and the baseline proposal | 0 | `A2_F1=PASS`; the records made twice the same; `TRY=PASS 59 of 59`; `REHEARSAL=PASS` |
+ | The owner: baseline `c24befd`; tag `checker-v8` on `013d2b5`; f2 rerun `matrix-reference-20261213T230949Z` | 0 | f2 COMPLETE, M5 decoded, `CLOCK=PASS` before and after, `t12c-f: f2 exit=0` |
+ | NEXT 138: `70aa508` f2's copies; `d20d7c3` its readout; `7e6f23a` the F8 line; `ad0797b` A4; `32a000c` STOP | 0 | `A2_F2=PASS`; `A4=PASS`; `A3=PASS`. Stop: `host/matrix_compare.py` reads K1-K5 only (R421) |
+-| NEXT 139: `a38887e` README items 7-8, the README's limits, the guide's sentence; this commit (the close) | 0 | README and guide as R421 rules. CLOSE_TABLE_ROW |
++| NEXT 139: `a38887e` README items 7-8, the README's limits, the guide's sentence; this commit (the close) | 0 | README and guide as R421 rules. The close: `git fsck --full` exit 0; `make host-test` PASS, 2566 tests in 12 folders, hero 56 (`suite/suite-close1.txt`) |
+ 
+ Acceptance:
+ - **A1 PASS** (as R417 item 1 rules it; the card's text, `make host-test` PASS on the swap commit itself, could not
+@@ -82,7 +82,16 @@
+   are K6-K8, all PASS (`grep -c '^  | CHECK PASS M[1-5] K[678] ' docs/evidence/T-12c/step4/compare-f2.txt` -> 15).
+ - The tool as committed refuses checker-v8's record (line 8): the README's limits say so.
+ 
+-Tests: CLOSE_TESTS_LINE
++Tests: `make host-test` (serial, the close's mode, R413 item 2) on the staged close files
++(`build/t12c/flow2.sh close1 close`; `suite/suite-close1.txt`, `suite/suite-close1-host.txt`):
++- `host-test: PASS (2225 tests, 0 skipped)` for `tests/host`, and PASS for each of the 11 tools folders: 2566 tests in
++  the 12 folders, 0 skipped, 0 result lines ending FAIL or ERROR, `host-test exit=0`.
++- `hero-test: PASS (56 tests, 0 skipped)`, `hero-test exit=0`.
++- Kernel log: 0 fault lines (R305). The hash list: 5 files OK. `compgen -e`: no QNX_ name (R311).
++- Before it, `git fsck --full`: exit 0, its only other lines 588 `dangling` objects (`close/fsck.txt`).
++
++This paragraph and the table's last row were written after that run (`close/report-after-suite.diff.txt`). The suite
++on the finished index is `suite/suite-close2.txt` (suite-par), and its result line is in the commit message.
+ 
+ Tool versions and exact command lines:
+ - This computer: Ubuntu 24.04.5 LTS under WSL2 (the runs' `env.txt`), Python 3.12.3, GNU Make 4.3 (`/usr/bin/make`),

@@ -1,0 +1,20 @@
+host_start=2026-12-14T00:57:21Z host_end=2026-12-14T01:01:16Z hero_end=2026-12-14T01:01:25Z
+host suite: tools/loop/suite-par.py (parallel); host_seconds=235
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+docs/evidence/T-12c/close/clock.txt: OK
+docs/evidence/T-12c/close/compactions.txt: OK
+docs/evidence/T-12c/close/fsck.txt: OK
+docs/evidence/T-12c/close/numbers-check.txt: OK
+docs/evidence/T-12c/close/report-after-suite.diff.txt: OK
+docs/evidence/T-12c/report.md: OK
+docs/evidence/T-12c/suite/close1-files.sha256: OK
+docs/evidence/T-12c/suite/index-close1.txt: OK
+docs/evidence/T-12c/suite/lists-close1.txt: OK
+docs/evidence/T-12c/suite/suite-close1-hero.txt: OK
+docs/evidence/T-12c/suite/suite-close1-host.txt: OK
+docs/evidence/T-12c/suite/suite-close1-times.txt: OK
+docs/evidence/T-12c/suite/suite-close1.txt: OK
+docs/evidence/T-12c/suite/words-close1.txt: OK
+check rc=0
+r305: kernel log lines 467, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0
