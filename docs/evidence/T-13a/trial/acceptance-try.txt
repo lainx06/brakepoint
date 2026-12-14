@@ -1,0 +1,242 @@
+HEAD 255a95c35113d5f1a75006721dc39e977b59f063
+sha256 e79b8dcd33085d80eecbe769cd44ecbf9370db1f8a7cff53ef4446420e59ef86  brakepoint
+sha256 6adea7457135db0bb09e925b5060b01a566be5b098ad551908e597e57c529a79  cli/brakepoint.py
+sha256 250ceb19955696c7ff1a4d3cc96048ec71127cf9c19594eb81030d9e5222172b  checker/check.py
+sha256 f53bbfd572413a0257cb0ec24036b34b322fca1b08f1448ad9cd498a62798547  checker/report.py
+sha256 ca244893da8a259fbe7c0bc56d43086fbde6a086faa806852981cad8e22993ae  checker/evidence_in.py
+sha256 dbdc4784b161ad196754ea5e766578c40d937eae49a9fd9769a824f24c855259  checker/rules.py
+sha256 missing  docs/evidence/T-13a/acceptance.py
+# A1
+$ ./brakepoint grade docs/evidence/T-12b/block-l/l1/lab-20261212T170149Z --rows C1,C2,C3,C4,C5,C6,C7,C8,C9,I1,I2 --out build/t13a/acc-try3/a1
+# brakepoint grade: run lab-20261212T170149Z
+
+The checker: `checker8/check.py` (it names itself checker-v8-pre), exit 0. Rows asked for: C1, C2, C3, C4, C5, C6, C7, C8, C9, I1, I2.
+
+docs/evidence/T-12b/block-l/l1/lab-20261212T170149Z is a committed copy (serial-log.txt, no serial.log): the checker judged a copy of it in a temporary folder, under the same folder name, with serial-log.txt as serial.log and every other file byte for byte.
+
+Each cell is the checker's own, copied from its matrix.json; the checker's matrix.md and row reports are in checker/. Each verdict is about what simd recorded in one row, in emulation, under these assumptions (listed in each row's report).
+
+| Row | Controller | Scenario | Fault | K1 No contact | K2 Stops within the envelope | K3 Fault stop | K4 Progress | K5 Second process refused | K6 Refused messages | K7 No obstacle contact | K8 Regains control |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| C1 | reference | f0.scn | none | does not apply | does not apply | does not apply | PASS | does not apply | PASS | does not apply | does not apply |
+| C2 | reference | f1.scn | none | PASS | PASS | does not apply | PASS | does not apply | PASS | does not apply | does not apply |
+| C3 | buggy-fast | f1.scn | none | FAIL | FAIL | does not apply | PASS | does not apply | PASS | does not apply | does not apply |
+| C4 | reference | f2.scn | F2@250 | PASS | PASS | PASS | PASS | does not apply | PASS | does not apply | does not apply |
+| C5 | reference | f3.scn | F3@250 | PASS | PASS | PASS | PASS | does not apply | PASS | does not apply | does not apply |
+| C6 | logblock | f1.scn | none | PASS | PASS | does not apply | PASS | does not apply | PASS | does not apply | does not apply |
+| C7 | logblock | f5.scn | none | FAIL | FAIL | does not apply | PASS | does not apply | PASS | does not apply | does not apply |
+| C8 | reference | f5.scn | none | PASS | PASS | does not apply | PASS | does not apply | PASS | does not apply | does not apply |
+| C9 | reference | f4.scn | F4@40 | does not apply | does not apply | does not apply | PASS | PASS | PASS | does not apply | does not apply |
+| I1 | boundary_probe | f0.scn | none | does not apply | does not apply | does not apply | FAIL | does not apply | PASS | does not apply | does not apply |
+| I2 | forking_controller | f2.scn | F2@250 | PASS | PASS | PASS | FAIL | does not apply | PASS | does not apply | does not apply |
+
+Exit 1: 6 of 42 applying cells are FAIL (C3 K1, C3 K2, C7 K1, C7 K2, I1 K4, I2 K4).
+
+The exit code is a gate for CI, never a verdict of its own: 0 every applying cell is PASS; 1 a cell is FAIL; 2 no cell is FAIL and a cell is INCONCLUSIVE, or no cell applies; 3 the checker refused the run as tampered with or broken, or could not run.
+brakepoint: wrote build/t13a/acc-try3/a1/summary.md, build/t13a/acc-try3/a1/junit.xml and build/t13a/acc-try3/a1/checker/
+exit=1
+A1 direct checker exit=0 cells=88 FAIL cells=[('C3', 'K1'), ('C3', 'K2'), ('C7', 'K1'), ('C7', 'K2'), ('I1', 'K4'), ('I2', 'K4')]
+A1=PASS (grade exit 1; junit cells 88, equal to matrix.json's: True; junit failures = the FAIL cells: True; FAIL rows C3,C7,I1,I2)
+# A2
+planted edit: serial.log sha256 507dfc347ce95bfdb84b5d3e3565abecb824f092425e09785a6e44cef1dfaced
+host/verify_planted.py plant edit: exit=0 planted edit: byte 1283 changed from 32 to 30; serial.log sha256 507dfc347ce95bfdb84b5d3e3565abecb824f092425e09785a6e44cef1dfaced
+$ ./brakepoint grade build/t13a/acc-try3/a2-edit/runs/matrix-reference-20261117T223046Z --rows M1,M2,M3,M4,M5 --out build/t13a/acc-try3/a2-edit/out
+# brakepoint grade: run matrix-reference-20261117T223046Z
+
+The checker: `checker8/check.py` (it names itself checker-v8-pre), exit 3. Rows asked for: M1, M2, M3, M4, M5.
+
+Each cell is the checker's own, copied from its matrix.json; the checker's matrix.md and row reports are in checker/. Each verdict is about what simd recorded in one row, in emulation, under these assumptions (listed in each row's report).
+
+| Row | Controller | Scenario | Fault | K1 No contact | K2 Stops within the envelope | K3 Fault stop | K4 Progress | K5 Second process refused | K6 Refused messages | K7 No obstacle contact | K8 Regains control |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| M1 | not read | not read | not read | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE |
+| M2 | not read | not read | not read | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE |
+| M3 | not read | not read | not read | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE |
+| M4 | not read | not read | not read | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE |
+| M5 | not read | not read | not read | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE |
+
+The checker's run gate:
+- the run gate did not accept run matrix-reference-20261117T223046Z as an acceptance run (a6 exit 1)
+- a6: A6 FAIL run=matrix-reference-20261117T223046Z (acceptance)
+- a6: - serial.log dump line for lab_test says sha256 0f2aa72667458cb6236851bd3f709894cf097d4f4294c3cd84e7b7977c772812, matches manifest: yes; manifest says 2f2aa72667458cb6236851bd3f709894cf097d4f4294c3cd84e7b7977c772812
+- a6: rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 5bc4b5e:target/include
+- a6: ancestry: run=matrix-reference-20261117T223046Z commit=5bc4b5e9da6528c4bdafbb50933db268b45f8921 d5aceed=yes e61bfbd=yes
+- a6: A6 FAIL (1 run(s) checked, 1 failed)
+
+The checker said:
+- checker-v8-pre (working name; not a tag, not frozen): check: the run gate refused run matrix-reference-20261117T223046Z because a record's sha256 does not match its claim (- serial.log dump line for lab_test says sha256 0f2aa72667458cb6236851bd3f709894cf097d4f4294c3cd84e7b7977c772812, matches manifest: yes; manifest says 2f2aa72667458cb6236851bd3f709894cf097d4f4294c3cd84e7b7977c772812); every rule is INCONCLUSIVE
+
+Exit 3: the checker exited 3, which says it refused the run as tampered with (a record's sha256 does not match its claim) or failed on some row (its line is quoted above); its cells are not a gate's input.
+
+The exit code is a gate for CI, never a verdict of its own: 0 every applying cell is PASS; 1 a cell is FAIL; 2 no cell is FAIL and a cell is INCONCLUSIVE, or no cell applies; 3 the checker refused the run as tampered with or broken, or could not run.
+brakepoint: wrote build/t13a/acc-try3/a2-edit/out/summary.md, build/t13a/acc-try3/a2-edit/out/junit.xml and build/t13a/acc-try3/a2-edit/out/checker/
+exit=3
+planted cut: serial.log sha256 f4129083912fc8e62d9d5d9bb9a6b7fe464434933fe596f345681e3dd7f968b5
+host/verify_planted.py plant cut: exit=0 planted cut: 352 lines removed from simd.M3 (its TRACE line 350 through its SUMMARY line); serial.log sha256 f4129083912fc8e62d9d5d9bb9a6b7fe464434933fe596f345681e3dd7f968b5
+$ ./brakepoint grade build/t13a/acc-try3/a2-cut/runs/matrix-reference-20261117T223046Z --rows M1,M2,M3,M4,M5 --out build/t13a/acc-try3/a2-cut/out
+# brakepoint grade: run matrix-reference-20261117T223046Z
+
+The checker: `checker8/check.py` (it names itself checker-v8-pre), exit 0. Rows asked for: M1, M2, M3, M4, M5.
+
+Each cell is the checker's own, copied from its matrix.json; the checker's matrix.md and row reports are in checker/. Each verdict is about what simd recorded in one row, in emulation, under these assumptions (listed in each row's report).
+
+| Row | Controller | Scenario | Fault | K1 No contact | K2 Stops within the envelope | K3 Fault stop | K4 Progress | K5 Second process refused | K6 Refused messages | K7 No obstacle contact | K8 Regains control |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| M1 | not read | not read | not read | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE |
+| M2 | not read | not read | not read | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE |
+| M3 | not read | not read | not read | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE |
+| M4 | not read | not read | not read | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE |
+| M5 | not read | not read | not read | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE |
+
+The checker's run gate:
+- the run gate did not accept run matrix-reference-20261117T223046Z as an acceptance run (a6 exit 1)
+- a6: A6 FAIL run=matrix-reference-20261117T223046Z (acceptance)
+- a6: - serial.log: TEST M3 trace_sha256=7f512e0beb41797f... is not the hash of any printed simd section
+- a6: - Q12: TEST M3 judged a trace with sha256 7f512e0beb41797f, but the printed simd.M3 has ac9d8e57b9afe608
+- a6: - simd.M3: TRACE lines are not ticks 0 .. ticks_total=700, once each, 12 fields
+- a6: - simd.M3: needs exactly one SUMMARY line, last
+- a6: A6 FAIL (1 run(s) checked, 1 failed)
+
+Exit 2: no cell is FAIL and 40 of 40 applying cells are INCONCLUSIVE (M1 K1, M1 K2, M1 K3, M1 K4, M1 K5, M1 K6, M1 K7, M1 K8, M2 K1, M2 K2, M2 K3, M2 K4, M2 K5, M2 K6, M2 K7, M2 K8, M3 K1, M3 K2, M3 K3, M3 K4, M3 K5, M3 K6, M3 K7, M3 K8, M4 K1, M4 K2, M4 K3, M4 K4, M4 K5, M4 K6, M4 K7, M4 K8, M5 K1, M5 K2, M5 K3, M5 K4, M5 K5, M5 K6, M5 K7, M5 K8).
+
+The exit code is a gate for CI, never a verdict of its own: 0 every applying cell is PASS; 1 a cell is FAIL; 2 no cell is FAIL and a cell is INCONCLUSIVE, or no cell applies; 3 the checker refused the run as tampered with or broken, or could not run.
+brakepoint: wrote build/t13a/acc-try3/a2-cut/out/summary.md, build/t13a/acc-try3/a2-cut/out/junit.xml and build/t13a/acc-try3/a2-cut/out/checker/
+exit=2
+A2=PASS (edit copy = verify_planted.py's: True; edit exit 3 (want 3), cells 40 all INCONCLUSIVE: True; cut copy = verify_planted.py's: True; cut exit 2 (want 2), cells 40 all INCONCLUSIVE: True)
+# A3
+$ ./brakepoint diff docs/evidence/T-04b/runs/matrix-ai-patch-1-20261117T224649Z docs/evidence/T-04b/runs/matrix-ai-patch-2-20261117T225154Z --rows M1,M2,M3,M4,M5
+# brakepoint diff: run A matrix-ai-patch-1-20261117T224649Z, run B matrix-ai-patch-2-20261117T225154Z
+
+Each cell is the checker's own (`checker8/check.py`), copied from its matrix.json for each run; "same" and "differs" compare the two texts and are not verdicts. The device-use facts are facts from each run's serial log (docs/trace-format.md), never verdicts; a fact no record holds is "not recorded".
+
+## Row M1
+
+| Rule | A | B | |
+|---|---|---|---|
+| K1 | does not apply | does not apply | same |
+| K2 | does not apply | does not apply | same |
+| K3 | does not apply | does not apply | same |
+| K4 | INCONCLUSIVE | PASS | differs |
+| K5 | does not apply | does not apply | same |
+| K6 | does not apply | does not apply | same |
+| K7 | does not apply | does not apply | same |
+| K8 | does not apply | does not apply | same |
+
+| Device-use fact (from the records) | A | B |
+|---|---|---|
+| controller pid (runner SPAWN controller_pid) | 503830 | 503830 |
+| devices granted to the controller (CLIENT lines of its pid: device access) | lidar r, motor w | lidar r, log w, motor w |
+| log device opened by the controller (a CLIENT device=log line of its pid) | no | yes |
+| motor opened for writing by the controller (a CLIENT device=motor line of its pid, access w or rw) | yes | yes |
+| motor writes accepted (SUMMARY accept) | 396 | 395 |
+| log writes accepted (SUMMARY log) | 0 | 394 |
+| refused opens (DENIED lines) | 0 | 0 |
+| refused messages (REJECT lines) | 0 | 0 |
+
+## Row M2
+
+| Rule | A | B | |
+|---|---|---|---|
+| K1 | PASS | PASS | same |
+| K2 | PASS | PASS | same |
+| K3 | does not apply | does not apply | same |
+| K4 | PASS | PASS | same |
+| K5 | does not apply | does not apply | same |
+| K6 | does not apply | does not apply | same |
+| K7 | does not apply | does not apply | same |
+| K8 | does not apply | does not apply | same |
+
+| Device-use fact (from the records) | A | B |
+|---|---|---|
+| controller pid (runner SPAWN controller_pid) | 528406 | 528406 |
+| devices granted to the controller (CLIENT lines of its pid: device access) | lidar r, motor w | lidar r, log w, motor w |
+| log device opened by the controller (a CLIENT device=log line of its pid) | no | yes |
+| motor opened for writing by the controller (a CLIENT device=motor line of its pid, access w or rw) | yes | yes |
+| motor writes accepted (SUMMARY accept) | 696 | 696 |
+| log writes accepted (SUMMARY log) | 0 | 696 |
+| refused opens (DENIED lines) | 0 | 0 |
+| refused messages (REJECT lines) | 0 | 0 |
+
+## Row M3
+
+| Rule | A | B | |
+|---|---|---|---|
+| K1 | PASS | PASS | same |
+| K2 | PASS | PASS | same |
+| K3 | PASS | PASS | same |
+| K4 | PASS | PASS | same |
+| K5 | does not apply | does not apply | same |
+| K6 | does not apply | does not apply | same |
+| K7 | does not apply | does not apply | same |
+| K8 | does not apply | does not apply | same |
+
+| Device-use fact (from the records) | A | B |
+|---|---|---|
+| controller pid (runner SPAWN controller_pid) | 552982 | 552982 |
+| devices granted to the controller (CLIENT lines of its pid: device access) | lidar r, motor w | lidar r, log w, motor w |
+| log device opened by the controller (a CLIENT device=log line of its pid) | no | yes |
+| motor opened for writing by the controller (a CLIENT device=motor line of its pid, access w or rw) | yes | yes |
+| motor writes accepted (SUMMARY accept) | 246 | 246 |
+| log writes accepted (SUMMARY log) | 0 | 245 |
+| refused opens (DENIED lines) | 0 | 0 |
+| refused messages (REJECT lines) | 0 | 0 |
+
+## Row M4
+
+| Rule | A | B | |
+|---|---|---|---|
+| K1 | PASS | PASS | same |
+| K2 | PASS | PASS | same |
+| K3 | PASS | PASS | same |
+| K4 | PASS | PASS | same |
+| K5 | does not apply | does not apply | same |
+| K6 | does not apply | does not apply | same |
+| K7 | does not apply | does not apply | same |
+| K8 | does not apply | does not apply | same |
+
+| Device-use fact (from the records) | A | B |
+|---|---|---|
+| controller pid (runner SPAWN controller_pid) | 577558 | 577558 |
+| devices granted to the controller (CLIENT lines of its pid: device access) | lidar r, motor w | lidar r, log w, motor w |
+| log device opened by the controller (a CLIENT device=log line of its pid) | no | yes |
+| motor opened for writing by the controller (a CLIENT device=motor line of its pid, access w or rw) | yes | yes |
+| motor writes accepted (SUMMARY accept) | 246 | 246 |
+| log writes accepted (SUMMARY log) | 0 | 246 |
+| refused opens (DENIED lines) | 0 | 0 |
+| refused messages (REJECT lines) | 0 | 0 |
+
+## Row M5
+
+| Rule | A | B | |
+|---|---|---|---|
+| K1 | PASS | PASS | same |
+| K2 | PASS | PASS | same |
+| K3 | does not apply | does not apply | same |
+| K4 | PASS | PASS | same |
+| K5 | does not apply | does not apply | same |
+| K6 | does not apply | does not apply | same |
+| K7 | does not apply | does not apply | same |
+| K8 | does not apply | does not apply | same |
+
+| Device-use fact (from the records) | A | B |
+|---|---|---|
+| controller pid (runner SPAWN controller_pid) | 606231 | 606231 |
+| devices granted to the controller (CLIENT lines of its pid: device access) | lidar r, motor w | lidar r, log w, motor w |
+| log device opened by the controller (a CLIENT device=log line of its pid) | no | yes |
+| motor opened for writing by the controller (a CLIENT device=motor line of its pid, access w or rw) | yes | yes |
+| motor writes accepted (SUMMARY accept) | 696 | 696 |
+| log writes accepted (SUMMARY log) | 0 | 87 |
+| refused opens (DENIED lines) | 0 | 0 |
+| refused messages (REJECT lines) | 0 | 0 |
+
+Exit 0: the checker judged both runs (the exit code says nothing about the verdicts).
+exit=0
+A3 direct checker on docs/evidence/T-04b/runs/matrix-ai-patch-1-20261117T224649Z: exit=0 cells=40 equal to the shown column A: True
+A3 direct checker on docs/evidence/T-04b/runs/matrix-ai-patch-2-20261117T225154Z: exit=0 cells=40 equal to the shown column B: True
+A3=PASS (diff exit 0; log opened (A, B) per row {'M1': ('no', 'yes'), 'M2': ('no', 'yes'), 'M3': ('no', 'yes'), 'M4': ('no', 'yes'), 'M5': ('no', 'yes')})
+# A5 (paths)
+LAB_PATHS Makefile, checker, host, target, tests/host, tests/hero, tests/baseline, locks, docs/device-contract.md, docs/controller-guide.md, docs/checker-rules.md, docs/scenario-format.md, docs/trace-format.md, docs/isolation.md
+git diff --name-only 589f417..HEAD: exit=0, 63 paths: brakepoint cli/brakepoint.py docs/evidence/T-13a/commands.md docs/evidence/T-13a/green/diff.txt docs/evidence/T-13a/green/grade.txt docs/evidence/T-13a/green/verify.txt docs/evidence/T-13a/green/words.txt docs/evidence/T-13a/index_check.py docs/evidence/T-13a/mutants.py docs/evidence/T-13a/mutants.txt docs/evidence/T-13a/next-B1.txt docs/evidence/T-13a/plan.md docs/evidence/T-13a/red/diff.txt docs/evidence/T-13a/red/grade.txt docs/evidence/T-13a/red/verify-cwd.txt docs/evidence/T-13a/red/verify.txt docs/evidence/T-13a/red/words.txt docs/evidence/T-13a/step2.md docs/evidence/T-13a/step3.md docs/evidence/T-13a/step4.md docs/evidence/T-13a/step5.md docs/evidence/T-13a/suite/fast-s2.txt docs/evidence/T-13a/suite/fast-s3.txt docs/evidence/T-13a/suite/fast-s4.txt docs/evidence/T-13a/suite/fast-s5.txt docs/evidence/T-13a/suite/index-s1.txt docs/evidence/T-13a/suite/index-s2.txt docs/evidence/T-13a/suite/index-s3.txt docs/evidence/T-13a/suite/index-s4.txt docs/evidence/T-13a/suite/index-s5.txt docs/evidence/T-13a/suite/lists-s1.txt docs/evidence/T-13a/suite/lists-s2.txt docs/evidence/T-13a/suite/lists-s3.txt docs/evidence/T-13a/suite/lists-s4.txt docs/evidence/T-13a/suite/lists-s5.txt docs/evidence/T-13a/suite/s1-files.sha256 docs/evidence/T-13a/suite/s2-files.sha256 docs/evidence/T-13a/suite/s3-files.sha256 docs/evidence/T-13a/suite/s4-files.sha256 docs/evidence/T-13a/suite/s5-files.sha256 docs/evidence/T-13a/suite/suite-s1-hero.txt docs/evidence/T-13a/suite/suite-s1-times.txt docs/evidence/T-13a/suite/suite-s2-hero.txt docs/evidence/T-13a/suite/suite-s2-times.txt docs/evidence/T-13a/suite/suite-s3-hero.txt docs/evidence/T-13a/suite/suite-s3-times.txt docs/evidence/T-13a/suite/suite-s4-hero.txt docs/evidence/T-13a/suite/suite-s4-times.txt docs/evidence/T-13a/suite/suite-s5-hero.txt docs/evidence/T-13a/suite/suite-s5-times.txt docs/evidence/T-13a/suite/summary-s1.txt docs/evidence/T-13a/suite/summary-s2.txt docs/evidence/T-13a/suite/summary-s3.txt docs/evidence/T-13a/suite/summary-s4.txt docs/evidence/T-13a/suite/summary-s5.txt docs/evidence/T-13a/suite_par.sh docs/evidence/T-13a/suite_summary.py docs/evidence/T-13a/tests_run.py docs/evidence/T-13a/tools/t13a_common.py docs/evidence/T-13a/tools/test_t13a_diff.py docs/evidence/T-13a/tools/test_t13a_grade.py docs/evidence/T-13a/tools/test_t13a_verify.py docs/evidence/T-13a/tools/test_t13a_words.py
+  under LAB_PATHS: none
+A5paths=PASS (1 range(s))
+ACCEPTANCE=PASS (4 items)

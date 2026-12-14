@@ -1,0 +1,14 @@
+--- docs/evidence/T-13a/acceptance.py	2026-12-13 13:28:13.268819423 -0500
++++ acceptance_try3.py (build/, not kept)	2026-12-13 13:27:56.930681570 -0500
+@@ -33 +33 @@
+-ACC = os.path.join(REPO, "build", "t13a", "acc")
++ACC = os.path.join(REPO, "build", "t13a", "acc-try3")
+@@ -79 +79 @@
+-    p = subprocess.run([w, "-I", "-B", "checker/check.py", "matrix", run_dir, "--rows", rows, "--out", out], cwd=REPO,
++    p = subprocess.run([w, "-I", "-B", "checker8/check.py", "matrix", run_dir, "--rows", rows, "--out", out], cwd=REPO,
+@@ -134 +134 @@
+-    code, _ = brakepoint("grade", L1, "--rows", L1_ROWS, "--out", "build/t13a/acc/a1")
++    code, _ = brakepoint("grade", L1, "--rows", L1_ROWS, "--out", "build/t13a/acc-try3/a1")
+@@ -155 +155 @@
+-        vp = os.path.join(REPO, "host", "verify_planted.py")
++        vp = os.path.join(REPO, "build", "t13a", "vp", "host", "verify_planted.py")

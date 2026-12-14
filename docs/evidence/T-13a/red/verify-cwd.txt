@@ -1,0 +1,20 @@
+test_help_and_unknown_argument (test_t13a_verify.RealVerify.test_help_and_unknown_argument) ... ok
+test_arguments_unchanged (test_t13a_verify.StandIn.test_arguments_unchanged) ... ok
+test_callers_folder_kept (test_t13a_verify.StandIn.test_callers_folder_kept) ... FAIL
+test_cannot_start (test_t13a_verify.StandIn.test_cannot_start) ... ok
+test_exit_codes_passed_on (test_t13a_verify.StandIn.test_exit_codes_passed_on) ... ok
+test_signal (test_t13a_verify.StandIn.test_signal) ... ok
+
+======================================================================
+FAIL: test_callers_folder_kept (test_t13a_verify.StandIn.test_callers_folder_kept)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_verify.py", line 67, in test_callers_folder_kept
+    self.assertEqual(got[-1], os.path.realpath(self.d),
+AssertionError: V2c: verify.sh runs in '<repo>', not the caller's folder (its --runs FILE is read from there)
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.082s
+
+FAILED (failures=1)
+exit=1

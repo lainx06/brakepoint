@@ -1,0 +1,10 @@
+number: B1
+date: 2026-12-13
+T-13a (docs/tasks/T-13a.md, R416). Opus 5.5 / high. Second builder, its own worktree ../crashlab-extras (branch
+extras). No next.sh or handoff.sh in this worktree: copy this NEXT verbatim to docs/evidence/T-13a/next-B1.txt, and end
+with a short report the owner pastes to the lead.
+Goal: T-13a's scope, built and tested against checker8's matrix command until the owner says T-12c's swap commit
+exists; then merge plant-2d into extras and run A1-A3 against the swapped checker/.
+Done when: A1-A5 hold, each with its command and output in docs/evidence/T-13a/report.md, in one commit on extras.
+Stop and hand off: as R405 item 1 says, or if the work needs a change under LAB_PATHS or locks/card; pause whenever
+the owner says a QNX run is starting.

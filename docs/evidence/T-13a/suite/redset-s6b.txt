@@ -1,0 +1,61 @@
+# ae34b7fbcfe661adbd978b408851cd277c69a0bbd8284bd9bf53ae74f483d40a  suite-s6b-host.txt
+# ae0159ccdf9d301e7df5840d7178d66d8241f0a14b5a8bfe60eea443e9e98f77  suite-s6b-hero.txt
+# 7787d97760e4adf1081400d192e123647285f762431b528aa1bd2b67d73aec4b  suite-s6b-times.txt
+# a946c6caf2d717f48507dcbe92ee13f6269794d7131dd9993e6a3d3eaa22e2ca  step1/suite-swap-failures.txt (the named red set)
+RED test_t01f_scrub.FB1V.test_fb1v_python3_in_a_folder_holding_shell_code: FAIL; named: yes; the tag line: yes
+RED test_t04e_verify_reports.CardTests.test_t1_codex_report_json_mutation: FAIL; named: yes; the tag line: yes
+RED test_t04e_verify_reports.CardTests.test_t2_codex_report_md_fail_to_pass: FAIL; named: yes; the tag line: yes
+RED test_t04e_verify_reports.CardTests.test_t3_one_changed_scope_sentence: FAIL; named: yes; the tag line: yes
+RED test_t04e_verify_reports.CardTests.test_t4_the_unmodified_run_list_passes: FAIL; named: yes; the tag line: yes
+RED test_t04e_verify_reports.ConditionTests.test_t10a_a_line_without_the_report_columns: FAIL; named: yes; the tag line: yes
+RED test_t04e_verify_reports.ConditionTests.test_t10b_a_short_generator: FAIL; named: yes; the tag line: yes
+RED test_t04e_verify_reports.ConditionTests.test_t10c_a_generator_that_is_no_commit: FAIL; named: yes; the tag line: yes
+RED test_t04e_verify_reports.ConditionTests.test_t10d_a_generator_off_the_history: FAIL; named: yes; the tag line: yes
+RED test_t04e_verify_reports.ConditionTests.test_t10e_a_timeline_that_is_not_a_folder: FAIL; named: yes; the tag line: yes
+RED test_t04e_verify_reports.ConditionTests.test_t10f_subjects_that_are_not_a_file: FAIL; named: yes; the tag line: yes
+RED test_t04e_verify_reports.ConditionTests.test_t5_an_opening_line: FAIL; named: yes; the tag line: yes
+RED test_t04e_verify_reports.ConditionTests.test_t6a_a_missing_rule: FAIL; named: yes; the tag line: yes
+RED test_t04e_verify_reports.ConditionTests.test_t6b_a_missing_row: FAIL; named: yes; the tag line: yes
+RED test_t04e_verify_reports.ConditionTests.test_t7_a_changed_record: FAIL; named: yes; the tag line: yes
+RED test_t04e_verify_reports.ConditionTests.test_t8_the_generator_column_decides: FAIL; named: yes; the tag line: yes
+RED test_t04e_verify_reports.ConditionTests.test_t9_a_generator_that_refuses: FAIL; named: yes; the tag line: yes
+RED test_t04g_verify.R1RunList.test_g1_r1_codex_no_final_newline: FAIL; named: yes; the tag line: yes
+RED test_t04g_verify.R1RunList.test_g2_r1_a_command_that_reads_its_input: FAIL; named: yes; the tag line: yes
+RED test_t04g_verify.R1RunList.test_g3_r1_a_nul_byte: FAIL; named: yes; the tag line: yes
+RED test_t04g_verify.R2AndControl.test_g12_control_the_unmodified_run_list: FAIL; named: yes; the tag line: yes
+RED test_t04g_verify.R3GeneratorClone.test_g4_r3_codex_a_placed_clone: FAIL; named: yes; the tag line: yes
+RED test_t04g_verify.R3GeneratorClone.test_g5_r3_a_changed_tracked_file_in_the_clone: FAIL; named: yes; the tag line: yes
+RED test_t04g_verify.R3GeneratorClone.test_g6_r3_an_untracked_file_in_the_clone: FAIL; named: yes; the tag line: yes
+RED test_t04g_verify.R3GeneratorClone.test_g7_r3_the_folder_made: FAIL; named: yes; the tag line: yes
+RED test_t04g_verify.R4Output.test_g10_r4_a_crlf_run_list: FAIL; named: yes; the tag line: yes
+RED test_t04g_verify.R4Output.test_g13_r4_the_guards_on_helper_lines: FAIL; named: yes; the tag line: yes
+RED test_t04g_verify.R4Output.test_g8_r4_codex_newlines_in_run_folder: FAIL; named: yes; the tag line: yes
+RED test_t04g_verify.R4Output.test_g9_r4_the_other_values: FAIL; named: yes; the tag line: yes
+RED test_verify_sh.VerifySh.test_a_committed_run_gives_same_and_exit_0: FAIL; named: yes; the tag line: yes
+RED test_verify_sh.VerifySh.test_bad_arguments: FAIL; named: yes; the tag line: yes
+RED test_verify_sh.VerifySh.test_red_one_changed_plant_trace_byte_gives_different_and_a_nonzero_exit: FAIL; named: yes; the tag line: yes
+RED test_verify_sh.VerifySh.test_the_full_mode_is_not_built: FAIL; named: yes; the tag line: yes
+RED test_verify_sh.VerifySh.test_the_planted_list: FAIL; named: yes; the tag line: yes
+RED test_verify_sh.VerifySh.test_the_summary_words: FAIL; named: yes; the tag line: yes
+RED test_verify_sh.VerifySh.test_the_unchanged_copy_gives_same: FAIL; named: yes; the tag line: yes
+RED test_verify_sh.VerifySh.test_without_a_qnx_environment_no_flag_is_the_evidence_only_mode: FAIL; named: yes; the tag line: yes
+RED test_verify_sh.VerifySh.test_writes_nothing: FAIL; named: yes; the tag line: yes
+result lines ending FAIL or ERROR: 38 ids; the same ids as the blocks: yes
+folder tests/host: FAIL (38 failures, 0 errors; test_t01f_scrub.py, test_t04e_verify_reports.py, test_t04g_verify.py, test_verify_sh.py)
+folder docs/evidence/P-01/tools: PASS (74 tests, 0 skipped)
+folder docs/evidence/P-01b/tools: PASS (35 tests, 0 skipped)
+folder docs/evidence/P-01c/tools: PASS (31 tests, 0 skipped)
+folder docs/evidence/S-02/tools: PASS (39 tests, 0 skipped)
+folder docs/evidence/S-03/tools: PASS (40 tests, 0 skipped)
+folder docs/evidence/SP-01/tools: PASS (62 tests, 0 skipped)
+folder docs/evidence/T-01f/tools: PASS (3 tests, 0 skipped)
+folder docs/evidence/T-04b/tools: PASS (42 tests, 0 skipped)
+folder docs/evidence/T-04d/tools: PASS (7 tests, 0 skipped)
+folder docs/evidence/T-04f/tools: PASS (4 tests, 0 skipped)
+folder docs/evidence/T-12b/tools: PASS (4 tests, 0 skipped)
+folder docs/evidence/T-13a/tools: PASS (38 tests, 0 skipped)
+suite line: host-test: FAIL (38 failures, 0 errors; tests/host: test_t01f_scrub.py, test_t04e_verify_reports.py, test_t04g_verify.py, test_verify_sh.py)
+tests run in all (the Ran lines added up): 2595; red: 38; not red: 2557
+exit lines: host-test exit=1; hero-test: PASS (56 tests, 0 skipped) hero-test exit=0
+hash list: 12 files OK, 0 not; check rc=0; r305: kernel log lines 460, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0
+RED_SET=SAME (38 red = the 38 named, each a FAIL whose block holds the tag line; no other failure or error; tests/host the one failing folder; hero-test PASS)

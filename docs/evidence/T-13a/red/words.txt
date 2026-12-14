@@ -1,0 +1,17 @@
+test_files (test_t13a_words.Words.test_files) ... 
+  test_files (test_t13a_words.Words.test_files) (path='cli/brakepoint.py') ... FAIL
+test_printed_text (test_t13a_words.Words.test_printed_text) ... ok
+
+======================================================================
+FAIL: test_files (test_t13a_words.Words.test_files) (path='cli/brakepoint.py')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_words.py", line 28, in test_files
+    self.assertEqual(hits, [], "W1: %s holds barred words at (line, word) %r" % (path, hits))
+AssertionError: W1: cli/brakepoint.py holds barred words at (line, word) [(322, 'safe'), (323, 'safe')]
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.270s
+
+FAILED (failures=1)
+exit=1

@@ -1,0 +1,8 @@
+# git fsck --full at the card's close (CLAUDE.md, R305: a run that reports corruption is rerun once, both recorded)
+run 1: timeout 900 git fsck --full: exit=2; 565 dangling lines; other lines:
+  missing tree 79260c42ecf6ace19a14beb77c7c625ef6f2f25a
+  missing tree a75bfd9abdcb7e609a34b6cad2b0daaf05643747
+  missing blob e9b306e62de7b2650c5bf13794fd1d0aed212a11
+  missing tree b4e8c0710d8893a1291eb74fa72d13f2ee0ccb88
+run 2: timeout 900 git fsck --full --name-objects: exit=0; 566 dangling lines; other lines: 0
+after run 2, git cat-file -t of run 1's four objects: tree tree blob tree 

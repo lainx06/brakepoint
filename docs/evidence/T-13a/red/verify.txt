@@ -1,0 +1,129 @@
+test_help_and_unknown_argument (test_t13a_verify.RealVerify.test_help_and_unknown_argument) ... 
+  test_help_and_unknown_argument (test_t13a_verify.RealVerify.test_help_and_unknown_argument) (args=['--help']) ... FAIL
+  test_help_and_unknown_argument (test_t13a_verify.RealVerify.test_help_and_unknown_argument) (args=['--no-such-flag']) ... FAIL
+test_arguments_unchanged (test_t13a_verify.StandIn.test_arguments_unchanged) ... ERROR
+test_cannot_start (test_t13a_verify.StandIn.test_cannot_start) ... ERROR
+test_exit_codes_passed_on (test_t13a_verify.StandIn.test_exit_codes_passed_on) ... 
+  test_exit_codes_passed_on (test_t13a_verify.StandIn.test_exit_codes_passed_on) (n=0) ... ERROR
+  test_exit_codes_passed_on (test_t13a_verify.StandIn.test_exit_codes_passed_on) (n=1) ... ERROR
+  test_exit_codes_passed_on (test_t13a_verify.StandIn.test_exit_codes_passed_on) (n=2) ... ERROR
+  test_exit_codes_passed_on (test_t13a_verify.StandIn.test_exit_codes_passed_on) (n=3) ... ERROR
+  test_exit_codes_passed_on (test_t13a_verify.StandIn.test_exit_codes_passed_on) (n=7) ... ERROR
+test_signal (test_t13a_verify.StandIn.test_signal) ... ERROR
+
+======================================================================
+ERROR: test_arguments_unchanged (test_t13a_verify.StandIn.test_arguments_unchanged)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_verify.py", line 54, in test_arguments_unchanged
+    self.run_quiet(args, self.script("exit 0"))
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_verify.py", line 38, in run_quiet
+    return C.module().verify(args, script)
+           ^^^^^^^^^^^^^^^^^
+AttributeError: module 'brakepoint' has no attribute 'verify'
+
+======================================================================
+ERROR: test_cannot_start (test_t13a_verify.StandIn.test_cannot_start)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_verify.py", line 63, in test_cannot_start
+    code = self.run_quiet([], os.path.join(self.d, "none.sh"))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_verify.py", line 38, in run_quiet
+    return C.module().verify(args, script)
+           ^^^^^^^^^^^^^^^^^
+AttributeError: module 'brakepoint' has no attribute 'verify'
+
+======================================================================
+ERROR: test_exit_codes_passed_on (test_t13a_verify.StandIn.test_exit_codes_passed_on) (n=0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_verify.py", line 49, in test_exit_codes_passed_on
+    code = self.run_quiet(["--evidence-only"], self.script("exit %d" % n))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_verify.py", line 38, in run_quiet
+    return C.module().verify(args, script)
+           ^^^^^^^^^^^^^^^^^
+AttributeError: module 'brakepoint' has no attribute 'verify'
+
+======================================================================
+ERROR: test_exit_codes_passed_on (test_t13a_verify.StandIn.test_exit_codes_passed_on) (n=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_verify.py", line 49, in test_exit_codes_passed_on
+    code = self.run_quiet(["--evidence-only"], self.script("exit %d" % n))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_verify.py", line 38, in run_quiet
+    return C.module().verify(args, script)
+           ^^^^^^^^^^^^^^^^^
+AttributeError: module 'brakepoint' has no attribute 'verify'
+
+======================================================================
+ERROR: test_exit_codes_passed_on (test_t13a_verify.StandIn.test_exit_codes_passed_on) (n=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_verify.py", line 49, in test_exit_codes_passed_on
+    code = self.run_quiet(["--evidence-only"], self.script("exit %d" % n))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_verify.py", line 38, in run_quiet
+    return C.module().verify(args, script)
+           ^^^^^^^^^^^^^^^^^
+AttributeError: module 'brakepoint' has no attribute 'verify'
+
+======================================================================
+ERROR: test_exit_codes_passed_on (test_t13a_verify.StandIn.test_exit_codes_passed_on) (n=3)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_verify.py", line 49, in test_exit_codes_passed_on
+    code = self.run_quiet(["--evidence-only"], self.script("exit %d" % n))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_verify.py", line 38, in run_quiet
+    return C.module().verify(args, script)
+           ^^^^^^^^^^^^^^^^^
+AttributeError: module 'brakepoint' has no attribute 'verify'
+
+======================================================================
+ERROR: test_exit_codes_passed_on (test_t13a_verify.StandIn.test_exit_codes_passed_on) (n=7)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_verify.py", line 49, in test_exit_codes_passed_on
+    code = self.run_quiet(["--evidence-only"], self.script("exit %d" % n))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_verify.py", line 38, in run_quiet
+    return C.module().verify(args, script)
+           ^^^^^^^^^^^^^^^^^
+AttributeError: module 'brakepoint' has no attribute 'verify'
+
+======================================================================
+ERROR: test_signal (test_t13a_verify.StandIn.test_signal)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_verify.py", line 59, in test_signal
+    code = self.run_quiet([], self.script("kill -TERM $$"))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_verify.py", line 38, in run_quiet
+    return C.module().verify(args, script)
+           ^^^^^^^^^^^^^^^^^
+AttributeError: module 'brakepoint' has no attribute 'verify'
+
+======================================================================
+FAIL: test_help_and_unknown_argument (test_t13a_verify.RealVerify.test_help_and_unknown_argument) (args=['--help'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_verify.py", line 82, in test_help_and_unknown_argument
+    self.assertEqual(mine.returncode, want, "V5: brakepoint verify %r exits %r" % (args,
+AssertionError: V5: brakepoint verify ['--help'] exits 3
+
+======================================================================
+FAIL: test_help_and_unknown_argument (test_t13a_verify.RealVerify.test_help_and_unknown_argument) (args=['--no-such-flag'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_verify.py", line 82, in test_help_and_unknown_argument
+    self.assertEqual(mine.returncode, want, "V5: brakepoint verify %r exits %r" % (args,
+AssertionError: V5: brakepoint verify ['--no-such-flag'] exits 3
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.074s
+
+FAILED (failures=2, errors=8)
+exit=1

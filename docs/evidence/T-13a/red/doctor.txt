@@ -1,0 +1,132 @@
+test_all_needed_pass (test_t13a_doctor.Planted.test_all_needed_pass) ... ERROR
+test_each_planted_missing_item_fails (test_t13a_doctor.Planted.test_each_planted_missing_item_fails) ... 
+  test_each_planted_missing_item_fails (test_t13a_doctor.Planted.test_each_planted_missing_item_fails) (why='the run list') ... ERROR
+  test_each_planted_missing_item_fails (test_t13a_doctor.Planted.test_each_planted_missing_item_fails) (why='a script verify.sh names') ... ERROR
+  test_each_planted_missing_item_fails (test_t13a_doctor.Planted.test_each_planted_missing_item_fails) (why='a run folder') ... ERROR
+  test_each_planted_missing_item_fails (test_t13a_doctor.Planted.test_each_planted_missing_item_fails) (why='a tool') ... ERROR
+  test_each_planted_missing_item_fails (test_t13a_doctor.Planted.test_each_planted_missing_item_fails) (why='a checker record') ... ERROR
+test_lab_lines_do_not_change_the_exit (test_t13a_doctor.Planted.test_lab_lines_do_not_change_the_exit) ... ERROR
+test_no_tag_fails (test_t13a_doctor.Planted.test_no_tag_fails) ... ERROR
+test_reads_only (test_t13a_doctor.Planted.test_reads_only) ... ERROR
+test_runs_here (test_t13a_doctor.ThisMachine.test_runs_here) ... FAIL
+
+======================================================================
+ERROR: test_all_needed_pass (test_t13a_doctor.Planted.test_all_needed_pass)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_doctor.py", line 73, in test_all_needed_pass
+    code, out, _ = self.doctor()
+                   ^^^^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_doctor.py", line 67, in doctor
+    return quiet(C.module().doctor, self.root, self.env)
+                 ^^^^^^^^^^^^^^^^^
+AttributeError: module 'brakepoint' has no attribute 'doctor'
+
+======================================================================
+ERROR: test_each_planted_missing_item_fails (test_t13a_doctor.Planted.test_each_planted_missing_item_fails) (why='the run list')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_doctor.py", line 107, in test_each_planted_missing_item_fails
+    code, out, _ = self.doctor()
+                   ^^^^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_doctor.py", line 67, in doctor
+    return quiet(C.module().doctor, self.root, self.env)
+                 ^^^^^^^^^^^^^^^^^
+AttributeError: module 'brakepoint' has no attribute 'doctor'
+
+======================================================================
+ERROR: test_each_planted_missing_item_fails (test_t13a_doctor.Planted.test_each_planted_missing_item_fails) (why='a script verify.sh names')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_doctor.py", line 107, in test_each_planted_missing_item_fails
+    code, out, _ = self.doctor()
+                   ^^^^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_doctor.py", line 67, in doctor
+    return quiet(C.module().doctor, self.root, self.env)
+                 ^^^^^^^^^^^^^^^^^
+AttributeError: module 'brakepoint' has no attribute 'doctor'
+
+======================================================================
+ERROR: test_each_planted_missing_item_fails (test_t13a_doctor.Planted.test_each_planted_missing_item_fails) (why='a run folder')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_doctor.py", line 107, in test_each_planted_missing_item_fails
+    code, out, _ = self.doctor()
+                   ^^^^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_doctor.py", line 67, in doctor
+    return quiet(C.module().doctor, self.root, self.env)
+                 ^^^^^^^^^^^^^^^^^
+AttributeError: module 'brakepoint' has no attribute 'doctor'
+
+======================================================================
+ERROR: test_each_planted_missing_item_fails (test_t13a_doctor.Planted.test_each_planted_missing_item_fails) (why='a tool')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_doctor.py", line 107, in test_each_planted_missing_item_fails
+    code, out, _ = self.doctor()
+                   ^^^^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_doctor.py", line 67, in doctor
+    return quiet(C.module().doctor, self.root, self.env)
+                 ^^^^^^^^^^^^^^^^^
+AttributeError: module 'brakepoint' has no attribute 'doctor'
+
+======================================================================
+ERROR: test_each_planted_missing_item_fails (test_t13a_doctor.Planted.test_each_planted_missing_item_fails) (why='a checker record')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_doctor.py", line 107, in test_each_planted_missing_item_fails
+    code, out, _ = self.doctor()
+                   ^^^^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_doctor.py", line 67, in doctor
+    return quiet(C.module().doctor, self.root, self.env)
+                 ^^^^^^^^^^^^^^^^^
+AttributeError: module 'brakepoint' has no attribute 'doctor'
+
+======================================================================
+ERROR: test_lab_lines_do_not_change_the_exit (test_t13a_doctor.Planted.test_lab_lines_do_not_change_the_exit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_doctor.py", line 124, in test_lab_lines_do_not_change_the_exit
+    code, out, _ = self.doctor()
+                   ^^^^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_doctor.py", line 67, in doctor
+    return quiet(C.module().doctor, self.root, self.env)
+                 ^^^^^^^^^^^^^^^^^
+AttributeError: module 'brakepoint' has no attribute 'doctor'
+
+======================================================================
+ERROR: test_no_tag_fails (test_t13a_doctor.Planted.test_no_tag_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_doctor.py", line 118, in test_no_tag_fails
+    code, out, _ = self.doctor()
+                   ^^^^^^^^^^^^^
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_doctor.py", line 67, in doctor
+    return quiet(C.module().doctor, self.root, self.env)
+                 ^^^^^^^^^^^^^^^^^
+AttributeError: module 'brakepoint' has no attribute 'doctor'
+
+======================================================================
+ERROR: test_reads_only (test_t13a_doctor.Planted.test_reads_only)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_doctor.py", line 139, in test_reads_only
+    self.doctor()
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_doctor.py", line 67, in doctor
+    return quiet(C.module().doctor, self.root, self.env)
+                 ^^^^^^^^^^^^^^^^^
+AttributeError: module 'brakepoint' has no attribute 'doctor'
+
+======================================================================
+FAIL: test_runs_here (test_t13a_doctor.ThisMachine.test_runs_here)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_doctor.py", line 151, in test_runs_here
+    self.assertIn(p.returncode, (0, 1), "DM: ./brakepoint doctor exits %r" % p.returncode)
+AssertionError: DM: ./brakepoint doctor exits 3
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.071s
+
+FAILED (failures=1, errors=9)
+exit=1

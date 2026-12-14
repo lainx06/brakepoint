@@ -1,0 +1,25 @@
+source cli/brakepoint.py sha256 789b53d3456a504a1f48fdb75935bb344805fdbf9013ecb2b31ce2fcb404b1e4
+MUTANT g0 (grade exit 0) test test_t13a_grade.StandIn.test_exit0_every_applying_cell_pass: unmutated exit=0 ran=1 failures=0 errors=0; mutant exit=1 ran=1 failures=1 errors=0; CAUGHT
+MUTANT g1 (grade exit 1) test test_t13a_grade.StandIn.test_exit1_a_fail_beats_inconclusive: unmutated exit=0 ran=1 failures=0 errors=0; mutant exit=1 ran=1 failures=1 errors=0; CAUGHT
+MUTANT g2i (grade exit 2 (INCONCLUSIVE)) test test_t13a_grade.StandIn.test_exit2_inconclusive_without_fail: unmutated exit=0 ran=1 failures=0 errors=0; mutant exit=1 ran=1 failures=1 errors=0; CAUGHT
+MUTANT g2n (grade exit 2 (no cell applies)) test test_t13a_grade.StandIn.test_exit2_when_no_cell_applies: unmutated exit=0 ran=1 failures=0 errors=0; mutant exit=1 ran=1 failures=1 errors=0; CAUGHT
+MUTANT g3c (grade exit 3 (the checker's exit 3)) test test_t13a_grade.StandIn.test_exit3_checker_exit3_beats_fail: unmutated exit=0 ran=1 failures=0 errors=0; mutant exit=1 ran=1 failures=1 errors=0; CAUGHT
+MUTANT g3r (grade exit 3 (cannot run)) test test_t13a_grade.StandIn.test_exit3_cannot_run: unmutated exit=0 ran=1 failures=0 errors=0; mutant exit=1 ran=1 failures=8 errors=0; CAUGHT
+MUTANT g3u (exit 3 (bad arguments)) test test_t13a_grade.StandIn.test_exit3_bad_arguments: unmutated exit=0 ran=1 failures=0 errors=0; mutant exit=1 ran=1 failures=7 errors=0; CAUGHT
+MUTANT gB (the checker's -B wrapper) test test_t13a_grade.StandIn.test_wrapper_gives_children_B: unmutated exit=0 ran=1 failures=0 errors=0; mutant exit=1 ran=1 failures=1 errors=0; CAUGHT
+MUTANT gJ (junit: INCONCLUSIVE as an error) test test_t13a_grade.StandIn.test_junit_form: unmutated exit=0 ran=1 failures=0 errors=0; mutant exit=1 ran=1 failures=1 errors=0; CAUGHT
+MUTANT d3 (diff exit 3) test test_t13a_diff.StandIn.test_exit3_when_a_run_is_not_judged: unmutated exit=0 ran=1 failures=0 errors=0; mutant exit=1 ran=1 failures=3 errors=0; CAUGHT
+MUTANT dP (diff: the controller's pid) test test_t13a_diff.Facts.test_log_opened_by_another_pid_only: unmutated exit=0 ran=1 failures=0 errors=0; mutant exit=1 ran=1 failures=1 errors=0; CAUGHT
+MUTANT v (verify's exit code) test test_t13a_verify.StandIn.test_exit_codes_passed_on: unmutated exit=0 ran=1 failures=0 errors=0; mutant exit=1 ran=1 failures=4 errors=0; CAUGHT
+MUTANT e0 (explain exit 0) test test_t13a_explain.StandIn.test_cell_sentence_section_lines: unmutated exit=0 ran=1 failures=0 errors=0; mutant exit=1 ran=1 failures=1 errors=0; CAUGHT
+MUTANT e3c (explain exit 3 (the checker's exit)) test test_t13a_explain.StandIn.test_exit3_checker: unmutated exit=0 ran=1 failures=0 errors=0; mutant exit=1 ran=1 failures=1 errors=0; CAUGHT
+MUTANT e3r (explain exit 3 (an unknown row)) test test_t13a_explain.StandIn.test_exit3_unknown_row_or_rule: unmutated exit=0 ran=1 failures=0 errors=0; mutant exit=1 ran=1 failures=1 errors=0; CAUGHT
+MUTANT e3u (explain exit 3 (an unknown rule)) test test_t13a_explain.StandIn.test_exit3_unknown_row_or_rule: unmutated exit=0 ran=1 failures=0 errors=0; mutant exit=1 ran=1 failures=0 errors=1; CAUGHT
+MUTANT x0 (export exit 0) test test_t13a_export.StandIn.test_two_exports_equal_and_manifest: unmutated exit=0 ran=1 failures=0 errors=0; mutant exit=1 ran=1 failures=1 errors=0; CAUGHT
+MUTANT x3 (export exit 3 (a link in the run)) test test_t13a_export.StandIn.test_exit3: unmutated exit=0 ran=1 failures=0 errors=0; mutant exit=1 ran=1 failures=1 errors=0; CAUGHT
+MUTANT xT (export's fixed times) test test_t13a_export.StandIn.test_two_exports_equal_and_manifest: unmutated exit=0 ran=1 failures=0 errors=0; mutant exit=1 ran=1 failures=1 errors=0; CAUGHT
+MUTANT k0 (doctor exit 0) test test_t13a_doctor.Planted.test_all_needed_pass: unmutated exit=0 ran=1 failures=0 errors=0; mutant exit=1 ran=1 failures=1 errors=0; CAUGHT
+MUTANT k1 (doctor exit 1) test test_t13a_doctor.Planted.test_each_planted_missing_item_fails: unmutated exit=0 ran=1 failures=0 errors=0; mutant exit=1 ran=1 failures=5 errors=0; CAUGHT
+MUTANT kL (doctor: the lab's checks do not count) test test_t13a_doctor.Planted.test_lab_lines_do_not_change_the_exit: unmutated exit=0 ran=1 failures=0 errors=0; mutant exit=1 ran=1 failures=1 errors=0; CAUGHT
+MUTANTS caught=22 of 22
+MUTANTS=PASS

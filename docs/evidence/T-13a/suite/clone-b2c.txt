@@ -1,0 +1,29 @@
+# clone_suite.sh b2c close; sha256 b26f9229eb5300d9d1dac1310f0c9ef6c73efecc7fc626e1d7722254fe13d5ef
+# this repository: HEAD 2ded99721ce7a386c821b806c9123040f8c5b719 (tree 5d9f8e51d4c22e88f757fc43bb5e169abb196684); the index's tree 68a5205d7109e5e5db7b99f1e22007c0f13b7f91; r311 names: 0
+the clone holds one commit of the index's tree on top of HEAD (staged here, not committed here): 15 staged path(s)
+clone-only tag checker-v8 at the clone's last commit that changes checker/: 9 commit(s) before the clone's HEAD; that commit is this repository's HEAD: no
+stand-in docs/verify-v8 records made by the clone's checker: 8 runs, committed in the clone on top
+host suite in the clone: make host-test (serial): exit=0; seconds=1256
+   host-test: PASS (2216 tests, 0 skipped)
+   host-test (docs/evidence/P-01/tools): PASS (74 tests, 0 skipped)
+   host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+   host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+   host-test (docs/evidence/S-02/tools): PASS (39 tests, 0 skipped)
+   host-test (docs/evidence/S-03/tools): PASS (40 tests, 0 skipped)
+   host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+   host-test (docs/evidence/T-01f/tools): PASS (3 tests, 0 skipped)
+   host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+   host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+   host-test (docs/evidence/T-04f/tools): PASS (4 tests, 0 skipped)
+   host-test (docs/evidence/T-12b/tools): PASS (4 tests, 0 skipped)
+   host-test (docs/evidence/T-13a/tools): PASS (54 tests, 0 skipped)
+   result lines ending FAIL or ERROR: 0
+   tests run in all (the Ran lines added up): 2611
+make hero-test in the clone: exit=0 hero-test: PASS (56 tests, 0 skipped)
+./verify.sh --evidence-only in the clone: exit=0; run lines ending verdicts EQUAL  replay SAME: 8 of 8
+   matrix-reference-20261117T223046Z (a copy, "planted edit: byte 1283 changed from 32 to 30")  planted edit EXPECTED  a6 FAIL  checker exit 3  INCONCLUSIVE 40 of 40 cells  refused as an integrity failur
+   matrix-reference-20261117T223046Z (a copy, "planted cut: 352 lines removed from simd.M3 (its TRACE line 350 through its SUMMARY line)")  planted cut EXPECTED  a6 FAIL  checker exit 0  INCONCLUSIVE 40 
+r305: kernel log lines 460, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0
+this repository's tracked status and its tags, extras, master and remote refs before and after: same=yes; tag checker-v8 here: 0
+CLONE_SUITE=PASS
+exit=0

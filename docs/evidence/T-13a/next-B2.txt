@@ -1,0 +1,22 @@
+number: B2
+date: 2026-12-13
+T-13a, extended by R418 (this NEXT carries it; the lead appends it to the card later). Opus 5.5 / high, the same
+second-builder session, after NEXT B1's commit. Copy this NEXT verbatim to docs/evidence/T-13a/next-B2.txt.
+R418 (2026-12-13, lead; the owner asked for more extras while he is out): T-13a's scope gains three host-only
+commands in `cli/brakepoint.py`, under the card's own rules (never a verdict of their own, nothing under LAB_PATHS or
+locks/card, standard library only, tests in docs/evidence/T-13a/tools/):
+1. `explain <run> <row> <rule>`: prints the checker's own cell and reason sentence for that rule, and the record lines
+   its report cites, from the checker's row report. Acceptance: on L1's copy, `explain ... C7 K2` prints the FAIL and
+   K2's sentence exactly as C7's report gives them; an unknown row or rule exits 3.
+2. `export <run> --out FILE`: a reproducible archive (sorted names, fixed times and owners) of the run folder and the
+   checker's outputs, with a sha256 manifest inside. Acceptance: two exports of the same run are byte for byte equal;
+   the manifest's hashes match the files; a changed byte in the run gives a different archive hash.
+3. `doctor`: read-only checks of what `verify.sh` and the lab need on this machine (Python version, git, the pinned
+   QEMU's hash from locks/host-tools.lock if QEMU is present, the SDP's variables if the lab is to be built, the
+   repository's required files), one PASS/FAIL line each, exit 0 only when all needed for `verify.sh` pass. Acceptance:
+   on this machine its lines and exit code, and one planted missing item (a scratch copy) FAIL with exit 1.
+Goal: the three commands, red first, green, one mutant per exit-code branch, the README "Commands" draft updated.
+Done when: each acceptance above holds with its command and output in docs/evidence/T-13a/report-b2.md, suite-par
+PASS, `make host-test` once at the end, one commit on extras.
+Stop and hand off: as R405 item 1 says, or if the work needs a change under LAB_PATHS or locks/card; pause whenever
+the owner says a QNX run is starting; end with a short report the owner pastes to the lead.

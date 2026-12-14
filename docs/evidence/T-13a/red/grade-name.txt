@@ -1,0 +1,44 @@
+test_a1_l1_copy (test_t13a_grade.RealChecker.test_a1_l1_copy) ... ok
+test_a2_planted_edit_and_cut (test_t13a_grade.RealChecker.test_a2_planted_edit_and_cut) ... ok
+test_shell_entry (test_t13a_grade.RealChecker.test_shell_entry) ... ok
+test_cells_shown_as_written (test_t13a_grade.StandIn.test_cells_shown_as_written) ... ok
+test_checker_environment_and_bytecode (test_t13a_grade.StandIn.test_checker_environment_and_bytecode) ... ok
+test_checker_name_line (test_t13a_grade.StandIn.test_checker_name_line) ... 
+  test_checker_name_line (test_t13a_grade.StandIn.test_checker_name_line) (why='named') ... FAIL
+  test_checker_name_line (test_t13a_grade.StandIn.test_checker_name_line) (why='unnamed') ... FAIL
+test_committed_copy_is_remade (test_t13a_grade.StandIn.test_committed_copy_is_remade) ... ok
+test_default_rows_are_the_simd_sections (test_t13a_grade.StandIn.test_default_rows_are_the_simd_sections) ... ok
+test_exit0_every_applying_cell_pass (test_t13a_grade.StandIn.test_exit0_every_applying_cell_pass) ... ok
+test_exit1_a_fail_beats_inconclusive (test_t13a_grade.StandIn.test_exit1_a_fail_beats_inconclusive) ... ok
+test_exit2_inconclusive_without_fail (test_t13a_grade.StandIn.test_exit2_inconclusive_without_fail) ... ok
+test_exit2_when_no_cell_applies (test_t13a_grade.StandIn.test_exit2_when_no_cell_applies) ... ok
+test_exit3_bad_arguments (test_t13a_grade.StandIn.test_exit3_bad_arguments) ... ok
+test_exit3_cannot_run (test_t13a_grade.StandIn.test_exit3_cannot_run) ... ok
+test_exit3_checker_exit3_beats_fail (test_t13a_grade.StandIn.test_exit3_checker_exit3_beats_fail) ... ok
+test_exit3_no_checker (test_t13a_grade.StandIn.test_exit3_no_checker) ... ok
+test_junit_form (test_t13a_grade.StandIn.test_junit_form) ... ok
+test_out_must_be_new_or_empty (test_t13a_grade.StandIn.test_out_must_be_new_or_empty) ... ok
+test_summary_every_cell_and_gate_line (test_t13a_grade.StandIn.test_summary_every_cell_and_gate_line) ... ok
+test_wrapper_gives_children_B (test_t13a_grade.StandIn.test_wrapper_gives_children_B) ... ok
+
+======================================================================
+FAIL: test_checker_name_line (test_t13a_grade.StandIn.test_checker_name_line) (why='named')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 197, in test_checker_name_line
+    self.assertIn(want, out, "G15: %s: the checker line is not %r" % (why, want))
+AssertionError: G15: named: the checker line is not '(its matrix.json names it stand-in), exit 0.'
+
+======================================================================
+FAIL: test_checker_name_line (test_t13a_grade.StandIn.test_checker_name_line) (why='unnamed')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/T-13a/tools/test_t13a_grade.py", line 197, in test_checker_name_line
+    self.assertIn(want, out, "G15: %s: the checker line is not %r" % (why, want))
+AssertionError: G15: unnamed: the checker line is not '(its matrix.json gives no name), exit 0.'
+
+----------------------------------------------------------------------
+Ran 20 tests in 5.839s
+
+FAILED (failures=2)
+exit=1

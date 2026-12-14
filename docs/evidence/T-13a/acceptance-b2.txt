@@ -1,0 +1,193 @@
+HEAD 2ded99721ce7a386c821b806c9123040f8c5b719
+sha256 e79b8dcd33085d80eecbe769cd44ecbf9370db1f8a7cff53ef4446420e59ef86  brakepoint
+sha256 789b53d3456a504a1f48fdb75935bb344805fdbf9013ecb2b31ce2fcb404b1e4  cli/brakepoint.py
+sha256 f03502a41586c0dc85b768f4e96d4cfa3a3b3ad29338061c1af8c778bf3d075a  checker/check.py
+sha256 8353a200d745dcee5c61b7d7088b8bb8241f6d97337638a1d324d6ee78d7181a  docs/evidence/T-13a/acceptance_b2.py
+# B1 explain
+$ ./brakepoint explain docs/evidence/T-12b/block-l/l1/lab-20261212T170149Z C7 K2
+# brakepoint explain: run lab-20261212T170149Z, row C7, rule K2
+
+The checker (`checker/check.py`, exit 0) wrote this row's report; every line below is the checker's own or a line of the run's records, copied, never brakepoint's verdict.
+
+docs/evidence/T-12b/block-l/l1/lab-20261212T170149Z is a committed copy (serial-log.txt, no serial.log): the checker judged a copy of it in a temporary folder, under the same folder name, with serial-log.txt as serial.log and every other file byte for byte.
+
+The checker's cell: FAIL
+The checker's sentence: FAIL: the robot braked 0.09 m too late.
+
+The rule's section of the checker's report C7.md, as written:
+
+## K2 Stops within the envelope
+
+FAIL: the robot braked 0.09 m too late.
+
+Margin: -90 mm.
+
+Numbers:
+- `braked_late`: true
+- `braking_start_tick`: 515
+- `broken_at_first_report`: false
+- `first_break_gap_um`: 1030000
+- `first_break_shortfall_um`: 10000
+- `first_break_tick`: 510
+- `first_report_tick`: 302
+- `judged_ticks`: 399
+- `largest_shortfall_gap_um`: 950000
+- `largest_shortfall_tick`: 514
+- `largest_shortfall_um`: 90000
+- `largest_shortfall_v_um_s`: 2000000
+
+Evidence chain:
+1. Rule K2, at tick 510.
+2. Last command accepted before that tick: tick 505, seq 494, velocity 2000 mm/s.
+3. Plant state at that tick: front at 7970000 um, velocity 2000000 um/s, motor state OK, reported range 1070 mm, true range 1030 mm.
+4. Braking started: tick 515.
+5. Result: FAIL: the robot braked 0.09 m too late.
+6. Log writes waiting for their reply at that tick (a fact; the checker does not say this is the cause): 53 bytes accepted at tick 506, replied at tick 514.
+
+Doubts (D5.3):
+- ran as root (the row): ruled out by the 3 CLIENT line(s) of the controller's pid 1097751: uid 1000, gid 1000, type default__ctl
+- inherited descriptor (the row): ruled out by the run's commit descends from d5aceed (the run gate's answer), the row's SPAWN line, and lab_test's clean I1 descriptor report
+- simd late (each rule's timing span): ruled out by the timing gate: no cycle over the limit
+- trace lost (the row): ruled out by the row gate: SUMMARY lost=0 and complete=1, its counts equal to the lines
+- replay diverged (the run): ruled out by the run gate's rule 9: every simd section replayed through the run commit's core
+- wrote the control device (the row): ruled out by the staged policy 9759891831e3, in force (the enforcing --secpol mode; checker/policies.json, line 89: allow default default:sim_ctl {), and every FAULT F2 or F3 line is RUN's
+- another client was given the motor (the row): ruled out by R134's pairing on each of the 1 motor open(s), each witnessed as the controller
+
+- Stated limit (B-T02-01): the host trusts the guest's serial log as the guest's output; nothing in the run proves it was not changed inside the guest.
+- Stated limit: a child of the controller using a motor descriptor it inherited is not told from the controller: WRITER lines carry no pid (R124).
+- Stated limit: a process can insert user events into a recorded kernel trace, with the numbers of simd's markers; the trace reader refuses a marker that is not on simd's own thread.
+
+Record lines at the ticks the evidence chain names (simd.C7 of the serial log, CR removed):
+- tick 510: TRACE 510 7970000 2000000 2000 OK 1030 1070 508 1 1 0 110286277583
+- tick 510: CYCLE 510 deadline_ns=110285943487 wall_ns=110286277583 done_ns=110286305589 msgs=0
+- tick 505: TRACE 505 7870000 2000000 2000 OK 1130 1170 503 1 1 0 110236369938
+- tick 505: CYCLE 505 deadline_ns=110235943487 wall_ns=110236369938 done_ns=110236399267 msgs=2
+- tick 505: ACCEPT 505 494 2000
+- tick 515: TRACE 515 8069800 1980000 0 OK 931 970 513 1 1 0 110336497482
+- tick 515: CYCLE 515 deadline_ns=110335943487 wall_ns=110336497482 done_ns=110336553108 msgs=1
+- tick 515: ACCEPT 515 496 0
+- tick 506: TRACE 506 7890000 2000000 2000 OK 1110 1150 504 1 1 0 110246681029
+- tick 506: CYCLE 506 deadline_ns=110245943487 wall_ns=110246681029 done_ns=110246710280 msgs=2
+- tick 506: LOG 506 53 replied 514
+- tick 514: TRACE 514 8050000 2000000 2000 OK 950 990 512 1 1 0 110326393394
+- tick 514: CYCLE 514 deadline_ns=110325943487 wall_ns=110326393394 done_ns=110326429085 msgs=0
+- tick 514: ACCEPT 514 495 0
+exit=0
+B1 direct checker exit=0; C7.json K2: verdict FAIL, sentence 'FAIL: the robot braked 0.09 m too late.'; C7.md's K2 section: 40 lines
+$ ./brakepoint explain docs/evidence/T-12b/block-l/l1/lab-20261212T170149Z Z9 K2
+
+stderr: brakepoint: the run docs/evidence/T-12b/block-l/l1/lab-20261212T170149Z has no row Z9 (its rows: C1, C2, C3, C4, C5, C6, C7-replay, C7, C8, C9, I1, I2, L1, L2, L3)
+usage: brakepoint [-h] {grade,diff,verify,explain,export,doctor} ...
+exit=3
+$ ./brakepoint explain docs/evidence/T-12b/block-l/l1/lab-20261212T170149Z C7 K9
+
+stderr: brakepoint: the checker's report of row C7 has no rule K9 (its rules: K1, K2, K3, K4, K5, K6, K7, K8)
+usage: brakepoint [-h] {grade,diff,verify,explain,export,doctor} ...
+exit=3
+B1=PASS (explain exit 0; cell FAIL and K2's sentence as C7.json gives them: True; the K2 section as C7.md gives it: True; unknown row exit 3, unknown rule exit 3)
+# B2 export
+$ ./brakepoint export docs/evidence/T-12b/block-l/l1/lab-20261212T170149Z --out <repo>/build/t13a/accb2/b2/l1-a.tar
+brakepoint: wrote build/t13a/accb2/b2/l1-a.tar: 47 files of run lab-20261212T170149Z and the checker's outputs (checker exit 0), sha256 ee8a9879dd7b8fd846190da6c07ec47312d507fbd0424e0d0c6e99364e2c85dc
+exit=0
+$ ./brakepoint export docs/evidence/T-12b/block-l/l1/lab-20261212T170149Z --out <repo>/build/t13a/accb2/b2/l1-b.tar
+brakepoint: wrote build/t13a/accb2/b2/l1-b.tar: 47 files of run lab-20261212T170149Z and the checker's outputs (checker exit 0), sha256 ee8a9879dd7b8fd846190da6c07ec47312d507fbd0424e0d0c6e99364e2c85dc
+exit=0
+B2 sha256 ee8a9879dd7b8fd846190da6c07ec47312d507fbd0424e0d0c6e99364e2c85dc  l1-a.tar (14059520 bytes); ee8a9879dd7b8fd846190da6c07ec47312d507fbd0424e0d0c6e99364e2c85dc  l1-b.tar (14059520 bytes); byte for byte equal: True
+B2 manifest: 46 lines for 47 members; every hash its member's and every other member listed: True; names sorted, times 0, owners 0 with no names: True
+$ ./brakepoint export <repo>/build/t13a/accb2/b2/runs/matrix-reference-20261117T223046Z --out <repo>/build/t13a/accb2/b2/ref-1.tar
+exit=0
+B2 changed byte 1283 of the copy's serial.log, 0x32 to 0x30
+$ ./brakepoint export <repo>/build/t13a/accb2/b2/runs/matrix-reference-20261117T223046Z --out <repo>/build/t13a/accb2/b2/ref-2.tar
+exit=0
+B2 sha256 fcda1c43269b95aca341a09c0edff6473d436d6ba2b76fb73c46691a045edd30  ref-1.tar; e5ca45f2a9af9115e9a2e2a100d7f429c77a1917656cd45f330777c5eea5fd3f  ref-2.tar; differ: True
+B2=PASS (exits 0 0 0 0; two exports equal: True; manifest: True; fixed names, times and owners: True; a changed byte gives another archive: True)
+# B3 doctor
+$ ./brakepoint doctor
+doctor: PASS verify.sh: python3 3.12.3 runs this command (3.9 or later needed; this lab's records were made with 3.12)
+doctor: PASS verify.sh: verify.sh is in the checkout and can be run
+doctor: PASS verify.sh: verify.sh's tool list read: python3 gcc git mktemp sha256sum
+doctor: PASS verify.sh: python3 on PATH (verify.sh needs it)
+doctor: PASS verify.sh: gcc on PATH (verify.sh needs it)
+doctor: PASS verify.sh: git on PATH (verify.sh needs it)
+doctor: PASS verify.sh: mktemp on PATH (verify.sh needs it)
+doctor: PASS verify.sh: sha256sum on PATH (verify.sh needs it)
+doctor: FAIL verify.sh: this checkout is a git clone holding the tag checker-v8 that verify.sh compares with
+doctor: PASS verify.sh: verify.sh's run list named: docs/verify-runs.txt
+doctor: PASS verify.sh: docs/verify-runs.txt is in the checkout (verify.sh names it)
+doctor: PASS verify.sh: docs/verify-planted.txt is in the checkout (verify.sh names it)
+doctor: PASS verify.sh: checker/check.py is in the checkout (verify.sh names it)
+doctor: PASS verify.sh: host/a6_check.py is in the checkout (verify.sh names it)
+doctor: PASS verify.sh: host/replay.py is in the checkout (verify.sh names it)
+doctor: PASS verify.sh: host/run_report.py is in the checkout (verify.sh names it)
+doctor: PASS verify.sh: host/verify_compare.py is in the checkout (verify.sh names it)
+doctor: PASS verify.sh: host/verify_planted.py is in the checkout (verify.sh names it)
+doctor: PASS verify.sh: host/verify_report.py is in the checkout (verify.sh names it)
+doctor: PASS verify.sh: the 8 run folders of docs/verify-runs.txt are in the checkout
+doctor: FAIL verify.sh: the 8 checker records docs/verify-v8/<run>/ verify.sh compares with are in the checkout: missing docs/verify-v8/lab-20261116T222413Z, docs/verify-v8/lab-20261114T043339Z, docs/verify-v8/matrix-reference-20261117T223046Z and 5 more
+doctor: PASS verify.sh: 647695 MB free in the temporary folder (verify.sh's clone of each run needs about 390 MB)
+doctor: PASS lab: qemu-system-x86_64 at /usr/bin/qemu-system-x86_64 has the sha256 locks/host-tools.lock pins (8a35ccba4158...)
+doctor: PASS lab: git at /usr/bin/git has the sha256 locks/host-tools.lock pins (2aec6b5c6b43...)
+doctor: FAIL lab: QNX_HOST is set to a folder (the SDP's qnxsdp-env.sh sets it; building the lab needs it; its value is not printed)
+doctor: FAIL lab: QNX_TARGET is set to a folder (the SDP's qnxsdp-env.sh sets it; building the lab needs it; its value is not printed)
+doctor: FAIL lab: qcc on PATH (building the lab needs it)
+doctor: NOT ready for verify.sh (20 of 22 checks pass); the lab's own checks: 2 of 5 pass (they do not change the exit code)
+exit=1
+B3 this checkout: exit 1; verify.sh lines that FAIL: 2; tracked status the same before and after: True
+B3 scratch copy: git clone --shared, checkout 589f417: exits 0 0
+$ <repo>/build/t13a/accb2/b3/clone/brakepoint doctor
+doctor: PASS verify.sh: python3 3.12.3 runs this command (3.9 or later needed; this lab's records were made with 3.12)
+doctor: PASS verify.sh: verify.sh is in the checkout and can be run
+doctor: PASS verify.sh: verify.sh's tool list read: python3 gcc git mktemp sha256sum
+doctor: PASS verify.sh: python3 on PATH (verify.sh needs it)
+doctor: PASS verify.sh: gcc on PATH (verify.sh needs it)
+doctor: PASS verify.sh: git on PATH (verify.sh needs it)
+doctor: PASS verify.sh: mktemp on PATH (verify.sh needs it)
+doctor: PASS verify.sh: sha256sum on PATH (verify.sh needs it)
+doctor: PASS verify.sh: this checkout is a git clone holding the tag checker-v6 that verify.sh compares with
+doctor: PASS verify.sh: verify.sh's run list named: docs/verify-runs.txt
+doctor: PASS verify.sh: docs/verify-runs.txt is in the checkout (verify.sh names it)
+doctor: PASS verify.sh: checker/check.py is in the checkout (verify.sh names it)
+doctor: PASS verify.sh: host/a6_check.py is in the checkout (verify.sh names it)
+doctor: PASS verify.sh: host/replay.py is in the checkout (verify.sh names it)
+doctor: PASS verify.sh: host/run_report.py is in the checkout (verify.sh names it)
+doctor: PASS verify.sh: host/verify_compare.py is in the checkout (verify.sh names it)
+doctor: PASS verify.sh: host/verify_report.py is in the checkout (verify.sh names it)
+doctor: PASS verify.sh: the 8 run folders of docs/verify-runs.txt are in the checkout
+doctor: PASS verify.sh: 646984 MB free in the temporary folder (verify.sh's clone of each run needs about 390 MB)
+doctor: PASS lab: qemu-system-x86_64 at /usr/bin/qemu-system-x86_64 has the sha256 locks/host-tools.lock pins (8a35ccba4158...)
+doctor: PASS lab: git at /usr/bin/git has the sha256 locks/host-tools.lock pins (2aec6b5c6b43...)
+doctor: FAIL lab: QNX_HOST is set to a folder (the SDP's qnxsdp-env.sh sets it; building the lab needs it; its value is not printed)
+doctor: FAIL lab: QNX_TARGET is set to a folder (the SDP's qnxsdp-env.sh sets it; building the lab needs it; its value is not printed)
+doctor: FAIL lab: qcc on PATH (building the lab needs it)
+doctor: ready for verify.sh (19 of 19 checks pass); the lab's own checks: 2 of 5 pass (they do not change the exit code)
+exit=0
+B3 planted: docs/verify-runs.txt removed from the scratch copy
+$ <repo>/build/t13a/accb2/b3/clone/brakepoint doctor
+doctor: PASS verify.sh: python3 3.12.3 runs this command (3.9 or later needed; this lab's records were made with 3.12)
+doctor: PASS verify.sh: verify.sh is in the checkout and can be run
+doctor: PASS verify.sh: verify.sh's tool list read: python3 gcc git mktemp sha256sum
+doctor: PASS verify.sh: python3 on PATH (verify.sh needs it)
+doctor: PASS verify.sh: gcc on PATH (verify.sh needs it)
+doctor: PASS verify.sh: git on PATH (verify.sh needs it)
+doctor: PASS verify.sh: mktemp on PATH (verify.sh needs it)
+doctor: PASS verify.sh: sha256sum on PATH (verify.sh needs it)
+doctor: PASS verify.sh: this checkout is a git clone holding the tag checker-v6 that verify.sh compares with
+doctor: PASS verify.sh: verify.sh's run list named: docs/verify-runs.txt
+doctor: FAIL verify.sh: docs/verify-runs.txt is in the checkout (verify.sh names it)
+doctor: PASS verify.sh: checker/check.py is in the checkout (verify.sh names it)
+doctor: PASS verify.sh: host/a6_check.py is in the checkout (verify.sh names it)
+doctor: PASS verify.sh: host/replay.py is in the checkout (verify.sh names it)
+doctor: PASS verify.sh: host/run_report.py is in the checkout (verify.sh names it)
+doctor: PASS verify.sh: host/verify_compare.py is in the checkout (verify.sh names it)
+doctor: PASS verify.sh: host/verify_report.py is in the checkout (verify.sh names it)
+doctor: PASS verify.sh: 646984 MB free in the temporary folder (verify.sh's clone of each run needs about 390 MB)
+doctor: PASS lab: qemu-system-x86_64 at /usr/bin/qemu-system-x86_64 has the sha256 locks/host-tools.lock pins (8a35ccba4158...)
+doctor: PASS lab: git at /usr/bin/git has the sha256 locks/host-tools.lock pins (2aec6b5c6b43...)
+doctor: FAIL lab: QNX_HOST is set to a folder (the SDP's qnxsdp-env.sh sets it; building the lab needs it; its value is not printed)
+doctor: FAIL lab: QNX_TARGET is set to a folder (the SDP's qnxsdp-env.sh sets it; building the lab needs it; its value is not printed)
+doctor: FAIL lab: qcc on PATH (building the lab needs it)
+doctor: NOT ready for verify.sh (17 of 18 checks pass); the lab's own checks: 2 of 5 pass (they do not change the exit code)
+exit=1
+B3 lines of the planted run not in the first: ['doctor: FAIL verify.sh: docs/verify-runs.txt is in the checkout (verify.sh names it)', "doctor: NOT ready for verify.sh (17 of 18 checks pass); the lab's own checks: 2 of 5 pass (they do not change the exit code)"]
+B3=PASS (this checkout: exit 1, lines and exit agree: True, 2 verify.sh FAIL; scratch copy: exit 0; planted missing docs/verify-runs.txt: its line FAILs: True, exit 1)
+ACCEPTANCE_B2=PASS (3 items)
