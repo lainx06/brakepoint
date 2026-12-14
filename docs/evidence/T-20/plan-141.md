@@ -51,3 +51,9 @@ commit of R423 and R424 into `docs/tasks/T-20.md`). Same session as NEXT 140 (it
 3. **The index's note on the claim** stays, with its K4 fact; its last sentence now says the claim names K1-K3, not K4.
 4. **NEXT 140's records** under `step4/` describe the page as it was then (C7 first, "Crash-Test Lab"); they stay as
    that NEXT's history. The README and the index cite `r424/`.
+
+## The close addendum
+- `8ca0a11` (items 1-4; suite r1: host-test PASS 2657, hero-test PASS 56). At `8ca0a11`: `r424/close/` holds
+  claims_check (`CHECKS 178, FAILED 0`, `A1=PASS`), page_check (24 PASS, `A2=PASS`), words_check (`HITS=0`,
+  `A3=PASS`), `lab_paths.sh a13864e` (`LAB_PATHS_UNCHANGED=YES`), `git fsck --full` (exit 0). Then `report.md`'s
+  close addendum and the serial `make host-test` on the staged addendum.

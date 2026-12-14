@@ -1,0 +1,18 @@
+$ diff -u build/t20/report-before-r424c1.md docs/evidence/T-20/report.md   (the report as staged for the r424c1 suite, then as committed)
+--- report-before-suite.md
++++ report.md
+@@ -174,7 +174,12 @@
+ - **words_check PASS.** `python3 -I -B docs/evidence/T-20/words_check.py` -> `HITS=0`, `A3=PASS`, exit 0
+   (`r424/close/words-check.txt`).
+ - **make host-test PASS.** `timeout 3700 bash --norc docs/evidence/T-20/suite.sh r424c1 close` on the staged
+-  addendum: CLOSE_RESULTS
++  addendum (`r424/close/suite-r424c1-host.txt`, `-hero.txt`, `-times.txt`): `host-test: PASS (2225 tests, 0
++  skipped)` and PASS for each of the 13 tools folders (T-20's: 37 tests), 2657 tests in the 14 folders, 0 skipped, 0
++  result lines ending FAIL or ERROR, `host-test exit=0` (`host_seconds=1292`); `hero-test: PASS (56 tests, 0
++  skipped)`; kernel log 0 fault lines (R305); the hash list 7 files OK. These lines were written after that run
++  (`r424/close/report-after-suite.diff.txt`); the suite on the finished index is suite-par's (records in
++  `build/t20/suite-r424c2-*.txt`, not committed), its result line in the commit message.
+ - **git fsck --full:** at `8ca0a11`, exit 0, its only lines 597 `dangling` objects (`r424/close/fsck.txt`).
+ - **LAB_PATHS unchanged since a13864e.** `bash --norc docs/evidence/T-20/lab_paths.sh a13864e` -> `changed since
+   a13864e: none`, `uncommitted under LAB_PATHS: none`, `LAB_PATHS_UNCHANGED=YES`, exit 0 (`r424/close/lab-paths.txt`).
+diff exit=1

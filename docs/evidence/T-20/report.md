@@ -143,3 +143,46 @@ Lessons for CLAUDE.md (owner applies):
 
 The owner's first step: `! tools/loop/handoff.sh docs/evidence/T-20/report.md`, then commit `_lead/T-20-ruling-1.md`
 (R423).
+
+
+## Close addendum (NEXT 141, R424)
+
+R424 (`docs/tasks/T-20.md`, "Close triage", on `a58d393`) accepted A1-A4 and reopened T-20 for its items 1-4. NEXT
+141 (`next-141.txt`, sha256 `4ff07242...`), from `20ae538`; plan, step record and 4 notes for the lead:
+`plan-141.md`; records: `r424/`. Commits: `8ca0a11` (items 1-4), this commit (the addendum).
+- **Item 1:** the page is built with `--rows C6,C7` (`replay_page.py`'s `ROWS`): it opens on the normal log, and its
+  stacked view shows the normal log on top, the slow log below. The README's replay line says "(the normal log on
+  top)".
+- **Item 2:** `replay_page.py` lets `host/hero_page.py` (unchanged, sha256 `ba96400f...`) write its page to
+  `build/t20/replay-build.html` (sha256 `55f7ac0b...`), then replaces "Crash-Test Lab" with "Brakepoint" in memory in
+  the `<title>` and the header's name only, each found once in the build, none left (`r424/replay-page.txt` lines
+  29-32); the page is sha256 `27235f60...`. The README's Limits line names "the page's name".
+- **Item 3:** README, `docs/readme-top.md` and `docs/voice-lines.md` L2 say "the lab's collision and braking checks";
+  the index's rows for the claim and for L2 name their rule, K1, K2 or K3, for each version, on their cited lines
+  (rows for K2, and for L2's K3, added: plan-141 note 2).
+- **Item 4:** L12 is R424's text in `docs/voice-lines.md` and the index (citing `docs/device-contract.md:3`); the
+  index's L12 note is gone.
+
+Item 5, each verdict's scope: these files at `8ca0a11` and this commit, on this computer:
+- **claims_check PASS.** `python3 -I -B docs/evidence/T-20/claims_check.py` -> `CHECKS 178, FAILED 0`, `A1=PASS`,
+  exit 0 (`r424/close/claims-check.txt`).
+- **page_check PASS, the order and the name checked.** `python3 -I -B docs/evidence/T-20/page_check.py` -> 24 PASS,
+  `A2=PASS`, exit 0 (`r424/close/page-check.txt`), among them `PASS DATA rows ['C6', 'C7']`, `PASS ORDER stacked
+  view, 117 sampled frames: top and bottom [('Normal log', 'Slow log')]`, `PASS NAME <title> ['Brakepoint']`, `PASS
+  NAME 'Crash-Test Lab' in the page: 0 time(s)`, `PASS NAME the header name the script draws: 353 time(s),
+  ['Brakepoint']`. No browser: how the page looks is UNVERIFIED.
+- **words_check PASS.** `python3 -I -B docs/evidence/T-20/words_check.py` -> `HITS=0`, `A3=PASS`, exit 0
+  (`r424/close/words-check.txt`).
+- **make host-test PASS.** `timeout 3700 bash --norc docs/evidence/T-20/suite.sh r424c1 close` on the staged
+  addendum (`r424/close/suite-r424c1-host.txt`, `-hero.txt`, `-times.txt`): `host-test: PASS (2225 tests, 0
+  skipped)` and PASS for each of the 13 tools folders (T-20's: 37 tests), 2657 tests in the 14 folders, 0 skipped, 0
+  result lines ending FAIL or ERROR, `host-test exit=0` (`host_seconds=1292`); `hero-test: PASS (56 tests, 0
+  skipped)`; kernel log 0 fault lines (R305); the hash list 7 files OK. These lines were written after that run
+  (`r424/close/report-after-suite.diff.txt`); the suite on the finished index is suite-par's (records in
+  `build/t20/suite-r424c2-*.txt`, not committed), its result line in the commit message.
+- **git fsck --full:** at `8ca0a11`, exit 0, its only lines 597 `dangling` objects (`r424/close/fsck.txt`).
+- **LAB_PATHS unchanged since a13864e.** `bash --norc docs/evidence/T-20/lab_paths.sh a13864e` -> `changed since
+  a13864e: none`, `uncommitted under LAB_PATHS: none`, `LAB_PATHS_UNCHANGED=YES`, exit 0 (`r424/close/lab-paths.txt`).
+
+No compaction in NEXT 141 (the session's one, NEXT 140's, came before it). The owner's first step: `!
+tools/loop/handoff.sh docs/evidence/T-20/report.md`.
