@@ -1,0 +1,33 @@
+text docs/evidence/T-12c/f1/timeline/C7.filtered.txt, sha256 e2697644dda7125ca30025ff76957b38f3d0c5da34be0a694ae1d41dfc49116b
+trace header: TRACE_DATE Sun Dec 13 21:06:26 2026; TRACE_CYCLES_PER_SEC 4190107452; TRACE_CPU_NUM 2; TRACE_SYS_RELEASE 8.0.0
+tracelogger: tracelogger -d1 -E -w -c -k 64 -b 256 -F 2 -A crashlab_row=C7 -f /dev/shmem/crashlab.C7.kev
+first event: line 22, CONTROL TIME on CPU 1, timestamp 0x67ec84940c; last kept event 7392.497 ms after it
+buffers (CONTROL BUFFER sequence numbers): CPU 0 1..179 (179), CPU 1 1..196 (196); 375 in all, 0 missing
+decoded events (docs/evidence/T-12c/f1/timeline/C7.filter.txt): full text 161090, filtered text 73092; the full text's count less one BUFFER event per buffer: 160715
+simd: pid 1097750, thread 1; the controller (logblock): pid 1097751, its control thread is thread 1
+user events 1000 (cycle) and 1001 (fault): 701 and 2; inferred threads (pid, tid): {(1097750, 1): 703}
+fault mark: user event 1001, data0 0 (the tick), data1 5 (the fault number), CPU 1, at 108.052 ms (timestamp 0x680780f960, text line 7221)
+fault mark: user event 1001, data0 300 (the tick), data1 1 (the fault number), CPU 0, at 3109.105 ms (timestamp 0x6af50436b8, text line 74494)
+cycle mark: user event 1000, data0 0, data1 700, CPU 1, at 108.034 ms (timestamp 0x68077fd9c6, text line 7220)
+cycle mark: user event 1000, data0 300, data1 700, CPU 0, at 3109.095 ms (timestamp 0x6af5039794, text line 74493)
+cycle mark: user event 1000, data0 506, data1 700, CPU 1, at 5168.935 ms (timestamp 0x6cf77572ea, text line 118093)
+cycle mark: user event 1000, data0 507, data1 700, CPU 1, at 5178.813 ms (timestamp 0x6cf9ecfab2, text line 118240)
+cycle mark: user event 1000, data0 514, data1 700, CPU 1, at 5248.771 ms (timestamp 0x6d0b65d3d0, text line 118905)
+cycle mark: user event 1000, data0 515, data1 700, CPU 1, at 5258.856 ms (timestamp 0x6d0deaa18e, text line 119090)
+the controller's thread 1 from cycle 506's mark to the 53-byte write's exit: THREADY at 5169.718 ms, priority 30 policy 1 (text line 118114)
+the controller's thread 1 from cycle 506's mark to the 53-byte write's exit: THRUNNING at 5169.778 ms, priority 30 policy 1 (text line 118115)
+the controller's thread 1 from cycle 506's mark to the 53-byte write's exit: THREPLY at 5169.801 ms, priority 30 policy 1 (text line 118127)
+the controller's thread 1 from cycle 506's mark to the 53-byte write's exit: THREADY at 5169.838 ms, priority 30 policy 1 (text line 118153)
+the controller's thread 1 from cycle 506's mark to the 53-byte write's exit: THRUNNING at 5169.873 ms, priority 30 policy 1 (text line 118160)
+the controller's thread 1 from cycle 506's mark to the 53-byte write's exit: THREPLY at 5169.985 ms, priority 30 policy 1 (text line 118172)
+the controller's thread 1 from cycle 506's mark to the 53-byte write's exit: THREADY at 5248.788 ms, priority 30 policy 1 (text line 118927)
+the controller's thread 1 from cycle 506's mark to the 53-byte write's exit: THRUNNING at 5248.824 ms, priority 30 policy 1 (text line 118934)
+log write 1: thread 1, 56 bytes, sent at 157.310 ms (tick 4), received by simd at 157.333 ms, replied at 228.879 ms, its call exits at 228.923 ms (tick 12): 71.614 ms in the kernel between send and exit
+log write 2: thread 2, 33 bytes, sent at 1223.851 ms (tick 111), received by simd at 1223.876 ms, replied at 1298.819 ms, its call exits at 1298.868 ms (tick 119): 75.017 ms in the kernel between send and exit
+log write 3: thread 2, 34 bytes, sent at 2222.830 ms (tick 211), received by simd at 2222.856 ms, replied at 2298.880 ms, its call exits at 2298.927 ms (tick 219): 76.096 ms in the kernel between send and exit
+log write 4: thread 2, 34 bytes, sent at 3222.811 ms (tick 311), received by simd at 3222.837 ms, replied at 3298.838 ms, its call exits at 3298.886 ms (tick 319): 76.075 ms in the kernel between send and exit
+log write 5: thread 2, 34 bytes, sent at 4222.768 ms (tick 411), received by simd at 4222.793 ms, replied at 4298.870 ms, its call exits at 4298.940 ms (tick 419): 76.172 ms in the kernel between send and exit
+log write 6: thread 1, 53 bytes, sent at 5169.977 ms (tick 506), received by simd at 5169.997 ms, replied at 5248.786 ms, its call exits at 5248.832 ms (tick 514): 78.855 ms in the kernel between send and exit
+log write 7: thread 2, 31 bytes, sent at 5300.823 ms (tick 519), received by simd at 5300.848 ms, replied at 5378.918 ms, its call exits at 5378.984 ms (tick 527): 78.161 ms in the kernel between send and exit
+log write 8: thread 2, 31 bytes, sent at 6302.780 ms (tick 619), received by simd at 6302.806 ms, replied at 6378.836 ms, its call exits at 6378.881 ms (tick 627): 76.101 ms in the kernel between send and exit
+log write 9: thread 1, 49 bytes, sent at 7162.206 ms (tick 700); never received by simd

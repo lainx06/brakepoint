@@ -38,6 +38,9 @@ comes from.
 | "It is one file that names nothing outside itself" | `docs/evidence/T-20/r424/page-check.txt:37` | `PASS OFFLINE 2 <script> blocks, attributes ['', '']` |
 | "It is one file that names nothing outside itself" | `docs/evidence/T-20/r424/page-check.txt:36` | `PASS OFFLINE [a-z][a-z0-9+.-]*://=0, <link\b=0, <img\b=0` |
 | "Recorded in emulation" | `docs/evidence/T-20/r424/page-check.txt:43` | `PASS DATA footer 'Recorded in emulation (QEMU, TCG) · QNX 8.0 · checker-v8'` |
+| "the same controller with the normal log (C6, PASS) and with the slow log (C7, FAIL)" | `docs/evidence/T-20/r424/page-check.txt:54` | `PASS SCRIPT Results card 0 (C6, Normal log): draws ['PASS'], f1's worst verdict PASS` |
+| "the same controller with the normal log (C6, PASS) and with the slow log (C7, FAIL)" | `docs/evidence/T-20/r424/page-check.txt:55` | `PASS SCRIPT Results card 1 (C7, Slow log): draws ['FAIL'], f1's worst verdict FAIL` |
+| "Open the replay in a browser, nothing to install" | `docs/evidence/T-20/r424/page-check.txt:36` | `PASS OFFLINE [a-z][a-z0-9+.-]*://=0, <link\b=0, <img\b=0` |
 | "We asked an AI coding agent to add logging to a robot's driving software." | `docs/evidence/T-04b/report.md:28` | `\| ai-patch-1 \| Codex codex-cli 0.169.0, gpt-6.1-sol \| VALID (R138) \|` |
 | "Both versions it wrote passed the lab's collision and braking checks" (the two versions) | `docs/evidence/T-04b/report.md:29` | `\| ai-patch-2 \| Codex codex-cli 0.169.0, gpt-6.1-sol \| VALID with disclosure (R143, R144)` |
 | "Both versions it wrote passed the lab's collision and braking checks" (K1, ai-patch-1) | `docs/verify-v8/matrix-ai-patch-1-20261117T224649Z/M2.md:11` | `PASS: the robot never touched the person. This rule held in this run.` |

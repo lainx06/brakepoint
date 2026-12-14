@@ -6,10 +6,15 @@ a sensor goes quiet, the log device answers slowly, another program hogs the pro
 rules fixed before the test and no AI in it, reports what the simulated robot did: **PASS**, **FAIL**, or
 **INCONCLUSIVE** when the evidence is incomplete.
 
+[![The replay's results view: the same controller with the normal log (C6) and the slow log (C7)](docs/img/replay-results.png)](https://lainx06.github.io/brakepoint/evidence/T-20/hero/hero.html)
+
+*The replay's results view: the same controller with the normal log (C6, PASS) and with the slow log (C7, FAIL). Recorded in emulation (QEMU, TCG).*
+
+Open the replay in a browser, nothing to install: https://lainx06.github.io/brakepoint/evidence/T-20/hero/hero.html (or open the file from a clone)
+
 **The replay:** [`docs/evidence/T-20/hero/hero.html`](docs/evidence/T-20/hero/hero.html) plays the same controller's two
 runs, the normal log (C6) and the slow log (C7), cycle by cycle, alone or stacked (the normal log on top), with the
-frozen checker's verdicts. It is one file that names nothing outside itself: open it from a clone in a browser. Recorded
-in emulation (QEMU, TCG).
+frozen checker's verdicts. It is one file that names nothing outside itself.
 
 **What it found.** We asked an AI coding agent to add logging to a robot's driving software. Both versions it wrote
 passed the lab's collision and braking checks, but one of them wrote zero log lines: the system had refused a request,
@@ -263,7 +268,7 @@ of every binary in its `env.txt`, `commands.txt` and `deploy-manifest.txt`.
 
 ## Where QNX is
 Everything below runs on QNX 8.0 inside QEMU, except three steps on the Linux host: building the image, decoding
-traces with `make ktrace-decode`, and viewing one trace in System Profiler. Each row names the file and line.
+traces with `make ktrace-decode`, and viewing traces in System Profiler. Each row names the file and line.
 
 | QNX feature | What the lab uses it for, in plain words | Where (file and line) | What shows it ran |
 |---|---|---|---|
@@ -278,7 +283,7 @@ traces with `make ktrace-decode`, and viewing one trace in System Profiler. Each
 | Close-on-exec scan (`ConnectServerInfo()`) | Before it starts the controller, the runner finds every file it has open and marks it close-on-exec, so the controller starts with only its input and output | `target/include/lab_fd.h` 57 | row I1 |
 | The kernel trace (`tracelogger`, `TraceEvent()`, the instrumented kernel `procnto-smp-instr`) | For chosen rows the lab records QNX's own kernel trace around the run; simd adds a marker at each control cycle and at each fault | `target/tests/lab_test.c` 587, 627, 712; `target/sim/simd.c` 108 | the runs' `ktrace/` folders; the kernel's name: that serial.log, lines 29-31 |
 | `traceprinter` | QNX's tool that turns a trace into text: on the target in T-01's trace image, and on the host with `make ktrace-decode` | `Makefile` 430-438, 751-754 | `docs/evidence/T-04d/` decodes |
-| QNX System Profiler (Momentics IDE 8.0.3) | The owner opened one committed trace in QNX's own viewer; it showed simd's markers beside the kernel's thread states | an owner step, no code | `docs/evidence/T-04d/system-profiler.md`, "Result" |
+| QNX System Profiler (Momentics IDE 8.0.3) | The owner opened committed traces in QNX's own viewer: T-04d's showed simd's markers beside the kernel's thread states; f1's C7 shows the controller's thread waiting for the slow log's reply | an owner step, no code | `docs/evidence/T-04d/system-profiler.md`, "Result"; `docs/evidence/T-20/system-profiler-f1.md` |
 | The image (`mkqnximage`, the policy compiled in with `--secpol=secure`) | The lab builds a bootable QNX 8.0 image with the SDP's `mkqnximage` and boots it in QEMU x86_64 with TCG (software emulation) | `Makefile` 120, 134-141, 156-157, 518; `locks/accel` | `uname -a` in every boot log (that serial.log, line 25) |
 
 The feature checks of card T-01, each with its measured number, are `docs/evidence/T-01/features.md`. The device
