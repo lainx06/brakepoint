@@ -1,0 +1,25 @@
+$ python3 -I -B -c 'import sys; sys.path.insert(0, "host"); import freeze_check as f; print("\n".join(f.LAB_PATHS + f.CHECKER_PATHS))' > P; git diff --name-only ff7c5e8 HEAD -- $(cat P); git status --porcelain -- $(cat P)
+HEAD 54a9ffee028a6eebee7ad9a10e174a4f032e9fb2; base ff7c5e8 (the card's commit)
+LAB_PATHS and CHECKER_PATHS of host/freeze_check.py: 18 paths
+  Makefile
+  checker
+  host
+  target
+  tests/host
+  tests/hero
+  tests/baseline
+  locks
+  docs/device-contract.md
+  docs/controller-guide.md
+  docs/checker-rules.md
+  docs/scenario-format.md
+  docs/trace-format.md
+  docs/isolation.md
+  checker
+  docs/checker-rules.md
+  host/evidence.py
+  host/a6_check.py
+changed since ff7c5e8: none
+uncommitted (staged or not): none
+PATHS_UNCHANGED=YES
+freeze_check.py itself: unchanged since ff7c5e8

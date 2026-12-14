@@ -1,0 +1,14 @@
+$ diff -u report.md as staged for the serial suite c1 (build/t21/report-before-fill.md) and report.md as committed
+@@ -59,7 +59,11 @@
+ Tests: `make host-test` (serial, the close's mode, R413) on the staged close files
+ (`timeout 3700 bash --norc docs/evidence/T-21/suite.sh c1 close`; its records `build/t21/suite-c1-*.txt`, copied to
+ `close/`):
+-- TESTS_LINE
++- `host-test: PASS (2225 tests, 0 skipped)` for `tests/host`, and PASS for each of the 14 tools folders (T-21's: 5
++  tests): 2662 tests in the 15 folders, 0 skipped, 0 result lines ending FAIL or ERROR,
++  `host-test exit=0` (`host_seconds=1321`).
++- `hero-test: PASS (56 tests, 0 skipped)`, `hero-test exit=0`.
++- Kernel log: 0 fault lines (R305). The hash list: 4 files OK (`check rc=0`). `compgen -e`: no QNX_ name (R311).
+ This list was written after that run (`close/report-after-suite.diff.txt`). The suite on the finished index is
+ suite-par's (its records in `build/t21/suite-c2-*.txt`, not committed: adding them would change the index after its
+ suite); its result line is in the commit message.

@@ -1,10 +1,11 @@
 # T-21, NEXT 142: verify.sh in a terminal (plan and step record)
 
 NEXT 142 (`next-142.txt`, sha256 `df46f451...`, equal to next.sh's print), card `docs/tasks/T-21.md` (R426), on
-`plant-2d` at `ff7c5e8` (the owner's commit of the card; the card's base). Same session as NEXTs 140-141 (one
-compaction, in NEXT 140). The card has no "no wait" line; the NEXT runs it to the report and stops only as R405 item 1
-says, and nothing here is one of those cases (`verify.sh` is outside `target/`, `checker/`, `tools/loop/`, LAB_PATHS and
-CHECKER_PATHS; no verdict or claim changes), so the plan is here and the work went on (note 1).
+`plant-2d` at `ff7c5e8` (the owner's commit of the card; the card's base). Same session as NEXTs 140-141 (one compaction
+in NEXT 140; a second in this NEXT, 23:11 ET, at the close). The card has no "no wait" line; the NEXT runs it to the
+report and stops only as R405 item 1 says, and nothing here is one of those cases (`verify.sh` is outside `target/`,
+`checker/`, `tools/loop/`, LAB_PATHS and CHECKER_PATHS; no verdict or claim changes), so the plan is here and the work
+went on (note 1).
 
 ## Plan
 1. A1 red at the base: the card's command `script -qec "stty rows 57 cols 200; ./verify.sh --evidence-only"
@@ -49,3 +50,13 @@ CHECKER_PATHS; no verdict or claim changes), so the plan is here and the work we
 3. **Item 4's "one line"** is one item under a new heading, wrapped over four lines as the file's other items are.
 4. **The scan's reach.** It reads the forms listed in its header line by line; a name assigned through `eval`, a
    nameref (`declare -n`) or a name built at run time is not found.
+5. **The 23:40 stop.** The owner lifted it for this NEXT in the chat, after the stop record was staged; the stop
+   record was not committed (this file's close record says so). CLAUDE.md's 23:50 hard stop was kept.
+
+## Close record
+- Committed: `54a9ffe` (items 1-4; suite s1, suite-par: host-test PASS 2662 tests, 0 skipped; hero-test PASS 56).
+- At 23:10 ET a stop record was written and staged (the NEXT's 23:40 rule, the serial suite being about 22 minutes);
+  its suite (s2) was started. The owner then lifted the 23:40 stop for this NEXT, so s2 was stopped (by its task id)
+  and the stop record replaced by this section, uncommitted (note 5).
+- A4's records (`a4/`): `paths.txt` (LAB_PATHS and CHECKER_PATHS: `PATHS_UNCHANGED=YES`), `fsck.txt` (exit 0, its
+  only lines 601 `dangling` objects), both at `54a9ffe`; `report.md` holds A1-A4, each with its command and output.
