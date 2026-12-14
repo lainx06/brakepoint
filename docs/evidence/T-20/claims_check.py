@@ -17,7 +17,8 @@ Checks, each printed as a line; the last line is A1=PASS only when every check p
   not inside a checked table or block, not part of a name such as C6, T-12c or a hash) is inside a CLAIM text. One
   not covered FAILs.
 - INDEX (when docs/evidence-index.md exists): each row's record text is on the cited line (or lines) of a tracked
-  file, and each row's claim is a text of the README or of the voice lines. A cell's `\\|` is a pipe of its text
+  file, and each row's claim is a text of the README (in quotes, then at most one note in brackets, R424 item 3) or
+  of the voice lines. A cell's `\\|` is a pipe of its text
   (GitHub's table escape); a text holding a backtick is in a double-backtick span; white space is compared
   collapsed.
 Usage (repository root): python3 -I -B docs/evidence/T-20/claims_check.py [--root DIR]
@@ -329,9 +330,11 @@ def check(root, tracked=None):
             claim, ref, text = cells
             mref = re.fullmatch(r"`([^`]+):(\d+)(?:-(\d+))?`", ref)
             mtext = re.fullmatch(r"`` (.+) ``|`([^`]+)`", text)   # a text holding ` is in a double-backtick span
-            cl = re.fullmatch(r"\"(.+)\"", claim) or re.fullmatch(r"(L\d+) .*", claim)
+            # a README claim in quotes, then at most one note in brackets (R424 item 3: the rule a row shows)
+            cl = re.fullmatch(r"\"(.+?)\"(?: \([^()]+\))?", claim) or re.fullmatch(r"(L\d+) .*", claim)
             if not (mref and mtext and cl):
-                say(False, "INDEX row not in the form | \"claim\" or L<n> ... | `file:line` | `text` |: %r" % l[:70])
+                say(False, "INDEX row not in the form | \"claim\" [(note)] or L<n> ... | `file:line` | `text` |: %r"
+                    % l[:70])
                 continue
             rel, a = mref.group(1), int(mref.group(2))
             b = int(mref.group(3) or a)

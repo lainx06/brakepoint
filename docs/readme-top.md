@@ -9,8 +9,8 @@ rules fixed before the test and no AI in it, reports what the simulated robot di
 {hero image: two replays of the same controller, stacked: normal log on top, slow log below}
 
 **What it found.** We asked an AI coding agent to add logging to a robot's driving software. Both versions it wrote
-passed the lab's driving checks, but one of them wrote zero log lines: the system had refused a request, and the
-program carried on without it. Only the lab's device records showed it.
+passed the lab's collision and braking checks, but one of them wrote zero log lines: the system had refused a request,
+and the program carried on without it. Only the lab's device records showed it.
 
 **Same code, one slow device.** In a separate test, one controller ran twice. With the log answering normally it
 stopped {0.12} m short of the person. With the log answering slowly it reached the person, still moving at {0.4} m/s.

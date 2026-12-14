@@ -1,9 +1,11 @@
-"""T-20 item 2 (NEXT 140; R423): docs/evidence/T-20/replay_page.py and the page it wrote, in Python only (host-test
-stays Python-only, Q78-4; the page's script under nodejs is page_check.py's, run by hand into step4/page-check.txt).
-The committed page is what the script writes again, byte for byte; the generator's two tables hold K1-K4 again after
-every call, written or refused; the page names nothing outside itself and holds f1's checker-v8 verdicts and titles.
-Planted reds: a heading missing from the checker's report, a heading twice, a file the script does not write in its
-work folder (each refused, nothing written), a network reference (OFFLINE's patterns count it)."""
+"""T-20 item 2 (NEXT 140; R423, R424 items 1-2): docs/evidence/T-20/replay_page.py and the page it wrote, in Python only
+(host-test stays Python-only, Q78-4; the page's script under nodejs is page_check.py's, run by hand into
+r424/page-check.txt). The committed page is what the script writes again, byte for byte; the generator's two tables
+hold K1-K4 again after every call, written or refused; the page names nothing outside itself and holds f1's checker-v8
+verdicts and titles, rows C6 then C7, and the name Brakepoint in its <title> and header only. Planted reds: a heading
+missing from the checker's report, a heading twice, a file the script does not write in its work folder, a build holding
+the old name a third time, a build without the <title> text (each refused, no page written), a network reference
+(OFFLINE's patterns count it)."""
 import contextlib
 import hashlib
 import io
@@ -40,12 +42,13 @@ class Replay(unittest.TestCase):
         self.cwd = os.getcwd()
         self.out = os.path.join(self.d, "hero.html")
         self.work = os.path.join(self.d, "work")
+        self.build_file = os.path.join(self.d, "build.html")
 
     def build(self):
         """The script's printing is kept (self.said), off the test runner's output."""
         self.said = io.StringIO()
         with contextlib.redirect_stdout(self.said), contextlib.redirect_stderr(self.said):
-            return R.main(["--out", self.out, "--work", self.work])
+            return R.main(["--out", self.out, "--work", self.work, "--build", self.build_file])
 
     def restored(self):
         self.assertEqual((sorted(H.RULE_TITLES), sorted(H.RULE_BROKEN)), (K1_K4, K1_K4), "the tables were left changed")
@@ -71,7 +74,7 @@ class Replay(unittest.TestCase):
         with open(PAGE, encoding="utf-8") as f:
             d = page_check.data_of(f.read())
         self.assertEqual((d["run"], [r["row"] for r in d["rows"]], d["checker"]),
-                         (os.path.basename(R.RUN), ["C7", "C6"], "checker-v8"))
+                         (os.path.basename(R.RUN), ["C6", "C7"], "checker-v8"))
         self.assertIn("in emulation", d["footer"])
         self.assertIn("checker-v8", d["footer"])
         heads = R.headings()
@@ -80,6 +83,31 @@ class Replay(unittest.TestCase):
                 want = [(x["rule"], x["verdict"]) for x in json.load(f)["rules"]]
             self.assertEqual([(x["rule"], x["verdict"]) for x in r["rules"]], want, r["row"])
             self.assertEqual([x["title"] for x in r["rules"]], [heads[x["rule"]][0] for x in r["rules"]], r["row"])
+
+    def test_page_name(self):
+        with open(PAGE, encoding="utf-8") as f:
+            html = f.read()
+        self.assertEqual((re.findall(r"<title>(.*?)</title>", html), html.count("Crash-Test Lab")), (["Brakepoint"], 0))
+        self.assertEqual(html.count('L.text("header","name",48,62,"Brakepoint",'), 1)
+
+    def plant_build(self, change):
+        real = H.build_html
+        H.build_html = lambda data: change(real(data))
+        self.addCleanup(setattr, H, "build_html", real)
+
+    def test_old_name_a_third_time(self):
+        self.plant_build(lambda html: html.replace("</body>", "<p>Crash-Test Lab</p></body>", 1))
+        self.assertEqual(self.build(), 2)
+        self.assertIn("'Crash-Test Lab' left in the page: 1 (wanted 0)", self.said.getvalue())
+        self.assertFalse(os.path.exists(self.out), "a page was written")
+        self.restored()
+
+    def test_title_text_missing(self):
+        self.plant_build(lambda html: html.replace("<title>Crash-Test Lab</title>", "<title>Lab</title>"))
+        self.assertEqual(self.build(), 2)
+        self.assertIn("0 time(s) in the build (wanted 1)", self.said.getvalue())
+        self.assertFalse(os.path.exists(self.out), "a page was written")
+        self.restored()
 
     def test_page_names_nothing_outside(self):
         with open(PAGE, encoding="utf-8") as f:

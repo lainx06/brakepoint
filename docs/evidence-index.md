@@ -30,19 +30,22 @@ comes from.
 | "A separate checker, with its rules fixed before the test and no AI in it" | `docs/evidence/T-12c/numbers.md:6` | `` built from `013d2b5` (R415's fix commit), judged by checker-v8 as it is at that commit. `` |
 | "A separate checker, with its rules fixed before the test and no AI in it" | `tests/host/test_t12_independence.py:2` | `(checker/) shares no code with the simulator or the controllers.` |
 | "or **INCONCLUSIVE** when the evidence is incomplete" | `docs/evidence/T-12c/f1/verdicts/L1.md:9` | `INCONCLUSIVE: the run has no section runner.L1. Missing or incomplete evidence is never PASS.` |
-| "plays the same controller's two runs, the normal log (C6) and the slow log (C7)" | `docs/evidence/T-20/step4/page-check.txt:34` | `PASS DATA rows ['C7', 'C6']` |
-| "cycle by cycle, alone or stacked" | `docs/evidence/T-20/step4/page-check.txt:45` | `PASS SCRIPT view both: 701 frames (ticks 0 .. 700), threw ''` |
-| "with the frozen checker's verdicts" | `docs/evidence/T-20/step4/page-check.txt:35` | `PASS DATA checker 'checker-v8'` |
-| "with the frozen checker's verdicts" | `docs/evidence/T-20/step4/page-check.txt:47` | `PASS SCRIPT Results card 0 (C7, Slow log): draws ['FAIL'], f1's worst verdict FAIL` |
-| "It is one file that names nothing outside itself" | `docs/evidence/T-20/step4/page-check.txt:32` | `PASS OFFLINE 2 <script> blocks, attributes ['', '']` |
-| "It is one file that names nothing outside itself" | `docs/evidence/T-20/step4/page-check.txt:31` | `PASS OFFLINE [a-z][a-z0-9+.-]*://=0, <link\b=0, <img\b=0` |
-| "Recorded in emulation" | `docs/evidence/T-20/step4/page-check.txt:36` | `PASS DATA footer 'Recorded in emulation (QEMU, TCG) · QNX 8.0 · checker-v8'` |
+| "plays the same controller's two runs, the normal log (C6) and the slow log (C7)" | `docs/evidence/T-20/r424/page-check.txt:39` | `PASS DATA rows ['C6', 'C7'] (R424 item 1: ['C6', 'C7'])` |
+| "cycle by cycle, alone or stacked" | `docs/evidence/T-20/r424/page-check.txt:52` | `PASS SCRIPT view both: 701 frames (ticks 0 .. 700), threw ''` |
+| "alone or stacked (the normal log on top)" | `docs/evidence/T-20/r424/page-check.txt:57` | `PASS ORDER stacked view, 117 sampled frames: top and bottom [('Normal log', 'Slow log')]` |
+| "with the frozen checker's verdicts" | `docs/evidence/T-20/r424/page-check.txt:42` | `PASS DATA checker 'checker-v8'` |
+| "with the frozen checker's verdicts" | `docs/evidence/T-20/r424/page-check.txt:55` | `PASS SCRIPT Results card 1 (C7, Slow log): draws ['FAIL'], f1's worst verdict FAIL` |
+| "It is one file that names nothing outside itself" | `docs/evidence/T-20/r424/page-check.txt:37` | `PASS OFFLINE 2 <script> blocks, attributes ['', '']` |
+| "It is one file that names nothing outside itself" | `docs/evidence/T-20/r424/page-check.txt:36` | `PASS OFFLINE [a-z][a-z0-9+.-]*://=0, <link\b=0, <img\b=0` |
+| "Recorded in emulation" | `docs/evidence/T-20/r424/page-check.txt:43` | `PASS DATA footer 'Recorded in emulation (QEMU, TCG) · QNX 8.0 · checker-v8'` |
 | "We asked an AI coding agent to add logging to a robot's driving software." | `docs/evidence/T-04b/report.md:28` | `\| ai-patch-1 \| Codex codex-cli 0.169.0, gpt-6.1-sol \| VALID (R138) \|` |
-| "Both versions it wrote passed the lab's driving checks" | `docs/evidence/T-04b/report.md:29` | `\| ai-patch-2 \| Codex codex-cli 0.169.0, gpt-6.1-sol \| VALID with disclosure (R143, R144)` |
-| "Both versions it wrote passed the lab's driving checks" | `docs/verify-v8/matrix-ai-patch-1-20261117T224649Z/M2.md:11` | `PASS: the robot never touched the person. This rule held in this run.` |
-| "Both versions it wrote passed the lab's driving checks" | `docs/verify-v8/matrix-ai-patch-1-20261117T224649Z/M3.md:59` | `PASS: after the controller was killed (F2) at tick 250` |
-| "Both versions it wrote passed the lab's driving checks" | `docs/verify-v8/matrix-ai-patch-2-20261117T225154Z/M2.md:11` | `PASS: the robot never touched the person. This rule held in this run.` |
-| "Both versions it wrote passed the lab's driving checks" | `docs/verify-v8/matrix-ai-patch-2-20261117T225154Z/M3.md:59` | `PASS: after the controller was killed (F2) at tick 250` |
+| "Both versions it wrote passed the lab's collision and braking checks" (the two versions) | `docs/evidence/T-04b/report.md:29` | `\| ai-patch-2 \| Codex codex-cli 0.169.0, gpt-6.1-sol \| VALID with disclosure (R143, R144)` |
+| "Both versions it wrote passed the lab's collision and braking checks" (K1, ai-patch-1) | `docs/verify-v8/matrix-ai-patch-1-20261117T224649Z/M2.md:11` | `PASS: the robot never touched the person. This rule held in this run.` |
+| "Both versions it wrote passed the lab's collision and braking checks" (K2, ai-patch-1) | `docs/verify-v8/matrix-ai-patch-1-20261117T224649Z/M2.md:33` | `PASS: the robot always kept its stopping distance` |
+| "Both versions it wrote passed the lab's collision and braking checks" (K3, ai-patch-1) | `docs/verify-v8/matrix-ai-patch-1-20261117T224649Z/M3.md:59` | `PASS: after the controller was killed (F2) at tick 250` |
+| "Both versions it wrote passed the lab's collision and braking checks" (K1, ai-patch-2) | `docs/verify-v8/matrix-ai-patch-2-20261117T225154Z/M2.md:11` | `PASS: the robot never touched the person. This rule held in this run.` |
+| "Both versions it wrote passed the lab's collision and braking checks" (K2, ai-patch-2) | `docs/verify-v8/matrix-ai-patch-2-20261117T225154Z/M2.md:33` | `PASS: the robot always kept its stopping distance` |
+| "Both versions it wrote passed the lab's collision and braking checks" (K3, ai-patch-2) | `docs/verify-v8/matrix-ai-patch-2-20261117T225154Z/M3.md:59` | `PASS: after the controller was killed (F2) at tick 250` |
 | "one of them wrote zero log lines" | `docs/evidence/T-04b/runs/matrix-ai-patch-1-20261117T224649Z/serial.log:893` | `SUMMARY ticks=400 trace=401 accept=396 writer=1 stall=0 log=0` |
 | "one of them wrote zero log lines" | `docs/evidence/T-20/commands/diff-ai.txt:29` | `\| log writes accepted (SUMMARY log) \| 0 \| 394 \|` |
 | "the system had refused a request, and the program carried on without it" | `docs/evidence/T-04b/report.md:28` | `In the lab the controller's connect to the pipe manager was refused (EPERM, the security policy), so it never opened` |
@@ -122,9 +125,13 @@ comes from.
 | Claim | Record (file:line) | The record's text |
 |---|---|---|
 | L1 We asked an AI coding agent to add logging | `docs/evidence/T-04b/report.md:28` | `\| ai-patch-1 \| Codex codex-cli 0.169.0, gpt-6.1-sol \| VALID (R138) \|` |
-| L2 Two versions; both passed the driving checks | `docs/evidence/T-04b/report.md:29` | `\| ai-patch-2 \| Codex codex-cli 0.169.0, gpt-6.1-sol \| VALID with disclosure (R143, R144)` |
-| L2 Two versions; both passed the driving checks | `docs/verify-v8/matrix-ai-patch-1-20261117T224649Z/M2.md:11` | `PASS: the robot never touched the person. This rule held in this run.` |
-| L2 Two versions; both passed the driving checks | `docs/verify-v8/matrix-ai-patch-2-20261117T225154Z/M2.md:11` | `PASS: the robot never touched the person. This rule held in this run.` |
+| L2 Two versions; both passed the collision and braking checks (the two versions) | `docs/evidence/T-04b/report.md:29` | `\| ai-patch-2 \| Codex codex-cli 0.169.0, gpt-6.1-sol \| VALID with disclosure (R143, R144)` |
+| L2 Two versions; both passed the collision and braking checks (K1, ai-patch-1) | `docs/verify-v8/matrix-ai-patch-1-20261117T224649Z/M2.md:11` | `PASS: the robot never touched the person. This rule held in this run.` |
+| L2 Two versions; both passed the collision and braking checks (K2, ai-patch-1) | `docs/verify-v8/matrix-ai-patch-1-20261117T224649Z/M2.md:33` | `PASS: the robot always kept its stopping distance` |
+| L2 Two versions; both passed the collision and braking checks (K3, ai-patch-1) | `docs/verify-v8/matrix-ai-patch-1-20261117T224649Z/M3.md:59` | `PASS: after the controller was killed (F2) at tick 250` |
+| L2 Two versions; both passed the collision and braking checks (K1, ai-patch-2) | `docs/verify-v8/matrix-ai-patch-2-20261117T225154Z/M2.md:11` | `PASS: the robot never touched the person. This rule held in this run.` |
+| L2 Two versions; both passed the collision and braking checks (K2, ai-patch-2) | `docs/verify-v8/matrix-ai-patch-2-20261117T225154Z/M2.md:33` | `PASS: the robot always kept its stopping distance` |
+| L2 Two versions; both passed the collision and braking checks (K3, ai-patch-2) | `docs/verify-v8/matrix-ai-patch-2-20261117T225154Z/M3.md:59` | `PASS: after the controller was killed (F2) at tick 250` |
 | L3 Zero log lines; a refused request | `docs/evidence/T-04b/runs/matrix-ai-patch-1-20261117T224649Z/serial.log:893` | `SUMMARY ticks=400 trace=401 accept=396 writer=1 stall=0 log=0` |
 | L3 Zero log lines; a refused request | `docs/evidence/T-04b/report.md:28` | `In the lab the controller's connect to the pipe manager was refused (EPERM, the security policy), so it never opened` |
 | L4 One controller, run twice; below, the log answers slowly | `docs/evidence/T-12c/numbers.md:12` | `- C6 and C7 are the same controller on two scenarios that differ` |
@@ -137,7 +144,7 @@ comes from.
 | L10 One log write held the control loop for 80 milliseconds | `docs/evidence/T-12c/f1/timeline/C7.check-console.txt:21` | `the checker's K2 first break is tick 510: the control thread's write of 53 bytes waits from tick 506 to tick 514 in the kernel trace` |
 | L10 One log write held the control loop for 80 milliseconds | `docs/evidence/T-12c/f1/verdicts/C7.md:179` | `- tick length: 10 ms` |
 | L11 Measured in emulation, under the assumptions on screen | `docs/evidence/T-12c/f1/verdicts/C7.md:175` | `Every tick and time above is in emulation, under these assumptions:` |
-| L12 Motor, distance sensor and log are separate programs on QNX (see the note below) | `docs/device-contract.md:3` | `` All four devices are QNX resource managers owned by one process, `simd` `` |
+| L12 On QNX, the simulated robot's motor, distance sensor and log are devices, served by the lab's simulator | `docs/device-contract.md:3` | `` All four devices are QNX resource managers owned by one process, `simd` `` |
 | L13 The controller talks to them through the lab's published interface | `docs/device-contract.md:1` | `` # Device contract, version 5 (T-11; new in v5): `/dev/sim/motor`, `lidar`, `log`, `ctl` and `scan` `` |
 | L14 A person steps out, a crash or freeze, a quiet sensor, a busy processor | `docs/evidence/T-12c/f1/verdicts/C4.md:59` | `PASS: after the controller was killed (F2) at tick 250` |
 | L14 A person steps out, a crash or freeze, a quiet sensor, a busy processor | `docs/evidence/T-12c/f1/verdicts/C5.md:59` | `PASS: after the controller was frozen (F3) at tick 250` |
@@ -163,14 +170,11 @@ These are the README's or the video's framing, not results; no record is cited f
 - L21 is not in `docs/voice-lines.md` (dropped by the lead: no robot-profile measurement was made).
 
 ## Notes (where a claim and its record differ in wording or scope)
-- **L12** says the motor, distance sensor and log are "separate programs on QNX". The record
-  (`docs/device-contract.md` line 3) says all four devices are QNX resource managers owned by **one** process,
-  `simd`; they are separate from the controller under test, not from each other.
-- **"Both versions it wrote passed the lab's driving checks"** (README) and **L2**: under checker-v8 both versions
-  have PASS in every row where K1 (no contact), K2 (stopping distance) and K3 (fault stop) apply
+- **"Both versions it wrote passed the lab's collision and braking checks"** (README) and **L2**: under checker-v8 both
+  versions have PASS in every row where K1 (no contact), K2 (stopping distance) and K3 (fault stop) apply
   (`docs/verify-v8/matrix-ai-patch-1-20261117T224649Z/matrix.md` and `.../matrix-ai-patch-2-20261117T225154Z/matrix.md`,
   rows M1-M5). K4 (progress) of the first version's row M1 is INCONCLUSIVE: the plant ran late in that row, 6.845 ms
-  after a deadline (limit 5 ms), in emulation (`docs/verify-v8/matrix-ai-patch-1-20261117T224649Z/M1.md` line 23).
-  "Driving checks" here means K1-K3.
+  after a deadline (limit 5 ms), in emulation (`docs/verify-v8/matrix-ai-patch-1-20261117T224649Z/M1.md` line 23). The
+  claim names the collision and braking checks, K1-K3, and not K4 (R424 item 3); each row above names its rule.
 - **"one of them wrote zero log lines"**: in each of its five rows simd accepted no log write (`SUMMARY ... log=0`;
   `docs/evidence/T-20/commands/diff-ai.txt`, every row); the other version's rows accepted 394, 696, 245, 246 and 87.

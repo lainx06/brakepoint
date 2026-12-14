@@ -145,5 +145,22 @@ class Claims(unittest.TestCase):
             f.write(s.replace(old, '| "stopped 0.21 m short of the person" |'))
         self.red("INDEX")
 
+    def test_index_noted_claim_not_in_readme(self):
+        """R424 item 3: a claim cell may carry a note after its quotes; the quoted claim must still be the README's."""
+        self.edit("README.md", "passed the lab's collision and braking checks, but",
+                  "passed the lab's driving checks, but")
+        out, bad = CC.check(self.d, tracked=set(inputs()))
+        fails = [l for l in out if l.startswith("FAIL INDEX \"Both versions it wrote passed")]
+        self.assertEqual(len(fails), 7, fails)   # the claim's seven rows, each with a note
+
+    def test_index_two_notes(self):
+        p, s = self.index_text()
+        old = "checks\" (K1, ai-patch-1) |"
+        self.assertEqual(s.count(old), 1)
+        with open(p, "w", encoding="utf-8") as f:
+            f.write(s.replace(old, "checks\" (K1) (ai-patch-1) |"))
+        self.red("INDEX")
+
+
 if __name__ == "__main__":
     unittest.main()
