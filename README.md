@@ -5,6 +5,7 @@ against a simulated robot, then makes things go wrong: a person steps into its p
 a sensor goes quiet, the log device answers slowly, another program hogs the processor. A separate checker, with its
 rules fixed before the test and no AI in it, reports what the simulated robot did: **PASS**, **FAIL**, or
 **INCONCLUSIVE** when the evidence is incomplete.
+[**▶ Watch the demo on YouTube**](https://www.youtube.com/watch?v=YMGbSB5ZDnU)
 
 [![The replay's results view: the same controller with the normal log (C6) and the slow log (C7)](docs/img/replay-results.png)](https://lainx06.github.io/brakepoint/evidence/T-20/hero/hero.html)
 
@@ -25,6 +26,8 @@ stopped 0.12 m short of the person. With the log answering slowly it reached the
 The checker's verdict: FAIL, "braked 0.09 m too late". QNX's own kernel trace shows why: one write to the slow log
 held the control loop for 80 milliseconds, just when it should have started braking. In emulation, under the run's
 listed assumptions.
+
+[![Watch the Brakepoint demo on YouTube. In emulation the same controller stops short with normal logging (C6, PASS) and reaches the person with slow logging (C7, FAIL).](docs/img/brakepoint-demo.gif)](https://www.youtube.com/watch?v=YMGbSB5ZDnU)
 
 **Why it matters.** Robots are moving into places shared with people, and teams mostly test control code on the real
 robot. The failures here come from the operating system's side (crashes, freezes, slow devices, busy processors), and
