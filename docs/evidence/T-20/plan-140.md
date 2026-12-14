@@ -46,6 +46,19 @@ Stop at 23:40 ET with a step record whatever is done (R423 item 4).
   docs/voice-lines.md, docs/report-card-plain.md, docs/readme-top.md (and the replay page once item 2 writes it):
   `step3/words-check.txt` `HITS=0`, `A3=PASS`. Its barred list is T-13a's (a test compares them). Each table of the
   evidence index got a caption saying its rows are in emulation. `test_t20_words.py` 9 tests (24 in the folder).
+- **Step 4** (item 2, R423): `docs/evidence/T-20/replay_page.py` imports `host/hero_page.py` (unchanged, sha256
+  ba96400f...), adds K5-K8 to `RULE_TITLES` and `RULE_BROKEN` in memory (titles copied from f1's `C7.md` headings,
+  lines 119, 125, 155, 159; K1-K4's four titles equal the headings at lines 9, 42, 83, 87), gives the generator a
+  folder under build/t20/ with f1/timeline/'s files and `f1/records/ktrace-decode.txt` as `decode.txt`, and writes
+  `docs/evidence/T-20/hero/hero.html` (344730 bytes, sha256 10d8ec7e...; `step4/replay-page.txt`). A2:
+  `docs/evidence/T-20/page_check.py` (`step4/page-check.txt`: 20 PASS, 0 FAIL, `A2=PASS`): no outside reference,
+  f1's run, rows C7 and C6, checker-v8's verdicts equal f1's JSON, titles equal the headings, T-05's harness runs the
+  page's script under nodejs at every cycle of the three views (701 frames each, none throws), the Results cards draw
+  FAIL (C7) and PASS (C6), and the script written again gives the same bytes. `make hero-test` runs in the suite.
+  README: the hero line now links the page (no still image, note 11); R423's Limits line. Seven index rows for the
+  hero line (`step4/claims-check.txt`: 171 checks, 0 FAIL, `A1=PASS`); the words check now reads the page
+  (`step4/words-check.txt`: `HITS=0`, `A3=PASS`). Tests: `test_t20_replay.py` 7 (Python only), the claims test's
+  stand-in for the hero line removed and a test of the tree itself added (32 in the folder).
 
 ## Notes for the lead
 1. **`{sha256}` (the evidence bundle):** no bundle exists; R377 item 2 gives its sha256 to the submission card. The
@@ -87,6 +100,22 @@ Stop at 23:40 ET with a step record whatever is done (R423 item 4).
     cycle"), `make lab`'s "1200 s limit", and the host tests' "about 11 minutes here" (the host's clock); and voice
     line L10's 80 milliseconds, qualified by L11 on the next line ("Measured in emulation"). The lead may want
     other wording for any of them.
+
+16. **The stacked view's order.** The page is built with T-05's order, the generator's usage line (`--rows C7,C6`):
+    it opens on the slow log, and its stacked view shows the slow log above the normal log. The README's placeholder
+    asked for "normal log on top, slow log below". The other order builds too (scratch, `--rows C6,C7`: sha256
+    55f7ac0b..., the harness ran all three views with none throwing); it is one line of `replay_page.py` (`ROWS`) if
+    the lead wants it. The README's line says "alone or stacked" and names no order.
+17. **The page's name.** The page's header and `<title>` say "Crash-Test Lab" (written by `host/hero_page.py`, lines
+    777 and 1251); "Brakepoint" is not on the page. Changing it is a LAB_PATHS change or an in-memory change R423 did
+    not allow, so it was left.
+18. **K5-K8 in `RULE_BROKEN`.** R423 named both tables. The added entries are the title plus " rule broken", the
+    ending every K1-K4 entry has (K1-K4's own are worded by hand, e.g. "Stopping-distance rule broken"). The table is
+    read only for a FAIL rule's callout (`build_callouts`, line 374); C6 and C7 have no FAIL in K5-K8, so none of the
+    four reaches the page (grep counts 0 each; "No-contact rule broken" and "Stopping-distance rule broken" 1 each).
+19. **A2's scope.** "Opens offline" is checked as: the page names nothing outside itself, and its own script runs in
+    T-05's harness (nodejs, a made-up document, no browser, no network). How it looks in a browser is UNVERIFIED (no
+    browser here); a still image for the README stays the owner's step (note 11).
 
 ## Records
 - `python3 -I -B host/hero_page.py --run docs/evidence/T-12c/runs/lab-20261213T210439Z --rows C7,C6 --verdicts

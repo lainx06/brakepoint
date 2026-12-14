@@ -30,6 +30,13 @@ comes from.
 | "A separate checker, with its rules fixed before the test and no AI in it" | `docs/evidence/T-12c/numbers.md:6` | `` built from `013d2b5` (R415's fix commit), judged by checker-v8 as it is at that commit. `` |
 | "A separate checker, with its rules fixed before the test and no AI in it" | `tests/host/test_t12_independence.py:2` | `(checker/) shares no code with the simulator or the controllers.` |
 | "or **INCONCLUSIVE** when the evidence is incomplete" | `docs/evidence/T-12c/f1/verdicts/L1.md:9` | `INCONCLUSIVE: the run has no section runner.L1. Missing or incomplete evidence is never PASS.` |
+| "plays the same controller's two runs, the normal log (C6) and the slow log (C7)" | `docs/evidence/T-20/step4/page-check.txt:34` | `PASS DATA rows ['C7', 'C6']` |
+| "cycle by cycle, alone or stacked" | `docs/evidence/T-20/step4/page-check.txt:45` | `PASS SCRIPT view both: 701 frames (ticks 0 .. 700), threw ''` |
+| "with the frozen checker's verdicts" | `docs/evidence/T-20/step4/page-check.txt:35` | `PASS DATA checker 'checker-v8'` |
+| "with the frozen checker's verdicts" | `docs/evidence/T-20/step4/page-check.txt:47` | `PASS SCRIPT Results card 0 (C7, Slow log): draws ['FAIL'], f1's worst verdict FAIL` |
+| "It is one file that names nothing outside itself" | `docs/evidence/T-20/step4/page-check.txt:32` | `PASS OFFLINE 2 <script> blocks, attributes ['', '']` |
+| "It is one file that names nothing outside itself" | `docs/evidence/T-20/step4/page-check.txt:31` | `PASS OFFLINE [a-z][a-z0-9+.-]*://=0, <link\b=0, <img\b=0` |
+| "Recorded in emulation" | `docs/evidence/T-20/step4/page-check.txt:36` | `PASS DATA footer 'Recorded in emulation (QEMU, TCG) · QNX 8.0 · checker-v8'` |
 | "We asked an AI coding agent to add logging to a robot's driving software." | `docs/evidence/T-04b/report.md:28` | `\| ai-patch-1 \| Codex codex-cli 0.169.0, gpt-6.1-sol \| VALID (R138) \|` |
 | "Both versions it wrote passed the lab's driving checks" | `docs/evidence/T-04b/report.md:29` | `\| ai-patch-2 \| Codex codex-cli 0.169.0, gpt-6.1-sol \| VALID with disclosure (R143, R144)` |
 | "Both versions it wrote passed the lab's driving checks" | `docs/verify-v8/matrix-ai-patch-1-20261117T224649Z/M2.md:11` | `PASS: the robot never touched the person. This rule held in this run.` |

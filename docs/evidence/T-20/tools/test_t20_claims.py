@@ -1,5 +1,5 @@
-"""T-20 A1 (NEXT 140): docs/evidence/T-20/claims_check.py on copies of its inputs. A copy as committed is green (its
-one open placeholder, the hero line of item 2, filled in the copy only while item 2 is open); each planted change
+"""T-20 A1 (NEXT 140): docs/evidence/T-20/claims_check.py on copies of its inputs, and on the tree itself. A copy as
+committed is green, and so is the tree (its index's files tracked, by git ls-files); each planted change
 turns its own check red: a wrong number, a report-card cell, a number no claim covers, a changed example line, a
 line out of a copied table, a placeholder, a fault-table count, an index row whose record text is not on its line."""
 import contextlib
@@ -16,7 +16,6 @@ REPO = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
 sys.path.insert(0, os.path.dirname(HERE))
 import claims_check as CC  # noqa: E402
 
-HERO = "{hero image: two replays of the same controller, stacked: normal log on top, slow log below}"
 
 
 def inputs():
@@ -40,7 +39,6 @@ class Claims(unittest.TestCase):
         for rel in inputs():
             os.makedirs(os.path.dirname(os.path.join(self.d, rel)), exist_ok=True)
             shutil.copyfile(os.path.join(REPO, rel), os.path.join(self.d, rel))
-        self.edit("README.md", HERO, "The replay page (a stand-in line in this test's copy).", must=False)
 
     def edit(self, rel, old, new, must=True):
         p = os.path.join(self.d, rel)
@@ -63,6 +61,10 @@ class Claims(unittest.TestCase):
     def test_green(self):
         fails, bad = self.run_check()
         self.assertEqual((bad, fails), (0, []))
+
+    def test_the_tree_itself(self):
+        out, bad = CC.check(REPO)
+        self.assertEqual((bad, [l for l in out if l.startswith("FAIL ")]), (0, []))
 
     def test_main_prints_the_verdict(self):
         out = io.StringIO()

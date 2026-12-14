@@ -1,0 +1,22 @@
+$ python3 -I -B docs/evidence/T-20/words_check.py
+PASS ALLOW README.md '`--secpol=secure`' 1 time(s) (the entry says 1): the name of mkqnximage's option that compiles the security policy in (the README's "Where QNX is" table), a command's spelling, not a claim
+PASS EXEMPT README.md 'fixed control cycles of 10 ms of simulated time' 1 time(s) (the entry says 1), setting: the tick length the simulator is set to (docs/scenario-format.md, "Ticks"), not a measured result
+PASS EXEMPT README.md 'wakes it for each 10 ms control cycle' 1 time(s) (the entry says 1), setting: the same tick length, as simd's timer is set (the README's "Where QNX is" table), not a measured result
+PASS EXEMPT README.md 'about 11 minutes here' 1 time(s) (the entry says 1), host: how long the host tests took on the host's own clock; they run no emulation, so "in emulation" would be false
+PASS EXEMPT README.md 'a 1200 s limit' 1 time(s) (the entry says 1), setting: the wall-clock limit `make lab` sets for one QEMU run, a setting, not a measured result
+PASS EXEMPT docs/voice-lines.md 'held the control loop for 80 milliseconds' 1 time(s) (the entry says 1), next-line: voice line L10; the next line, L11, says "Measured in emulation, under the assumptions on screen"
+PASS WORDS README.md hits=0
+PASS WORDS docs/evidence-index.md hits=0
+PASS WORDS docs/voice-lines.md hits=0
+PASS WORDS docs/report-card-plain.md hits=0
+PASS WORDS docs/readme-top.md hits=0
+PASS WORDS docs/evidence/T-20/hero/hero.html hits=0
+TIMING_COUNT README.md units_with_timing=6 in_emulation=2 exempt=4
+TIMING_COUNT docs/evidence-index.md units_with_timing=9 in_emulation=9 exempt=0
+TIMING_COUNT docs/voice-lines.md units_with_timing=2 in_emulation=1 exempt=1
+TIMING_COUNT docs/report-card-plain.md units_with_timing=0 in_emulation=0 exempt=0
+TIMING_COUNT docs/readme-top.md units_with_timing=0 in_emulation=0 exempt=0
+PASS TIMING docs/evidence/T-20/hero/hero.html: the page is one unit; its footer says "Recorded in emulation"
+HITS=0
+A3=PASS
+exit=0

@@ -6,7 +6,10 @@ a sensor goes quiet, the log device answers slowly, another program hogs the pro
 rules fixed before the test and no AI in it, reports what the simulated robot did: **PASS**, **FAIL**, or
 **INCONCLUSIVE** when the evidence is incomplete.
 
-{hero image: two replays of the same controller, stacked: normal log on top, slow log below}
+**The replay:** [`docs/evidence/T-20/hero/hero.html`](docs/evidence/T-20/hero/hero.html) plays the same controller's
+two runs, the normal log (C6) and the slow log (C7), cycle by cycle, alone or stacked, with the frozen checker's
+verdicts. It is one file that names nothing outside itself: open it from a clone in a browser. Recorded in emulation
+(QEMU, TCG).
 
 **What it found.** We asked an AI coding agent to add logging to a robot's driving software. Both versions it wrote
 passed the lab's driving checks, but one of them wrote zero log lines: the system had refused a request, and the
@@ -237,6 +240,10 @@ Not built yet: `verify.sh`'s full mode, which would boot QEMU (it exits 2, `veri
   killed. K8 still gives no PASS on such a record (INCONCLUSIVE: the restarted controller must have a new process id),
   and it is a record the lab does not write (Codex round T-12b-r3, ruled in R419; `docs/evidence/T-12c/fix.md`,
   note 4).
+- **The replay page's rule titles.** The committed generator `host/hero_page.py` knows the titles of rules K1-K4
+  only; the replay page `docs/evidence/T-20/hero/hero.html` was built by the card script
+  `docs/evidence/T-20/replay_page.py`, which adds the titles of K5-K8 in memory, each copied from the checker's own
+  heading in the fresh run's `C7.md` (`docs/evidence/T-20/step4/replay-page.txt`, lines 6-9).
 - **The matrix comparison tool.** `host/matrix_compare.py` compares a matrix run's rules K1-K5 with the baseline's
   rows, not K6-K8; the fresh matrix run's 40 cells, K1-K8, were compared by a card script, all equal
   (`docs/evidence/T-12c/step4/compare-f2.txt`).
