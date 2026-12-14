@@ -1,0 +1,78 @@
+$ python3 -I -B docs/evidence/T-23/words_check.py --changed 9ae6893   (HEAD cfcaedd2d5e5777ead353ffeb389cd83d9b89c2e, the close files staged; words_check.py sha256 9fdd28140f6b6f92d2414a5d96c265b192b21a712caf3455eb8f3050c45a060b)
+T22 T20 PASS ALLOW README.md '`--secpol=secure`' 1 time(s) (the entry says 1): the name of mkqnximage's option that compiles the security policy in (the README's "Where QNX is" table), a command's spelling, not a claim
+T22 T20 PASS EXEMPT README.md 'fixed control cycles of 10 ms of simulated time' 1 time(s) (the entry says 1), setting: the tick length the simulator is set to (docs/scenario-format.md, "Ticks"), not a measured result
+T22 T20 PASS EXEMPT README.md 'wakes it for each 10 ms control cycle' 1 time(s) (the entry says 1), setting: the same tick length, as simd's timer is set (the README's "Where QNX is" table), not a measured result
+T22 T20 PASS EXEMPT README.md 'about 11 minutes here' 1 time(s) (the entry says 1), host: how long the host tests took on the host's own clock; they run no emulation, so "in emulation" would be false
+T22 T20 PASS EXEMPT README.md 'a 1200 s limit' 1 time(s) (the entry says 1), setting: the wall-clock limit `make lab` sets for one QEMU run, a setting, not a measured result
+T22 T20 PASS EXEMPT docs/voice-lines.md 'held the control loop for 80 milliseconds' 1 time(s) (the entry says 1), next-line: voice line L10; the next line, L11, says "Measured in emulation, under the assumptions on screen"
+T22 T20 PASS WORDS README.md hits=0
+T22 T20 PASS WORDS docs/evidence-index.md hits=0
+T22 T20 PASS WORDS docs/voice-lines.md hits=0
+T22 T20 PASS WORDS docs/report-card-plain.md hits=0
+T22 T20 PASS WORDS docs/readme-top.md hits=0
+T22 T20 PASS WORDS docs/evidence/T-20/hero/hero.html hits=0
+T22 T20 TIMING_COUNT README.md units_with_timing=6 in_emulation=2 exempt=4
+T22 T20 TIMING_COUNT docs/evidence-index.md units_with_timing=9 in_emulation=9 exempt=0
+T22 T20 TIMING_COUNT docs/voice-lines.md units_with_timing=2 in_emulation=1 exempt=1
+T22 T20 TIMING_COUNT docs/report-card-plain.md units_with_timing=0 in_emulation=0 exempt=0
+T22 T20 TIMING_COUNT docs/readme-top.md units_with_timing=0 in_emulation=0 exempt=0
+T22 T20 PASS TIMING docs/evidence/T-20/hero/hero.html: the page is one unit; its footer says "Recorded in emulation"
+T22 PASS WORDS docs/evidence/T-20/system-profiler-f1.md hits=0
+T22 PASS WORDS docs/evidence/T-22/next-143.txt hits=0
+T22 PASS WORDS docs/evidence/T-22/plan-143.md hits=0
+T22 PASS WORDS docs/evidence/T-22/report.md hits=0
+T22 PASS WORDS docs/evidence/T-22/profiler_numbers.py hits=0
+T22 PASS WORDS docs/evidence/T-22/profiler-numbers.txt hits=0
+T22 PASS WORDS docs/evidence/T-22/claims_check.py hits=0
+T22 PASS WORDS docs/evidence/T-22/words_check.py hits=0
+T22 PASS WORDS docs/evidence/T-22/tools/test_t22_claims.py hits=0
+T22 PASS WORDS docs/evidence/T-22/tools/test_t22_words.py hits=0
+T22 PASS WORDS docs/evidence/T-22/tools/test_t22_profiler.py hits=0
+T22 PASS WORDS docs/evidence/T-22/suite.sh hits=0
+T22 PASS WORDS docs/evidence/T-22/index_check.py hits=0
+T22 PASS TIMING docs/evidence/T-20/system-profiler-f1.md units_with_timing=15 in_emulation=15
+PASS WORDS docs/index.html hits=0
+PASS WORDS docs/evidence/T-23/next-144.txt hits=0
+PASS WORDS docs/evidence/T-23/next-145.txt hits=0
+PASS WORDS docs/evidence/T-23/stop-144.md hits=0
+PASS WORDS docs/evidence/T-23/a3-freeze.txt hits=0
+PASS WORDS docs/evidence/T-23/suite.sh hits=0
+PASS WORDS docs/evidence/T-23/index_check.py hits=0
+PASS WORDS docs/evidence/T-23/try/readme-proposed.diff hits=0
+PASS WORDS docs/evidence/T-23/claims_check.py hits=0
+PASS WORDS docs/evidence/T-23/words_check.py hits=0
+PASS WORDS docs/evidence/T-23/tools/test_t23_claims.py hits=0
+PASS WORDS docs/evidence/T-23/tools/test_t23_words.py hits=0
+PASS WORDS docs/evidence/T-23/report.md hits=0
+PASS TIMING docs/index.html units_with_timing=0 in_emulation=0
+CHANGED .claude/settings.local.json: NOT SCANNED (a record of a command, or not listed)
+CHANGED docs/evidence/T-12c/lab-freeze.txt: NOT SCANNED (a record of a command, or not listed)
+CHANGED docs/evidence/T-23/a3-freeze.txt: scanned
+CHANGED docs/evidence/T-23/a3/freeze-close.txt: NOT SCANNED (a record of a command, or not listed)
+CHANGED docs/evidence/T-23/a3/fsck.txt: NOT SCANNED (a record of a command, or not listed)
+CHANGED docs/evidence/T-23/a3/paths.txt: NOT SCANNED (a record of a command, or not listed)
+CHANGED docs/evidence/T-23/claims_check.py: scanned
+CHANGED docs/evidence/T-23/close/claims-check.txt: NOT SCANNED (a record of a command, or not listed)
+CHANGED docs/evidence/T-23/close/report-after-suite.diff.txt: NOT SCANNED (a record of a command, or not listed)
+CHANGED docs/evidence/T-23/close/suite-c1-hero.txt: NOT SCANNED (a record of a command, or not listed)
+CHANGED docs/evidence/T-23/close/suite-c1-host.txt: NOT SCANNED (a record of a command, or not listed)
+CHANGED docs/evidence/T-23/close/suite-c1-times.txt: NOT SCANNED (a record of a command, or not listed)
+CHANGED docs/evidence/T-23/close/words-check.txt: NOT SCANNED (a record of a command, or not listed)
+CHANGED docs/evidence/T-23/index_check.py: scanned
+CHANGED docs/evidence/T-23/next-144.txt: scanned
+CHANGED docs/evidence/T-23/next-145.txt: scanned
+CHANGED docs/evidence/T-23/red-green/claims-green.txt: NOT SCANNED (a record of a command, or not listed)
+CHANGED docs/evidence/T-23/red-green/claims-planted.txt: NOT SCANNED (a record of a command, or not listed)
+CHANGED docs/evidence/T-23/report.md: scanned
+CHANGED docs/evidence/T-23/stop-144.md: scanned
+CHANGED docs/evidence/T-23/suite.sh: scanned
+CHANGED docs/evidence/T-23/tools/test_t23_claims.py: scanned
+CHANGED docs/evidence/T-23/tools/test_t23_words.py: scanned
+CHANGED docs/evidence/T-23/try/readme-proposed.diff: scanned
+CHANGED docs/evidence/T-23/try/t20-tools-on-proposed-readme.txt: NOT SCANNED (a record of a command, or not listed)
+CHANGED docs/evidence/T-23/try/t22-tools-on-proposed-readme.txt: NOT SCANNED (a record of a command, or not listed)
+CHANGED docs/evidence/T-23/words_check.py: scanned
+CHANGED docs/tasks/T-23.md: NOT SCANNED (a record of a command, or not listed)
+HITS=0
+A2=PASS
+exit=0

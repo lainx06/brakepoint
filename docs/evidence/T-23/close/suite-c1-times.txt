@@ -1,0 +1,18 @@
+host_start=2026-12-14T18:00:41Z host_end=2026-12-14T18:22:52Z hero_end=2026-12-14T18:23:00Z
+host suite: make host-test (serial); host_seconds=1331
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+docs/evidence/T-23/a3/freeze-close.txt: OK
+docs/evidence/T-23/a3/fsck.txt: OK
+docs/evidence/T-23/a3/paths.txt: OK
+docs/evidence/T-23/claims_check.py: OK
+docs/evidence/T-23/close/claims-check.txt: OK
+docs/evidence/T-23/next-145.txt: OK
+docs/evidence/T-23/red-green/claims-green.txt: OK
+docs/evidence/T-23/red-green/claims-planted.txt: OK
+docs/evidence/T-23/report.md: OK
+docs/evidence/T-23/tools/test_t23_claims.py: OK
+docs/evidence/T-23/tools/test_t23_words.py: OK
+docs/evidence/T-23/words_check.py: OK
+check rc=0
+r305: kernel log lines 484, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0

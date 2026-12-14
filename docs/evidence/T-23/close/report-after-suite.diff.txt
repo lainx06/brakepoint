@@ -1,0 +1,12 @@
+$ diff -U0 <the report as suite c1 ran it> docs/evidence/T-23/report.md
+@@ -53,0 +54,10 @@
++## Tests
++- Suite c1 (close): `timeout 3700 bash --norc docs/evidence/T-23/suite.sh c1 close`, on the 12 staged close files
++  (`index_matches_tree=YES`, CLOCK=PASS 20 s). `make host-test` (serial): PASS, 2712 tests in 17 folders (tests/host
++  2225, then each `docs/evidence/*/tools`, T-23's 24 among them), 0 skipped, `host-test exit=0`,
++  `host_seconds=1331`; `make hero-test`: PASS 56, 0 skipped; the hash list's 12 files OK, `check rc=0`; R311's count
++  0; kernel log 484 lines, 0 fault lines. Records: `close/suite-c1-host.txt`, `close/suite-c1-hero.txt`,
++  `close/suite-c1-times.txt`.
++- This section was written after that run (`close/report-after-suite.diff.txt`); the words check was then run on the
++  finished report (`close/words-check.txt`), and suite c2 (suite-par) on the finished index before the commit.
++
