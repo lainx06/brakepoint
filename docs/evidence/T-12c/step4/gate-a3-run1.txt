@@ -1,0 +1,13 @@
+# gate_a3.sh sha256 9e4bdc8beb4891920b9353fa80589ff71833842d6b3a5f74e2fcfc8d07234b28; HEAD ad0797b17dbbc0700f71121718df38d641f34bb3
+# baseline commit c24befd23d3d6cb5dbbee625ecd8056dd38360a3 (owner: T-12c checker-v8 verdict baseline (R419))
+# host/baseline_gate.py at it: sha256 c60e24d7efa2168506cbcd1aa65bc84f208383f311c7348a10b166bd187ecb12
+# 1. python3 -I <copy>/baseline_gate.py --repo . --baseline-commit c24befd23d3d6cb5dbbee625ecd8056dd38360a3
+GATE FAIL: REFUSED: this gate file is inside the tree it checks. Copy it out first, from the commit that holds the baseline, and run the copy (see this file's header)
+baseline gate: FAIL (1 finding(s); the owner regenerates the baseline after review)
+exit=1
+# 2. python3 -I <copy>/baseline_gate.py --repo . --baseline-commit c24befd23d3d6cb5dbbee625ecd8056dd38360a3 --previous fbc7860:tests/baseline/verdicts.json
+GATE FAIL: REFUSED: this gate file is inside the tree it checks. Copy it out first, from the commit that holds the baseline, and run the copy (see this file's header)
+baseline gate: FAIL (1 finding(s); the owner regenerates the baseline after review)
+exit=1
+A3_COUNTS first_exit=1 second_exit=1 gate_diff_lines=0 PASS_to_INCONCLUSIVE=0 none_toward_PASS_line=0
+A3=FAIL (first exit 1, second exit 1, 0 PASS -> INCONCLUSIVE lines)

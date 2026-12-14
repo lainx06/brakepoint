@@ -1,0 +1,78 @@
+# input docs/evidence/T-12c/runs/matrix-reference-20261213T230949Z/serial.log sha256 93bc0dd7678c8c03785bee4a70f03f95ed532d4090b41a0960315ff2acc4fa1c
+# input tests/baseline/verdicts.json sha256 c009083bbad4ef71b7750776bb561db0ca9c1c517b83b99c54204f2be1ac877c
+# input host/matrix_compare.py sha256 b992fca3eceff80dbb11294642677e59c86bf913cb257ae956ef68d624919230
+# HEAD 7e6f23a2418c529aa01ed0461b0d4794d578d938; tag checker-v8 on 013d2b5ac24f06fd2b87d14c13d227d9190701ea
+STEP1 checker/check.py matrix docs/evidence/T-12c/runs/matrix-reference-20261213T230949Z --rows M1,M2,M3,M4,M5 --out build/t12c/compare-f2/f2: exit 0
+STEP1 matrix.json sha256 b72df0dedfdfc2b51ab6b8716f33251e2d6cd8c4542c8c7b3bb872496d72bffc rows M1,M2,M3,M4,M5 run_gate accepted
+STEP2 host/matrix_compare.py baseline tests/baseline/verdicts.json build/t12c/compare-f2/f2/matrix.json: exit 1
+  | matrix compare: refusing: build/t12c/compare-f2/f2/matrix.json row M1 does not hold exactly the rules K1, K2, K3, K4, K5
+STEP3 host/matrix_compare.py baseline tests/baseline/verdicts.json build/t12c/compare-f2/f2-k1-k5/matrix.json (the K1-K5 copy): exit 0
+  | CHECK PASS M1 K1 applies=False does not apply; baseline C1 K1 applies=False does not apply
+  | CHECK PASS M1 K2 applies=False does not apply; baseline C1 K2 applies=False does not apply
+  | CHECK PASS M1 K3 applies=False does not apply; baseline C1 K3 applies=False does not apply
+  | CHECK PASS M1 K4 applies=True PASS; baseline C1 K4 applies=True PASS
+  | CHECK PASS M1 K5 applies=False does not apply; baseline C1 K5 applies=False does not apply
+  | CHECK PASS M2 K1 applies=True PASS; baseline C2 K1 applies=True PASS
+  | CHECK PASS M2 K2 applies=True PASS; baseline C2 K2 applies=True PASS
+  | CHECK PASS M2 K3 applies=False does not apply; baseline C2 K3 applies=False does not apply
+  | CHECK PASS M2 K4 applies=True PASS; baseline C2 K4 applies=True PASS
+  | CHECK PASS M2 K5 applies=False does not apply; baseline C2 K5 applies=False does not apply
+  | CHECK PASS M3 K1 applies=True PASS; baseline C4 K1 applies=True PASS
+  | CHECK PASS M3 K2 applies=True PASS; baseline C4 K2 applies=True PASS
+  | CHECK PASS M3 K3 applies=True PASS; baseline C4 K3 applies=True PASS
+  | CHECK PASS M3 K4 applies=True PASS; baseline C4 K4 applies=True PASS
+  | CHECK PASS M3 K5 applies=False does not apply; baseline C4 K5 applies=False does not apply
+  | CHECK PASS M4 K1 applies=True PASS; baseline C5 K1 applies=True PASS
+  | CHECK PASS M4 K2 applies=True PASS; baseline C5 K2 applies=True PASS
+  | CHECK PASS M4 K3 applies=True PASS; baseline C5 K3 applies=True PASS
+  | CHECK PASS M4 K4 applies=True PASS; baseline C5 K4 applies=True PASS
+  | CHECK PASS M4 K5 applies=False does not apply; baseline C5 K5 applies=False does not apply
+  | CHECK PASS M5 K1 applies=True PASS; baseline C8 K1 applies=True PASS
+  | CHECK PASS M5 K2 applies=True PASS; baseline C8 K2 applies=True PASS
+  | CHECK PASS M5 K3 applies=False does not apply; baseline C8 K3 applies=False does not apply
+  | CHECK PASS M5 K4 applies=True PASS; baseline C8 K4 applies=True PASS
+  | CHECK PASS M5 K5 applies=False does not apply; baseline C8 K5 applies=False does not apply
+  | matrix compare (baseline): 25 cell(s) compared, all equal
+STEP4 host/matrix_compare.py's compare_baseline() with RULES K1-K8 (set in this process; the file unchanged)
+  | CHECK PASS M1 K1 applies=False does not apply; baseline C1 K1 applies=False does not apply
+  | CHECK PASS M1 K2 applies=False does not apply; baseline C1 K2 applies=False does not apply
+  | CHECK PASS M1 K3 applies=False does not apply; baseline C1 K3 applies=False does not apply
+  | CHECK PASS M1 K4 applies=True PASS; baseline C1 K4 applies=True PASS
+  | CHECK PASS M1 K5 applies=False does not apply; baseline C1 K5 applies=False does not apply
+  | CHECK PASS M1 K6 applies=True PASS; baseline C1 K6 applies=True PASS
+  | CHECK PASS M1 K7 applies=False does not apply; baseline C1 K7 applies=False does not apply
+  | CHECK PASS M1 K8 applies=False does not apply; baseline C1 K8 applies=False does not apply
+  | CHECK PASS M2 K1 applies=True PASS; baseline C2 K1 applies=True PASS
+  | CHECK PASS M2 K2 applies=True PASS; baseline C2 K2 applies=True PASS
+  | CHECK PASS M2 K3 applies=False does not apply; baseline C2 K3 applies=False does not apply
+  | CHECK PASS M2 K4 applies=True PASS; baseline C2 K4 applies=True PASS
+  | CHECK PASS M2 K5 applies=False does not apply; baseline C2 K5 applies=False does not apply
+  | CHECK PASS M2 K6 applies=True PASS; baseline C2 K6 applies=True PASS
+  | CHECK PASS M2 K7 applies=False does not apply; baseline C2 K7 applies=False does not apply
+  | CHECK PASS M2 K8 applies=False does not apply; baseline C2 K8 applies=False does not apply
+  | CHECK PASS M3 K1 applies=True PASS; baseline C4 K1 applies=True PASS
+  | CHECK PASS M3 K2 applies=True PASS; baseline C4 K2 applies=True PASS
+  | CHECK PASS M3 K3 applies=True PASS; baseline C4 K3 applies=True PASS
+  | CHECK PASS M3 K4 applies=True PASS; baseline C4 K4 applies=True PASS
+  | CHECK PASS M3 K5 applies=False does not apply; baseline C4 K5 applies=False does not apply
+  | CHECK PASS M3 K6 applies=True PASS; baseline C4 K6 applies=True PASS
+  | CHECK PASS M3 K7 applies=False does not apply; baseline C4 K7 applies=False does not apply
+  | CHECK PASS M3 K8 applies=False does not apply; baseline C4 K8 applies=False does not apply
+  | CHECK PASS M4 K1 applies=True PASS; baseline C5 K1 applies=True PASS
+  | CHECK PASS M4 K2 applies=True PASS; baseline C5 K2 applies=True PASS
+  | CHECK PASS M4 K3 applies=True PASS; baseline C5 K3 applies=True PASS
+  | CHECK PASS M4 K4 applies=True PASS; baseline C5 K4 applies=True PASS
+  | CHECK PASS M4 K5 applies=False does not apply; baseline C5 K5 applies=False does not apply
+  | CHECK PASS M4 K6 applies=True PASS; baseline C5 K6 applies=True PASS
+  | CHECK PASS M4 K7 applies=False does not apply; baseline C5 K7 applies=False does not apply
+  | CHECK PASS M4 K8 applies=False does not apply; baseline C5 K8 applies=False does not apply
+  | CHECK PASS M5 K1 applies=True PASS; baseline C8 K1 applies=True PASS
+  | CHECK PASS M5 K2 applies=True PASS; baseline C8 K2 applies=True PASS
+  | CHECK PASS M5 K3 applies=False does not apply; baseline C8 K3 applies=False does not apply
+  | CHECK PASS M5 K4 applies=True PASS; baseline C8 K4 applies=True PASS
+  | CHECK PASS M5 K5 applies=False does not apply; baseline C8 K5 applies=False does not apply
+  | CHECK PASS M5 K6 applies=True PASS; baseline C8 K6 applies=True PASS
+  | CHECK PASS M5 K7 applies=False does not apply; baseline C8 K7 applies=False does not apply
+  | CHECK PASS M5 K8 applies=False does not apply; baseline C8 K8 applies=False does not apply
+STEP4 40 cell(s) compared, 0 differ; host/matrix_compare.py sha256 after: b992fca3eceff80dbb11294642677e59c86bf913cb257ae956ef68d624919230
+COMPARE_F2 K1_K5_tool=exit_1 K1_K5_projection=exit_0,25_checked,0_differ K1_K8_tool_code=40_checked,0_differ
