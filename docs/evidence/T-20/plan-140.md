@@ -42,6 +42,10 @@ Stop at 23:40 ET with a step record whatever is done (R423 item 4).
   fault table, "How far to trust it", the voice lines L1-L23; then the statements with no record and three notes);
   claims_check.py's INDEX part reads `\|` and double-backtick spans; two more tests (15). The README's kernel-trace
   sentence narrowed (note 7). `step2/claims-check.txt`.
+- **Step 3** (item 4): `docs/evidence/T-20/words_check.py` (A3) over README.md, docs/evidence-index.md,
+  docs/voice-lines.md, docs/report-card-plain.md, docs/readme-top.md (and the replay page once item 2 writes it):
+  `step3/words-check.txt` `HITS=0`, `A3=PASS`. Its barred list is T-13a's (a test compares them). Each table of the
+  evidence index got a caption saying its rows are in emulation. `test_t20_words.py` 9 tests (24 in the folder).
 
 ## Notes for the lead
 1. **`{sha256}` (the evidence bundle):** no bundle exists; R377 item 2 gives its sha256 to the submission card. The
@@ -76,6 +80,13 @@ Stop at 23:40 ET with a step record whatever is done (R423 item 4).
     at the close.
 14. **The `doctor` example** ran without the SDP loaded (its three SDP checks FAIL there); the README says so under
     the example.
+15. **The words check's printed allowances** (each with its exact text and count, so none outlives its text): one
+    barred-word allowance, README's `--secpol=secure` (mkqnximage's option name, in the "Where QNX is" table); four
+    timing numbers in the README that are not emulation results and would be false with "in emulation": the tick
+    length as a setting twice ("fixed control cycles of 10 ms of simulated time", "wakes it for each 10 ms control
+    cycle"), `make lab`'s "1200 s limit", and the host tests' "about 11 minutes here" (the host's clock); and voice
+    line L10's 80 milliseconds, qualified by L11 on the next line ("Measured in emulation"). The lead may want
+    other wording for any of them.
 
 ## Records
 - `python3 -I -B host/hero_page.py --run docs/evidence/T-12c/runs/lab-20261213T210439Z --rows C7,C6 --verdicts

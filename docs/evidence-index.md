@@ -13,6 +13,9 @@ checker frozen as the tag `checker-v8`; its records are in `docs/evidence/T-12c/
 what the claim says, in that run; it says nothing about any other run or about a real robot.
 
 ## The README's first screen
+Every tick, time, distance and speed in these rows is in emulation, under the listed assumptions of the run it
+comes from.
+
 | Claim | Record (file:line) | The record's text |
 |---|---|---|
 | "Brakepoint runs a robot's control program on QNX 8.0 against a simulated robot" | `docs/evidence/T-12c/runs/lab-20261213T210439Z/serial.log:25` | `uname -a: QNX noname 8.0.0` |
@@ -47,6 +50,9 @@ what the claim says, in that run; it says nothing about any other run or about a
 | "In emulation, under the run's listed assumptions." | `docs/evidence/T-12c/f1/verdicts/C7.md:175` | `Every tick and time above is in emulation, under these assumptions:` |
 
 ## Try it
+Every tick, time, distance and speed in these rows is in emulation, under the listed assumptions of the run it
+comes from.
+
 | Claim | Record (file:line) | The record's text |
 |---|---|---|
 | "`./verify.sh --evidence-only`. It re-checks every listed run's verdicts from the saved records" | `docs/evidence/T-12c/step4/a4-verify.txt:48` | `A4_COUNTS runs_verdicts_EQUAL_replay_SAME=8 of 8 run-list lines; reports_EQUAL=8; planted_EXPECTED=2` |
@@ -55,6 +61,9 @@ what the claim says, in that run; it says nothing about any other run or about a
 | "`./brakepoint diff <run A> <run B>` puts two versions' results and device facts side by side" | `docs/evidence/T-20/commands/diff-ai.txt:29` | `\| log writes accepted (SUMMARY log) \| 0 \| 394 \|` |
 
 ## The report card
+Every tick, time, distance and speed in these rows is in emulation, under the listed assumptions of the run it
+comes from.
+
 | Claim | Record (file:line) | The record's text |
 |---|---|---|
 | "The checker's verdicts on the fresh lab run of 2026-12-13, `lab-20261213T210439Z`" | `docs/evidence/T-12c/f1/verdicts/matrix.md:1` | `# Verdict matrix of run lab-20261213T210439Z` |
@@ -65,6 +74,9 @@ what the claim says, in that run; it says nothing about any other run or about a
 | "the checker does not judge them, and every rule of theirs is INCONCLUSIVE" | `docs/evidence/T-12c/f1/verdicts/D1.md:9` | `INCONCLUSIVE: the run has no section simd.D1. Missing or incomplete evidence is never PASS.` |
 
 ## How the lab does each fault
+Every tick, time, distance and speed in these rows is in emulation, under the listed assumptions of the run it
+comes from.
+
 | Claim | Record (file:line) | The record's text |
 |---|---|---|
 | "the simulated distance sensor, a **QNX resource manager**, reports the person" | `docs/device-contract.md:3` | `` All four devices are QNX resource managers owned by one process, `simd` `` |
@@ -81,6 +93,9 @@ what the claim says, in that run; it says nothing about any other run or about a
 | "in C7, a log write was waiting for its reply when the rule broke" | `docs/evidence/T-12c/f1/timeline/C7.check-console.txt:21` | `the checker's K2 first break is tick 510: the control thread's write of 53 bytes waits from tick 506 to tick 514 in the kernel trace` |
 
 ## How far to trust it
+Every tick, time, distance and speed in these rows is in emulation, under the listed assumptions of the run it
+comes from.
+
 | Claim | Record (file:line) | The record's text |
 |---|---|---|
 | "all timing is measured in emulation (QEMU, no hardware acceleration)" | `docs/evidence/T-12c/runs/lab-20261213T210439Z/env.txt:7` | `accelerator=tcg` |
@@ -94,6 +109,9 @@ what the claim says, in that run; it says nothing about any other run or about a
 | "found three cases where tampered or contradictory records could earn a PASS; all three were fixed before the freeze" | `docs/evidence/T-12c/fix.md:1` | `# T-12c: R415's fix commit and its record (NEXT 136; Codex round T-12b-r3, F1-F3)` |
 
 ## The video's voice lines (docs/voice-lines.md)
+Every tick, time, distance and speed in these rows is in emulation, under the listed assumptions of the run it
+comes from.
+
 | Claim | Record (file:line) | The record's text |
 |---|---|---|
 | L1 We asked an AI coding agent to add logging | `docs/evidence/T-04b/report.md:28` | `\| ai-patch-1 \| Codex codex-cli 0.169.0, gpt-6.1-sol \| VALID (R138) \|` |
