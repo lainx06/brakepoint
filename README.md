@@ -1,11 +1,11 @@
-# Brakepoint: a crash-test lab for robot software, on QNX 8.0
+# Brakepoint · Crash-test robot code on QNX 8.0
 
 **Before robot code goes near a real robot, run it here.** Brakepoint runs a robot's control program on QNX 8.0
-against a simulated robot, then makes things go wrong: a person steps into its path, the program crashes or freezes,
-a sensor goes quiet, the log device answers slowly, another program hogs the processor. A separate checker, with its
-rules fixed before the test and no AI in it, reports what the simulated robot did: **PASS**, **FAIL**, or
-**INCONCLUSIVE** when the evidence is incomplete.
-[**▶ Watch the demo on YouTube**](https://www.youtube.com/watch?v=YMGbSB5ZDnU)
+against a simulated robot. It injects faults, then checks whether the robot stopped in time.<br><br>
+[**▶ Watch on YouTube**](https://www.youtube.com/watch?v=YMGbSB5ZDnU) · [**Open the replay**](https://lainx06.github.io/brakepoint/evidence/T-20/hero/hero.html) · [**Judge’s guide**](docs/JUDGES.md) · [**Try it locally**](#try-it)<br><br>
+<a href="https://www.youtube.com/watch?v=YMGbSB5ZDnU"><img src="docs/img/brakepoint-demo.gif" alt="Watch Brakepoint on YouTube. In emulation, the same controller stops short with a normal log (C6, PASS) and reaches the person with a slow log (C7, FAIL)."></a>
+<details>
+<summary>Inspect the replay dashboard and QNX kernel trace</summary>
 
 [![The replay's results view: the same controller with the normal log (C6) and the slow log (C7)](docs/img/replay-results.png)](https://lainx06.github.io/brakepoint/evidence/T-20/hero/hero.html)
 
@@ -17,39 +17,95 @@ Open the replay in a browser, nothing to install: https://lainx06.github.io/brak
 runs, the normal log (C6) and the slow log (C7), cycle by cycle, alone or stacked (the normal log on top), with the
 frozen checker's verdicts. It is one file that names nothing outside itself.
 
-**What it found.** We asked an AI coding agent to add logging to a robot's driving software. Both versions it wrote
-passed the lab's collision and braking checks, but one of them wrote zero log lines: the system had refused a request,
-and the program carried on without it. Only the lab's device records showed it.
+</details>
 
-**Same code, one slow device.** In a separate test, one controller ran twice. With the log answering normally it
-stopped 0.12 m short of the person. With the log answering slowly it reached the person, still moving at 0.40 m/s.
-The checker's verdict: FAIL, "braked 0.09 m too late". QNX's own kernel trace shows why: one write to the slow log
-held the control loop for 80 milliseconds, just when it should have started braking. In emulation, under the run's
-listed assumptions.
+## Can a log write change where a robot stops?
 
-[![Watch the Brakepoint demo on YouTube. In emulation the same controller stops short with normal logging (C6, PASS) and reaches the person with slow logging (C7, FAIL).](docs/img/brakepoint-demo.gif)](https://www.youtube.com/watch?v=YMGbSB5ZDnU)
+Imagine reviewing a change that adds logging to a warehouse robot. The braking calculation stays the same.
+But what if the controller waits for the log device before it sends the motor command?
 
-**Why it matters.** Robots are moving into places shared with people, and teams mostly test control code on the real
-robot. The failures here come from the operating system's side (crashes, freezes, slow devices, busy processors), and
-this lab lets a team find them in software first.
+In C6 and C7, one controller ran twice. Only the log device's delay changed. C8 tests a different controller with the same slow log as C7.
 
-Each claim on this screen is beside the record that shows it in `docs/evidence-index.md`.
+| Run | Where the log write happens | What the simulated robot did | Collision and braking checks |
+|---|---|---|---|
+| [C6](docs/evidence/T-12c/f1/verdicts/C6.md) · Normal log | Inside the control loop | It stopped 0.12 m short of the person. | **PASS** |
+| [C7](docs/evidence/T-12c/f1/verdicts/C7.md) · Slow log | Inside the control loop | This time it reached the person, still moving at 0.40 m/s. | **FAIL** |
+| [C8](docs/evidence/T-12c/f1/verdicts/C8.md) · Slow log | A separate thread | It stopped with the same gap as C6. | **PASS** |
+
+**What changed in C7?** The checker reported **FAIL, "braked 0.09 m too late"**.
+The [QNX kernel trace](docs/evidence/T-20/system-profiler-f1.md) shows that one write to the slow log held the control loop for 80 milliseconds, just when it should have started braking.
+*In emulation, under the run's listed assumptions.* [Measurements and assumptions](docs/evidence/T-12c/numbers.md)
+
+**What can a developer change?** Compare the [deliberately blocking controller](target/controllers/logblock.c)
+with the [reference controller](target/controllers/reference.c). The reference queues the log entry so the motor
+command can go out while another thread handles storage. A full queue can drop entries, which the controller counts.
+
+## What the lab checks
+
+Brakepoint injects faults while the controller runs on QNX. For example, a person steps into its path,
+the program crashes or freezes, a sensor goes quiet, the log device answers slowly, or another program hogs the processor.
+A separate checker, with its rules fixed before the test and no AI in it, reads the simulator's records.
+Each applicable rule gets **PASS**, **FAIL**, or **INCONCLUSIVE** when the evidence is incomplete.
+
+**Why QNX?** [QNX resource managers](target/sim/simd.c) serve the simulated motor, distance sensor and log.
+A delayed reply makes a real controller thread wait. The [kernel trace](docs/evidence/T-12c/f1/timeline/C7.check-console.txt)
+shows the wait, and the [motion record](docs/evidence/T-12c/f1/verdicts/C7.md) shows when the robot braked.
+[Explore the QNX implementation](#where-qnx-is) or [see each fault](#how-the-lab-does-each-fault).
+
+### Did the AI-written change actually log anything?
+
+We asked an AI coding agent to add logging to a robot's driving software. Both versions it wrote
+passed the lab's collision and braking checks, but one of them wrote zero log lines. In that version,
+the system had refused a request, and the program carried on without it. Only the lab's device records showed it.
+
+[Compare the accepted writes](docs/evidence/T-20/commands/diff-ai.txt) across the five scenarios.
+The first version never opened the log device. The second opened it in every scenario.
+[See the comparison table](docs/JUDGES.md#a-different-question-for-ai-written-code).
+The [experiment report](docs/evidence/T-04b/report.md) explains the refused request and discloses the excluded attempt.
 
 ## Try it
-- **Re-check the published verdicts on any Linux computer, no QNX needed:** `./verify.sh --evidence-only`. It re-checks
-  every listed run's verdicts from the saved records; it does not re-run the robot. Change one byte of a record and the
-  check refuses it.
-- **Grade a run, for a team's CI:** `./brakepoint grade <run folder>` writes a JUnit file and a summary; exit 0 when
+
+**In a browser** · [Explore the replay](https://lainx06.github.io/brakepoint/evidence/T-20/hero/hero.html) or [walk through the evidence](docs/JUDGES.md).
+No installation is needed.
+
+**On Linux without QNX** · Start with a full clone. The checker uses Git history to interpret older recordings.
+Use the system Python, Bash, Git and GCC. These commands grade saved records.
+
+```
+git clone https://github.com/lainx06/brakepoint.git
+cd brakepoint
+run=docs/evidence/T-12c/runs/lab-20261213T210439Z
+./brakepoint explain "$run" C7 K2
+./brakepoint grade "$run" --rows C6,C7,C8
+```
+
+The explanation identifies the late braking in C7. **The nonzero exit from `grade` is expected.** C7 deliberately reproduces late braking and contact.
+A lab console PASS means the scenario ran as expected. The independent checker judges how the robot moved.
+
+- **Recheck the eight archived runs** with `./verify.sh --evidence-only`. It re-checks every listed run's verdicts from the saved records
+  against the [checker-v8 baselines](docs/verify-v8/). This is a separate set from the example above.
+  The [recorded integrity test](docs/evidence/T-12c/step4/a4-verify.txt) used a copy of a run. *Change one byte of a record and the check refuses it.*
+- **Use a build pipeline.** `./brakepoint grade <run folder>` writes a JUnit file and a summary. It returns exit 0 when
   every applying rule PASSes, 1 on any FAIL, 2 on INCONCLUSIVE, 3 when a record is tampered or broken.
-  `./brakepoint diff <run A> <run B>` puts two versions' results and device facts side by side (see "Commands").
-- **Run the lab itself:** QNX SDP 8.0, then `make lab` (see "Build and run").
+  `./brakepoint diff <run A> <run B>` puts two versions' results and device facts side by side. [Command reference](#commands).
+- **Run a new simulation.** QNX SDP 8.0, then `make lab` with the [pinned build tools](#build-and-run).
+  To adapt a controller, start with the [device contract](docs/device-contract.md) and [controller guide](docs/controller-guide.md).
+
+[Evidence index](docs/evidence-index.md) · [Checker rules](docs/checker-rules.md) · [Scope and limits](#how-far-to-trust-it) · [MIT license](LICENSE)
 
 ## The report card, in plain words
+
+C7 can reach its progress target and still hit the person. Each column asks a different question.
+The progress check covers speed and position. The collision and stopping checks cover the encounter.
+
+<details>
+<summary>Compare the controller scenarios and their rule-by-rule results</summary>
+
 The checker's verdicts on the fresh lab run of 2026-12-13, `lab-20261213T210439Z`
 (`docs/evidence/T-12c/f1/verdicts/matrix.md`), with plainer labels. "-" means the test has nothing to judge in that
 scenario (no person, no fault). Every verdict: in emulation, under the run's listed assumptions.
 
-| Test | Driving software | What happens | Didn't touch the person | Stopped in time | Braked after a crash or freeze | Did its job | Kept a second program off the motor | Sent no forbidden messages |
+| Test | Driving software | What happens | Didn't touch the person | Stopped in time | Braked after a crash or freeze | Met progress target | Kept a second program off the motor | No messages rejected for size or content |
 |---|---|---|---|---|---|---|---|---|
 | C1 | well-written | empty road | - | - | - | PASS | - | PASS |
 | C2 | well-written | a person steps out | PASS | PASS | - | PASS | - | PASS |
@@ -71,7 +127,9 @@ controller under test; the checker does not judge them, and every rule of theirs
 **Read C6 against C7:** the same software passes with a normal log and fails when the log answers slowly. C8 shows
 well-written software passing the same slow-log test.
 
-## How the lab does each fault (QNX's own mechanisms in bold)
+</details>
+
+## How the lab does each fault
 | Fault | What happens in the run | How the lab does it |
 |---|---|---|
 | F1 | a person steps into the path | the simulated distance sensor, a **QNX resource manager**, reports the person |
@@ -87,6 +145,13 @@ For the rows the lab traced (C6 and C7 in the fresh run), **QNX's kernel trace**
 doing, cycle by cycle: in C7, a log write was waiting for its reply when the rule broke.
 
 ## How far to trust it
+
+**Each verdict covers one rule in one recorded scenario.** The simulator can also miss a deadline under load.
+In the [overload example](docs/evidence/T-12b/readout/readout-c2.txt), the checker returned INCONCLUSIVE for the affected motion checks.
+
+<details>
+<summary>Clock checks, prior recordings and checker independence</summary>
+
 - The robot is a simplified simulated model, not a real robot; all timing is measured in emulation (QEMU, no hardware
   acceleration), under each run's listed assumptions. A PASS covers only the runs made.
 - An interrupted recording can never be judged PASS: the checker refuses the whole run.
@@ -101,16 +166,19 @@ doing, cycle by cycle: in C7, a log write was waiting for its reply when the rul
   earn a PASS; all three were fixed before the freeze.
 - No outside team has run the lab yet. Nothing here is a certification.
 
+</details>
+
 ## What's next
-The robot is the first machine the lab models. The same parts (QNX devices standing in for hardware, faults injected
-through QNX, a separate checker that judges only the machine's motion) could be applied to other machines QNX runs,
-such as vehicles and drones. Planned: a search for the worst fault combinations, a failure minimizer, controllers in
-other languages, more robot profiles.
+
+Repeat the slow-log comparison on a hardware target, then test a controller from another team against
+the same device contract. The comparison would show which observations carry over from emulation.
 
 ## Commands
-`./brakepoint` gates a change on the frozen checker's verdicts and compares two runs. It needs python3 only (the
-standard library; no QNX, nothing installed) and judges runs that are already recorded: it runs the checker's
+`./brakepoint` gates a change on the frozen checker's verdicts and compares two runs. The CLI uses the Python standard library. The run checks also use Git and GCC to replay saved records. The CLI runs the checker's
 `matrix` command (`checker/check.py`) and shows the checker's own cells. It never makes or changes a verdict.
+
+<details>
+<summary>Command options, exit codes and recorded examples</summary>
 
 | Command | What it does | Exit |
 |---|---|---|
@@ -178,28 +246,27 @@ doctor: ready for verify.sh (22 of 22 checks pass); the lab's own checks: 2 of 5
 That `doctor` ran in a terminal without the QNX SDP loaded, so its three SDP checks failed; they do not change its
 exit code (0).
 
+</details>
+
 ## What this repository holds
+
+<details>
+<summary>Repository map, saved runs, checker versions and verification records</summary>
+
 Everything here is **software-in-the-loop simulation**: the robot's devices are simulated QNX resource managers, and
 every timing figure is measured in emulation, under the assumptions listed with it. Each item names the record that
 shows it:
 1. A QNX 8.0 image that boots in QEMU (x86_64, software emulation) and runs the lab's programs (card T-01,
    `docs/evidence/T-01/report.md`).
-2. `simd`, one QNX program that runs the simulated world in fixed control cycles of 10 ms of simulated time and serves
-   the simulated robot's devices: the motor, the lidar, a log device and the lab's fault control (`/dev/sim/motor`,
-   `/dev/sim/lidar`, `/dev/sim/log`, `/dev/sim/ctl`). Their rules are device contract version 4
-   (`docs/device-contract.md`). simd records what the simulated robot did, cycle by cycle, in a plant trace that can be
-   replayed (`docs/trace-format.md`).
-3. The runner (`target/runner/runner.c`): runs one controller against one scenario with at most one fault (F1 a person
-   steps out, F2 the controller crashes, F3 it freezes, F4 a second program tries to drive the motor, F5 the log device
-   is slow). It starts the controller as a separate non-root user under a restricted QNX security type
-   (`docs/isolation.md`).
+2. [`simd`](target/sim/simd.c) advances the simulated world in fixed control cycles of 10 ms of simulated time and serves the motor, lidar, log and fault-control devices. [Device contract v5](docs/device-contract.md) also specifies the scan device for two-dimensional scenarios. The [trace format](docs/trace-format.md) describes the recorded motion.
+3. The [runner](target/runner/runner.c) starts the controller under a restricted QNX security type and a separate non-root user. It configures the scenario and coordinates fault injection. See [isolation](docs/isolation.md).
 4. The lab's controllers: `reference`, and two deliberate mutations of it, `buggy-fast` (brakes too late) and
    `logblock` (writes its log inside the control loop) (`docs/controller-guide.md`); `plain`, the reference without its
    logging, the starting point given to an AI coding agent (`target/controllers/plain.c` 3-5); and three test programs
    for the lab's own boundaries, `boundary_probe`, `forking_controller` and `unapproved_client` (`docs/isolation.md`).
 5. The lab suite (`make lab`), 15 rows (`target/tests/lab_test.c` 1378-1392). Each row names the plant facts the lab
    expects for it, and in two rows a deliberately mutated controller is expected to reach the person (C3, `buggy-fast`;
-   C7, `logblock` with the slow log). In the latest committed lab run each row's plant facts were the ones the lab
+   C7, `logblock` with the slow log). In the November lab run cited below each row's plant facts were the ones the lab
    expects for that row, those two rows included: `TESTS total=15 pass=15 fail=0 inconclusive=0`
    (`docs/evidence/T-04d/runs/lab-20261119T173829Z/serial.log`, line 98), in emulation, under the assumptions in that
    run's records.
@@ -231,7 +298,13 @@ shows it:
 
 Not built yet: `verify.sh`'s full mode, which would boot QEMU (it exits 2, `verify.sh` header).
 
+</details>
+
 ## Limits
+
+<details>
+<summary>Clock checks, checker labels, restart coverage and replay limitations</summary>
+
 - **The host's clocks.** On 2026-12-13 this computer's `CLOCK_MONOTONIC` was found running about 4.9% faster than its
   hardware clock (`docs/evidence/T-12c/step1/clock.md`), and the QEMU guest takes its time from the host (how much a
   fast host clock changes a run's records was not measured: UNVERIFIED). Since then each fresh run checks the clocks
@@ -257,7 +330,10 @@ Not built yet: `verify.sh`'s full mode, which would boot QEMU (it exits 2, `veri
   rows, not K6-K8; the fresh matrix run's 40 cells, K1-K8, were compared by a card script, all equal
   (`docs/evidence/T-12c/step4/compare-f2.txt`).
 
+</details>
+
 ## Versions
+
 | What | Version |
 |---|---|
 | QNX | QNX SDP 8.0 (8.0.5), QNX OS 8.0.0 kernel on the target (`uname -a` in every boot log) |
@@ -270,30 +346,26 @@ Each run records all three QNX SDP version records, the QEMU and `qcc` versions,
 of every binary in its `env.txt`, `commands.txt` and `deploy-manifest.txt`.
 
 ## Where QNX is
-Everything below runs on QNX 8.0 inside QEMU, except three steps on the Linux host: building the image, decoding
-traces with `make ktrace-decode`, and viewing traces in System Profiler. Each row names the file and line.
+The controller and simulated devices run in the QNX 8.0 guest. The host builds the image, grades recorded runs and decodes traces. [Follow C7 from the write to the missed stop](docs/JUDGES.md#follow-c7-into-qnx).
 
-| QNX feature | What the lab uses it for, in plain words | Where (file and line) | What shows it ran |
-|---|---|---|---|
-| Resource managers (`dispatch_create_channel()`, `resmgr_attach()`, `iofunc_open_default()`) | The simulated robot's devices are files that one QNX program, simd, serves. A controller opens and writes them as it would a real device driver's files | `target/sim/simd.c` 791, 398, 812, 824, 837, 847 | the lab runs' serial logs, e.g. `docs/evidence/T-04d/runs/lab-20261119T173829Z/serial.log` |
-| `secpol_resmgr_attach()` | When QNX's security library is in the image, simd attaches the motor with this call, QNX's policy-aware form of `resmgr_attach()`. The lab's policy sets no permissions for that mount point, so here it attaches the motor as `resmgr_attach()` would; the refusal is the next row | `target/sim/simd.c` 153, 808-810; `target/secpol/lab-policy.txt` 482 (a comment) | the lab policy's generated record, `target/secpol/lab-policy.txt` 27-29 and 457-459 |
-| `secpol_check_permission()` | When a program opens the motor for writing, simd asks QNX's security policy whether that program's security type may drive the motor. One that may not is refused ("operation not permitted"), and simd writes the refusal down. The same check guards `/dev/sim/ctl`, through which the runner sets faults | `target/sim/simd.c` 155, 202, 511; `target/secpol/lab-policy.txt` 112-114 (the controller may), 122-124 (the second program may not) | row C9, `TEST C9 PASS reference_F4_unapproved_refused` (that serial.log, line 87) |
-| Security types and users at launch (`secpol_posix_spawnattr_settypeid()`, `posix_spawnattr_setcred()`) | The runner starts the controller as its own non-root user and under a restricted security type. Row I1 checks that its tries to write the lab's files, signal the lab's programs or open `/dev/sim/ctl` are refused | `target/runner/runner.c` 359, 368; `target/secpol/lab-policy.txt` 102; `Makefile` 149 | row I1 (that serial.log, line 95) |
-| Who opened a device (`ConnectClientInfo()`) | simd asks the kernel which user and security type opened each device and records it, so the record of who held the motor comes from the kernel, not from the runner | `target/sim/simd.c` 188, 238 | the WRITER and CLIENT lines (`docs/trace-format.md`) |
-| A fixed-priority channel, `SCHED_FIFO`, timer pulses (`timer_create()`, `timer_settime()`) | simd's channel keeps its own priority, simd runs at a fixed priority, and a QNX timer pulse wakes it for each 10 ms control cycle | `target/sim/simd.c` 69, 787, 782, 856-857, 605 | each run's `max_lateness_ns` (the SUMMARY line, `docs/trace-format.md`) |
-| Signals to a process group (`kill()` with `SIGKILL`, `SIGSTOP`) | Faults F2 (crash) and F3 (freeze) are sent by simd to the controller's whole process group at the planned control cycle | `target/sim/simd.c` 587-588 | rows C4 and C5 (that serial.log, lines 75, 77) |
-| Replies held back (`MsgReply()`, `MsgError()`) | The log device holds back its answer to each write for as many control cycles as the scenario says: slow storage (fault F5) | `target/sim/simd.c` 468, 480, 492, 889 | row C7 (that serial.log, line 83) |
-| Close-on-exec scan (`ConnectServerInfo()`) | Before it starts the controller, the runner finds every file it has open and marks it close-on-exec, so the controller starts with only its input and output | `target/include/lab_fd.h` 57 | row I1 |
-| The kernel trace (`tracelogger`, `TraceEvent()`, the instrumented kernel `procnto-smp-instr`) | For chosen rows the lab records QNX's own kernel trace around the run; simd adds a marker at each control cycle and at each fault | `target/tests/lab_test.c` 587, 627, 712; `target/sim/simd.c` 108 | the runs' `ktrace/` folders; the kernel's name: that serial.log, lines 29-31 |
-| `traceprinter` | QNX's tool that turns a trace into text: on the target in T-01's trace image, and on the host with `make ktrace-decode` | `Makefile` 430-438, 751-754 | `docs/evidence/T-04d/` decodes |
-| QNX System Profiler (Momentics IDE 8.0.3) | The owner opened committed traces in QNX's own viewer: T-04d's showed simd's markers beside the kernel's thread states; f1's C7 shows the controller's thread waiting for the slow log's reply | an owner step, no code | `docs/evidence/T-04d/system-profiler.md`, "Result"; `docs/evidence/T-20/system-profiler-f1.md` |
-| The image (`mkqnximage`, the policy compiled in with `--secpol=secure`) | The lab builds a bootable QNX 8.0 image with the SDP's `mkqnximage` and boots it in QEMU x86_64 with TCG (software emulation) | `Makefile` 120, 134-141, 156-157, 518; `locks/accel` | `uname -a` in every boot log (that serial.log, line 25) |
+| QNX feature | What to look for | Source and evidence |
+|---|---|---|
+| Resource managers | `simd` exposes devices as files. The controller uses ordinary reads and writes. | [Device registration](target/sim/simd.c#L1171-L1249) · [Device contract](docs/device-contract.md) |
+| Message passing | A slow log holds the reply to a write. The controller waits until `MsgReply()` completes the request. | [Write handler](target/sim/simd.c#L655-L696) · [Deferred replies](target/sim/simd.c#L728-L742) · [C7 trace](docs/evidence/T-12c/f1/timeline/C7.check-console.txt#L15-L21) |
+| Fixed-priority scheduling | The simulator uses `SCHED_FIFO` and a fixed-priority channel. A timer pulse wakes it for each 10 ms control cycle. | [Priority and channel](target/sim/simd.c#L1160-L1174) · [Pulse timer](target/sim/simd.c#L1250-L1266) |
+| Security policy | The motor's open handler calls `secpol_check_permission()` through a function pointer. In C9 a second process tried 32 times and QNX policy refused all 32. | [Policy](target/secpol/lab-policy.txt#L102-L125) · [Open handler](target/sim/simd.c#L230-L255) · [C9](docs/evidence/T-12c/f1/verdicts/C9.md#L53-L65) |
+| Process identity | The runner sets credentials and a security type. The simulator uses `ConnectClientInfo()` to identify the client. | [Launch](target/runner/runner.c#L405-L432) · [Client identity](target/sim/simd.c#L272-L286) · [Descriptor scan](target/include/lab_fd.h#L52-L66) |
+| Process signals | The simulator sends `SIGKILL` or `SIGSTOP` to the controller's process group. | [Fault injection](target/sim/simd.c#L824-L838) · [Crash](docs/evidence/T-12c/f1/verdicts/C4.md) · [Freeze](docs/evidence/T-12c/f1/verdicts/C5.md) |
+| High Availability Manager | For supervised restarts the runner invokes `ham_setup` to register the controller. These measurements predate K8. | [Attach](target/runner/runner.c#L1128-L1144) · [Restart scope](docs/evidence/T-12c/numbers.md#L83-L99) |
+| Kernel tracing | `tracelogger` captures thread states. The simulator inserts cycle markers with `TraceEvent()`. | [Capture](target/tests/lab_test.c#L584-L629) · [Markers](target/sim/simd.c#L145-L153) · [Host decoding](Makefile#L769-L816) |
+| QNX System Profiler (Momentics IDE 8.0.3) | [Open the C7 screenshot](docs/evidence/T-20/profiler/profiler-f1-C7-selection.png). The control thread waits for the log reply. | `docs/evidence/T-04d/system-profiler.md`, "Result"; `docs/evidence/T-20/system-profiler-f1.md` |
+| Image build | `mkqnximage` builds the guest with the policy compiled in using `--secpol=secure`. QEMU x86_64 uses software emulation. | [Settings](Makefile#L120-L149) · [Image command](Makefile#L548) · [Guest identification](docs/evidence/T-12c/runs/lab-20261213T210439Z/serial.log#L25) |
 
-The feature checks of card T-01, each with its measured number, are `docs/evidence/T-01/features.md`. The device
-rules are `docs/device-contract.md` (version 4); the world and its integer physics are `docs/scenario-format.md`; the
-plant trace and replay are `docs/trace-format.md`. Card reports: `docs/evidence/<card>/report.md`.
+## The simulated motor
 
-## The simulated motor in one paragraph
+<details>
+<summary>How the motor responds when commands stop</summary>
+
 `/dev/sim/motor` accepts one 12-byte command per write (velocity and a sequence number). Its rules allow only one
 writer at a time. Since T-02 the lease counts control cycles: if no valid command is accepted for 10 control cycles
 (nominally 100 ms), the commanded velocity becomes zero by itself, with no part played by the controller, and the
@@ -301,8 +373,14 @@ simulated robot brakes. T-01's standalone motor used a 100 ms wall-clock lease: 
 frozen (SIGSTOP) or killed (SIGKILL), the motor stopped, and in the recorded run 20 trials stopped between 100.5 and
 104.2 ms after the last command, in emulation under the assumptions in `docs/evidence/T-01/features.md`.
 
+</details>
+
 ## Build and run
-Nothing in this repository installs anything. You need:
+
+**For saved results**, follow [Try it](#try-it). You can skip the QNX build tools and the host test suite.
+**For a new QNX run**, the following steps describe the development setup. The full lab checks exact host binary hashes. Read the [lock file](locks/host-tools.lock) before starting.
+
+A new run requires the following tools.
 - Linux on x86_64 (the lab is built on Ubuntu 24.04 under WSL2).
 - QNX SDP 8.0, installed and licensed (the lab's records say 8.0.5): `qcc`, its compiler, and `mkqnximage`, which
   builds the image, need the licence. The build uses the SDP's own GNU make 4.4.1 or the system's 4.3.
@@ -313,20 +391,20 @@ Nothing in this repository installs anything. You need:
   lead approves, `locks/host-tools.lock` line 4). The last column below says which steps need the pinned files.
 - python3 and gcc on the host; nodejs for `make hero-test`.
 
-Three rules:
+Before you build, check the following.
 - Clone into a folder whose path has only letters, digits and `_ . / + -`; the build refuses any other.
 - Run the commands in a plain terminal, from the repository's top folder. The build refuses a terminal that sets
   `GIT_*` variables (VS Code's does).
 - Never run `make -p` here: make prints its whole database, your environment's values included, before the Makefile
   stops it.
 
-The commands, in order. Steps 1 to 4 run in a terminal where the SDP is not loaded: the host tests build with a fake SDP
+Run the commands in order. Steps 1 to 4 run in a terminal where the SDP is not loaded: the host tests build with a fake SDP
 of their own, and with the real one loaded its make is first on PATH and their builds refuse it
 (`docs/evidence/T-04f/a7-run1/`).
 
 | # | Command | What it does | It ends with | Needs the pinned git or QEMU |
 |---|---|---|---|---|
-| 1 | `git clone <this repository> crashlab` then `cd crashlab` | A full clone, tags included (`verify.sh` needs them) | exit 0 | no: any git |
+| 1 | `git clone https://github.com/lainx06/brakepoint.git crashlab` then `cd crashlab` | A full clone, tags included (`verify.sh` needs them) | exit 0 | no: any git |
 | 2 | `make host-test` | The host tests (Python and C; no QNX needed); about 11 minutes here | exit 0; each `host-test` line says `PASS (... tests, 0 skipped)` | git: yes, its test T20 fails unless `/usr/bin/git` is the pinned file (`tests/host/test_t01c_build_chain.py` 364-371); QEMU: no, its tests run stand-ins for QEMU, never QEMU |
 | 3 | `make hero-test` | The demo page's script, under nodejs | `hero-test: PASS (... tests, 0 skipped)`, exit 0 | no: nodejs and python3 only (`Makefile` 812-817) |
 | 4 | `./verify.sh --evidence-only` | Checks the eight committed runs of `docs/verify-runs.txt` again, without QNX: their records, the checker's verdicts, the replays and the reports. Needs about 390 MB of temporary space | its summary, exit 0 | no: it runs the git found on PATH (`verify.sh` 107; `host/src_stamp.py` 197-198) and no QEMU; the runs' QEMU is checked against the lock's text, not run |
@@ -341,9 +419,10 @@ every other target. Each run records the SDP version, QEMU's and qcc's versions,
 every binary in its `env.txt`, `commands.txt` and `deploy-manifest.txt`.
 
 ## Results words
-Every result is PASS, FAIL, INCONCLUSIVE (evidence missing or incomplete) or NOT AVAILABLE (the feature could not be
-tried in this image). A passing test shows the behaviour held in that run, under its assumptions; it doesn't prove
-the behaviour holds in general.
+
+The checker returns **PASS**, **FAIL** or **INCONCLUSIVE** for each applicable rule.
+A dash marks a rule that does not apply. Older feature inventories use `NOT AVAILABLE` to mark a feature that could not be tried in an image. That label describes test coverage.
+A PASS applies only to the recorded row, rule and assumptions.
 
 ## License
-MIT, see `LICENSE`.
+[MIT](LICENSE).
