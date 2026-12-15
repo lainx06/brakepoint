@@ -1,6 +1,6 @@
 # Brakepoint · Follow a missed stop from motion to code
 
-[Watch the demo](https://www.youtube.com/watch?v=YMGbSB5ZDnU) · [Open the replay](https://lainx06.github.io/brakepoint/evidence/T-20/hero/hero.html#row=both&cycle=440) · [Run the checker](../README.md#try-it)
+[Watch the demo](https://www.youtube.com/watch?v=YMGbSB5ZDnU) · [Open the replay](https://lainx06.github.io/brakepoint/evidence/T-20/hero/hero.html#row=both&cycle=440) · [Run the checker](../README.md#try-it) · [QNX trace codelab](CODELAB.md)
 
 A developer adds a diagnostic log to a warehouse robot. The braking calculation is unchanged. Could the robot still miss its stop?
 

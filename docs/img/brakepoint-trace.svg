@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 840" width="1260" height="840" role="img" aria-labelledby="title desc">
+<title id="title">Brakepoint on QNX 8.0 · A log reply and a missed brake</title>
+<desc id="desc">In the recorded C7 run in emulation, a log write spans ticks 506 to 514. The first braking violation occurs at tick 510. Braking starts at 515. The C8 controller uses a worker and stops 0.12 metres short.</desc>
+<rect width="1260" height="840" fill="#09111b"/>
+<rect x="56" y="53" width="7" height="15" fill="#67dcff" rx="2"/>
+<rect x="67" y="44" width="7" height="24" fill="#67dcff" rx="2"/>
+<rect x="78" y="36" width="7" height="32" fill="#67dcff" rx="2"/>
+<text x="102" y="65" font-family="Arial, Helvetica, sans-serif" font-size="31" font-weight="700" fill="#f6fafc" text-anchor="start">Brakepoint</text>
+<text x="1204" y="64" font-family="Consolas, monospace" font-size="21" font-weight="400" fill="#67dcff" text-anchor="end">QNX 8.0   /   KERNEL TRACE   /   C7</text>
+<path d="M56 94 L1204 94" fill="none" stroke="#324657" stroke-width="2" stroke-dasharray="none"/>
+<text x="54" y="168" font-family="Arial, Helvetica, sans-serif" font-size="59" font-weight="700" fill="#f6fafc" text-anchor="start">The robot missed its braking point</text>
+<text x="56" y="222" font-family="Arial, Helvetica, sans-serif" font-size="42" font-weight="400" fill="#b1c6d4" text-anchor="start">while the controller waited for a log reply.</text>
+<rect x="56" y="265" width="1148" height="271" fill="#111f2c" rx="15"/>
+<path d="M118 362 L118 451" fill="none" stroke="#2c4153" stroke-width="1" stroke-dasharray="none"/>
+<text x="118" y="480" font-family="Consolas, monospace" font-size="21" font-weight="700" fill="#b1c6d4" text-anchor="middle">504</text>
+<path d="M203 362 L203 451" fill="none" stroke="#2c4153" stroke-width="1" stroke-dasharray="none"/>
+<text x="203" y="480" font-family="Consolas, monospace" font-size="21" font-weight="700" fill="#b1c6d4" text-anchor="middle">505</text>
+<path d="M288 362 L288 451" fill="none" stroke="#2c4153" stroke-width="1" stroke-dasharray="none"/>
+<text x="288" y="480" font-family="Consolas, monospace" font-size="21" font-weight="700" fill="#b1c6d4" text-anchor="middle">506</text>
+<path d="M373 362 L373 451" fill="none" stroke="#2c4153" stroke-width="1" stroke-dasharray="none"/>
+<text x="373" y="480" font-family="Consolas, monospace" font-size="21" font-weight="700" fill="#b1c6d4" text-anchor="middle">507</text>
+<path d="M458 362 L458 451" fill="none" stroke="#2c4153" stroke-width="1" stroke-dasharray="none"/>
+<text x="458" y="480" font-family="Consolas, monospace" font-size="21" font-weight="700" fill="#b1c6d4" text-anchor="middle">508</text>
+<path d="M543 362 L543 451" fill="none" stroke="#2c4153" stroke-width="1" stroke-dasharray="none"/>
+<text x="543" y="480" font-family="Consolas, monospace" font-size="21" font-weight="700" fill="#b1c6d4" text-anchor="middle">509</text>
+<path d="M628 362 L628 451" fill="none" stroke="#2c4153" stroke-width="1" stroke-dasharray="none"/>
+<text x="628" y="480" font-family="Consolas, monospace" font-size="21" font-weight="700" fill="#ff9a87" text-anchor="middle">510</text>
+<path d="M713 362 L713 451" fill="none" stroke="#2c4153" stroke-width="1" stroke-dasharray="none"/>
+<text x="713" y="480" font-family="Consolas, monospace" font-size="21" font-weight="700" fill="#b1c6d4" text-anchor="middle">511</text>
+<path d="M798 362 L798 451" fill="none" stroke="#2c4153" stroke-width="1" stroke-dasharray="none"/>
+<text x="798" y="480" font-family="Consolas, monospace" font-size="21" font-weight="700" fill="#b1c6d4" text-anchor="middle">512</text>
+<path d="M883 362 L883 451" fill="none" stroke="#2c4153" stroke-width="1" stroke-dasharray="none"/>
+<text x="883" y="480" font-family="Consolas, monospace" font-size="21" font-weight="700" fill="#b1c6d4" text-anchor="middle">513</text>
+<path d="M968 362 L968 451" fill="none" stroke="#2c4153" stroke-width="1" stroke-dasharray="none"/>
+<text x="968" y="480" font-family="Consolas, monospace" font-size="21" font-weight="700" fill="#b1c6d4" text-anchor="middle">514</text>
+<path d="M1053 362 L1053 451" fill="none" stroke="#2c4153" stroke-width="1" stroke-dasharray="none"/>
+<text x="1053" y="480" font-family="Consolas, monospace" font-size="21" font-weight="700" fill="#b1c6d4" text-anchor="middle">515</text>
+<path d="M1138 362 L1138 451" fill="none" stroke="#2c4153" stroke-width="1" stroke-dasharray="none"/>
+<text x="1138" y="480" font-family="Consolas, monospace" font-size="21" font-weight="700" fill="#b1c6d4" text-anchor="middle">516</text>
+<text x="630" y="516" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" fill="#b1c6d4" text-anchor="middle">Simulation tick</text>
+<text x="288" y="321" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#67dcff" text-anchor="middle">Write accepted</text>
+<path d="M288 336 L288 450" fill="none" stroke="#67dcff" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="628" y="321" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#ff9a87" text-anchor="middle">Too little room to stop</text>
+<path d="M628 336 L628 450" fill="none" stroke="#ff9a87" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="968" y="321" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#67dcff" text-anchor="middle">Reply</text>
+<path d="M968 336 L968 414" fill="none" stroke="#67dcff" stroke-width="2" stroke-dasharray="5 5"/>
+<rect x="288" y="358" width="680" height="56" fill="#754437" rx="6"/>
+<text x="630" y="394" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700" fill="#fff3e9" text-anchor="middle">Control thread waiting for reply</text>
+<circle cx="288" cy="358" r="8" fill="#67dcff" stroke="#09111b" stroke-width="3"/>
+<circle cx="628" cy="358" r="8" fill="#ff9a87" stroke="#09111b" stroke-width="3"/>
+<circle cx="968" cy="358" r="8" fill="#67dcff" stroke="#09111b" stroke-width="3"/>
+<path d="M1053 345 L1053 450" fill="none" stroke="#ffcf74" stroke-width="2" stroke-dasharray="none"/>
+<circle cx="1053" cy="414" r="8" fill="#ffcf74" stroke="#09111b" stroke-width="3"/>
+<text x="1038" y="443" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#ffcf74" text-anchor="end">Braking starts</text>
+<rect x="56" y="560" width="564" height="168" fill="#111f2c" rx="12"/>
+<text x="84" y="604" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" fill="#b1c6d4" text-anchor="start">C7   /   Logging on the control thread</text>
+<text x="84" y="676" font-family="Arial, Helvetica, sans-serif" font-size="39" font-weight="700" fill="#ff9a87" text-anchor="start">FAIL</text>
+<text x="221" y="675" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="700" fill="#f6fafc" text-anchor="start">Contact at 0.40 m/s</text>
+<rect x="640" y="560" width="564" height="168" fill="#111f2c" rx="12"/>
+<text x="668" y="604" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" fill="#b1c6d4" text-anchor="start">C8   /   Logging on a worker thread</text>
+<text x="668" y="676" font-family="Arial, Helvetica, sans-serif" font-size="39" font-weight="700" fill="#7be0bc" text-anchor="start">PASS</text>
+<text x="805" y="675" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="700" fill="#f6fafc" text-anchor="start">Stopped 0.12 m short</text>
+<text x="56" y="776" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="400" fill="#f6fafc" text-anchor="start">Same slow log device in both runs. Verdicts cover contact and braking.</text>
+<text x="56" y="812" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" fill="#b1c6d4" text-anchor="start">In emulation, under these assumptions · QEMU TCG · 10 ms per tick · lab-20261213T210439Z</text>
+</svg>
